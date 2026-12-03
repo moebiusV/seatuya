@@ -88,9 +88,9 @@
       (when (net-select sock "r" 1000000)
         (let (result (net-receive-from sock 1024))
           (when result
-            (let (data    (result 1)
-                  sender  (result 0)
-                  json-str (extract-json-from-frame data))
+            (letn (data    (result 1)
+                   sender  (result 0)
+                   json-str (extract-json-from-frame data))
               (when json-str
                 (let (info (json-parse json-str))
                   (when (and info (lookup "gwId" info))
@@ -195,7 +195,9 @@
     "\n  -n        dry run"))
 
 (define (parse-args)
-  (let (args   (rest (main-args))
+  ;; (main-args) is ("newlisp" SCRIPT OPTION ...), run as newlisp SCRIPT or by its #! line;
+  ;; argv, not args, which is newLISP's own (protected) function
+  (let (argv   (2 (main-args))
         result (list '("start_f" 90.0)
                      '("end_f" 145.0)
                      '("ramp_minutes" 45)
@@ -203,21 +205,21 @@
                      '("dry_run" nil)
                      '("discover" nil))
         i 0)
-    (while (< i (length args))
-      (let (a (args i))
+    (while (< i (length argv))
+      (let (a (argv i))
         (cond
-          ((= a "-s") (inc i) (setf (assoc "start_f" result)       (list "start_f" (float (args i)))))
-          ((= a "-e") (inc i) (setf (assoc "end_f" result)         (list "end_f" (float (args i)))))
-          ((= a "-t") (inc i) (setf (assoc "ramp_minutes" result)  (list "ramp_minutes" (int (args i)))))
-          ((= a "-c") (inc i) (setf (assoc "config_path" result)   (list "config_path" (args i))))
+          ((= a "-s") (inc i) (setf (assoc "start_f" result)       (list "start_f" (float (argv i)))))
+          ((= a "-e") (inc i) (setf (assoc "end_f" result)         (list "end_f" (float (argv i)))))
+          ((= a "-t") (inc i) (setf (assoc "ramp_minutes" result)  (list "ramp_minutes" (int (argv i)))))
+          ((= a "-c") (inc i) (setf (assoc "config_path" result)   (list "config_path" (argv i))))
           ((= a "-d") (setf (assoc "discover" result)              (list "discover" true)))
           ((= a "-n") (setf (assoc "dry_run" result)               (list "dry_run" true)))
           ((or (= a "-h") (= a "--help"))
-           (usage ((main-args) 0))
+           (usage ((main-args) 1))
            (exit 0))
           (true
            (println "unknown option: " a)
-           (usage ((main-args) 0))
+           (usage ((main-args) 1))
            (exit 1))))
       (inc i))
     result))
@@ -227,13 +229,13 @@
 ;; ----------------------------------------------------------------
 
 (define (main)
-  (let (opts          (parse-args)
-        start-f       (lookup "start_f" opts)
-        end-f         (lookup "end_f" opts)
-        ramp-minutes  (lookup "ramp_minutes" opts)
-        config-path   (or (lookup "config_path" opts) (default-config-path))
-        dry-run       (lookup "dry_run" opts)
-        do-discover   (lookup "discover" opts))
+  (letn (opts          (parse-args)
+         start-f       (lookup "start_f" opts)
+         end-f         (lookup "end_f" opts)
+         ramp-minutes  (lookup "ramp_minutes" opts)
+         config-path   (or (lookup "config_path" opts) (default-config-path))
+         dry-run       (lookup "dry_run" opts)
+         do-discover   (lookup "discover" opts))
 
     ;; Discovery mode
     (when do-discover
@@ -245,8 +247,8 @@
       (exit 1))
 
     ;; Ramp strategy: adjust temperature once per minute
-    (let (steps  ramp-minutes
-          step-f (div (sub end-f start-f) steps))
+    (letn (steps  ramp-minutes
+           step-f (div (sub end-f start-f) steps))
 
       (println (format "sousvide-ramp: %.1f F -> %.1f F over %d minutes (%d steps of %.2f F)"
                        start-f end-f ramp-minutes steps step-f))
@@ -261,11 +263,11 @@
         (exit 0))
 
       ;; Read config
-      (let (cfg        (read-config config-path)
-            device-id  (lookup "device_id" cfg)
-            local-key  (lookup "local_key" cfg)
-            ip         (lookup "ip" cfg)
-            version    (lookup "version" cfg))
+      (letn (cfg        (read-config config-path)
+             device-id  (lookup "device_id" cfg)
+             local-key  (lookup "local_key" cfg)
+             ip         (lookup "ip" cfg)
+             version    (lookup "version" cfg))
 
         (println (format "device: %s @ %s (protocol %s)" device-id ip version))
 
@@ -292,7 +294,7 @@
 
         ;; Clean up
         (sv:destroy)
-        (delete 'sv))))))
+        (delete 'sv)))))
 
 (main)
 (exit)

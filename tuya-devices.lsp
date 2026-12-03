@@ -29,11 +29,11 @@
 (define (tuya-devices:rgb-to-hsv r g b)
   "Convert RGB (0-255 each) to HSV.  Returns (h s v) where
    h=0-360, s=0-1000, v=0-1000 (type B scale)."
-  (let (rf (div r 255.0) gf (div g 255.0) bf (div b 255.0)
-        cmax (max rf gf bf)
-        cmin (min rf gf bf)
-        delta (sub cmax cmin)
-        h 0 s 0 v (mul cmax 1000.0))
+  (letn (rf (div r 255.0) gf (div g 255.0) bf (div b 255.0)
+         cmax (max rf gf bf)
+         cmin (min rf gf bf)
+         delta (sub cmax cmin)
+         h 0 s 0 v (mul cmax 1000.0))
     (when (!= delta 0)
       (setq s (mul (div delta cmax) 1000.0))
       (setq h (cond
@@ -68,15 +68,15 @@
 ;; Provides turn-on, turn-off, set-value, status, heartbeat, reconnect,
 ;; destroy.  All subclasses inherit these via (new TuyaDevice 'SubClass).
 ;;
-;; Constructor stores id, address, local-key, version as context
-;; variables so they are accessible as d:id, d:address, etc.
+;; Constructor stores id, host, local-key, version as context
+;; variables so they are accessible as d:id, d:host, etc.
 ;;
 ;; Connection retry lives in the C transport layer (like tinytuya's
 ;; _send_receive), not here.  These methods are simple pass-throughs.
 
 (context 'TuyaDevice)
 
-(define (TuyaDevice:TuyaDevice _version _address _id _local-key (opts '()))
+(define (TuyaDevice:TuyaDevice _version _host _id _local-key (opts '()))
   "Constructor: connect to a Tuya device.
    opts is an optional association list.  Keys:
      :cloud-region  - enable cloud mode (e.g. \"us\", \"eu\")
@@ -86,7 +86,7 @@
    Tuya Cloud REST API instead of local TCP.  Requires crypto.lsp
    and libtls.lsp."
   (setq id _id)
-  (setq address _address)
+  (setq host _host)
   (setq local-key _local-key)
   (setq version _version)
   (setq cloud? (lookup ":cloud-region" opts))
@@ -103,8 +103,8 @@
       (TuyaDevice:cloud-token)
       (println (string "TuyaDevice: cloud mode " cloud-region " for device " id)))
     (begin
-      (setq handle (tuya:create id address local-key version))
-      (unless handle (throw (string "TuyaDevice: connect failed to " address))))))
+      (setq handle (tuya:create id host local-key version))
+      (unless handle (throw (string "TuyaDevice: connect failed to " host))))))
 
 (define (TuyaDevice:turn-on (dp 1))
   (if cloud?
@@ -145,7 +145,7 @@
    returned a value."
   (let (resp (status) found '())
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps
           (dolist (i (sequence start end step))
             (when (lookup (string i) dps)
@@ -156,23 +156,23 @@
 (define (TuyaDevice:cloud-token)
   "Get or refresh cloud OAuth2 token."
   (when (and cloud? (not access-token))
-    (let (now (date-value)
-          ts (string (int (div now 1000)))
-          path "/v1.0/token?grant_type=1"
-          canon (string "GET\n" (hmac-sha256 "" "" true) "\n\n\n" path)
-          sig  (hmac-sha256 canon cloud-secret)
-          sign (join (map (fn (x) (format "%02x" x)) (unpack "b" sig)) "")
-          headers (list
-            (list "client_id" cloud-id)
-            (list "sign" sign)
-            (list "sign_method" "HMAC-SHA256")
-            (list "t" ts)
-            (list "nonce" (string (time-of-day)))
-            (list "Content-Type" "application/json")))
+    (letn (t-now (date-value)
+           ts (string (int (div t-now 1000)))
+           path "/v1.0/token?grant_type=1"
+           canon (string "GET\n" (hmac-sha256 "" "" true) "\n\n\n" path)
+           sig  (hmac-sha256 canon cloud-secret)
+           sign (join (map (fn (x) (format "%02x" x)) (unpack "b" sig)) "")
+           headers (list
+             (list "client_id" cloud-id)
+             (list "sign" sign)
+             (list "sign_method" "HMAC-SHA256")
+             (list "t" ts)
+             (list "nonce" (string (time-of-day)))
+             (list "Content-Type" "application/json")))
       (let (resp (tls-get (string "openapi.tuyacn." cloud-region ".com") path headers))
         (when resp
           (let (parsed (json-parse resp))
-            (when parsed (setq access-token (lookup "access_token" parsed) token-expiry (+ now (* 60 60 1000))))))))))
+            (when parsed (setq access-token (lookup "access_token" parsed) token-expiry (+ t-now (* 60 60 1000))))))))))
 
 (define (TuyaDevice:cloud-cmd device-id dps-map)
   "Send DP values via cloud REST API."
@@ -195,11 +195,11 @@
 
 (new TuyaDevice 'OutletDevice)
 
-(define (OutletDevice:OutletDevice _version _address _id _local-key)
+(define (OutletDevice:OutletDevice _version _host _id _local-key)
   "Constructor: connect to an outlet device."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "OutletDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "OutletDevice: connect failed to " host))))
 
 (define (OutletDevice:set-dimmer pct)
   "Set dimmer level.  pct is 0-100, mapped to device range 25-255 on DP 3."
@@ -218,16 +218,16 @@
 
 (new TuyaDevice 'BulbDevice)
 
-(define (BulbDevice:BulbDevice _version _address _id _local-key (bulb-type "auto"))
+(define (BulbDevice:BulbDevice _version _host _id _local-key (bulb-type "auto"))
   "Constructor: connect to a bulb device.  bulb-type:
    \"A\" (legacy: DP 1-5), \"B\" (common: DP 20-25, default),
    \"C\" (simple white: DP 1-3, no colour), \"auto\" (probes device).
    Type A:  DP 1=switch, 2=mode, 3=brightness(25-255), 4=colourtemp(0-255), 5=colour
    Type B:  DP 20=switch, 21=mode, 22=brightness(10-1000), 23=colourtemp(0-1000), 24=colour, 25=scene
    Type C:  DP 1=switch, 2=brightness(10-1000), 3=colourtemp(0-1000).  White-only, no colour/scene/music."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "BulbDevice: connect failed to " address)))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "BulbDevice: connect failed to " host)))
   (if (= bulb-type "auto")
     (BulbDevice:auto-detect-type)
     (BulbDevice:set-type bulb-type)))
@@ -247,7 +247,7 @@
   "Query device and determine bulb type from which DPs are present."
   (let (resp (status) detected nil)
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps
           ;; Type C: has DP 2 (brightness) and DP 3 (colourtemp) but no DP 5 or DP 24 (colour)
           (if (and (lookup "2" dps) (lookup "3" dps)
@@ -296,10 +296,10 @@
 (define (BulbDevice:set-colour r g b)
   "Set colour from RGB values (0-255 each).  Converts to HSV, encodes as hex,
    sets mode to colour, then writes the colour DP."
-  (let (hsv (tuya-devices:rgb-to-hsv r g b)
-        hex (if (= type "A")
-              (tuya-devices:hsv-hex-a (hsv 0) (hsv 1) (hsv 2))
-              (tuya-devices:hsv-hex-b (hsv 0) (hsv 1) (hsv 2))))
+  (letn (hsv (tuya-devices:rgb-to-hsv r g b)
+         hex (if (= type "A")
+               (tuya-devices:hsv-hex-a (hsv 0) (hsv 1) (hsv 2))
+               (tuya-devices:hsv-hex-b (hsv 0) (hsv 1) (hsv 2))))
     (set-value dp-mode "colour")
     (set-value dp-colour hex)))
 
@@ -340,11 +340,11 @@
 (setq CoverDevice:close-cmds '(nil "close" nil   "0" "01" "fclose" "off" "down" "FZ"))
 (setq CoverDevice:stop-cmds  '(nil "stop"  nil   "2" "02" nil      "stop" "stop" "STOP"))
 
-(define (CoverDevice:CoverDevice _version _address _id _local-key)
+(define (CoverDevice:CoverDevice _version _host _id _local-key)
   "Constructor: connect to a cover device."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "CoverDevice: connect failed to " address)))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "CoverDevice: connect failed to " host)))
   (setq cover-type 1))
 
 (define (CoverDevice:set-cover-type typ)
@@ -355,7 +355,7 @@
   "Query device status and determine cover command type from DP 1 value."
   (let (resp (status) val nil)
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps (setq val (lookup "1" dps)))))
     (when val
       (cond
@@ -397,14 +397,14 @@
 
 (new TuyaDevice 'ThermostatDevice)
 
-(define (ThermostatDevice:ThermostatDevice _version _address _id _local-key
+(define (ThermostatDevice:ThermostatDevice _version _host _id _local-key
           (_dp-switch 1) (_dp-target 2) (_dp-current 3) (_dp-mode 4) (_temp-scale 10))
   "Constructor: connect to a thermostat device.  DP numbers and temp-scale
    (divisor for raw values, e.g. 10 means device sends 720 for 72.0)
    are overridable."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "ThermostatDevice: connect failed to " address)))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "ThermostatDevice: connect failed to " host)))
   (setq dp-switch _dp-switch)
   (setq dp-target _dp-target)
   (setq dp-current _dp-current)
@@ -449,11 +449,11 @@
 
 (new TuyaDevice 'SocketDevice)
 
-(define (SocketDevice:SocketDevice _version _address _id _local-key)
+(define (SocketDevice:SocketDevice _version _host _id _local-key)
   "Constructor: connect to an energy-monitoring socket device."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "SocketDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "SocketDevice: connect failed to " host))))
 
 (define (SocketDevice:get-energy)
   "Query status and return assoc-list of current (mA), power (W), voltage (V)."
@@ -484,11 +484,11 @@
 
 (new TuyaDevice 'ClimateDevice)
 
-(define (ClimateDevice:ClimateDevice _version _address _id _local-key)
+(define (ClimateDevice:ClimateDevice _version _host _id _local-key)
   "Constructor: connect to a portable AC / climate device."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "ClimateDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "ClimateDevice: connect failed to " host))))
 
 (define (ClimateDevice:set-temperature temp)
   "Set target temperature (integer, in device's current unit)."
@@ -531,11 +531,11 @@
 
 (new TuyaDevice 'DoorbellDevice)
 
-(define (DoorbellDevice:DoorbellDevice _version _address _id _local-key)
+(define (DoorbellDevice:DoorbellDevice _version _host _id _local-key)
   "Constructor: connect to a video doorbell device."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "DoorbellDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "DoorbellDevice: connect failed to " host))))
 
 (define (DoorbellDevice:set-volume vol)
   "Set device volume (1-10).  DP 160."
@@ -568,12 +568,12 @@
 
 (new TuyaDevice 'IRRemoteControlDevice)
 
-(define (IRRemoteControlDevice:IRRemoteControlDevice _version _address _id _local-key (_control-type 2))
+(define (IRRemoteControlDevice:IRRemoteControlDevice _version _host _id _local-key (_control-type 2))
   "Constructor: connect to an IR remote control device.
    control-type: 1 (older, DP 201/202) or 2 (newer, DP 1-13)."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "IRRemoteControlDevice: connect failed to " address)))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "IRRemoteControlDevice: connect failed to " host)))
   (setq control-type _control-type))
 
 (define (IRRemoteControlDevice:study-start)
@@ -622,11 +622,11 @@
 
 (new TuyaDevice 'InverterHeatPumpDevice)
 
-(define (InverterHeatPumpDevice:InverterHeatPumpDevice _version _address _id _local-key)
+(define (InverterHeatPumpDevice:InverterHeatPumpDevice _version _host _id _local-key)
   "Constructor: connect to an inverter heat pump device."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "InverterHeatPumpDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "InverterHeatPumpDevice: connect failed to " host))))
 
 (define (InverterHeatPumpDevice:set-target-temp temp)
   "Set target water temperature (integer, in device's current unit)."
@@ -666,11 +666,11 @@
 
 (new TuyaDevice 'PresenceDetectorDevice)
 
-(define (PresenceDetectorDevice:PresenceDetectorDevice _version _address _id _local-key)
+(define (PresenceDetectorDevice:PresenceDetectorDevice _version _host _id _local-key)
   "Constructor: connect to a presence detector device."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "PresenceDetectorDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "PresenceDetectorDevice: connect failed to " host))))
 
 (define (PresenceDetectorDevice:set-sensitivity val)
   "Set detection sensitivity (int)."
@@ -747,11 +747,11 @@
 
 (new TuyaDevice 'BlanketDevice)
 
-(define (BlanketDevice:BlanketDevice _version _address _id _local-key)
+(define (BlanketDevice:BlanketDevice _version _host _id _local-key)
   "Constructor: connect to a dual-zone electric blanket."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "BlanketDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "BlanketDevice: connect failed to " host))))
 
 (define (BlanketDevice:set-body-level n)
   "Set body heat level (0-6).  Maps to device strings level_1..level_7."
@@ -779,7 +779,7 @@
     (when resp
       (let (parsed (json-parse resp))
         (when parsed
-          (let (dps (lookup "dps" parsed) raw (when dps (lookup "14" dps)))
+          (letn (dps (lookup "dps" parsed) raw (when dps (lookup "14" dps)))
             (when raw (- (int (slice raw 6)) 1))))))))
 
 (define (BlanketDevice:get-feet-level)
@@ -788,7 +788,7 @@
     (when resp
       (let (parsed (json-parse resp))
         (when parsed
-          (let (dps (lookup "dps" parsed) raw (when dps (lookup "15" dps)))
+          (letn (dps (lookup "dps" parsed) raw (when dps (lookup "15" dps)))
             (when raw (- (int (slice raw 6)) 1))))))))
 
 (define (BlanketDevice:get-body-time)
@@ -797,7 +797,7 @@
     (when resp
       (let (parsed (json-parse resp))
         (when parsed
-          (let (dps (lookup "dps" parsed) raw (when dps (lookup "16" dps)))
+          (letn (dps (lookup "dps" parsed) raw (when dps (lookup "16" dps)))
             (when raw (int (chop raw)))))))))
 
 (define (BlanketDevice:get-feet-time)
@@ -806,7 +806,7 @@
     (when resp
       (let (parsed (json-parse resp))
         (when parsed
-          (let (dps (lookup "dps" parsed) raw (when dps (lookup "17" dps)))
+          (letn (dps (lookup "dps" parsed) raw (when dps (lookup "17" dps)))
             (when raw (int (chop raw)))))))))
 
 
@@ -825,11 +825,11 @@
 
 (new TuyaDevice 'FloorFanDevice)
 
-(define (FloorFanDevice:FloorFanDevice _version _address _id _local-key)
+(define (FloorFanDevice:FloorFanDevice _version _host _id _local-key)
   "Constructor: connect to a floor fan device."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "FloorFanDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "FloorFanDevice: connect failed to " host))))
 
 (define (FloorFanDevice:set-speed n)
   "Set fan speed (1-5)."
@@ -854,7 +854,7 @@
     (when resp
       (let (parsed (json-parse resp))
         (when parsed
-          (let (dps (lookup "dps" parsed) raw (when dps (lookup "2" dps)))
+          (letn (dps (lookup "dps" parsed) raw (when dps (lookup "2" dps)))
             (when raw (int raw))))))))
 
 
@@ -872,12 +872,12 @@
 
 (new TuyaDevice 'RFRemoteControlDevice)
 
-(define (RFRemoteControlDevice:RFRemoteControlDevice _version _address _id _local-key (_control-type 2))
+(define (RFRemoteControlDevice:RFRemoteControlDevice _version _host _id _local-key (_control-type 2))
   "Constructor: connect to an RF remote control device.
    control-type: 1 (older, DP 201) or 2 (newer, DP 1-13)."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "RFRemoteControlDevice: connect failed to " address)))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "RFRemoteControlDevice: connect failed to " host)))
   (setq control-type _control-type))
 
 (define (RFRemoteControlDevice:rf-study-start)
@@ -942,17 +942,17 @@
 
 (new TuyaDevice 'WiFiDualMeterDevice)
 
-(define (WiFiDualMeterDevice:WiFiDualMeterDevice _version _address _id _local-key)
+(define (WiFiDualMeterDevice:WiFiDualMeterDevice _version _host _id _local-key)
   "Constructor: connect to a dual-channel WiFi energy meter."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "WiFiDualMeterDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "WiFiDualMeterDevice: connect failed to " host))))
 
 (define (WiFiDualMeterDevice:get-all)
   "Read all meter values.  Returns assoc-list with decoded units."
   (let (resp (status))
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps
           (list
             (list "power_A_W"        (div (or (lookup "101" dps) 0) 10.0))
@@ -977,14 +977,14 @@
   "Read total power in watts."
   (let (resp (status))
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps (div (or (lookup "115" dps) 0) 10.0))))))
 
 (define (WiFiDualMeterDevice:get-voltage)
   "Read AC voltage in volts."
   (let (resp (status))
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps (div (or (lookup "112" dps) 0) 10.0))))))
 
 
@@ -1003,11 +1003,11 @@
 
 (new TuyaDevice 'TowelRailHeaterDevice)
 
-(define (TowelRailHeaterDevice:TowelRailHeaterDevice _version _address _id _local-key)
+(define (TowelRailHeaterDevice:TowelRailHeaterDevice _version _host _id _local-key)
   "Constructor: connect to a towel rail heater."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "TowelRailHeaterDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "TowelRailHeaterDevice: connect failed to " host))))
 
 (define (TowelRailHeaterDevice:set-temp temp-c)
   "Set target temperature in Celsius (e.g. 45.0)."
@@ -1017,7 +1017,7 @@
   "Read current temperature in Celsius.  Returns float or nil."
   (let (resp (status))
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps (div (or (lookup "24" dps) 0) 10.0))))))
 
 (define (TowelRailHeaterDevice:set-mode mode)
@@ -1051,11 +1051,11 @@
 
 (new TuyaDevice 'AtorchTemperatureControllerDevice)
 
-(define (AtorchTemperatureControllerDevice:AtorchTemperatureControllerDevice _version _address _id _local-key)
+(define (AtorchTemperatureControllerDevice:AtorchTemperatureControllerDevice _version _host _id _local-key)
   "Constructor: connect to an ATORCH S1TW temperature controller."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "AtorchTemperatureControllerDevice: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "AtorchTemperatureControllerDevice: connect failed to " host))))
 
 (define (AtorchTemperatureControllerDevice:set-temp temp-c)
   "Set target temperature in Celsius."
@@ -1065,7 +1065,7 @@
   "Read current temperature in Celsius.  Returns float or nil."
   (let (resp (status))
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps (div (or (lookup "3" dps) 0) 10.0))))))
 
 (define (AtorchTemperatureControllerDevice:set-mode mode)
@@ -1080,14 +1080,14 @@
   "Read current power draw in watts."
   (let (resp (status))
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps (or (lookup "19" dps) 0))))))
 
 (define (AtorchTemperatureControllerDevice:get-energy)
   "Read accumulated energy in kWh.  Returns float or nil."
   (let (resp (status))
     (when resp
-      (let (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
+      (letn (parsed (json-parse resp) dps (when parsed (lookup "dps" parsed)))
         (when dps (div (or (lookup "21" dps) 0) 100.0))))))
 
 
@@ -1115,11 +1115,11 @@
 
 (new TuyaDevice 'ColorfulX7Device)
 
-(define (ColorfulX7Device:ColorfulX7Device _version _address _id _local-key)
+(define (ColorfulX7Device:ColorfulX7Device _version _host _id _local-key)
   "Constructor: connect to a Colorful-X7 LED music controller."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "ColorfulX7Device: connect failed to " address))))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "ColorfulX7Device: connect failed to " host))))
 
 (define (ColorfulX7Device:set-scene n)
   "Set scene number (1-180)."
@@ -1198,12 +1198,12 @@
 
 (new TuyaDevice 'SoriaInverterDevice)
 
-(define (SoriaInverterDevice:SoriaInverterDevice _version _address _id _local-key)
+(define (SoriaInverterDevice:SoriaInverterDevice _version _host _id _local-key)
   "Constructor: connect to a Soria solar micro-inverter and enable
    persistent async mode for TLV frame reception."
-  (setq id _id  address _address  local-key _local-key  version _version)
-  (setq handle (tuya:create id address local-key version))
-  (unless handle (throw (string "SoriaInverterDevice: connect failed to " address)))
+  (setq id _id  host _host  local-key _local-key  version _version)
+  (setq handle (tuya:create id host local-key version))
+  (unless handle (throw (string "SoriaInverterDevice: connect failed to " host)))
   (tuya:set-async-mode handle true))
 
 (define (SoriaInverterDevice:poll-frame)

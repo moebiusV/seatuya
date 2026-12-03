@@ -38,8 +38,8 @@
 
 (define (json-get-string json key)
   "Extract a string value for key from JSON. Returns string or nil."
-  (let (needle (string "\"" key "\"")
-        pos (find needle json))
+  (letn (needle (string "\"" key "\"")
+         pos (find needle json))
     (when pos
       (let (p (+ pos (length needle)))
         (while (and (< p (length json))
@@ -53,8 +53,8 @@
 
 (define (json-get-bool json key)
   "Check if key has value true in JSON."
-  (let (needle (string "\"" key "\"")
-        pos (find needle json))
+  (letn (needle (string "\"" key "\"")
+         pos (find needle json))
     (when pos
       (let (p (+ pos (length needle)))
         (while (and (< p (length json))
@@ -116,18 +116,18 @@
     (let (ts (string (int (* (date-value) 1000))))
 
       ;; String to sign
-      (let (content-hash (crypto:sha256 (or body ""))
-            sign-str (string (cloud "api_key")
-                             (if (cloud "token") (cloud "token") "")
-                             ts
-                             method "\n"
-                             content-hash "\n"
-                             "\n"
-                             path))
+      (letn (content-hash (crypto:sha256 (or body ""))
+             sign-str (string (cloud "api_key")
+                              (if (cloud "token") (cloud "token") "")
+                              ts
+                              method "\n"
+                              content-hash "\n"
+                              "\n"
+                              path))
 
         ;; HMAC-SHA256
-        (let (hmac-raw (crypto:hmac-sha256 (cloud "api_secret") sign-str)
-              signature (crypto:to-upper-hex hmac-raw))
+        (letn (hmac-raw (crypto:hmac-sha256 (cloud "api_secret") sign-str)
+               signature (crypto:to-upper-hex hmac-raw))
 
           ;; Headers
           (let (headers (list
@@ -185,15 +185,15 @@
             (when (>= p (length resp)) (throw devices))
             (let (end (json-skip-object resp p))
               (unless end (throw devices))
-              (let (obj (slice resp p (- end p))
-                    dev (list
-                      (list "id"         (or (json-get-string obj "id") ""))
-                      (list "name"       (or (json-get-string obj "name") ""))
-                      (list "key"        (or (json-get-string obj "local_key") ""))
-                      (list "product_id" (or (json-get-string obj "product_id") ""))
-                      (list "sub"        (json-get-bool obj "sub"))
-                      (list "ip"         "")
-                      (list "version"    "")))
+              (letn (obj (slice resp p (- end p))
+                     dev (list
+                       (list "id"         (or (json-get-string obj "id") ""))
+                       (list "name"       (or (json-get-string obj "name") ""))
+                       (list "key"        (or (json-get-string obj "local_key") ""))
+                       (list "product_id" (or (json-get-string obj "product_id") ""))
+                       (list "sub"        (json-get-bool obj "sub"))
+                       (list "ip"         "")
+                       (list "version"    "")))
                 (when (!= (lookup "id" dev) "")
                   (push dev devices -1)))
               (setq p end)))
@@ -225,9 +225,9 @@
         (when (net-select sock "r" 1000000)
           (let (result (net-receive-from sock 1024))
             (when result
-              (let (data     (result 1)
-                    sender   (result 0)
-                    json-str (extract-json-from-frame data))
+              (letn (data     (result 1)
+                     sender   (result 0)
+                     json-str (extract-json-from-frame data))
                 (when json-str
                   (let (info (json-parse json-str))
                     (when (and info (lookup "gwId" info))
@@ -261,9 +261,9 @@
         (when (net-select sock "r" 1000000)
           (let (result (net-receive-from sock 1024))
             (when result
-              (let (data     (result 1)
-                    sender   (result 0)
-                    json-str (extract-json-from-frame data))
+              (letn (data     (result 1)
+                     sender   (result 0)
+                     json-str (extract-json-from-frame data))
                 (when json-str
                   (let (info (json-parse json-str))
                     (when (and info (lookup "gwId" info))
@@ -366,7 +366,9 @@
 ;; ----------------------------------------------------------------
 
 (define (parse-args)
-  (let (args   (rest (main-args))
+  ;; (main-args) is ("newlisp" SCRIPT OPTION ...), run as newlisp SCRIPT or by its #! line;
+  ;; argv, not args, which is newLISP's own (protected) function
+  (let (argv   (2 (main-args))
         result (list '("api_key" "")
                      '("api_secret" "")
                      '("api_region" "")
@@ -379,20 +381,20 @@
                      '("token" nil)
                      '("host" nil))
         i 0)
-    (while (< i (length args))
-      (let (a (args i))
+    (while (< i (length argv))
+      (let (a (argv i))
         (cond
-          ((= a "-k") (inc i) (setf (assoc "api_key" result) (list "api_key" (args i))))
-          ((= a "-s") (inc i) (setf (assoc "api_secret" result) (list "api_secret" (args i))))
-          ((= a "-r") (inc i) (setf (assoc "api_region" result) (list "api_region" (args i))))
-          ((= a "-i") (inc i) (setf (assoc "api_device_id" result) (list "api_device_id" (args i))))
-          ((= a "-c") (inc i) (setf (assoc "config_file" result) (list "config_file" (args i))))
-          ((= a "-o") (inc i) (setf (assoc "device_file" result) (list "device_file" (args i))))
-          ((= a "-t") (inc i) (setf (assoc "scan_timeout" result) (list "scan_timeout" (int (args i)))))
+          ((= a "-k") (inc i) (setf (assoc "api_key" result) (list "api_key" (argv i))))
+          ((= a "-s") (inc i) (setf (assoc "api_secret" result) (list "api_secret" (argv i))))
+          ((= a "-r") (inc i) (setf (assoc "api_region" result) (list "api_region" (argv i))))
+          ((= a "-i") (inc i) (setf (assoc "api_device_id" result) (list "api_device_id" (argv i))))
+          ((= a "-c") (inc i) (setf (assoc "config_file" result) (list "config_file" (argv i))))
+          ((= a "-o") (inc i) (setf (assoc "device_file" result) (list "device_file" (argv i))))
+          ((= a "-t") (inc i) (setf (assoc "scan_timeout" result) (list "scan_timeout" (int (argv i)))))
           ((= a "-N") (setf (assoc "no_cloud" result) (list "no_cloud" true)))
           ((= a "-y") (setf (assoc "assume_yes" result) (list "assume_yes" true)))
           ((or (= a "-h") (= a "--help"))
-           (println "Usage: " ((main-args) 0) " [options]"
+           (println "Usage: " ((main-args) 1) " [options]"
                     "\n"
                     "\nTuya device setup wizard (clone of tinytuya wizard)."
                     "\nFetches device list and local keys from the Tuya Cloud API,"
@@ -420,12 +422,12 @@
 ;; ----------------------------------------------------------------
 
 (define (main)
-  (let (cloud       (parse-args)
-        config-file (lookup "config_file" cloud)
-        device-file (lookup "device_file" cloud)
-        timeout     (lookup "scan_timeout" cloud)
-        no-cloud    (lookup "no_cloud" cloud)
-        assume-yes  (lookup "assume_yes" cloud))
+  (letn (cloud       (parse-args)
+         config-file (lookup "config_file" cloud)
+         device-file (lookup "device_file" cloud)
+         timeout     (lookup "scan_timeout" cloud)
+         no-cloud    (lookup "no_cloud" cloud)
+         assume-yes  (lookup "assume_yes" cloud))
 
     (println (format "seatuya setup wizard [%s]\n" (tuya:version)))
 

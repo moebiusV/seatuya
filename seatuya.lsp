@@ -162,10 +162,10 @@
 (define (version)
   (get-string (tuya_version)))
 
-(define (create device-id address local-key ver)
+(define (create device-id host local-key ver)
   "Create handle, store credentials, connect, and negotiate session.
    Returns handle or nil on failure."
-  (let (ptr (tuya_create device-id address local-key ver))
+  (let (ptr (tuya_create device-id host local-key ver))
     (if (!= ptr 0) ptr nil)))
 
 (define (alloc ver)
@@ -251,8 +251,8 @@
 ;; ---- low-level message functions (still available for advanced use) ----
 
 (define (build-message dev cmd payload key)
-  (let (buf (dup "\000" BUFSIZE)
-        n   (tuya_build_message dev buf cmd payload key))
+  (letn (buf (dup "\000" BUFSIZE)
+         n   (tuya_build_message dev buf cmd payload key))
     (if (> n 0) (slice buf 0 n) nil)))
 
 (define (decode-message dev buf key)
@@ -265,8 +265,8 @@
   (tuya_send dev buf (length buf)))
 
 (define (tuya:receive dev (maxsize BUFSIZE) (minsize 0))
-  (let (buf (dup "\000" maxsize)
-        n   (tuya_receive dev buf maxsize minsize))
+  (letn (buf (dup "\000" maxsize)
+         n   (tuya_receive dev buf maxsize minsize))
     (if (> n 0) (slice buf 0 n) nil)))
 
 ;; ---- high-level convenience functions ----
