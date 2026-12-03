@@ -1,0 +1,5 @@
+[sousvide] device_id=eb0123456789abcdefgh
+[sousvide] local_key=0123456789abcdef
+[sousvide] ip=192.168.1.50
+[sousvide] mac=aa:bb:cc:dd:ee:ff
+[sousvide] version=3.5

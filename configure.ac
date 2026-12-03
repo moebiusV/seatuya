@@ -9,6 +9,10 @@ AM_INIT_AUTOMAKE([foreign subdir-objects -Wall -Werror])
 # Programs
 AC_PROG_CC
 AC_PROG_CXX
+
+# newLISP, for make check to try seatuya.lsp's tuya:conf-* (skipped without it)
+AC_PATH_PROG([NEWLISP], [newlisp])
+AM_CONDITIONAL([HAVE_NEWLISP], [test -n "$NEWLISP"])
 AM_PROG_AR
 LT_INIT
 

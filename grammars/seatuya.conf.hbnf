@@ -1,0 +1,148 @@
+; seatuya.conf -- the devices' credentials, as an hbnf grammar.  seatuya.conf(5) says the same.
+;
+; This is the source of src/seatuya_conf.c, which was generated from it by the hbnf parser
+; generator meta compiler (https://github.com/moebiusV/hbnf).  The package does not need hbnf to be
+; built: the generated file is committed.  Regenerate it with
+;
+;     make regen-parsers HBNF=/path/to/hbnf HBNF_TEMPLATES=/path/to/hbnf/templates
+;
+; which runs tools/regen-parsers.sh, in short:  hbnf grammars/seatuya.conf.hbnf --backend=c
+;
+; The file is TOML 1.0, read by toml.hbnf (hbnf's own TOML grammar, included unchanged).  The C
+; below walks the tree it builds and keeps, for each table:
+;
+;   [NAME]                  a device; sousctl(1) and sousvide-ramp read [sousvide]
+;     device_id = STRING    the device's id
+;     local_key = STRING    its local key
+;     ip = STRING           its address
+;     mac = STRING          its MAC address
+;     version = STRING      its protocol version; a float (3.5) or an integer is kept as written
+;
+; Anything else TOML allows is refused, with the line and column: a key before the first table,
+; an unknown key, a key or a table given twice, a value of another type, [[NAME]], dotted keys.
+
+language C
+include "toml.hbnf"
+
+{
+#include "tuya_conf_internal.h"
+
+static const char *const sc_keys[] = { "device_id", "local_key", "ip", "mac", "version" };
+enum { SC_NKEYS = sizeof sc_keys / sizeof sc_keys[0], SC_VERSION = 4 };
+
+struct sc_walk {
+	tuya_conf_t *conf;
+	const char *path, *text;
+	char *table;        /* the table being read; NULL before the first */
+	unsigned seen;      /* its keys given so far, a bit each */
+	char **tables;      /* every table so far */
+	size_t ntables;
+};
+
+static int sc_fail(struct sc_walk *w, hbnf_str at, const char *fmt, const char *arg)
+{
+	return tuya_conf_fail(w->conf, w->path, w->text, hbnf_sp(at), fmt, arg);
+}
+
+/* a key: bare as written, or quoted, as a string */
+static char *sc_key(hbnf_str v)
+{
+	const char *s = hbnf_sp(v);
+	if (s[0] == '"' || s[0] == '\'')
+		return tuya_conf_unquote(s, hbnf_sn(v));
+	return tuya_conf_strndup(s, hbnf_sn(v));
+}
+
+static int sc_keyval(struct sc_walk *w, const keyval_t *kv)
+{
+	hbnf_str at = kv->key.simple;
+	const value_t *v = &kv->value;
+	char *k, *val;
+	size_t i;
+	int r = 0;
+
+	if (kv->key.key_1.head)
+		return sc_fail(w, at, "%s", "dotted keys are not used in seatuya.conf");
+	k = sc_key(at);
+	for (i = 0; i < SC_NKEYS && strcmp(k, sc_keys[i]) != 0; i++)
+		;
+	if (!w->table)
+		r = sc_fail(w, at, "%s is before the first table: a device's keys go in its [table]", k);
+	else if (i == SC_NKEYS)
+		r = sc_fail(w, at, "unknown key %s", k);
+	else if (w->seen & 1u << i)
+		r = sc_fail(w, at, "%s is given twice", k);
+	else if (v->_alt == 1) {                                   /* a string */
+		val = tuya_conf_unquote(hbnf_sp(v->string), hbnf_sn(v->string));
+		tuya_conf_put(w->conf, w->table, k, val);
+	} else if (i == SC_VERSION && (v->_alt == 4 || v->_alt == 5)) {   /* real, integer */
+		hbnf_str t = v->_alt == 4 ? v->real : v->integer;
+		tuya_conf_put(w->conf, w->table, k, tuya_conf_strndup(hbnf_sp(t), hbnf_sn(t)));
+	} else
+		r = sc_fail(w, at, i == SC_VERSION ? "%s must be a string or a number" : "%s must be a string", k);
+	if (i < SC_NKEYS)
+		w->seen |= 1u << i;
+	free(k);
+	return r;
+}
+
+static int sc_table(struct sc_walk *w, const table_t *t)
+{
+	hbnf_str at = t->key.simple;
+	char *k, **tables;
+	size_t i;
+
+	if (t->kind == TABLE_OP1)
+		return sc_fail(w, at, "%s", "[[...]], an array of tables, is not used in seatuya.conf");
+	if (t->key.key_1.head)
+		return sc_fail(w, at, "%s", "a dotted table name is not used in seatuya.conf");
+	k = sc_key(at);
+	for (i = 0; i < w->ntables; i++)
+		if (strcmp(w->tables[i], k) == 0) {
+			int r = sc_fail(w, at, "table [%s] is given twice", k);
+			free(k);
+			return r;
+		}
+	if (!(tables = realloc(w->tables, (w->ntables + 1) * sizeof *tables))) {
+		perror("seatuya");
+		abort();
+	}
+	w->tables = tables;
+	w->tables[w->ntables++] = k;
+	w->table = k;
+	w->seen = 0;
+	return 0;
+}
+
+static int sc_expr(struct sc_walk *w, const expr_t *e)
+{
+	return e->_alt == 1 ? sc_keyval(w, &e->keyval) : sc_table(w, &e->table);
+}
+
+int tuya_conf_walk_toml(tuya_conf_t *conf, const char *path, const char *text)
+{
+	struct sc_walk w = { conf, path, text, NULL, 0, NULL, 0 };
+	toml_t tree;
+	char perr[1024];
+	size_t line = 0, col = 0, i;
+	const struct toml_1_s *a;
+	const struct toml_2_s *b;
+	const struct toml_2_1_s *c;
+	int r = 0;
+
+	if (!parse_text(text, &tree, perr, sizeof perr, &line, &col)) {
+		free_arena();
+		return tuya_conf_fail_parse(conf, path, line, col, perr);
+	}
+	for (a = tree.toml_1.head; a && !r; a = a->_link)
+		r = sc_expr(&w, &a->expr);
+	for (b = tree.toml_2.head; b && !r; b = b->_link)
+		for (c = b->toml_2_1.head; c && !r; c = c->_link)
+			r = sc_expr(&w, &c->expr);
+	free_toml(&tree);
+	for (i = 0; i < w.ntables; i++)
+		free(w.tables[i]);
+	free(w.tables);
+	return r;
+}
+}

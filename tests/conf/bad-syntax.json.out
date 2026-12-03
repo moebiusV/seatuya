@@ -1,0 +1,6 @@
+error: bad-syntax.json:2:1: expected `}`, found end of input
+  
+  ^
+  1:1:0: the object that begins here is not finished:
+  {"apiKey": "a"
+  ^

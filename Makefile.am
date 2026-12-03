@@ -8,6 +8,11 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL fetch-deps.sh \
 	find-lib.lsp \
 	libtls.lsp \
 	crypto.lsp \
+	grammars/seatuya.conf.hbnf grammars/tinytuya.json.hbnf \
+	grammars/toml.hbnf grammars/toml-tokens.hbnf \
+	grammars/json.hbnf grammars/json-tokens.hbnf \
+	grammars/common.hbnf grammars/ascii.hbnf \
+	tools/regen-parsers.sh \
 	dist/rpm/seatuya.spec \
 	dist/debian/control \
 	dist/debian/rules \
@@ -36,4 +41,13 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL fetch-deps.sh \
 	dist/slackware/slack-desc \
 	dist/slackware/seatuya.info
 
-dist_man_MANS = seatuya.3
+dist_man_MANS = seatuya.3 seatuya.conf.5 tinytuya.json.5
+
+# for the maintainer only: regenerate src/seatuya_conf.c and src/tinytuya_conf.c from grammars/
+# (needs hbnf, which the build does not):
+#     make regen-parsers HBNF=/path/to/hbnf HBNF_TEMPLATES=/path/to/hbnf/templates
+HBNF = hbnf
+HBNF_TEMPLATES =
+regen-parsers:
+	HBNF='$(HBNF)' HBNF_TEMPLATES='$(HBNF_TEMPLATES)' sh $(srcdir)/tools/regen-parsers.sh
+.PHONY: regen-parsers

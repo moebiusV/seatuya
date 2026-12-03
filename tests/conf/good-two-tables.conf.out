@@ -1,0 +1,6 @@
+[sousvide] device_id=dev1
+[sousvide] local_key=k
+[sousvide] ip=10.0.0.2
+[sousvide] version=3.4
+[kettle] device_id=dev2
+[kettle] version=3

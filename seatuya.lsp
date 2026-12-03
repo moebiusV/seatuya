@@ -60,6 +60,11 @@
 (import LIB "tuya_status")
 (import LIB "tuya_heartbeat")
 (import LIB "tuya_free_string")
+(import LIB "tuya_conf_load")
+(import LIB "tuya_conf_load_tinytuya")
+(import LIB "tuya_conf_error")
+(import LIB "tuya_conf_get")
+(import LIB "tuya_conf_free")
 
 ;; ---- constants: command types ----
 
@@ -292,5 +297,30 @@
 (define (heartbeat dev)
   "Send a heartbeat to the device."
   (consume-cstr (tuya_heartbeat dev)))
+
+;; ---- configuration files (seatuya.conf(5), tinytuya.json(5)) ----
+;; Read by the parsers hbnf generates in libseatuya; nothing is parsed here.
+
+(define (conf-load path)
+  "Read seatuya.conf (TOML) at PATH; returns a handle for conf-get, conf-error, conf-free."
+  (tuya_conf_load path))
+
+(define (conf-load-tinytuya path)
+  "Read tinytuya.json at PATH; returns a handle as conf-load does."
+  (tuya_conf_load_tinytuya path))
+
+(define (conf-error conf)
+  "nil when the file was read, else \"FILE:LINE:COL: why\"."
+  (let (ptr (tuya_conf_error conf))
+    (if (!= ptr 0) (get-string ptr) nil)))
+
+(define (conf-get conf table key)
+  "The value of KEY in [TABLE] (TABLE nil for tinytuya.json), or nil."
+  (let (ptr (tuya_conf_get conf (or table 0) key))
+    (if (!= ptr 0) (get-string ptr) nil)))
+
+(define (conf-free conf)
+  "Free a handle from conf-load or conf-load-tinytuya."
+  (tuya_conf_free conf))
 
 (context MAIN)

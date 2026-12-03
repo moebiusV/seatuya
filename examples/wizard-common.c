@@ -824,21 +824,31 @@ udp_discover(struct tuya_device *devices, int count, int capacity,
 /*  Config file I/O                                                   */
 /* ------------------------------------------------------------------ */
 
-static void
+/* tinytuya.json(5), read by the parser hbnf generates in libseatuya; no file: no credentials yet */
+static int
 load_config(const char *path, struct tuya_cloud *cloud)
 {
-	FILE *fp = fopen(path, "r");
-	if (!fp) return;
+	static const char *const keys[] = { "apiKey", "apiSecret", "apiRegion", "apiDeviceID" };
+	char *dst[] = { cloud->api_key, cloud->api_secret, cloud->api_region, cloud->api_device_id };
+	const size_t size[] = { sizeof(cloud->api_key), sizeof(cloud->api_secret),
+	    sizeof(cloud->api_region), sizeof(cloud->api_device_id) };
+	tuya_conf_t *conf;
+	const char *v;
+	size_t i;
 
-	char buf[MAX_BUF];
-	size_t n = fread(buf, 1, sizeof(buf) - 1, fp);
-	buf[n] = '\0';
-	fclose(fp);
-
-	json_get_string(buf, "apiKey", cloud->api_key, sizeof(cloud->api_key));
-	json_get_string(buf, "apiSecret", cloud->api_secret, sizeof(cloud->api_secret));
-	json_get_string(buf, "apiRegion", cloud->api_region, sizeof(cloud->api_region));
-	json_get_string(buf, "apiDeviceID", cloud->api_device_id, sizeof(cloud->api_device_id));
+	if (access(path, F_OK) != 0)
+		return 0;
+	conf = tuya_conf_load_tinytuya(path);
+	if (tuya_conf_error(conf) != NULL) {
+		fprintf(stderr, "error: %s\n", tuya_conf_error(conf));
+		tuya_conf_free(conf);
+		return -1;
+	}
+	for (i = 0; i < sizeof(keys) / sizeof(keys[0]); i++)
+		if ((v = tuya_conf_get(conf, NULL, keys[i])) != NULL)
+			snprintf(dst[i], size[i], "%s", v);
+	tuya_conf_free(conf);
+	return 0;
 }
 
 static void
@@ -1000,7 +1010,8 @@ wizard_main(int argc, char *argv[])
 	printf("seatuya setup wizard [%s]\n\n", tuya_version());
 
 	/* Load saved credentials */
-	load_config(config_file, &cloud);
+	if (load_config(config_file, &cloud) != 0)
+		return 1;
 
 	struct tuya_device *devices = calloc(MAX_DEVICES, sizeof(*devices));
 	int device_count = 0;

@@ -1,0 +1,1 @@
+error: bad-array-table.conf:1:3: [[...]], an array of tables, is not used in seatuya.conf

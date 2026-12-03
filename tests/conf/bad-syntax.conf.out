@@ -1,0 +1,3 @@
+error: bad-syntax.conf:2:6: expected one of string, `false` or `true`, date-time, real, integer, `[`, `{`, found "
+  ip = "unterminated
+       ^

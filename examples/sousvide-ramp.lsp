@@ -5,14 +5,14 @@
 ; Usage:
 ;   sousvide-ramp.lsp [options]
 ;
-; Reads device credentials from $XDG_CONFIG_HOME/seatuya/config
-; (defaults to ~/.config/seatuya/config), INI-style:
+; Reads device credentials from $XDG_CONFIG_HOME/seatuya/seatuya.conf
+; (defaults to ~/.config/seatuya/seatuya.conf), TOML, seatuya.conf(5):
 ;
 ;   [sousvide]
-;   device_id = <your device id>
-;   local_key = <your local key>
-;   ip        = <device IP or hostname>
-;   version   = 3.3
+;   device_id = "<your device id>"
+;   local_key = "<your local key>"
+;   ip        = "<device IP or hostname>"
+;   version   = "3.3"
 ;
 ; Default behaviour (no arguments):
 ;   Start at 90 F, ramp to 145 F over 45 minutes.
@@ -115,36 +115,37 @@
 ;;  Config file reader
 ;; ----------------------------------------------------------------
 
-(define (default-config-path)
+(define (config-dir)
+  ;; XDG: a relative XDG_CONFIG_HOME is ignored
   (let (xdg (env "XDG_CONFIG_HOME"))
-    (if (and xdg (!= xdg ""))
-      (string xdg "/seatuya/config")
-      (string (env "HOME") "/.config/seatuya/config"))))
+    (if (and xdg (starts-with xdg "/"))
+      (string xdg "/seatuya")
+      (string (env "HOME") "/.config/seatuya"))))
+
+(define (default-config-path)
+  (let (path (string (config-dir) "/seatuya.conf")
+        old  (string (config-dir) "/config"))
+    (when (and (not (file? path)) (file? old))
+      (println "note: " old " is no longer read; its settings go in " path
+               ", see seatuya.conf(5)"))
+    path))
 
 (define (read-config path)
-  "Read INI config, return assoc-list of [sousvide] keys or nil on error."
-  (unless (file? path)
-    (println "error: cannot open " path)
-    (exit 1))
-  (let (lines      (parse (read-file path) "\n")
-        in-section nil
-        cfg        '())
-    (dolist (line lines)
-      (let (trimmed (trim line))
-        (cond
-          ((or (starts-with trimmed "#")
-               (starts-with trimmed ";")
-               (= trimmed ""))  nil)
-          ((starts-with trimmed "[")
-           (setq in-section (find "[sousvide]" trimmed)))
-          (in-section
-           (let (parts (parse trimmed "=" 2))
-             (when (= (length parts) 2)
-               (push (list (trim (parts 0)) (trim (parts 1))) cfg -1)))))))
+  "Read [sousvide] of seatuya.conf(5) with libseatuya's generated parser; an assoc-list."
+  (let (conf (tuya:conf-load path)
+        cfg  '())
+    (when (tuya:conf-error conf)
+      (println "error: " (tuya:conf-error conf))
+      (tuya:conf-free conf)
+      (exit 1))
+    (dolist (key '("device_id" "local_key" "ip" "mac" "version"))
+      (let (v (tuya:conf-get conf "sousvide" key))
+        (when v (push (list key v) cfg -1))))
+    (tuya:conf-free conf)
     (unless (and (lookup "device_id" cfg)
                  (lookup "local_key" cfg)
                  (lookup "ip" cfg))
-      (println "error: missing device_id, local_key, or ip in [sousvide] section of " path)
+      (println "error: missing device_id, local_key, or ip in [sousvide] of " path)
       (exit 1))
     (unless (lookup "version" cfg)
       (push '("version" "3.3") cfg -1))
@@ -183,7 +184,7 @@
     (format "Usage: %s [-s start_F] [-e end_F] [-t minutes] [-c configfile] [-d] [-n]" prog)
     "\n"
     "\nRamp an Inkbird sous vide from start to end temperature."
-    "\nReads credentials from $XDG_CONFIG_HOME/seatuya/config [sousvide]."
+    "\nReads credentials from [sousvide] in $XDG_CONFIG_HOME/seatuya/seatuya.conf."
     "\n"
     "\nOptions:"
     "\n  -s TEMP   start temperature in Fahrenheit  (default: 90)"

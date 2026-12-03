@@ -291,16 +291,22 @@
 ;; ----------------------------------------------------------------
 
 (define (load-config path)
-  "Load JSON config file. Returns assoc-list or empty list."
+  "Read tinytuya.json(5) with libseatuya's generated parser. Returns assoc-list or empty list."
   (if (not (file? path)) '()
-    (let (buf (read-file path))
-      (list
-        (list "api_key"       (or (json-get-string buf "apiKey") ""))
-        (list "api_secret"    (or (json-get-string buf "apiSecret") ""))
-        (list "api_region"    (or (json-get-string buf "apiRegion") ""))
-        (list "api_device_id" (or (json-get-string buf "apiDeviceID") ""))
-        (list "token"         nil)
-        (list "host"          nil)))))
+    (let (conf (tuya:conf-load-tinytuya path))
+      (when (tuya:conf-error conf)
+        (println "error: " (tuya:conf-error conf))
+        (tuya:conf-free conf)
+        (exit 1))
+      (let (cfg (list
+                  (list "api_key"       (or (tuya:conf-get conf nil "apiKey") ""))
+                  (list "api_secret"    (or (tuya:conf-get conf nil "apiSecret") ""))
+                  (list "api_region"    (or (tuya:conf-get conf nil "apiRegion") ""))
+                  (list "api_device_id" (or (tuya:conf-get conf nil "apiDeviceID") ""))
+                  (list "token"         nil)
+                  (list "host"          nil)))
+        (tuya:conf-free conf)
+        cfg))))
 
 (define (save-config path cloud)
   (let (fp (open path "w"))

@@ -41,3 +41,8 @@ Makefile.in
 devices.json
 tinytuya.json
 *.patch
+
+# make check
+tests/conf_test
+tests/*.log
+tests/*.trs

@@ -4,3 +4,5 @@ lib/libseatuya.so
 lib/libseatuya.so.0
 lib/libseatuya.so.0.0.0
 man/man3/seatuya.3
+man/man5/seatuya.conf.5
+man/man5/tinytuya.json.5

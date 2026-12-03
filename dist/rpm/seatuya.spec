@@ -54,6 +54,8 @@ find %{buildroot} -name '*.la' -delete
 %{_includedir}/seatuya.h
 %{_libdir}/libseatuya.so
 %{_mandir}/man3/seatuya.3*
+%{_mandir}/man5/seatuya.conf.5*
+%{_mandir}/man5/tinytuya.json.5*
 
 %changelog
 # Packager: add your changelog entries below in standard RPM format.

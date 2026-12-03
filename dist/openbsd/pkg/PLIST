@@ -2,3 +2,5 @@
 include/seatuya.h
 lib/libseatuya.so.${LIBseatuya_VERSION}
 man/man3/seatuya.3
+man/man5/seatuya.conf.5
+man/man5/tinytuya.json.5

@@ -1,0 +1,4 @@
+error: bad-syntax-table.conf:1:10: expected one of `.`, `]`, found 
+
+  [sousvide
+           ^

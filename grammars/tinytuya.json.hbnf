@@ -1,0 +1,89 @@
+; tinytuya.json -- the Tuya cloud credentials, as an hbnf grammar.  tinytuya.json(5) says the same.
+;
+; This is the source of src/tinytuya_conf.c, which was generated from it by the hbnf parser
+; generator meta compiler (https://github.com/moebiusV/hbnf).  The package does not need hbnf to be
+; built: the generated file is committed.  Regenerate it with
+;
+;     make regen-parsers HBNF=/path/to/hbnf HBNF_TEMPLATES=/path/to/hbnf/templates
+;
+; which runs tools/regen-parsers.sh, in short:  hbnf grammars/tinytuya.json.hbnf --backend=c
+;
+; The file is JSON (RFC 8259), read by json.hbnf (hbnf's own JSON grammar, included unchanged),
+; in the form the Python tinytuya wizard writes and seatuya's wizards write.  The C below walks
+; the tree it builds and keeps, of the object the file holds:
+;
+;   "apiKey": STRING        the Tuya IoT platform access ID
+;   "apiSecret": STRING     its access secret
+;   "apiRegion": STRING     the data centre: us, eu, cn, in ...
+;   "apiDeviceID": STRING   a device id, to find the account by
+;
+; Refused, with the line and column: a file that is not one object, one of these four that is
+; not a string or is given twice.  Other members are tinytuya's business and are ignored.
+
+language C
+include "json.hbnf"
+
+{
+#include "tuya_conf_internal.h"
+
+static const char *const tj_keys[] = { "apiKey", "apiSecret", "apiRegion", "apiDeviceID" };
+enum { TJ_NKEYS = sizeof tj_keys / sizeof tj_keys[0] };
+
+struct tj_walk {
+	tuya_conf_t *conf;
+	const char *path, *text;
+	unsigned seen;
+};
+
+static int tj_member(struct tj_walk *w, const member_t *m)
+{
+	hbnf_str at = m->string;
+	char *k = tuya_conf_unquote(hbnf_sp(at), hbnf_sn(at));
+	size_t i;
+	int r = 0;
+
+	for (i = 0; i < TJ_NKEYS && strcmp(k, tj_keys[i]) != 0; i++)
+		;
+	if (i == TJ_NKEYS)
+		;                                             /* tinytuya's own */
+	else if (w->seen & 1u << i)
+		r = tuya_conf_fail(w->conf, w->path, w->text, hbnf_sp(at), "%s is given twice", k);
+	else if (m->value._alt != 3)
+		r = tuya_conf_fail(w->conf, w->path, w->text, hbnf_sp(at), "%s must be a string", k);
+	else {
+		w->seen |= 1u << i;
+		tuya_conf_put(w->conf, NULL, k,
+		    tuya_conf_unquote(hbnf_sp(m->value.string), hbnf_sn(m->value.string)));
+	}
+	free(k);
+	return r;
+}
+
+int tuya_conf_walk_json(tuya_conf_t *conf, const char *path, const char *text)
+{
+	struct tj_walk w = { conf, path, text, 0 };
+	json_t tree;
+	char perr[1024];
+	size_t line = 0, col = 0;
+	const struct object_1_s *a;
+	const struct object_1_1_s *b;
+	int r = 0;
+
+	if (!parse_text(text, &tree, perr, sizeof perr, &line, &col)) {
+		free_arena();
+		return tuya_conf_fail_parse(conf, path, line, col, perr);
+	}
+	if (tree._alt != 1)
+		r = tuya_conf_fail(conf, path, text, text + strspn(text, " \t\r\n"), "%s",
+		    "the file must hold one JSON object");
+	else
+		for (a = tree.object.object_1.head; a && !r; a = a->_link) {
+			r = tj_member(&w, &a->member);
+			for (b = a->object_1_1.head; b && !r; b = b->_link)
+				r = tj_member(&w, &b->member);
+		}
+	free_value(&tree);
+	free_arena();
+	return r;
+}
+}
