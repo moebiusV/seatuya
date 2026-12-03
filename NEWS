@@ -13,6 +13,7 @@ Next release (unreleased)
   the water rise.
 - sousctl takes a lock per device, so a second sousctl (which the cooker
   would silently ignore) refuses to start; off warns and is sent anyway.
+- sousctl peek: status without the lock, for use while a ramp or hold runs.
 - sousctl powers the cooker off on SIGHUP (terminal or ssh session closed)
   as it does on SIGINT and SIGTERM.
 - sousvide-ramp.lsp and seatuya-wizard.lsp run again: an unbalanced
