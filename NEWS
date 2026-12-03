@@ -12,7 +12,12 @@ Next release (unreleased)
   target, which is how restarting at a lower temperature could still see
   the water rise.
 - sousctl takes a lock per device, so a second sousctl (which the cooker
-  would silently ignore) refuses to start; off warns and is sent anyway.
+  would obey too, fighting over the target) refuses to start; off warns and
+  is sent anyway.
+- sousctl guards against controller windup, the likely cause of the runaway
+  seen with big loads: the target sent to the cooker is never more than
+  2.0 C above the water, and in a hold, water more than 0.5 C over the
+  target switches the heater off until it is back.
 - sousctl peek: status without the lock, for use while a ramp or hold runs.
 - sousctl powers the cooker off on SIGHUP (terminal or ssh session closed)
   as it does on SIGINT and SIGTERM.
