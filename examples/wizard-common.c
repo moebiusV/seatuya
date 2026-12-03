@@ -333,15 +333,20 @@ tuya_api_call_r(struct tuya_cloud *cloud, const char *method,
 		nheaders++;
 	}
 
-	/* Build Signature-Headers: colon-separated list of header keys */
+	/*
+	 * Signature-Headers names the headers that are signed.  As tinytuya
+	 * does (Cloud._tuyaplatform), that is only Content-type, and only
+	 * when there is a body; client_id, sign, t, sign_method, mode, secret
+	 * and access_token are never signed.  Signing them all made Tuya
+	 * answer "sign invalid".
+	 */
 	sig_headers_buf[0] = '\0';
-	for (int i = 0; i < nheaders; i++) {
-		if (i > 0) strcat(sig_headers_buf, ":");
-		strcat(sig_headers_buf, hkeys[i]);
+	if (body && body[0]) {
+		strcpy(sig_headers_buf, "Content-type");
+		hkeys[nheaders] = "Signature-Headers";
+		hvals[nheaders] = sig_headers_buf;
+		nheaders++;
 	}
-	hkeys[nheaders] = "Signature-Headers";
-	hvals[nheaders] = sig_headers_buf;
-	nheaders++;
 
 	/* Build HMAC payload — tinytuya new sign algorithm */
 	struct strbuf payload;
@@ -355,14 +360,9 @@ tuya_api_call_r(struct tuya_cloud *cloud, const char *method,
 	strbuf_append(&payload, "\n", 1);
 	strbuf_append(&payload, content_hash, strlen(content_hash));
 	strbuf_append(&payload, "\n", 1);
-	/* header lines (all headers except Signature-Headers itself) */
-	for (int i = 0; i < nheaders - 1; i++) {
-		if (strcmp(hkeys[i], "Signature-Headers") == 0) continue;
-		strbuf_append(&payload, hkeys[i], strlen(hkeys[i]));
-		strbuf_append(&payload, ":", 1);
-		strbuf_append(&payload, hvals[i], strlen(hvals[i]));
-		strbuf_append(&payload, "\n", 1);
-	}
+	/* the signed header lines: Content-type only, when there is a body */
+	if (body && body[0])
+		strbuf_append(&payload, "Content-type:application/json\n", 30);
 	strbuf_append(&payload, "\n", 1);
 	strbuf_append(&payload, path, strlen(path));
 
