@@ -204,6 +204,10 @@ static int v33_decode(struct tuya_frame_ctx *fc, const uint8_t *in, int len,
 	 * and the 15-byte sub-header makes it odd.  Check the magic too
 	 * rather than trusting arithmetic alone.
 	 */
+	/* an empty answer (an ack, a heartbeat's reply) has no ciphertext
+	   at all: 28 bytes on the wire */
+	if (plen == 0) { out[0] = '\0'; return 0; }
+
 	if ((in[15] & 1) && plen > V33_EXTRA_HDR &&
 	    body[0] == '3' && body[1] == '.' && body[2] == '3') {
 		body += V33_EXTRA_HDR;

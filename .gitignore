@@ -23,6 +23,10 @@ Makefile.in
 
 # Test binaries
 /tests/test_seatuya
+/tests/test_crypto
+/tests/test_frame
+/tests/test_device
+/tests/test_core_wire
 /tests/fakedev
 /tests/test_wire
 /tests/wire.out

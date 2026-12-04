@@ -381,7 +381,8 @@ int tuya_connect_port(tuya_device_t *d, const char *host, int port)
 	if (!d->device_id[0] || !d->local_key[0]) return fail(d, TUYA_ERR_STATE);
 	if (d->connected) tuya_disconnect(d);
 
-	snprintf(d->host, sizeof d->host, "%s", host);
+	if (host != d->host)            /* tuya_reconnect_rc passes d->host */
+		snprintf(d->host, sizeof d->host, "%s", host);
 	d->port = port ? port : TUYA_DEFAULT_PORT;
 
 	rc = tuya_tcp_connect(d->host, d->port, d->timeout_ms,
@@ -620,6 +621,15 @@ static int exchange(tuya_device_t *d, enum tuya_command cmd, const char *dps)
 
 	if (!d->connected) return fail(d, TUYA_ERR_STATE);
 
+	/* whole frames that came before the request cannot answer it (a
+	   push, or a late reply to an earlier one): let them go; the start
+	   of a frame still arriving stays, to keep the stream in step */
+	for (;;) {
+		n = tuya_frame_size(d->rx, d->rxlen);
+		if (n <= 0 || n > d->rxlen) break;
+		drop_frame(d, n);
+	}
+
 	for (attempt = 0; ; attempt++) {
 		n = tuya_gen_payload(cmd, d->device_id, dps,
 		                     payload, (int)sizeof payload);
@@ -652,7 +662,11 @@ static int exchange(tuya_device_t *d, enum tuya_command cmd, const char *dps)
 					                       (int)sizeof d->json, &code, &used);
 					drop_frame(d, n);
 					if (rc >= 0) {
-						if (rc == 0 && tuya_now_ms() < att_deadline)
+						/* an empty frame is an ack: the
+						   answer comes after it; but a
+						   heartbeat's answer is empty */
+						if (rc == 0 && cmd != TUYA_CMD_HEART_BEAT &&
+						    tuya_now_ms() < att_deadline)
 							continue;
 						/* query: skip empty ack, try next attempt */
 						if (is_query && rc == 0 && r + 1 < recv_attempts)

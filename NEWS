@@ -1,5 +1,12 @@
 Next release (unreleased)
 -------------------------
+- The core is tested against the fake device in every version
+  (tests/core_wire.sh), which found and fixed four faults: a ping never
+  succeeded (a heartbeat's empty answer was taken for an ack before the
+  real answer); a 3.3 empty ack (28 bytes, no ciphertext, as devices send
+  it) was refused, so every 3.3 write failed; tuya_reconnect_rc lost the
+  host (copied onto itself); and a frame left over from an earlier request
+  could be taken for the answer to the next one.
 - 3.4: once the session is set up, frames are signed with the session key,
   as devices expect (tinytuya does the same); the core signed with the local
   key, which a device rejects.  Where the wire and any implementation

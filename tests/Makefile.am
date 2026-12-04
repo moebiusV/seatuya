@@ -31,6 +31,10 @@ test_frame_LDADD = $(top_builddir)/src/libcore.la
 test_device_SOURCES = core/test_device.c
 test_device_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
 test_device_LDADD = $(top_builddir)/src/libcore.la
+# and against the fake device, in every version (core_wire.sh)
+test_core_wire_SOURCES = core/test_core_wire.c
+test_core_wire_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
+test_core_wire_LDADD = $(top_builddir)/src/libcore.la
 
 # every call of the API against the fake, in 3.1, 3.3, 3.4 and 3.5 (wire.sh)
 test_wire_SOURCES = test_wire.c
@@ -38,9 +42,11 @@ test_wire_CPPFLAGS = $(AM_CPPFLAGS) -D_DEFAULT_SOURCE
 test_wire_CFLAGS = -I$(top_srcdir)/include
 test_wire_LDADD = $(top_builddir)/src/libseatuya.la
 
-check_PROGRAMS += fakedev test_wire test_crypto test_frame test_device
+check_PROGRAMS += fakedev test_wire test_crypto test_frame test_device \
+	test_core_wire
 
-TESTS = test_seatuya conf_test test_crypto test_frame test_device wire.sh abi.sh
+TESTS = test_seatuya conf_test test_crypto test_frame test_device \
+	core_wire.sh wire.sh abi.sh
 TEST_EXTENSIONS = .lsp .sh
 SH_LOG_COMPILER = $(SHELL)
 AM_TESTS_ENVIRONMENT = SEATUYA_LIB=$(abs_top_builddir)/src/.libs/libseatuya.so \
@@ -52,7 +58,7 @@ TESTS += conf.lsp
 LSP_LOG_COMPILER = $(NEWLISP)
 endif
 
-EXTRA_DIST = conf.lsp conf wire.sh wire.conf wire.expected abi.sh abi.decls \
+EXTRA_DIST = conf.lsp conf core_wire.sh wire.sh wire.conf wire.expected abi.sh abi.decls \
 	abi.symbols
 
 CLEANFILES = wire.out
