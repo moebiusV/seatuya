@@ -143,6 +143,32 @@ php_() {
 	done
 	php -d ffi.enable=1 "$srcdir/bindings/test_php.php"
 }
+# Swift: the library's sources with no warning in language modes 5 and 6,
+# the package by swift build, then the test as main.swift with them (where
+# only its own calls of v1's deprecated functions may warn)
+swift_() {
+	d=$TMPDIR_BIND/swift
+	mkdir -p "$d"
+	bnd=$(cd "$BINDINGS" && pwd)
+	inc="-I$bnd/swift/CSeatuya -Xcc -I$TMPDIR_BIND/inc"
+	for v in 5 6; do
+		swiftc -swift-version $v -warnings-as-errors -parse-as-library -typecheck \
+		    -module-name Seatuya $inc "$bnd"/swift/Seatuya/*.swift || return 1
+	done
+	swift build -q --package-path "$bnd/swift" --scratch-path "$d/pkg" \
+	    -Xcc "-I$TMPDIR_BIND/inc" -Xlinker "-L$LIBDIR" >"$d/build.log" 2>&1 ||
+	    { cat "$d/build.log"; return 1; }
+	cp "$srcdir/bindings/test_swift.swift" "$d/main.swift"
+	swiftc -swift-version 6 -module-name SeatuyaTest $inc -L"$LIBDIR" \
+	    "$bnd"/swift/Seatuya/*.swift "$d/main.swift" -o "$d/test_swift" 2>"$d/compile.log" ||
+	    { cat "$d/compile.log"; return 1; }
+	if grep -E '^[^ ]+: warning:' "$d/compile.log" | grep -v '^[^ ]*main\.swift:.*is deprecated' | grep .; then
+		return 1
+	fi
+	LD_LIBRARY_PATH=$LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} "$d/test_swift"
+}
+lang swift swiftc swift_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

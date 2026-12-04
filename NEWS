@@ -18,6 +18,20 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- Swift: a Swift package (Package.swift) over the C module CSeatuya, a
+  module map of the installed header.  Seatuya/SeatuyaFFI.swift is made
+  by genapi: every call a static function under its C name, out
+  arguments returned in a tuple, bytes and buffers as [UInt8], enums as
+  Int32 and as Swift enums, caller strings copied and freed once, the
+  trace callback a closure carried through ctx by a trampoline.
+  CSeatuya/shim.h is made by genapi too: it renames tuya_protocol() for
+  Swift (tuya_protocol_of), since the enum's type of the same name hid
+  it.  v1's file moves to Seatuya/Seatuya.swift with its names kept, now
+  over the module rather than dlopen; setValue sends an Int as a number.
+  New in Device.swift: Device (refresh, dps, subscript by dp, set, write
+  in one frame, ping, frames, trace), DPValue, Config, SeatuyaError.
+  Builds clean in Swift 5 and 6 modes; tested against tests/fakedev,
+  and the package by swift build.
 - PHP: bindings/php/SeatuyaFFI.php is made by genapi: every call as a
   static method of SeatuyaFFI over PHP's FFI, its cdef declarations
   written from the description too (enums as int, caller strings as

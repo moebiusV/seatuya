@@ -1,0 +1,5 @@
+module CSeatuya [system] {
+    header "shim.h"
+    link "seatuya"
+    export *
+}
