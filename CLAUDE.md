@@ -1,6 +1,6 @@
 # seatuya
 
-C wrapper library for the tuyapp C++ Tuya library.
+C library, with a flat C ABI for FFI, for local control of Tuya devices.
 
 ## Rules
 

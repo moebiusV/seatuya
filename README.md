@@ -2,23 +2,20 @@
 
 Parent: [All Projects](https://moebiusv.github.io/) | Git Repo: [github.com/moebiusV/seatuya](https://github.com/moebiusV/seatuya) | `git clone https://github.com/moebiusV/seatuya`
 
-A C wrapper library for tuyapp, providing a stable C ABI for
-controlling Tuya / Smart Life devices locally and via the cloud.
-Supports protocol versions 3.1, 3.3, 3.4, and 3.5.
+A C library with a stable C ABI for controlling Tuya / Smart Life
+devices locally and via the cloud.  Supports protocol versions 3.1,
+3.3, 3.4, and 3.5, and needs libc alone.
 
 ## Why seatuya?
 
 The Tuya local protocol has been implemented in many languages --
 tinytuya (Python), tuyapi (Node.js), tuyapp (C++), and others (see
 "Related projects" below).  Each one works well in its own ecosystem.
-seatuya takes a different approach: wrap the protocol behind a plain
-C ABI so that any language with a foreign-function interface can use
-it.  Opaque handles, C strings, ints, enums -- no templates, no
-exceptions, every call `extern "C"`.  If your language can call
-`dlopen`, it can control Tuya devices.  (Today the library is built
-from C++ over tuyapp and also exports tuyapp's mangled C++ symbols;
-they are not part of the interface, and go when the library becomes
-all C -- see "Where seatuya is going" below.)
+seatuya takes a different approach: implement the protocol in C
+behind a plain C ABI so that any language with a foreign-function
+interface can use it.  Opaque handles, C strings, ints, enums -- and
+the library exports its `tuya_*` calls and nothing else.  If your
+language can call `dlopen`, it can control Tuya devices.
 
 The newLISP modules shipped in this repository are a proof of concept.
 newLISP has no Tuya support of its own and never will.  But with
@@ -31,15 +28,13 @@ library once, and every language gets Tuya for free.
 
 ## Why use seatuya?
 
-seatuya is built on tuyapp and modeled after tinytuya.  It fills a
-different niche: a C ABI that any language can call.
+seatuya is modeled after tinytuya.  It fills a different niche: a C
+ABI that any language can call.
 
-1. **Few runtime dependencies, and fewer to come.**  No interpreter
-   and no package from a language's ecosystem.  Today libseatuya needs
-   libstdc++, OpenSSL's libcrypto and zlib (through tuyapp), and
-   seatuya-wizard links libtls or OpenSSL as shared libraries too.  The
-   library is being made all C underneath its unchanged calls, after
-   which it needs libc alone.
+1. **No runtime dependencies but libc.**  No interpreter, no package
+   from a language's ecosystem, no crypto library: libseatuya carries
+   its own AES, GCM, SHA-256, HMAC, MD5 and CRC-32.  (The example
+   seatuya-wizard links libtls or OpenSSL for the cloud's HTTPS.)
 
 2. **Any language gets Tuya for free.**  tuyapp is C++ and tinytuya
    is Python -- both are great in their ecosystems, but not every
@@ -178,21 +173,21 @@ does not need hbnf; after changing a grammar, `make regen-parsers` (with
 ## Building
 
 ```sh
-./fetch-deps.sh        # fetches tuyapp (and jsoncpp if not installed)
-autoreconf -fi
+autoreconf -fi         # from a git checkout only
 ./configure
 make
-make check
+make check             # offline: a fake device on the loopback
 make install
 ```
 
-Dependencies are fetched on demand by `fetch-deps.sh` -- nothing
-third-party is shipped in the repository.  System-installed libraries
-are preferred when available.
+Nothing is fetched.  The few third-party sources the library needs
+(AES, SHA-256, MD5, a JSON tokenizer) are small, vendored in
+`src/core/vendor`, and listed in `COPYING`.
 
-If libtls is available, the libtls-based wizard is also built.
-`configure` will detect it automatically and print a hint with the
-install command for your distribution if it is missing.
+The example wizard is built with OpenSSL when it is found, and with
+libtls when that is found; `configure` prints a hint with the install
+command for your distribution if libtls is missing.  `make fuzz` runs
+the frame decoders under libFuzzer (clang, ASan, UBSan).
 
 ## Dependencies
 
@@ -200,23 +195,16 @@ install command for your distribution if it is missing.
 
 | Dependency | Notes |
 |------------|-------|
-| OpenSSL or LibreSSL | system crypto library |
-| C17 compiler | gcc 8+, clang 6+, MSVC 2019+ |
-| C++14 compiler | for building tuyapp internals |
+| C17 compiler | gcc 8+, clang 6+ |
 | GNU autotools | autoconf, automake, libtool (only when building from a git checkout; release tarballs ship a pre-generated configure) |
-
-**Fetched automatically:**
-
-| Dependency | Notes |
-|------------|-------|
-| tuyapp | C++ Tuya protocol library |
-| jsoncpp | JSON parser (system copy preferred) |
 
 **Optional:**
 
 | Dependency | Notes |
 |------------|-------|
+| OpenSSL or LibreSSL | for the example wizard's HTTPS |
 | libtls | for the libtls wizard variant |
+| clang with libFuzzer | for `make fuzz` |
 | newLISP 10.7+ | for the newLISP examples and modules |
 
 ## Using from other languages
@@ -224,7 +212,7 @@ install command for your distribution if it is missing.
 The whole point of seatuya is that you do not need to use C.  After
 `make install`, any language with FFI can load `libseatuya.so` and call
 its functions.  The API uses only C types: pointers to opaque structs,
-char pointers, ints, and enums.  No C++ types cross the ABI boundary.
+char pointers, ints, and enums.
 
 The newLISP device classes (`tuya-devices.lsp`) show what this looks
 like in practice.  Controlling a device reads like this:
@@ -581,15 +569,16 @@ device configurations, as documented by tinytuya.
 ## Related projects
 
 The Tuya local protocol has been reverse-engineered and implemented
-by many projects across different languages.  seatuya builds directly
-on tuyapp and takes its API design from tinytuya, but the broader
+by many projects across different languages.  seatuya was first built
+on tuyapp, checks its wire format against tinytuya, and takes its API
+design from tinytuya, but the broader
 ecosystem deserves credit -- the collective work of these projects is
 what makes local Tuya control possible at all.
 
 | Project | Language | Notes |
 |---------|----------|-------|
 | [tinytuya](https://github.com/jasonacox/tinytuya) | Python | Widely used local-control library. seatuya's API, device classes, DP mappings, and device subclass hierarchy are modeled directly on tinytuya. |
-| [tuyapp](https://github.com/gordonb3/tuyapp) | C++ | Protocol implementation that seatuya wraps. Provides the encryption, framing, and session negotiation that libseatuya exposes through a C ABI. |
+| [tuyapp](https://github.com/gordonb3/tuyapp) | C++ | Protocol implementation that seatuya wrapped until its C core replaced it; seatuya's first 48 calls were shaped around it. |
 | [tuya-local](https://github.com/make-all/tuya-local) | Python | Home Assistant custom integration for local control. |
 | [tuyapi](https://github.com/codetheweb/tuyapi) | Node.js | One of the earliest local-control implementations. |
 | [TuyaOpen](https://github.com/tuya/TuyaOpen) | C | Tuya's official open-source SDK for embedded development. |
@@ -598,9 +587,8 @@ what makes local Tuya control possible at all.
 | [tuya-mqtt](https://github.com/TheAgentK/tuya-mqtt) | Node.js | MQTT bridge for Tuya devices. |
 | [TuyaOS](https://developer.tuya.com/en/tuyaos) | C | Tuya's commercial embedded OS (closed source, listed for context). |
 
-seatuya's contribution is not a new protocol implementation -- tuyapp
-already did that.  It is a C ABI layer that makes the protocol
-accessible from any language with FFI, plus a device-class hierarchy
+seatuya's contribution is a protocol implementation in plain C with a
+C ABI that makes the protocol accessible from any language with FFI, plus a device-class hierarchy
 (inspired by tinytuya) that maps named operations to raw DP numbers.
 
 ## Where seatuya is going
@@ -609,17 +597,16 @@ The plan, one step at a time, with everything that works kept working
 at every step (POLICIES has the rules): a test suite that pins what the
 library does on the wire (done: a pretend device in protocols 3.1 to
 3.5, and every call checked against it); a pure-C protocol core in
-place of tuyapp, under the same 48 calls; then new calls beside them,
+place of tuyapp, under the same 48 calls (done, NEWS lists what changed
+on the wire); then new calls beside them,
 and bindings for every language generated from one description of the
 API, with a hand-written idiomatic layer over each.  v1's 48 calls are
 kept until the author retires them.
 
 ## License
 
-The files written for seatuya are under the BSD-2-Clause licence (see
-`COPYING`).  The library as built, though, contains tuyapp, which is
-GPL-3.0-or-later (see `deps/tuyapp/LICENSE` after the fetch), so
-libseatuya and every program linked with it are distributed under the
-GPL-3.0-or-later as a whole.  jsoncpp is MIT (see `deps/jsoncpp/LICENSE`
-after the fetch).  When the C core replaces tuyapp, the GPL no longer
-applies and seatuya's own files move to the ISC licence.
+ISC (see `COPYING`).  The vendored parts compiled into the library keep
+their own licences, all permissive: jsmn is MIT, tiny-AES-c is under the
+Unlicense, Brad Conte's SHA-256 and MD5 are public domain; `COPYING`
+lists them.  Earlier versions compiled in tuyapp and so were
+GPL-3.0-or-later as a whole; this one has no GPL code in it.
