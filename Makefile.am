@@ -22,14 +22,14 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES \
 	tests/api/bad-kind.out \
 	tests/api/bad-missing.api \
 	tests/api/bad-missing.out \
-	tests/api/bad-negative.api \
-	tests/api/bad-negative.out \
 	tests/api/bad-new-no-free.api \
 	tests/api/bad-new-no-free.out \
 	tests/api/bad-no-includes.api \
 	tests/api/bad-no-includes.out \
 	tests/api/bad-not-of-kind.api \
 	tests/api/bad-not-of-kind.out \
+	tests/api/bad-sign.api \
+	tests/api/bad-sign.out \
 	tests/api/bad-syntax.api \
 	tests/api/bad-syntax.out \
 	tests/api/bad-table.api \
@@ -37,6 +37,8 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES \
 	tests/api/bad-twice.api \
 	tests/api/bad-twice.out \
 	tests/api/ok-call.api \
+	tests/api/ok-callback.api \
+	tests/api/ok-callback.out \
 	tests/api/ok-call.out \
 	tests/api/ok-minimal.api \
 	tests/api/ok-minimal.out \

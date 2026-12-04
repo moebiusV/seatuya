@@ -16,7 +16,8 @@ enum api_kind {
 	API_CALL,       /* a function */
 	API_ENUM,       /* enum NAME { values } */
 	API_CONST,      /* enum { NAME = VALUE }; */
-	API_TYPEDEF     /* typedef struct STRUCT NAME; */
+	API_TYPEDEF,    /* typedef struct STRUCT NAME; */
+	API_CALLBACK    /* typedef RETURNS (*NAME)(args); */
 };
 
 /* what a call's result is, and who owns it */
@@ -36,7 +37,7 @@ struct api_arg {
 
 struct api_value {
 	char *name;
-	char *value;            /* decimal; NULL when it takes the next */
+	char *value;            /* decimal, - when negative; NULL when it takes the next */
 };
 
 struct api_item {
@@ -44,18 +45,18 @@ struct api_item {
 	int joined;             /* written straight under the item before */
 	char *title;            /* section */
 	char *text;             /* comment: its lines, without the stars */
-	char *name;             /* call, enum, const, typedef */
-	char *returns;          /* call: the C type of its result */
+	char *name;             /* call, enum, const, typedef, callback */
+	char *returns;          /* call, callback: the C type of its result */
 	enum api_result result; /* call */
 	char *free_fn;          /* call whose result is new: what frees it */
 	int null;               /* call: may return NULL */
 	char *since;            /* call: the version it came in */
 	char *summary;          /* call: one line, for the bindings */
-	struct api_arg *args;   /* call */
+	struct api_arg *args;   /* call, callback */
 	size_t nargs;
 	struct api_value *values;       /* enum */
 	size_t nvalues;
-	char *value;            /* const: decimal */
+	char *value;            /* const: decimal, - when negative */
 	char *strct;            /* typedef: the struct's tag */
 	unsigned seen;          /* the keys given, a bit each (the walker's) */
 };

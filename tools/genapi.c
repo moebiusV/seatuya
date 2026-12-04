@@ -115,13 +115,24 @@ comment(struct out *o, const char *text)
 	puts_(o, " */\n");
 }
 
+/* a call's declaration, or with CALLBACK a function-pointer type:
+   typedef RETURNS (*NAME)(ARGS); */
 static void
-call(struct out *o, const struct api_item *it)
+call(struct out *o, const struct api_item *it, int callback)
 {
 	struct out line = { 0 };
 	size_t i, col, at;
 
-	typed(&line, it->returns, it->name);
+	if (callback) {
+		struct out nm = { 0 };
+		puts_(&line, "typedef ");
+		puts_(&nm, "(*");
+		puts_(&nm, it->name);
+		puts_(&nm, ")");
+		typed(&line, it->returns, nm.s);
+		free(nm.s);
+	} else
+		typed(&line, it->returns, it->name);
 	put(&line, "(", 1);
 	col = line.len;
 	if (it->nargs == 0)
@@ -201,7 +212,10 @@ header(struct out *o, const struct api *a)
 			comment(o, it->text);
 			break;
 		case API_CALL:
-			call(o, it);
+			call(o, it, 0);
+			break;
+		case API_CALLBACK:
+			call(o, it, 1);
 			break;
 		case API_ENUM:
 			enumeration(o, it);

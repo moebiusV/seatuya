@@ -1,0 +1,2 @@
+genapi: api/bad-sign.api:7:1: value must be written in decimal digits, with - before them when negative
+exit 1

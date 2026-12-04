@@ -1,2 +1,0 @@
-genapi: api/bad-negative.api:7:1: value must be written in decimal digits, not negative
-exit 1

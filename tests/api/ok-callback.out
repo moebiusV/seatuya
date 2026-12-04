@@ -1,0 +1,28 @@
+#ifndef G
+#define G
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+enum e {
+	E_OK    = 0,
+	E_BAD   = -1,
+	E_WORSE = -13
+};
+
+enum { N = -7 };
+
+typedef void (*trace_fn)(void *ctx, int tx, const unsigned char *buf, int len);
+typedef const char *(*a_function_type_with_a_long_name_fn)(void *context_argument,
+                                                           const char *what_happened);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* G */
+exit 0

@@ -4185,7 +4185,7 @@ static const char *const api_keys[K_N] = {
 	"null", "since", "summary", "args", "values", "value", "struct"
 };
 static const char *const api_kinds[] = {
-	"section", "comment", "call", "enum", "const", "typedef"
+	"section", "comment", "call", "enum", "const", "typedef", "callback"
 };
 static const char *const api_results[] = {
 	"none", "value", "static", "handle", "caller", "new"
@@ -4201,7 +4201,9 @@ static const unsigned api_allowed[] = {
 	    1u << K_SUMMARY | 1u << K_ARGS,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_VALUES,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_VALUE,
-	1u << K_KIND | 1u << K_JOINED | 1u << K_STRUCT | 1u << K_NAME
+	1u << K_KIND | 1u << K_JOINED | 1u << K_STRUCT | 1u << K_NAME,
+	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_RETURNS |
+	    1u << K_SUMMARY | 1u << K_ARGS
 };
 static const unsigned api_required[] = {
 	1u << K_TITLE,
@@ -4210,7 +4212,8 @@ static const unsigned api_required[] = {
 	    1u << K_SUMMARY | 1u << K_ARGS,
 	1u << K_NAME | 1u << K_VALUES,
 	1u << K_NAME | 1u << K_VALUE,
-	1u << K_STRUCT | 1u << K_NAME
+	1u << K_STRUCT | 1u << K_NAME,
+	1u << K_NAME | 1u << K_RETURNS | 1u << K_ARGS
 };
 
 struct api_walk {
@@ -4294,9 +4297,10 @@ static int api_integer(struct api_walk *w, hbnf_str at, const value_t *v, const 
 		return api_fail(w, at, "%s must be an integer", k);
 	s = hbnf_sp(v->integer);
 	n = hbnf_sn(v->integer);
-	for (i = 0; i < n; i++)
+	i = n > 1 && s[0] == '-';       /* a - before the digits; no + */
+	for (; i < n; i++)
 		if (s[i] < '0' || s[i] > '9')
-			return api_fail(w, at, "%s must be written in decimal digits, not negative", k);
+			return api_fail(w, at, "%s must be written in decimal digits, with - before them when negative", k);
 	*out = tuya_conf_strndup(s, n);
 	return 0;
 }
@@ -4424,7 +4428,7 @@ static int api_field(struct api_walk *w, hbnf_str at, const char *k, const value
 			for (i = 0; i < sizeof api_kinds / sizeof *api_kinds && strcmp(s, api_kinds[i]); i++)
 				;
 			if (i == sizeof api_kinds / sizeof *api_kinds)
-				rc = api_fail(w, at, "kind %s is not one of section, comment, call, enum, const, typedef", s);
+				rc = api_fail(w, at, "kind %s is not one of section, comment, call, enum, const, typedef, callback", s);
 			it->kind = (enum api_kind)i;
 		} else {
 			for (i = 0; i < sizeof api_results / sizeof *api_results && strcmp(s, api_results[i]); i++)

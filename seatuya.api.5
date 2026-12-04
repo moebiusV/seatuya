@@ -138,12 +138,23 @@ Keys
 and
 .BI "name = " STRING ,
 both required.
+.TP
+.B kind = """callback"""
+.BI "typedef " RETURNS " (*" NAME ")(" ARGS ");"
+the type of a function the caller gives a call.
+.BR name ,
+.B returns
+and
+.B args
+as for a call, all required;
+.B summary
+as for a call, optional.
 .PP
 Any item but a section may say
 .BR "joined = true" :
 it is written straight under the item before it, with no blank line
 between.
-Integers are written in decimal and are not negative.
+Integers are written in decimal digits, with a \- before them when negative; never with a + or in another base.
 .PP
 The header is laid out by fixed rules: a section is a banner with two
 blank lines before it; any other item has one blank line before it

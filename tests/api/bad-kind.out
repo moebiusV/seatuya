@@ -1,2 +1,2 @@
-genapi: api/bad-kind.api:5:1: kind widget is not one of section, comment, call, enum, const, typedef
+genapi: api/bad-kind.api:5:1: kind widget is not one of section, comment, call, enum, const, typedef, callback
 exit 1
