@@ -1,6 +1,7 @@
 #!/bin/sh
 # install-binding-toolchains.sh -- install, on Debian or Ubuntu, every
-# toolchain tests/bindings.sh can use, so that make check tests each
+# toolchain tests/bindings.sh can use that the distribution packages (and
+# .NET and Dart from their vendors), so that make check tests each
 # language binding.  Run as root:
 #
 #     sudo sh tools/install-binding-toolchains.sh
@@ -85,5 +86,34 @@ apt-get install -y \
     perl libffi-platypus-perl \
     r-base-core \
     $dart
+
+# the second tier: every language the distribution packages (the bindings
+# whose toolchain it does not package are kept as they are, not tested)
+apt-get install -y \
+    gnat \
+    algol68g \
+    chicken-bin libchicken-dev \
+    clojure libjna-java \
+    gnucobol \
+    sbcl cl-cffi \
+    crystal \
+    ldc gdc \
+    elixir erlang erlang-dev \
+    emacs-nox \
+    fennel \
+    gfortran \
+    fp-compiler \
+    gauche gauche-dev \
+    ghc \
+    guile-3.0 guile-3.0-dev \
+    haxe \
+    hy \
+    gobjc gnustep-devel \
+    ocaml-nox ocaml-findlib libctypes-ocaml-dev \
+    picolisp \
+    swi-prolog-nox \
+    racket \
+    tcl tcl-dev \
+    valac
 
 echo "== installed; make check now tests every binding whose toolchain is here"
