@@ -9,6 +9,7 @@
 
 #include <R.h>
 #include <Rinternals.h>
+#include <Rdefines.h>      /* SET_CLASS, NEW_RAW */
 #include <string.h>
 #include <stdlib.h>
 

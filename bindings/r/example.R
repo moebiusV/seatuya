@@ -1,41 +1,22 @@
 #!/usr/bin/env Rscript
-#
-# Example: create a Tuya device, turn DP 1 on, print status, turn off.
-#
-# Run:
-#   Rscript example.R
-#
-# Environment variables: DEVICE_ID, DEVICE_IP, LOCAL_KEY, VERSION
-#
+# example.R -- the R binding, read-only: Rscript example.R, beside the
+# glue built with
+#   R CMD SHLIB -o seatuya_r.so seatuya_r.c seatuya_ffi.c -lseatuya
+# with TUYA_DEVICE_ID, TUYA_LOCAL_KEY, TUYA_IP and TUYA_VERSION set.
+# (Installed as a package, library(seatuya) replaces the first two lines.)
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 
 source("seatuya.R")
-seatuya.init()
+seatuya.init("seatuya_r.so")
 
-dev_id <- Sys.getenv("DEVICE_ID",  unset = "0123456789abcdef0123")
-addr   <- Sys.getenv("DEVICE_IP",  unset = "192.168.1.100")
-key    <- Sys.getenv("LOCAL_KEY",  unset = "0123456789abcdef")
-ver    <- Sys.getenv("VERSION",    unset = "3.3")
+device_id <- Sys.getenv("TUYA_DEVICE_ID", "0123456789abcdef01234567")
+local_key <- Sys.getenv("TUYA_LOCAL_KEY", "0123456789abcdef")
+ip        <- Sys.getenv("TUYA_IP", "192.168.1.50")
+ver       <- Sys.getenv("TUYA_VERSION", "3.4")
 
 cat("seatuya version:", tuya_version(), "\n")
 
-dev <- tuya_create(dev_id, addr, key, ver)
-if (is.null(dev)) {
-  stop("Failed to create device")
-}
-cat("Device created\n")
-
-# Turn on DP 1
-resp <- tuya_turn_on(dev, 1)
-cat("Turn ON response:", resp, "\n")
-
-# Query status
-st <- tuya_status(dev)
-cat("Device status:", st, "\n")
-
-# Turn off DP 1
-resp <- tuya_turn_off(dev, 1)
-cat("Turn OFF response:", resp, "\n")
-
-# Cleanup
-tuya_destroy(dev)
-cat("Device destroyed\n")
+d <- seatuya_open(device_id, ip, local_key, ver)
+dps <- d$refresh()
+for (dp in names(dps)) cat("dp ", dp, ": ", format(dps[[dp]]), "\n", sep = "")
+d$close()

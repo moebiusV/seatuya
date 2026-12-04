@@ -1,0 +1,7 @@
+# Makevars -- how R CMD INSTALL builds the glue against libseatuya:
+# SEATUYA_CPPFLAGS and SEATUYA_LIBS, from the environment, when it is
+# not installed under /usr/local.
+SEATUYA_CPPFLAGS ?= -I/usr/local/include -I/usr/local/include/seatuya
+SEATUYA_LIBS ?= -L/usr/local/lib -lseatuya
+PKG_CPPFLAGS = $(SEATUYA_CPPFLAGS)
+PKG_LIBS = $(SEATUYA_LIBS)

@@ -1,0 +1,4 @@
+# the .Call glue (seatuya_ffi.c and v1's seatuya_r.c), found by name
+useDynLib(seatuya)
+exportPattern("^[^\\.]")
+S3method(print, seatuya_device)

@@ -189,6 +189,31 @@ else
 	lang perl perl perl_
 fi
 
+# R: the glue (v1's and the generated) built with R CMD SHLIB, warnings
+# as errors, then the test sourcing seatuya.R as v1 did
+r_() {
+	rd="$TMPDIR_BIND/r"
+	mkdir -p "$rd" && cp "$BINDINGS/r/seatuya_ffi.c" "$BINDINGS/r/seatuya_r.c" "$rd/" || return 1
+	(cd "$rd" && PKG_CPPFLAGS="-I$TMPDIR_BIND/inc -I$TMPDIR_BIND/inc/seatuya" \
+	    PKG_CFLAGS="-Wall -Wextra -Werror -Wno-unused-parameter" \
+	    PKG_LIBS="$SEATUYA_LIB -Wl,-rpath,$LIBDIR" \
+	    R CMD SHLIB -o seatuya_r.so seatuya_ffi.c seatuya_r.c) > "$rd/build.log" 2>&1 ||
+	    { cat "$rd/build.log"; return 1; }
+	Rscript "$srcdir/bindings/test_r.R" "$BINDINGS" "$rd/seatuya_r.so" || return 1
+	# and as a package: mkpkg.sh, R CMD INSTALL, library(seatuya)
+	sh "$BINDINGS/r/mkpkg.sh" -m 'seatuya test <test@localhost>' "$rd/pkg" &&
+	    mkdir -p "$rd/lib" || return 1
+	SEATUYA_CPPFLAGS="-I$TMPDIR_BIND/inc -I$TMPDIR_BIND/inc/seatuya" \
+	    SEATUYA_LIBS="$SEATUYA_LIB -Wl,-rpath,$LIBDIR" \
+	    R CMD INSTALL --no-test-load -l "$rd/lib" "$rd/pkg" > "$rd/install.log" 2>&1 ||
+	    { cat "$rd/install.log"; return 1; }
+	Rscript -e "library(seatuya, lib.loc = '$rd/lib')" \
+	    -e 'stopifnot(tuya_version() == "0.2.0", seatuya_ffi$tuya_version() == "0.2.0",
+	                 seatuya_protocol("3.5") == seatuya_ffi$TUYA_PROTO_V35)' \
+	    -e 'cat("PASS: the package\n")'
+}
+lang r Rscript r_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

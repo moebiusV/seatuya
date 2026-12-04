@@ -18,6 +18,21 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- R: genapi makes two files, bindings/r/seatuya_ffi.c (the .Call glue,
+  warning-free under -Wall -Wextra) and seatuya_ffi.R (the environment
+  seatuya_ffi: every call under its C name, out arguments returned in a
+  named list, bytes and buffers as raw vectors, caller strings copied
+  and freed once, handles as external pointers freed by their own free
+  call or by a finalizer, never twice, the trace function kept in its
+  handle while set; constants, and each enum as a named vector).
+  seatuya.R keeps v1's functions and constants, and adds seatuya_open,
+  seatuya_from_config and seatuya_config (devices and configurations as
+  objects, $refresh, $get, $set, $write in one frame, $ping, frames,
+  $trace) and the condition class seatuya_error.  v1's seatuya_r.c did
+  not compile (it lacked <Rdefines.h>), and neither it nor seatuya.R was
+  in the tarball; both are now, with DESCRIPTION, NAMESPACE, Makevars
+  and mkpkg.sh, which lays out an installable package.  Tested against
+  tests/fakedev, sourced as v1 was and installed as a package.
 - Perl: bindings/perl/SeatuyaFFI.pm is made by genapi: every C
   function attached as c_NAME with its exact types, and NAME, its
   wrapper: out arguments returned in a list, bytes and buffers as
