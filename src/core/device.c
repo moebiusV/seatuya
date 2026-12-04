@@ -21,6 +21,7 @@
 #define JSMN_STATIC
 #include "vendor/jsmn.h"
 
+#include <errno.h>
 #include <locale.h>
 #include <math.h>
 #include <string.h>
@@ -579,12 +580,27 @@ static int parse_dps(tuya_device_t *d, const char *json, int len)
 			else if (json[vt->start] == 'f') { dp->type = TUYA_VAL_BOOL; dp->ival = 0; }
 			else if (json[vt->start] == 'n') { dp->type = TUYA_VAL_NONE; }
 			else {
-				char nb[32];
-				int cl = vlen < (int)sizeof nb - 1 ? vlen : (int)sizeof nb - 1;
-				memcpy(nb, json + vt->start, (size_t)cl);
-				nb[cl] = '\0';
-				dp->type = TUYA_VAL_INT;
-				dp->ival = (int32_t)strtol(nb, NULL, 10);
+				/* a whole number that fits int32 is INT; any other
+				   number (2.5, 1e3, 3000000000) keeps its text as
+				   NUMBER, where strtol would have cut it */
+				char nb[32], *end = nb;
+				long long v = 0;
+				int whole = vlen > 0 && vlen < (int)sizeof nb;
+				if (whole) {
+					memcpy(nb, json + vt->start, (size_t)vlen);
+					nb[vlen] = '\0';
+					errno = 0;
+					v = strtoll(nb, &end, 10);
+					whole = *end == '\0' && errno == 0 &&
+					    v >= INT32_MIN && v <= INT32_MAX;
+				}
+				if (whole) {
+					dp->type = TUYA_VAL_INT;
+					dp->ival = (int32_t)v;
+				} else {
+					dp->type = TUYA_VAL_NUMBER;
+					dp->soff = str_intern(d, json + vt->start, vlen);
+				}
 			}
 			break;
 		case JSMN_STRING:

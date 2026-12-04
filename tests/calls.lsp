@@ -111,5 +111,28 @@
   (check "3.4 open, wrong key" (tuya:open DEV "127.0.0.1" "fedcba9876543210" "3.4") nil)
   (destroy pid))
 
+;; data points (D3): refresh in every protocol, the typed accessors, and a
+;; number that is not a whole int32 kept as written
+(dolist (v '("3.1" "3.3" "3.4" "3.5"))
+  (let (pid (process (string "./fakedev -v " v " -k " KEY " -i " DEV " -l /dev/null -t 60 -s "
+                             {{"1":true,"2":-5,"3":"hi","4":2.5,"5":3000000000}}))
+        d (tuya:new v))
+    (tuya:set-credentials d DEV KEY)
+    (connect-when-ready d)
+    (check (string v " before refresh: none") (tuya:dp-count d) 0)
+    (check (string v " refresh") (tuya:refresh d) tuya:OK)
+    (check (string v " dps") (tuya:dps d)
+           '((1 true) (2 -5) (3 "hi") (4 2.5) (5 3000000000.0)))
+    (check (string v " 2.5 is VAL_NUMBER") (tuya:dp-type-at d (tuya:dp-index d 4)) tuya:VAL_NUMBER)
+    (check (string v " 2.5 as written") (tuya:dp-str-at d (tuya:dp-index d 4)) "2.5")
+    (check (string v " -5 is VAL_INT") (tuya:dp-type-at d (tuya:dp-index d 2)) tuya:VAL_INT)
+    (check (string v " dp absent") (tuya:dp d 99) nil)
+    (check (string v " out of range") (list (tuya:dp-id-at d 99) (tuya:dp-type-at d 99) (tuya:dp-str-at d 99))
+           (list 0 tuya:VAL_NONE nil))
+    (check (string v " status-json") (true? (find {"4":2.5} (or (tuya:status-json d) ""))) true)
+    (check (string v " ping") (tuya:ping d) tuya:OK)
+    (tuya:free d)
+    (destroy pid)))
+
 (println failed " failed")
 (exit (if (= failed 0) 0 1))

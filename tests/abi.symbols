@@ -14,6 +14,12 @@ tuya_decode_message
 tuya_destroy
 tuya_device_id
 tuya_disconnect
+tuya_dp_count
+tuya_dp_id_at
+tuya_dp_index
+tuya_dp_int_at
+tuya_dp_str_at
+tuya_dp_type_at
 tuya_errno
 tuya_errstr
 tuya_fd
@@ -41,12 +47,14 @@ tuya_negotiate_session_finalize
 tuya_negotiate_session_start
 tuya_new
 tuya_open
+tuya_ping
 tuya_protocol
 tuya_protocol_name
 tuya_protocol_parse
 tuya_receive
 tuya_reconnect
 tuya_reconnect_rc
+tuya_refresh
 tuya_retry_delay
 tuya_retry_limit
 tuya_send
@@ -68,6 +76,7 @@ tuya_set_value_int
 tuya_set_value_string
 tuya_socket
 tuya_status
+tuya_status_json
 tuya_timeout
 tuya_turn_off
 tuya_turn_on

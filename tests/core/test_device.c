@@ -155,6 +155,25 @@ int main(void)
 		ck("status_json available", tuya_status_json(d) != NULL);
 	}
 
+	printf("\nnumbers that are not a whole int32 keep their text\n");
+	{
+		uint8_t f[512];
+		int n = dev_response("{\"dps\":{\"4\":2.5,\"5\":3000000000,\"6\":-2147483648,"
+		                     "\"7\":1e3,\"8\":-7}}", 1, f);
+		ck_int("decode", tuya_frame_decode(d, f, n), TUYA_OK);
+		ck_int("count", tuya_dp_count(d), 5);
+		ck_int("2.5 is a number", tuya_dp_type_at(d, 0), TUYA_VAL_NUMBER);
+		ck("2.5 as written", !strcmp(tuya_dp_str_at(d, 0), "2.5"));
+		ck_int("2.5 has no int", tuya_dp_int_at(d, 0), 0);
+		ck_int("3000000000 is a number", tuya_dp_type_at(d, 1), TUYA_VAL_NUMBER);
+		ck("3000000000 as written", !strcmp(tuya_dp_str_at(d, 1), "3000000000"));
+		ck_int("INT32_MIN is an int", tuya_dp_type_at(d, 2), TUYA_VAL_INT);
+		ck_int("INT32_MIN", tuya_dp_int_at(d, 2), INT32_MIN);
+		ck_int("1e3 is a number", tuya_dp_type_at(d, 3), TUYA_VAL_NUMBER);
+		ck_int("-7 is an int", tuya_dp_int_at(d, 4), -7);
+		ck("-7 as text", !strcmp(tuya_dp_str_at(d, 4), "-7"));
+	}
+
 	printf("\nnested dps (device22 style reply)\n");
 	{
 		uint8_t f[512];

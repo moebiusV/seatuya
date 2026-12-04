@@ -1,5 +1,12 @@
 Next release (unreleased)
 -------------------------
+- New calls (0.2.0), beside v1's: data points.  tuya_refresh, tuya_ping,
+  enum tuya_value_type, tuya_dp_count, tuya_dp_index, tuya_dp_id_at,
+  tuya_dp_type_at, tuya_dp_int_at, tuya_dp_str_at, tuya_status_json.  A
+  number that is not a whole int32 (2.5, 1e3, 3000000000) is
+  TUYA_VAL_NUMBER and keeps its text; the core's store had cut it to an
+  int.  In seatuya.lsp also tuya:dps, ((id value) ...) in newLISP types,
+  and tuya:dp, one by id.
 - New calls (0.2.0), beside v1's: handles and connections.
   tuya_new, tuya_open, tuya_free; tuya_protocol_parse, tuya_protocol_name,
   tuya_set_protocol; the accessors tuya_device_id, tuya_local_key,

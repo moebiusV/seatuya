@@ -682,6 +682,67 @@ int tuya_set_nonblocking(tuya_device_t *dev, int enable);
 int tuya_set_poll_dps(tuya_device_t *dev, const uint16_t *dps, int n);
 
 
+/* ------------------------------------------------------------------ */
+/*  Data points                                                       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The kinds of value the wire has.  Anything richer (bitfields, base64,
+ * enum labels, scale and units) is the meaning a device's model gives a
+ * raw value, not a property of the frame.
+ *
+ *   TUYA_VAL_NONE    absent, null, or an index out of range
+ *   TUYA_VAL_BOOL    tuya_dp_int_at: 0 or 1
+ *   TUYA_VAL_INT     a whole number that fits int32: tuya_dp_int_at
+ *   TUYA_VAL_STR     a string: tuya_dp_str_at
+ *   TUYA_VAL_JSON    an object or array: tuya_dp_str_at, its JSON text
+ *   TUYA_VAL_NUMBER  any other number (2.5, 1e3, 3000000000):
+ *                    tuya_dp_str_at, its text as the device wrote it
+ */
+enum tuya_value_type {
+	TUYA_VAL_NONE = 0,
+	TUYA_VAL_BOOL,
+	TUYA_VAL_INT,
+	TUYA_VAL_STR,
+	TUYA_VAL_JSON,
+	TUYA_VAL_NUMBER
+};
+
+/*
+ * Ask the device for its data points and replace the handle's set with
+ * them.  TUYA_OK even when it reports none: tuya_dp_count says how many.
+ * A device22 device's answer, which comes in a frame of its own, is waited
+ * for within the timeout.
+ */
+int tuya_refresh(tuya_device_t *dev);
+
+/*
+ * A heartbeat: whether the device is there and answers.
+ */
+int tuya_ping(tuya_device_t *dev);
+
+/*
+ * Accessors: the data points the last tuya_refresh, tuya_write_commit or
+ * tuya_frame_decode left, by position 0 <= i < tuya_dp_count.  Out of
+ * range gives 0, TUYA_VAL_NONE or NULL, not an error.  tuya_dp_index gives
+ * the position of data point dp, or -1.  tuya_dp_str_at gives every kind
+ * as text (a bool or int as its digits); the string is the handle's.
+ */
+int tuya_dp_count(const tuya_device_t *dev);
+int tuya_dp_index(const tuya_device_t *dev, uint16_t dp);
+uint16_t tuya_dp_id_at(const tuya_device_t *dev, int i);
+int tuya_dp_type_at(const tuya_device_t *dev, int i);
+int32_t tuya_dp_int_at(const tuya_device_t *dev, int i);
+const char *tuya_dp_str_at(const tuya_device_t *dev, int i);
+
+/*
+ * The whole set as the device sent it, a JSON object, for a caller that
+ * would rather use its own parser; nothing needs it.  The handle's; NULL
+ * when there is no set.
+ */
+const char *tuya_status_json(const tuya_device_t *dev);
+
+
 #ifdef __cplusplus
 }
 #endif

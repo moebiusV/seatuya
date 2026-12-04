@@ -100,6 +100,15 @@
 (import LIB "tuya_retry_delay" "int" "void*")
 (import LIB "tuya_set_nonblocking" "int" "void*" "int")
 (import LIB "tuya_set_poll_dps" "int" "void*" "void*" "int")
+(import LIB "tuya_refresh" "int" "void*")
+(import LIB "tuya_ping" "int" "void*")
+(import LIB "tuya_dp_count" "int" "void*")
+(import LIB "tuya_dp_index" "int" "void*" "unsigned short int")
+(import LIB "tuya_dp_id_at" "unsigned short int" "void*" "int")
+(import LIB "tuya_dp_type_at" "int" "void*" "int")
+(import LIB "tuya_dp_int_at" "int" "void*" "int")
+(import LIB "tuya_dp_str_at" "void*" "void*" "int")
+(import LIB "tuya_status_json" "void*" "void*")
 
 ;; ---- constants: command types ----
 
@@ -195,6 +204,15 @@
 (constant 'ERR_DEVICE      -11)
 (constant 'ERR_NOSPACE     -12)
 (constant 'ERR_AGAIN       -13)
+
+;; ---- constants: the kinds of a data point's value (enum tuya_value_type) ----
+
+(constant 'VAL_NONE   0)
+(constant 'VAL_BOOL   1)
+(constant 'VAL_INT    2)
+(constant 'VAL_STR    3)
+(constant 'VAL_JSON   4)
+(constant 'VAL_NUMBER 5)
 
 ;; ---- helper: convert a C bool to newLISP true/nil ----
 ;; A C bool comes back in the low byte of the register; the bits above it
@@ -432,6 +450,45 @@
   (if ids
     (tuya_set_poll_dps dev (pack (dup "u" (length ids)) ids) (length ids))
     (tuya_set_poll_dps dev 0 0)))
+
+;; ---- the 0.2.0 calls: data points ----
+
+(define (refresh dev)
+  "Ask the device for its data points and keep them on the handle; a status code."
+  (tuya_refresh dev))
+
+(define (ping dev)
+  "A heartbeat; a status code."
+  (tuya_ping dev))
+
+(define (dp-count dev) (tuya_dp_count dev))
+(define (dp-index dev id) (tuya_dp_index dev id))
+(define (dp-id-at dev i) (tuya_dp_id_at dev i))
+(define (dp-type-at dev i) (tuya_dp_type_at dev i))
+(define (dp-int-at dev i) (tuya_dp_int_at dev i))
+(define (dp-str-at dev i) (str-or-nil (tuya_dp_str_at dev i)))
+(define (status-json dev) (str-or-nil (tuya_status_json dev)))
+
+(define (dp-value dev i)
+  "The value at position I in its newLISP type: true/nil, an integer, a
+   string, a float (VAL_NUMBER), JSON text (VAL_JSON), or nil."
+  (case (tuya_dp_type_at dev i)
+    (1 (!= (tuya_dp_int_at dev i) 0))
+    (2 (tuya_dp_int_at dev i))
+    (3 (dp-str-at dev i))
+    (4 (dp-str-at dev i))
+    (5 (float (dp-str-at dev i)))
+    (true nil)))
+
+(define (dps dev)
+  "The data points the handle holds, as ((id value) ...); see dp-value."
+  (map (fn (i) (list (tuya_dp_id_at dev i) (dp-value dev i)))
+       (sequence 0 (- (tuya_dp_count dev) 1))))
+
+(define (dp dev id)
+  "The value of data point ID (see dp-value), or nil when absent."
+  (let (i (tuya_dp_index dev id))
+    (if (>= i 0) (dp-value dev i) nil)))
 
 ;; ---- configuration files (seatuya.conf(5), tinytuya.json(5)) ----
 ;; Read by the parsers hbnf generates in libseatuya; nothing is parsed here.

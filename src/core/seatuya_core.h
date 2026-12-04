@@ -133,19 +133,7 @@ const char *tuya_version(void);
 /*  Data point value types                                            */
 /* ------------------------------------------------------------------ */
 
-/*
- * The wire distinguishes only these.  Everything richer -- bitfields,
- * base64 blobs, enum labels, scale factors, units -- is catalogue
- * metadata applied on top of a raw value, not a property of the
- * frame.  See <seatuya_catalog.h>.
- */
-enum tuya_value_type {
-	TUYA_VAL_NONE = 0,   /* absent, or index out of range           */
-	TUYA_VAL_BOOL,       /* read with tuya_dp_int_at(), 0 or 1      */
-	TUYA_VAL_INT,        /* read with tuya_dp_int_at()              */
-	TUYA_VAL_STR,        /* read with tuya_dp_str_at()              */
-	TUYA_VAL_JSON        /* nested object; tuya_dp_str_at() is raw  */
-};
+/* enum tuya_value_type: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
@@ -330,44 +318,8 @@ const char *tuya_entity_error(tuya_device_t *dev);
 /*  Reading state                                                     */
 /* ------------------------------------------------------------------ */
 
-/*
- * Query the device and replace the handle's result set.
- *
- * Returns TUYA_OK even when the device reports no data points; the
- * distinction from failure is the return code, and the count is read
- * with tuya_dp_count().  A device22 device acknowledges CONTROL_NEW
- * with an empty payload and pushes state as a separate STATUS frame;
- * that is handled internally within the timeout.
- */
-int tuya_refresh(tuya_device_t *dev);
-
-/*
- * Send a heartbeat.  Useful as a liveness and key check: a wrong key
- * yields TUYA_ERR_CRYPTO rather than silence.
- */
-int tuya_ping(tuya_device_t *dev);
-
-/*
- * Accessor family.  Read the result set left by the most recent
- * tuya_refresh(), tuya_write_commit(), or tuya_frame_decode().
- *
- * All are total on 0 <= i < tuya_dp_count().  Out of range yields 0,
- * TUYA_VAL_NONE, or NULL as appropriate -- not an error.
- */
-int      tuya_dp_count(const tuya_device_t *dev);
-int      tuya_dp_index(const tuya_device_t *dev, uint16_t dp);  /* -1 if absent */
-uint16_t tuya_dp_id_at(const tuya_device_t *dev, int i);
-int      tuya_dp_type_at(const tuya_device_t *dev, int i);      /* enum tuya_value_type */
-int32_t  tuya_dp_int_at(const tuya_device_t *dev, int i);
-const char *tuya_dp_str_at(const tuya_device_t *dev, int i);
-
-/*
- * The whole result set as a JSON object, for callers that already
- * have a JSON parser and would rather use it.  Convenience only:
- * nothing in this API requires it, and no binding needs to parse it
- * to reach a value.  Handle-owned; NULL if there is no result set.
- */
-const char *tuya_status_json(const tuya_device_t *dev);
+/* tuya_refresh, tuya_ping, the tuya_dp_* accessors, tuya_status_json:
+   seatuya.h */
 
 
 /* ------------------------------------------------------------------ */

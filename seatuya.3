@@ -160,6 +160,24 @@ seatuya \- C library for local control of Tuya smart devices
 .BI "int tuya_set_nonblocking(tuya_device_t *" dev ", int " enable ");"
 .br
 .BI "int tuya_set_poll_dps(tuya_device_t *" dev ", const uint16_t *" dps ", int " n ");"
+.PP
+.BI "int tuya_refresh(tuya_device_t *" dev ");"
+.br
+.BI "int tuya_ping(tuya_device_t *" dev ");"
+.br
+.BI "int tuya_dp_count(const tuya_device_t *" dev ");"
+.br
+.BI "int tuya_dp_index(const tuya_device_t *" dev ", uint16_t " dp ");"
+.br
+.BI "uint16_t tuya_dp_id_at(const tuya_device_t *" dev ", int " i ");"
+.br
+.BI "int tuya_dp_type_at(const tuya_device_t *" dev ", int " i ");"
+.br
+.BI "int32_t tuya_dp_int_at(const tuya_device_t *" dev ", int " i ");"
+.br
+.BI "const char *tuya_dp_str_at(const tuya_device_t *" dev ", int " i ");"
+.br
+.BI "const char *tuya_status_json(const tuya_device_t *" dev ");"
 .SH DESCRIPTION
 .B seatuya
 is a C library with a stable C ABI for communicating with Tuya / Smart Life
@@ -484,6 +502,51 @@ data points a device22 status query asks for (copied; NULL and 0 clear
 them); v1's
 .BR tuya_set_device22 ()
 takes them as JSON and switches device22 on.
+.SS Data points (0.2.0)
+.BR tuya_refresh ()
+asks the device for its data points and keeps them on the handle,
+replacing what it held;
+.B TUYA_OK
+even when there are none.
+.BR tuya_ping ()
+sends a heartbeat.
+The data points the last
+.BR tuya_refresh (),
+.BR tuya_write_commit ()
+or
+.BR tuya_frame_decode ()
+left are read by position, 0 to
+.BR tuya_dp_count ()
+\- 1, or found by id with
+.BR tuya_dp_index ()
+(\-1 when absent):
+.BR tuya_dp_id_at ()
+gives the id,
+.BR tuya_dp_type_at ()
+the kind of value (enum tuya_value_type),
+.BR tuya_dp_int_at ()
+a bool (0 or 1) or int, and
+.BR tuya_dp_str_at ()
+any value as text, the handle's string.
+Out of range gives 0,
+.B TUYA_VAL_NONE
+or NULL.
+The kinds:
+.B TUYA_VAL_NONE
+(absent or null),
+.BR TUYA_VAL_BOOL ,
+.B TUYA_VAL_INT
+(a whole number that fits int32),
+.BR TUYA_VAL_STR ,
+.B TUYA_VAL_JSON
+(an object or array, as JSON text) and
+.B TUYA_VAL_NUMBER
+(any other number, 2.5 or 3000000000, as the device wrote it).
+.BR tuya_status_json ()
+gives the set as the device sent it, JSON, for a caller with a parser
+of its own.
+None of these strings is the caller's to free; each lasts until the next
+call on the handle that is not an accessor.
 .SS Configuration files
 .BR tuya_conf_load ()
 reads
