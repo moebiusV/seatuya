@@ -39,5 +39,77 @@
   (check "v1 send, not connected" (< (tuya:send d "abc") 0) true)
   (tuya:destroy d))
 
+;; handles and connections (D2), against tests/fakedev in 3.3 and 3.4 (the
+;; second with its session negotiation)
+(set 'KEY "0123456789abcdef" 'DEV "bfa1b2c3d4e5f60718293a")
+
+(check "protocol-parse 3.4" (tuya:protocol-parse "3.4") tuya:PROTO_V34)
+(check "protocol-parse 3.2" (tuya:protocol-parse "3.2") nil)
+(check "protocol-name" (tuya:protocol-name tuya:PROTO_V35) "3.5")
+(check "protocol-name, not one" (tuya:protocol-name 99) nil)
+(check "new, not a version" (tuya:new "9.9") nil)
+
+(let (f (tuya:new "3.3"))
+  (check "new: protocol" (tuya:protocol f) tuya:PROTO_V33)
+  (check "new: not connected" (tuya:fd f) -1)
+  (check "new: no host" (tuya:host f) nil)
+  (check "reconnect-rc, no host" (tuya:reconnect-rc f) tuya:ERR_STATE)
+  (check "set-timeout" (tuya:set-timeout f 250) tuya:OK)
+  (check "timeout" (tuya:timeout f) 250)
+  (check "set-retry" (tuya:set-retry f 2 40) tuya:OK)
+  (check "retry-limit" (tuya:retry-limit f) 2)
+  (check "retry-delay" (tuya:retry-delay f) 40)
+  (check "set-poll-dps" (tuya:set-poll-dps f '(101 102)) tuya:OK)
+  (check "set-poll-dps, cleared" (tuya:set-poll-dps f '()) tuya:OK)
+  (check "set-protocol, not connected" (tuya:set-protocol f "3.4") tuya:OK)
+  (check "protocol after" (tuya:protocol f) tuya:PROTO_V34)
+  (tuya:free f))
+
+(define (fake version)
+  "Start tests/fakedev speaking VERSION; its pid."
+  (process (string "./fakedev -v " version " -k " KEY " -i " DEV " -l /dev/null -t 60")))
+
+(define (connect-when-ready d)
+  "connect-port, tried until the fake is listening (5 s at most)."
+  (let (rc tuya:ERR_CONNECT)
+    (dotimes (i 50 (= rc tuya:OK))
+      (set 'rc (tuya:connect-port d "127.0.0.1" 0))
+      (if (!= rc tuya:OK) (sleep 100)))
+    rc))
+
+(dolist (v '("3.3" "3.4"))
+  (let (pid (fake v) d (tuya:new v))
+    (check (string v " set-credentials") (tuya:set-credentials d DEV KEY) 0)
+    (check (string v " device-id") (tuya:device-id d) DEV)
+    (check (string v " local-key") (tuya:local-key d) KEY)
+    (check (string v " connect-port") (connect-when-ready d) tuya:OK)
+    (check (string v " host") (tuya:host d) "127.0.0.1")
+    (check (string v " socket") (tuya:socket d) tuya:SOCK_CONNECTED)
+    (check (string v " session") (tuya:session d) tuya:SESSION_ESTABLISHED)
+    (check (string v " fd") (>= (tuya:fd d) 0) true)
+    (check (string v " v1 status on it") (true? (find "hello" (or (tuya:status d) ""))) true)
+    (check (string v " set-protocol, connected") (tuya:set-protocol d "3.5") tuya:ERR_STATE)
+    (tuya:disconnect d)
+    (check (string v " disconnected: fd") (tuya:fd d) -1)
+    (check (string v " reconnect-rc") (tuya:reconnect-rc d) tuya:OK)
+    (check (string v " reconnected: session") (tuya:session d) tuya:SESSION_ESTABLISHED)
+    (tuya:free d)
+    (let (o (tuya:open DEV "127.0.0.1" KEY v))
+      (check (string v " open") (true? o) true)
+      (if o (begin
+        (check (string v " open: status") (true? (find "hello" (or (tuya:status o) ""))) true)
+        (tuya:free o))))
+    (destroy pid)))
+
+;; a wrong key: 3.4 refuses it in the negotiation; 3.3 has none, so open
+;; succeeds and the first query fails
+(let (pid (fake "3.4"))
+  (let (d (tuya:new "3.4"))
+    (tuya:set-credentials d DEV KEY)
+    (connect-when-ready d)
+    (tuya:free d))
+  (check "3.4 open, wrong key" (tuya:open DEV "127.0.0.1" "fedcba9876543210" "3.4") nil)
+  (destroy pid))
+
 (println failed " failed")
 (exit (if (= failed 0) 0 1))

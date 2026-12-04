@@ -113,6 +113,53 @@ seatuya \- C library for local control of Tuya smart devices
 .BI "    const char *" key ");"
 .br
 .BI "void tuya_conf_free(tuya_conf_t *" conf ");"
+.PP
+.BI "int tuya_protocol_parse(const char *" s ", enum tuya_protocol *" out ");"
+.br
+.BI "const char *tuya_protocol_name(enum tuya_protocol " p ");"
+.PP
+.BI "int tuya_new(tuya_device_t **" out ", enum tuya_protocol " proto ");"
+.br
+.BI "int tuya_open(tuya_device_t **" out ", const char *" device_id ","
+.BI "    const char *" host ", const char *" local_key ", enum tuya_protocol " proto ");"
+.br
+.BI "void tuya_free(tuya_device_t *" dev ");"
+.br
+.BI "int tuya_set_protocol(tuya_device_t *" dev ", enum tuya_protocol " proto ");"
+.br
+.BI "const char *tuya_device_id(const tuya_device_t *" dev ");"
+.br
+.BI "const char *tuya_local_key(const tuya_device_t *" dev ");"
+.br
+.BI "const char *tuya_host(const tuya_device_t *" dev ");"
+.br
+.BI "enum tuya_protocol tuya_protocol(const tuya_device_t *" dev ");"
+.br
+.BI "enum tuya_session_state tuya_session(const tuya_device_t *" dev ");"
+.br
+.BI "enum tuya_socket_state tuya_socket(const tuya_device_t *" dev ");"
+.PP
+.BI "int tuya_connect_port(tuya_device_t *" dev ", const char *" host ", int " port ");"
+.br
+.BI "int tuya_connect_resume(tuya_device_t *" dev ");"
+.br
+.BI "int tuya_reconnect_rc(tuya_device_t *" dev ");"
+.br
+.BI "intptr_t tuya_fd(const tuya_device_t *" dev ");"
+.PP
+.BI "int tuya_set_timeout(tuya_device_t *" dev ", int " ms ");"
+.br
+.BI "int tuya_set_retry(tuya_device_t *" dev ", int " limit ", int " delay_ms ");"
+.br
+.BI "int tuya_timeout(const tuya_device_t *" dev ");"
+.br
+.BI "int tuya_retry_limit(const tuya_device_t *" dev ");"
+.br
+.BI "int tuya_retry_delay(const tuya_device_t *" dev ");"
+.br
+.BI "int tuya_set_nonblocking(tuya_device_t *" dev ", int " enable ");"
+.br
+.BI "int tuya_set_poll_dps(tuya_device_t *" dev ", const uint16_t *" dps ", int " n ");"
 .SH DESCRIPTION
 .B seatuya
 is a C library with a stable C ABI for communicating with Tuya / Smart Life
@@ -337,6 +384,106 @@ are heap-allocated and must be freed with
 and
 .BR tuya_get_last_error ()
 return the current state of the device handle.
+.SS Handles (0.2.0)
+.BR tuya_new ()
+puts a new handle for protocol
+.I proto
+in
+.IR *out ,
+not connected;
+.BR tuya_open ()
+does that,
+.BR tuya_set_credentials ()
+and
+.BR tuya_connect_port ()
+to the default port in one call.
+Both return
+.B TUYA_OK
+or a status code, and on failure leave
+.I *out
+NULL and nothing allocated.
+In 3.1 and 3.3 there is no handshake, so a wrong key is found only by
+the first query; in 3.4 and 3.5
+.BR tuya_open ()
+fails, usually with
+.BR TUYA_ERR_TIMEOUT :
+a device drops a handshake it cannot read and does not answer it.
+.BR tuya_free ()
+disconnects and frees the handle (v1's
+.BR tuya_destroy ()
+under its 0.2.0 name).
+.BR tuya_protocol_parse ()
+reads "3.1" to "3.5" into an
+.BR "enum tuya_protocol" ,
+and
+.BR tuya_protocol_name ()
+gives the name back (NULL for a value that is not one);
+.BR tuya_set_protocol ()
+changes the protocol of a handle that is not connected
+.RB ( TUYA_ERR_STATE
+while it is).
+.BR tuya_device_id (),
+.BR tuya_local_key ()
+and
+.BR tuya_host ()
+give the handle's own strings, or NULL when not set;
+.BR tuya_protocol (),
+.BR tuya_session ()
+and
+.BR tuya_socket ()
+its protocol and the states of its session and socket.
+.SS Connection (0.2.0)
+.BR tuya_connect_port ()
+resolves
+.IR host ,
+connects to
+.I port
+(6668 when 0) and, in 3.4 and 3.5, negotiates the session; the host is
+kept for
+.BR tuya_reconnect_rc (),
+which connects to it again, or returns
+.B TUYA_ERR_STATE
+when there is none.
+In non-blocking mode a connect may return
+.BR TUYA_ERR_AGAIN :
+wait until
+.BR tuya_fd ()
+is writable and call
+.BR tuya_connect_resume ().
+.BR tuya_fd ()
+gives the socket for an event loop, or \-1 when not connected; it
+belongs to the handle, and is never closed, read or written by the
+caller.
+.SS Timing and retry (0.2.0)
+.BR tuya_set_timeout ()
+sets the deadline of a round trip in milliseconds
+(default
+.BR TUYA_DEFAULT_TIMEOUT_MS ,
+1000): a call that would wait longer returns
+.BR TUYA_ERR_TIMEOUT .
+.BR tuya_set_retry ()
+sets how often an exchange that failed with
+.B TUYA_ERR_IO
+or
+.B TUYA_ERR_TIMEOUT
+is retried after a reconnect, and how many milliseconds apart (0 fails
+at once).
+.BR tuya_timeout (),
+.BR tuya_retry_limit ()
+and
+.BR tuya_retry_delay ()
+give what they set.
+.BR tuya_set_nonblocking ()
+with 1 makes a call that would wait return
+.B TUYA_ERR_AGAIN
+instead.
+.BR tuya_set_poll_dps ()
+gives the
+.I n
+data points a device22 status query asks for (copied; NULL and 0 clear
+them); v1's
+.BR tuya_set_device22 ()
+takes them as JSON and switches device22 on.
 .SS Configuration files
 .BR tuya_conf_load ()
 reads

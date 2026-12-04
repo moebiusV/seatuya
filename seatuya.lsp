@@ -71,10 +71,35 @@
 
 ;; the calls that came in with 0.2.0, imported with their C types: they
 ;; return int status codes that are negative on failure, which an untyped
-;; import would read as large positive numbers
+;; import would read as large positive numbers.  A string that may be NULL
+;; is imported as void* (a typed char* NULL is an error in newLISP) and
+;; read with str-or-nil.
 (import LIB "tuya_abi_version" "int")
 (import LIB "tuya_errstr" "char*" "int")
 (import LIB "tuya_errno" "int" "void*")
+(import LIB "tuya_protocol_parse" "int" "char*" "void*")
+(import LIB "tuya_protocol_name" "void*" "int")
+(import LIB "tuya_new" "int" "void*" "int")
+(import LIB "tuya_open" "int" "void*" "char*" "char*" "char*" "int")
+(import LIB "tuya_free" "void" "void*")
+(import LIB "tuya_set_protocol" "int" "void*" "int")
+(import LIB "tuya_device_id" "void*" "void*")
+(import LIB "tuya_local_key" "void*" "void*")
+(import LIB "tuya_host" "void*" "void*")
+(import LIB "tuya_protocol" "int" "void*")
+(import LIB "tuya_session" "int" "void*")
+(import LIB "tuya_socket" "int" "void*")
+(import LIB "tuya_connect_port" "int" "void*" "char*" "int")
+(import LIB "tuya_connect_resume" "int" "void*")
+(import LIB "tuya_reconnect_rc" "int" "void*")
+(import LIB "tuya_fd" "long" "void*")
+(import LIB "tuya_set_timeout" "int" "void*" "int")
+(import LIB "tuya_set_retry" "int" "void*" "int" "int")
+(import LIB "tuya_timeout" "int" "void*")
+(import LIB "tuya_retry_limit" "int" "void*")
+(import LIB "tuya_retry_delay" "int" "void*")
+(import LIB "tuya_set_nonblocking" "int" "void*" "int")
+(import LIB "tuya_set_poll_dps" "int" "void*" "void*" "int")
 
 ;; ---- constants: command types ----
 
@@ -341,6 +366,72 @@
 (define (tuya:errno dev)
   "The status code of the handle's last failing call; OK when it succeeded."
   (tuya_errno dev))
+
+;; ---- the 0.2.0 calls: handles and connections ----
+;; A call that can fail returns its status code: OK (0) or an ERR_*.  A
+;; string the library gives belongs to the handle, and is copied here.
+
+(define (str-or-nil ptr) (if (!= ptr 0) (get-string ptr) nil))
+
+(define (protocol-parse name)
+  "The protocol for \"3.1\" to \"3.5\" (PROTO_V31 ...), or nil."
+  (let (cell (dup "\000" 4))
+    (if (= (tuya_protocol_parse name cell) OK) (first (unpack "ld" cell)) nil)))
+
+(define (protocol-name p)
+  "The name of a protocol, \"3.3\", or nil."
+  (str-or-nil (tuya_protocol_name p)))
+
+(define (proto-of version)
+  (if (string? version) (protocol-parse version) version))
+
+(define (handle-out f)
+  "Call F with the address of a pointer cell; the handle it set, or nil.
+   (The address, not the string: newLISP passes a string to F by value.)"
+  (let (cell (dup "\000" 8))
+    (if (= (f (address cell)) OK) (first (unpack "Lu" cell)) nil)))
+
+(define (tuya:new version)
+  "A new handle, not connected, for VERSION (\"3.3\" or PROTO_V33); nil when refused."
+  (let (p (proto-of version))
+    (and p (handle-out (fn (cell) (tuya_new cell p))))))
+
+(define (tuya:open device-id host local-key version)
+  "A new handle, its credentials set, connected and negotiated; nil on failure."
+  (let (p (proto-of version))
+    (and p (handle-out (fn (cell) (tuya_open cell device-id host local-key p))))))
+
+(define (tuya:free dev)
+  "Disconnect and free a handle."
+  (tuya_free dev))
+
+(define (set-protocol dev version) (tuya_set_protocol dev (or (proto-of version) -1)))
+(define (device-id dev) (str-or-nil (tuya_device_id dev)))
+(define (local-key dev) (str-or-nil (tuya_local_key dev)))
+(define (host dev) (str-or-nil (tuya_host dev)))
+(define (protocol dev) (tuya_protocol dev))
+(define (session dev) (tuya_session dev))
+(define (socket dev) (tuya_socket dev))
+
+(define (connect-port dev host (port 0))
+  "Connect to HOST and PORT (6668 when 0) and negotiate; a status code."
+  (tuya_connect_port dev host port))
+
+(define (connect-resume dev) (tuya_connect_resume dev))
+(define (reconnect-rc dev) (tuya_reconnect_rc dev))
+(define (fd dev) (tuya_fd dev))
+(define (set-timeout dev ms) (tuya_set_timeout dev ms))
+(define (set-retry dev limit delay-ms) (tuya_set_retry dev limit delay-ms))
+(define (timeout dev) (tuya_timeout dev))
+(define (retry-limit dev) (tuya_retry_limit dev))
+(define (retry-delay dev) (tuya_retry_delay dev))
+(define (set-nonblocking dev flag) (tuya_set_nonblocking dev (if flag 1 0)))
+
+(define (set-poll-dps dev ids)
+  "The data points a device22 status query asks for, a list of ids; () clears them."
+  (if ids
+    (tuya_set_poll_dps dev (pack (dup "u" (length ids)) ids) (length ids))
+    (tuya_set_poll_dps dev 0 0)))
 
 ;; ---- configuration files (seatuya.conf(5), tinytuya.json(5)) ----
 ;; Read by the parsers hbnf generates in libseatuya; nothing is parsed here.

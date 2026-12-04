@@ -1160,3 +1160,470 @@ kind = "const"
 name = "TUYA_DEFAULT_RETRY_DELAY_MS"
 value = 100
 joined = true
+
+[[item]]
+kind = "section"
+title = "The 0.2.0 interface: rules"
+
+[[item]]
+kind = "comment"
+text = '''
+The calls below came in with 0.2.0, beside v1's (above), and follow
+these rules.  A binding that obeys them needs no knowledge of any
+internal layout.
+
+1. A call that can fail returns int: TUYA_OK (0), or a negative
+   TUYA_ERR_* (Status codes).  Values come back through
+   out-parameters or the accessors.  No call confuses "failed" with
+   "succeeded and found nothing".  The handle keeps the code of the
+   last failure: tuya_errno().
+
+2. Few types cross: int (codes, counts, indices, 0/1 booleans),
+   uint16_t (a data point's id), int32_t (a data point's integer),
+   const char * (NUL-terminated UTF-8), the opaque tuya_device_t *,
+   intptr_t for the socket, double for tuya_write_double and
+   tuya_set_double alone, and unsigned char * for raw frames alone.
+   No struct is passed or returned; no sizeof is needed.
+
+3. Ownership never crosses.  Every const char * returned belongs to
+   the handle (or is static), and nothing is the caller's to free.
+   Copy a string that must outlive the next call on its handle: any
+   call on a handle invalidates the strings it gave before, except
+   the accessors, which only read: tuya_dp_count, tuya_dp_index,
+   tuya_dp_id_at, tuya_dp_type_at, tuya_dp_int_at, tuya_dp_str_at,
+   tuya_device_id, tuya_local_key, tuya_host, tuya_protocol,
+   tuya_session, tuya_socket, tuya_fd, tuya_errno, tuya_status_json.
+
+4. Accessors indexed by position are total on 0 <= i < count; out
+   of range gives a documented zero value, not an error.
+
+5. A handle is not thread-safe: one thread at a time on it.  Distinct
+   handles are independent; the library keeps no global mutable
+   state.'''
+
+[[item]]
+kind = "section"
+title = "Protocol names"
+
+[[item]]
+kind = "comment"
+text = '''
+"3.1", "3.3", "3.4" or "3.5" into *out: TUYA_OK, or TUYA_ERR_INVAL for
+anything else.  Wire versions only: device22 is not a version
+(tuya_set_device22), and tuya-local's "3.22" is not taken.'''
+
+[[item]]
+kind = "call"
+name = "tuya_protocol_parse"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "a protocol version from its name, \"3.1\" to \"3.5\""
+args = [
+  { type = "const char *", name = "s" },
+  { type = "enum tuya_protocol *", name = "out" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+The name of a protocol version, "3.3"; static, NULL for a value that is
+not one.'''
+
+[[item]]
+kind = "call"
+name = "tuya_protocol_name"
+returns = "const char *"
+result = "static"
+null = true
+since = "0.2.0"
+summary = "the name of a protocol version, \"3.3\""
+args = [
+  { type = "enum tuya_protocol", name = "p" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Handles"
+
+[[item]]
+kind = "comment"
+text = '''
+A new handle into *out, not connected, for protocol proto.  TUYA_OK,
+or TUYA_ERR_INVAL / TUYA_ERR_NOMEM with *out NULL.  Free it with
+tuya_free().'''
+
+[[item]]
+kind = "call"
+name = "tuya_new"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "a new handle, not connected, into *out"
+args = [
+  { type = "tuya_device_t **", name = "out" },
+  { type = "enum tuya_protocol", name = "proto" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+tuya_new, tuya_set_credentials and tuya_connect_port (the default port)
+in one call.  On failure *out is NULL and nothing is left allocated.'''
+
+[[item]]
+kind = "call"
+name = "tuya_open"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "a new handle into *out, its credentials set, connected and negotiated"
+args = [
+  { type = "tuya_device_t **", name = "out" },
+  { type = "const char *", name = "device_id" },
+  { type = "const char *", name = "host" },
+  { type = "const char *", name = "local_key" },
+  { type = "enum tuya_protocol", name = "proto" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Disconnect if connected, then free the handle and every string it gave.
+NULL is allowed.  (It is v1's tuya_destroy under the 0.2.0 name.)'''
+
+[[item]]
+kind = "call"
+name = "tuya_free"
+returns = "void"
+result = "none"
+since = "0.2.0"
+summary = "disconnect and free a handle"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Change the protocol of a handle that is not connected: TUYA_OK, or
+TUYA_ERR_STATE while connected.  With tuya_protocol_parse, a config
+file's version string is applied in two calls.'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_protocol"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "change the protocol of a handle that is not connected"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "enum tuya_protocol", name = "proto" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Accessors: the device id, the local key and the host, the handle's own
+strings, or NULL when not set.'''
+
+[[item]]
+kind = "call"
+name = "tuya_device_id"
+returns = "const char *"
+result = "handle"
+null = true
+since = "0.2.0"
+summary = "the device id"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_local_key"
+returns = "const char *"
+result = "handle"
+null = true
+since = "0.2.0"
+summary = "the local key"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_host"
+returns = "const char *"
+result = "handle"
+null = true
+since = "0.2.0"
+summary = "the host it connects to"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Accessors: the protocol, the state of the session and of the socket.'''
+
+[[item]]
+kind = "call"
+name = "tuya_protocol"
+returns = "enum tuya_protocol"
+result = "value"
+since = "0.2.0"
+summary = "the protocol version"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_session"
+returns = "enum tuya_session_state"
+result = "value"
+since = "0.2.0"
+summary = "the state of the session"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_socket"
+returns = "enum tuya_socket_state"
+result = "value"
+since = "0.2.0"
+summary = "the state of the socket"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Connection"
+
+[[item]]
+kind = "comment"
+text = '''
+Resolve host, connect to port (TUYA_DEFAULT_PORT when 0) and, for 3.4
+and 3.5, negotiate the session.  The host is kept for
+tuya_reconnect_rc.  In non-blocking mode it may return TUYA_ERR_AGAIN:
+wait until tuya_fd() is writable, then call tuya_connect_resume().'''
+
+[[item]]
+kind = "call"
+name = "tuya_connect_port"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "connect to a host and port and negotiate the session"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "host" },
+  { type = "int", name = "port" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_connect_resume"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "carry on a non-blocking connect"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Reconnect to the host kept by tuya_connect_port, negotiating again if
+the protocol needs it: TUYA_OK, or TUYA_ERR_STATE when there is no host.
+(v1's tuya_reconnect returns a bool.)'''
+
+[[item]]
+kind = "call"
+name = "tuya_reconnect_rc"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "reconnect to the same host, with a status code"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+The socket, for select(), poll(), kqueue() or epoll(); -1 when not
+connected.  intptr_t because a Win64 SOCKET may not fit in 32 bits.  It
+belongs to the handle: never close, read or write it.'''
+
+[[item]]
+kind = "call"
+name = "tuya_fd"
+returns = "intptr_t"
+result = "value"
+since = "0.2.0"
+summary = "the socket, for an event loop; -1 when not connected"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Timing and retry"
+
+[[item]]
+kind = "const"
+name = "TUYA_DEFAULT_TIMEOUT_MS"
+value = 1000
+
+[[item]]
+kind = "comment"
+text = '''
+The deadline of a round trip, in milliseconds: a call that would wait
+longer returns TUYA_ERR_TIMEOUT.  A real deadline on the socket, not a
+sleep: a device that answers in 8 ms costs 8 ms.'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_timeout"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "the deadline of a round trip, in milliseconds"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "ms" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+On TUYA_ERR_IO or TUYA_ERR_TIMEOUT in the middle of an exchange,
+disconnect and retry up to limit times, delay_ms apart.  limit 0 fails
+at once, for a caller with a retry policy of its own.'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_retry"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "how often, and how far apart, a failed exchange is retried"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "limit" },
+  { type = "int", name = "delay_ms" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+What tuya_set_timeout and tuya_set_retry set, or the defaults;
+TUYA_ERR_INVAL for a NULL handle.'''
+
+[[item]]
+kind = "call"
+name = "tuya_timeout"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "the deadline of a round trip, in milliseconds"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_retry_limit"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "how often a failed exchange is retried"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_retry_delay"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "the milliseconds between retries"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Non-blocking mode (enable 1; 0, the default, blocks): a call that would
+wait returns TUYA_ERR_AGAIN, to be carried on when tuya_fd() is ready.'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_nonblocking"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "non-blocking mode on (1) or off (0)"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "enable" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Poll set (device22)"
+
+[[item]]
+kind = "comment"
+text = '''
+The data points a status query asks for under device22 firmware, which
+has no "everything" query: n ids from dps, copied.  NULL and 0 clear
+them.  Ignored by the other firmware.  (v1's tuya_set_device22 takes
+them as JSON and switches device22 on; this takes them as ids, so no
+binding has to write JSON.)'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_poll_dps"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "the data points a device22 status query asks for"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const uint16_t *", name = "dps" },
+  { type = "int", name = "n" },
+]
+joined = true

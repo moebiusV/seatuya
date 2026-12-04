@@ -1,5 +1,15 @@
 Next release (unreleased)
 -------------------------
+- New calls (0.2.0), beside v1's: handles and connections.
+  tuya_new, tuya_open, tuya_free; tuya_protocol_parse, tuya_protocol_name,
+  tuya_set_protocol; the accessors tuya_device_id, tuya_local_key,
+  tuya_host, tuya_protocol, tuya_session, tuya_socket, tuya_fd;
+  tuya_connect_port, tuya_connect_resume, tuya_reconnect_rc;
+  tuya_set_timeout, tuya_set_retry, tuya_timeout, tuya_retry_limit,
+  tuya_retry_delay, tuya_set_nonblocking, TUYA_DEFAULT_TIMEOUT_MS; and
+  tuya_set_poll_dps (device22's poll set as ids, not JSON).  The rules
+  every 0.2.0 call keeps are at the head of their part of seatuya.h.  In
+  seatuya.lsp under the same names (tuya:new, tuya:open, connect-port ...).
 - New calls (0.2.0), beside v1's: status codes.  enum tuya_err (TUYA_OK,
   and TUYA_ERR_INVAL -1 to TUYA_ERR_AGAIN -13), tuya_errstr (their
   words), tuya_errno (a handle's last failure), tuya_abi_version (1).  In

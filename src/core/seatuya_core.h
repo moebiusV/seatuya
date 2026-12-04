@@ -108,26 +108,7 @@ const char *tuya_version(void);
 /* enum tuya_protocol: seatuya.h */
 
 
-/*
- * Parse "3.1", "3.3", "3.4" or "3.5" into *out.  Provided so config
- * files and command lines stay stringly-typed without the string
- * form leaking into the protocol path.
- *
- * Wire versions only.  The device22 quirk is orthogonal to the
- * version and is carried separately, by tuya_set_device22(); it is
- * never encoded into a version token.  tuya-local's "3.22" is that
- * project's own shorthand and is resolved away when its YAML is
- * read, so it does not appear in this API.
- *
- * Returns TUYA_OK or TUYA_ERR_INVAL.
- */
-int tuya_protocol_parse(const char *s, enum tuya_protocol *out);
-
-/*
- * Canonical string for a protocol enum.  Static storage; NULL if the
- * value is not a valid enumerator.
- */
-const char *tuya_protocol_name(enum tuya_protocol p);
+/* tuya_protocol_parse, tuya_protocol_name: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
@@ -296,52 +277,14 @@ const char *tuya_entity_error(tuya_device_t *dev);
 /*  Lifecycle                                                         */
 /* ------------------------------------------------------------------ */
 
-/*
- * Allocate a handle.  Does not touch the network.
- * On success *out receives the handle and TUYA_OK is returned.
- * On failure *out is set to NULL.
- */
-int tuya_new(tuya_device_t **out, enum tuya_protocol proto);
-
-/*
- * Allocate, set credentials, connect, and negotiate in one call.
- * Equivalent to tuya_new() + tuya_set_credentials() + tuya_connect_port().
- * On failure *out is NULL and nothing is left allocated.
- */
-int tuya_open(tuya_device_t **out,
-              const char *device_id,
-              const char *host,
-              const char *local_key,
-              enum tuya_protocol proto);
-
-/*
- * Disconnect if connected, then release the handle.
- * Safe on NULL.  All const char * obtained from this handle become
- * invalid.
- */
-void tuya_free(tuya_device_t *dev);
+/* tuya_new, tuya_open, tuya_free: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
 /*  Credentials                                                       */
 /* ------------------------------------------------------------------ */
 
-/*
- * Copy device id and local key onto the handle.  Both are required
- * before any exchange.  The key is held here and is NOT an argument
- * to the frame, session, or write functions: there is exactly one
- * place a key can be wrong.
- */
-int tuya_set_credentials(tuya_device_t *dev,
-                         const char *device_id,
-                         const char *local_key);
-
-/*
- * Accessor family.  Return handle-owned strings, or NULL if unset.
- */
-const char *tuya_device_id(const tuya_device_t *dev);
-const char *tuya_local_key(const tuya_device_t *dev);
-const char *tuya_host(const tuya_device_t *dev);
+/* tuya_set_credentials, tuya_device_id, tuya_local_key, tuya_host: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
@@ -350,44 +293,9 @@ const char *tuya_host(const tuya_device_t *dev);
 
 /* TUYA_DEFAULT_PORT: seatuya.h */
 
-/*
- * Resolve host, connect (port defaults to TUYA_DEFAULT_PORT when 0),
- * and for 3.4/3.5 negotiate the session.  The host is retained for
- * tuya_reconnect_rc().
- *
- * In non-blocking mode this may return TUYA_ERR_AGAIN; poll
- * tuya_fd() for writability and call tuya_connect_resume().
- */
-int tuya_connect_port(tuya_device_t *dev, const char *host, int port);
-int tuya_connect_resume(tuya_device_t *dev);
-
-/*
- * Reconnect to the retained host, re-negotiating if the protocol
- * requires it.  TUYA_ERR_STATE if no host has been set.
- */
-int tuya_reconnect_rc(tuya_device_t *dev);
-
-void tuya_disconnect(tuya_device_t *dev);
-
-/*
- * Accessor family.
- *
- * tuya_fd() returns the underlying socket descriptor for select(),
- * poll(), kqueue() or epoll(), or -1 when not connected.  It is
- * intptr_t rather than int because a Win64 SOCKET is UINT_PTR and
- * Microsoft documents that it must not be assumed to fit in 32 bits.  It is
- * owned by the handle: do not close it, and do not read or write it
- * directly.  It exists so a caller can integrate with an event loop
- * instead of the library sleeping on the caller's behalf.
- *
- * tuya_errno() returns the code from the most recent failing call on
- * this handle, or TUYA_OK if the last call succeeded.
- */
-intptr_t tuya_fd(const tuya_device_t *dev);
-enum tuya_protocol tuya_protocol(const tuya_device_t *dev);
-enum tuya_session_state tuya_session(const tuya_device_t *dev);
-enum tuya_socket_state tuya_socket(const tuya_device_t *dev);
-/* tuya_errno: seatuya.h */
+/* tuya_connect_port, tuya_connect_resume, tuya_reconnect_rc,
+   tuya_disconnect, tuya_fd, tuya_protocol, tuya_session, tuya_socket,
+   tuya_errno: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
@@ -395,58 +303,15 @@ enum tuya_socket_state tuya_socket(const tuya_device_t *dev);
 /* ------------------------------------------------------------------ */
 
 /* TUYA_DEFAULT_RETRY_LIMIT and TUYA_DEFAULT_RETRY_DELAY_MS: seatuya.h */
-enum { TUYA_DEFAULT_TIMEOUT_MS = 1000 };
-
-/*
- * Round-trip timeout in milliseconds.  A call that would otherwise
- * block longer than this returns TUYA_ERR_TIMEOUT.  This is a real
- * deadline enforced against the socket, not a fixed sleep: a device
- * that answers in 8 ms costs 8 ms.
- */
-int tuya_set_timeout(tuya_device_t *dev, int ms);
-
-/*
- * On TUYA_ERR_IO or TUYA_ERR_TIMEOUT mid-exchange, disconnect and
- * retry up to limit times with delay_ms between attempts.  Set limit
- * to 0 to fail immediately, which is what an event-loop caller
- * driving its own retry policy wants.
- */
-int tuya_set_retry(tuya_device_t *dev, int limit, int delay_ms);
-
-/*
- * What tuya_set_timeout() and tuya_set_retry() set, or the defaults above;
- * TUYA_ERR_INVAL for a NULL handle.
- */
-int tuya_timeout(const tuya_device_t *dev);
-int tuya_retry_limit(const tuya_device_t *dev);
-int tuya_retry_delay(const tuya_device_t *dev);
-
-/*
- * Non-blocking mode.  When enabled, calls that would block return
- * TUYA_ERR_AGAIN and the caller resumes them after polling
- * tuya_fd().  Default is blocking.
- */
-int tuya_set_nonblocking(tuya_device_t *dev, int enable);
+/* TUYA_DEFAULT_TIMEOUT_MS, tuya_set_timeout, tuya_set_retry, tuya_timeout,
+   tuya_retry_limit, tuya_retry_delay, tuya_set_nonblocking: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
 /*  Poll set (required by TUYA_PROTO_V33_DEV22)                       */
 /* ------------------------------------------------------------------ */
 
-/*
- * The data points to request in a refresh under device22 firmware,
- * which has no "give me everything" query.  Copied; the caller's
- * array need not persist.
- *
- * This takes an array of ids rather than the JSON fragment
- * {"101":null,"102":null} that tinytuya and tuya-local use, because
- * an ABI that accepts JSON forces every binding to build JSON.  The
- * null-map is generated internally.
- *
- * Ignored by the other protocols.  Passing NULL with n == 0 clears
- * the set.
- */
-int tuya_set_poll_dps(tuya_device_t *dev, const uint16_t *dps, int n);
+/* tuya_set_poll_dps: seatuya.h */
 
 /*
  * device22 command remapping (status queries go out as CONTROL_NEW with
@@ -458,13 +323,7 @@ int tuya_set_poll_dps(tuya_device_t *dev, const uint16_t *dps, int n);
  * 3.10).
  */
 
-/*
- * Change the protocol version on an existing handle, reinitialising
- * the frame codec.  Refused while connected: the version cannot
- * change mid-session.  Paired with tuya_protocol_parse() so a config
- * string can be applied to a handle in two calls.
- */
-int tuya_set_protocol(tuya_device_t *dev, enum tuya_protocol proto);
+/* tuya_set_protocol: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
