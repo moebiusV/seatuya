@@ -92,6 +92,7 @@ dist_man_MANS = seatuya.3 seatuya.conf.5 tinytuya.json.5 seatuya.api.5
 # genapi is a tool of the build, not installed; it is built for make api and make check only.
 EXTRA_PROGRAMS = tools/genapi
 tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
+	tools/out.c tools/out.h tools/bind.c tools/bind.h tools/bind_python.c \
 	src/tuya_unquote.c src/tuya_unquote.h
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
@@ -104,8 +105,9 @@ CLEANFILES = tools/genapi
 
 api: tools/genapi
 	tools/genapi -o $(srcdir)/include/seatuya.h -s $(srcdir)/src/seatuya.sym \
+	    -b python=$(srcdir)/bindings/python/seatuya_ffi.py \
 	    $(srcdir)/api/seatuya.api
-	@echo "wrote include/seatuya.h and src/seatuya.sym from api/seatuya.api"
+	@echo "wrote include/seatuya.h, src/seatuya.sym and the bindings from api/seatuya.api"
 .PHONY: api
 
 # for the maintainer only: regenerate src/seatuya_conf.c and src/tinytuya_conf.c from grammars/

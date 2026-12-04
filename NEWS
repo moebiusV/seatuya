@@ -1,5 +1,15 @@
 0.2.0 (unreleased)
 ------------------
+- Bindings generated from api/seatuya.api (plan step E): make api now
+  also writes each language's raw layer (genapi -b LANG=FILE), and
+  make check fails when one differs from what the description makes.
+  Python first: bindings/python/seatuya_ffi.py (every call, ctypes, out
+  arguments returned, caller strings freed exactly once), and under it
+  seatuya.py, by hand: a Device class over the 0.2.0 calls (refresh,
+  d[dp], write, ping, frames, trace, from_config) and every v1 function
+  as before, without the double frees and leaks of the old binding.
+  tests/bindings.sh runs each binding's test against tests/fakedev
+  where its toolchain is installed.
 - seatuya.api: an argument may give its role (out, bytes and len,
   buffer and cap, array and count, ctx, frame), so that the bindings
   generated from the description know what the C type does not say.

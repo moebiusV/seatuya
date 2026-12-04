@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
-"""example.py — demonstrate libseatuya via Python ctypes"""
+"""example.py -- the Python binding, read-only: connect, read the data
+points, close.  Set TUYA_DEVICE_ID, TUYA_LOCAL_KEY, TUYA_IP and
+TUYA_VERSION, or TUYA_CONF_NAME for a device in seatuya.conf."""
 
 import os
 import sys
+
 import seatuya
 
-device_id = os.environ.get("TUYA_DEVICE_ID", "0123456789abcdef01234567")
-local_key = os.environ.get("TUYA_LOCAL_KEY", "0123456789abcdef")
-ip        = os.environ.get("TUYA_IP",        "192.168.1.100")
-ver       = os.environ.get("TUYA_VERSION",    "3.4")
-
-print("seatuya version:", seatuya.version())
-
-dev = seatuya.create(device_id, ip, local_key, ver)
-if dev is None:
-    print("ERROR: Could not create device handle", file=sys.stderr)
+print("seatuya", seatuya.version())
+try:
+    name = os.environ.get("TUYA_CONF_NAME")
+    if name:
+        d = seatuya.Device.from_config(name)
+    else:
+        d = seatuya.Device(os.environ.get("TUYA_DEVICE_ID", "0123456789abcdef01234567"),
+                           os.environ.get("TUYA_IP", "192.168.1.50"),
+                           os.environ.get("TUYA_LOCAL_KEY", "0123456789abcdef"),
+                           os.environ.get("TUYA_VERSION", "3.4"))
+    with d:
+        print("protocol", d.protocol.name, "session", d.session.name)
+        for dp, value in sorted(d.refresh().items()):
+            print(f"  dp {dp}: {value!r}")
+except seatuya.Error as e:
+    print("seatuya:", e, file=sys.stderr)
     sys.exit(1)
-
-print(f"Connected: {seatuya.is_connected(dev)}")
-print("turn_on:", seatuya.turn_on(dev, 1))
-print("status:", seatuya.status(dev))
-print("turn_off:", seatuya.turn_off(dev, 1))
-
-seatuya.destroy(dev)
-print("Done.")

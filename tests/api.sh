@@ -17,6 +17,19 @@ else
 	echo "FAIL: include/seatuya.h differs from what api/seatuya.api makes: run make api"
 	bad=1
 fi
+# each generated binding, as make api writes it
+for b in python=bindings/python/seatuya_ffi.py; do
+	file=${b#*=}
+	"$GENAPI" -b "${b%%=*}=$tmp.bind" "$srcdir/api/seatuya.api" > /dev/null || exit 1
+	if cmp -s "$tmp.bind" "$srcdir/$file"; then
+		echo "api: $file is what api/seatuya.api makes"
+	else
+		diff -u "$srcdir/$file" "$tmp.bind" | head -40
+		echo "FAIL: $file differs from what api/seatuya.api makes: run make api"
+		bad=1
+	fi
+	rm -f "$tmp.bind"
+done
 if cmp -s "$syms" "$srcdir/src/seatuya.sym"; then
 	echo "api: src/seatuya.sym is what api/seatuya.api makes"
 else

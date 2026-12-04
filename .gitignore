@@ -59,3 +59,4 @@ tests/*.trs
 /test-suite.log
 /tests/fuzz_frame
 /tests/fuzz-corpus/
+__pycache__/

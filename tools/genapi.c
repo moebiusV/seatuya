@@ -2,7 +2,7 @@
  * genapi -- write include/seatuya.h, and the library's export list, from
  * api/seatuya.api, the one description of seatuya's API (seatuya.api(5)).
  *
- *     genapi [-o OUTPUT] [-s SYMBOLS] API
+ *     genapi [-o OUTPUT] [-s SYMBOLS] [-b LANG=FILE ...] API
  *
  * Without -o it writes the header to standard output.  -s writes the
  * export list (src/seatuya.sym, libtool's -export-symbols): the name of
@@ -15,8 +15,10 @@
  * The header is laid out by fixed rules: a section is a banner with two
  * blank lines before it; an item has one blank line before it unless it
  * is joined to the one above; a declaration that does not fit in 80
- * columns breaks after a comma, under its first argument.  (The bindings,
- * written from the same description, come in plan step E.)
+ * columns breaks after a comma, under its first argument.
+ *
+ * -b LANG=FILE, as often as wanted, writes that language's raw binding
+ * (tools/bind_LANG.c) to FILE in the same way.
  */
 
 #include <errno.h>
@@ -26,48 +28,8 @@
 #include <unistd.h>
 
 #include "api.h"
-
-/* ------------------------------------------------------------------ */
-/*  The output: one growing string                                    */
-/* ------------------------------------------------------------------ */
-
-struct out {
-	char *s;
-	size_t len, cap;
-};
-
-static void
-put(struct out *o, const char *s, size_t n)
-{
-	if (o->len + n + 1 > o->cap) {
-		size_t cap = o->cap ? o->cap : 4096;
-		char *p;
-		while (o->len + n + 1 > cap)
-			cap *= 2;
-		if ((p = realloc(o->s, cap)) == NULL) {
-			perror("genapi");
-			exit(1);
-		}
-		o->s = p;
-		o->cap = cap;
-	}
-	memcpy(o->s + o->len, s, n);
-	o->len += n;
-	o->s[o->len] = '\0';
-}
-
-static void
-puts_(struct out *o, const char *s)
-{
-	put(o, s, strlen(s));
-}
-
-static void
-pad(struct out *o, size_t n)
-{
-	while (n-- > 0)
-		put(o, " ", 1);
-}
+#include "out.h"
+#include "bind.h"
 
 /* "TYPE NAME", with no space after a type that ends in '*' */
 static void
@@ -326,16 +288,21 @@ int
 main(int argc, char **argv)
 {
 	const char *outpath = NULL, *sympath = NULL, *in;
+	const char *binds[32];
+	size_t nbinds = 0, b;
 	struct api a = { 0 };
 	struct out o = { 0 }, so = { 0 };
 	char *text;
 	int opt, rc = 0;
 
-	while ((opt = getopt(argc, argv, "o:s:")) != -1) {
+	while ((opt = getopt(argc, argv, "o:s:b:")) != -1) {
 		if (opt == 'o')
 			outpath = optarg;
 		else if (opt == 's')
 			sympath = optarg;
+		else if (opt == 'b' && nbinds < sizeof binds / sizeof *binds
+		    && strchr(optarg, '='))
+			binds[nbinds++] = optarg;
 		else
 			goto usage;
 	}
@@ -358,6 +325,25 @@ main(int argc, char **argv)
 			fprintf(stderr, "genapi: %s: %s\n", outpath, strerror(errno));
 			rc = 1;
 		}
+		for (b = 0; rc == 0 && b < nbinds; b++) {
+			const char *eq = strchr(binds[b], '=');
+			char lang[32], err[256];
+			struct out bo = { 0 };
+			bind_fn fn;
+			snprintf(lang, sizeof lang, "%.*s", (int)(eq - binds[b]), binds[b]);
+			if ((fn = bind_find(lang)) == NULL) {
+				fprintf(stderr, "genapi: no writer for %s (there are: %s)\n",
+				    lang, bind_languages());
+				rc = 1;
+			} else if (fn(&bo, &a, err, sizeof err) != 0) {
+				fprintf(stderr, "genapi: %s\n", err);
+				rc = 1;
+			} else if (spill(&bo, eq + 1) != 0) {
+				fprintf(stderr, "genapi: %s: %s\n", eq + 1, strerror(errno));
+				rc = 1;
+			}
+			free(bo.s);
+		}
 		if (rc == 0 && sympath != NULL) {
 			symbols(&so, &a);
 			if (spill(&so, sympath) != 0) {
@@ -373,6 +359,6 @@ main(int argc, char **argv)
 	return rc;
 
 usage:
-	fprintf(stderr, "usage: genapi [-o OUTPUT] [-s SYMBOLS] API\n");
+	fprintf(stderr, "usage: genapi [-o OUTPUT] [-s SYMBOLS] [-b LANG=FILE ...] API\n");
 	return 1;
 }

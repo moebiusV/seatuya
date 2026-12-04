@@ -1,0 +1,111 @@
+/*
+ * bind.c -- what genapi's binding writers share.
+ * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+ */
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "bind.h"
+
+static const struct {
+	const char *lang;
+	bind_fn fn;
+} writers[] = {
+	{ "python", bind_python },
+};
+
+bind_fn
+bind_find(const char *lang)
+{
+	size_t i;
+	for (i = 0; i < sizeof writers / sizeof *writers; i++)
+		if (strcmp(writers[i].lang, lang) == 0)
+			return writers[i].fn;
+	return NULL;
+}
+
+const char *
+bind_languages(void)
+{
+	return "python";
+}
+
+const char *
+bind_role(const struct api_arg *arg)
+{
+	return arg->role ? arg->role : "in";
+}
+
+int
+bind_is(const struct api_arg *arg, const char *role)
+{
+	return strcmp(bind_role(arg), role) == 0;
+}
+
+long
+bind_enum_value(const struct api_item *e, size_t i)
+{
+	size_t j = i + 1, k;
+	while (j > 0 && !e->values[j - 1].value)
+		j--;
+	/* j - 1 is the last member at or before i with a value, if any */
+	if (j == 0)
+		return (long)i;
+	k = j - 1;
+	return strtol(e->values[k].value, NULL, 10) + (long)(i - k);
+}
+
+size_t
+bind_enum_prefix(const struct api_item *e)
+{
+	size_t n, i, j, cut = 0;
+
+	if (e->nvalues == 0)
+		return 0;
+	n = strlen(e->values[0].name);
+	for (i = 1; i < e->nvalues; i++) {
+		const char *s = e->values[i].name;
+		for (j = 0; j < n && s[j] == e->values[0].name[j]; j++)
+			;
+		n = j;
+	}
+	for (j = 0; j < n; j++)
+		if (e->values[0].name[j] == '_')
+			cut = j + 1;
+	/* a member must keep something, and not start with a digit */
+	for (i = 0; i < e->nvalues; i++) {
+		const char *rest = e->values[i].name + cut;
+		while (cut > 0 && (!*rest || isdigit((unsigned char)*rest))) {
+			size_t c = cut - 1;
+			while (c > 0 && e->values[0].name[c - 1] != '_')
+				c--;
+			cut = c;
+			rest = e->values[i].name + cut;
+		}
+	}
+	return cut;
+}
+
+void
+bind_camel(struct out *o, const char *name)
+{
+	int up = 1;
+	if (strncmp(name, "tuya_", 5) == 0)
+		name += 5;
+	for (; *name; name++) {
+		if (*name == '_') {
+			up = 1;
+			continue;
+		}
+		char c = up ? (char)toupper((unsigned char)*name) : *name;
+		put(o, &c, 1);
+		up = 0;
+	}
+}
+
+const char *
+bind_made(void)
+{
+	return "Made by tools/genapi from api/seatuya.api (make api): do not edit.";
+}

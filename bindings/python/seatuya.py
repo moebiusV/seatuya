@@ -1,274 +1,356 @@
-"""seatuya.py — Python ctypes bindings for libseatuya.
+"""seatuya.py -- the Python binding of libseatuya: the idiomatic layer.
 
-Pure Python binding using the standard library ctypes module.
-No external dependencies.
+Pure Python over the standard library's ctypes; no other dependency.  The
+raw layer, every C call under its C name, is seatuya_ffi.py, which
+tools/genapi makes from api/seatuya.api.  Copyright (c) 2026 David
+Walther.  ISC licence: see COPYING.
 
-Usage:
+The 0.2.0 way, a Device:
+
     import seatuya
-    dev = seatuya.create(device_id, "192.168.1.100", local_key, "3.4")
-    print(seatuya.turn_on(dev, 1))
-    print(seatuya.status(dev))
-    seatuya.destroy(dev)
+    with seatuya.Device(device_id, "192.168.1.50", local_key, "3.5") as d:
+        print(d.refresh())          # {1: True, 2: 450, ...}
+        d[1] = True                 # one data point
+        d.write({1: True, 2: 500})  # several, in one frame
+
+or with the credentials from seatuya.conf (seatuya.conf(5)):
+
+    d = seatuya.Device.from_config("sousvide")
+
+A failed call raises seatuya.Error, whose .code is the TUYA_ERR_* code.
+
+v1's functions (create, status, turn_on, set_value and the rest, taking
+and returning a raw handle) still work as before; they are deprecated
+with the C calls under them, and seatuya(3) says what replaces each.
 """
 
-import ctypes
-import ctypes.util
-import os
-import sys
-from enum import IntEnum
+import json
 
-# ── Library discovery ──
-_lib_name = os.environ.get("SEATUYA_LIB")
-if not _lib_name:
-    if sys.platform == "darwin":
-        _lib_name = "libseatuya.dylib"
-    elif sys.platform == "win32":
-        _lib_name = "seatuya.dll"
-    else:
-        _lib_name = "libseatuya.so"
+import seatuya_ffi as _ffi
+from seatuya_ffi import Command, Protocol, SessionState, SocketState, Err, ValueType
 
-_lib = ctypes.cdll.LoadLibrary(_lib_name)
+__all__ = [
+    "Device", "Error", "Config", "version",
+    "Command", "Protocol", "SessionState", "SocketState", "Err", "ValueType",
+]
 
-# ── Type definitions ──
-_c_bool = ctypes.c_bool
-_c_int = ctypes.c_int
-_c_double = ctypes.c_double
-_c_char_p = ctypes.c_char_p
-_c_void_p = ctypes.c_void_p
+_lib = _ffi.lib     # as before: v1 programs may have reached for it
 
-# ── Function signatures ──
-_lib.tuya_version.restype = _c_char_p
+DEFAULT_PORT = _ffi.TUYA_DEFAULT_PORT
+BUFSIZE = _ffi.TUYA_RECOMMENDED_BUFSIZE
+DEFAULT_RETRY_LIMIT = _ffi.TUYA_DEFAULT_RETRY_LIMIT
+DEFAULT_RETRY_DELAY_MS = _ffi.TUYA_DEFAULT_RETRY_DELAY_MS
+MAX_FRAME = _ffi.TUYA_MAX_FRAME
 
-_lib.tuya_create.argtypes = [_c_char_p, _c_char_p, _c_char_p, _c_char_p]
-_lib.tuya_create.restype = _c_void_p
 
-_lib.tuya_alloc.argtypes = [_c_char_p]
-_lib.tuya_alloc.restype = _c_void_p
+class Error(Exception):
+    """A call failed: .code is its status (a negative TUYA_ERR_*)."""
 
-_lib.tuya_destroy.argtypes = [_c_void_p]
-_lib.tuya_destroy.restype = None
+    def __init__(self, code, what=""):
+        self.code = code
+        msg = _ffi.tuya_errstr(code)
+        super().__init__(f"{what}: {msg}" if what else msg)
 
-_lib.tuya_set_credentials.argtypes = [_c_void_p, _c_char_p, _c_char_p]
-_lib.tuya_set_credentials.restype = None
 
-_lib.tuya_get_device_id.argtypes = [_c_void_p]
-_lib.tuya_get_device_id.restype = _c_char_p
+def _check(rc, what):
+    if rc < 0:
+        raise Error(rc, what)
+    return rc
 
-_lib.tuya_get_local_key.argtypes = [_c_void_p]
-_lib.tuya_get_local_key.restype = _c_char_p
 
-_lib.tuya_get_ip.argtypes = [_c_void_p]
-_lib.tuya_get_ip.restype = _c_char_p
+def version():
+    """The library's version, "0.2.0"."""
+    return _ffi.tuya_version()
 
-_lib.tuya_connect.argtypes = [_c_void_p, _c_char_p]
-_lib.tuya_connect.restype = _c_bool
 
-_lib.tuya_disconnect.argtypes = [_c_void_p]
-_lib.tuya_disconnect.restype = None
+def _protocol(version):
+    if isinstance(version, int):
+        return version
+    rc, p = _ffi.tuya_protocol_parse(version)
+    if rc != _ffi.TUYA_OK:
+        raise Error(rc, f"protocol {version!r}")
+    return p
 
-_lib.tuya_is_connected.argtypes = [_c_void_p]
-_lib.tuya_is_connected.restype = _c_bool
 
-_lib.tuya_reconnect.argtypes = [_c_void_p]
-_lib.tuya_reconnect.restype = _c_bool
+class Config:
+    """seatuya.conf (seatuya.conf(5)), or with tinytuya=True a
+    tinytuya.json: config.get(table, key) is a value or None."""
 
-_lib.tuya_set_retry_limit.argtypes = [_c_void_p, _c_int]
-_lib.tuya_set_retry_delay.argtypes = [_c_void_p, _c_int]
-_lib.tuya_get_retry_limit.argtypes = [_c_void_p]
-_lib.tuya_get_retry_limit.restype = _c_int
-_lib.tuya_get_retry_delay.argtypes = [_c_void_p]
-_lib.tuya_get_retry_delay.restype = _c_int
+    def __init__(self, path=None, tinytuya=False):
+        load = _ffi.tuya_conf_load_tinytuya if tinytuya else _ffi.tuya_conf_load
+        self._c = load(path)
+        if not self._c:
+            raise MemoryError("seatuya: no memory for the configuration")
+        err = _ffi.tuya_conf_error(self._c)
+        if err:
+            self.close()
+            raise OSError(err)
 
-_lib.tuya_negotiate_session.argtypes = [_c_void_p, _c_char_p]
-_lib.tuya_negotiate_session.restype = _c_bool
+    def get(self, table, key):
+        return _ffi.tuya_conf_get(self._c, table, key)
 
-_lib.tuya_negotiate_session_start.argtypes = [_c_void_p, _c_char_p]
-_lib.tuya_negotiate_session_start.restype = _c_bool
+    def close(self):
+        c, self._c = getattr(self, "_c", None), None
+        if c:
+            _ffi.tuya_conf_free(c)
 
-_lib.tuya_negotiate_session_finalize.argtypes = [_c_void_p, _c_void_p, _c_int, _c_char_p]
-_lib.tuya_negotiate_session_finalize.restype = _c_bool
+    def __enter__(self):
+        return self
 
-_lib.tuya_get_protocol.argtypes = [_c_void_p]
-_lib.tuya_get_protocol.restype = _c_int
-_lib.tuya_get_session_state.argtypes = [_c_void_p]
-_lib.tuya_get_session_state.restype = _c_int
-_lib.tuya_get_socket_state.argtypes = [_c_void_p]
-_lib.tuya_get_socket_state.restype = _c_int
-_lib.tuya_get_last_error.argtypes = [_c_void_p]
-_lib.tuya_get_last_error.restype = _c_int
+    def __exit__(self, *exc):
+        self.close()
 
-_lib.tuya_set_async_mode.argtypes = [_c_void_p, _c_bool]
-_lib.tuya_is_socket_readable.argtypes = [_c_void_p]
-_lib.tuya_is_socket_readable.restype = _c_bool
-_lib.tuya_is_socket_writable.argtypes = [_c_void_p]
-_lib.tuya_is_socket_writable.restype = _c_bool
-_lib.tuya_set_session_ready.argtypes = [_c_void_p]
-_lib.tuya_set_session_ready.restype = _c_bool
+    def __del__(self):
+        self.close()
 
-_lib.tuya_build_message.argtypes = [_c_void_p, _c_void_p, _c_int, _c_char_p, _c_char_p]
-_lib.tuya_build_message.restype = _c_int
 
-_lib.tuya_decode_message.argtypes = [_c_void_p, _c_void_p, _c_int, _c_char_p]
-_lib.tuya_decode_message.restype = _c_char_p
+def _value(dev, i):
+    """The i-th data point's value, as a Python value."""
+    t = _ffi.tuya_dp_type_at(dev, i)
+    if t == ValueType.BOOL:
+        return bool(_ffi.tuya_dp_int_at(dev, i))
+    if t == ValueType.INT:
+        return _ffi.tuya_dp_int_at(dev, i)
+    s = _ffi.tuya_dp_str_at(dev, i)
+    if t == ValueType.JSON:
+        return json.loads(s)
+    if t == ValueType.NUMBER:
+        return int(s) if s.lstrip("-").isdigit() else float(s)
+    if t == ValueType.STR:
+        return s
+    return None
 
-_lib.tuya_generate_payload.argtypes = [_c_void_p, _c_int, _c_char_p, _c_char_p]
-_lib.tuya_generate_payload.restype = _c_char_p
 
-_lib.tuya_send.argtypes = [_c_void_p, _c_void_p, _c_int]
-_lib.tuya_send.restype = _c_int
-_lib.tuya_receive.argtypes = [_c_void_p, _c_void_p, _c_int, _c_int]
-_lib.tuya_receive.restype = _c_int
+class Device:
+    """One device, connected (0.2.0).  Closed by close(), by a with block,
+    or when it is collected."""
 
-_lib.tuya_set_value_bool.argtypes = [_c_void_p, _c_int, _c_bool]
-_lib.tuya_set_value_bool.restype = _c_char_p
-_lib.tuya_set_value_int.argtypes = [_c_void_p, _c_int, _c_int]
-_lib.tuya_set_value_int.restype = _c_char_p
-_lib.tuya_set_value_string.argtypes = [_c_void_p, _c_int, _c_char_p]
-_lib.tuya_set_value_string.restype = _c_char_p
-_lib.tuya_set_value_float.argtypes = [_c_void_p, _c_int, _c_double]
-_lib.tuya_set_value_float.restype = _c_char_p
+    def __init__(self, device_id, host, local_key, version="3.3", port=0,
+                 timeout_ms=None, connect=True):
+        rc, h = _ffi.tuya_new(_protocol(version))
+        _check(rc, "tuya_new")
+        self._h = h
+        try:
+            _check(_ffi.tuya_set_credentials(h, device_id, local_key), "credentials")
+            if timeout_ms is not None:
+                _check(_ffi.tuya_set_timeout(h, timeout_ms), "timeout")
+            if connect:
+                _check(_ffi.tuya_connect_port(h, host, port), f"connect {host}")
+        except BaseException:
+            self.close()
+            raise
 
-_lib.tuya_turn_on.argtypes = [_c_void_p, _c_int]
-_lib.tuya_turn_on.restype = _c_char_p
-_lib.tuya_turn_off.argtypes = [_c_void_p, _c_int]
-_lib.tuya_turn_off.restype = _c_char_p
-_lib.tuya_status.argtypes = [_c_void_p]
-_lib.tuya_status.restype = _c_char_p
-_lib.tuya_heartbeat.argtypes = [_c_void_p]
-_lib.tuya_heartbeat.restype = _c_char_p
+    @classmethod
+    def from_config(cls, name, path=None, **kw):
+        """The device [NAME] of seatuya.conf (PATH, or the usual place)."""
+        with Config(path) as c:
+            got = {k: c.get(name, k) for k in ("device_id", "ip", "local_key", "version")}
+        missing = [k for k, v in got.items() if v is None and k != "version"]
+        if missing:
+            raise KeyError(f"[{name}] lacks {', '.join(missing)}")
+        return cls(got["device_id"], got["ip"], got["local_key"],
+                   got["version"] or "3.3", **kw)
 
-_lib.tuya_free_string.argtypes = [_c_char_p]
-_lib.tuya_free_string.restype = None
+    @property
+    def handle(self):
+        """The raw handle, for seatuya_ffi's calls: the layers stay open."""
+        return self._h
 
-_lib.tuya_set_device22.argtypes = [_c_void_p, _c_char_p]
-_lib.tuya_is_device22.argtypes = [_c_void_p]
-_lib.tuya_is_device22.restype = _c_bool
+    def close(self):
+        h, self._h = getattr(self, "_h", None), None
+        if h:
+            _ffi.tuya_free(h)
+            _ffi._callbacks.pop(("tuya_set_trace", h), None)
 
-# ── Enums ──
-class Command(IntEnum):
-    UDP = 0; AP_CONFIG = 1; ACTIVE = 2; BIND = 3; RENAME_GW = 4
-    RENAME_DEVICE = 5; UNBIND = 6; CONTROL = 7; STATUS = 8; HEART_BEAT = 9
-    DP_QUERY = 10; QUERY_WIFI = 11; TOKEN_BIND = 12; CONTROL_NEW = 13
-    ENABLE_WIFI = 14; DP_QUERY_NEW = 16; SCENE_EXECUTE = 17; UPDATEDPS = 18
-    UDP_NEW = 19; AP_CONFIG_NEW = 20; GET_LOCAL_TIME = 28; WEATHER_OPEN = 32
-    WEATHER_DATA = 33; STATE_UPLOAD_SYN = 34; STATE_UPLOAD_SYN_RECV = 35
-    HEART_BEAT_STOP = 37; STREAM_TRANS = 38; GET_WIFI_STATUS = 43
-    WIFI_CONNECT_TEST = 44; GET_MAC = 45; GET_IR_STATUS = 46; IR_TX_RX_TEST = 47
-    LAN_GW_ACTIVE = 240; LAN_SUB_DEV_REQUEST = 241; LAN_DELETE_SUB_DEV = 242
-    LAN_REPORT_SUB_DEV = 243; LAN_SCENE = 244; LAN_PUBLISH_CLOUD_CONFIG = 245
-    LAN_PUBLISH_APP_CONFIG = 246; LAN_EXPORT_APP_CONFIG = 247
-    LAN_PUBLISH_SCENE_PANEL = 248; LAN_REMOVE_GW = 249; LAN_CHECK_GW_UPDATE = 250
-    LAN_GW_UPDATE = 251; LAN_SET_GW_CHANNEL = 252
+    def __enter__(self):
+        return self
 
-class Protocol(IntEnum): V31 = 0; V33 = 1; V34 = 2; V35 = 3
-class SessionState(IntEnum): INVALID = 0; STARTING = 1; FINALIZING = 2; ESTABLISHED = 3
-class SocketState(IntEnum): NO_SUCH_HOST = 0; NO_SOCK_AVAIL = 1; FAILED = 2; DISCONNECTED = 3; CONNECTING = 4; CONNECTED = 5; READY = 6; RECEIVING = 7
+    def __exit__(self, *exc):
+        self.close()
 
-DEFAULT_PORT = 6668
-BUFSIZE = 1024
-DEFAULT_RETRY_LIMIT = 5
-DEFAULT_RETRY_DELAY_MS = 100
+    def __del__(self):
+        self.close()
 
-# ── Convenience wrappers ──
-def version(): return _lib.tuya_version().decode() if _lib.tuya_version() else None
+    # -- connection
+    def reconnect(self):
+        _check(_ffi.tuya_reconnect_rc(self._h), "reconnect")
+
+    def disconnect(self):
+        _ffi.tuya_disconnect(self._h)
+
+    device_id = property(lambda self: _ffi.tuya_device_id(self._h))
+    local_key = property(lambda self: _ffi.tuya_local_key(self._h))
+    host = property(lambda self: _ffi.tuya_host(self._h))
+    protocol = property(lambda self: Protocol(_ffi.tuya_protocol(self._h)))
+    session = property(lambda self: SessionState(_ffi.tuya_session(self._h)))
+    socket = property(lambda self: SocketState(_ffi.tuya_socket(self._h)))
+    fd = property(lambda self: _ffi.tuya_fd(self._h))
+    connected = property(lambda self: _ffi.tuya_fd(self._h) >= 0)
+
+    @property
+    def timeout_ms(self):
+        return _ffi.tuya_timeout(self._h)
+
+    @timeout_ms.setter
+    def timeout_ms(self, ms):
+        _check(_ffi.tuya_set_timeout(self._h, ms), "timeout")
+
+    def set_retry(self, limit, delay_ms):
+        _check(_ffi.tuya_set_retry(self._h, limit, delay_ms), "retry")
+
+    # -- data points
+    def refresh(self):
+        """Ask the device for its data points: {dp: value}."""
+        _check(_ffi.tuya_refresh(self._h), "refresh")
+        return self.dps
+
+    @property
+    def dps(self):
+        """The data points the last exchange left, {dp: value}."""
+        h = self._h
+        return {_ffi.tuya_dp_id_at(h, i): _value(h, i)
+                for i in range(_ffi.tuya_dp_count(h))}
+
+    def __getitem__(self, dp):
+        i = _ffi.tuya_dp_index(self._h, dp)
+        if i < 0:
+            raise KeyError(dp)
+        return _value(self._h, i)
+
+    def __setitem__(self, dp, value):
+        self.write({dp: value})
+
+    def write(self, values):
+        """Write {dp: value} in one frame; bool, int, float or str."""
+        h = self._h
+        _check(_ffi.tuya_write_begin(h), "write")
+        try:
+            for dp, v in dict(values).items():
+                if isinstance(v, bool):
+                    rc = _ffi.tuya_write_bool(h, dp, int(v))
+                elif isinstance(v, int):
+                    rc = _ffi.tuya_write_int(h, dp, v)
+                elif isinstance(v, float):
+                    rc = _ffi.tuya_write_double(h, dp, v)
+                else:
+                    rc = _ffi.tuya_write_str(h, dp, str(v))
+                _check(rc, f"dp {dp}")
+        except BaseException:
+            _ffi.tuya_write_abort(h)
+            raise
+        _check(_ffi.tuya_write_commit(h), "write")
+
+    def ping(self):
+        _check(_ffi.tuya_ping(self._h), "ping")
+
+    @property
+    def status_json(self):
+        """The last answer as the device sent it, or None."""
+        return _ffi.tuya_status_json(self._h)
+
+    # -- frames and bytes (the lower layers)
+    def frame_build(self, cmd, payload=None):
+        rc, frame = _ffi.tuya_frame_build(self._h, cmd, payload, MAX_FRAME)
+        _check(rc, "frame_build")
+        return frame
+
+    def frame_decode(self, frame):
+        _check(_ffi.tuya_frame_decode(self._h, frame), "frame_decode")
+
+    def send_raw(self, data):
+        return _check(_ffi.tuya_send_raw(self._h, data), "send_raw")
+
+    def recv_frame(self, minsize=0):
+        rc, frame = _ffi.tuya_recv_frame(self._h, MAX_FRAME, minsize)
+        _check(rc, "recv_frame")
+        return frame
+
+    def trace(self, fn):
+        """Call fn(sent, frame) for every frame sent (True) or received;
+        None stops it."""
+        _ffi.tuya_set_trace(self._h,
+                            None if fn is None else
+                            (lambda ctx, tx, data: fn(bool(tx), data)), None)
+
+
+# ---------------------------------------------------------------------
+# v1's functions, deprecated with the calls under them; they behave as
+# they did, and the strings the library gives are freed exactly once
+# (seatuya_ffi does it).
+# ---------------------------------------------------------------------
 
 def create(device_id, address, local_key, ver):
-    return _lib.tuya_create(
-        device_id.encode(), address.encode(), local_key.encode(), ver.encode())
+    return _ffi.tuya_create(device_id, address, local_key, ver)
+
 
 def alloc(ver):
-    return _lib.tuya_alloc(ver.encode())
+    return _ffi.tuya_alloc(ver)
 
-def destroy(dev): _lib.tuya_destroy(dev)
+
+def destroy(dev): _ffi.tuya_destroy(dev)
+
 
 def set_credentials(dev, device_id, local_key):
-    _lib.tuya_set_credentials(dev, device_id.encode(), local_key.encode())
+    _ffi.tuya_set_credentials(dev, device_id, local_key)
 
-def get_device_id(dev):
-    r = _lib.tuya_get_device_id(dev); return r.decode() if r else None
 
-def get_local_key(dev):
-    r = _lib.tuya_get_local_key(dev); return r.decode() if r else None
+def get_device_id(dev): return _ffi.tuya_get_device_id(dev)
+def get_local_key(dev): return _ffi.tuya_get_local_key(dev)
+def get_ip(dev): return _ffi.tuya_get_ip(dev)
+def connect(dev, hostname): return _ffi.tuya_connect(dev, hostname)
+def disconnect(dev): _ffi.tuya_disconnect(dev)
+def is_connected(dev): return _ffi.tuya_is_connected(dev)
+def reconnect(dev): return _ffi.tuya_reconnect(dev)
+def set_retry_limit(dev, limit): _ffi.tuya_set_retry_limit(dev, limit)
+def set_retry_delay(dev, ms): _ffi.tuya_set_retry_delay(dev, ms)
+def get_retry_limit(dev): return _ffi.tuya_get_retry_limit(dev)
+def get_retry_delay(dev): return _ffi.tuya_get_retry_delay(dev)
+def negotiate_session(dev, key): return _ffi.tuya_negotiate_session(dev, key)
+def get_protocol(dev): return Protocol(_ffi.tuya_get_protocol(dev))
+def get_session_state(dev): return SessionState(_ffi.tuya_get_session_state(dev))
+def get_socket_state(dev): return SocketState(_ffi.tuya_get_socket_state(dev))
+def get_last_error(dev): return _ffi.tuya_get_last_error(dev)
+def set_async_mode(dev, flag): _ffi.tuya_set_async_mode(dev, flag)
+def is_socket_readable(dev): return _ffi.tuya_is_socket_readable(dev)
+def is_socket_writable(dev): return _ffi.tuya_is_socket_writable(dev)
+def set_session_ready(dev): return _ffi.tuya_set_session_ready(dev)
 
-def get_ip(dev):
-    r = _lib.tuya_get_ip(dev); return r.decode() if r else None
-
-def connect(dev, hostname):
-    return _lib.tuya_connect(dev, hostname.encode())
-
-def disconnect(dev): _lib.tuya_disconnect(dev)
-def is_connected(dev): return _lib.tuya_is_connected(dev)
-def reconnect(dev): return _lib.tuya_reconnect(dev)
-
-def set_retry_limit(dev, limit): _lib.tuya_set_retry_limit(dev, limit)
-def set_retry_delay(dev, ms): _lib.tuya_set_retry_delay(dev, ms)
-def get_retry_limit(dev): return _lib.tuya_get_retry_limit(dev)
-def get_retry_delay(dev): return _lib.tuya_get_retry_delay(dev)
-
-def negotiate_session(dev, key):
-    return _lib.tuya_negotiate_session(dev, key.encode())
-
-def get_protocol(dev): return Protocol(_lib.tuya_get_protocol(dev))
-def get_session_state(dev): return SessionState(_lib.tuya_get_session_state(dev))
-def get_socket_state(dev): return SocketState(_lib.tuya_get_socket_state(dev))
-def get_last_error(dev): return _lib.tuya_get_last_error(dev)
-
-def set_async_mode(dev, flag): _lib.tuya_set_async_mode(dev, flag)
-def is_socket_readable(dev): return _lib.tuya_is_socket_readable(dev)
-def is_socket_writable(dev): return _lib.tuya_is_socket_writable(dev)
-def set_session_ready(dev): return _lib.tuya_set_session_ready(dev)
-
-def _consume_str(ptr):
-    if not ptr: return None
-    s = ptr.decode()
-    _lib.tuya_free_string(ptr)
-    return s
 
 def set_value(dev, dp, value):
     if isinstance(value, bool):
-        ptr = _lib.tuya_set_value_bool(dev, dp, value)
-    elif isinstance(value, int):
-        ptr = _lib.tuya_set_value_int(dev, dp, value)
-    elif isinstance(value, float):
-        ptr = _lib.tuya_set_value_float(dev, dp, value)
-    else:
-        ptr = _lib.tuya_set_value_string(dev, dp, str(value).encode())
-    return _consume_str(ptr)
+        return _ffi.tuya_set_value_bool(dev, dp, value)
+    if isinstance(value, int):
+        return _ffi.tuya_set_value_int(dev, dp, value)
+    if isinstance(value, float):
+        return _ffi.tuya_set_value_float(dev, dp, value)
+    return _ffi.tuya_set_value_string(dev, dp, str(value))
 
-def turn_on(dev, switch_dp=1):
-    return _consume_str(_lib.tuya_turn_on(dev, switch_dp))
 
-def turn_off(dev, switch_dp=1):
-    return _consume_str(_lib.tuya_turn_off(dev, switch_dp))
+def turn_on(dev, switch_dp=1): return _ffi.tuya_turn_on(dev, switch_dp)
+def turn_off(dev, switch_dp=1): return _ffi.tuya_turn_off(dev, switch_dp)
+def status(dev): return _ffi.tuya_status(dev)
+def heartbeat(dev): return _ffi.tuya_heartbeat(dev)
+def set_device22(dev, null_dps_json): _ffi.tuya_set_device22(dev, null_dps_json or None)
+def is_device22(dev): return _ffi.tuya_is_device22(dev)
 
-def status(dev):
-    return _consume_str(_lib.tuya_status(dev))
 
-def heartbeat(dev):
-    return _consume_str(_lib.tuya_heartbeat(dev))
-
-def set_device22(dev, null_dps_json):
-    _lib.tuya_set_device22(dev, null_dps_json.encode() if null_dps_json else None)
-
-def is_device22(dev):
-    return _lib.tuya_is_device22(dev)
-
-# Low-level
 def build_message(dev, cmd, payload, key):
-    buf = ctypes.create_string_buffer(BUFSIZE)
-    n = _lib.tuya_build_message(dev, buf, cmd, payload.encode(), key.encode())
-    return buf.raw[:n] if n > 0 else None
+    n, frame = _ffi.tuya_build_message(dev, cmd, payload, key)
+    return frame if n > 0 else None
+
 
 def decode_message(dev, buf, key):
-    return _consume_str(_lib.tuya_decode_message(dev, buf, len(buf), key.encode()))
+    return _ffi.tuya_decode_message(dev, buf, key)
+
 
 def generate_payload(dev, cmd, device_id, datapoints=""):
-    return _consume_str(_lib.tuya_generate_payload(dev, cmd, device_id.encode(), datapoints.encode()))
+    return _ffi.tuya_generate_payload(dev, cmd, device_id, datapoints)
+
 
 def send_frame(dev, buf):
-    return _lib.tuya_send(dev, buf, len(buf))
+    return _ffi.tuya_send(dev, buf)
+
 
 def receive_frame(dev, maxsize=BUFSIZE, minsize=0):
-    buf = ctypes.create_string_buffer(maxsize)
-    n = _lib.tuya_receive(dev, buf, maxsize, minsize)
-    return buf.raw[:n] if n > 0 else None
+    n, frame = _ffi.tuya_receive(dev, maxsize, minsize)
+    return frame if n > 0 else None
