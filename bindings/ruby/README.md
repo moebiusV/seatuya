@@ -1,29 +1,46 @@
-# Ruby FFI Bindings for libseatuya
+# Ruby binding for libseatuya
 
-Pure Ruby binding using the [ffi gem](https://github.com/ffi/ffi).
-Every C function is attached with proper type signatures.
+Ruby 3.0 or later with the `ffi` gem (`gem install ffi`), and libseatuya
+installed (`make install`), or `SEATUYA_LIB` set to its path.  Two layers,
+both in this directory:
 
-## Prerequisites
-
-```sh
-gem install ffi
-```
-
-libseatuya must be installed (`make install`).
+- **`seatuya_ffi.rb`, the raw layer** (module `SeatuyaFFI`): every call of
+  the C library under its C name (`c_NAME` is the bare C function).  It is
+  made by `tools/genapi` from `api/seatuya.api` (`make api`), and `make
+  check` fails when it differs from what the description makes.  An out
+  argument is returned (`rc, dev = SeatuyaFFI.tuya_new(SeatuyaFFI::TUYA_PROTO_V35)`),
+  bytes go as one String, a buffer the call fills is given by its size and
+  returned as a binary String, and a string the caller must free is copied
+  and freed for you.
+- **`seatuya.rb`, the idiomatic layer** (module `Seatuya`), by hand.
 
 ## Usage
 
 ```ruby
-require 'seatuya'
+require_relative 'seatuya'
 
-dev = Seatuya.create(device_id, "192.168.1.100", local_key, "3.4")
-puts Seatuya.turn_on(dev, 1)
-puts Seatuya.status(dev)
-Seatuya.destroy(dev)
+Seatuya::Device.open(device_id, '192.168.1.50', local_key, '3.5') do |d|
+  p d.refresh                    # {1=>true, 2=>450, 3=>"hello"}
+  d[1] = true                    # one data point
+  d.write(1 => true, 2 => 500)   # several, in one frame
+end
+
+d = Seatuya::Device.from_config('sousvide')   # from seatuya.conf
 ```
 
-## API
+A failed call raises `Seatuya::Error`; its `code` is the `TUYA_ERR_*`
+status.  The lower layers stay open: `frame_build`, `send_raw`,
+`recv_frame`, `frame_decode` and `trace { |sent, frame| ... }` on the same
+device, and `handle` for any call of `SeatuyaFFI`.
 
-See the [seatuya(3)](../../seatuya.3) manpage. All functions are module
-methods on `Seatuya`.  Ruby `true`/`false` map to C `bool`.  FFI handles
-memory for string returns automatically.
+v1's module functions (`Seatuya.create`, `status`, `turn_on`, `set_value`,
+`destroy` and the rest) work as they did, and the strings they return are
+now freed; they are deprecated with the C calls under them, and seatuya(3)
+says what replaces each.
+
+## Tests
+
+`tests/bindings/test_ruby.rb`, run by `make check` when Ruby and the ffi
+gem are installed, drives both layers against the pretend device
+`tests/fakedev` in protocols 3.3 and 3.5, and counts that every string the
+library hands over is freed exactly once.

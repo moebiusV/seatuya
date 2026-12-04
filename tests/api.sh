@@ -19,7 +19,7 @@ else
 fi
 # each generated binding, as make api writes it
 for b in python=bindings/python/seatuya_ffi.py cpp=bindings/cpp/seatuya_gen.hpp \
-    rust=bindings/rust/src/sys.rs; do
+    rust=bindings/rust/src/sys.rs ruby=bindings/ruby/seatuya_ffi.rb; do
 	file=${b#*=}
 	"$GENAPI" -b "${b%%=*}=$tmp.bind" "$srcdir/api/seatuya.api" > /dev/null || exit 1
 	if cmp -s "$tmp.bind" "$srcdir/$file"; then

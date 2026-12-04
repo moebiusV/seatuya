@@ -52,6 +52,16 @@ rust() {
 }
 lang rust rustc rust
 
+ruby_() {
+	ruby -e 'require "ffi"' 2>/dev/null || { echo "(the ffi gem is not installed)"; return 1; }
+	ruby "$srcdir/bindings/test_ruby.rb"
+}
+if command -v ruby >/dev/null 2>&1 && ! ruby -e 'require "ffi"' 2>/dev/null; then
+	echo "SKIP: ruby (the ffi gem is not installed)"
+else
+	lang ruby ruby ruby_
+fi
+
 rm -rf "$TMPDIR_BIND"
 
 [ "$ran" -gt 0 ] || exit 77

@@ -18,6 +18,13 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- Ruby: bindings/ruby/seatuya_ffi.rb (module SeatuyaFFI) is made by
+  genapi: every call, the roles applied, caller strings freed once.
+  seatuya.rb keeps v1's module, names and attached functions; its
+  set_value, turn_on, turn_off, status, heartbeat and decode_message no
+  longer leak their strings.  New: Seatuya::Device (open with a block,
+  refresh, [], []=, write, ping, frames, trace, from_config),
+  Seatuya::Error, Seatuya::Config.  Tested against tests/fakedev.
 - C++ binding (new): bindings/cpp, header-only C++17.  seatuya_gen.hpp
   (made by genapi) has the enums as enum classes and the constants as
   constexpr; seatuya.hpp is RAII by hand: a move-only device, a config,
