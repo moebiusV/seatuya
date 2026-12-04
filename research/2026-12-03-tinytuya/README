@@ -1,0 +1,18 @@
+tinytuya's protocol code, fetched 2026-12-03 from
+https://github.com/jasonacox/tinytuya (branch master, tinytuya/core/):
+XenonDevice.py (saved as core.py), message_helper.py, header.py.
+MIT licence (tinytuya's).  Kept as the reference for the device side of
+the protocol in tests/fakedev.c.
+
+What it settled:
+- 3.4: after session negotiation the HMAC key is the SESSION key
+  (core.py:1004-1015 replace local_key; :544, :1031, :1042 HMAC with it).
+  seatuya2's frame.c HMACs with the local key throughout: wrong for real
+  3.4 devices after the session (to fix in the C core, plan step C3).
+- 3.4/3.5: the "3.x" + 12-byte header goes inside the encrypted payload,
+  for every command but DP_QUERY, DP_QUERY_NEW, UPDATEDPS, HEART_BEAT,
+  the three SESS_KEY_NEG_* and LAN_EXT_STREAM (header.py:30).
+- 3.1: only CONTROL is encrypted, signed with md5 hex [8:24] (16
+  characters); tuyapp sends 24.
+- 6699 frames from a device carry a 4-byte return code at the head of
+  the plaintext (message_helper.py:102-170).

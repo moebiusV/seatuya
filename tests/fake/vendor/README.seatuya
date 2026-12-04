@@ -1,0 +1,50 @@
+Vendored third-party sources.
+
+MODIFICATIONS are listed per-file below.  When re-fetching upstream, the
+listed edits must be reapplied; `make -C vendor reapply` does this and
+fails loudly if a rename no longer matches.
+
+aes.c aes.h              tiny-AES-c, https://github.com/kokke/tiny-AES-c
+                         Unlicense (public domain).  See unlicense.txt.
+                         Used for AES-128 ECB block operations.  Built with
+                         -DCBC=0 -DCTR=0: seatuya needs only ECB, and GCM
+                         supplies its own counter handling.
+                         UNMODIFIED.
+
+sha256.c sha256.h        crypto-algorithms, Brad Conte (brad@bradconte.com)
+md5.c md5.h              https://github.com/B-Con/crypto-algorithms
+                         Public domain per the project README; there is no
+                         LICENSE file in the repository.  The author requests
+                         acknowledgement but does not require it -- this file
+                         is that acknowledgement.
+
+                         MODIFIED: the typedefs BYTE and WORD are renamed
+                         BC_BYTE and BC_WORD throughout all four files.
+                         Upstream declares WORD as 32-bit unsigned int;
+                         Win32's windef.h declares it as 16-bit unsigned
+                         short, and both in one translation unit is a hard
+                         compile error.  Win32 owns the name, so B-Con's
+                         yields.  This is a mechanical rename
+                         (sed 's/\bWORD\b/BC_WORD/g' and likewise BYTE)
+                         with no change to any algorithm, constant, or
+                         control flow.
+
+                         MODIFIED (2026-12-03): sha256.c's sha256_transform
+                         casts each byte to BC_WORD before shifting it left
+                         by 24.  Upstream shifts the byte promoted to int,
+                         which is undefined behaviour for a byte of 128 or
+                         more (UBSan reports it); the result is the same on
+                         every compiler seen, the cast makes it defined.
+
+                         The author states these are not cryptographically
+                         secure implementations and have no side-channel
+                         resistance.  seatuya's threat model is a device on
+                         the local network whose key the operator already
+                         holds; there is no secret being protected from a
+                         local attacker who can time the process.  Revisit
+                         this if that ever stops being true.
+
+NOT vendored, written for seatuya (see ../crypto.c):
+  GHASH / AES-128-GCM    no public-domain implementation was pulled in
+  HMAC-SHA256            built on the vendored SHA-256
+  CRC32, constant-time compare, hex
