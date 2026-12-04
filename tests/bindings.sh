@@ -169,6 +169,12 @@ swift_() {
 }
 lang swift swiftc swift_
 
+# Lua: LuaJIT, with the binding's directory first on its path
+lua_() {
+	LUA_PATH="$BINDINGS/lua/?.lua;;" luajit "$srcdir/bindings/test_lua.lua"
+}
+lang lua luajit lua_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

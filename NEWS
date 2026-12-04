@@ -18,6 +18,17 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- Lua (LuaJIT): bindings/lua/seatuya_ffi.lua is made by genapi: its
+  ffi.cdef declarations and every call under its C name, out arguments
+  returned as further values, bytes and buffers as strings, caller
+  strings copied and freed once, the trace callback a Lua function made
+  into a C callback, freed when it is replaced; none of the wrappers is
+  compiled by the JIT, so a callback is never entered from compiled
+  code.  seatuya.lua keeps v1's functions and tables, now over the raw
+  layer (its own cdef went, as two would clash), and adds open,
+  from_config, Device (refresh, dps, get, set, write in one frame,
+  ping, frames, trace; collected or closed), Config and Error.  Tested
+  against tests/fakedev.
 - Swift: a Swift package (Package.swift) over the C module CSeatuya, a
   module map of the installed header.  Seatuya/SeatuyaFFI.swift is made
   by genapi: every call a static function under its C name, out

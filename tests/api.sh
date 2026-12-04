@@ -24,7 +24,7 @@ for b in python=bindings/python/seatuya_ffi.py cpp=bindings/cpp/seatuya_gen.hpp 
     java=bindings/java/org/seatuya/SeatuyaFFI.java csharp=bindings/csharp/SeatuyaFFI.g.cs \
     go=bindings/go/raw/raw.go gocb=bindings/go/raw/callbacks.go \
     php=bindings/php/SeatuyaFFI.php swift=bindings/swift/Seatuya/SeatuyaFFI.swift \
-    swiftshim=bindings/swift/CSeatuya/shim.h; do
+    swiftshim=bindings/swift/CSeatuya/shim.h lua=bindings/lua/seatuya_ffi.lua; do
 	file=${b#*=}
 	"$GENAPI" -b "${b%%=*}=$tmp.bind" "$srcdir/api/seatuya.api" > /dev/null || exit 1
 	if cmp -s "$tmp.bind" "$srcdir/$file"; then

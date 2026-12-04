@@ -1,39 +1,58 @@
-# Lua FFI Bindings for libseatuya
+# Lua binding for libseatuya
 
-Pure Lua binding using LuaJIT's built-in FFI library.  The `ffi.cdef`
-block declares every type and function from `seatuya.h`, so the binding
-is always in sync with the C header.  Also works with plain Lua +
-[luaffi](https://github.com/jmckaskill/luaffi).
+LuaJIT 2.1 (its `ffi` library), and libseatuya installed; set
+`SEATUYA_LIB` to use another copy.  Two files, both on `package.path`:
 
-## Prerequisites
-
-- LuaJIT 2.0+ (or Lua 5.1+ with luaffi)
-- libseatuya installed (`make install`)
+- **`seatuya_ffi.lua`, the raw layer**: every call of the C library
+  under its C name (`F.tuya_new`), its C declarations for `ffi.cdef`,
+  every constant (`F.TUYA_PROTO_V35`) and each enum as a table
+  (`F.Protocol.V35`); `F.C` is the library itself.  It is made by
+  `tools/genapi` from `api/seatuya.api` (`make api`), and `make check`
+  fails when it differs from what the description makes.  An out argument
+  is returned after the result, as Lua returns several values (`local rc,
+  dev = F.tuya_new(F.TUYA_PROTO_V35)`); bytes are a string; a buffer the
+  call fills is given by its size and returned as a string; an array is a
+  table; a string the caller must free is copied and freed for you; the
+  trace callback is a Lua function, made into a C callback that is kept
+  while it is set and freed when it is replaced.  None of these wrappers
+  is compiled by the JIT, since a C call that calls back into Lua must not
+  be made from compiled code.
+- **`seatuya.lua`, the module**: v1's functions and tables, kept, and the
+  idiomatic layer, `seatuya.open`, `seatuya.from_config`, `seatuya.Device`,
+  `seatuya.Config` and `seatuya.Error`.  `seatuya.ffi` is the raw layer.
 
 ## Usage
 
 ```lua
 local seatuya = require("seatuya")
 
-local dev = seatuya.create(deviceId, "192.168.1.100", localKey, "3.4")
+local d = seatuya.open(device_id, "192.168.1.50", local_key, "3.5")
+local dps = d:refresh()               -- {[1] = true, [2] = 450, [3] = "hello"}
+d:set(1, true)                        -- one data point
+d:write({[1] = true, [2] = 500})      -- several, in one frame
+d:close()                             -- or let it be collected
 
--- Type-aware setter
-print(seatuya.set_value(dev, 1, true))    -- boolean
-print(seatuya.set_value(dev, 2, 25))      -- integer
-print(seatuya.set_value(dev, 3, "hello")) -- string
-print(seatuya.set_value(dev, 4, 23.5))    -- float
-
--- Convenience wrappers
-print(seatuya.turn_on(dev, 1))
-print(seatuya.status(dev))
-print(seatuya.turn_off(dev, 1))
-
-seatuya.destroy(dev)
+local k = seatuya.from_config("sousvide")   -- from seatuya.conf
 ```
 
-## API
+A failed call raises a `seatuya.Error`, a table whose `code` is the
+`TUYA_ERR_*` status (`tostring` gives the message); `pcall` catches it.
+`write` sends its data points in the order of their numbers; a whole
+number is written as an integer.  A data point holding JSON comes back as
+its text.  The lower layers stay open: `frame_build`, `send_raw`,
+`recv_frame`, `frame_decode` and `trace(function(sent, frame) ... end)`
+on the same device, and `d:handle()` for any call of `seatuya.ffi`.
 
-See the [seatuya(3)](../../seatuya.3) manpage for the full C API reference.
-The module returns a table with every function and constant.  C `bool`
-returns are Lua booleans.  Malloc'd C strings are consumed into Lua
-strings (automatically freed).
+v1's functions (`seatuya.create`, `status`, `turn_on`, `set_value`,
+`destroy` and the rest) and its tables (`Command`, `Protocol`,
+`SessionState`, `SocketState`, `DEFAULT_PORT`, `BUFSIZE`) keep their
+names and work as they did; their C calls are deprecated, and
+seatuya(3) says what replaces each.  The C declarations moved from
+seatuya.lua to seatuya_ffi.lua, so the two cannot clash.  `example.lua`
+is a read-only session.
+
+## Tests
+
+`tests/bindings/test_lua.lua`, run by `make check` when LuaJIT is
+installed: both layers and v1's functions against the pretend device
+`tests/fakedev`, in protocols 3.3 and 3.5.

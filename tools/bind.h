@@ -27,6 +27,7 @@ int bind_go(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_php(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_swift(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_swiftshim(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_lua(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_gocb(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ts(struct out *o, const struct api *a, char *err, size_t errlen);
 
