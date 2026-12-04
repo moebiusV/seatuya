@@ -743,6 +743,45 @@ const char *tuya_dp_str_at(const tuya_device_t *dev, int i);
 const char *tuya_status_json(const tuya_device_t *dev);
 
 
+/* ------------------------------------------------------------------ */
+/*  Writing data points                                               */
+/* ------------------------------------------------------------------ */
+
+/*
+ * A batch of writes, sent in one frame: a device takes several data
+ * points in one CONTROL, and sending them one at a time is slower and lets
+ * it act on half the set.
+ *
+ *     tuya_write_begin(dev);
+ *     tuya_write_int(dev, 106, 5500);
+ *     tuya_write_bool(dev, 1, 1);
+ *     tuya_write_commit(dev);
+ *
+ * tuya_write_commit sends the frame and replaces the handle's data points
+ * with what the device answered, so the accessors read back what it took;
+ * a device that only acknowledges (a value set to what it was) leaves
+ * none.  tuya_write_abort drops a batch; a begin drops one already open.
+ * tuya_write_double writes a number with a fraction as v1's
+ * tuya_set_value_float did ("%g", six significant digits, a point in every
+ * locale), and refuses one that is not finite (TUYA_ERR_INVAL).
+ */
+int tuya_write_begin(tuya_device_t *dev);
+int tuya_write_bool(tuya_device_t *dev, uint16_t dp, int value);
+int tuya_write_int(tuya_device_t *dev, uint16_t dp, int32_t value);
+int tuya_write_str(tuya_device_t *dev, uint16_t dp, const char *value);
+int tuya_write_double(tuya_device_t *dev, uint16_t dp, double value);
+int tuya_write_commit(tuya_device_t *dev);
+void tuya_write_abort(tuya_device_t *dev);
+
+/*
+ * One data point: begin, write, commit.
+ */
+int tuya_set_bool(tuya_device_t *dev, uint16_t dp, int value);
+int tuya_set_int(tuya_device_t *dev, uint16_t dp, int32_t value);
+int tuya_set_str(tuya_device_t *dev, uint16_t dp, const char *value);
+int tuya_set_double(tuya_device_t *dev, uint16_t dp, double value);
+
+
 #ifdef __cplusplus
 }
 #endif

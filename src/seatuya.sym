@@ -81,3 +81,14 @@ tuya_dp_type_at
 tuya_dp_int_at
 tuya_dp_str_at
 tuya_status_json
+tuya_write_begin
+tuya_write_bool
+tuya_write_int
+tuya_write_str
+tuya_write_double
+tuya_write_commit
+tuya_write_abort
+tuya_set_bool
+tuya_set_int
+tuya_set_str
+tuya_set_double

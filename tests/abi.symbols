@@ -60,8 +60,11 @@ tuya_retry_limit
 tuya_send
 tuya_session
 tuya_set_async_mode
+tuya_set_bool
 tuya_set_credentials
 tuya_set_device22
+tuya_set_double
+tuya_set_int
 tuya_set_nonblocking
 tuya_set_poll_dps
 tuya_set_protocol
@@ -69,6 +72,7 @@ tuya_set_retry
 tuya_set_retry_delay
 tuya_set_retry_limit
 tuya_set_session_ready
+tuya_set_str
 tuya_set_timeout
 tuya_set_value_bool
 tuya_set_value_float
@@ -81,3 +85,10 @@ tuya_timeout
 tuya_turn_off
 tuya_turn_on
 tuya_version
+tuya_write_abort
+tuya_write_begin
+tuya_write_bool
+tuya_write_commit
+tuya_write_double
+tuya_write_int
+tuya_write_str

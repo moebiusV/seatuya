@@ -178,6 +178,28 @@ seatuya \- C library for local control of Tuya smart devices
 .BI "const char *tuya_dp_str_at(const tuya_device_t *" dev ", int " i ");"
 .br
 .BI "const char *tuya_status_json(const tuya_device_t *" dev ");"
+.PP
+.BI "int tuya_write_begin(tuya_device_t *" dev ");"
+.br
+.BI "int tuya_write_bool(tuya_device_t *" dev ", uint16_t " dp ", int " value ");"
+.br
+.BI "int tuya_write_int(tuya_device_t *" dev ", uint16_t " dp ", int32_t " value ");"
+.br
+.BI "int tuya_write_str(tuya_device_t *" dev ", uint16_t " dp ", const char *" value ");"
+.br
+.BI "int tuya_write_double(tuya_device_t *" dev ", uint16_t " dp ", double " value ");"
+.br
+.BI "int tuya_write_commit(tuya_device_t *" dev ");"
+.br
+.BI "void tuya_write_abort(tuya_device_t *" dev ");"
+.br
+.BI "int tuya_set_bool(tuya_device_t *" dev ", uint16_t " dp ", int " value ");"
+.br
+.BI "int tuya_set_int(tuya_device_t *" dev ", uint16_t " dp ", int32_t " value ");"
+.br
+.BI "int tuya_set_str(tuya_device_t *" dev ", uint16_t " dp ", const char *" value ");"
+.br
+.BI "int tuya_set_double(tuya_device_t *" dev ", uint16_t " dp ", double " value ");"
 .SH DESCRIPTION
 .B seatuya
 is a C library with a stable C ABI for communicating with Tuya / Smart Life
@@ -547,6 +569,35 @@ gives the set as the device sent it, JSON, for a caller with a parser
 of its own.
 None of these strings is the caller's to free; each lasts until the next
 call on the handle that is not an accessor.
+.SS Writing data points (0.2.0)
+.BR tuya_write_begin ()
+opens a batch;
+.BR tuya_write_bool (),
+.BR tuya_write_int (),
+.BR tuya_write_str ()
+and
+.BR tuya_write_double ()
+add a data point to it;
+.BR tuya_write_commit ()
+sends them all in one CONTROL frame (a device then never acts on half a
+set) and keeps the device's answer on the handle, for the accessors; a
+device that only acknowledges, because nothing changed, leaves none.
+.BR tuya_write_abort ()
+drops the batch and sends nothing, and a begin drops one left open.
+A write with no batch open returns
+.BR TUYA_ERR_STATE .
+.BR tuya_write_double ()
+writes the number as v1's
+.BR tuya_set_value_float ()
+did (%g, six significant digits, a point in every locale) and refuses
+one that is not finite
+.RB ( TUYA_ERR_INVAL ).
+.BR tuya_set_bool (),
+.BR tuya_set_int (),
+.BR tuya_set_str ()
+and
+.BR tuya_set_double ()
+write one data point: begin, write, commit.
 .SS Configuration files
 .BR tuya_conf_load ()
 reads

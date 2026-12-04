@@ -1,5 +1,10 @@
 Next release (unreleased)
 -------------------------
+- New calls (0.2.0), beside v1's: writing data points.  tuya_write_begin,
+  tuya_write_bool, _int, _str, _double, tuya_write_commit (one CONTROL
+  frame, the answer kept), tuya_write_abort; tuya_set_bool, _int, _str,
+  _double for one.  In seatuya.lsp also tuya:write, ((dp value) ...) in
+  one frame with each value written by its type, and set-dp.
 - New calls (0.2.0), beside v1's: data points.  tuya_refresh, tuya_ping,
   enum tuya_value_type, tuya_dp_count, tuya_dp_index, tuya_dp_id_at,
   tuya_dp_type_at, tuya_dp_int_at, tuya_dp_str_at, tuya_status_json.  A

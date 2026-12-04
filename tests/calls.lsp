@@ -134,5 +134,35 @@
     (tuya:free d)
     (destroy pid)))
 
+;; writing data points (D4): a batch goes in one CONTROL frame, the answer
+;; is kept, abort sends nothing; checked against the fake's own log
+(dolist (v '("3.3" "3.5"))
+  (let (L (string "calls-fake-" v ".log"))
+    (let (pid (process (string "./fakedev -v " v " -k " KEY " -i " DEV " -l " L " -t 60"))
+          d (tuya:new v))
+      (tuya:set-credentials d DEV KEY)
+      (connect-when-ready d)
+      (check (string v " write without begin") (tuya:write-int d 2 1) tuya:ERR_STATE)
+      (check (string v " write a batch") (tuya:write d '((1 true) (2 42) (3 "world") (4 2.5) (5 nil))) tuya:OK)
+      (check (string v " the answer kept") (tuya:dps d)
+             '((1 true) (2 42) (3 "world") (4 2.5) (5 nil)))
+      (check (string v " set-dp") (tuya:set-dp d 2 -3) tuya:OK)
+      (check (string v " set-double, not finite") (tuya:set-double d 4 (div 1 0)) tuya:ERR_INVAL)
+      (tuya:write-begin d)
+      (tuya:write-int d 2 7)
+      (tuya:write-abort d)
+      (check (string v " abort, then refresh") (tuya:refresh d) tuya:OK)
+      (check (string v " the aborted value was not sent") (tuya:dp d 2) -3)
+      (check (string v " set-int, set-str, set-bool")
+             (list (tuya:set-int d 2 5) (tuya:set-str d 3 "x") (tuya:set-bool d 1 nil)) '(0 0 0))
+      (tuya:free d)
+      (destroy pid))
+    (sleep 200)
+    (let (got (filter (fn (l) (find "CONTROL" l)) (parse (read-file L) "\n")))
+      (check (string v " what the device received") got
+             '("1 CONTROL 1=true 2=42 3=\"world\" 4=2.5 5=false" "1 CONTROL 2=-3"
+               "1 CONTROL 2=5" "1 CONTROL 3=\"x\"" "1 CONTROL 1=false")))
+    (delete-file L)))
+
 (println failed " failed")
 (exit (if (= failed 0) 0 1))

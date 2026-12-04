@@ -109,6 +109,17 @@
 (import LIB "tuya_dp_int_at" "int" "void*" "int")
 (import LIB "tuya_dp_str_at" "void*" "void*" "int")
 (import LIB "tuya_status_json" "void*" "void*")
+(import LIB "tuya_write_begin" "int" "void*")
+(import LIB "tuya_write_bool" "int" "void*" "unsigned short int" "int")
+(import LIB "tuya_write_int" "int" "void*" "unsigned short int" "int")
+(import LIB "tuya_write_str" "int" "void*" "unsigned short int" "char*")
+(import LIB "tuya_write_double" "int" "void*" "unsigned short int" "double")
+(import LIB "tuya_write_commit" "int" "void*")
+(import LIB "tuya_write_abort" "void" "void*")
+(import LIB "tuya_set_bool" "int" "void*" "unsigned short int" "int")
+(import LIB "tuya_set_int" "int" "void*" "unsigned short int" "int")
+(import LIB "tuya_set_str" "int" "void*" "unsigned short int" "char*")
+(import LIB "tuya_set_double" "int" "void*" "unsigned short int" "double")
 
 ;; ---- constants: command types ----
 
@@ -489,6 +500,41 @@
   "The value of data point ID (see dp-value), or nil when absent."
   (let (i (tuya_dp_index dev id))
     (if (>= i 0) (dp-value dev i) nil)))
+
+;; ---- the 0.2.0 calls: writing data points ----
+
+(define (write-begin dev) (tuya_write_begin dev))
+(define (write-bool dev dp flag) (tuya_write_bool dev dp (if flag 1 0)))
+(define (write-int dev dp n) (tuya_write_int dev dp n))
+(define (write-str dev dp str) (tuya_write_str dev dp str))
+(define (write-double dev dp x) (tuya_write_double dev dp (float x)))
+(define (write-commit dev) (tuya_write_commit dev))
+(define (write-abort dev) (tuya_write_abort dev))
+(define (set-bool dev dp flag) (tuya_set_bool dev dp (if flag 1 0)))
+(define (set-int dev dp n) (tuya_set_int dev dp n))
+(define (set-str dev dp str) (tuya_set_str dev dp str))
+(define (set-double dev dp x) (tuya_set_double dev dp (float x)))
+
+(define (write-one dev dp value)
+  (cond
+    ((or (= value true) (nil? value)) (write-bool dev dp value))
+    ((string? value) (write-str dev dp value))
+    ((float? value) (write-double dev dp value))
+    ((integer? value) (write-int dev dp value))
+    (true ERR_INVAL)))
+
+(define (tuya:write dev pairs)
+  "Write ((dp value) ...) in one frame, each value by its type: true/nil a
+   bool, an integer, a string, a float.  A status code; the handle then
+   holds what the device answered (dps, dp)."
+  (let (rc (tuya_write_begin dev))
+    (dolist (item pairs (!= rc OK))
+      (set 'rc (write-one dev (item 0) (item 1))))
+    (if (= rc OK) (tuya_write_commit dev) (begin (tuya_write_abort dev) rc))))
+
+(define (set-dp dev dp value)
+  "Write one data point, its value by type as tuya:write takes it."
+  (tuya:write dev (list (list dp value))))
 
 ;; ---- configuration files (seatuya.conf(5), tinytuya.json(5)) ----
 ;; Read by the parsers hbnf generates in libseatuya; nothing is parsed here.

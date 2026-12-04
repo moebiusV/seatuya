@@ -1803,3 +1803,180 @@ args = [
   { type = "const tuya_device_t *", name = "dev" },
 ]
 joined = true
+
+[[item]]
+kind = "section"
+title = "Writing data points"
+
+[[item]]
+kind = "comment"
+text = '''
+A batch of writes, sent in one frame: a device takes several data
+points in one CONTROL, and sending them one at a time is slower and lets
+it act on half the set.
+
+    tuya_write_begin(dev);
+    tuya_write_int(dev, 106, 5500);
+    tuya_write_bool(dev, 1, 1);
+    tuya_write_commit(dev);
+
+tuya_write_commit sends the frame and replaces the handle's data points
+with what the device answered, so the accessors read back what it took;
+a device that only acknowledges (a value set to what it was) leaves
+none.  tuya_write_abort drops a batch; a begin drops one already open.
+tuya_write_double writes a number with a fraction as v1's
+tuya_set_value_float did ("%g", six significant digits, a point in every
+locale), and refuses one that is not finite (TUYA_ERR_INVAL).'''
+
+[[item]]
+kind = "call"
+name = "tuya_write_begin"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "open a batch of writes"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_write_bool"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "add a bool (0 or 1) to the batch"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "uint16_t", name = "dp" },
+  { type = "int", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_write_int"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "add an integer to the batch"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "uint16_t", name = "dp" },
+  { type = "int32_t", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_write_str"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "add a string to the batch"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "uint16_t", name = "dp" },
+  { type = "const char *", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_write_double"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "add a number with a fraction to the batch"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "uint16_t", name = "dp" },
+  { type = "double", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_write_commit"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "send the batch in one frame and keep the answer"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_write_abort"
+returns = "void"
+result = "none"
+since = "0.2.0"
+summary = "drop the batch"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+One data point: begin, write, commit.'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_bool"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "write one bool (0 or 1)"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "uint16_t", name = "dp" },
+  { type = "int", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_set_int"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "write one integer"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "uint16_t", name = "dp" },
+  { type = "int32_t", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_set_str"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "write one string"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "uint16_t", name = "dp" },
+  { type = "const char *", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_set_double"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "write one number with a fraction"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "uint16_t", name = "dp" },
+  { type = "double", name = "value" },
+]
+joined = true
