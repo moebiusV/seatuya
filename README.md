@@ -3,8 +3,11 @@
 Parent: [All Projects](https://moebiusv.github.io/) | Git Repo: [github.com/moebiusV/seatuya](https://github.com/moebiusV/seatuya) | `git clone https://github.com/moebiusV/seatuya`
 
 A C library with a stable C ABI for controlling Tuya / Smart Life
-devices locally and via the cloud.  Supports protocol versions 3.1,
-3.3, 3.4, and 3.5, and needs libc alone.
+devices on the local network.  Supports protocol versions 3.1, 3.3,
+3.4, and 3.5, and needs libc alone.  The cloud (fetching each device's
+local key) and UDP discovery are done by the example programs that come
+with it, the wizards and `tuyascan`, not by the library; a cloud client
+and discovery in the library are planned.
 
 ## Why seatuya?
 
@@ -41,7 +44,7 @@ ABI that any language can call.
    project uses those languages.  seatuya exposes opaque handles,
    C strings, and ints across the ABI boundary.  If your language can
    call `dlopen`, it can control Tuya devices.  The newLISP modules
-   prove this: under 300 lines of FFI wrapping, and a language with zero
+   prove this: about 600 lines of FFI wrapping, and a language with zero
    IoT ecosystem gets full local control and a cloud wizard.  The
    same works for Lua, Tcl, Forth, Zig, Nim, Janet, Racket --
    whatever you prefer.
@@ -289,44 +292,68 @@ device's current state, the caller performs a five-step round-trip:
 4. **Receive** -- read the device's response packet.
 5. **Decode** -- decrypt and extract the JSON response.
 
-Using the low-level API, that cycle looks like this in C:
+### The layers: the abstraction leaks on purpose
+
+seatuya lets you speak the protocol at four layers, and every layer
+stays open: a program can use the high one for most things and drop to
+a lower one for the case the high one does not model, on the same
+handle.  Each layer hides one kind of detail.
+
+| Layer | What it hides | 0.2.0 calls | v1's calls (deprecated, kept) |
+|---|---|---|---|
+| 1. Bytes | nothing: the socket, the handshake a step at a time, every frame seen | `tuya_connect_tcp`, `tuya_session_begin`, `tuya_session_end`, `tuya_send_raw`, `tuya_recv_raw`, `tuya_set_trace` | `tuya_negotiate_session_start`, `_finalize` |
+| 2. Frames | encryption and framing | `tuya_frame_build`, `tuya_recv_frame`, `tuya_frame_decode`, `tuya_status_json` | `tuya_generate_payload`, `tuya_build_message`, `tuya_send`, `tuya_receive`, `tuya_decode_message` |
+| 3. Round trips, by DP number | the five steps, retries, reconnection | `tuya_refresh`, the `tuya_dp_*` accessors, `tuya_set_bool` and the other `tuya_set_*`, `tuya_write_begin` ... `tuya_write_commit`, `tuya_ping` | `tuya_status`, `tuya_set_value_*`, `tuya_turn_on`, `tuya_turn_off`, `tuya_heartbeat` |
+| 4. Named methods | which DP number means what | the newLISP device classes in `tuya-devices.lsp` | (the same) |
+
+Layer 2, the five steps by hand, in C:
 
 ```c
 /* set DP 1 to true (turn on a smart plug) */
-char *payload = tuya_generate_payload(d, TUYA_CMD_CONTROL, device_id, "{\"1\":true}");
-unsigned char buf[1024];
-int n = tuya_build_message(d, buf, TUYA_CMD_CONTROL, payload, local_key);
-tuya_free_string(payload);
-tuya_send(d, buf, n);
-n = tuya_receive(d, buf, sizeof buf, 0);
-char *response = tuya_decode_message(d, buf, n, local_key);
-/* ... use response (the device's JSON reply) ... */
-tuya_free_string(response);
+unsigned char buf[TUYA_MAX_FRAME];
+int n = tuya_frame_build(d, TUYA_CMD_CONTROL, "{\"1\":true}", buf, sizeof buf);
+tuya_send_raw(d, buf, n);
+n = tuya_recv_frame(d, buf, sizeof buf, 0);
+tuya_frame_decode(d, buf, n);
+/* tuya_status_json(d) is the device's reply as it sent it;
+   the tuya_dp_* accessors read its data points */
 ```
+
+(`tuya_frame_build` with a NULL payload makes the command's usual
+payload for the device, which is v1's `tuya_generate_payload` step.)
 
 That is a lot of boilerplate for "turn on the plug".  Every
 interaction follows exactly the same pattern -- the only things that
-change are the command type, the DP number, and the value.  So the
-library wraps the entire cycle into single-call functions:
+change are the command type, the DP number, and the value.  So layer 3
+wraps the entire cycle into single calls:
 
 ```c
-/* same thing, high-level API */
-char *response = tuya_turn_on(d, 1);
-/* ... use response ... */
-tuya_free_string(response);
+/* same thing, layer 3 */
+if (tuya_set_bool(d, 1, 1) != TUYA_OK)
+        fprintf(stderr, "%s\n", tuya_errstr(tuya_errno(d)));
+
+/* several DPs in one frame */
+tuya_write_begin(d);
+tuya_write_bool(d, 1, 1);
+tuya_write_int(d, 2, 500);
+tuya_write_commit(d);
+
+/* read them all */
+tuya_refresh(d);
+for (int i = 0; i < tuya_dp_count(d); i++)
+        printf("%d = %d\n", tuya_dp_id_at(d, i), tuya_dp_int_at(d, i));
 ```
 
-The high-level functions (`tuya_set_value_bool`, `tuya_set_value_int`,
-`tuya_set_value_string`, `tuya_set_value_float`, `tuya_turn_on`,
-`tuya_turn_off`, `tuya_status`, `tuya_heartbeat`) all perform the
-full five-step round-trip internally, using the credentials and
-internal buffer stored on the device handle.  They return a `malloc`'d
-JSON response string (freed with `tuya_free_string`), or NULL on error.
+The layer-3 calls do the full round trip internally, using the
+credentials and the buffers kept on the device handle, and return a
+status code (`TUYA_OK`, or a negative `TUYA_ERR_*` that `tuya_errstr`
+names).  Strings they give back belong to the handle; nothing is for the
+caller to free.
 
-The low-level API remains available for cases where you need
-fine-grained control -- pipelining multiple commands, custom command
-types, or async workflows where you manage the send/receive timing
-yourself.
+v1's calls for the same layers (`tuya_turn_on`, `tuya_set_value_int`,
+`tuya_status` and the rest, which return a `malloc`'d JSON string freed
+with `tuya_free_string`) still work unchanged; they are deprecated, and
+`seatuya.3` lists what replaces each.
 
 ### From data points to named methods
 
@@ -351,12 +378,10 @@ its own DP layout and exposes named methods:
 (my-bulb:set-colour 255 0 0)    ; RGB, converted to HSV hex internally
 ```
 
-The progression is: raw protocol (5 steps) -> high-level function
-(1 step, DP number) -> named device method (1 step, no DP number).
-Each layer hides exactly one kind of detail: the C library hides
-buffer management and encryption, the `TuyaDevice` methods hide the
-round-trip ceremony, and the device subclasses hide device-specific
-DP mappings.
+The progression is: bytes on the socket -> frames (5 steps) -> round
+trips (1 call, DP number) -> named device method (1 call, no DP
+number), each layer hiding exactly one kind of detail, and each still
+reachable from the one above it: `d:handle` is the raw handle.
 
 ## Device classes (newLISP)
 
@@ -394,7 +419,9 @@ There is no generic `SensorDevice` yet.
 ### API mapping
 
 The API mirrors tinytuya's `Device` class closely enough that the
-mapping is mechanical.  If you know tinytuya, you already know
+mapping is mechanical.  (The C column gives v1's calls, which the
+newLISP classes still use; they are deprecated in 0.2.0, and the
+DEPRECATED section of `seatuya.3` gives the call that replaces each.)  If you know tinytuya, you already know
 seatuya -- just change the syntax.
 
 **Base TuyaDevice (lifecycle and connection):**
@@ -598,10 +625,12 @@ at every step (POLICIES has the rules): a test suite that pins what the
 library does on the wire (done: a pretend device in protocols 3.1 to
 3.5, and every call checked against it); a pure-C protocol core in
 place of tuyapp, under the same 48 calls (done, NEWS lists what changed
-on the wire); then new calls beside them,
-and bindings for every language generated from one description of the
-API, with a hand-written idiomatic layer over each.  v1's 48 calls are
-kept until the author retires them.
+on the wire); then new calls beside them (done in 0.2.0: status codes,
+handle-owned strings, typed data points, batched writes, raw frames and
+the handshake a step at a time); next, bindings for every language
+generated from one description of the API (`api/seatuya.api`, which
+already makes `seatuya.h`), with a hand-written idiomatic layer over
+each.  v1's 48 calls are kept until the author retires them.
 
 ## License
 
