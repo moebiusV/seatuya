@@ -8,6 +8,8 @@
 #include "config.h"  /* first: the feature-test macros configure chose */
 #include "seatuya_core.h"
 #include "seatuya_crypto.h"
+#include <locale.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -229,6 +231,19 @@ int main(void)
 			n += dev_response("{\"dps\":{\"4\":44}}", 0, outb + n);
 			rl = dev_response("{\"dps\":{\"5\":55}}", 0, outb + n);
 			send(c, outb, (size_t)(n + rl), 0);
+
+			/* request 5: CONTROL with numbers that have fractions */
+			n = (int)recv(c, in, sizeof in, 0);
+			rl = dev_request(in, n, req);
+			if (rl > 0) req[rl] = '\0';
+			{
+				char reply[256];
+				snprintf(reply, sizeof reply, "{\"dps\":{\"6\":%s}}",
+				         rl > 0 && strstr(req, "{\"6\":2.5,\"7\":-0.001,\"8\":1.23457e+08}")
+				         ? "true" : "false");
+				n = dev_response(reply, 0, outb);
+				send(c, outb, (size_t)n, 0);
+			}
 			/* hold the line until the client has read it all */
 			n = (int)recv(c, in, sizeof in, 0);
 			close(c);
@@ -271,6 +286,30 @@ int main(void)
 			int left = tuya_recv_raw(d, rest, (int)sizeof rest);
 			ck_int("the push waits, whole, for the next read",
 			       left, (long)dev_response("{\"dps\":{\"5\":55}}", 0, rest));
+		}
+
+		/* fractions, written with a point even where the locale
+		   writes a comma (when such a locale is installed) */
+		{
+			static const char *const comma[] = {
+				"de_DE.UTF-8", "de_DE.utf8", "fr_FR.UTF-8", "fr_FR.utf8",
+				"nl_NL.UTF-8", "ru_RU.UTF-8"
+			};
+			size_t k;
+			const char *got = NULL;
+			for (k = 0; !got && k < sizeof comma / sizeof *comma; k++)
+				got = setlocale(LC_NUMERIC, comma[k]);
+			printf("  (numbers written under %s)\n", got ? got : "the C locale");
+			tuya_write_begin(d);
+			ck_int("write 2.5", tuya_write_double(d, 6, 2.5), TUYA_OK);
+			ck_int("write -0.001", tuya_write_double(d, 7, -0.001), TUYA_OK);
+			ck_int("write 123456789, %g's six digits", tuya_write_double(d, 8, 123456789.0), TUYA_OK);
+			ck_int("inf refused", tuya_write_double(d, 9, HUGE_VAL), TUYA_ERR_INVAL);
+			ck_int("nan refused", tuya_write_double(d, 9, NAN), TUYA_ERR_INVAL);
+			ck_int("commit", tuya_write_commit(d), TUYA_OK);
+			ck_int("the device read them as JSON numbers, with points",
+			       tuya_dp_int_at(d, 0), 1);
+			setlocale(LC_NUMERIC, "C");
 		}
 
 		tuya_disconnect(d);

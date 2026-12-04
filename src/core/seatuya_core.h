@@ -568,6 +568,10 @@ int tuya_write_begin(tuya_device_t *dev);
 int tuya_write_bool(tuya_device_t *dev, uint16_t dp, int value);
 int tuya_write_int(tuya_device_t *dev, uint16_t dp, int32_t value);
 int tuya_write_str(tuya_device_t *dev, uint16_t dp, const char *value);
+/* a number with a fraction, written as v1's tuya_set_value_float wrote it
+   ("%g", six significant digits, a point in every locale); a value that
+   is not finite is refused, TUYA_ERR_INVAL */
+int tuya_write_double(tuya_device_t *dev, uint16_t dp, double value);
 int tuya_write_commit(tuya_device_t *dev);
 void tuya_write_abort(tuya_device_t *dev);
 
@@ -577,6 +581,7 @@ void tuya_write_abort(tuya_device_t *dev);
 int tuya_set_bool(tuya_device_t *dev, uint16_t dp, int value);
 int tuya_set_int(tuya_device_t *dev, uint16_t dp, int32_t value);
 int tuya_set_str(tuya_device_t *dev, uint16_t dp, const char *value);
+int tuya_set_double(tuya_device_t *dev, uint16_t dp, double value);
 
 
 /* ------------------------------------------------------------------ */

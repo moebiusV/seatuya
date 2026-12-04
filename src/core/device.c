@@ -21,6 +21,8 @@
 #define JSMN_STATIC
 #include "vendor/jsmn.h"
 
+#include <locale.h>
+#include <math.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -755,6 +757,31 @@ int tuya_write_int(tuya_device_t *d, uint16_t dp, int32_t value)
 	return write_add(d, dp, lit);
 }
 
+/*
+ * As v1 wrote it, "%g": six significant digits.  Always with a point,
+ * whatever LC_NUMERIC the program set (JSON has no other), and never inf
+ * or nan, which JSON cannot carry.
+ */
+int tuya_write_double(tuya_device_t *d, uint16_t dp, double value)
+{
+	char lit[48];
+	const char *point;
+	size_t plen;
+	char *p;
+
+	if (!d) return TUYA_ERR_INVAL;
+	if (!isfinite(value)) return fail(d, TUYA_ERR_INVAL);
+	snprintf(lit, sizeof lit, "%g", value);
+	point = localeconv()->decimal_point;
+	plen = point ? strlen(point) : 0;
+	if (plen > 0 && strcmp(point, ".") != 0 &&
+	    (p = strstr(lit, point)) != NULL) {
+		*p = '.';
+		memmove(p + 1, p + plen, strlen(p + plen) + 1);
+	}
+	return write_add(d, dp, lit);
+}
+
 int tuya_write_str(tuya_device_t *d, uint16_t dp, const char *value)
 {
 	char lit[MAX_STRLEN * 6 + 3];      /* worst case: every byte -> \u00xx */
@@ -802,6 +829,14 @@ int tuya_set_int(tuya_device_t *d, uint16_t dp, int32_t v)
 	int rc = tuya_write_begin(d);
 	if (rc != TUYA_OK) return rc;
 	rc = tuya_write_int(d, dp, v);
+	if (rc != TUYA_OK) { tuya_write_abort(d); return rc; }
+	return tuya_write_commit(d);
+}
+int tuya_set_double(tuya_device_t *d, uint16_t dp, double v)
+{
+	int rc = tuya_write_begin(d);
+	if (rc != TUYA_OK) return rc;
+	rc = tuya_write_double(d, dp, v);
 	if (rc != TUYA_OK) { tuya_write_abort(d); return rc; }
 	return tuya_write_commit(d);
 }

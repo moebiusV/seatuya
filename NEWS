@@ -1,5 +1,10 @@
 Next release (unreleased)
 -------------------------
+- The core writes numbers with fractions: tuya_write_double and
+  tuya_set_double, as v1's tuya_set_value_float writes them ("%g"), but
+  always with a decimal point, whatever the program's locale, and refusing
+  inf and nan, which JSON cannot carry (v1 sends "2,5" under a German
+  locale, and "inf").
 - The core reads a byte stream as a stream: a reply split over several
   reads is joined, and when one read brings several frames (an empty ack,
   the status, a push) each is used in turn, the rest waiting for the next
