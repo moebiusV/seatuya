@@ -60,3 +60,5 @@ tests/*.trs
 /tests/fuzz_frame
 /tests/fuzz-corpus/
 __pycache__/
+bindings/rust/Cargo.lock
+bindings/rust/target/

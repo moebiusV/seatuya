@@ -1,34 +1,51 @@
-# Rust FFI Bindings for libseatuya
+# Rust binding for libseatuya
 
-Pure Rust binding using raw `extern "C"` declarations.  The opaque C
-pointer is wrapped in a `Device` struct that owns the handle and drops
-it automatically (RAII).
+No dependency but libseatuya (installed with `make install`); Rust 1.70
+or later, edition 2021.  Two layers, in one crate:
 
-## Prerequisites
+- **`seatuya::sys`** (`src/sys.rs`), the raw layer: every C call with its
+  exact C types, the opaque handle types, the callback type, and the C
+  enums as their C type, their constants, and Rust enums with `from_i32`.
+  It is made by `tools/genapi` from `api/seatuya.api` (`make api`), and
+  `make check` fails when it differs from what the description makes.
+- **`seatuya`** (`src/lib.rs`), the safe layer, written by hand over it.
 
-- Rust 1.70+ (edition 2021)
-- libseatuya installed (`make install`)
-
-## Build and run
+## Build
 
 ```sh
-cargo build
-cargo run --example example
+SEATUYA_LIB_DIR=/usr/local/lib cargo build      # SEATUYA_LIB_DIR: where libseatuya is,
+SEATUYA_LIB_DIR=/usr/local/lib cargo run --example example   # when not in the usual places
 ```
 
 ## Usage
 
 ```rust
-use seatuya::Device;
+use seatuya::{Device, Protocol, Value};
 
-let dev = Device::create(device_id, "192.168.1.100", local_key, "3.4")?;
-println!("{:?}", dev.turn_on(1));
-println!("{:?}", dev.status());
-// Device is automatically destroyed when dropped
+let d = Device::open(device_id, "192.168.1.50", local_key, Protocol::V35)?;
+for (dp, v) in d.refresh()? {          // BTreeMap<u16, Value>
+    println!("{}: {:?}", dp, v);       // Value::Bool, Int, Number, Str, Json
+}
+d.set(1, true)?;                                              // one data point
+d.write(&[(1, Value::from(true)), (2, Value::from(500))])?;   // several, one frame
+
+let k = Device::from_config("sousvide", None)?;               // from seatuya.conf
 ```
 
-## API
+A `Device` owns its handle and frees it when dropped.  A failed 0.2.0
+call gives a `StatusError`, whose `code()` is the `TUYA_ERR_*` status
+(`err()` the same as a `sys::Err`); it converts into `seatuya::Error`, so
+`?` works in either.  The lower layers stay open: `frame_build`,
+`send_raw`, `recv_frame`, `frame_decode` and `trace` on the same device,
+and `handle()` for any call of `seatuya::sys`.
 
-See the [seatuya(3)](../../seatuya.3) manpage.  Methods on the `Device`
-struct.  `Option<String>` for nullable returns, `Result<T, Error>` for
-fallible operations.  `Drop` impl calls `tuya_destroy` automatically.
+v1's methods (`Device::create`, `status`, `turn_on`, `set_value_int` and
+the rest) work as they did; they are deprecated with the C calls under
+them, and seatuya(3) says what replaces each.
+
+## Tests
+
+`tests/bindings/test_rust.rs`, built with `rustc` and run by `make check`
+when Rust is installed, drives both layers against the pretend device
+`tests/fakedev` in protocols 3.3 and 3.5, and counts that every string the
+library hands over is freed exactly once.

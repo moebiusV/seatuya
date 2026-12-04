@@ -1,24 +1,26 @@
-// example.rs — demonstrate libseatuya via Rust FFI
+// example.rs -- the Rust binding, read-only: connect, read the data
+// points, close.  Set TUYA_DEVICE_ID, TUYA_LOCAL_KEY, TUYA_IP and
+// TUYA_VERSION, or TUYA_CONF_NAME for a device in seatuya.conf.
 //
-// Usage: cargo run --example example
-
-use seatuya::Device;
+//   SEATUYA_LIB_DIR=/usr/local/lib cargo run --example example
+use seatuya::{Device, Protocol};
 use std::env;
 
-fn main() {
-    let device_id = env::var("TUYA_DEVICE_ID").unwrap_or_else(|_| "0123456789abcdef01234567".into());
-    let local_key = env::var("TUYA_LOCAL_KEY").unwrap_or_else(|_| "0123456789abcdef".into());
-    let ip        = env::var("TUYA_IP").unwrap_or_else(|_| "192.168.1.100".into());
-    let ver       = env::var("TUYA_VERSION").unwrap_or_else(|_| "3.4".into());
-
-    println!("seatuya version: {}", Device::version());
-
-    let dev = Device::create(&device_id, &ip, &local_key, &ver)
-        .expect("ERROR: Could not create device handle");
-
-    println!("Connected: {}", dev.is_connected());
-    println!("turn_on: {:?}", dev.turn_on(1));
-    println!("status: {:?}", dev.status());
-    println!("turn_off: {:?}", dev.turn_off(1));
-    println!("Done.");
+fn main() -> Result<(), seatuya::Error> {
+    println!("seatuya {}", Device::version());
+    let d = match env::var("TUYA_CONF_NAME") {
+        Ok(name) => Device::from_config(&name, None)?,
+        Err(_) => {
+            let get = |k: &str, dflt: &str| env::var(k).unwrap_or_else(|_| dflt.into());
+            Device::open(&get("TUYA_DEVICE_ID", "0123456789abcdef01234567"),
+                         &get("TUYA_IP", "192.168.1.50"),
+                         &get("TUYA_LOCAL_KEY", "0123456789abcdef"),
+                         Protocol::parse(&get("TUYA_VERSION", "3.4"))?)?
+        }
+    };
+    println!("protocol {:?}, session {:?}", d.protocol(), d.session());
+    for (dp, value) in d.refresh()? {
+        println!("  dp {}: {:?}", dp, value);
+    }
+    Ok(())
 }

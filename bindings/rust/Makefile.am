@@ -4,6 +4,8 @@ seatuya_bindingsdir = $(datadir)/seatuya/bindings/rust
 
 dist_seatuya_bindings_DATA = \
 	Cargo.toml \
+	build.rs \
 	src/lib.rs \
+	src/sys.rs \
 	examples/example.rs \
 	README.md

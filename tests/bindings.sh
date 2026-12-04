@@ -41,6 +41,17 @@ cpp() {
 }
 lang c++ "${CXX:-c++}" cpp
 
+rust() {
+	rustc --edition 2021 -D warnings --crate-type rlib --crate-name seatuya \
+	    -o "$TMPDIR_BIND/libseatuya.rlib" "$BINDINGS/rust/src/lib.rs" \
+	    -L native="$LIBDIR" &&
+	rustc --edition 2021 -D warnings -o "$TMPDIR_BIND/test_rust" \
+	    --extern seatuya="$TMPDIR_BIND/libseatuya.rlib" -L native="$LIBDIR" \
+	    -C link-args=-Wl,-rpath,"$LIBDIR" "$srcdir/bindings/test_rust.rs" &&
+	"$TMPDIR_BIND/test_rust"
+}
+lang rust rustc rust
+
 rm -rf "$TMPDIR_BIND"
 
 [ "$ran" -gt 0 ] || exit 77

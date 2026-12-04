@@ -10,6 +10,14 @@
   as before, without the double frees and leaks of the old binding.
   tests/bindings.sh runs each binding's test against tests/fakedev
   where its toolchain is installed.
+- Rust: bindings/rust/src/sys.rs (seatuya::sys) is made by genapi: every
+  call with its exact C types.  lib.rs keeps every v1 item and name, now
+  over sys: a C bool is read as bool (the old declarations read it as an
+  int, whose upper bits are not set), and the crate links libseatuya
+  itself (#[link], and build.rs for SEATUYA_LIB_DIR).  Device gains the
+  0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
+  from_config) with StatusError; Config is new.  Tested against
+  tests/fakedev.
 - C++ binding (new): bindings/cpp, header-only C++17.  seatuya_gen.hpp
   (made by genapi) has the enums as enum classes and the constants as
   constexpr; seatuya.hpp is RAII by hand: a move-only device, a config,

@@ -2,8 +2,10 @@
 name = "seatuya"
 version = "0.2.0"
 edition = "2021"
-description = "Rust FFI bindings for libseatuya — local control of Tuya smart devices"
+description = "Rust binding for libseatuya, local control of Tuya smart devices: seatuya::sys (generated) and a safe layer"
 license = "ISC"
+build = "build.rs"
+links = "seatuya"
 
 [dependencies]
 
