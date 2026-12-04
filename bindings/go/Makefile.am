@@ -7,3 +7,9 @@ dist_seatuya_bindings_DATA = \
 	go.mod \
 	example.go \
 	README.md
+
+seatuya_bindings_rawdir = $(seatuya_bindingsdir)/raw
+
+dist_seatuya_bindings_raw_DATA = \
+	raw/raw.go \
+	raw/callbacks.go

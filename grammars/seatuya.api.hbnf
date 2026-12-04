@@ -1,6 +1,6 @@
 ; seatuya.api -- the description of seatuya's API, as an hbnf grammar.  seatuya.api(5) says the
-; same.  api/seatuya.api is the one such file; tools/genapi writes include/seatuya.h from it (and,
-; to come, every language's binding).
+; same.  api/seatuya.api is the one such file; tools/genapi writes include/seatuya.h and every
+; language's binding from it.
 ;
 ; This is the source of tools/seatuya_api.c, which was generated from it by the hbnf parser
 ; generator meta compiler (https://github.com/moebiusV/hbnf).  The package does not need hbnf to be

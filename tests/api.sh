@@ -21,7 +21,8 @@ fi
 for b in python=bindings/python/seatuya_ffi.py cpp=bindings/cpp/seatuya_gen.hpp \
     rust=bindings/rust/src/sys.rs ruby=bindings/ruby/seatuya_ffi.rb \
     js=bindings/node/seatuya_ffi.js ts=bindings/node/seatuya_ffi.d.ts \
-    java=bindings/java/org/seatuya/SeatuyaFFI.java csharp=bindings/csharp/SeatuyaFFI.g.cs; do
+    java=bindings/java/org/seatuya/SeatuyaFFI.java csharp=bindings/csharp/SeatuyaFFI.g.cs \
+    go=bindings/go/raw/raw.go gocb=bindings/go/raw/callbacks.go; do
 	file=${b#*=}
 	"$GENAPI" -b "${b%%=*}=$tmp.bind" "$srcdir/api/seatuya.api" > /dev/null || exit 1
 	if cmp -s "$tmp.bind" "$srcdir/$file"; then

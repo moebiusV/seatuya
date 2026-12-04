@@ -1,3 +1,6 @@
+//go:build ignore
+
+// example.go -- the Go binding, read-only: go run example.go.
 package main
 
 import (
@@ -9,8 +12,8 @@ import (
 func main() {
 	deviceID := envOr("TUYA_DEVICE_ID", "0123456789abcdef01234567")
 	localKey := envOr("TUYA_LOCAL_KEY", "0123456789abcdef")
-	ip       := envOr("TUYA_IP",        "192.168.1.100")
-	ver      := envOr("TUYA_VERSION",    "3.4")
+	ip := envOr("TUYA_IP", "192.168.1.100")
+	ver := envOr("TUYA_VERSION", "3.4")
 
 	fmt.Println("seatuya version:", seatuya.Version())
 
@@ -29,6 +32,8 @@ func main() {
 }
 
 func envOr(key, fallback string) string {
-	if v, ok := os.LookupEnv(key); ok { return v }
+	if v, ok := os.LookupEnv(key); ok {
+		return v
+	}
 	return fallback
 }

@@ -23,6 +23,8 @@ int bind_ruby(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_js(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_java(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_csharp(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_go(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_gocb(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ts(struct out *o, const struct api *a, char *err, size_t errlen);
 
 /* the writer for LANG, or NULL */

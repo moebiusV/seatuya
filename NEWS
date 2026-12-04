@@ -18,6 +18,17 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- Go: the package seatuya/raw (raw/raw.go, raw/callbacks.go) is made
+  by genapi: every call through cgo, named in Go's exported style, out
+  arguments returned, caller strings freed once, each enum also a Go
+  type, the trace callback a Go function carried by an exported
+  trampoline; gofmt-clean as written.  seatuya.go keeps v1's names and
+  methods, now over seatuya/raw, and its strings no longer leak.  New:
+  Open, FromConfig, and on Device Close, Refresh, Dps, Get, Set, Write in
+  one frame, Ping, frames, Trace; Error; Config.  example.go is marked
+  go:build ignore, since a package main beside package seatuya kept the
+  directory from building.  Tested against tests/fakedev, with gofmt and
+  go vet.
 - C#: bindings/csharp/SeatuyaFFI.g.cs is made by genapi: every call
   through [LibraryImport] over blittable types only (v1's [DllImport]
   read the library's one-byte bools as 4-byte Win32 BOOLs), out

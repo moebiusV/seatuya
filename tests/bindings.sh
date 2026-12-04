@@ -117,6 +117,25 @@ EOF
 }
 lang c# dotnet csharp_
 
+# Go: a module of its own that points seatuya at bindings/go, built
+# offline against the header in inc/ and the library in LIBDIR; gofmt and
+# go vet must find nothing in the binding
+go_() {
+	d=$TMPDIR_BIND/go
+	mkdir -p "$d"
+	bnd=$(cd "$BINDINGS" && pwd)
+	cp "$srcdir/bindings/test_go.go" "$d/main.go"
+	printf 'module seatuyatest\n\ngo 1.21\n\nrequire seatuya v0.0.0\n\nreplace seatuya => %s/go\n' \
+	    "$bnd" > "$d/go.mod"
+	bad=$(gofmt -l "$bnd/go/seatuya.go" "$bnd/go/raw" "$d/main.go")
+	[ -z "$bad" ] || { echo "gofmt: $bad"; return 1; }
+	(cd "$d" && export GOFLAGS=-mod=mod GOPROXY=off GOTOOLCHAIN=local GOCACHE="$d/cache" \
+	    CGO_CFLAGS="-I$TMPDIR_BIND/inc" CGO_LDFLAGS="-L$LIBDIR" &&
+	    go vet seatuya seatuya/raw . && go build -o test_go . ) &&
+	LD_LIBRARY_PATH=$LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} "$d/test_go"
+}
+lang go go go_
+
 # the TypeScript declarations: tsc and @types/node beside koffi
 tsc_() {
 	d=$TMPDIR_BIND/ts
