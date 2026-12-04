@@ -1,5 +1,10 @@
 Next release (unreleased)
 -------------------------
+- The build needs a C compiler and nothing else: no C++ compiler, no
+  tuyapp, jsoncpp, pthreads or OpenSSL, and no fetch-deps.sh.  libseatuya
+  links libc alone and exports only its tuya_* calls.  OpenSSL is now
+  optional, used by seatuya-wizard-openssl alone, which is built when it is
+  there.  make distcheck passes (it could not while tuyapp was fetched).
 - seatuya is C: v1's calls (seatuya.h) stand on the C core (src/compat.c),
   and seatuya.cpp and tuyapp are gone from the library.  The calls keep
   their names, arguments and meaning, and the library exports the same 57

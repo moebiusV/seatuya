@@ -59,11 +59,7 @@ EXTRA_DIST = core/plat_win32.c core/plat_posix.c core/var_linux.c core/var_bsd.c
 libseatuya_la_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/core
 libseatuya_la_CFLAGS = -std=c17
 
-libseatuya_la_LIBADD = \
-	libconf_toml.la libconf_json.la libcore.la \
-	$(JSONCPP_LIBS) \
-	$(OPENSSL_LIBS) \
-	$(PTHREAD_LIBS)
+libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libcore.la
 
 # the exported names: v1's calls (tests/abi.symbols pins the same list)
 libseatuya_la_LDFLAGS = -version-info 0:0:0 \
