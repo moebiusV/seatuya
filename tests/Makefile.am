@@ -10,13 +10,23 @@ conf_test_CFLAGS = -I$(top_srcdir)/include
 conf_test_LDADD = $(top_builddir)/src/libseatuya.la
 
 # a pretend device for every protocol, on 127.0.0.1:6668 (fake/fakedev.c),
-# with the crypto it needs, from seatuya2, in the test tree only.
-# _DEFAULT_SOURCE and the tiny-AES switches are given here, not #defined.
-fakedev_SOURCES = fake/fakedev.c fake/crypto.c fake/seatuya_crypto.h \
-	fake/vendor/aes.c fake/vendor/aes.h \
-	fake/vendor/sha256.c fake/vendor/sha256.h \
-	fake/vendor/md5.c fake/vendor/md5.h
-fakedev_CPPFLAGS = $(AM_CPPFLAGS) -D_DEFAULT_SOURCE -DCBC=0 -DCTR=0 -I$(srcdir)/fake
+# with the core's crypto (src/core)
+fakedev_SOURCES = fake/fakedev.c
+fakedev_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/core
+fakedev_LDADD = $(top_builddir)/src/libcore.la
+
+# the core's own tests, from seatuya2: its crypto against NIST and RFC
+# vectors, its frames in every protocol, its device against a forked fake
+CORE_TEST_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/core
+test_crypto_SOURCES = core/test_crypto.c
+test_crypto_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
+test_crypto_LDADD = $(top_builddir)/src/libcore.la
+test_frame_SOURCES = core/test_frame.c
+test_frame_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
+test_frame_LDADD = $(top_builddir)/src/libcore.la
+test_device_SOURCES = core/test_device.c
+test_device_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
+test_device_LDADD = $(top_builddir)/src/libcore.la
 
 # every call of the API against the fake, in 3.1, 3.3, 3.4 and 3.5 (wire.sh)
 test_wire_SOURCES = test_wire.c
@@ -24,9 +34,9 @@ test_wire_CPPFLAGS = $(AM_CPPFLAGS) -D_DEFAULT_SOURCE
 test_wire_CFLAGS = -I$(top_srcdir)/include
 test_wire_LDADD = $(top_builddir)/src/libseatuya.la
 
-check_PROGRAMS += fakedev test_wire
+check_PROGRAMS += fakedev test_wire test_crypto test_frame test_device
 
-TESTS = test_seatuya conf_test wire.sh abi.sh
+TESTS = test_seatuya conf_test test_crypto test_frame test_device wire.sh abi.sh
 TEST_EXTENSIONS = .lsp .sh
 SH_LOG_COMPILER = $(SHELL)
 AM_TESTS_ENVIRONMENT = SEATUYA_LIB=$(abs_top_builddir)/src/.libs/libseatuya.so \
@@ -39,6 +49,6 @@ LSP_LOG_COMPILER = $(NEWLISP)
 endif
 
 EXTRA_DIST = conf.lsp conf wire.sh wire.conf wire.expected abi.sh abi.decls \
-	abi.symbols fake/vendor/README.seatuya fake/vendor/unlicense.txt
+	abi.symbols
 
 CLEANFILES = wire.out

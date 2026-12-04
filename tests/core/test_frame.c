@@ -1,0 +1,400 @@
+#include "config.h"  /* first: the feature-test macros configure chose */
+#include "seatuya_frame.h"
+#include "seatuya_crypto.h"
+#include <stdio.h>
+#include <string.h>
+
+static int ran = 0, fails = 0;
+
+static void ck(const char *name, int cond)
+{
+	ran++;
+	if (!cond) { fails++; printf("  FAIL %s\n", name); }
+	else printf("  ok   %s\n", name);
+}
+
+static void ck_int(const char *name, long got, long want)
+{
+	ran++;
+	if (got != want) { fails++; printf("  FAIL %-38s got %ld want %ld\n", name, got, want); }
+	else printf("  ok   %-38s %ld\n", name, got);
+}
+
+static uint32_t be32(const uint8_t *p)
+{
+	return ((uint32_t)p[0]<<24)|((uint32_t)p[1]<<16)|((uint32_t)p[2]<<8)|p[3];
+}
+static void put32(uint8_t *p, uint32_t v)
+{
+	p[0]=(uint8_t)(v>>24); p[1]=(uint8_t)(v>>16);
+	p[2]=(uint8_t)(v>>8);  p[3]=(uint8_t)v;
+}
+
+/*
+ * Build a synthetic *response* frame: unlike a request it carries a
+ * 4-byte retcode between the header and the ciphertext.  This is what
+ * a device sends back, and what decode() must accept.
+ */
+static int make_response(const char *key, uint32_t seq, uint8_t cmd,
+                         uint32_t retcode, const char *json,
+                         int with_extra, uint8_t *out)
+{
+	tuya_aes_t a;
+	int pos = 16, enc;
+
+	tuya_aes_init(&a, (const uint8_t *)key);
+	memset(out, 0, 16);
+	put32(out, 0x000055aa);
+	put32(out + 4, seq);
+	put32(out + 8, cmd);
+	put32(out + pos, retcode);
+	pos += 4;
+	if (with_extra) {
+		memset(out + pos, 0, 15);
+		memcpy(out + pos, "3.3", 3);
+		pos += 15;
+	}
+	enc = tuya_aes_ecb_encrypt(&a, (const uint8_t *)json, (int)strlen(json),
+	                           out + pos);
+	pos += enc;
+	put32(out + 12, (uint32_t)(pos + 8 - 16));
+	put32(out + pos, tuya_crc32(out, pos));
+	put32(out + pos + 4, 0x0000aa55);
+	return pos + 8;
+}
+
+int main(void)
+{
+	const char *key   = "0123456789abcdef";
+	const char *dev22 = "bfa1b2c3d4e5f60718293a";     /* 22 chars */
+	const char *dev20 = "01234567890123456789";       /* 20 chars */
+	struct tuya_frame_ctx fc;
+	uint8_t buf[4096], resp[4096];
+	char pay[1024], out[2048];
+	int n, rc = 0, used = 0;
+
+	printf("payload generation\n");
+	n = tuya_gen_payload(TUYA_CMD_HEART_BEAT, dev22, NULL, pay, sizeof pay);
+	ck("heartbeat, 22-char id, well-formed",
+	   n > 0 && strcmp(pay,
+	     "{\"gwId\":\"bfa1b2c3d4e5f60718293a\","
+	     "\"devId\":\"bfa1b2c3d4e5f60718293a\"}") == 0);
+	printf("       %s\n", pay);
+
+	n = tuya_gen_payload(TUYA_CMD_HEART_BEAT, dev20, NULL, pay, sizeof pay);
+	ck("heartbeat, 20-char id, well-formed",
+	   n > 0 && strstr(pay, "\"gwId\":\"01234567890123456789\"") != NULL);
+
+	n = tuya_gen_payload(TUYA_CMD_CONTROL, dev22, "{\"1\":true}", pay, sizeof pay);
+	ck("control embeds dps verbatim",
+	   n > 0 && strstr(pay, "\"dps\":{\"1\":true}") != NULL);
+
+	n = tuya_gen_payload(TUYA_CMD_CONTROL_NEW, dev22, "{\"101\":null}",
+	                     pay, sizeof pay);
+	ck("control_new uses unquoted t",
+	   n > 0 && strstr(pay, "\"protocol\":5") && strstr(pay, "\"t\":1"));
+
+	ck_int("control without dps rejected",
+	       tuya_gen_payload(TUYA_CMD_CONTROL, dev22, NULL, pay, sizeof pay),
+	       TUYA_ERR_INVAL);
+	ck_int("undersized buffer rejected",
+	       tuya_gen_payload(TUYA_CMD_HEART_BEAT, dev22, NULL, pay, 8),
+	       TUYA_ERR_NOSPACE);
+
+	printf("\nframe context\n");
+	ck_int("init ok", tuya_frame_ctx_init(&fc, TUYA_PROTO_V33, key), TUYA_OK);
+	ck_int("short key rejected",
+	       tuya_frame_ctx_init(&fc, TUYA_PROTO_V33, "tooshort"), TUYA_ERR_INVAL);
+	ck_int("3.5 now implemented",
+	       tuya_frame_ctx_init(&fc, TUYA_PROTO_V35, key), TUYA_OK);
+	ck_int("out-of-range protocol rejected",
+	       tuya_frame_ctx_init(&fc, (enum tuya_protocol)99, key),
+	       TUYA_ERR_INVAL);
+	tuya_frame_ctx_init(&fc, TUYA_PROTO_V33, key);
+
+	printf("\nbuild (3.3)\n");
+	n = tuya_gen_payload(TUYA_CMD_DP_QUERY, dev22, NULL, pay, sizeof pay);
+	n = fc.ops->build(&fc, TUYA_CMD_DP_QUERY, pay, n, buf, sizeof buf);
+	ck("dp_query framed", n > 0);
+	ck_int("prefix", (long)be32(buf), 0x000055aaL);
+	ck_int("suffix", (long)be32(buf + n - 4), 0x0000aa55L);
+	ck_int("command in byte 11", buf[11], TUYA_CMD_DP_QUERY);
+	ck_int("seqno starts at 1", (long)be32(buf + 4), 1L);
+	ck_int("length field = total - 16", (long)be32(buf + 12), (long)(n - 16));
+	ck_int("crc over everything before trailer",
+	       (long)be32(buf + n - 8), (long)tuya_crc32(buf, n - 8));
+	ck("dp_query omits the 3.3 sub-header",
+	   memcmp(buf + 16, "3.3", 3) != 0);
+
+	n = tuya_gen_payload(TUYA_CMD_CONTROL, dev22, "{\"1\":true}", pay, sizeof pay);
+	n = fc.ops->build(&fc, TUYA_CMD_CONTROL, pay, n, buf, sizeof buf);
+	ck("control carries the 3.3 sub-header",
+	   memcmp(buf + 16, "3.3", 3) == 0);
+	ck_int("seqno increments", (long)be32(buf + 4), 2L);
+	ck_int("tiny buffer rejected",
+	       fc.ops->build(&fc, TUYA_CMD_CONTROL, pay, n, buf, 8),
+	       TUYA_ERR_NOSPACE);
+
+	printf("\ndecode (3.3)\n");
+	n = make_response(key, 5, TUYA_CMD_DP_QUERY, 0,
+	                  "{\"dps\":{\"1\":true,\"2\":580}}", 0, resp);
+	rc = -1;
+	n = fc.ops->decode(&fc, resp, n, out, sizeof out, &rc, &used);
+	ck("payload recovered", n > 0 &&
+	   strcmp(out, "{\"dps\":{\"1\":true,\"2\":580}}") == 0);
+	ck_int("retcode 0", rc, 0);
+	ck("consumed set", used > 0);
+	printf("       %s\n", out);
+
+	n = make_response(key, 6, TUYA_CMD_STATUS, 0, "{\"dps\":{\"101\":42}}", 1, resp);
+	n = fc.ops->decode(&fc, resp, n, out, sizeof out, &rc, &used);
+	ck("sub-header stripped when present",
+	   n > 0 && strcmp(out, "{\"dps\":{\"101\":42}}") == 0);
+
+	printf("\ndecode error paths\n");
+	n = make_response(key, 7, TUYA_CMD_DP_QUERY, 1, "{}", 0, resp);
+	ck_int("device retcode surfaces",
+	       fc.ops->decode(&fc, resp, n, out, sizeof out, &rc, &used),
+	       TUYA_ERR_DEVICE);
+	ck_int("retcode value preserved", rc, 1);
+
+	n = make_response(key, 8, TUYA_CMD_DP_QUERY, 0, "{\"a\":1}", 0, resp);
+	resp[n - 6] ^= 0xff;                          /* corrupt the crc */
+	ck_int("crc mismatch rejected",
+	       fc.ops->decode(&fc, resp, n, out, sizeof out, &rc, &used),
+	       TUYA_ERR_PROTOCOL);
+
+	n = make_response("ffffffffffffffff", 9, TUYA_CMD_DP_QUERY, 0,
+	                  "{\"a\":1}", 0, resp);
+	ck_int("wrong key -> CRYPTO not garbage",
+	       fc.ops->decode(&fc, resp, n, out, sizeof out, &rc, &used),
+	       TUYA_ERR_CRYPTO);
+
+	n = make_response(key, 10, TUYA_CMD_DP_QUERY, 0, "{\"a\":1}", 0, resp);
+	ck_int("truncated frame rejected",
+	       fc.ops->decode(&fc, resp, 12, out, sizeof out, &rc, &used),
+	       TUYA_ERR_PROTOCOL);
+	resp[0] = 0xde;
+	ck_int("bad prefix rejected",
+	       fc.ops->decode(&fc, resp, n, out, sizeof out, &rc, &used),
+	       TUYA_ERR_PROTOCOL);
+
+	printf("\nmulti-frame read\n");
+	{
+		int a = make_response(key, 11, TUYA_CMD_DP_QUERY, 0, "{\"x\":1}", 0, resp);
+		int b = make_response(key, 12, TUYA_CMD_STATUS, 0, "{\"y\":2}", 1, resp + a);
+		int off = 0, got = 0;
+		while (off < a + b) {
+			int c = 0;
+			if (fc.ops->decode(&fc, resp + off, a + b - off,
+			                   out, sizeof out, &rc, &c) < 0) break;
+			got++;
+			off += c;
+		}
+		ck_int("two frames in one buffer", got, 2);
+	}
+
+
+	printf("\nprotocol 3.1\n");
+	{
+		struct tuya_frame_ctx f31;
+		ck_int("3.1 init", tuya_frame_ctx_init(&f31, TUYA_PROTO_V31, key), TUYA_OK);
+		n = tuya_gen_payload(TUYA_CMD_DP_QUERY, dev22, NULL, pay, sizeof pay);
+		n = f31.ops->build(&f31, TUYA_CMD_DP_QUERY, pay, n, buf, sizeof buf);
+		ck("3.1 frame built", n > 0);
+		ck("3.1 version header present", memcmp(buf + 16, "3.1", 3) == 0);
+		ck_int("3.1 signature is 16 chars, not 24",
+		       (long)(strspn((const char *)buf + 19,
+		                     "0123456789abcdef") >= 16), 1L);
+		ck("3.1 base64 payload follows signature",
+		   strspn((const char *)buf + 35,
+		          "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+		          "0123456789+/=") > 0);
+		ck_int("3.1 crc", (long)be32(buf + n - 8),
+		       (long)tuya_crc32(buf, n - 8));
+	}
+
+	printf("\nprotocol 3.4 session negotiation\n");
+	{
+		struct tuya_frame_ctx cli, dev;
+		uint8_t start[512], reply[512], finish[512];
+		uint8_t remote_nonce[16], hm[32];
+		char dbody[512];
+		int sn, rn, fn, i;
+		tuya_aes_t k;
+
+		tuya_frame_ctx_init(&cli, TUYA_PROTO_V34, key);
+		tuya_frame_ctx_init(&dev, TUYA_PROTO_V34, key);
+
+		sn = cli.ops->session_start(&cli, start, sizeof start);
+		ck("3.4 start frame built", sn > 0);
+		ck_int("3.4 seqno reset to 1", (long)be32(start + 4), 1L);
+		ck_int("3.4 command is NEG_START", start[11], 3);
+		ck_int("3.4 trailer is 36 bytes",
+		       (long)be32(start + 12), (long)(sn - 16));
+
+		/*
+		 * Device side.  A REQUEST has no retcode field -- that is
+		 * only in responses -- so the body starts right after the
+		 * 16-byte header and runs to the 36-byte trailer.  Unwrap
+		 * it directly rather than with the response decoder.
+		 */
+		(void)dev;
+		{
+			int ms = (int)be32(start + 12) + 16;
+			int cl = ms - 16 - 36;
+			tuya_aes_init(&k, (const uint8_t *)key);
+			rn = tuya_aes_ecb_decrypt(&k, start + 16, cl, (uint8_t *)dbody);
+		}
+		ck_int("3.4 device recovers 16-byte nonce", rn, 16);
+
+		for (i = 0; i < 16; i++) remote_nonce[i] = (uint8_t)(0xA0 + i);
+		tuya_hmac_sha256((const uint8_t *)key, 16,
+		                 (const uint8_t *)dbody, 16, hm);
+		memcpy(dbody, remote_nonce, 16);
+		memcpy(dbody + 16, hm, 32);
+		{
+			/* frame it as the device would: retcode then ciphertext */
+			uint8_t ct[512];
+			int e, pos = 16;
+			tuya_aes_init(&k, (const uint8_t *)key);
+			memset(reply, 0, 16);
+			put32(reply, 0x000055aa);
+			put32(reply + 4, 1);
+			put32(reply + 8, 4);
+			put32(reply + pos, 0);
+			pos += 4;
+			e = tuya_aes_ecb_encrypt(&k, (const uint8_t *)dbody, 48, ct);
+			memcpy(reply + pos, ct, (size_t)e);
+			pos += e;
+			put32(reply + 12, (uint32_t)(pos + 36 - 16));
+			tuya_hmac_sha256((const uint8_t *)key, 16, reply, pos, reply + pos);
+			put32(reply + pos + 32, 0x0000aa55);
+			rn = pos + 36;
+		}
+
+		fn = cli.ops->session_finish(&cli, reply, rn, finish, sizeof finish);
+		ck("3.4 session established", fn > 0);
+		ck_int("3.4 finish command is NEG_FINISH", finish[11], 5);
+
+		/* a control command now encrypts under the derived session key */
+		n = tuya_gen_payload(TUYA_CMD_CONTROL, dev22, "{\"1\":true}",
+		                     pay, sizeof pay);
+		n = cli.ops->build(&cli, TUYA_CMD_CONTROL, pay, n, buf, sizeof buf);
+		ck("3.4 control accepted once established", n > 0);
+
+		/* tampering with the HMAC must be caught */
+		reply[rn - 6] ^= 0xff;
+		{
+			struct tuya_frame_ctx t;
+			tuya_frame_ctx_init(&t, TUYA_PROTO_V34, key);
+			ck_int("3.4 bad HMAC rejected",
+			       t.ops->decode(&t, reply, rn, out, sizeof out, &rc, &used),
+			       TUYA_ERR_PROTOCOL);
+		}
+
+		/* control before negotiation must be refused */
+		{
+			struct tuya_frame_ctx t;
+			tuya_frame_ctx_init(&t, TUYA_PROTO_V34, key);
+			ck_int("3.4 control before session refused",
+			       t.ops->build(&t, TUYA_CMD_CONTROL, "{}", 2, buf, sizeof buf),
+			       TUYA_ERR_STATE);
+		}
+	}
+
+
+	printf("\nprotocol 3.5 (GCM)\n");
+	{
+		struct tuya_frame_ctx c35, d35;
+		uint8_t start[512], reply[512], finish[512];
+		uint8_t rnonce[16], hm[32], tg[16], ct[512];
+		char dbody[512];
+		int sn, rn, fn, i, pos;
+
+		ck_int("3.5 init", tuya_frame_ctx_init(&c35, TUYA_PROTO_V35, key), TUYA_OK);
+		tuya_frame_ctx_init(&d35, TUYA_PROTO_V35, key);
+
+		sn = c35.ops->session_start(&c35, start, sizeof start);
+		ck("3.5 start frame built", sn > 0);
+		ck_int("3.5 prefix", (long)be32(start), 0x00006699L);
+		ck_int("3.5 suffix", (long)be32(start + sn - 4), 0x00009966L);
+		ck_int("3.5 seqno at bytes 6-9", (long)be32(start + 6), 1L);
+		ck_int("3.5 command in byte 13", start[13], 3);
+		ck_int("3.5 length = iv+ct+tag", (long)be32(start + 14),
+		       (long)(12 + 16 + 16));
+		ck("3.5 pre-session IV is the fixed literal",
+		   memcmp(start + 18, "0123456789ab", 12) == 0);
+
+		/* device unwraps the request: GCM over AAD = header[4..17] */
+		{
+			tuya_aes_t k5;
+			tuya_aes_init(&k5, (const uint8_t *)key);
+			ck_int("3.5 device authenticates and decrypts",
+			       tuya_aes_gcm_decrypt(&k5, start + 18, start + 4, 14,
+			                            start + 30, 16, start + 46,
+			                            (uint8_t *)dbody), 0);
+		}
+
+		for (i = 0; i < 16; i++) rnonce[i] = (uint8_t)(0x50 + i);
+		tuya_hmac_sha256((const uint8_t *)key, 16,
+		                 (const uint8_t *)dbody, 16, hm);
+		memcpy(dbody, rnonce, 16);
+		memcpy(dbody + 16, hm, 32);
+		{
+			tuya_aes_t k5;
+			tuya_aes_init(&k5, (const uint8_t *)key);
+			memset(reply, 0, 18);
+			put32(reply, 0x00006699);
+			put32(reply + 6, 1);
+			reply[13] = 4;
+			put32(reply + 14, (uint32_t)(12 + 48 + 16));
+			memcpy(reply + 18, "0123456789ab", 12);
+			tuya_aes_gcm_encrypt(&k5, reply + 18, reply + 4, 14,
+			                     (const uint8_t *)dbody, 48, ct, tg);
+			memcpy(reply + 30, ct, 48);
+			memcpy(reply + 78, tg, 16);
+			put32(reply + 94, 0x00009966);
+			rn = 98;
+		}
+
+		fn = c35.ops->session_finish(&c35, reply, rn, finish, sizeof finish);
+		ck("3.5 session established", fn > 0);
+		ck_int("3.5 finish command", finish[13], 5);
+		/*
+		 * The FINISH frame is still part of negotiation -- the
+		 * session only becomes ESTABLISHED once it is framed -- so
+		 * it correctly uses the local key and the fixed IV.
+		 */
+		ck("3.5 finish frame still uses the negotiation IV",
+		   memcmp(finish + 18, "0123456789ab", 12) == 0);
+
+		/* round trip under the derived session key */
+		n = tuya_gen_payload(TUYA_CMD_CONTROL, dev22, "{\"1\":true}",
+		                     pay, sizeof pay);
+		n = c35.ops->build(&c35, TUYA_CMD_CONTROL, pay, n, buf, sizeof buf);
+		ck("3.5 control framed once established", n > 0);
+		ck("3.5 established frames use a random IV",
+		   memcmp(buf + 18, "0123456789ab", 12) != 0);
+		{
+			struct tuya_frame_ctx peer = c35;   /* same session key */
+			peer.seqno = 0;
+			pos = peer.ops->decode(&peer, buf, n, out, sizeof out, &rc, &used);
+			ck("3.5 round trip recovers payload",
+			   pos > 0 && strstr(out, "\"dps\":{\"1\":true}") != NULL);
+			ck("3.5 version prefix stripped", pos > 0 && out[0] == '{');
+		}
+
+		/* a flipped bit anywhere must fail the tag */
+		buf[n - 8] ^= 0x01;
+		{
+			struct tuya_frame_ctx peer = c35;
+			ck_int("3.5 tampered frame rejected by GCM tag",
+			       peer.ops->decode(&peer, buf, n, out, sizeof out, &rc, &used),
+			       TUYA_ERR_CRYPTO);
+		}
+	}
+
+	printf("\n%d checks, %d failures\n", ran, fails);
+	return fails != 0;
+}

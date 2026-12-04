@@ -1,0 +1,28 @@
+/*
+ * device_link.h -- what the entity layer (entity.c) keeps in a device
+ * handle, which device.c holds without knowing.  Internal (not installed).
+ *
+ * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+ */
+#ifndef DEVICE_LINK_H
+#define DEVICE_LINK_H
+
+#include "seatuya_core.h"
+
+struct tuya_cat_device;
+struct tuya_entity_state;
+
+typedef struct {
+	const struct tuya_cat_device *model;   /* NULL: none set */
+	struct tuya_entity_state *es;          /* entity.c's: the dps' last values */
+	/* called by device.c each time a frame fills the result set */
+	void (*on_result)(tuya_device_t *dev);
+	/* called by tuya_free() */
+	void (*free_es)(struct tuya_entity_state *es);
+} tuya_link_t;
+
+tuya_link_t *tuya_device_link(tuya_device_t *dev);
+/* record ERR as the handle's last error (tuya_errno); returns ERR */
+int tuya_device_fail(tuya_device_t *dev, int err);
+
+#endif /* DEVICE_LINK_H */

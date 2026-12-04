@@ -10,6 +10,43 @@ AM_INIT_AUTOMAKE([foreign subdir-objects -Wall -Werror])
 AC_PROG_CC
 AC_PROG_CXX
 
+# The feature-test macros (_GNU_SOURCE and the rest) go into config.h, which
+# every C file of the core (src/core) includes first; no source #defines one.
+AC_USE_SYSTEM_EXTENSIONS
+
+# The core's platform layer (src/core): Winsock and BSD sockets are different
+# APIs, so they are different files, and what differs within the POSIX family
+# is a third file.  Selection happens here; no source file holds a platform
+# #ifdef.  (As seatuya2's configure.ac.)
+AC_CANONICAL_HOST
+core_var=qnx
+case $host_os in
+  mingw*|cygwin*|msys*)
+        core_var=none
+        CFLAGS="$CFLAGS -D_WIN32_WINNT=0x0600"
+        LIBS="$LIBS -lws2_32 -liphlpapi -lbcrypt" ;;
+  darwin*|*bsd*|dragonfly*) core_var=bsd ;;
+  nto-qnx*|qnx*)
+        CFLAGS="$CFLAGS -D_QNX_SOURCE" ;;
+  haiku*|beos*)
+        core_var=haiku
+        LIBS="$LIBS -lnetwork" ;;
+  linux*) core_var=linux ;;
+  *)
+        AC_MSG_WARN([unrecognised host $host_os; the core uses the most
+                     conservative variant (/dev/urandom, no SO_REUSEPORT
+                     assumptions)]) ;;
+esac
+AM_CONDITIONAL([CORE_WIN32], [test "x$core_var" = "xnone"])
+AM_CONDITIONAL([CORE_VAR_LINUX], [test "x$core_var" = "xlinux"])
+AM_CONDITIONAL([CORE_VAR_BSD], [test "x$core_var" = "xbsd"])
+AM_CONDITIONAL([CORE_VAR_HAIKU], [test "x$core_var" = "xhaiku"])
+AM_CONDITIONAL([CORE_VAR_QNX], [test "x$core_var" = "xqnx"])
+# CLOCK_MONOTONIC may need -lrt on older systems; sockets need more on some
+AC_SEARCH_LIBS([clock_gettime], [rt])
+AC_SEARCH_LIBS([socket], [socket network])
+AC_SEARCH_LIBS([getaddrinfo], [nsl])
+
 # newLISP, for make check to try seatuya.lsp's tuya:conf-* (skipped without it)
 AC_PATH_PROG([NEWLISP], [newlisp])
 AM_CONDITIONAL([HAVE_NEWLISP], [test -n "$NEWLISP"])

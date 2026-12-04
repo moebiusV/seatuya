@@ -15,6 +15,45 @@ libconf_toml_la_CFLAGS = -Dparse_text=tuya_conf_parse_toml $(CONF_GENERATED_CFLA
 libconf_json_la_SOURCES = tinytuya_conf.c
 libconf_json_la_CFLAGS = -Dparse_text=tuya_conf_parse_json $(CONF_GENERATED_CFLAGS)
 
+# The C core, from seatuya2 (2026-12-03): crypto, frames, the device and the
+# platform layer, with its vendored AES, SHA-256, MD5 and jsmn.  C17.  For now a
+# library of its own that the tests use (tests/core, and the fake device);
+# it joins libseatuya when its calls that clash with v1's are renamed (plan
+# step C2), and replaces tuyapp under v1's calls in C4.
+noinst_LTLIBRARIES += libcore.la
+libcore_la_SOURCES = core/seatuya_core.h \
+	core/crypto.c core/seatuya_crypto.h \
+	core/frame.c core/seatuya_frame.h \
+	core/device.c core/device_link.h \
+	core/seatuya_plat.h core/sa.c core/sa.h \
+	core/vendor/aes.c core/vendor/aes.h \
+	core/vendor/sha256.c core/vendor/sha256.h \
+	core/vendor/md5.c core/vendor/md5.h \
+	core/vendor/jsmn.h
+if CORE_WIN32
+libcore_la_SOURCES += core/plat_win32.c
+else
+libcore_la_SOURCES += core/plat_posix.c
+endif
+if CORE_VAR_LINUX
+libcore_la_SOURCES += core/var_linux.c
+endif
+if CORE_VAR_BSD
+libcore_la_SOURCES += core/var_bsd.c
+endif
+if CORE_VAR_HAIKU
+libcore_la_SOURCES += core/var_haiku.c
+endif
+if CORE_VAR_QNX
+libcore_la_SOURCES += core/var_qnx.c
+endif
+# tiny-AES with ECB only: CBC and CTR are switched off here, not #defined
+libcore_la_CPPFLAGS = -I$(srcdir)/core -DCBC=0 -DCTR=0
+libcore_la_CFLAGS = -std=c17
+EXTRA_DIST = core/plat_win32.c core/plat_posix.c core/var_linux.c core/var_bsd.c \
+	core/var_haiku.c core/var_qnx.c core/vendor/README.seatuya \
+	core/vendor/BCON-README.md core/vendor/unlicense.txt
+
 # tuyapp sources (always bundled)
 libseatuya_la_SOURCES += \
 	$(top_srcdir)/deps/tuyapp/src/tuyaTCP.cpp \

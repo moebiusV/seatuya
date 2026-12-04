@@ -1,5 +1,13 @@
 Next release (unreleased)
 -------------------------
+- The C core comes in from seatuya2, in src/core: crypto (AES, GCM, HMAC,
+  SHA-256, MD5, CRC32, vendored or written for it), the frames of protocols
+  3.1 to 3.5, the device, and the platform layer chosen by configure for the
+  host.  It is a library of its own for now, tested by its own tests
+  (test_crypto, test_frame, test_device in make check) and used by the fake
+  device; it goes under v1's calls step by step.  Its files are ISC.
+  Vendored md5.c shifted a byte into the sign bit (undefined behaviour,
+  found by UBSan); fixed as seatuya2 had fixed sha256.c.
 - include/seatuya.h is generated, from api/seatuya.api, the one description
   of the API (seatuya.api(5)), by tools/genapi, whose parser hbnf makes from
   grammars/seatuya.api.hbnf.  The description says of each call what its

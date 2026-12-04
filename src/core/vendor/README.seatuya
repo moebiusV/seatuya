@@ -36,6 +36,12 @@ md5.c md5.h              https://github.com/B-Con/crypto-algorithms
                          more (UBSan reports it); the result is the same on
                          every compiler seen, the cast makes it defined.
 
+                         MODIFIED (2026-12-03, in seatuya v1): md5.c's
+                         md5_transform likewise casts the fourth byte to
+                         BC_WORD before shifting it left by 24; UBSan
+                         reported it in test_crypto.  seatuya2 still has
+                         the unfixed line.
+
                          The author states these are not cryptographically
                          secure implementations and have no side-channel
                          resistance.  seatuya's threat model is a device on
@@ -43,6 +49,13 @@ md5.c md5.h              https://github.com/B-Con/crypto-algorithms
                          holds; there is no secret being protected from a
                          local attacker who can time the process.  Revisit
                          this if that ever stops being true.
+
+jsmn.h                   jsmn, Serge Zaitsev, https://github.com/zserge/jsmn
+                         MIT licence; the notice is at the head of the file.
+                         A JSON tokenizer, used by ../device.c.
+
+These files came into seatuya (v1) from seatuya2 on 2026-12-03, as they
+were there.
 
 NOT vendored, written for seatuya (see ../crypto.c):
   GHASH / AES-128-GCM    no public-domain implementation was pulled in

@@ -1,0 +1,253 @@
+/*
+ * Device-layer tests.  The network path is exercised against a forked
+ * child acting as a Tuya 3.3 device on loopback: a real socket, real
+ * framing, real crypto.  POSIX only; the Windows build is verified by
+ * cross-compilation, not by running this.
+ */
+
+#include "config.h"  /* first: the feature-test macros configure chose */
+#include "seatuya_core.h"
+#include "seatuya_crypto.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+static int ran = 0, fails = 0;
+
+static void ck(const char *n, int c)
+{
+	ran++;
+	if (!c) { fails++; printf("  FAIL %s\n", n); } else printf("  ok   %s\n", n);
+}
+static void ck_int(const char *n, long g, long w)
+{
+	ran++;
+	if (g != w) { fails++; printf("  FAIL %-40s got %ld want %ld\n", n, g, w); }
+	else printf("  ok   %-40s %ld\n", n, g);
+}
+
+static const char *KEY = "0123456789abcdef";
+static const char *DEV = "bfa1b2c3d4e5f60718293a";
+
+static void put32(uint8_t *p, uint32_t v)
+{
+	p[0]=(uint8_t)(v>>24); p[1]=(uint8_t)(v>>16);
+	p[2]=(uint8_t)(v>>8);  p[3]=(uint8_t)v;
+}
+static uint32_t be32(const uint8_t *p)
+{
+	return ((uint32_t)p[0]<<24)|((uint32_t)p[1]<<16)|((uint32_t)p[2]<<8)|p[3];
+}
+
+/* Frame a 3.3 response the way a device would: retcode, then ciphertext. */
+static int dev_response(const char *json, int with_hdr, uint8_t *out)
+{
+	tuya_aes_t a;
+	int pos = 16, enc;
+
+	tuya_aes_init(&a, (const uint8_t *)KEY);
+	memset(out, 0, 16);
+	put32(out, 0x000055aa);
+	put32(out + 4, 1);
+	put32(out + 8, 8);              /* STATUS */
+	put32(out + pos, 0);
+	pos += 4;
+	if (with_hdr) { memset(out + pos, 0, 15); memcpy(out + pos, "3.3", 3); pos += 15; }
+	enc = tuya_aes_ecb_encrypt(&a, (const uint8_t *)json, (int)strlen(json), out + pos);
+	pos += enc;
+	put32(out + 12, (uint32_t)(pos + 8 - 16));
+	put32(out + pos, tuya_crc32(out, pos));
+	put32(out + pos + 4, 0x0000aa55);
+	return pos + 8;
+}
+
+/* Recover the plaintext request a client sent us. */
+static int dev_request(const uint8_t *in, int len, char *out)
+{
+	tuya_aes_t a;
+	int msgsize, off = 16, plen;
+
+	if (len < 24) return -1;
+	msgsize = (int)be32(in + 12) + 16;
+	if (in[off] == '3' && in[off+1] == '.' && in[off+2] == '3') off += 15;
+	plen = msgsize - off - 8;
+	if (plen <= 0 || plen % 16) return -1;
+	tuya_aes_init(&a, (const uint8_t *)KEY);
+	return tuya_aes_ecb_decrypt(&a, in + off, plen, (uint8_t *)out);
+}
+
+int main(void)
+{
+	tuya_device_t *d = NULL;
+	enum tuya_protocol p;
+
+	printf("lifecycle\n");
+	ck_int("new", tuya_new(&d, TUYA_PROTO_V33), TUYA_OK);
+	ck("handle non-null", d != NULL);
+	{
+		/* separate handle: a failed tuya_new nulls its out-param,
+		 * which would otherwise clobber the good one above */
+		tuya_device_t *bad = NULL;
+		ck_int("bad protocol refused",
+		       tuya_new(&bad, (enum tuya_protocol)99), TUYA_ERR_INVAL);
+		ck("failed new leaves out-param NULL", bad == NULL);
+	}
+	ck_int("short key refused",
+	       tuya_set_credentials(d, DEV, "short"), TUYA_ERR_INVAL);
+	ck_int("credentials", tuya_set_credentials(d, DEV, KEY), TUYA_OK);
+	ck("device id readback", !strcmp(tuya_device_id(d), DEV));
+	ck("host unset before connect", tuya_host(d) == NULL);
+	ck_int("fd is -1 before connect", (long)tuya_fd(d), -1L);
+	ck_int("refresh without connection",
+	       tuya_refresh(d), TUYA_ERR_STATE);
+	ck_int("errno records last failure", tuya_errno(d), TUYA_ERR_STATE);
+
+	printf("\nprotocol names\n");
+	ck_int("parse 3.3", tuya_protocol_parse("3.3", &p), TUYA_OK);
+	ck_int("3.3 maps to V33", p, TUYA_PROTO_V33);
+	ck_int("3.22 refused: not a wire version",
+	       tuya_protocol_parse("3.22", &p), TUYA_ERR_INVAL);
+	ck_int("parse junk", tuya_protocol_parse("9.9", &p), TUYA_ERR_INVAL);
+	ck("name round trip", !strcmp(tuya_protocol_name(TUYA_PROTO_V35), "3.5"));
+	ck("errstr never null", tuya_errstr(-999) != NULL);
+	ck("crypto error names the likely cause",
+	   strstr(tuya_errstr(TUYA_ERR_CRYPTO), "local key") != NULL);
+
+	printf("\nresult set from a synthetic frame\n");
+	{
+		uint8_t f[512];
+		int n = dev_response("{\"dps\":{\"1\":true,\"2\":580,\"101\":\"auto\",\"107\":0}}", 1, f);
+		ck_int("decode", tuya_frame_decode(d, f, n), TUYA_OK);
+		ck_int("count", tuya_dp_count(d), 4);
+		ck_int("dp 1 is bool", tuya_dp_type_at(d, 0), TUYA_VAL_BOOL);
+		ck_int("dp 1 value", tuya_dp_int_at(d, 0), 1);
+		ck_int("dp 2 is int", tuya_dp_type_at(d, 1), TUYA_VAL_INT);
+		ck_int("dp 2 value", tuya_dp_int_at(d, 1), 580);
+		ck_int("dp 101 is string", tuya_dp_type_at(d, 2), TUYA_VAL_STR);
+		ck("dp 101 value", !strcmp(tuya_dp_str_at(d, 2), "auto"));
+		ck_int("lookup by id", tuya_dp_index(d, 107), 3);
+		ck_int("missing id", tuya_dp_index(d, 999), -1);
+		ck_int("out of range id", (long)tuya_dp_id_at(d, 99), 0L);
+		ck_int("out of range type", tuya_dp_type_at(d, 99), TUYA_VAL_NONE);
+		ck("out of range str", tuya_dp_str_at(d, 99) == NULL);
+		ck("status_json available", tuya_status_json(d) != NULL);
+	}
+
+	printf("\nnested dps (device22 style reply)\n");
+	{
+		uint8_t f[512];
+		int n = dev_response("{\"protocol\":5,\"data\":{\"dps\":{\"101\":42}}}", 1, f);
+		ck_int("decode", tuya_frame_decode(d, f, n), TUYA_OK);
+		ck_int("dps found under data", tuya_dp_count(d), 1);
+		ck_int("value", tuya_dp_int_at(d, 0), 42);
+	}
+
+	printf("\nno dps in reply is not an error\n");
+	{
+		uint8_t f[512];
+		int n = dev_response("{\"t\":123}", 1, f);
+		ck_int("decode ok", tuya_frame_decode(d, f, n), TUYA_OK);
+		ck_int("count zero", tuya_dp_count(d), 0);
+	}
+
+	printf("\nwrite batching state machine\n");
+	ck_int("write without begin", tuya_write_int(d, 1, 5), TUYA_ERR_STATE);
+	ck_int("begin", tuya_write_begin(d), TUYA_OK);
+	ck_int("add bool", tuya_write_bool(d, 1, 1), TUYA_OK);
+	ck_int("add int", tuya_write_int(d, 2, 580), TUYA_OK);
+	tuya_write_abort(d);
+	ck_int("abort then write refused", tuya_write_bool(d, 1, 1), TUYA_ERR_STATE);
+	tuya_write_begin(d);
+	ck_int("empty commit refused", tuya_write_commit(d), TUYA_ERR_INVAL);
+
+	tuya_free(d);
+
+	printf("\nend to end over loopback\n");
+	{
+		int lsock, port;
+		struct sockaddr_in sa;
+		socklen_t slen = sizeof sa;
+		pid_t pid;
+
+		lsock = socket(AF_INET, SOCK_STREAM, 0);
+		memset(&sa, 0, sizeof sa);
+		sa.sin_family = AF_INET;
+		sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+		sa.sin_port = 0;
+		bind(lsock, (struct sockaddr *)&sa, sizeof sa);
+		listen(lsock, 1);
+		getsockname(lsock, (struct sockaddr *)&sa, &slen);
+		port = ntohs(sa.sin_port);
+
+		pid = fork();
+		if (pid == 0) {
+			/* child: the device */
+			uint8_t in[4096], outb[4096];
+			char req[2048];
+			int c, n, rl;
+
+			c = accept(lsock, NULL, NULL);
+			/* request 1: DP_QUERY */
+			n = (int)recv(c, in, sizeof in, 0);
+			rl = dev_request(in, n, req);
+			(void)rl;
+			n = dev_response("{\"dps\":{\"1\":true,\"2\":580}}", 0, outb);
+			send(c, outb, (size_t)n, 0);
+
+			/* request 2: CONTROL -- echo what we were told to set */
+			n = (int)recv(c, in, sizeof in, 0);
+			rl = dev_request(in, n, req);
+			if (rl > 0) req[rl] = '\0';
+			{
+				char reply[1024];
+				/* report back whether the dps we saw were well formed */
+				snprintf(reply, sizeof reply,
+				         "{\"dps\":{\"1\":%s,\"9\":%s}}",
+				         strstr(req, "\"1\":true") ? "true" : "false",
+				         strstr(req, "\"9\":\"a\\\"b\"") ? "true" : "false");
+				n = dev_response(reply, 1, outb);
+				send(c, outb, (size_t)n, 0);
+			}
+			close(c);
+			close(lsock);
+			_exit(0);
+		}
+
+		close(lsock);
+		tuya_new(&d, TUYA_PROTO_V33);
+		tuya_set_credentials(d, DEV, KEY);
+		tuya_set_timeout(d, 2000);
+		tuya_set_retry(d, 0, 0);
+
+		ck_int("connect", tuya_connect(d, "127.0.0.1", port), TUYA_OK);
+		ck("fd exposed for event loops", tuya_fd(d) >= 0);
+		ck_int("socket state", tuya_socket(d), TUYA_SOCK_CONNECTED);
+
+		ck_int("refresh", tuya_refresh(d), TUYA_OK);
+		ck_int("dps parsed from the wire", tuya_dp_count(d), 2);
+		ck_int("dp 1", tuya_dp_int_at(d, 0), 1);
+		ck_int("dp 2", tuya_dp_int_at(d, 1), 580);
+
+		/* batched write, including a string needing JSON escaping */
+		tuya_write_begin(d);
+		tuya_write_bool(d, 1, 1);
+		tuya_write_str(d, 9, "a\"b");
+		ck_int("commit", tuya_write_commit(d), TUYA_OK);
+		ck_int("device saw dp 1 correctly", tuya_dp_int_at(d, 0), 1);
+		ck_int("device saw the escaped string correctly",
+		       tuya_dp_int_at(d, 1), 1);
+
+		tuya_disconnect(d);
+		ck_int("fd gone after disconnect", (long)tuya_fd(d), -1L);
+		tuya_free(d);
+		waitpid(pid, NULL, 0);
+	}
+
+	printf("\n%d checks, %d failures\n", ran, fails);
+	return fails != 0;
+}
