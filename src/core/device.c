@@ -55,6 +55,7 @@ struct tuya_device {
 
 	/* transport */
 	tuya_sock_t sock;
+	enum tuya_socket_state sockstate;
 	int         connected;
 	int         nonblocking;
 	int         timeout_ms;
@@ -193,6 +194,7 @@ int tuya_new(tuya_device_t **out, enum tuya_protocol proto)
 
 	d->proto          = proto;
 	d->sock           = TUYA_SOCK_INVALID;
+	d->sockstate      = TUYA_SOCK_DISCONNECTED;
 	d->port           = TUYA_DEFAULT_PORT;
 	d->timeout_ms     = TUYA_DEFAULT_TIMEOUT_MS;
 	d->retry_limit    = TUYA_DEFAULT_RETRY_LIMIT;
@@ -320,8 +322,22 @@ enum tuya_session_state tuya_session(const tuya_device_t *d)
 }
 enum tuya_socket_state tuya_socket(const tuya_device_t *d)
 {
-	if (!d || !d->connected) return TUYA_SOCK_DISCONNECTED;
-	return TUYA_SOCK_CONNECTED;
+	return d ? d->sockstate : TUYA_SOCK_DISCONNECTED;
+}
+int tuya_sock_set_ready(tuya_device_t *d)
+{
+	if (!d || d->sockstate != TUYA_SOCK_CONNECTED) return 0;
+	d->sockstate = TUYA_SOCK_READY;
+	return 1;
+}
+
+/* the state a failed connect leaves, from its error */
+static enum tuya_socket_state connect_failed(int rc)
+{
+	if (rc == TUYA_ERR_RESOLVE) return TUYA_SOCK_NO_SUCH_HOST;
+	if (rc == TUYA_ERR_NOMEM)   return TUYA_SOCK_NO_SOCK_AVAIL;
+	if (rc == TUYA_ERR_AGAIN)   return TUYA_SOCK_CONNECTING;
+	return TUYA_SOCK_FAILED;
 }
 int tuya_errno(const tuya_device_t *d)
 {
@@ -370,10 +386,14 @@ int tuya_connect_port(tuya_device_t *d, const char *host, int port)
 
 	rc = tuya_tcp_connect(d->host, d->port, d->timeout_ms,
 	                      d->nonblocking, &d->sock);
-	if (rc == TUYA_ERR_AGAIN) { d->connected = 0; return fail(d, rc); }
-	if (rc != TUYA_OK) return fail(d, rc);
+	if (rc != TUYA_OK) {
+		d->sockstate = connect_failed(rc);
+		d->connected = 0;
+		return fail(d, rc);
+	}
 
 	d->connected = 1;
+	d->sockstate = TUYA_SOCK_CONNECTED;
 	d->fc.session = TUYA_SESSION_INVALID;
 	d->fc.seqno = 0;
 
@@ -390,9 +410,10 @@ int tuya_connect_resume(tuya_device_t *d)
 	if (d->sock == TUYA_SOCK_INVALID) return fail(d, TUYA_ERR_STATE);
 
 	rc = tuya_tcp_connect_finish(d->sock);
-	if (rc != TUYA_OK) return fail(d, rc);
+	if (rc != TUYA_OK) { d->sockstate = TUYA_SOCK_FAILED; return fail(d, rc); }
 
 	d->connected = 1;
+	d->sockstate = TUYA_SOCK_CONNECTED;
 	rc = negotiate(d);
 	if (rc != TUYA_OK) { tuya_disconnect(d); return fail(d, rc); }
 	return ok(d);
@@ -413,6 +434,14 @@ void tuya_disconnect(tuya_device_t *d)
 	d->connected = 0;
 	d->fc.session = TUYA_SESSION_INVALID;
 	d->rxlen = 0;
+	/* as tuyapp's disconnect: a connect in flight has failed; a line
+	   that was up is down; a failure stays a failure */
+	if (d->sockstate == TUYA_SOCK_CONNECTING)
+		d->sockstate = TUYA_SOCK_FAILED;
+	else if (d->sockstate == TUYA_SOCK_CONNECTED ||
+	         d->sockstate == TUYA_SOCK_READY ||
+	         d->sockstate == TUYA_SOCK_RECEIVING)
+		d->sockstate = TUYA_SOCK_DISCONNECTED;
 }
 
 /* ------------------------------------------------------------------ */
@@ -908,6 +937,7 @@ int tuya_frame_decode(tuya_device_t *d, const unsigned char *in, int len)
 static int sock_send_traced(tuya_device_t *d, const unsigned char *buf, int n)
 {
 	if (d->trace) d->trace(d->trace_ctx, 1, buf, n);
+	if (d->sockstate == TUYA_SOCK_READY) d->sockstate = TUYA_SOCK_RECEIVING;
 	return tuya_sock_send(d->sock, buf, n);
 }
 
@@ -926,17 +956,21 @@ static int next_frame(tuya_device_t *d, int64_t deadline)
 		int n = tuya_frame_size(d->rx, d->rxlen), got, remain, rc;
 
 		if (n < 0) { d->rxlen = 0; return n; }
-		if (n > 0 && n <= d->rxlen) return n;
+		if (n > 0 && n <= d->rxlen) {
+			if (d->sockstate == TUYA_SOCK_RECEIVING)
+				d->sockstate = TUYA_SOCK_READY;
+			return n;
+		}
 
 		remain = (int)(deadline - tuya_now_ms());
 		if (remain < 0) remain = 0;
 		rc = tuya_sock_wait(d->sock, 0, remain);
 		if (rc == 0) return TUYA_ERR_TIMEOUT;
-		if (rc < 0)  return rc;
+		if (rc < 0)  { d->sockstate = TUYA_SOCK_FAILED; return rc; }
 
 		got = tuya_sock_recv(d->sock, d->rx + d->rxlen,
 		                     (int)sizeof d->rx - d->rxlen);
-		if (got <= 0) return TUYA_ERR_IO;
+		if (got <= 0) { d->sockstate = TUYA_SOCK_FAILED; return TUYA_ERR_IO; }
 		d->rxlen += got;
 	}
 }
@@ -963,7 +997,7 @@ int tuya_send_raw(tuya_device_t *d, const unsigned char *buf, int len)
 {
 	if (!d || !buf) return TUYA_ERR_INVAL;
 	if (!d->connected) return fail(d, TUYA_ERR_STATE);
-	return tuya_sock_send(d->sock, buf, len);
+	return sock_send_traced(d, buf, len);
 }
 
 int tuya_recv_raw(tuya_device_t *d, unsigned char *buf, int cap)
@@ -977,9 +1011,17 @@ int tuya_recv_raw(tuya_device_t *d, unsigned char *buf, int cap)
 		memcpy(buf, d->rx, (size_t)n);
 		d->rxlen -= n;
 		memmove(d->rx, d->rx + n, (size_t)d->rxlen);
+		if (d->sockstate == TUYA_SOCK_RECEIVING) d->sockstate = TUYA_SOCK_READY;
 		return n;
 	}
-	return tuya_sock_recv(d->sock, buf, cap);
+	{
+		int n = tuya_sock_recv(d->sock, buf, cap);
+		if (n > 0 && d->sockstate == TUYA_SOCK_RECEIVING)
+			d->sockstate = TUYA_SOCK_READY;
+		if (n == 0 || (n < 0 && n != TUYA_ERR_AGAIN))
+			d->sockstate = TUYA_SOCK_FAILED;
+		return n;
+	}
 }
 
 int tuya_open(tuya_device_t **out, const char *device_id, const char *host,

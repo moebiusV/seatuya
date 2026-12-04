@@ -177,13 +177,24 @@ enum tuya_session_state {
 	TUYA_SESSION_ESTABLISHED
 };
 
+/*
+ * v1's states, with v1's values (seatuya.h; tuyapp's Tuya::TCP::Socket):
+ * NO_SUCH_HOST and NO_SOCK_AVAIL when a connect failed to resolve the host
+ * or to make a socket, FAILED when it failed otherwise, while still
+ * connecting it was dropped, or the line was lost; DISCONNECTED before a
+ * connect and after a disconnect; CONNECTED after a connect; READY after
+ * v1's tuya_set_session_ready, RECEIVING from a send until a whole frame
+ * has come back, then READY again.
+ */
 enum tuya_socket_state {
-	TUYA_SOCK_DISCONNECTED = 0,
+	TUYA_SOCK_NO_SUCH_HOST,
+	TUYA_SOCK_NO_SOCK_AVAIL,
+	TUYA_SOCK_FAILED,
+	TUYA_SOCK_DISCONNECTED,
 	TUYA_SOCK_CONNECTING,
 	TUYA_SOCK_CONNECTED,
 	TUYA_SOCK_READY,
-	TUYA_SOCK_RECEIVING,
-	TUYA_SOCK_FAILED
+	TUYA_SOCK_RECEIVING
 };
 
 

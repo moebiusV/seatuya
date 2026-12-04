@@ -201,7 +201,7 @@ int tuya_tcp_connect(const char *host, int port, int timeout_ms,
 {
 	struct addrinfo hints, *res = NULL, *ai;
 	char portstr[16];
-	int rc, err = TUYA_ERR_CONNECT;
+	int rc, err = TUYA_ERR_CONNECT, tried = 0;
 
 	if (!host || !out) return TUYA_ERR_INVAL;
 	*out = TUYA_SOCK_INVALID;
@@ -221,6 +221,7 @@ int tuya_tcp_connect(const char *host, int port, int timeout_ms,
 		int one = 1;
 
 		if (NS(s) < 0) continue;
+		tried = 1;
 
 		/* frames are small; latency beats packing */
 		setsockopt(NS(s), IPPROTO_TCP, TCP_NODELAY, &one, sizeof one);
@@ -260,7 +261,7 @@ int tuya_tcp_connect(const char *host, int port, int timeout_ms,
 	}
 
 	freeaddrinfo(res);
-	return err;
+	return tried ? err : TUYA_ERR_NOMEM;   /* no socket could be made */
 }
 
 int tuya_tcp_connect_finish(tuya_sock_t s)

@@ -112,7 +112,9 @@ int tuya_wsl_interop(void);
  * whose connect is still in flight; poll it for writability and call
  * tuya_tcp_connect_finish().
  *
- * Returns TUYA_OK, or a negative TUYA_ERR_* from <seatuya.h>.
+ * Returns TUYA_OK, or a negative TUYA_ERR_* from <seatuya.h>:
+ * TUYA_ERR_RESOLVE when the host has no address, TUYA_ERR_NOMEM when no
+ * socket could be made for any of its addresses.
  */
 int tuya_tcp_connect(const char *host, int port, int timeout_ms,
                      int nonblock, tuya_sock_t *out);

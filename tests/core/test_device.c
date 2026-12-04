@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/socket.h>
+#include <sys/resource.h>
 #include <sys/wait.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
@@ -189,6 +190,90 @@ int main(void)
 
 	tuya_free(d);
 
+	printf("\nsocket states, v1's values\n");
+	{
+		int lsock, port, c;
+		struct sockaddr_in sa;
+		socklen_t slen = sizeof sa;
+		pid_t pid;
+		int st = 0;
+
+		ck_int("v1's numbering", TUYA_SOCK_CONNECTED, 5);
+		tuya_new(&d, TUYA_PROTO_V33);
+		tuya_set_credentials(d, DEV, KEY);
+		tuya_set_timeout(d, 1000);
+		tuya_set_retry(d, 0, 0);
+		ck_int("new: disconnected", tuya_socket(d), TUYA_SOCK_DISCONNECTED);
+		ck_int("not ready before a connect", tuya_sock_set_ready(d), 0);
+
+		ck_int("no such host", tuya_connect_port(d, "no-such-host.invalid", 6668),
+		       TUYA_ERR_RESOLVE);
+		ck_int("state: no such host", tuya_socket(d), TUYA_SOCK_NO_SUCH_HOST);
+
+		/* a port nothing listens on: bind one, then close it */
+		lsock = socket(AF_INET, SOCK_STREAM, 0);
+		memset(&sa, 0, sizeof sa);
+		sa.sin_family = AF_INET;
+		sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+		bind(lsock, (struct sockaddr *)&sa, sizeof sa);
+		getsockname(lsock, (struct sockaddr *)&sa, &slen);
+		port = ntohs(sa.sin_port);
+		close(lsock);
+		ck("refused", tuya_connect_port(d, "127.0.0.1", port) != TUYA_OK);
+		ck_int("state: failed", tuya_socket(d), TUYA_SOCK_FAILED);
+
+		/* no descriptor left for a socket: in a child, whose exit
+		   status is the state it saw */
+		pid = fork();
+		if (pid == 0) {
+			struct rlimit rl = { 0, 0 };
+			int rc;
+			setrlimit(RLIMIT_NOFILE, &rl);
+			rc = tuya_connect_port(d, "127.0.0.1", port);
+			_exit(rc == TUYA_ERR_NOMEM ? (int)tuya_socket(d) : 100);
+		}
+		waitpid(pid, &st, 0);
+		ck_int("state: no socket available",
+		       WIFEXITED(st) ? WEXITSTATUS(st) : -1, TUYA_SOCK_NO_SOCK_AVAIL);
+
+		/* a device that answers one query, then hangs up */
+		lsock = socket(AF_INET, SOCK_STREAM, 0);
+		sa.sin_port = 0;
+		bind(lsock, (struct sockaddr *)&sa, sizeof sa);
+		listen(lsock, 1);
+		slen = sizeof sa;
+		getsockname(lsock, (struct sockaddr *)&sa, &slen);
+		port = ntohs(sa.sin_port);
+		pid = fork();
+		if (pid == 0) {
+			uint8_t in[4096], outb[512];
+			int n;
+			c = accept(lsock, NULL, NULL);
+			n = (int)recv(c, in, sizeof in, 0);
+			n = dev_response("{\"dps\":{\"1\":true}}", 0, outb);
+			send(c, outb, (size_t)n, 0);
+			n = (int)recv(c, in, sizeof in, 0);
+			close(c);
+			close(lsock);
+			_exit(0);
+		}
+		close(lsock);
+
+		ck_int("connect", tuya_connect_port(d, "127.0.0.1", port), TUYA_OK);
+		ck_int("state: connected", tuya_socket(d), TUYA_SOCK_CONNECTED);
+		ck_int("set ready", tuya_sock_set_ready(d), 1);
+		ck_int("state: ready", tuya_socket(d), TUYA_SOCK_READY);
+		ck_int("ready only once", tuya_sock_set_ready(d), 0);
+		ck_int("refresh", tuya_refresh(d), TUYA_OK);
+		ck_int("state: ready again after the reply", tuya_socket(d), TUYA_SOCK_READY);
+		ck("refresh on a line that is gone", tuya_refresh(d) != TUYA_OK);
+		ck_int("state: failed", tuya_socket(d), TUYA_SOCK_FAILED);
+		tuya_disconnect(d);
+		ck_int("a failure stays one after disconnect", tuya_socket(d), TUYA_SOCK_FAILED);
+		waitpid(pid, NULL, 0);
+		tuya_free(d);
+	}
+
 	printf("\nend to end over loopback\n");
 	{
 		int lsock, port;
@@ -334,6 +419,7 @@ int main(void)
 
 		tuya_disconnect(d);
 		ck_int("fd gone after disconnect", (long)tuya_fd(d), -1L);
+		ck_int("state: disconnected", tuya_socket(d), TUYA_SOCK_DISCONNECTED);
 		tuya_free(d);
 		waitpid(pid, NULL, 0);
 	}

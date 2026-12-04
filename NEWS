@@ -1,5 +1,10 @@
 Next release (unreleased)
 -------------------------
+- The core's socket states are v1's, with v1's values, and change as
+  tuyapp's did: NO_SUCH_HOST, NO_SOCK_AVAIL or FAILED after a failed
+  connect, CONNECTED, READY (v1's tuya_set_session_ready), RECEIVING from a
+  send until its frame comes back, FAILED when the line is lost.  Before,
+  the core knew only connected or not, and numbered them otherwise.
 - The core reads back its settings: tuya_timeout, tuya_retry_limit and
   tuya_retry_delay (for v1's tuya_get_retry_limit and _delay), and,
   internally, whether device22 is on (for v1's tuya_is_device22).
