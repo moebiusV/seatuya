@@ -69,6 +69,11 @@
   "Start tests/fakedev speaking VERSION; its pid."
   (process (string "./fakedev -v " version " -k " KEY " -i " DEV " -l /dev/null -t 60")))
 
+(define (stop pid)
+  "Kill a fake and wait until it is gone, so that the next can listen."
+  (destroy pid)
+  (wait-pid pid))
+
 (define (connect-when-ready d)
   "connect-port, tried until the fake is listening (5 s at most)."
   (let (rc tuya:ERR_CONNECT)
@@ -99,7 +104,7 @@
       (if o (begin
         (check (string v " open: status") (true? (find "hello" (or (tuya:status o) ""))) true)
         (tuya:free o))))
-    (destroy pid)))
+    (stop pid)))
 
 ;; a wrong key: 3.4 refuses it in the negotiation; 3.3 has none, so open
 ;; succeeds and the first query fails
@@ -109,7 +114,7 @@
     (connect-when-ready d)
     (tuya:free d))
   (check "3.4 open, wrong key" (tuya:open DEV "127.0.0.1" "fedcba9876543210" "3.4") nil)
-  (destroy pid))
+  (stop pid))
 
 ;; data points (D3): refresh in every protocol, the typed accessors, and a
 ;; number that is not a whole int32 kept as written
@@ -132,7 +137,7 @@
     (check (string v " status-json") (true? (find {"4":2.5} (or (tuya:status-json d) ""))) true)
     (check (string v " ping") (tuya:ping d) tuya:OK)
     (tuya:free d)
-    (destroy pid)))
+    (stop pid)))
 
 ;; writing data points (D4): a batch goes in one CONTROL frame, the answer
 ;; is kept, abort sends nothing; checked against the fake's own log
@@ -156,7 +161,7 @@
       (check (string v " set-int, set-str, set-bool")
              (list (tuya:set-int d 2 5) (tuya:set-str d 3 "x") (tuya:set-bool d 1 nil)) '(0 0 0))
       (tuya:free d)
-      (destroy pid))
+      (stop pid))
     (sleep 200)
     (let (got (filter (fn (l) (find "CONTROL" l)) (parse (read-file L) "\n")))
       (check (string v " what the device received") got
@@ -189,7 +194,7 @@
            (map first frames) '(1 0))
     (check (string v " trace: frames of a size") (for-all (fn (x) (> (x 1) 20)) frames) true)
     (tuya:free d)
-    (destroy pid)))
+    (stop pid)))
 
 (println failed " failed")
 (exit (if (= failed 0) 0 1))
