@@ -18,6 +18,18 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- PHP: bindings/php/SeatuyaFFI.php is made by genapi: every call as a
+  static method of SeatuyaFFI over PHP's FFI, its cdef declarations
+  written from the description too (enums as int, caller strings as
+  void * so that they can be freed), out arguments returned, caller
+  strings copied and freed once, each enum also a backed enum
+  (SeatuyaFFI\Protocol), the trace callback any callable.  Seatuya.php
+  keeps v1's static class, names and constants, now over SeatuyaFFI:
+  its char * results came back as pointers and were "freed" by copy,
+  so they leaked or broke.  New in Device.php: Seatuya\Device (open,
+  fromConfig, refresh, dps, $d[dp] read and write, write in one frame,
+  ping, frames, trace), Seatuya\Config, Seatuya\SeatuyaException.
+  composer.json.  Tested against tests/fakedev, with php -l.
 - Go: the package seatuya/raw (raw/raw.go, raw/callbacks.go) is made
   by genapi: every call through cgo, named in Go's exported style, out
   arguments returned, caller strings freed once, each enum also a Go

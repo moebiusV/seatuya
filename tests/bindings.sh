@@ -136,6 +136,19 @@ go_() {
 }
 lang go go go_
 
+# PHP: the FFI extension, enabled for this run; every file must lint clean
+php_() {
+	for f in SeatuyaFFI.php Seatuya.php Device.php example.php; do
+		php -l "$BINDINGS/php/$f" >/dev/null || { echo "php -l: $f"; return 1; }
+	done
+	php -d ffi.enable=1 "$srcdir/bindings/test_php.php"
+}
+if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
+	echo "SKIP: php (its FFI extension is not installed)"
+else
+	lang php php php_
+fi
+
 # the TypeScript declarations: tsc and @types/node beside koffi
 tsc_() {
 	d=$TMPDIR_BIND/ts

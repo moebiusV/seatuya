@@ -95,7 +95,7 @@ EXTRA_PROGRAMS = tools/genapi
 tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
 	tools/out.c tools/out.h tools/bind.c tools/bind.h tools/bind_python.c tools/bind_cpp.c tools/bind_rust.c \
 	tools/bind_ruby.c tools/bind_js.c \
-	tools/bind_java.c tools/bind_csharp.c tools/bind_go.c \
+	tools/bind_java.c tools/bind_csharp.c tools/bind_go.c tools/bind_php.c \
 	src/tuya_unquote.c src/tuya_unquote.h
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
@@ -118,6 +118,7 @@ api: tools/genapi
 	    -b csharp=$(srcdir)/bindings/csharp/SeatuyaFFI.g.cs \
 	    -b go=$(srcdir)/bindings/go/raw/raw.go \
 	    -b gocb=$(srcdir)/bindings/go/raw/callbacks.go \
+	    -b php=$(srcdir)/bindings/php/SeatuyaFFI.php \
 	    $(srcdir)/api/seatuya.api
 	@echo "wrote include/seatuya.h, src/seatuya.sym and the bindings from api/seatuya.api"
 .PHONY: api

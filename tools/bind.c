@@ -22,6 +22,7 @@ static const struct {
 	{ "csharp", bind_csharp },
 	{ "go", bind_go },
 	{ "gocb", bind_gocb },
+	{ "php", bind_php },
 };
 
 bind_fn
@@ -37,7 +38,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb";
+	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php";
 }
 
 const char *
