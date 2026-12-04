@@ -18,6 +18,14 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- Java (new): bindings/java, package org.seatuya, over the Foreign
+  Function and Memory API (Java 22 or later; no JNI).  SeatuyaFFI is
+  made by genapi: every call as a static method under its C name, the
+  roles applied (out arguments as one-element arrays, buffers as byte[]),
+  caller strings freed once, each enum also a Java enum, the trace
+  callback a functional interface.  By hand: Device (AutoCloseable, a
+  Cleaner for the forgotten), Config, SeatuyaException; pom.xml.  Tested
+  against tests/fakedev, compiled with -Xlint:all -Werror.
 - JavaScript and TypeScript: bindings/node/seatuya_ffi.js and its
   seatuya_ffi.d.ts are made by genapi, over koffi: every call, the roles
   applied, caller strings freed once.  seatuya.js keeps every v1 export

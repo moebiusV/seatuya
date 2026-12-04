@@ -1,6 +1,6 @@
 ## Process this file with automake to produce Makefile.in.
 
-SUBDIRS = node picolisp ada csharp tcl lua julia janet bqn \
+SUBDIRS = node java picolisp ada csharp tcl lua julia janet bqn \
           perl python cpp go ruby dart kotlin commonlisp guile racket rust \
           swift zig odin haskell ocaml sml gauche chicken gerbil \
           clojure nim crystal d erlang elixir fsharp r freepascal \

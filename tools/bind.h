@@ -21,6 +21,7 @@ int bind_cpp(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_rust(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ruby(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_js(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_java(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ts(struct out *o, const struct api *a, char *err, size_t errlen);
 
 /* the writer for LANG, or NULL */

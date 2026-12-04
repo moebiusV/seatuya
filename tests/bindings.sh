@@ -71,6 +71,20 @@ else
 	lang javascript node node "$srcdir/bindings/test_node.js"
 fi
 
+# Java: the binding and the test compiled together, run with native access
+java_() {
+	d=$TMPDIR_BIND/java
+	mkdir -p "$d"
+	javac -Xlint:all,-restricted -Werror -d "$d" "$BINDINGS"/java/org/seatuya/*.java \
+	    "$srcdir/bindings/TestJava.java" &&
+	java --enable-native-access=ALL-UNNAMED -cp "$d" TestJava
+}
+if command -v javac >/dev/null 2>&1 && [ "$(javac -version 2>&1 | sed 's/^javac \([0-9]*\).*/\1/')" -lt 22 ]; then
+	echo "SKIP: java (the FFM API needs Java 22 or later)"
+else
+	lang java javac java_
+fi
+
 # the TypeScript declarations: tsc and @types/node beside koffi
 tsc_() {
 	d=$TMPDIR_BIND/ts

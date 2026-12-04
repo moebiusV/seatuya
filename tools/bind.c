@@ -18,6 +18,7 @@ static const struct {
 	{ "ruby", bind_ruby },
 	{ "js", bind_js },
 	{ "ts", bind_ts },
+	{ "java", bind_java },
 };
 
 bind_fn
@@ -33,7 +34,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python, cpp, rust, ruby, js, ts";
+	return "python, cpp, rust, ruby, js, ts, java";
 }
 
 const char *

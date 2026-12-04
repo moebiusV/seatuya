@@ -151,6 +151,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/perl/Makefile
                  bindings/python/Makefile
                  bindings/cpp/Makefile
+                 bindings/java/Makefile
                  bindings/go/Makefile
                  bindings/ruby/Makefile
                  bindings/dart/Makefile
