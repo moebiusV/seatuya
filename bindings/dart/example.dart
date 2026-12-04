@@ -1,26 +1,27 @@
-#!/usr/bin/env dart
+// example.dart -- the Dart binding, read-only: dart run example.dart (from
+// a package that depends on seatuya), with TUYA_DEVICE_ID, TUYA_LOCAL_KEY,
+// TUYA_IP and TUYA_VERSION set.
+// Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+
 import 'dart:io';
-import 'seatuya.dart';
+
+import 'package:seatuya/seatuya.dart';
 
 void main() {
-  final deviceId = Platform.environment['TUYA_DEVICE_ID'] ?? '0123456789abcdef01234567';
-  final localKey = Platform.environment['TUYA_LOCAL_KEY'] ?? '0123456789abcdef';
-  final ip       = Platform.environment['TUYA_IP']        ?? '192.168.1.100';
-  final ver      = Platform.environment['TUYA_VERSION']    ?? '3.4';
+  final env = Platform.environment;
+  final deviceId = env['TUYA_DEVICE_ID'] ?? '0123456789abcdef01234567';
+  final localKey = env['TUYA_LOCAL_KEY'] ?? '0123456789abcdef';
+  final ip = env['TUYA_IP'] ?? '192.168.1.50';
+  final ver = env['TUYA_VERSION'] ?? '3.4';
 
-  print('seatuya version: ${version()}');
-
-  final dev = create(deviceId, ip, localKey, ver);
-  if (dev == nullptr) {
-    stderr.writeln('ERROR: Could not create device handle');
-    exit(1);
+  stdout.writeln('seatuya version: ${version()}');
+  final d = Device.open(deviceId, ip, localKey, ver);
+  try {
+    final dps = d.refresh();
+    for (final dp in dps.keys.toList()..sort()) {
+      stdout.writeln('dp $dp: ${dps[dp]}');
+    }
+  } finally {
+    d.close();
   }
-
-  print('Connected: ${isConnected(dev)}');
-  print('turn_on: ${turnOn(dev, 1)}');
-  print('status: ${status(dev)}');
-  print('turn_off: ${turnOff(dev, 1)}');
-
-  destroy(dev);
-  print('Done.');
 }

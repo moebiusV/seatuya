@@ -18,6 +18,20 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- Dart: bindings/dart/lib/seatuya_ffi.dart is made by genapi, through
+  dart:ffi alone (nothing to fetch): every C function as c_NAME with its
+  native types, and NAME, its wrapper: out arguments returned in a
+  record, bytes and buffers as Uint8List, arrays as List<int>, caller
+  strings copied and freed once, handles typed (Pointer<TuyaDevice>), the
+  trace callback a NativeCallable kept while set; constants, and each
+  enum as a class of constants.  lib/seatuya.dart keeps v1's functions
+  and constants (v1's file did not compile: it used package:ffi without
+  importing it, and setDevice22 called a three-argument function with
+  two) and adds Device (open, fromConfig, refresh, dps, d[dp], set,
+  write in one frame, ping, frames, trace, close, or freed when
+  collected), Config and SeatuyaException.  seatuya.dart where v1 had it
+  exports the library.  Tested against tests/fakedev, after dart analyze
+  --fatal-infos.
 - R: genapi makes two files, bindings/r/seatuya_ffi.c (the .Call glue,
   warning-free under -Wall -Wextra) and seatuya_ffi.R (the environment
   seatuya_ffi: every call under its C name, out arguments returned in a

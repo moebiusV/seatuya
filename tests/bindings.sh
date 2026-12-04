@@ -214,6 +214,19 @@ r_() {
 }
 lang r Rscript r_
 
+# Dart: a copy of the package with the test as its bin/, analysed with
+# infos fatal (dart:ffi alone, so pub get needs no network), then run
+dart_() {
+	dd="$TMPDIR_BIND/dart"
+	mkdir -p "$dd/bin" && cp -R "$BINDINGS/dart/lib" "$BINDINGS/dart/pubspec.yaml" "$dd/" &&
+	    cp "$BINDINGS/dart/example.dart" "$dd/bin/example.dart" &&
+	    cp "$srcdir/bindings/test_dart.dart" "$dd/bin/test_dart.dart" || return 1
+	chmod -R u+w "$dd"
+	(cd "$dd" && dart pub get --offline > pub.log 2>&1 || { cat pub.log; exit 1; }
+	    dart analyze --fatal-infos --fatal-warnings . && dart run bin/test_dart.dart)
+}
+lang dart dart dart_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

@@ -31,6 +31,7 @@ int bind_lua(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_perl(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_r(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_rc(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_dart(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_gocb(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ts(struct out *o, const struct api *a, char *err, size_t errlen);
 
