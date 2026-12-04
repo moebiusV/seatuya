@@ -213,6 +213,24 @@ int main(void)
 				n = dev_response(reply, 1, outb);
 				send(c, outb, (size_t)n, 0);
 			}
+
+			/* request 3: DP_QUERY, answered in two pieces with a
+			   pause between, the split inside the header */
+			n = (int)recv(c, in, sizeof in, 0);
+			n = dev_response("{\"dps\":{\"3\":33}}", 0, outb);
+			send(c, outb, 10, 0);
+			usleep(100000);
+			send(c, outb + 10, (size_t)n - 10, 0);
+
+			/* request 4: CONTROL, answered by an empty ack, the
+			   status and a push, all three in one send */
+			n = (int)recv(c, in, sizeof in, 0);
+			n = dev_response("", 0, outb);
+			n += dev_response("{\"dps\":{\"4\":44}}", 0, outb + n);
+			rl = dev_response("{\"dps\":{\"5\":55}}", 0, outb + n);
+			send(c, outb, (size_t)(n + rl), 0);
+			/* hold the line until the client has read it all */
+			n = (int)recv(c, in, sizeof in, 0);
 			close(c);
 			close(lsock);
 			_exit(0);
@@ -241,6 +259,19 @@ int main(void)
 		ck_int("device saw dp 1 correctly", tuya_dp_int_at(d, 0), 1);
 		ck_int("device saw the escaped string correctly",
 		       tuya_dp_int_at(d, 1), 1);
+
+		ck_int("refresh, reply split in two reads", tuya_refresh(d), TUYA_OK);
+		ck_int("dp 3 from the joined frame", tuya_dp_int_at(d, 0), 33);
+
+		ck_int("write, three frames in one read", tuya_set_int(d, 4, 44), TUYA_OK);
+		ck_int("the ack is passed over for the status", tuya_dp_id_at(d, 0), 4);
+		ck_int("dp 4", tuya_dp_int_at(d, 0), 44);
+		{
+			uint8_t rest[256];
+			int left = tuya_recv_raw(d, rest, (int)sizeof rest);
+			ck_int("the push waits, whole, for the next read",
+			       left, (long)dev_response("{\"dps\":{\"5\":55}}", 0, rest));
+		}
 
 		tuya_disconnect(d);
 		ck_int("fd gone after disconnect", (long)tuya_fd(d), -1L);

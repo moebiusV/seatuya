@@ -194,6 +194,30 @@ int main(void)
 		ck_int("two frames in one buffer", got, 2);
 	}
 
+	printf("\nframe size from the header (tuya_frame_size)\n");
+	{
+		int a = make_response(key, 13, TUYA_CMD_STATUS, 0, "{\"x\":1}", 0, resp);
+		uint8_t bad[8] = { 0, 0, 0x12, 0x34, 0, 0, 0, 1 };
+		uint8_t big[16] = { 0, 0, 0x55, 0xaa };
+		uint8_t g35[18] = { 0, 0, 0x66, 0x99 };
+
+		ck_int("nothing yet: read more", tuya_frame_size(resp, 0), 0);
+		ck_int("prefix only: read more", tuya_frame_size(resp, 4), 0);
+		ck_int("header but not the body: the whole size", tuya_frame_size(resp, 16), a);
+		ck_int("the whole frame", tuya_frame_size(resp, a), a);
+		ck_int("a frame and more after it", tuya_frame_size(resp, a + 7), a);
+		ck_int("not a frame", tuya_frame_size(bad, 8), TUYA_ERR_PROTOCOL);
+		big[12] = 0x7f;
+		ck_int("too big to be a frame", tuya_frame_size(big, 16), TUYA_ERR_PROTOCOL);
+		big[12] = 0; big[15] = 4;
+		ck_int("too small to be a frame", tuya_frame_size(big, 16), TUYA_ERR_PROTOCOL);
+		ck_int("6699 prefix only: read more", tuya_frame_size(g35, 17), 0);
+		g35[17] = 40;   /* 12 IV + 12 data + 16 tag */
+		ck_int("6699 size", tuya_frame_size(g35, 18), 18 + 40 + 4);
+		g35[17] = 27;
+		ck_int("6699 too small", tuya_frame_size(g35, 18), TUYA_ERR_PROTOCOL);
+	}
+
 
 	printf("\nprotocol 3.1\n");
 	{

@@ -63,6 +63,16 @@ const struct tuya_proto_ops *tuya_proto_for(enum tuya_protocol p);
 int tuya_frame_ctx_init(struct tuya_frame_ctx *fc, enum tuya_protocol p,
                         const char *local_key);
 
+/*
+ * The size of the frame that starts at in[0], from its header: 0 while
+ * fewer bytes are there than the header needs (read more), the frame's
+ * whole size (which may be more than len: read more), or
+ * TUYA_ERR_PROTOCOL when in[0] does not start a frame (neither 55aa nor
+ * 6699, or a size too small or above TUYA_MAX_FRAME): the stream has
+ * lost its place.  Nothing is decrypted or checked but the header.
+ */
+int tuya_frame_size(const uint8_t *in, int len);
+
 int tuya_gen_payload(enum tuya_command cmd, const char *devid,
                      const char *dps, char *out, int cap);
 

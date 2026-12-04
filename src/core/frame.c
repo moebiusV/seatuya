@@ -767,3 +767,30 @@ static const struct tuya_proto_ops OPS_V35 = {
 	TUYA_PROTO_V35, "3.5", v35_build, v35_decode,
 	v35_session_start, v35_session_finish
 };
+
+/* ------------------------------------------------------------------ */
+/*  Framing a byte stream                                             */
+/* ------------------------------------------------------------------ */
+
+int tuya_frame_size(const uint8_t *in, int len)
+{
+	uint32_t prefix;
+	long size;
+
+	if (!in || len < 4) return 0;
+	prefix = get_be32(in);
+	if (prefix == FRAME_PREFIX) {
+		if (len < FRAME_HDR) return 0;
+		size = (long)get_be32(in + 12) + FRAME_HDR;
+		if (size < FRAME_HDR + FRAME_TRAILER) return TUYA_ERR_PROTOCOL;
+	} else if (prefix == V35_PREFIX) {
+		if (len < V35_HDR) return 0;
+		size = (long)get_be32(in + 14) + V35_HDR + V35_TRAILER;
+		if (size < V35_HDR + V35_IV + V35_TAG + V35_TRAILER)
+			return TUYA_ERR_PROTOCOL;
+	} else {
+		return TUYA_ERR_PROTOCOL;
+	}
+	if (size > TUYA_MAX_FRAME) return TUYA_ERR_PROTOCOL;
+	return (int)size;
+}

@@ -79,6 +79,10 @@ struct tuya_device {
 	char        json[TUYA_MAX_FRAME];
 	int         jsonlen;
 	uint8_t     wire[TUYA_MAX_FRAME];
+	/* bytes received and not yet used: the rest of a read that held
+	   more than one frame, or the start of a frame still arriving */
+	uint8_t     rx[2 * TUYA_MAX_FRAME];
+	int         rxlen;
 	char        dpsbuf[2048];      /* pending batched write           */
 	int         dpsused;
 	int         batching;
@@ -88,7 +92,8 @@ struct tuya_device {
 };
 
 static int sock_send_traced(tuya_device_t *d, const unsigned char *buf, int n);
-static int sock_recv_traced(tuya_device_t *d, unsigned char *buf, int cap);
+static int next_frame(tuya_device_t *d, int64_t deadline);
+static void drop_frame(tuya_device_t *d, int n);
 
 
 /* ------------------------------------------------------------------ */
@@ -320,16 +325,14 @@ static int negotiate(tuya_device_t *d)
 	if (n < 0) return n;
 	if (sock_send_traced(d, d->wire, n) != n) return TUYA_ERR_IO;
 
-	rc = tuya_sock_wait(d->sock, 0, d->timeout_ms);
-	if (rc == 0) return TUYA_ERR_TIMEOUT;
-	if (rc < 0)  return rc;
-
-	n = sock_recv_traced(d, d->wire, (int)sizeof d->wire);
-	if (n <= 0) return TUYA_ERR_IO;
-
-	n = d->fc.ops->session_finish(&d->fc, d->wire, n,
-	                              d->wire, (int)sizeof d->wire);
+	n = next_frame(d, tuya_now_ms() + d->timeout_ms);
 	if (n < 0) return n;
+
+	rc = d->fc.ops->session_finish(&d->fc, d->rx, n,
+	                               d->wire, (int)sizeof d->wire);
+	drop_frame(d, n);
+	if (rc < 0) return rc;
+	n = rc;
 	if (sock_send_traced(d, d->wire, n) != n) return TUYA_ERR_IO;
 	return TUYA_OK;
 }
@@ -389,6 +392,7 @@ void tuya_disconnect(tuya_device_t *d)
 	d->sock = TUYA_SOCK_INVALID;
 	d->connected = 0;
 	d->fc.session = TUYA_SESSION_INVALID;
+	d->rxlen = 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -590,18 +594,14 @@ static int exchange(tuya_device_t *d, enum tuya_command cmd, const char *dps)
 				tuya_sleep_ms(200);
 				att_deadline = tuya_now_ms() + d->timeout_ms;
 				for (;;) {
-					int remain = (int)(att_deadline - tuya_now_ms());
-					if (remain < 0) remain = 0;
+					int code = 0;
 
-					rc = tuya_sock_wait(d->sock, 0, remain);
-					if (rc == 0) { rc = TUYA_ERR_TIMEOUT; break; }
-					if (rc < 0)  break;
+					n = next_frame(d, att_deadline);
+					if (n < 0) { rc = n; break; }
 
-					n = sock_recv_traced(d, d->wire, (int)sizeof d->wire);
-					if (n <= 0) { rc = TUYA_ERR_IO; break; }
-
-					rc = d->fc.ops->decode(&d->fc, d->wire, n, d->json,
-					                       (int)sizeof d->json, &n, &used);
+					rc = d->fc.ops->decode(&d->fc, d->rx, n, d->json,
+					                       (int)sizeof d->json, &code, &used);
+					drop_frame(d, n);
 					if (rc >= 0) {
 						if (rc == 0 && tuya_now_ms() < att_deadline)
 							continue;
@@ -850,17 +850,51 @@ int tuya_frame_decode(tuya_device_t *d, const unsigned char *in, int len)
 	return ok(d);
 }
 
-/* send/recv that fire the trace hook (dir 1 = tx, 0 = rx) if set */
+/* a send that fires the trace hook (tx = 1) if set; received frames are
+   traced as they are used (drop_frame) */
 static int sock_send_traced(tuya_device_t *d, const unsigned char *buf, int n)
 {
 	if (d->trace) d->trace(d->trace_ctx, 1, buf, n);
 	return tuya_sock_send(d->sock, buf, n);
 }
-static int sock_recv_traced(tuya_device_t *d, unsigned char *buf, int cap)
+
+/*
+ * Make sure a whole frame starts at d->rx[0], reading until DEADLINE as
+ * needed; returns its size, TUYA_ERR_TIMEOUT, TUYA_ERR_IO, or
+ * TUYA_ERR_PROTOCOL when the bytes there do not start a frame (they are
+ * thrown away: the stream has lost its place).  A read may bring several
+ * frames, or part of one; what is left after this frame waits in d->rx for
+ * the next call.  There is always room for a whole frame: a frame is at
+ * most TUYA_MAX_FRAME bytes and d->rx holds two.
+ */
+static int next_frame(tuya_device_t *d, int64_t deadline)
 {
-	int n = tuya_sock_recv(d->sock, buf, cap);
-	if (d->trace && n > 0) d->trace(d->trace_ctx, 0, buf, n);
-	return n;
+	for (;;) {
+		int n = tuya_frame_size(d->rx, d->rxlen), got, remain, rc;
+
+		if (n < 0) { d->rxlen = 0; return n; }
+		if (n > 0 && n <= d->rxlen) return n;
+
+		remain = (int)(deadline - tuya_now_ms());
+		if (remain < 0) remain = 0;
+		rc = tuya_sock_wait(d->sock, 0, remain);
+		if (rc == 0) return TUYA_ERR_TIMEOUT;
+		if (rc < 0)  return rc;
+
+		got = tuya_sock_recv(d->sock, d->rx + d->rxlen,
+		                     (int)sizeof d->rx - d->rxlen);
+		if (got <= 0) return TUYA_ERR_IO;
+		d->rxlen += got;
+	}
+}
+
+/* The frame of N bytes at d->rx[0] is used: trace it and let it go. */
+static void drop_frame(tuya_device_t *d, int n)
+{
+	if (n <= 0 || n > d->rxlen) return;
+	if (d->trace) d->trace(d->trace_ctx, 0, d->rx, n);
+	d->rxlen -= n;
+	memmove(d->rx, d->rx + n, (size_t)d->rxlen);
 }
 
 void tuya_set_trace(tuya_device_t *d,
@@ -883,6 +917,15 @@ int tuya_recv_raw(tuya_device_t *d, unsigned char *buf, int cap)
 {
 	if (!d || !buf) return TUYA_ERR_INVAL;
 	if (!d->connected) return fail(d, TUYA_ERR_STATE);
+	if (d->rxlen > 0) {
+		/* bytes an exchange read past its frame come first */
+		int n = cap < d->rxlen ? cap : d->rxlen;
+		if (n <= 0) return 0;
+		memcpy(buf, d->rx, (size_t)n);
+		d->rxlen -= n;
+		memmove(d->rx, d->rx + n, (size_t)d->rxlen);
+		return n;
+	}
 	return tuya_sock_recv(d->sock, buf, cap);
 }
 

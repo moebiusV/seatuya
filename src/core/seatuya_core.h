@@ -658,7 +658,8 @@ int tuya_frame_decode(tuya_device_t *dev,
 /*
  * Raw socket I/O.  Return bytes transferred, or a negative
  * TUYA_ERR_*.  A short read is not an error; TUYA_ERR_AGAIN in
- * non-blocking mode means no data yet.
+ * non-blocking mode means no data yet.  tuya_recv_raw() first gives
+ * back any bytes an exchange read beyond the frame it wanted.
  */
 /* Optional wire trace for debugging: cb is called with each frame as it
  * is sent (tx=1) or received (tx=0), buffer and length -- the raw

@@ -1,5 +1,11 @@
 Next release (unreleased)
 -------------------------
+- The core reads a byte stream as a stream: a reply split over several
+  reads is joined, and when one read brings several frames (an empty ack,
+  the status, a push) each is used in turn, the rest waiting for the next
+  call (tuya_recv_raw gives those bytes first).  Before, a split reply
+  failed and every frame after the first in a read was lost.  v1's status
+  needs this (plan step C3).
 - The core is linked into libseatuya, unused so far and hidden: the library
   exports what it did.  Its calls that clashed with v1's take the
   descriptive names decided for them: tuya_connect_port(d, host, port),
