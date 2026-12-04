@@ -1,5 +1,11 @@
 Next release (unreleased)
 -------------------------
+- The export list (src/seatuya.sym) is written by make api from
+  api/seatuya.api, like the header: the library exports the 48 calls the
+  header declares and nothing else.  Nine internal helpers of the config
+  reader (tuya_conf_put, _fail, _fail_parse, _parse_json, _parse_toml,
+  _strndup, _unquote, _walk_json, _walk_toml) were exported by accident,
+  never declared in seatuya.h, and are no longer exported.
 - The build needs a C compiler and nothing else: no C++ compiler, no
   tuyapp, jsoncpp, pthreads or OpenSSL, and no fetch-deps.sh.  libseatuya
   links libc alone and exports only its tuya_* calls.  OpenSSL is now

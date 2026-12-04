@@ -10,10 +10,10 @@ extern "C" {
 #endif
 
 /*
- * seatuya - C wrapper for the tuyapp C++ Tuya library
+ * seatuya - local control of Tuya devices, in C
  *
- * Provides a pure C API for local Tuya device communication
- * over all supported protocol versions (3.1, 3.3, 3.4, 3.5).
+ * A plain C API for local Tuya device communication over all
+ * supported protocol versions (3.1, 3.3, 3.4, 3.5).
  */
 
 

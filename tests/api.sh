@@ -5,14 +5,23 @@
 : "${srcdir:=.}" "${GENAPI:=tools/genapi}"
 [ -x "$GENAPI" ] || { echo "api.sh: build tools/genapi first"; exit 1; }
 tmp=$(mktemp) || exit 1
-trap 'rm -f "$tmp"' EXIT
-"$GENAPI" "$srcdir/api/seatuya.api" > "$tmp" || exit 1
+syms=$(mktemp) || exit 1
+trap 'rm -f "$tmp" "$syms"' EXIT
+rm -f "$syms"
+"$GENAPI" -s "$syms" "$srcdir/api/seatuya.api" > "$tmp" || exit 1
 bad=0
 if cmp -s "$tmp" "$srcdir/include/seatuya.h"; then
 	echo "api: include/seatuya.h is what api/seatuya.api makes"
 else
 	diff -u "$srcdir/include/seatuya.h" "$tmp"
 	echo "FAIL: include/seatuya.h differs from what api/seatuya.api makes: run make api"
+	bad=1
+fi
+if cmp -s "$syms" "$srcdir/src/seatuya.sym"; then
+	echo "api: src/seatuya.sym is what api/seatuya.api makes"
+else
+	diff -u "$srcdir/src/seatuya.sym" "$syms"
+	echo "FAIL: src/seatuya.sym differs from what api/seatuya.api makes: run make api"
 	bad=1
 fi
 

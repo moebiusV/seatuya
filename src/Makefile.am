@@ -61,7 +61,8 @@ libseatuya_la_CFLAGS = -std=c17
 
 libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libcore.la
 
-# the exported names: v1's calls (tests/abi.symbols pins the same list)
+# the exported names: every call in api/seatuya.api, written by make api
+# (tools/genapi -s); tests/api.sh checks it, tests/abi.symbols pins it
 libseatuya_la_LDFLAGS = -version-info 0:0:0 \
 	-export-symbols $(srcdir)/seatuya.sym
 EXTRA_DIST += seatuya.sym

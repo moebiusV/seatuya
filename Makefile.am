@@ -89,8 +89,9 @@ AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI;
 CLEANFILES = tools/genapi
 
 api: tools/genapi
-	tools/genapi -o $(srcdir)/include/seatuya.h $(srcdir)/api/seatuya.api
-	@echo "wrote include/seatuya.h from api/seatuya.api"
+	tools/genapi -o $(srcdir)/include/seatuya.h -s $(srcdir)/src/seatuya.sym \
+	    $(srcdir)/api/seatuya.api
+	@echo "wrote include/seatuya.h and src/seatuya.sym from api/seatuya.api"
 .PHONY: api
 
 # for the maintainer only: regenerate src/seatuya_conf.c and src/tinytuya_conf.c from grammars/

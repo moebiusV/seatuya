@@ -1,12 +1,15 @@
 /*
- * genapi -- write include/seatuya.h from api/seatuya.api, the one
- * description of seatuya's API (seatuya.api(5)).
+ * genapi -- write include/seatuya.h, and the library's export list, from
+ * api/seatuya.api, the one description of seatuya's API (seatuya.api(5)).
  *
- *     genapi [-o OUTPUT] API
+ *     genapi [-o OUTPUT] [-s SYMBOLS] API
  *
- * Without -o it writes to standard output.  With it, the header is written
- * to a temporary file beside OUTPUT and renamed into place, so OUTPUT is
- * never half written.  Exit 0, or 1 with the reason on standard error
+ * Without -o it writes the header to standard output.  -s writes the
+ * export list (src/seatuya.sym, libtool's -export-symbols): the name of
+ * every call, one to a line, in the description's order, so the library
+ * exports what the header declares and nothing else.  Each file is written
+ * to a temporary file beside it and renamed into place, so it is never
+ * half written.  Exit 0, or 1 with the reason on standard error
  * ("FILE:LINE:COL: why" for a fault in the description).
  *
  * The header is laid out by fixed rules: a section is a banner with two
@@ -224,6 +227,19 @@ header(struct out *o, const struct api *a)
 	puts_(o, " */\n");
 }
 
+/* the export list: every call's name, one to a line */
+static void
+symbols(struct out *o, const struct api *a)
+{
+	size_t i;
+
+	for (i = 0; i < a->nitems; i++)
+		if (a->items[i].kind == API_CALL) {
+			puts_(o, a->items[i].name);
+			puts_(o, "\n");
+		}
+}
+
 /* ------------------------------------------------------------------ */
 /*  Files                                                             */
 /* ------------------------------------------------------------------ */
@@ -290,16 +306,19 @@ spill(const struct out *o, const char *path)
 int
 main(int argc, char **argv)
 {
-	const char *outpath = NULL, *in;
+	const char *outpath = NULL, *sympath = NULL, *in;
 	struct api a = { 0 };
-	struct out o = { 0 };
+	struct out o = { 0 }, so = { 0 };
 	char *text;
 	int opt, rc = 0;
 
-	while ((opt = getopt(argc, argv, "o:")) != -1) {
-		if (opt != 'o')
+	while ((opt = getopt(argc, argv, "o:s:")) != -1) {
+		if (opt == 'o')
+			outpath = optarg;
+		else if (opt == 's')
+			sympath = optarg;
+		else
 			goto usage;
-		outpath = optarg;
 	}
 	if (optind + 1 != argc)
 		goto usage;
@@ -320,13 +339,21 @@ main(int argc, char **argv)
 			fprintf(stderr, "genapi: %s: %s\n", outpath, strerror(errno));
 			rc = 1;
 		}
+		if (rc == 0 && sympath != NULL) {
+			symbols(&so, &a);
+			if (spill(&so, sympath) != 0) {
+				fprintf(stderr, "genapi: %s: %s\n", sympath, strerror(errno));
+				rc = 1;
+			}
+		}
 	}
 	api_free(&a);
 	free(o.s);
+	free(so.s);
 	free(text);
 	return rc;
 
 usage:
-	fprintf(stderr, "usage: genapi [-o OUTPUT] API\n");
+	fprintf(stderr, "usage: genapi [-o OUTPUT] [-s SYMBOLS] API\n");
 	return 1;
 }
