@@ -1,5 +1,12 @@
 Next release (unreleased)
 -------------------------
+- v1's calls are deprecated, not removed: 38 of the 48 are marked in
+  seatuya.h ("/* deprecated: use tuya_open */") and in seatuya.3 with what
+  to use instead, and stay until the author retires them.  Still current:
+  tuya_version, tuya_set_credentials, tuya_disconnect, tuya_set_device22,
+  tuya_is_device22, the tuya_conf_* calls.  seatuya.api has a deprecated
+  key for it.  libtool's version is 1:0:1 (interfaces added; the soname
+  is still libseatuya.so.0).
 - New calls (0.2.0), beside v1's: raw frames and the wire trace.
   TUYA_MAX_FRAME, tuya_frame_build, tuya_frame_decode, tuya_send_raw,
   tuya_recv_raw, tuya_recv_frame, tuya_readable, tuya_writable, and

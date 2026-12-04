@@ -52,6 +52,7 @@ struct api_item {
 	int null;               /* call: may return NULL */
 	char *since;            /* call: the version it came in */
 	char *summary;          /* call: one line, for the bindings */
+	char *deprecated;       /* call: kept, not for new code; what instead */
 	struct api_arg *args;   /* call, callback */
 	size_t nargs;
 	struct api_value *values;       /* enum */

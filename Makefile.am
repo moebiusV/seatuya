@@ -39,6 +39,8 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES \
 	tests/api/ok-call.api \
 	tests/api/ok-callback.api \
 	tests/api/ok-callback.out \
+	tests/api/ok-deprecated.api \
+	tests/api/ok-deprecated.out \
 	tests/api/ok-call.out \
 	tests/api/ok-minimal.api \
 	tests/api/ok-minimal.out \

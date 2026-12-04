@@ -248,6 +248,7 @@ result = "new"
 free = "tuya_destroy"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_open"
 summary = "a handle for a device, connected and its session negotiated"
 args = [
   { type = "const char *", name = "device_id" },
@@ -274,6 +275,7 @@ result = "new"
 free = "tuya_destroy"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_new"
 summary = "a handle for a device that speaks VERSION, not connected"
 args = [
   { type = "const char *", name = "version" },
@@ -291,6 +293,7 @@ name = "tuya_destroy"
 returns = "void"
 result = "none"
 since = "0.1.0"
+deprecated = "use tuya_free"
 summary = "disconnect and free the handle"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -338,6 +341,7 @@ returns = "const char *"
 result = "handle"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_device_id"
 summary = "the device id set"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -351,6 +355,7 @@ returns = "const char *"
 result = "handle"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_local_key"
 summary = "the local key set"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -364,6 +369,7 @@ returns = "const char *"
 result = "handle"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_host"
 summary = "the address connected to"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -386,6 +392,7 @@ name = "tuya_connect"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_connect_port"
 summary = "connect to the device at HOSTNAME, port 6668"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -421,6 +428,7 @@ name = "tuya_is_connected"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_fd, -1 when not connected"
 summary = "whether it is connected"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -440,6 +448,7 @@ name = "tuya_reconnect"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_reconnect_rc"
 summary = "connect again, and negotiate the session again in 3.4 and 3.5"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -462,6 +471,7 @@ name = "tuya_set_retry_limit"
 returns = "void"
 result = "none"
 since = "0.1.0"
+deprecated = "use tuya_set_retry"
 summary = "how many times a round trip retries"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -475,6 +485,7 @@ name = "tuya_set_retry_delay"
 returns = "void"
 result = "none"
 since = "0.1.0"
+deprecated = "use tuya_set_retry"
 summary = "the milliseconds between retries"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -488,6 +499,7 @@ name = "tuya_get_retry_limit"
 returns = "int"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_retry_limit"
 summary = "how many times a round trip retries"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -500,6 +512,7 @@ name = "tuya_get_retry_delay"
 returns = "int"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_retry_delay"
 summary = "the milliseconds between retries"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -522,6 +535,7 @@ name = "tuya_negotiate_session"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "tuya_connect_port negotiates"
 summary = "negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -540,6 +554,7 @@ name = "tuya_negotiate_session_start"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "tuya_connect_port negotiates"
 summary = "send the first message of the negotiation"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -559,6 +574,7 @@ name = "tuya_negotiate_session_finalize"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "tuya_connect_port negotiates"
 summary = "finish the negotiation with the device's answer"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -578,6 +594,7 @@ name = "tuya_get_protocol"
 returns = "enum tuya_protocol"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_protocol"
 summary = "the protocol version"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -589,6 +606,7 @@ name = "tuya_get_session_state"
 returns = "enum tuya_session_state"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_session"
 summary = "the state of the session"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -601,6 +619,7 @@ name = "tuya_get_socket_state"
 returns = "enum tuya_socket_state"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_socket"
 summary = "the state of the connection"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -613,6 +632,7 @@ name = "tuya_get_last_error"
 returns = "int"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_errno"
 summary = "the last error of the connection, an errno value"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -653,6 +673,7 @@ name = "tuya_set_async_mode"
 returns = "void"
 result = "none"
 since = "0.1.0"
+deprecated = "use tuya_set_nonblocking"
 summary = "make receives return at once when nothing is waiting"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -671,6 +692,7 @@ name = "tuya_is_socket_readable"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_readable"
 summary = "whether something is waiting to be read"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -688,6 +710,7 @@ name = "tuya_is_socket_writable"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_writable"
 summary = "whether the connection can be written"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -706,6 +729,7 @@ name = "tuya_set_session_ready"
 returns = "bool"
 result = "value"
 since = "0.1.0"
+deprecated = "tuya_connect_port makes the session ready"
 summary = "mark the session ready (async use, 3.4 and 3.5)"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -732,6 +756,7 @@ name = "tuya_build_message"
 returns = "int"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_frame_build"
 summary = "a frame for CMD carrying PAYLOAD, into BUF"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -758,6 +783,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_frame_decode"
 summary = "the payload of the frames in BUF"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -784,6 +810,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_frame_build with a NULL payload"
 summary = "the JSON payload of CMD for a device"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -809,6 +836,7 @@ name = "tuya_send"
 returns = "int"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_send_raw"
 summary = "send bytes as they are"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -833,6 +861,7 @@ name = "tuya_receive"
 returns = "int"
 result = "value"
 since = "0.1.0"
+deprecated = "use tuya_recv_frame"
 summary = "receive bytes as they come"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -906,6 +935,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_set_bool"
 summary = "set data point DP to a boolean"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -921,6 +951,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_set_int"
 summary = "set data point DP to an integer"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -936,6 +967,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_set_str"
 summary = "set data point DP to a string"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -951,6 +983,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_set_double"
 summary = "set data point DP to a number"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -973,6 +1006,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_set_bool"
 summary = "set the switch data point to true"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -987,6 +1021,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_set_bool"
 summary = "set the switch data point to false"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -1001,6 +1036,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_refresh and the tuya_dp_* accessors"
 summary = "the device's data points"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -1014,6 +1050,7 @@ returns = "char *"
 result = "caller"
 null = true
 since = "0.1.0"
+deprecated = "use tuya_ping"
 summary = "send a heartbeat"
 args = [
   { type = "tuya_device_t *", name = "dev" },
@@ -1036,6 +1073,7 @@ name = "tuya_free_string"
 returns = "void"
 result = "none"
 since = "0.1.0"
+deprecated = "only for v1's strings; the 0.2.0 calls' strings are the handle's"
 summary = "free a string the library returned to the caller"
 args = [
   { type = "char *", name = "str" },

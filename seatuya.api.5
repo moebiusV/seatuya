@@ -111,6 +111,12 @@ One line saying what it does, for the bindings.  Required.
 Its arguments, in order;
 .B []
 when it takes none.  Required.
+.TP
+.BI "deprecated = " STRING
+It is kept, but is not for new code: what to use instead, "use
+tuya_open".  It is written as a comment on the line above the
+declaration, /* deprecated: use tuya_open */ (C17 has no portable
+attribute for it).
 .RE
 .TP
 .B kind = """enum"""

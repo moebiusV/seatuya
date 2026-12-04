@@ -63,6 +63,10 @@ libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libcore.la
 
 # the exported names: every call in api/seatuya.api, written by make api
 # (tools/genapi -s); tests/api.sh checks it, tests/abi.symbols pins it
-libseatuya_la_LDFLAGS = -version-info 0:0:0 \
+# libtool's CURRENT:REVISION:AGE.  1:0:1 since the 0.2.0 calls were added
+# beside v1's (D1-D5): an interface added, none removed, so the soname
+# stays libseatuya.so.0.  Raise it with each interface change, as libtool
+# says: added, CURRENT+1 and AGE+1; removed or changed, AGE to 0.
+libseatuya_la_LDFLAGS = -version-info 1:0:1 \
 	-export-symbols $(srcdir)/seatuya.sym
 EXTRA_DIST += seatuya.sym

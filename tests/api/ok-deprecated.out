@@ -1,0 +1,23 @@
+#ifndef G
+#define G
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*
+ * An old call, under its doc comment.
+ */
+/* deprecated: use new_call */
+int old_call(void);
+
+int new_call(void);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* G */
+exit 0

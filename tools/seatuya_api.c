@@ -4178,11 +4178,13 @@ static size_t scan_date_time(const char *s, size_t pos, size_t len) {
 
 enum {
 	K_KIND, K_JOINED, K_TITLE, K_TEXT, K_NAME, K_RETURNS, K_RESULT, K_FREE,
-	K_NULL, K_SINCE, K_SUMMARY, K_ARGS, K_VALUES, K_VALUE, K_STRUCT, K_N
+	K_NULL, K_SINCE, K_SUMMARY, K_ARGS, K_VALUES, K_VALUE, K_STRUCT,
+	K_DEPRECATED, K_N
 };
 static const char *const api_keys[K_N] = {
 	"kind", "joined", "title", "text", "name", "returns", "result", "free",
-	"null", "since", "summary", "args", "values", "value", "struct"
+	"null", "since", "summary", "args", "values", "value", "struct",
+	"deprecated"
 };
 static const char *const api_kinds[] = {
 	"section", "comment", "call", "enum", "const", "typedef", "callback"
@@ -4198,7 +4200,7 @@ static const unsigned api_allowed[] = {
 	1u << K_KIND | 1u << K_JOINED | 1u << K_TEXT,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_RETURNS |
 	    1u << K_RESULT | 1u << K_FREE | 1u << K_NULL | 1u << K_SINCE |
-	    1u << K_SUMMARY | 1u << K_ARGS,
+	    1u << K_SUMMARY | 1u << K_ARGS | 1u << K_DEPRECATED,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_VALUES,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_VALUE,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_STRUCT | 1u << K_NAME,
@@ -4449,6 +4451,7 @@ static int api_field(struct api_walk *w, hbnf_str at, const char *k, const value
 	case K_SINCE:   return api_string(w, at, v, k, &it->since);
 	case K_SUMMARY: return api_string(w, at, v, k, &it->summary);
 	case K_STRUCT:  return api_string(w, at, v, k, &it->strct);
+	case K_DEPRECATED: return api_string(w, at, v, k, &it->deprecated);
 	case K_VALUE:   return api_integer(w, at, v, k, &it->value);
 	case K_ARGS:
 		if ((rc = api_array(w, at, v, k, &vs, &n)) != 0)
@@ -4589,6 +4592,7 @@ void api_free(struct api *a)
 		free(it->summary);
 		free(it->value);
 		free(it->strct);
+		free(it->deprecated);
 		for (j = 0; j < it->nargs; j++) {
 			free(it->args[j].type);
 			free(it->args[j].name);

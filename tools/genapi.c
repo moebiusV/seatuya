@@ -123,6 +123,11 @@ call(struct out *o, const struct api_item *it, int callback)
 	struct out line = { 0 };
 	size_t i, col, at;
 
+	if (!callback && it->deprecated) {
+		puts_(o, "/* deprecated: ");
+		puts_(o, it->deprecated);
+		puts_(o, " */\n");
+	}
 	if (callback) {
 		struct out nm = { 0 };
 		puts_(&line, "typedef ");

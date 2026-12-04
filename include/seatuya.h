@@ -196,6 +196,7 @@ typedef struct tuya_device tuya_device_t;
  * Returns NULL on failure (invalid version, connection error, or
  * session negotiation failure).
  */
+/* deprecated: use tuya_open */
 tuya_device_t *tuya_create(const char *device_id, const char *address,
                            const char *local_key, const char *version);
 
@@ -206,11 +207,13 @@ tuya_device_t *tuya_create(const char *device_id, const char *address,
  * For incremental setup: call tuya_set_credentials() and
  * tuya_connect() separately.
  */
+/* deprecated: use tuya_new */
 tuya_device_t *tuya_alloc(const char *version);
 
 /*
  * Destroy a device handle and free all resources.
  */
+/* deprecated: use tuya_free */
 void tuya_destroy(tuya_device_t *dev);
 
 
@@ -233,8 +236,11 @@ int tuya_set_credentials(tuya_device_t *dev, const char *device_id,
  * Credential getters (for FFI callers that need them).
  * Return internal pointers -- do not free.
  */
+/* deprecated: use tuya_device_id */
 const char *tuya_get_device_id(tuya_device_t *dev);
+/* deprecated: use tuya_local_key */
 const char *tuya_get_local_key(tuya_device_t *dev);
+/* deprecated: use tuya_host */
 const char *tuya_get_ip(tuya_device_t *dev);
 
 
@@ -246,6 +252,7 @@ const char *tuya_get_ip(tuya_device_t *dev);
  * Connect to a Tuya device by hostname or IP address (port 6668).
  * Also stores the IP internally for reconnect.
  */
+/* deprecated: use tuya_connect_port */
 bool tuya_connect(tuya_device_t *dev, const char *hostname);
 
 /*
@@ -256,6 +263,7 @@ void tuya_disconnect(tuya_device_t *dev);
 /*
  * Returns true if connected.
  */
+/* deprecated: use tuya_fd, -1 when not connected */
 bool tuya_is_connected(tuya_device_t *dev);
 
 /*
@@ -263,6 +271,7 @@ bool tuya_is_connected(tuya_device_t *dev);
  * Re-negotiates session for protocol 3.4+.
  * Requires credentials and IP to have been set previously.
  */
+/* deprecated: use tuya_reconnect_rc */
 bool tuya_reconnect(tuya_device_t *dev);
 
 /*
@@ -273,9 +282,13 @@ bool tuya_reconnect(tuya_device_t *dev);
  *
  * Defaults: limit=5, delay=100ms.
  */
+/* deprecated: use tuya_set_retry */
 void tuya_set_retry_limit(tuya_device_t *dev, int limit);
+/* deprecated: use tuya_set_retry */
 void tuya_set_retry_delay(tuya_device_t *dev, int delay_ms);
+/* deprecated: use tuya_retry_limit */
 int tuya_get_retry_limit(tuya_device_t *dev);
+/* deprecated: use tuya_retry_delay */
 int tuya_get_retry_delay(tuya_device_t *dev);
 
 
@@ -287,17 +300,20 @@ int tuya_get_retry_delay(tuya_device_t *dev);
  * Perform full session negotiation (blocking).
  * For protocol 3.1/3.3 this is a no-op that returns success.
  */
+/* deprecated: tuya_connect_port negotiates */
 bool tuya_negotiate_session(tuya_device_t *dev, const char *local_key);
 
 /*
  * Start session negotiation (async-friendly).
  */
+/* deprecated: tuya_connect_port negotiates */
 bool tuya_negotiate_session_start(tuya_device_t *dev, const char *local_key);
 
 /*
  * Finalize session negotiation with device response data.
  * buf/size: the raw response received from the device.
  */
+/* deprecated: tuya_connect_port negotiates */
 bool tuya_negotiate_session_finalize(tuya_device_t *dev, unsigned char *buf,
                                      int size, const char *local_key);
 
@@ -306,9 +322,13 @@ bool tuya_negotiate_session_finalize(tuya_device_t *dev, unsigned char *buf,
 /*  State queries                                                     */
 /* ------------------------------------------------------------------ */
 
+/* deprecated: use tuya_protocol */
 enum tuya_protocol tuya_get_protocol(tuya_device_t *dev);
+/* deprecated: use tuya_session */
 enum tuya_session_state tuya_get_session_state(tuya_device_t *dev);
+/* deprecated: use tuya_socket */
 enum tuya_socket_state tuya_get_socket_state(tuya_device_t *dev);
+/* deprecated: use tuya_errno */
 int tuya_get_last_error(tuya_device_t *dev);
 
 /*
@@ -326,22 +346,26 @@ int tuya_errno(const tuya_device_t *dev);
  * Enable or disable asynchronous socket mode.
  * When enabled, receive() returns immediately if no data is available.
  */
+/* deprecated: use tuya_set_nonblocking */
 void tuya_set_async_mode(tuya_device_t *dev, bool async);
 
 /*
  * Returns true if the socket has data available to read.
  */
+/* deprecated: use tuya_readable */
 bool tuya_is_socket_readable(tuya_device_t *dev);
 
 /*
  * Returns true if the socket is ready for writing.
  */
+/* deprecated: use tuya_writable */
 bool tuya_is_socket_writable(tuya_device_t *dev);
 
 /*
  * Mark the session as ready (call after connection + negotiation in
  * async mode for protocol 3.4+).
  */
+/* deprecated: tuya_connect_port makes the session ready */
 bool tuya_set_session_ready(tuya_device_t *dev);
 
 
@@ -357,6 +381,7 @@ bool tuya_set_session_ready(tuya_device_t *dev);
  * key:     device local key (encryption key)
  * Returns message size in bytes, or -1 on error.
  */
+/* deprecated: use tuya_frame_build */
 int tuya_build_message(tuya_device_t *dev, unsigned char *buf,
                        enum tuya_command cmd, const char *payload,
                        const char *key);
@@ -368,6 +393,7 @@ int tuya_build_message(tuya_device_t *dev, unsigned char *buf,
  * Returns a newly allocated JSON string, or NULL on error.
  * Caller must free the result with tuya_free_string().
  */
+/* deprecated: use tuya_frame_decode */
 char *tuya_decode_message(tuya_device_t *dev, unsigned char *buf, int size,
                           const char *key);
 
@@ -379,6 +405,7 @@ char *tuya_decode_message(tuya_device_t *dev, unsigned char *buf, int size,
  * Returns a newly allocated string, or NULL on error.
  * Caller must free the result with tuya_free_string().
  */
+/* deprecated: use tuya_frame_build with a NULL payload */
 char *tuya_generate_payload(tuya_device_t *dev, enum tuya_command cmd,
                             const char *device_id, const char *datapoints);
 
@@ -391,6 +418,7 @@ char *tuya_generate_payload(tuya_device_t *dev, enum tuya_command cmd,
  * Send raw bytes to the device.
  * Returns number of bytes sent, or -1 on error.
  */
+/* deprecated: use tuya_send_raw */
 int tuya_send(tuya_device_t *dev, unsigned char *buf, int size);
 
 /*
@@ -401,6 +429,7 @@ int tuya_send(tuya_device_t *dev, unsigned char *buf, int size);
  *          ignored in async mode)
  * Returns number of bytes received, or -1 on error/no data.
  */
+/* deprecated: use tuya_recv_frame */
 int tuya_receive(tuya_device_t *dev, unsigned char *buf, int maxsize,
                  int minsize);
 
@@ -436,9 +465,13 @@ bool tuya_is_device22(const tuya_device_t *dev);
  * Caller must free the result with tuya_free_string().
  * Requires credentials to have been set with tuya_set_credentials().
  */
+/* deprecated: use tuya_set_bool */
 char *tuya_set_value_bool(tuya_device_t *dev, int dp, bool value);
+/* deprecated: use tuya_set_int */
 char *tuya_set_value_int(tuya_device_t *dev, int dp, int value);
+/* deprecated: use tuya_set_str */
 char *tuya_set_value_string(tuya_device_t *dev, int dp, const char *value);
+/* deprecated: use tuya_set_double */
 char *tuya_set_value_float(tuya_device_t *dev, int dp, double value);
 
 /*
@@ -446,9 +479,13 @@ char *tuya_set_value_float(tuya_device_t *dev, int dp, double value);
  * Returns a malloc'd JSON response string, or NULL on error.
  * Caller must free the result with tuya_free_string().
  */
+/* deprecated: use tuya_set_bool */
 char *tuya_turn_on(tuya_device_t *dev, int switch_dp);
+/* deprecated: use tuya_set_bool */
 char *tuya_turn_off(tuya_device_t *dev, int switch_dp);
+/* deprecated: use tuya_refresh and the tuya_dp_* accessors */
 char *tuya_status(tuya_device_t *dev);
+/* deprecated: use tuya_ping */
 char *tuya_heartbeat(tuya_device_t *dev);
 
 
@@ -460,6 +497,7 @@ char *tuya_heartbeat(tuya_device_t *dev);
  * Free a string returned by tuya_decode_message(),
  * tuya_generate_payload(), or any high-level round-trip function.
  */
+/* deprecated: only for v1's strings; the 0.2.0 calls' strings are the handle's */
 void tuya_free_string(char *str);
 
 

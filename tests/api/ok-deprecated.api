@@ -1,0 +1,28 @@
+# accepted: a call kept but deprecated, written with its comment above it
+guard = "G"
+includes = []
+
+[[item]]
+kind = "comment"
+text = '''
+An old call, under its doc comment.'''
+
+[[item]]
+kind = "call"
+name = "old_call"
+returns = "int"
+result = "value"
+since = "0.1.0"
+deprecated = "use new_call"
+summary = "the old way"
+args = []
+joined = true
+
+[[item]]
+kind = "call"
+name = "new_call"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "the new way"
+args = []
