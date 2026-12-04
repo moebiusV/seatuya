@@ -85,6 +85,38 @@ else
 	lang java javac java_
 fi
 
+# C#: the binding and the test built together (warnings are errors) for
+# the .NET the SDK here targets, offline
+csharp_() {
+	d=$TMPDIR_BIND/cs
+	mkdir -p "$d"
+	src=$(cd "$srcdir" && pwd) bnd=$(cd "$BINDINGS" && pwd)
+	tfm=net$(dotnet --version | sed 's/^\([0-9]*\).*/\1/').0
+	cat > "$d/TestCSharp.csproj" <<EOF
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$tfm</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$bnd/csharp/SeatuyaFFI.g.cs" />
+    <Compile Include="$bnd/csharp/Seatuya.cs" />
+    <Compile Include="$bnd/csharp/Device.cs" />
+    <Compile Include="$src/bindings/TestCSharp.cs" />
+  </ItemGroup>
+</Project>
+EOF
+	DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+	    dotnet build -nologo -v q -o "$d/out" "$d/TestCSharp.csproj" >"$d/build.log" 2>&1 ||
+	    { cat "$d/build.log"; return 1; }
+	"$d/out/TestCSharp"
+}
+lang c# dotnet csharp_
+
 # the TypeScript declarations: tsc and @types/node beside koffi
 tsc_() {
 	d=$TMPDIR_BIND/ts

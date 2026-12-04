@@ -1,7 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Seatuya.csproj: the C# binding of libseatuya.  dotnet run runs
+       Example.cs; dotnet pack makes a NuGet package.
+       Copyright (c) 2026 David Walther.  ISC licence: see COPYING. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>Seatuya</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <StartupObject>Seatuya.Example</StartupObject>
+    <PackageId>Seatuya</PackageId>
+    <Version>0.2.0</Version>
+    <Authors>David Walther</Authors>
+    <Description>Local control of Tuya devices: libseatuya through [LibraryImport]</Description>
+    <PackageLicenseExpression>ISC</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/davidwalther/seatuya</RepositoryUrl>
   </PropertyGroup>
 </Project>

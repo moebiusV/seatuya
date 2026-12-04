@@ -18,6 +18,15 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- C#: bindings/csharp/SeatuyaFFI.g.cs is made by genapi: every call
+  through [LibraryImport] over blittable types only (v1's [DllImport]
+  read the library's one-byte bools as 4-byte Win32 BOOLs), out
+  parameters, Span<byte> buffers, caller strings freed once, each enum
+  also a C# enum, the trace callback a delegate.  Seatuya.cs keeps v1's
+  SeatuyaApi, TuyaDevice and enums by name, now over SeatuyaFFI; its
+  example moves to Example.cs.  New: Device (IDisposable, a SafeHandle;
+  Refresh, the indexer, Write in one frame, Ping, frames, Trace,
+  FromConfig), Config, SeatuyaException.  Tested against tests/fakedev.
 - Java (new): bindings/java, package org.seatuya, over the Foreign
   Function and Memory API (Java 22 or later; no JNI).  SeatuyaFFI is
   made by genapi: every call as a static method under its C name, the

@@ -1,14 +1,21 @@
-// Seatuya.cs — C# / .NET P/Invoke bindings for libseatuya
+// Seatuya.cs -- the C# binding of libseatuya: v1's names, kept.
 //
-// Pure C# bindings using [DllImport] for every function in libseatuya.
-// Includes a SafeHandle wrapper for automatic cleanup and strongly-typed
-// enums matching the C header.
+// v1's enums, TuyaDevice and SeatuyaApi, as they were, now over
+// SeatuyaFFI (SeatuyaFFI.g.cs, made by tools/genapi from
+// api/seatuya.api).  They are deprecated with the C calls under them;
+// seatuya(3) says what replaces each, and Device.cs has the 0.2.0 way.
+// Under [DllImport], v1's bools were read as 4-byte Win32 BOOLs where
+// the library returns one byte; SeatuyaFFI reads one byte.
+// Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 //
-// Usage:
-//   using var dev = Seatuya.Create(deviceId, "192.168.1.100", localKey, "3.4");
-//   Console.WriteLine(Seatuya.TurnOn(dev, 1));
-//   Console.WriteLine(Seatuya.Status(dev));
-//   Seatuya.TurnOff(dev, 1);
+// Usage (v1):
+//   using var dev = SeatuyaApi.Create(deviceId, "192.168.1.50", localKey, "3.4");
+//   Console.WriteLine(SeatuyaApi.TurnOn(dev, 1));
+//   Console.WriteLine(SeatuyaApi.Status(dev));
+//   SeatuyaApi.TurnOff(dev, 1);
+
+#nullable enable
+#pragma warning disable CS0618    // v1 is built over v1's (deprecated) calls
 
 using System;
 using System.Runtime.InteropServices;
@@ -74,211 +81,79 @@ namespace Seatuya
     public sealed class TuyaDevice : SafeHandle
     {
         public TuyaDevice() : base(IntPtr.Zero, true) { }
+        internal TuyaDevice(nint h) : base(IntPtr.Zero, true) { SetHandle(h); }
         public override bool IsInvalid => handle == IntPtr.Zero;
         protected override bool ReleaseHandle()
         {
-            SeatuyaNative.tuya_destroy(handle);
+            SeatuyaFFI.tuya_destroy(handle);
             return true;
         }
     }
 
-    // --- Native interop ---
-    internal static class SeatuyaNative
-    {
-        const string Lib = "libseatuya.so";
-
-        [DllImport(Lib)] internal static extern IntPtr tuya_version();
-        [DllImport(Lib)] internal static extern IntPtr tuya_create(
-            string deviceId, string address, string localKey, string version);
-        [DllImport(Lib)] internal static extern IntPtr tuya_alloc(string version);
-        [DllImport(Lib)] internal static extern void tuya_destroy(IntPtr dev);
-        [DllImport(Lib)] internal static extern void tuya_set_credentials(
-            IntPtr dev, string deviceId, string localKey);
-        [DllImport(Lib)] internal static extern IntPtr tuya_get_device_id(IntPtr dev);
-        [DllImport(Lib)] internal static extern IntPtr tuya_get_local_key(IntPtr dev);
-        [DllImport(Lib)] internal static extern IntPtr tuya_get_ip(IntPtr dev);
-        [DllImport(Lib)] internal static extern bool tuya_connect(IntPtr dev, string hostname);
-        [DllImport(Lib)] internal static extern void tuya_disconnect(IntPtr dev);
-        [DllImport(Lib)] internal static extern bool tuya_is_connected(IntPtr dev);
-        [DllImport(Lib)] internal static extern bool tuya_reconnect(IntPtr dev);
-        [DllImport(Lib)] internal static extern void tuya_set_retry_limit(IntPtr dev, int limit);
-        [DllImport(Lib)] internal static extern void tuya_set_retry_delay(IntPtr dev, int ms);
-        [DllImport(Lib)] internal static extern int tuya_get_retry_limit(IntPtr dev);
-        [DllImport(Lib)] internal static extern int tuya_get_retry_delay(IntPtr dev);
-        [DllImport(Lib)] internal static extern bool tuya_negotiate_session(IntPtr dev, string key);
-        [DllImport(Lib)] internal static extern bool tuya_negotiate_session_start(IntPtr dev, string key);
-        [DllImport(Lib)] internal static extern bool tuya_negotiate_session_finalize(
-            IntPtr dev, byte[] buf, int size, string key);
-        [DllImport(Lib)] internal static extern int tuya_get_protocol(IntPtr dev);
-        [DllImport(Lib)] internal static extern int tuya_get_session_state(IntPtr dev);
-        [DllImport(Lib)] internal static extern int tuya_get_socket_state(IntPtr dev);
-        [DllImport(Lib)] internal static extern int tuya_get_last_error(IntPtr dev);
-        [DllImport(Lib)] internal static extern void tuya_set_async_mode(IntPtr dev, bool flag);
-        [DllImport(Lib)] internal static extern bool tuya_is_socket_readable(IntPtr dev);
-        [DllImport(Lib)] internal static extern bool tuya_is_socket_writable(IntPtr dev);
-        [DllImport(Lib)] internal static extern bool tuya_set_session_ready(IntPtr dev);
-        [DllImport(Lib)] internal static extern int tuya_build_message(
-            IntPtr dev, byte[] buf, int cmd, string payload, string key);
-        [DllImport(Lib)] internal static extern IntPtr tuya_decode_message(
-            IntPtr dev, byte[] buf, int size, string key);
-        [DllImport(Lib)] internal static extern IntPtr tuya_generate_payload(
-            IntPtr dev, int cmd, string deviceId, string datapoints);
-        [DllImport(Lib)] internal static extern int tuya_send(IntPtr dev, byte[] buf, int size);
-        [DllImport(Lib)] internal static extern int tuya_receive(
-            IntPtr dev, byte[] buf, int maxsize, int minsize);
-        [DllImport(Lib)] internal static extern IntPtr tuya_set_value_bool(
-            IntPtr dev, int dp, bool value);
-        [DllImport(Lib)] internal static extern IntPtr tuya_set_value_int(
-            IntPtr dev, int dp, int value);
-        [DllImport(Lib)] internal static extern IntPtr tuya_set_value_string(
-            IntPtr dev, int dp, string value);
-        [DllImport(Lib)] internal static extern IntPtr tuya_set_value_float(
-            IntPtr dev, int dp, double value);
-        [DllImport(Lib)] internal static extern IntPtr tuya_turn_on(IntPtr dev, int dp);
-        [DllImport(Lib)] internal static extern IntPtr tuya_turn_off(IntPtr dev, int dp);
-        [DllImport(Lib)] internal static extern IntPtr tuya_status(IntPtr dev);
-        [DllImport(Lib)] internal static extern IntPtr tuya_heartbeat(IntPtr dev);
-        [DllImport(Lib)] internal static extern void tuya_free_string(IntPtr str);
-        [DllImport(Lib)] internal static extern void tuya_set_device22(
-            IntPtr dev, string nullDpsJson);
-        [DllImport(Lib)] internal static extern bool tuya_is_device22(IntPtr dev);
-    }
-
-    // --- Public API ---
+    // --- Public API (v1) ---
     public static class SeatuyaApi
     {
-        private static string MarshalString(IntPtr ptr)
-        {
-            if (ptr == IntPtr.Zero) return null;
-            var s = Marshal.PtrToStringAnsi(ptr);
-            SeatuyaNative.tuya_free_string(ptr);
-            return s;
-        }
+        private static nint H(TuyaDevice dev) => dev.DangerousGetHandle();
 
-        public static string Version =>
-            Marshal.PtrToStringAnsi(SeatuyaNative.tuya_version());
+        public static string Version => SeatuyaFFI.tuya_version() ?? "";
 
-        public static TuyaDevice Create(string deviceId, string address,
+        // Lifecycle
+        public static TuyaDevice? Create(string deviceId, string address,
                                          string localKey, string version)
         {
-            var handle = SeatuyaNative.tuya_create(deviceId, address, localKey, version);
-            if (handle == IntPtr.Zero) return null;
-            var dev = new TuyaDevice();
-            typeof(SafeHandle).GetField("handle",
-                System.Reflection.BindingFlags.NonPublic |
-                System.Reflection.BindingFlags.Instance)?.SetValue(dev, handle);
-            return dev;
+            nint h = SeatuyaFFI.tuya_create(deviceId, address, localKey, version);
+            return h == 0 ? null : new TuyaDevice(h);
         }
 
-        public static TuyaDevice Alloc(string version)
+        public static TuyaDevice? Alloc(string version)
         {
-            var handle = SeatuyaNative.tuya_alloc(version);
-            if (handle == IntPtr.Zero) return null;
-            var dev = new TuyaDevice();
-            typeof(SafeHandle).GetField("handle",
-                System.Reflection.BindingFlags.NonPublic |
-                System.Reflection.BindingFlags.Instance)?.SetValue(dev, handle);
-            return dev;
+            nint h = SeatuyaFFI.tuya_alloc(version);
+            return h == 0 ? null : new TuyaDevice(h);
         }
 
         // Credentials
         public static void SetCredentials(TuyaDevice dev, string id, string key)
-            => SeatuyaNative.tuya_set_credentials(dev.DangerousGetHandle(), id, key);
-        public static string GetDeviceId(TuyaDevice dev)
-            => Marshal.PtrToStringAnsi(SeatuyaNative.tuya_get_device_id(dev.DangerousGetHandle()));
-        public static string GetLocalKey(TuyaDevice dev)
-            => Marshal.PtrToStringAnsi(SeatuyaNative.tuya_get_local_key(dev.DangerousGetHandle()));
-        public static string GetIp(TuyaDevice dev)
-            => Marshal.PtrToStringAnsi(SeatuyaNative.tuya_get_ip(dev.DangerousGetHandle()));
+            => SeatuyaFFI.tuya_set_credentials(H(dev), id, key);
+        public static string? GetDeviceId(TuyaDevice dev) => SeatuyaFFI.tuya_get_device_id(H(dev));
+        public static string? GetLocalKey(TuyaDevice dev) => SeatuyaFFI.tuya_get_local_key(H(dev));
+        public static string? GetIp(TuyaDevice dev) => SeatuyaFFI.tuya_get_ip(H(dev));
 
         // Connection
-        public static bool Connect(TuyaDevice dev, string hostname)
-            => SeatuyaNative.tuya_connect(dev.DangerousGetHandle(), hostname);
-        public static void Disconnect(TuyaDevice dev)
-            => SeatuyaNative.tuya_disconnect(dev.DangerousGetHandle());
-        public static bool IsConnected(TuyaDevice dev)
-            => SeatuyaNative.tuya_is_connected(dev.DangerousGetHandle());
-        public static bool Reconnect(TuyaDevice dev)
-            => SeatuyaNative.tuya_reconnect(dev.DangerousGetHandle());
+        public static bool Connect(TuyaDevice dev, string hostname) => SeatuyaFFI.tuya_connect(H(dev), hostname);
+        public static void Disconnect(TuyaDevice dev) => SeatuyaFFI.tuya_disconnect(H(dev));
+        public static bool IsConnected(TuyaDevice dev) => SeatuyaFFI.tuya_is_connected(H(dev));
+        public static bool Reconnect(TuyaDevice dev) => SeatuyaFFI.tuya_reconnect(H(dev));
 
         // Retry
-        public static void SetRetryLimit(TuyaDevice dev, int limit)
-            => SeatuyaNative.tuya_set_retry_limit(dev.DangerousGetHandle(), limit);
-        public static void SetRetryDelay(TuyaDevice dev, int ms)
-            => SeatuyaNative.tuya_set_retry_delay(dev.DangerousGetHandle(), ms);
-        public static int GetRetryLimit(TuyaDevice dev)
-            => SeatuyaNative.tuya_get_retry_limit(dev.DangerousGetHandle());
-        public static int GetRetryDelay(TuyaDevice dev)
-            => SeatuyaNative.tuya_get_retry_delay(dev.DangerousGetHandle());
+        public static void SetRetryLimit(TuyaDevice dev, int limit) => SeatuyaFFI.tuya_set_retry_limit(H(dev), limit);
+        public static void SetRetryDelay(TuyaDevice dev, int ms) => SeatuyaFFI.tuya_set_retry_delay(H(dev), ms);
+        public static int GetRetryLimit(TuyaDevice dev) => SeatuyaFFI.tuya_get_retry_limit(H(dev));
+        public static int GetRetryDelay(TuyaDevice dev) => SeatuyaFFI.tuya_get_retry_delay(H(dev));
 
         // Session
-        public static bool NegotiateSession(TuyaDevice dev, string key)
-            => SeatuyaNative.tuya_negotiate_session(dev.DangerousGetHandle(), key);
+        public static bool NegotiateSession(TuyaDevice dev, string key) => SeatuyaFFI.tuya_negotiate_session(H(dev), key);
 
         // State queries
-        public static TuyaProtocol GetProtocol(TuyaDevice dev)
-            => (TuyaProtocol)SeatuyaNative.tuya_get_protocol(dev.DangerousGetHandle());
-        public static SessionState GetSessionState(TuyaDevice dev)
-            => (SessionState)SeatuyaNative.tuya_get_session_state(dev.DangerousGetHandle());
-        public static SocketState GetSocketState(TuyaDevice dev)
-            => (SocketState)SeatuyaNative.tuya_get_socket_state(dev.DangerousGetHandle());
-        public static int GetLastError(TuyaDevice dev)
-            => SeatuyaNative.tuya_get_last_error(dev.DangerousGetHandle());
+        public static TuyaProtocol GetProtocol(TuyaDevice dev) => (TuyaProtocol)SeatuyaFFI.tuya_get_protocol(H(dev));
+        public static SessionState GetSessionState(TuyaDevice dev) => (SessionState)SeatuyaFFI.tuya_get_session_state(H(dev));
+        public static SocketState GetSocketState(TuyaDevice dev) => (SocketState)SeatuyaFFI.tuya_get_socket_state(H(dev));
+        public static int GetLastError(TuyaDevice dev) => SeatuyaFFI.tuya_get_last_error(H(dev));
 
         // Async
-        public static void SetAsyncMode(TuyaDevice dev, bool flag)
-            => SeatuyaNative.tuya_set_async_mode(dev.DangerousGetHandle(), flag);
+        public static void SetAsyncMode(TuyaDevice dev, bool flag) => SeatuyaFFI.tuya_set_async_mode(H(dev), flag);
 
         // High-level round-trip
-        public static string SetValueBool(TuyaDevice dev, int dp, bool value)
-            => MarshalString(SeatuyaNative.tuya_set_value_bool(dev.DangerousGetHandle(), dp, value));
-        public static string SetValueInt(TuyaDevice dev, int dp, int value)
-            => MarshalString(SeatuyaNative.tuya_set_value_int(dev.DangerousGetHandle(), dp, value));
-        public static string SetValueString(TuyaDevice dev, int dp, string value)
-            => MarshalString(SeatuyaNative.tuya_set_value_string(dev.DangerousGetHandle(), dp, value));
-        public static string SetValueFloat(TuyaDevice dev, int dp, double value)
-            => MarshalString(SeatuyaNative.tuya_set_value_float(dev.DangerousGetHandle(), dp, value));
-        public static string TurnOn(TuyaDevice dev, int switchDp = 1)
-            => MarshalString(SeatuyaNative.tuya_turn_on(dev.DangerousGetHandle(), switchDp));
-        public static string TurnOff(TuyaDevice dev, int switchDp = 1)
-            => MarshalString(SeatuyaNative.tuya_turn_off(dev.DangerousGetHandle(), switchDp));
-        public static string Status(TuyaDevice dev)
-            => MarshalString(SeatuyaNative.tuya_status(dev.DangerousGetHandle()));
-        public static string Heartbeat(TuyaDevice dev)
-            => MarshalString(SeatuyaNative.tuya_heartbeat(dev.DangerousGetHandle()));
+        public static string? SetValueBool(TuyaDevice dev, int dp, bool value) => SeatuyaFFI.tuya_set_value_bool(H(dev), dp, value);
+        public static string? SetValueInt(TuyaDevice dev, int dp, int value) => SeatuyaFFI.tuya_set_value_int(H(dev), dp, value);
+        public static string? SetValueString(TuyaDevice dev, int dp, string value) => SeatuyaFFI.tuya_set_value_string(H(dev), dp, value);
+        public static string? SetValueFloat(TuyaDevice dev, int dp, double value) => SeatuyaFFI.tuya_set_value_float(H(dev), dp, value);
+        public static string? TurnOn(TuyaDevice dev, int switchDp = 1) => SeatuyaFFI.tuya_turn_on(H(dev), switchDp);
+        public static string? TurnOff(TuyaDevice dev, int switchDp = 1) => SeatuyaFFI.tuya_turn_off(H(dev), switchDp);
+        public static string? Status(TuyaDevice dev) => SeatuyaFFI.tuya_status(H(dev));
+        public static string? Heartbeat(TuyaDevice dev) => SeatuyaFFI.tuya_heartbeat(H(dev));
 
         // device22
-        public static void SetDevice22(TuyaDevice dev, string nullDpsJson)
-            => SeatuyaNative.tuya_set_device22(dev.DangerousGetHandle(), nullDpsJson);
-        public static bool IsDevice22(TuyaDevice dev)
-            => SeatuyaNative.tuya_is_device22(dev.DangerousGetHandle());
-    }
-
-    // --- Example program ---
-    public static class Example
-    {
-        public static int Main()
-        {
-            var deviceId  = Environment.GetEnvironmentVariable("TUYA_DEVICE_ID") ?? "0123456789abcdef01234567";
-            var localKey  = Environment.GetEnvironmentVariable("TUYA_LOCAL_KEY") ?? "0123456789abcdef";
-            var ip        = Environment.GetEnvironmentVariable("TUYA_IP")        ?? "192.168.1.100";
-            var version   = Environment.GetEnvironmentVariable("TUYA_VERSION")   ?? "3.4";
-
-            Console.WriteLine($"seatuya version: {SeatuyaApi.Version}");
-
-            using var dev = SeatuyaApi.Create(deviceId, ip, localKey, version);
-            if (dev == null)
-            {
-                Console.Error.WriteLine("ERROR: Could not create device handle");
-                return 1;
-            }
-
-            Console.WriteLine($"Connected: {SeatuyaApi.IsConnected(dev)}");
-            Console.WriteLine($"turn_on: {SeatuyaApi.TurnOn(dev, 1)}");
-            Console.WriteLine($"status: {SeatuyaApi.Status(dev)}");
-            Console.WriteLine($"turn_off: {SeatuyaApi.TurnOff(dev, 1)}");
-            Console.WriteLine("Done.");
-            return 0;
-        }
+        public static void SetDevice22(TuyaDevice dev, string? nullDpsJson) => SeatuyaFFI.tuya_set_device22(H(dev), nullDpsJson);
+        public static bool IsDevice22(TuyaDevice dev) => SeatuyaFFI.tuya_is_device22(H(dev));
     }
 }
