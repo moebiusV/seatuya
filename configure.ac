@@ -89,8 +89,9 @@ if test "x$use_libtls" != "xyes" && test "x$with_libtls" != "xno"; then
     AC_MSG_NOTICE([])
     # Detect distro and suggest the right package command
     if test -f /etc/os-release; then
-        . /etc/os-release
-        case "$ID" in
+        # only ID, in a subshell: os-release's VERSION would replace ours
+        os_id=$(. /etc/os-release && echo "$ID")
+        case "$os_id" in
         ubuntu|debian|linuxmint|pop|elementary|zorin|kali|raspbian)
             AC_MSG_NOTICE([    sudo apt-get install libtls-dev]) ;;
         fedora)
