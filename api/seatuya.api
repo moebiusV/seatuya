@@ -224,13 +224,17 @@ title = "Credentials"
 kind = "comment"
 text = '''
 Store device_id and local_key on the handle.
-Call after create, before high-level operations.'''
+Call after create, before high-level operations.
+Returns 0, or -1 when an argument is missing, the device id is 32
+characters or more, or the key is not 16 characters.  It returned nothing
+until the C core came in; callers that ignore the result may go on
+doing so (POLICIES 3.10).'''
 
 [[item]]
 kind = "call"
 name = "tuya_set_credentials"
-returns = "void"
-result = "none"
+returns = "int"
+result = "value"
 since = "0.1.0"
 summary = "set the device id and local key"
 args = [

@@ -165,9 +165,13 @@ void tuya_destroy(tuya_device_t *dev);
 /*
  * Store device_id and local_key on the handle.
  * Call after create, before high-level operations.
+ * Returns 0, or -1 when an argument is missing, the device id is 32
+ * characters or more, or the key is not 16 characters.  It returned nothing
+ * until the C core came in; callers that ignore the result may go on
+ * doing so (POLICIES 3.10).
  */
-void tuya_set_credentials(tuya_device_t *dev, const char *device_id,
-                          const char *local_key);
+int tuya_set_credentials(tuya_device_t *dev, const char *device_id,
+                         const char *local_key);
 
 /*
  * Credential getters (for FFI callers that need them).

@@ -115,7 +115,7 @@ static int ok(tuya_device_t *d)
 	return TUYA_OK;
 }
 
-const char *tuya_version(void)     { return "0.3.0"; }
+const char *tuya_version(void)     { return PACKAGE_VERSION; }
 int         tuya_abi_version(void) { return 1; }
 
 const char *tuya_errstr(int err)
@@ -375,6 +375,60 @@ static int negotiate(tuya_device_t *d)
 
 int tuya_connect_port(tuya_device_t *d, const char *host, int port)
 {
+	int rc = tuya_connect_tcp(d, host, port);
+
+	if (rc != TUYA_OK) return rc;
+	return tuya_negotiate(d);
+}
+
+int tuya_negotiate(tuya_device_t *d)
+{
+	int rc;
+
+	if (!d) return TUYA_ERR_INVAL;
+	if (!d->connected) return fail(d, TUYA_ERR_STATE);
+	rc = negotiate(d);
+	if (rc != TUYA_OK) { tuya_disconnect(d); return fail(d, rc); }
+	return ok(d);
+}
+
+int tuya_session_begin(tuya_device_t *d)
+{
+	int n;
+
+	if (!d) return TUYA_ERR_INVAL;
+	if (!d->connected) return fail(d, TUYA_ERR_STATE);
+	if (!d->fc.ops->session_start) {
+		d->fc.session = TUYA_SESSION_ESTABLISHED;
+		return ok(d);
+	}
+	n = d->fc.ops->session_start(&d->fc, d->wire, (int)sizeof d->wire);
+	if (n < 0) return fail(d, n);
+	if (sock_send_traced(d, d->wire, n) != n) return fail(d, TUYA_ERR_IO);
+	return ok(d);
+}
+
+int tuya_session_end(tuya_device_t *d, const unsigned char *in, int len)
+{
+	int n;
+
+	if (!d || !in) return TUYA_ERR_INVAL;
+	if (!d->connected) return fail(d, TUYA_ERR_STATE);
+	if (!d->fc.ops->session_finish) {
+		d->fc.session = TUYA_SESSION_ESTABLISHED;
+		return ok(d);
+	}
+	if (d->fc.session != TUYA_SESSION_STARTING)
+		return fail(d, TUYA_ERR_STATE);
+	n = d->fc.ops->session_finish(&d->fc, in, len,
+	                              d->wire, (int)sizeof d->wire);
+	if (n < 0) return fail(d, n);
+	if (sock_send_traced(d, d->wire, n) != n) return fail(d, TUYA_ERR_IO);
+	return ok(d);
+}
+
+int tuya_connect_tcp(tuya_device_t *d, const char *host, int port)
+{
 	int rc;
 
 	if (!d || !host) return TUYA_ERR_INVAL;
@@ -397,9 +451,6 @@ int tuya_connect_port(tuya_device_t *d, const char *host, int port)
 	d->sockstate = TUYA_SOCK_CONNECTED;
 	d->fc.session = TUYA_SESSION_INVALID;
 	d->fc.seqno = 0;
-
-	rc = negotiate(d);
-	if (rc != TUYA_OK) { tuya_disconnect(d); return fail(d, rc); }
 	return ok(d);
 }
 
@@ -648,6 +699,8 @@ static int exchange(tuya_device_t *d, enum tuya_command cmd, const char *dps)
 			 * are empty so we keep reading until deadline.
 			 * Each attempt gets a fresh timeout (original uses
 			 * 30 s per receive; we use the device timeout). */
+			int acked = 0;          /* an empty frame came back */
+
 			for (int r = 0; r < recv_attempts; r++) {
 				int64_t att_deadline;
 				tuya_sleep_ms(200);
@@ -656,12 +709,23 @@ static int exchange(tuya_device_t *d, enum tuya_command cmd, const char *dps)
 					int code = 0;
 
 					n = next_frame(d, att_deadline);
+					if (n == TUYA_ERR_TIMEOUT && acked && !is_query) {
+						/* a write the device acked and
+						   did not answer: it changed
+						   nothing to report (a value set
+						   to what it was) */
+						d->jsonlen = 0;
+						d->json[0] = '\0';
+						result_clear(d);
+						return ok(d);
+					}
 					if (n < 0) { rc = n; break; }
 
 					rc = d->fc.ops->decode(&d->fc, d->rx, n, d->json,
 					                       (int)sizeof d->json, &code, &used);
 					drop_frame(d, n);
 					if (rc >= 0) {
+						if (rc == 0) acked = 1;
 						/* an empty frame is an ack: the
 						   answer comes after it; but a
 						   heartbeat's answer is empty */

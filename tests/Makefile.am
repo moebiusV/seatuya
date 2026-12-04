@@ -12,16 +12,12 @@ conf_test_LDADD = $(top_builddir)/src/libseatuya.la
 # a pretend device for every protocol, on 127.0.0.1:6668 (fake/fakedev.c),
 # with the core's crypto (src/core)
 fakedev_SOURCES = fake/fakedev.c
-fakedev_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/core
+fakedev_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/core -I$(top_srcdir)/include
 fakedev_LDADD = $(top_builddir)/src/libcore.la
 
 # the core's own tests, from seatuya2: its crypto against NIST and RFC
 # vectors, its frames in every protocol, its device against a forked fake
-# with the names src/Makefile.am gives the core's copies of three of v1's calls
-# until plan step C4
-CORE_TEST_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/core \
-	-Dtuya_set_credentials=tuya_core_set_credentials \
-	-Dtuya_disconnect=tuya_core_disconnect -Dtuya_version=tuya_core_version
+CORE_TEST_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/core -I$(top_srcdir)/include
 test_crypto_SOURCES = core/test_crypto.c
 test_crypto_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
 test_crypto_LDADD = $(top_builddir)/src/libcore.la
@@ -68,9 +64,8 @@ FUZZ_TIME = 120
 FUZZ_FLAGS = -g -O1 -std=c17 -fsanitize=fuzzer,address,undefined \
 	-fno-sanitize-recover=all
 CORE = $(top_srcdir)/src/core
-FUZZ_CPPFLAGS = -I$(top_builddir) -I$(CORE) -DCBC=0 -DCTR=0 \
-	-Dtuya_set_credentials=tuya_core_set_credentials \
-	-Dtuya_disconnect=tuya_core_disconnect -Dtuya_version=tuya_core_version
+FUZZ_CPPFLAGS = -I$(top_builddir) -I$(CORE) -I$(top_srcdir)/include \
+	-DCBC=0 -DCTR=0
 FUZZ_CORE = $(CORE)/crypto.c $(CORE)/frame.c $(CORE)/device.c $(CORE)/sa.c \
 	$(CORE)/plat_posix.c $(CORE)/var_$(core_var).c $(CORE)/vendor/aes.c \
 	$(CORE)/vendor/sha256.c $(CORE)/vendor/md5.c

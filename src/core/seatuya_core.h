@@ -1,7 +1,10 @@
-#ifndef SEATUYA_H
-#define SEATUYA_H
+#ifndef SEATUYA_CORE_H
+#define SEATUYA_CORE_H
 
 #include <stdint.h>
+
+/* the types and calls shared with v1's API, and v1's calls themselves */
+#include "seatuya.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -136,12 +139,7 @@ const char *tuya_errstr(int err);
  * folds it into its version list as "3.22", which conflates two
  * independent axes.
  */
-enum tuya_protocol {
-	TUYA_PROTO_V31 = 0,
-	TUYA_PROTO_V33,
-	TUYA_PROTO_V34,
-	TUYA_PROTO_V35
-};
+/* enum tuya_protocol: seatuya.h */
 
 
 /*
@@ -170,12 +168,7 @@ const char *tuya_protocol_name(enum tuya_protocol p);
 /*  Session and socket state                                          */
 /* ------------------------------------------------------------------ */
 
-enum tuya_session_state {
-	TUYA_SESSION_INVALID = 0,
-	TUYA_SESSION_STARTING,
-	TUYA_SESSION_FINALIZING,
-	TUYA_SESSION_ESTABLISHED
-};
+/* enum tuya_session_state: seatuya.h */
 
 /*
  * v1's states, with v1's values (seatuya.h; tuyapp's Tuya::TCP::Socket):
@@ -186,16 +179,7 @@ enum tuya_session_state {
  * v1's tuya_set_session_ready, RECEIVING from a send until a whole frame
  * has come back, then READY again.
  */
-enum tuya_socket_state {
-	TUYA_SOCK_NO_SUCH_HOST,
-	TUYA_SOCK_NO_SOCK_AVAIL,
-	TUYA_SOCK_FAILED,
-	TUYA_SOCK_DISCONNECTED,
-	TUYA_SOCK_CONNECTING,
-	TUYA_SOCK_CONNECTED,
-	TUYA_SOCK_READY,
-	TUYA_SOCK_RECEIVING
-};
+/* enum tuya_socket_state: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
@@ -398,7 +382,7 @@ const char *tuya_host(const tuya_device_t *dev);
 /*  Connection                                                        */
 /* ------------------------------------------------------------------ */
 
-enum { TUYA_DEFAULT_PORT = 6668 };
+/* TUYA_DEFAULT_PORT: seatuya.h */
 
 /*
  * Resolve host, connect (port defaults to TUYA_DEFAULT_PORT when 0),
@@ -444,11 +428,8 @@ int tuya_errno(const tuya_device_t *dev);
 /*  Timing and retry                                                  */
 /* ------------------------------------------------------------------ */
 
-enum {
-	TUYA_DEFAULT_TIMEOUT_MS  = 1000,
-	TUYA_DEFAULT_RETRY_LIMIT = 5,
-	TUYA_DEFAULT_RETRY_DELAY_MS = 100
-};
+/* TUYA_DEFAULT_RETRY_LIMIT and TUYA_DEFAULT_RETRY_DELAY_MS: seatuya.h */
+enum { TUYA_DEFAULT_TIMEOUT_MS = 1000 };
 
 /*
  * Round-trip timeout in milliseconds.  A call that would otherwise
@@ -613,53 +594,7 @@ int tuya_set_double(tuya_device_t *dev, uint16_t dp, double value);
  * is taken from the handle in every case.
  */
 
-enum tuya_command {
-	TUYA_CMD_UDP                      = 0,
-	TUYA_CMD_AP_CONFIG                = 1,
-	TUYA_CMD_ACTIVE                   = 2,
-	TUYA_CMD_BIND                     = 3,
-	TUYA_CMD_RENAME_GW                = 4,
-	TUYA_CMD_RENAME_DEVICE            = 5,
-	TUYA_CMD_UNBIND                   = 6,
-	TUYA_CMD_CONTROL                  = 7,
-	TUYA_CMD_STATUS                   = 8,
-	TUYA_CMD_HEART_BEAT               = 9,
-	TUYA_CMD_DP_QUERY                 = 10,
-	TUYA_CMD_QUERY_WIFI               = 11,
-	TUYA_CMD_TOKEN_BIND               = 12,
-	TUYA_CMD_CONTROL_NEW              = 13,
-	TUYA_CMD_ENABLE_WIFI              = 14,
-	TUYA_CMD_DP_QUERY_NEW             = 16,
-	TUYA_CMD_SCENE_EXECUTE            = 17,
-	TUYA_CMD_UPDATEDPS                = 18,
-	TUYA_CMD_UDP_NEW                  = 19,
-	TUYA_CMD_AP_CONFIG_NEW            = 20,
-	TUYA_CMD_GET_LOCAL_TIME           = 28,
-	TUYA_CMD_WEATHER_OPEN             = 32,
-	TUYA_CMD_WEATHER_DATA             = 33,
-	TUYA_CMD_STATE_UPLOAD_SYN         = 34,
-	TUYA_CMD_STATE_UPLOAD_SYN_RECV    = 35,
-	TUYA_CMD_HEART_BEAT_STOP          = 37,
-	TUYA_CMD_STREAM_TRANS             = 38,
-	TUYA_CMD_GET_WIFI_STATUS          = 43,
-	TUYA_CMD_WIFI_CONNECT_TEST        = 44,
-	TUYA_CMD_GET_MAC                  = 45,
-	TUYA_CMD_GET_IR_STATUS            = 46,
-	TUYA_CMD_IR_TX_RX_TEST            = 47,
-	TUYA_CMD_LAN_GW_ACTIVE            = 240,
-	TUYA_CMD_LAN_SUB_DEV_REQUEST      = 241,
-	TUYA_CMD_LAN_DELETE_SUB_DEV       = 242,
-	TUYA_CMD_LAN_REPORT_SUB_DEV       = 243,
-	TUYA_CMD_LAN_SCENE                = 244,
-	TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG = 245,
-	TUYA_CMD_LAN_PUBLISH_APP_CONFIG   = 246,
-	TUYA_CMD_LAN_EXPORT_APP_CONFIG    = 247,
-	TUYA_CMD_LAN_PUBLISH_SCENE_PANEL  = 248,
-	TUYA_CMD_LAN_REMOVE_GW            = 249,
-	TUYA_CMD_LAN_CHECK_GW_UPDATE      = 250,
-	TUYA_CMD_LAN_GW_UPDATE            = 251,
-	TUYA_CMD_LAN_SET_GW_CHANNEL       = 252
-};
+/* enum tuya_command: seatuya.h */
 
 /*
  * Build an encrypted frame into a caller buffer.  payload may be
@@ -847,4 +782,4 @@ int tuya_cloud_use_https(tuya_cloud_t *c);
 }
 #endif
 
-#endif /* SEATUYA_H */
+#endif /* SEATUYA_CORE_H */

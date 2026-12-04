@@ -441,6 +441,12 @@ int main(void)
 				n = dev_response(reply, 0, outb);
 				send(c, outb, (size_t)n, 0);
 			}
+
+			/* request 6: CONTROL, answered by the ack alone, as a
+			   device answers a write that changes nothing */
+			n = (int)recv(c, in, sizeof in, 0);
+			n = dev_ack(outb);
+			send(c, outb, (size_t)n, 0);
 			/* hold the line until the client has read it all */
 			n = (int)recv(c, in, sizeof in, 0);
 			close(c);
@@ -508,6 +514,11 @@ int main(void)
 			       tuya_dp_int_at(d, 0), 1);
 			setlocale(LC_NUMERIC, "C");
 		}
+
+		ck_int("a write answered by the ack alone succeeds",
+		       tuya_set_int(d, 2, 580), TUYA_OK);
+		ck_int("and reports nothing", tuya_dp_count(d), 0);
+		ck("with an empty answer", tuya_status_json(d) == NULL);
 
 		tuya_disconnect(d);
 		ck_int("fd gone after disconnect", (long)tuya_fd(d), -1L);

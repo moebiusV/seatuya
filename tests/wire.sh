@@ -18,7 +18,18 @@ fi
 
 logs=$(mktemp -d) || exit 1
 trap 'rm -r "$logs"' EXIT
-./test_wire ./fakedev "$srcdir/wire.conf" "$logs" > wire.out 2>&1 || { echo "FAIL: test_wire exited $?"; exit 1; }
+# a run takes about a minute; one that takes five has hung somewhere, and
+# make check must not hang with it: the last line of wire.out says where
+if command -v timeout > /dev/null 2>&1; then limit="timeout 300"; else limit=; fi
+$limit ./test_wire ./fakedev "$srcdir/wire.conf" "$logs" > wire.out 2>&1 || {
+	rc=$?
+	if [ "$rc" = 124 ]; then
+		echo "FAIL: test_wire hung; its last line: $(tail -1 wire.out)"
+	else
+		echo "FAIL: test_wire exited $rc"
+	fi
+	exit 1
+}
 if grep -q 'the fake did not start' wire.out; then
 	echo "wire.sh: the fake could not listen on 6668; skipped"
 	exit 77

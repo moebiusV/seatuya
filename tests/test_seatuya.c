@@ -106,19 +106,34 @@ test_credentials(void)
 	check("ip initially NULL",
 	      tuya_get_ip(dev) == NULL);
 
-	/* Set credentials */
-	tuya_set_credentials(dev, "test_dev_id", "test_local_key");
+	/* Set credentials (a local key is an AES-128 key: 16 characters) */
+	check("set returns 0",
+	      tuya_set_credentials(dev, "test_dev_id", "test_local_key16") == 0);
 	check("device_id set correctly",
 	      strcmp(tuya_get_device_id(dev), "test_dev_id") == 0);
 	check("local_key set correctly",
-	      strcmp(tuya_get_local_key(dev), "test_local_key") == 0);
+	      strcmp(tuya_get_local_key(dev), "test_local_key16") == 0);
 
 	/* Overwrite credentials */
-	tuya_set_credentials(dev, "new_id", "new_key");
+	tuya_set_credentials(dev, "new_id", "new_key_16_chars");
 	check("device_id updated",
 	      strcmp(tuya_get_device_id(dev), "new_id") == 0);
 	check("local_key updated",
-	      strcmp(tuya_get_local_key(dev), "new_key") == 0);
+	      strcmp(tuya_get_local_key(dev), "new_key_16_chars") == 0);
+
+	/* Refused, and the credentials kept: a key no device could use, a
+	   missing one, an id too long */
+	check("a 7-character key refused",
+	      tuya_set_credentials(dev, "other", "new_key") == -1);
+	check("a missing key refused",
+	      tuya_set_credentials(dev, "other", NULL) == -1);
+	check("a 32-character id refused",
+	      tuya_set_credentials(dev, "0123456789abcdef0123456789abcdef",
+	                           "new_key_16_chars") == -1);
+	check("device_id kept",
+	      strcmp(tuya_get_device_id(dev), "new_id") == 0);
+	check("local_key kept",
+	      strcmp(tuya_get_local_key(dev), "new_key_16_chars") == 0);
 
 	tuya_destroy(dev);
 }

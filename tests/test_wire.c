@@ -11,8 +11,9 @@
  * frame, and every CRC, is the same on every run; the library's own
  * clock, in a payload it makes, is shown as "t":"T".
  *
- * What it found in v1 on its first run (2026-12-03), pinned here as v1
- * does it, to be fixed when the C core comes in (plan step C4):
+ * What it found in v1 on its first run (2026-12-03), pinned then as v1
+ * did it, and fixed when v1's calls went over the C core (plan step C4,
+ * the same day; NEWS says what changed in wire.expected and why):
  *   - 3.1 answers carry the first byte of the frame's CRC after the
  *     JSON (deps/tuyapp/src/tuyaAPI31.cpp:174 appends payloadSize + 1);
  *     an answer of two frames carries one each.
@@ -22,7 +23,12 @@
  *     old count when nothing comes (deps/tuyapp/src/tuyaTCP.cpp:303-336).
  *     The test makes that call in a child process and reports "hangs".
  *   - a write to a connection the device has closed kills the caller
- *     with SIGPIPE: v1 never ignores it.  The test ignores it itself.  tests/wire.sh compares that with tests/wire.expected,
+ *     with SIGPIPE: v1 never ignores it.  The test ignores it itself
+ *     (the core now ignores SIGPIPE for the process when a handle is
+ *     made: src/core/plat_posix.c, tuya_plat_init).
+ *   - 3.1 frames were signed with 24 characters of the MD5 digest, not
+ *     the 16 devices use; 3.4 controls lacked their "3.4" header; a new
+ *     3.5 handle had session state 1 where the others had 0.  tests/wire.sh compares that with tests/wire.expected,
  * which pins what the library does.  It was written from v1 (C++ over
  * tuyapp) on 2026-12-03, before the C core replaced tuyapp: whatever
  * changes in it is a change in what the library does, to be explained.

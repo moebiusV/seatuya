@@ -7,7 +7,7 @@ typedef struct tuya_device tuya_device_t;
 tuya_device_t *tuya_create(const char *device_id,const char *address,const char *local_key,const char *version);
 tuya_device_t *tuya_alloc(const char *version);
 void tuya_destroy(tuya_device_t *dev);
-void tuya_set_credentials(tuya_device_t *dev,const char *device_id,const char *local_key);
+int tuya_set_credentials(tuya_device_t *dev,const char *device_id,const char *local_key);
 const char *tuya_get_device_id(tuya_device_t *dev);
 const char *tuya_get_local_key(tuya_device_t *dev);
 const char *tuya_get_ip(tuya_device_t *dev);

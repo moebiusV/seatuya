@@ -1,5 +1,34 @@
 Next release (unreleased)
 -------------------------
+- seatuya is C: v1's calls (seatuya.h) stand on the C core (src/compat.c),
+  and seatuya.cpp and tuyapp are gone from the library.  The calls keep
+  their names, arguments and meaning, and the library exports the same 57
+  names (an export list, src/seatuya.sym, now says which).  One
+  declaration changed, as decided (POLICIES 3.10): tuya_set_credentials
+  returns int, 0 or -1, and refuses a local key that is not 16 characters
+  (an AES-128 key; no device has another), keeping the old credentials.
+  What changed on the wire, where v1 departed from what devices do
+  (tests/wire.expected):
+  - 3.1 answers no longer carry the first byte of the frame's CRC after
+    the JSON; 3.1 frames are signed with 16 characters of the MD5 digest,
+    as devices sign, not 24.
+  - tuya_heartbeat answers: "" (the device's answer is empty).  v1 hung
+    for ever in 3.1 and 3.3 and returned NULL in 3.4 and 3.5, after three
+    needless reconnects.
+  - 3.4 controls carry their "3.4" header.
+  - A new 3.5 handle has session state 0, as the others do, not 1.
+  - After tuya_reconnect a 3.1 or 3.3 handle's session is ESTABLISHED (3),
+    as after tuya_create; v1 said 3 after create and 0 after reconnect for
+    the same connection.
+  Every call that returns a JSON string returns NULL when the exchange
+  failed, and "" when the device answered with nothing: a heartbeat, or a
+  write that changed nothing, which a device acknowledges and does not
+  report (v1 retried such a write and then returned NULL).
+  tuya_get_last_error gives the core's code (0, or a negative TUYA_ERR_*)
+  where tuyapp gave errno.  The key given to tuya_build_message,
+  tuya_decode_message and the negotiation calls must be the handle's: the
+  core keeps one key per handle and refuses another (v1 used it for that
+  one message).
 - make fuzz: a libFuzzer target (clang, ASan, UBSan) for everything the
   core reads off the network: frame sizes, the four versions' decoders,
   the 3.4 and 3.5 negotiation replies and the dps walker, with frames
