@@ -92,3 +92,11 @@ tuya_set_bool
 tuya_set_int
 tuya_set_str
 tuya_set_double
+tuya_frame_build
+tuya_frame_decode
+tuya_send_raw
+tuya_recv_raw
+tuya_recv_frame
+tuya_readable
+tuya_writable
+tuya_set_trace

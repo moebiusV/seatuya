@@ -334,73 +334,9 @@ const char *tuya_entity_error(tuya_device_t *dev);
 /*  Raw frame access                                                  */
 /* ------------------------------------------------------------------ */
 
-/*
- * Escape hatch for commands this API does not model, for replaying
- * captures, and for testing.  Kept deliberately small.  The local key
- * is taken from the handle in every case.
- */
-
-/* enum tuya_command: seatuya.h */
-
-/*
- * Build an encrypted frame into a caller buffer.  payload may be
- * NULL, in which case the standard payload for cmd is generated from
- * the handle's device id.  Returns the frame length in bytes, or a
- * negative TUYA_ERR_* -- TUYA_ERR_NOSPACE if cap is too small.
- */
-int tuya_frame_build(tuya_device_t *dev,
-                     enum tuya_command cmd,
-                     const char *payload,
-                     unsigned char *out, int cap);
-
-/*
- * Decrypt and parse a received frame, replacing the result set.
- * Returns TUYA_OK, or TUYA_ERR_CRYPTO / TUYA_ERR_PROTOCOL.
- */
-int tuya_frame_decode(tuya_device_t *dev,
-                      const unsigned char *in, int len);
-
-/*
- * Raw socket I/O.  Return bytes transferred, or a negative
- * TUYA_ERR_*.  A short read is not an error; TUYA_ERR_AGAIN in
- * non-blocking mode means no data yet.  tuya_recv_raw() first gives
- * back any bytes an exchange read beyond the frame it wanted.
- */
-/* Optional wire trace for debugging: cb is called with each frame as it
- * is sent (tx=1) or received (tx=0), buffer and length -- the raw
- * on-wire bytes (encrypted for 3.x).  Pass NULL to disable. */
-void tuya_set_trace(tuya_device_t *dev,
-        void (*cb)(void *ctx, int tx, const unsigned char *buf, int len),
-        void *ctx);
-
-int tuya_send_raw(tuya_device_t *dev, const unsigned char *buf, int len);
-int tuya_recv_raw(tuya_device_t *dev, unsigned char *buf, int cap);
-
-/*
- * Receive one whole frame into buf, joining it from as many reads as it
- * takes, and passing over frames shorter than minsize (an empty ack is 28
- * bytes in 3.1 and 3.3; v1's tuya_receive skipped reads under 30).
- * Returns the frame's length; TUYA_ERR_TIMEOUT when none came within the
- * timeout, or at once TUYA_ERR_AGAIN in non-blocking mode;
- * TUYA_ERR_NOSPACE when it is longer than cap, and then it stays for the
- * next call.  Frames after it in the same read wait for the next call.
- */
-int tuya_recv_frame(tuya_device_t *dev, unsigned char *buf, int cap,
-                    int minsize);
-
-/*
- * 1 when a receive would find something at once (bytes already read
- * count), or a send would not wait; 0 otherwise, and when not connected.
- * They never wait.
- */
-int tuya_readable(const tuya_device_t *dev);
-int tuya_writable(const tuya_device_t *dev);
-
-/*
- * Largest frame the library will build or accept.  A caller sizing a
- * buffer with this cannot receive TUYA_ERR_NOSPACE.
- */
-enum { TUYA_MAX_FRAME = 4096 };
+/* TUYA_MAX_FRAME, tuya_frame_build, tuya_frame_decode, tuya_send_raw,
+   tuya_recv_raw, tuya_recv_frame, tuya_readable, tuya_writable,
+   tuya_trace_fn, tuya_set_trace: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */

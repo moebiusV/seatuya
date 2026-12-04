@@ -200,6 +200,25 @@ seatuya \- C library for local control of Tuya smart devices
 .BI "int tuya_set_str(tuya_device_t *" dev ", uint16_t " dp ", const char *" value ");"
 .br
 .BI "int tuya_set_double(tuya_device_t *" dev ", uint16_t " dp ", double " value ");"
+.PP
+.BI "int tuya_frame_build(tuya_device_t *" dev ", enum tuya_command " cmd ","
+.BI "    const char *" payload ", unsigned char *" out ", int " cap ");"
+.br
+.BI "int tuya_frame_decode(tuya_device_t *" dev ", const unsigned char *" in ", int " len ");"
+.br
+.BI "int tuya_send_raw(tuya_device_t *" dev ", const unsigned char *" buf ", int " len ");"
+.br
+.BI "int tuya_recv_raw(tuya_device_t *" dev ", unsigned char *" buf ", int " cap ");"
+.br
+.BI "int tuya_recv_frame(tuya_device_t *" dev ", unsigned char *" buf ", int " cap ", int " minsize ");"
+.br
+.BI "int tuya_readable(const tuya_device_t *" dev ");"
+.br
+.BI "int tuya_writable(const tuya_device_t *" dev ");"
+.br
+.BI "typedef void (*tuya_trace_fn)(void *" ctx ", int " tx ", const unsigned char *" buf ", int " len ");"
+.br
+.BI "void tuya_set_trace(tuya_device_t *" dev ", tuya_trace_fn " cb ", void *" ctx ");"
 .SH DESCRIPTION
 .B seatuya
 is a C library with a stable C ABI for communicating with Tuya / Smart Life
@@ -598,6 +617,56 @@ one that is not finite
 and
 .BR tuya_set_double ()
 write one data point: begin, write, commit.
+.SS Raw frames (0.2.0)
+For commands this API does not model, replaying captures, and tests;
+the key is always the handle's, and no frame is longer than
+.B TUYA_MAX_FRAME
+(4096) bytes.
+.BR tuya_frame_build ()
+writes an encrypted frame of command
+.I cmd
+into
+.I out
+and returns its length
+.RB ( TUYA_ERR_NOSPACE
+when
+.I cap
+is too small); a NULL
+.I payload
+gives the command's usual one.
+.BR tuya_frame_decode ()
+decrypts a received frame and keeps its data points on the handle.
+.BR tuya_send_raw ()
+and
+.BR tuya_recv_raw ()
+move bytes as they are;
+.BR tuya_recv_frame ()
+gives one whole frame, joined from as many reads as it takes, and passes
+over those shorter than
+.I minsize
+(an empty acknowledgement is 28 bytes in 3.1 and 3.3); a frame longer
+than
+.I cap
+gives
+.B TUYA_ERR_NOSPACE
+and waits for the next call.
+.BR tuya_readable ()
+and
+.BR tuya_writable ()
+say, without waiting, whether a receive or a send would wait.
+.BR tuya_set_trace ()
+has
+.I cb
+called with every frame sent
+.RI ( tx
+1) and every received frame as it is used
+.RI ( tx
+0), the bytes as on the wire; the bytes of
+.BR tuya_recv_raw ()
+are not traced.
+.I cb
+runs inside the call on the handle and must not call the library on it;
+NULL turns the trace off.
 .SS Configuration files
 .BR tuya_conf_load ()
 reads

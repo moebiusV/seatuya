@@ -782,6 +782,70 @@ int tuya_set_str(tuya_device_t *dev, uint16_t dp, const char *value);
 int tuya_set_double(tuya_device_t *dev, uint16_t dp, double value);
 
 
+/* ------------------------------------------------------------------ */
+/*  Raw frames                                                        */
+/* ------------------------------------------------------------------ */
+
+/*
+ * For commands this API does not model, replaying captures, and tests.
+ * The key is always the handle's.  A frame is at most TUYA_MAX_FRAME
+ * bytes: a buffer of that size never gets TUYA_ERR_NOSPACE.
+ */
+enum { TUYA_MAX_FRAME = 4096 };
+
+/*
+ * An encrypted frame of command cmd into out (cap bytes): its length, or a
+ * status code (TUYA_ERR_NOSPACE when cap is too small).  payload NULL
+ * gives the command's usual payload for the handle's device.
+ */
+int tuya_frame_build(tuya_device_t *dev, enum tuya_command cmd,
+                     const char *payload, unsigned char *out, int cap);
+
+/*
+ * Decrypt and read a frame received, replacing the handle's data points
+ * with what it holds: TUYA_OK, TUYA_ERR_CRYPTO or TUYA_ERR_PROTOCOL.
+ */
+int tuya_frame_decode(tuya_device_t *dev, const unsigned char *in, int len);
+
+/*
+ * The socket, raw: the bytes moved, or a status code.  A short read is
+ * not an error; TUYA_ERR_AGAIN in non-blocking mode means nothing yet.
+ * tuya_recv_raw first gives back what an exchange read beyond its frame.
+ */
+int tuya_send_raw(tuya_device_t *dev, const unsigned char *buf, int len);
+int tuya_recv_raw(tuya_device_t *dev, unsigned char *buf, int cap);
+
+/*
+ * One whole frame into buf, joined from as many reads as it takes,
+ * passing over frames shorter than minsize (an empty acknowledgement is
+ * 28 bytes in 3.1 and 3.3): its length; TUYA_ERR_TIMEOUT when none came in
+ * time, TUYA_ERR_AGAIN at once in non-blocking mode; TUYA_ERR_NOSPACE when
+ * it is longer than cap, and then it waits for the next call, as do the
+ * frames that came after it.
+ */
+int tuya_recv_frame(tuya_device_t *dev, unsigned char *buf, int cap,
+                    int minsize);
+
+/*
+ * 1 when a receive would find something at once (bytes already read
+ * count) or a send would not wait; 0 otherwise and when not connected.
+ * They never wait.
+ */
+int tuya_readable(const tuya_device_t *dev);
+int tuya_writable(const tuya_device_t *dev);
+
+/*
+ * A wire trace, for debugging: cb is called with every frame as it is
+ * sent (tx 1) or as a received one is used (tx 0), the bytes as on the
+ * wire (encrypted from 3.3 on).  The bytes of tuya_recv_raw are not
+ * traced: they need not be frames.  cb is called inside the call on the
+ * handle and must not call the library on it.  NULL turns it off.
+ */
+typedef void (*tuya_trace_fn)(void *ctx, int tx, const unsigned char *buf,
+                              int len);
+void tuya_set_trace(tuya_device_t *dev, tuya_trace_fn cb, void *ctx);
+
+
 #ifdef __cplusplus
 }
 #endif

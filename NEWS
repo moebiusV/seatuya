@@ -1,5 +1,10 @@
 Next release (unreleased)
 -------------------------
+- New calls (0.2.0), beside v1's: raw frames and the wire trace.
+  TUYA_MAX_FRAME, tuya_frame_build, tuya_frame_decode, tuya_send_raw,
+  tuya_recv_raw, tuya_recv_frame, tuya_readable, tuya_writable, and
+  tuya_set_trace with its type tuya_trace_fn.  In seatuya.lsp the same,
+  frames as strings of bytes, and set-trace taking (fn (tx bytes) ...).
 - New calls (0.2.0), beside v1's: writing data points.  tuya_write_begin,
   tuya_write_bool, _int, _str, _double, tuya_write_commit (one CONTROL
   frame, the answer kept), tuya_write_abort; tuya_set_bool, _int, _str,

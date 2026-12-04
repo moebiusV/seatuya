@@ -120,6 +120,14 @@
 (import LIB "tuya_set_int" "int" "void*" "unsigned short int" "int")
 (import LIB "tuya_set_str" "int" "void*" "unsigned short int" "char*")
 (import LIB "tuya_set_double" "int" "void*" "unsigned short int" "double")
+(import LIB "tuya_frame_build" "int" "void*" "int" "void*" "void*" "int")
+(import LIB "tuya_frame_decode" "int" "void*" "void*" "int")
+(import LIB "tuya_send_raw" "int" "void*" "void*" "int")
+(import LIB "tuya_recv_raw" "int" "void*" "void*" "int")
+(import LIB "tuya_recv_frame" "int" "void*" "void*" "int" "int")
+(import LIB "tuya_readable" "int" "void*")
+(import LIB "tuya_writable" "int" "void*")
+(import LIB "tuya_set_trace" "void" "void*" "void*" "void*")
 
 ;; ---- constants: command types ----
 
@@ -195,6 +203,8 @@
 (constant 'SOCK_RECEIVING     7)
 
 ;; ---- constants: misc ----
+
+(constant 'MAX_FRAME 4096)   ; TUYA_MAX_FRAME: no frame is longer
 
 (constant 'DEFAULT_PORT   6668)
 (constant 'BUFSIZE        1024)
@@ -535,6 +545,48 @@
 (define (set-dp dev dp value)
   "Write one data point, its value by type as tuya:write takes it."
   (tuya:write dev (list (list dp value))))
+
+;; ---- the 0.2.0 calls: raw frames and the wire trace ----
+
+(define (frame-build dev cmd (payload nil))
+  "An encrypted frame of command CMD (CMD_*), its payload PAYLOAD or, when
+   nil, the command's usual one; the frame's bytes, or nil."
+  (letn (buf (dup "\000" MAX_FRAME)
+         n   (tuya_frame_build dev cmd (or payload 0) buf MAX_FRAME))
+    (if (> n 0) (slice buf 0 n) nil)))
+
+(define (frame-decode dev frame)
+  "Decrypt a received frame and keep its data points; a status code."
+  (tuya_frame_decode dev frame (length frame)))
+
+(define (send-raw dev bytes)
+  "Send BYTES as they are; how many went, or a status code."
+  (tuya_send_raw dev bytes (length bytes)))
+
+(define (recv-raw dev (cap MAX_FRAME))
+  "What bytes there are, up to CAP; nil when none or on failure."
+  (letn (buf (dup "\000" cap) n (tuya_recv_raw dev buf cap))
+    (if (> n 0) (slice buf 0 n) nil)))
+
+(define (recv-frame dev (minsize 0))
+  "One whole frame, passing over those shorter than MINSIZE; nil when none
+   came in time (tuya:errno says why)."
+  (letn (buf (dup "\000" MAX_FRAME) n (tuya_recv_frame dev buf MAX_FRAME minsize))
+    (if (> n 0) (slice buf 0 n) nil)))
+
+(define (readable dev) (= (tuya_readable dev) 1))
+(define (writable dev) (= (tuya_writable dev) 1))
+
+;; The trace: newLISP's callbacks are global, so one handler serves every
+;; handle it is set on.  (tuya:set-trace dev (fn (tx bytes) ...)), tx 1
+;; for a frame sent and 0 for one received; (tuya:set-trace dev nil) stops it.
+(define trace-handler nil)
+(define (trace-hook ctx tx buf len)
+  (if trace-handler (trace-handler tx (first (unpack (string "s" len) buf)))))
+(define (set-trace dev handler)
+  "Call HANDLER with (tx bytes) for every frame on DEV; nil stops it."
+  (set 'trace-handler handler)
+  (tuya_set_trace dev (if handler (callback 'trace-hook "void" "void*" "int" "void*" "int") 0) 0))
 
 ;; ---- configuration files (seatuya.conf(5), tinytuya.json(5)) ----
 ;; Read by the parsers hbnf generates in libseatuya; nothing is parsed here.

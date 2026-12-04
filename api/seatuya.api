@@ -1980,3 +1980,190 @@ args = [
   { type = "double", name = "value" },
 ]
 joined = true
+
+[[item]]
+kind = "section"
+title = "Raw frames"
+
+[[item]]
+kind = "comment"
+text = '''
+For commands this API does not model, replaying captures, and tests.
+The key is always the handle's.  A frame is at most TUYA_MAX_FRAME
+bytes: a buffer of that size never gets TUYA_ERR_NOSPACE.'''
+
+[[item]]
+kind = "const"
+name = "TUYA_MAX_FRAME"
+value = 4096
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+An encrypted frame of command cmd into out (cap bytes): its length, or a
+status code (TUYA_ERR_NOSPACE when cap is too small).  payload NULL
+gives the command's usual payload for the handle's device.'''
+
+[[item]]
+kind = "call"
+name = "tuya_frame_build"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "an encrypted frame for a command, into the caller's buffer"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "enum tuya_command", name = "cmd" },
+  { type = "const char *", name = "payload" },
+  { type = "unsigned char *", name = "out" },
+  { type = "int", name = "cap" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Decrypt and read a frame received, replacing the handle's data points
+with what it holds: TUYA_OK, TUYA_ERR_CRYPTO or TUYA_ERR_PROTOCOL.'''
+
+[[item]]
+kind = "call"
+name = "tuya_frame_decode"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "decrypt a received frame and keep its data points"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const unsigned char *", name = "in" },
+  { type = "int", name = "len" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+The socket, raw: the bytes moved, or a status code.  A short read is
+not an error; TUYA_ERR_AGAIN in non-blocking mode means nothing yet.
+tuya_recv_raw first gives back what an exchange read beyond its frame.'''
+
+[[item]]
+kind = "call"
+name = "tuya_send_raw"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "send bytes as they are"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const unsigned char *", name = "buf" },
+  { type = "int", name = "len" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_recv_raw"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "receive what bytes there are"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "unsigned char *", name = "buf" },
+  { type = "int", name = "cap" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+One whole frame into buf, joined from as many reads as it takes,
+passing over frames shorter than minsize (an empty acknowledgement is
+28 bytes in 3.1 and 3.3): its length; TUYA_ERR_TIMEOUT when none came in
+time, TUYA_ERR_AGAIN at once in non-blocking mode; TUYA_ERR_NOSPACE when
+it is longer than cap, and then it waits for the next call, as do the
+frames that came after it.'''
+
+[[item]]
+kind = "call"
+name = "tuya_recv_frame"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "receive one whole frame"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "unsigned char *", name = "buf" },
+  { type = "int", name = "cap" },
+  { type = "int", name = "minsize" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+1 when a receive would find something at once (bytes already read
+count) or a send would not wait; 0 otherwise and when not connected.
+They never wait.'''
+
+[[item]]
+kind = "call"
+name = "tuya_readable"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "1 when a receive would not wait"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_writable"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "1 when a send would not wait"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+A wire trace, for debugging: cb is called with every frame as it is
+sent (tx 1) or as a received one is used (tx 0), the bytes as on the
+wire (encrypted from 3.3 on).  The bytes of tuya_recv_raw are not
+traced: they need not be frames.  cb is called inside the call on the
+handle and must not call the library on it.  NULL turns it off.'''
+
+[[item]]
+kind = "callback"
+name = "tuya_trace_fn"
+returns = "void"
+summary = "told of each frame sent or received"
+args = [
+  { type = "void *", name = "ctx" },
+  { type = "int", name = "tx" },
+  { type = "const unsigned char *", name = "buf" },
+  { type = "int", name = "len" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_set_trace"
+returns = "void"
+result = "none"
+since = "0.2.0"
+summary = "a function told of every frame, for debugging"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "tuya_trace_fn", name = "cb" },
+  { type = "void *", name = "ctx" },
+]
+joined = true

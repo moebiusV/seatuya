@@ -23,6 +23,8 @@ tuya_dp_type_at
 tuya_errno
 tuya_errstr
 tuya_fd
+tuya_frame_build
+tuya_frame_decode
 tuya_free
 tuya_free_string
 tuya_generate_payload
@@ -51,13 +53,17 @@ tuya_ping
 tuya_protocol
 tuya_protocol_name
 tuya_protocol_parse
+tuya_readable
 tuya_receive
 tuya_reconnect
 tuya_reconnect_rc
+tuya_recv_frame
+tuya_recv_raw
 tuya_refresh
 tuya_retry_delay
 tuya_retry_limit
 tuya_send
+tuya_send_raw
 tuya_session
 tuya_set_async_mode
 tuya_set_bool
@@ -74,6 +80,7 @@ tuya_set_retry_limit
 tuya_set_session_ready
 tuya_set_str
 tuya_set_timeout
+tuya_set_trace
 tuya_set_value_bool
 tuya_set_value_float
 tuya_set_value_int
@@ -85,6 +92,7 @@ tuya_timeout
 tuya_turn_off
 tuya_turn_on
 tuya_version
+tuya_writable
 tuya_write_abort
 tuya_write_begin
 tuya_write_bool

@@ -1078,8 +1078,7 @@ static void drop_frame(tuya_device_t *d, int n)
 	memmove(d->rx, d->rx + n, (size_t)d->rxlen);
 }
 
-void tuya_set_trace(tuya_device_t *d,
-        void (*cb)(void *ctx, int tx, const unsigned char *buf, int len),
+void tuya_set_trace(tuya_device_t *d, tuya_trace_fn cb,
         void *ctx)
 {
 	if (!d) return;
