@@ -18,6 +18,19 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- Perl: bindings/perl/SeatuyaFFI.pm is made by genapi: every C
+  function attached as c_NAME with its exact types, and NAME, its
+  wrapper: out arguments returned in a list, bytes and buffers as
+  strings, arrays as array references, caller strings copied and freed
+  once, the trace callback a code reference kept while set; constants,
+  and each enum as a hash.  Seatuya.pm keeps v1's functions, constants
+  and Seatuya::tuya_* C functions (now freeing the strings they leaked;
+  tuya_free_string does nothing, and build_message, receive_frame and
+  decode_message, which handed C a Perl string for a pointer, work),
+  and adds Seatuya::Device (open, from_config, refresh, dps, get, set,
+  write in one frame, ping, frames, trace; closed by close or when it
+  goes), Seatuya::Config and Seatuya::Error, with POD.  Tested against
+  tests/fakedev, after perl -cw.
 - Lua (LuaJIT): bindings/lua/seatuya_ffi.lua is made by genapi: its
   ffi.cdef declarations and every call under its C name, out arguments
   returned as further values, bytes and buffers as strings, caller

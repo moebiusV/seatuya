@@ -26,6 +26,7 @@ static const struct {
 	{ "swift", bind_swift },
 	{ "swiftshim", bind_swiftshim },
 	{ "lua", bind_lua },
+	{ "perl", bind_perl },
 };
 
 bind_fn
@@ -41,7 +42,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua";
+	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl";
 }
 
 const char *

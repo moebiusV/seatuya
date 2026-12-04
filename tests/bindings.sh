@@ -175,6 +175,20 @@ lua_() {
 }
 lang lua luajit lua_
 
+# Perl: FFI::Platypus 2; every file must compile cleanly
+perl_() {
+	for f in SeatuyaFFI.pm Seatuya.pm example.pl; do
+		PERL5LIB="$BINDINGS/perl" perl -cw "$BINDINGS/perl/$f" 2>&1 | grep -v ' syntax OK$' |
+		    grep -v 'used only once: possible typo at .*XSLoader' | grep . && return 1
+	done
+	PERL5LIB="$BINDINGS/perl" perl "$srcdir/bindings/test_perl.pl"
+}
+if command -v perl >/dev/null 2>&1 && ! perl -MFFI::Platypus\ 2.00 -e1 2>/dev/null; then
+	echo "SKIP: perl (FFI::Platypus 2 is not installed)"
+else
+	lang perl perl perl_
+fi
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else
