@@ -5,27 +5,17 @@ EAPI=8
 
 inherit autotools
 
-DESCRIPTION="C wrapper library for tuyapp Tuya device communication"
+DESCRIPTION="C library for local Tuya device communication"
 HOMEPAGE="https://github.com/MAINTAINER/seatuya"
 SRC_URI="https://github.com/MAINTAINER/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 
-LICENSE="BSD-2 GPL-3+ MIT"
+LICENSE="ISC MIT Unlicense public-domain"
 SLOT="0"
 KEYWORDS="~amd64 ~x86 ~arm ~arm64"
 
-RDEPEND="
-	dev-libs/openssl:=
-	dev-libs/jsoncpp:=
-"
-DEPEND="${RDEPEND}"
-BDEPEND="
-	dev-vcs/git
-	virtual/pkgconfig
-"
 
 src_prepare() {
 	default
-	./fetch-deps.sh || die "fetch-deps.sh failed"
 	eautoreconf
 }
 

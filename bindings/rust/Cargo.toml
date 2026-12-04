@@ -3,7 +3,7 @@ name = "seatuya"
 version = "0.2.0"
 edition = "2021"
 description = "Rust FFI bindings for libseatuya — local control of Tuya smart devices"
-license = "BSD-2-Clause"
+license = "ISC"
 
 [dependencies]
 

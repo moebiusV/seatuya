@@ -6,11 +6,11 @@
 # customary to leave one space after the ':' except on the handy ruler line.
 
        |-----handy-ruler------------------------------------------------------|
-seatuya: seatuya (C wrapper for tuyapp Tuya device communication)
+seatuya: seatuya (C library for local Tuya device communication)
 seatuya:
-seatuya: seatuya is a C wrapper library for tuyapp, providing a pure C API
-seatuya: for local Tuya smart-device communication.  Supports protocol
-seatuya: versions 3.1, 3.3, 3.4, and 3.5.
+seatuya: seatuya is a C library for local communication with Tuya smart
+seatuya: devices, protocol versions 3.1, 3.3, 3.4 and 3.5, with a flat C
+seatuya: API made for foreign-function interfaces.  It needs libc alone.
 seatuya:
 seatuya: Homepage: https://github.com/MAINTAINER/seatuya
 seatuya:

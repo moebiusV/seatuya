@@ -12,6 +12,7 @@
 /m4/
 /stamp-h1
 Makefile
+!/dist/*/Makefile
 Makefile.in
 
 # Compiled objects

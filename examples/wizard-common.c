@@ -6,8 +6,7 @@
  * The HTTPS transport is provided by the TLS-backend-specific file
  * (wizard-https-libtls.c or wizard-https-openssl.c).
  *
- * Copyright (c) 2026, David Walther <david@clearbrookdistillery.com>
- * BSD-2-Clause
+ * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
  */
 
 #ifdef HAVE_CONFIG_H

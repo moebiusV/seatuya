@@ -2,10 +2,6 @@
 , stdenv
 , fetchFromGitHub
 , autoreconfHook
-, pkg-config
-, openssl
-, jsoncpp
-, git
 }:
 
 stdenv.mkDerivation rec {
@@ -21,30 +17,19 @@ stdenv.mkDerivation rec {
 
   nativeBuildInputs = [
     autoreconfHook
-    pkg-config
-    git
   ];
-
-  buildInputs = [
-    openssl
-    jsoncpp
-  ];
-
-  preConfigure = ''
-    ./fetch-deps.sh
-  '';
 
   doCheck = true;
 
   meta = with lib; {
-    description = "C wrapper library for tuyapp Tuya device communication";
+    description = "C library for local Tuya device communication";
     longDescription = ''
-      seatuya is a C wrapper library for tuyapp, providing a pure C API
-      for local Tuya smart-device communication.  Supports protocol
-      versions 3.1, 3.3, 3.4, and 3.5.
+      seatuya is a C library for local communication with Tuya smart
+      devices, protocol versions 3.1, 3.3, 3.4 and 3.5, with a flat C API
+      made for foreign-function interfaces.  It needs libc alone.
     '';
     homepage = "https://github.com/MAINTAINER/seatuya";
-    license = with licenses; [ bsd2 gpl3Plus mit ];
+    license = with licenses; [ isc mit unlicense publicDomain ];
     maintainers = [ ];
     platforms = platforms.unix;
   };

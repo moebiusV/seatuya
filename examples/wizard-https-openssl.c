@@ -4,8 +4,7 @@
  * Provides https_request() for seatuya-wizard.
  * Linked to produce the seatuya-wizard-openssl binary (fallback TLS backend).
  *
- * Copyright (c) 2026, David Walther <david@clearbrookdistillery.com>
- * BSD-2-Clause
+ * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
  */
 
 #include "wizard-common.h"

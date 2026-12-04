@@ -2,16 +2,15 @@
 pkgname=seatuya
 pkgver=0.1.0
 pkgrel=0
-pkgdesc="C wrapper library for tuyapp Tuya device communication"
+pkgdesc="C library for local Tuya device communication"
 url="https://github.com/MAINTAINER/seatuya"
 arch="all"
-license="BSD-2-Clause AND GPL-3.0-or-later AND MIT"
-makedepends="autoconf automake libtool pkgconf openssl-dev jsoncpp-dev git gcc g++"
+license="ISC AND MIT AND Unlicense AND LicenseRef-Public-Domain"
+makedepends="autoconf automake libtool gcc"
 subpackages="$pkgname-dev $pkgname-doc"
 source="$pkgname-$pkgver.tar.gz"
 
 build() {
-	./fetch-deps.sh
 	autoreconf -fi
 	./configure \
 		--build=$CBUILD \

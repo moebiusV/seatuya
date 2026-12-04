@@ -1,8 +1,7 @@
 /*
  * wizard-common.h — Shared declarations for seatuya-wizard.
  *
- * Copyright (c) 2026, David Walther <david@clearbrookdistillery.com>
- * BSD-2-Clause
+ * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
  */
 
 #ifndef WIZARD_COMMON_H

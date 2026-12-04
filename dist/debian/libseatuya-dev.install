@@ -1,5 +1,7 @@
-usr/include/seatuya.h
+usr/include/seatuya/seatuya.h
 usr/lib/*/libseatuya.so
 usr/share/man/man3/seatuya.3
+usr/share/man/man5/seatuya.api.5
 usr/share/man/man5/seatuya.conf.5
 usr/share/man/man5/tinytuya.json.5
+usr/share/seatuya
