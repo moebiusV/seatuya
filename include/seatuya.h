@@ -23,6 +23,62 @@ extern "C" {
 
 const char *tuya_version(void);
 
+/*
+ * ABI generation.  Incremented only when an existing symbol changes
+ * meaning or disappears; adding symbols does not bump it.  A binding
+ * may assert it at load time.
+ */
+int tuya_abi_version(void);
+
+
+/* ------------------------------------------------------------------ */
+/*  Status codes                                                      */
+/* ------------------------------------------------------------------ */
+
+/*
+ * What the calls that came in with 0.2.0 return: TUYA_OK, or one of these,
+ * all negative.  (v1's calls return bool, NULL or -1, and tuya_get_last_error
+ * an errno value, as they always have.)
+ *
+ *   TUYA_OK            ok
+ *   TUYA_ERR_INVAL     a bad argument from the caller
+ *   TUYA_ERR_NOMEM     out of memory
+ *   TUYA_ERR_STATE     the wrong state for the call, e.g. not connected
+ *   TUYA_ERR_RESOLVE   the host did not resolve
+ *   TUYA_ERR_CONNECT   the TCP connect failed
+ *   TUYA_ERR_TIMEOUT   no reply within the timeout
+ *   TUYA_ERR_IO        a send or receive failed in the middle of an exchange
+ *   TUYA_ERR_PROTOCOL  a frame did not parse
+ *   TUYA_ERR_CRYPTO    decryption failed; usually the wrong local key
+ *   TUYA_ERR_SESSION   3.4 or 3.5 session negotiation failed
+ *   TUYA_ERR_DEVICE    the device answered with an error
+ *   TUYA_ERR_NOSPACE   the caller's buffer is too small
+ *   TUYA_ERR_AGAIN     non-blocking, and nothing yet: try again later
+ */
+
+enum tuya_err {
+	TUYA_OK           = 0,
+	TUYA_ERR_INVAL    = -1,
+	TUYA_ERR_NOMEM    = -2,
+	TUYA_ERR_STATE    = -3,
+	TUYA_ERR_RESOLVE  = -4,
+	TUYA_ERR_CONNECT  = -5,
+	TUYA_ERR_TIMEOUT  = -6,
+	TUYA_ERR_IO       = -7,
+	TUYA_ERR_PROTOCOL = -8,
+	TUYA_ERR_CRYPTO   = -9,
+	TUYA_ERR_SESSION  = -10,
+	TUYA_ERR_DEVICE   = -11,
+	TUYA_ERR_NOSPACE  = -12,
+	TUYA_ERR_AGAIN    = -13
+};
+
+/*
+ * The words for a status code, e.g. "timed out".  Static storage; never
+ * NULL, "unknown error" for a value that is not one.
+ */
+const char *tuya_errstr(int err);
+
 
 /* ------------------------------------------------------------------ */
 /*  Tuya command types                                                */
@@ -254,6 +310,12 @@ enum tuya_protocol tuya_get_protocol(tuya_device_t *dev);
 enum tuya_session_state tuya_get_session_state(tuya_device_t *dev);
 enum tuya_socket_state tuya_get_socket_state(tuya_device_t *dev);
 int tuya_get_last_error(tuya_device_t *dev);
+
+/*
+ * The status code (enum tuya_err) of the last call on the handle that
+ * failed, or TUYA_OK when the last call succeeded.
+ */
+int tuya_errno(const tuya_device_t *dev);
 
 
 /* ------------------------------------------------------------------ */

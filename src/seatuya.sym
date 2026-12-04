@@ -1,4 +1,6 @@
 tuya_version
+tuya_abi_version
+tuya_errstr
 tuya_create
 tuya_alloc
 tuya_destroy
@@ -21,6 +23,7 @@ tuya_get_protocol
 tuya_get_session_state
 tuya_get_socket_state
 tuya_get_last_error
+tuya_errno
 tuya_set_async_mode
 tuya_is_socket_readable
 tuya_is_socket_writable

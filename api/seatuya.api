@@ -31,6 +31,87 @@ summary = "the library's version, \"0.1.0\""
 args = []
 
 [[item]]
+kind = "comment"
+text = '''
+ABI generation.  Incremented only when an existing symbol changes
+meaning or disappears; adding symbols does not bump it.  A binding
+may assert it at load time.'''
+
+[[item]]
+kind = "call"
+name = "tuya_abi_version"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "the ABI generation, raised only when a symbol changes meaning or goes"
+args = []
+joined = true
+
+[[item]]
+kind = "section"
+title = "Status codes"
+
+[[item]]
+kind = "comment"
+text = '''
+What the calls that came in with 0.2.0 return: TUYA_OK, or one of these,
+all negative.  (v1's calls return bool, NULL or -1, and tuya_get_last_error
+an errno value, as they always have.)
+
+  TUYA_OK            ok
+  TUYA_ERR_INVAL     a bad argument from the caller
+  TUYA_ERR_NOMEM     out of memory
+  TUYA_ERR_STATE     the wrong state for the call, e.g. not connected
+  TUYA_ERR_RESOLVE   the host did not resolve
+  TUYA_ERR_CONNECT   the TCP connect failed
+  TUYA_ERR_TIMEOUT   no reply within the timeout
+  TUYA_ERR_IO        a send or receive failed in the middle of an exchange
+  TUYA_ERR_PROTOCOL  a frame did not parse
+  TUYA_ERR_CRYPTO    decryption failed; usually the wrong local key
+  TUYA_ERR_SESSION   3.4 or 3.5 session negotiation failed
+  TUYA_ERR_DEVICE    the device answered with an error
+  TUYA_ERR_NOSPACE   the caller's buffer is too small
+  TUYA_ERR_AGAIN     non-blocking, and nothing yet: try again later'''
+
+[[item]]
+kind = "enum"
+name = "tuya_err"
+values = [
+  { name = "TUYA_OK", value = 0 },
+  { name = "TUYA_ERR_INVAL", value = -1 },
+  { name = "TUYA_ERR_NOMEM", value = -2 },
+  { name = "TUYA_ERR_STATE", value = -3 },
+  { name = "TUYA_ERR_RESOLVE", value = -4 },
+  { name = "TUYA_ERR_CONNECT", value = -5 },
+  { name = "TUYA_ERR_TIMEOUT", value = -6 },
+  { name = "TUYA_ERR_IO", value = -7 },
+  { name = "TUYA_ERR_PROTOCOL", value = -8 },
+  { name = "TUYA_ERR_CRYPTO", value = -9 },
+  { name = "TUYA_ERR_SESSION", value = -10 },
+  { name = "TUYA_ERR_DEVICE", value = -11 },
+  { name = "TUYA_ERR_NOSPACE", value = -12 },
+  { name = "TUYA_ERR_AGAIN", value = -13 },
+]
+
+[[item]]
+kind = "comment"
+text = '''
+The words for a status code, e.g. "timed out".  Static storage; never
+NULL, "unknown error" for a value that is not one.'''
+
+[[item]]
+kind = "call"
+name = "tuya_errstr"
+returns = "const char *"
+result = "static"
+since = "0.2.0"
+summary = "the words for a status code"
+args = [
+  { type = "int", name = "err" },
+]
+joined = true
+
+[[item]]
 kind = "section"
 title = "Tuya command types"
 
@@ -535,6 +616,24 @@ since = "0.1.0"
 summary = "the last error of the connection, an errno value"
 args = [
   { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+The status code (enum tuya_err) of the last call on the handle that
+failed, or TUYA_OK when the last call succeeded.'''
+
+[[item]]
+kind = "call"
+name = "tuya_errno"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "the status code of the handle's last failing call, TUYA_OK when it succeeded"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
 ]
 joined = true
 

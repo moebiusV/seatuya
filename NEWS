@@ -1,5 +1,15 @@
 Next release (unreleased)
 -------------------------
+- New calls (0.2.0), beside v1's: status codes.  enum tuya_err (TUYA_OK,
+  and TUYA_ERR_INVAL -1 to TUYA_ERR_AGAIN -13), tuya_errstr (their
+  words), tuya_errno (a handle's last failure), tuya_abi_version (1).  In
+  seatuya.lsp: tuya:OK, tuya:ERR_*, abi-version, errstr, errno.
+- seatuya.lsp read a C bool's whole register, so a false could come back
+  true (the bits above the bool's byte are the callee's); it reads the
+  low byte now.  tuya_set_credentials, tuya_build_message, tuya_send and
+  tuya_receive are imported with their C types, so their -1 is -1 and not
+  4294967295.  tests/calls.lsp checks both.
+- seatuya.api takes negative integers and a callback kind.
 - The export list (src/seatuya.sym) is written by make api from
   api/seatuya.api, like the header: the library exports the 48 calls the
   header declares and nothing else.  Nine internal helpers of the config

@@ -5,6 +5,12 @@ seatuya \- C library for local control of Tuya smart devices
 .B #include <seatuya/seatuya.h>
 .PP
 .BI "const char *tuya_version(void);"
+.br
+.BI "int tuya_abi_version(void);"
+.br
+.BI "const char *tuya_errstr(int " err ");"
+.br
+.BI "int tuya_errno(const tuya_device_t *" dev ");"
 .PP
 .BI "tuya_device_t *tuya_create(const char *" device_id ","
 .BI "    const char *" address ", const char *" local_key ","
@@ -14,7 +20,7 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "void tuya_destroy(tuya_device_t *" dev ");"
 .PP
-.BI "void tuya_set_credentials(tuya_device_t *" dev ","
+.BI "int tuya_set_credentials(tuya_device_t *" dev ","
 .BI "    const char *" device_id ", const char *" local_key ");"
 .br
 .BI "const char *tuya_get_device_id(tuya_device_t *" dev ");"
@@ -136,6 +142,68 @@ and
 .BR tuya_decode_message ()
 give full control over each step.
 Useful for pipelining, async workflows, or custom command types.
+.PP
+The calls that came in with 0.2.0 return an int status code,
+.B TUYA_OK
+(0) or a negative
+.BR TUYA_ERR_ *
+(see
+.BR "Status codes" ),
+and keep the code of the last failure on the handle.
+.SS Status codes
+.BR tuya_errstr ()
+gives the words for a status code, e.g. "timed out", in static
+storage; never NULL, and "unknown error" for a value that is not one.
+.BR tuya_errno ()
+gives the code of the last call on the handle that failed, or
+.B TUYA_OK
+when the last call succeeded.
+.BR tuya_abi_version ()
+gives the ABI generation, now 1: it is raised only when a symbol changes
+meaning or goes, so a binding may check it when it loads.
+The codes (enum tuya_err):
+.TP
+.BR TUYA_OK " (0)"
+success.
+.TP
+.BR TUYA_ERR_INVAL " (\-1)"
+a bad argument from the caller.
+.TP
+.BR TUYA_ERR_NOMEM " (\-2)"
+out of memory.
+.TP
+.BR TUYA_ERR_STATE " (\-3)"
+the wrong state for the call, e.g. not connected.
+.TP
+.BR TUYA_ERR_RESOLVE " (\-4)"
+the host did not resolve.
+.TP
+.BR TUYA_ERR_CONNECT " (\-5)"
+the TCP connect failed.
+.TP
+.BR TUYA_ERR_TIMEOUT " (\-6)"
+no reply within the timeout.
+.TP
+.BR TUYA_ERR_IO " (\-7)"
+a send or receive failed in the middle of an exchange.
+.TP
+.BR TUYA_ERR_PROTOCOL " (\-8)"
+a frame did not parse.
+.TP
+.BR TUYA_ERR_CRYPTO " (\-9)"
+decryption failed; usually the wrong local key.
+.TP
+.BR TUYA_ERR_SESSION " (\-10)"
+3.4 or 3.5 session negotiation failed.
+.TP
+.BR TUYA_ERR_DEVICE " (\-11)"
+the device answered with an error.
+.TP
+.BR TUYA_ERR_NOSPACE " (\-12)"
+the caller's buffer is too small.
+.TP
+.BR TUYA_ERR_AGAIN " (\-13)"
+non-blocking, and nothing yet: try again later.
 .SS Lifecycle
 .BR tuya_create ()
 creates a device handle, stores credentials, connects, and
@@ -351,6 +419,11 @@ returns the message size in bytes, or \-1 on error.
 and
 .BR tuya_receive ()
 return byte counts, or \-1 on error.
+.PP
+.BR tuya_set_credentials ()
+returns 0, or \-1 when an argument is missing, the device id is 32
+characters or more, or the key is not 16 characters; the credentials it
+had are kept.
 .SH EXAMPLES
 Connect to a device and turn on data point 1 (high-level API):
 .PP

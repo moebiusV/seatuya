@@ -18,12 +18,15 @@
                        "libseatuya.so")))
 
 ;; ---- raw imports ----
+;; Untyped, a call's result is the whole 64-bit register: right for
+;; pointers, but a C int of -1 reads as 4294967295.  The calls that return
+;; an int that may be negative are imported with their C types.
 
 (import LIB "tuya_version")
 (import LIB "tuya_create")
 (import LIB "tuya_alloc")
 (import LIB "tuya_destroy")
-(import LIB "tuya_set_credentials")
+(import LIB "tuya_set_credentials" "int" "void*" "char*" "char*")
 (import LIB "tuya_get_device_id")
 (import LIB "tuya_get_local_key")
 (import LIB "tuya_get_ip")
@@ -46,11 +49,11 @@
 (import LIB "tuya_is_socket_readable")
 (import LIB "tuya_is_socket_writable")
 (import LIB "tuya_set_session_ready")
-(import LIB "tuya_build_message")
+(import LIB "tuya_build_message" "int" "void*" "void*" "int" "char*" "char*")
 (import LIB "tuya_decode_message")
 (import LIB "tuya_generate_payload")
-(import LIB "tuya_send")
-(import LIB "tuya_receive")
+(import LIB "tuya_send" "int" "void*" "void*" "int")
+(import LIB "tuya_receive" "int" "void*" "void*" "int" "int")
 (import LIB "tuya_set_value_bool")
 (import LIB "tuya_set_value_int")
 (import LIB "tuya_set_value_string")
@@ -65,6 +68,13 @@
 (import LIB "tuya_conf_error")
 (import LIB "tuya_conf_get")
 (import LIB "tuya_conf_free")
+
+;; the calls that came in with 0.2.0, imported with their C types: they
+;; return int status codes that are negative on failure, which an untyped
+;; import would read as large positive numbers
+(import LIB "tuya_abi_version" "int")
+(import LIB "tuya_errstr" "char*" "int")
+(import LIB "tuya_errno" "int" "void*")
 
 ;; ---- constants: command types ----
 
@@ -144,9 +154,29 @@
 (constant 'DEFAULT_PORT   6668)
 (constant 'BUFSIZE        1024)
 
-;; ---- helper: convert C bool (int) to newLISP true/nil ----
+;; ---- constants: status codes (enum tuya_err), the 0.2.0 calls' results ----
 
-(define (bool? n) (if (!= n 0) true nil))
+(constant 'OK                0)
+(constant 'ERR_INVAL        -1)
+(constant 'ERR_NOMEM        -2)
+(constant 'ERR_STATE        -3)
+(constant 'ERR_RESOLVE      -4)
+(constant 'ERR_CONNECT      -5)
+(constant 'ERR_TIMEOUT      -6)
+(constant 'ERR_IO           -7)
+(constant 'ERR_PROTOCOL     -8)
+(constant 'ERR_CRYPTO       -9)
+(constant 'ERR_SESSION     -10)
+(constant 'ERR_DEVICE      -11)
+(constant 'ERR_NOSPACE     -12)
+(constant 'ERR_AGAIN       -13)
+
+;; ---- helper: convert a C bool to newLISP true/nil ----
+;; A C bool comes back in the low byte of the register; the bits above it
+;; are whatever the callee left there (on x86-64, a false from the C
+;; library read as -256 without the mask), so only the low byte is read.
+
+(define (bool? n) (if (!= (& n 0xff) 0) true nil))
 
 ;; ---- helper: extract malloc'd C string, free original ----
 
@@ -297,6 +327,20 @@
 (define (heartbeat dev)
   "Send a heartbeat to the device."
   (consume-cstr (tuya_heartbeat dev)))
+
+;; ---- status codes ----
+
+(define (abi-version)
+  "The ABI generation: raised only when a symbol changes meaning or goes."
+  (tuya_abi_version))
+
+(define (errstr code)
+  "The words for a status code (OK, ERR_*), e.g. \"timed out\"."
+  (get-string (tuya_errstr code)))
+
+(define (tuya:errno dev)
+  "The status code of the handle's last failing call; OK when it succeeded."
+  (tuya_errno dev))
 
 ;; ---- configuration files (seatuya.conf(5), tinytuya.json(5)) ----
 ;; Read by the parsers hbnf generates in libseatuya; nothing is parsed here.

@@ -50,7 +50,7 @@ AM_TESTS_ENVIRONMENT = SEATUYA_LIB=$(abs_top_builddir)/src/.libs/libseatuya.so \
 
 # the same through newLISP's FFI (seatuya.lsp: tuya:conf-*), when newlisp is installed
 if HAVE_NEWLISP
-TESTS += conf.lsp
+TESTS += conf.lsp calls.lsp
 LSP_LOG_COMPILER = $(NEWLISP)
 endif
 
@@ -77,7 +77,7 @@ fuzz: fuzz_frame
 	./fuzz_frame -max_total_time=$(FUZZ_TIME) fuzz-corpus/frame $(srcdir)/fuzz/frame
 .PHONY: fuzz
 
-EXTRA_DIST = conf.lsp conf core_wire.sh wire.sh wire.conf wire.expected abi.sh abi.decls \
+EXTRA_DIST = conf.lsp calls.lsp conf core_wire.sh wire.sh wire.conf wire.expected abi.sh abi.decls \
 	abi.symbols fuzz/fuzz_frame.c fuzz/frame
 
 CLEANFILES = wire.out fuzz_frame

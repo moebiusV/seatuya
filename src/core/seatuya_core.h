@@ -88,41 +88,7 @@ extern "C" {
  */
 const char *tuya_version(void);
 
-/*
- * ABI generation.  Incremented only when an existing symbol changes
- * meaning or disappears; adding symbols does not bump it.  A binding
- * may assert this at load time.
- */
-int tuya_abi_version(void);
-
-
-/* ------------------------------------------------------------------ */
-/*  Status codes                                                      */
-/* ------------------------------------------------------------------ */
-
-enum tuya_err {
-	TUYA_OK              =   0,
-
-	TUYA_ERR_INVAL       =  -1,  /* bad argument from the caller     */
-	TUYA_ERR_NOMEM       =  -2,
-	TUYA_ERR_STATE       =  -3,  /* wrong state, e.g. not connected  */
-	TUYA_ERR_RESOLVE     =  -4,  /* host did not resolve             */
-	TUYA_ERR_CONNECT     =  -5,  /* TCP connect failed               */
-	TUYA_ERR_TIMEOUT     =  -6,  /* no reply within the timeout      */
-	TUYA_ERR_IO          =  -7,  /* send/recv failed mid-exchange    */
-	TUYA_ERR_PROTOCOL    =  -8,  /* frame did not parse              */
-	TUYA_ERR_CRYPTO      =  -9,  /* decrypt failed; usually the key  */
-	TUYA_ERR_SESSION     = -10,  /* 3.4/3.5 negotiation failed       */
-	TUYA_ERR_DEVICE      = -11,  /* device answered with an error    */
-	TUYA_ERR_NOSPACE     = -12,  /* caller buffer too small          */
-	TUYA_ERR_AGAIN       = -13   /* non-blocking, retry later        */
-};
-
-/*
- * Human-readable form of a TUYA_ERR_* code.  Static storage; never
- * NULL, including for unrecognised values.
- */
-const char *tuya_errstr(int err);
+/* tuya_abi_version, enum tuya_err, tuya_errstr: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */
@@ -421,7 +387,7 @@ intptr_t tuya_fd(const tuya_device_t *dev);
 enum tuya_protocol tuya_protocol(const tuya_device_t *dev);
 enum tuya_session_state tuya_session(const tuya_device_t *dev);
 enum tuya_socket_state tuya_socket(const tuya_device_t *dev);
-int tuya_errno(const tuya_device_t *dev);
+/* tuya_errno: seatuya.h */
 
 
 /* ------------------------------------------------------------------ */

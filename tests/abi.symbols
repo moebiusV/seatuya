@@ -1,3 +1,4 @@
+tuya_abi_version
 tuya_alloc
 tuya_build_message
 tuya_conf_error
@@ -10,6 +11,8 @@ tuya_create
 tuya_decode_message
 tuya_destroy
 tuya_disconnect
+tuya_errno
+tuya_errstr
 tuya_free_string
 tuya_generate_payload
 tuya_get_device_id
