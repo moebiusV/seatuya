@@ -34,15 +34,11 @@ int tuya_sock_set_ready(tuya_device_t *dev);
 /* 1 when device22 remapping is on, else 0 (and for NULL) */
 int tuya_device22_enabled(const tuya_device_t *dev);
 /* For v1's calls (compat.c), which connect and negotiate apart:
-   tuya_connect_tcp is tuya_connect_port without the negotiation, the
-   session left INVALID; tuya_negotiate negotiates on a connected handle
+   tuya_negotiate negotiates on a handle connected by tuya_connect_tcp
    (3.4 and 3.5; the others are ESTABLISHED at once), disconnecting if it
-   fails; tuya_session_begin sends the opening frame, tuya_session_end
-   takes the device's reply (IN, LEN) and sends the closing one. */
-int tuya_connect_tcp(tuya_device_t *dev, const char *host, int port);
+   fails.  tuya_connect_tcp, tuya_session_begin and tuya_session_end are
+   public (seatuya.h, "The handshake, step by step"). */
 int tuya_negotiate(tuya_device_t *dev);
-int tuya_session_begin(tuya_device_t *dev);
-int tuya_session_end(tuya_device_t *dev, const unsigned char *in, int len);
 
 /* record ERR as the handle's last error (tuya_errno); returns ERR */
 int tuya_device_fail(tuya_device_t *dev, int err);

@@ -196,5 +196,34 @@
     (tuya:free d)
     (stop pid)))
 
+;; the handshake, step by step (tuyaprobe's calls), in 3.3, 3.4 and 3.5:
+;; with the right key the answer comes and the session is made; with a
+;; wrong one the fake keeps silent (what a real device does is for the
+;; live check, not this test)
+(dolist (v '("3.3" "3.4" "3.5"))
+  (dolist (k (list KEY "fedcba9876543210"))
+    (let (pid (fake v) d (tuya:new v) tag (string v (if (= k KEY) " right key" " wrong key")))
+      (tuya:set-credentials d DEV k)
+      (tuya:set-timeout d 1000)
+      (let (rc tuya:ERR_CONNECT)
+        (dotimes (i 50 (= rc tuya:OK))
+          (set 'rc (tuya:connect-tcp d "127.0.0.1"))
+          (if (!= rc tuya:OK) (sleep 100)))
+        (check (string tag " connect-tcp") rc tuya:OK))
+      (check (string tag " session after connect-tcp") (tuya:session d) tuya:SESSION_INVALID)
+      (check (string tag " session-begin") (tuya:session-begin d) tuya:OK)
+      (if (= v "3.3")
+        (check (string tag " 3.3 has no handshake") (tuya:session d) tuya:SESSION_ESTABLISHED)
+        (let (f (tuya:recv-frame d))
+          (if (= k KEY)
+            (begin
+              (check (string tag " answer") (true? f) true)
+              (check (string tag " session-end") (and f (tuya:session-end d f)) tuya:OK)
+              (check (string tag " established") (tuya:session d) tuya:SESSION_ESTABLISHED)
+              (check (string tag " refresh") (tuya:refresh d) tuya:OK))
+            (check (string tag " silence") (list f (tuya:errno d)) (list nil tuya:ERR_TIMEOUT)))))
+      (tuya:free d)
+      (stop pid))))
+
 (println failed " failed")
 (exit (if (= failed 0) 0 1))

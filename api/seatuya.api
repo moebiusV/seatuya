@@ -2205,3 +2205,69 @@ args = [
   { type = "void *", name = "ctx" },
 ]
 joined = true
+
+[[item]]
+kind = "section"
+title = "The handshake, step by step"
+
+[[item]]
+kind = "comment"
+text = '''
+For diagnosis (tuyaprobe), the 3.4 and 3.5 handshake that
+tuya_connect_port does in one call, a step at a time, so that a device
+that does not answer, one that answers, and one whose answer shows the
+key is wrong can be told apart:
+
+    tuya_connect_tcp(dev, host, 0);           connected, no session
+    tuya_session_begin(dev);                  the opening frame sent
+    n = tuya_recv_frame(dev, buf, sizeof buf, 0);
+                                              TUYA_ERR_TIMEOUT: silence
+    tuya_session_end(dev, buf, n);            TUYA_ERR_SESSION or
+                                              TUYA_ERR_CRYPTO: the key
+
+tuya_connect_tcp connects to port (TUYA_DEFAULT_PORT when 0) and keeps
+the host, and leaves the session TUYA_SESSION_INVALID.
+tuya_session_begin sends the opening frame (the session STARTING);
+tuya_session_end checks the device's answer and sends the closing frame
+(ESTABLISHED).  In 3.1 and 3.3, which have no handshake, both make the
+session ESTABLISHED at once and send nothing.'''
+
+[[item]]
+kind = "call"
+name = "tuya_connect_tcp"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "connect to a host and port without the handshake"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "host" },
+  { type = "int", name = "port" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_session_begin"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "send the handshake's opening frame"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_session_end"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "check the device's answer and send the closing frame"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const unsigned char *", name = "in" },
+  { type = "int", name = "len" },
+]
+joined = true

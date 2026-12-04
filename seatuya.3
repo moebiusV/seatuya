@@ -220,6 +220,12 @@ seatuya \- C library for local control of Tuya smart devices
 .BI "typedef void (*tuya_trace_fn)(void *" ctx ", int " tx ", const unsigned char *" buf ", int " len ");"
 .br
 .BI "void tuya_set_trace(tuya_device_t *" dev ", tuya_trace_fn " cb ", void *" ctx ");"
+.PP
+.BI "int tuya_connect_tcp(tuya_device_t *" dev ", const char *" host ", int " port ");"
+.br
+.BI "int tuya_session_begin(tuya_device_t *" dev ");"
+.br
+.BI "int tuya_session_end(tuya_device_t *" dev ", const unsigned char *" in ", int " len ");"
 .SH DESCRIPTION
 .B seatuya
 is a C library with a stable C ABI for communicating with Tuya / Smart Life
@@ -668,6 +674,48 @@ are not traced.
 .I cb
 runs inside the call on the handle and must not call the library on it;
 NULL turns the trace off.
+.SS The handshake, step by step (0.2.0)
+For diagnosis, the 3.4 and 3.5 handshake that
+.BR tuya_connect_port ()
+does in one call, a step at a time, so that a device that does not
+answer, one that answers, and one whose answer shows the key is wrong
+can be told apart (this is what
+.B tuyaprobe
+does):
+.PP
+.nf
+.RS
+tuya_connect_tcp(dev, host, 0);        /* connected, no session */
+tuya_session_begin(dev);               /* the opening frame sent */
+n = tuya_recv_frame(dev, buf, sizeof buf, 0);
+                                       /* TUYA_ERR_TIMEOUT: silence */
+tuya_session_end(dev, buf, n);         /* TUYA_ERR_SESSION or
+                                          TUYA_ERR_CRYPTO: the key */
+.RE
+.fi
+.PP
+.BR tuya_connect_tcp ()
+connects to
+.I host
+and
+.I port
+(TUYA_DEFAULT_PORT when 0), keeps the host, and leaves the session
+TUYA_SESSION_INVALID.
+.BR tuya_session_begin ()
+sends the opening frame (the session STARTING);
+.BR tuya_session_end ()
+checks the device's answer
+.RI ( in ,
+.IR len )
+and sends the closing frame (ESTABLISHED).
+In 3.1 and 3.3, which have no handshake, both make the session
+ESTABLISHED at once and send nothing.
+Each returns TUYA_OK or a status code.
+In newLISP:
+.BR tuya:connect-tcp ,
+.B tuya:session-begin
+and
+.BR tuya:session-end .
 .SS Configuration files
 .BR tuya_conf_load ()
 reads

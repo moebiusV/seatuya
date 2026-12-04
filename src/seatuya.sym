@@ -100,3 +100,6 @@ tuya_recv_frame
 tuya_readable
 tuya_writable
 tuya_set_trace
+tuya_connect_tcp
+tuya_session_begin
+tuya_session_end

@@ -1,5 +1,8 @@
 0.2.0 (unreleased)
 ------------------
+- New calls (0.2.0): the handshake a step at a time, for diagnosis
+  (tuyaprobe): tuya_connect_tcp, tuya_session_begin, tuya_session_end.
+  With them nothing v1's calls could do is lost to the 0.2.0 interface.
 - v1's calls are deprecated, not removed: 38 of the 48 are marked in
   seatuya.h ("/* deprecated: use tuya_open */") and in seatuya.3 with what
   to use instead, and stay until the author retires them.  Still current:

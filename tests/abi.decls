@@ -115,3 +115,6 @@ int tuya_readable(const tuya_device_t *dev);
 int tuya_writable(const tuya_device_t *dev);
 typedef void(*tuya_trace_fn)(void *ctx,int tx,const unsigned char *buf,int len);
 void tuya_set_trace(tuya_device_t *dev,tuya_trace_fn cb,void *ctx);
+int tuya_connect_tcp(tuya_device_t *dev,const char *host,int port);
+int tuya_session_begin(tuya_device_t *dev);
+int tuya_session_end(tuya_device_t *dev,const unsigned char *in,int len);

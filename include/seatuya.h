@@ -884,6 +884,35 @@ typedef void (*tuya_trace_fn)(void *ctx, int tx, const unsigned char *buf,
 void tuya_set_trace(tuya_device_t *dev, tuya_trace_fn cb, void *ctx);
 
 
+/* ------------------------------------------------------------------ */
+/*  The handshake, step by step                                       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * For diagnosis (tuyaprobe), the 3.4 and 3.5 handshake that
+ * tuya_connect_port does in one call, a step at a time, so that a device
+ * that does not answer, one that answers, and one whose answer shows the
+ * key is wrong can be told apart:
+ *
+ *     tuya_connect_tcp(dev, host, 0);           connected, no session
+ *     tuya_session_begin(dev);                  the opening frame sent
+ *     n = tuya_recv_frame(dev, buf, sizeof buf, 0);
+ *                                               TUYA_ERR_TIMEOUT: silence
+ *     tuya_session_end(dev, buf, n);            TUYA_ERR_SESSION or
+ *                                               TUYA_ERR_CRYPTO: the key
+ *
+ * tuya_connect_tcp connects to port (TUYA_DEFAULT_PORT when 0) and keeps
+ * the host, and leaves the session TUYA_SESSION_INVALID.
+ * tuya_session_begin sends the opening frame (the session STARTING);
+ * tuya_session_end checks the device's answer and sends the closing frame
+ * (ESTABLISHED).  In 3.1 and 3.3, which have no handshake, both make the
+ * session ESTABLISHED at once and send nothing.
+ */
+int tuya_connect_tcp(tuya_device_t *dev, const char *host, int port);
+int tuya_session_begin(tuya_device_t *dev);
+int tuya_session_end(tuya_device_t *dev, const unsigned char *in, int len);
+
+
 #ifdef __cplusplus
 }
 #endif

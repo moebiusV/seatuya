@@ -128,6 +128,9 @@
 (import LIB "tuya_readable" "int" "void*")
 (import LIB "tuya_writable" "int" "void*")
 (import LIB "tuya_set_trace" "void" "void*" "void*" "void*")
+(import LIB "tuya_connect_tcp" "int" "void*" "char*" "int")
+(import LIB "tuya_session_begin" "int" "void*")
+(import LIB "tuya_session_end" "int" "void*" "void*" "int")
 
 ;; ---- constants: command types ----
 
@@ -587,6 +590,21 @@
   "Call HANDLER with (tx bytes) for every frame on DEV; nil stops it."
   (set 'trace-handler handler)
   (tuya_set_trace dev (if handler (callback 'trace-hook "void" "void*" "int" "void*" "int") 0) 0))
+
+;; ---- the 0.2.0 calls: the handshake, step by step (for diagnosis) ----
+
+(define (connect-tcp dev host (port 0))
+  "Connect to HOST and PORT (6668 when 0) without the handshake; a status code."
+  (tuya_connect_tcp dev host port))
+
+(define (session-begin dev)
+  "Send the handshake's opening frame; a status code."
+  (tuya_session_begin dev))
+
+(define (session-end dev frame)
+  "Check the device's answer FRAME and send the closing frame; a status code
+   (ERR_SESSION or ERR_CRYPTO: the answer shows the key is wrong)."
+  (tuya_session_end dev frame (length frame)))
 
 ;; ---- configuration files (seatuya.conf(5), tinytuya.json(5)) ----
 ;; Read by the parsers hbnf generates in libseatuya; nothing is parsed here.

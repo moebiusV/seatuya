@@ -9,6 +9,7 @@ tuya_conf_load_tinytuya
 tuya_connect
 tuya_connect_port
 tuya_connect_resume
+tuya_connect_tcp
 tuya_create
 tuya_decode_message
 tuya_destroy
@@ -65,6 +66,8 @@ tuya_retry_limit
 tuya_send
 tuya_send_raw
 tuya_session
+tuya_session_begin
+tuya_session_end
 tuya_set_async_mode
 tuya_set_bool
 tuya_set_credentials
