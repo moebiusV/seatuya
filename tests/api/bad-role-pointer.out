@@ -1,0 +1,2 @@
+genapi: api/bad-role-pointer.api:9:1: x (role out) must be a pointer
+exit 1

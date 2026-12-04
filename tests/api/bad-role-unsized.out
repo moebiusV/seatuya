@@ -1,0 +1,2 @@
+genapi: api/bad-role-unsized.api:9:1: in (role bytes) must be followed by its size
+exit 1

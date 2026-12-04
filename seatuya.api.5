@@ -111,6 +111,52 @@ One line saying what it does, for the bindings.  Required.
 Its arguments, in order;
 .B []
 when it takes none.  Required.
+An argument may add
+.BI "role = " STRING
+to say what a binding does with it, which its C type alone does not
+tell:
+.RS
+.TP 8
+.B in
+an ordinary input (the same as no role);
+.TP
+.B out
+a pointer the call writes one value through (tuya_new's
+.IR out ):
+a binding returns the value;
+.TP
+.B bytes
+bytes passed in, followed by their length, role
+.BR len ;
+.TP
+.B buffer
+a buffer the caller lends, followed by its size, role
+.BR cap :
+a binding allocates it and gives back what the call put in it;
+.TP
+.B array
+an array passed in, followed by its length, role
+.BR count ;
+.TP
+.B ctx
+a callback's user data;
+.TP
+.B frame
+v1's buffer of 1024 bytes, which has no size argument.
+.RE
+.IP
+A
+.BR bytes ,
+.B buffer
+or
+.B array
+argument must be followed by its size, a size must follow what it
+sizes, and an
+.BR out ,
+.B buffer
+or
+.B frame
+argument must be a pointer.
 .TP
 .BI "deprecated = " STRING
 It is kept, but is not for new code: what to use instead, "use

@@ -1,0 +1,2 @@
+genapi: api/bad-role.api:9:1: p (role inout): a role is one of in, out, bytes, len, buffer, cap, array, count, ctx, frame
+exit 1

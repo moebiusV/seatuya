@@ -4338,9 +4338,11 @@ static int api_array(struct api_walk *w, hbnf_str at, const value_t *v, const ch
 }
 
 /* an inline table { a = ..., b = ... } of the two string or integer keys
-   K1 (required) and K2 (required when REQ2): their values into *V1, *V2 */
+   K1 (required) and K2 (required when REQ2), and the string key K3 when
+   K3 is not NULL (optional): their values into *V1, *V2, *V3 */
 static int api_pair(struct api_walk *w, hbnf_str at, const value_t *v, const char *what,
-    const char *k1, const char *k2, int int2, int req2, char **v1, char **v2)
+    const char *k1, const char *k2, int int2, int req2, char **v1, char **v2,
+    const char *k3, char **v3)
 {
 	const struct inline_1_s *h;
 	const struct inline_1_1_s *r;
@@ -4363,7 +4365,10 @@ static int api_pair(struct api_walk *w, hbnf_str at, const value_t *v, const cha
 		else if (strcmp(k, k2) == 0 && !*v2)
 			rc = int2 ? api_integer(w, kat, &kv->value, k, v2)
 			    : api_string(w, kat, &kv->value, k, v2);
-		else if (strcmp(k, k1) == 0 || strcmp(k, k2) == 0)
+		else if (k3 && strcmp(k, k3) == 0 && !*v3)
+			rc = api_string(w, kat, &kv->value, k, v3);
+		else if (strcmp(k, k1) == 0 || strcmp(k, k2) == 0
+		    || (k3 && strcmp(k, k3) == 0))
 			rc = api_fail(w, kat, "%s is given twice", k);
 		else
 			rc = api_fail(w, kat, "unknown key %s", k);
@@ -4374,6 +4379,49 @@ static int api_pair(struct api_walk *w, hbnf_str at, const value_t *v, const cha
 	if (!rc && req2 && !*v2)
 		rc = api_fail(w, at, "%s needs its type", what);
 	return rc;
+}
+
+/* an argument's role: what a binding does with it.  "bytes", "buffer"
+   and "array" must be followed by their size, "len", "cap" and "count";
+   a size must follow its own; "out" and "buffer" are pointers */
+static int api_roles(struct api_walk *w, hbnf_str at, const struct api_item *it)
+{
+	static const char *const roles[] = {
+		"in", "out", "bytes", "len", "buffer", "cap", "array", "count", "ctx",
+		"frame"
+	};
+	size_t i, j;
+
+	for (i = 0; i < it->nargs; i++) {
+		const struct api_arg *a = &it->args[i];
+		const char *r = a->role, *next, *prev;
+		char what[160];
+		if (!r)
+			continue;
+		snprintf(what, sizeof what, "%s (role %s)", a->name, r);
+		for (j = 0; j < sizeof roles / sizeof *roles; j++)
+			if (strcmp(r, roles[j]) == 0)
+				break;
+		if (j == sizeof roles / sizeof *roles)
+			return api_fail(w, at, "%s: a role is one of in, out, bytes,"
+			    " len, buffer, cap, array, count, ctx, frame", what);
+		next = i + 1 < it->nargs ? it->args[i + 1].role : NULL;
+		prev = i > 0 ? it->args[i - 1].role : NULL;
+		if ((strcmp(r, "bytes") == 0 && !(next && strcmp(next, "len") == 0))
+		    || (strcmp(r, "buffer") == 0 && !(next && strcmp(next, "cap") == 0))
+		    || (strcmp(r, "array") == 0 && !(next && strcmp(next, "count") == 0)))
+			return api_fail(w, at, "%s must be followed by its size", what);
+		if ((strcmp(r, "len") == 0 && !(prev && strcmp(prev, "bytes") == 0))
+		    || (strcmp(r, "cap") == 0 && !(prev && strcmp(prev, "buffer") == 0))
+		    || (strcmp(r, "count") == 0 && !(prev && strcmp(prev, "array") == 0)))
+			return api_fail(w, at, "%s must follow the argument it sizes",
+			    what);
+		if ((strcmp(r, "out") == 0 || strcmp(r, "buffer") == 0
+		    || strcmp(r, "frame") == 0)
+		    && !strchr(a->type, '*'))
+			return api_fail(w, at, "%s must be a pointer", what);
+	}
+	return 0;
 }
 
 static int api_top(struct api_walk *w, hbnf_str at, const char *k, const value_t *v)
@@ -4459,16 +4507,17 @@ static int api_field(struct api_walk *w, hbnf_str at, const char *k, const value
 		it->args = api_xalloc((n + 1) * sizeof *it->args);
 		for (i = 0; i < n && !rc; i++, it->nargs++)
 			rc = api_pair(w, at, vs[i], "an argument", "name", "type", 0, 1,
-			    &it->args[i].name, &it->args[i].type);
+			    &it->args[i].name, &it->args[i].type, "role",
+			    &it->args[i].role);
 		free(vs);
-		return rc;
+		return rc ? rc : api_roles(w, at, it);
 	default:        /* K_VALUES */
 		if ((rc = api_array(w, at, v, k, &vs, &n)) != 0)
 			return rc;
 		it->values = api_xalloc((n + 1) * sizeof *it->values);
 		for (i = 0; i < n && !rc; i++, it->nvalues++)
 			rc = api_pair(w, at, vs[i], "an enum's value", "name", "value", 1, 0,
-			    &it->values[i].name, &it->values[i].value);
+			    &it->values[i].name, &it->values[i].value, NULL, NULL);
 		free(vs);
 		return rc;
 	}
@@ -4596,6 +4645,7 @@ void api_free(struct api *a)
 		for (j = 0; j < it->nargs; j++) {
 			free(it->args[j].type);
 			free(it->args[j].name);
+			free(it->args[j].role);
 		}
 		free(it->args);
 		for (j = 0; j < it->nvalues; j++) {

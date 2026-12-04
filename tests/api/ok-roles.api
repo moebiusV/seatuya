@@ -1,0 +1,21 @@
+guard = "G"
+includes = []
+
+[[item]]
+kind = "call"
+name = "f"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "every role"
+args = [
+  { type = "tuya_device_t **", name = "out", role = "out" },
+  { type = "const unsigned char *", name = "in", role = "bytes" },
+  { type = "int", name = "len", role = "len" },
+  { type = "unsigned char *", name = "buf", role = "buffer" },
+  { type = "int", name = "cap", role = "cap" },
+  { type = "const uint16_t *", name = "dps", role = "array" },
+  { type = "int", name = "n", role = "count" },
+  { type = "void *", name = "ctx", role = "ctx" },
+  { type = "int", name = "plain", role = "in" },
+]

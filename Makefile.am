@@ -41,6 +41,16 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES \
 	tests/api/ok-callback.out \
 	tests/api/ok-deprecated.api \
 	tests/api/ok-deprecated.out \
+	tests/api/bad-role.api \
+	tests/api/bad-role.out \
+	tests/api/bad-role-unsized.api \
+	tests/api/bad-role-unsized.out \
+	tests/api/bad-role-stray.api \
+	tests/api/bad-role-stray.out \
+	tests/api/bad-role-pointer.api \
+	tests/api/bad-role-pointer.out \
+	tests/api/ok-roles.api \
+	tests/api/ok-roles.out \
 	tests/api/ok-call.out \
 	tests/api/ok-minimal.api \
 	tests/api/ok-minimal.out \

@@ -578,8 +578,8 @@ deprecated = "tuya_connect_port negotiates"
 summary = "finish the negotiation with the device's answer"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "unsigned char *", name = "buf" },
-  { type = "int", name = "size" },
+  { type = "unsigned char *", name = "buf", role = "bytes" },
+  { type = "int", name = "size", role = "len" },
   { type = "const char *", name = "local_key" },
 ]
 joined = true
@@ -760,7 +760,7 @@ deprecated = "use tuya_frame_build"
 summary = "a frame for CMD carrying PAYLOAD, into BUF"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "unsigned char *", name = "buf" },
+  { type = "unsigned char *", name = "buf", role = "frame" },
   { type = "enum tuya_command", name = "cmd" },
   { type = "const char *", name = "payload" },
   { type = "const char *", name = "key" },
@@ -787,8 +787,8 @@ deprecated = "use tuya_frame_decode"
 summary = "the payload of the frames in BUF"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "unsigned char *", name = "buf" },
-  { type = "int", name = "size" },
+  { type = "unsigned char *", name = "buf", role = "bytes" },
+  { type = "int", name = "size", role = "len" },
   { type = "const char *", name = "key" },
 ]
 joined = true
@@ -840,8 +840,8 @@ deprecated = "use tuya_send_raw"
 summary = "send bytes as they are"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "unsigned char *", name = "buf" },
-  { type = "int", name = "size" },
+  { type = "unsigned char *", name = "buf", role = "bytes" },
+  { type = "int", name = "size", role = "len" },
 ]
 joined = true
 
@@ -865,8 +865,8 @@ deprecated = "use tuya_recv_frame"
 summary = "receive bytes as they come"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "unsigned char *", name = "buf" },
-  { type = "int", name = "maxsize" },
+  { type = "unsigned char *", name = "buf", role = "buffer" },
+  { type = "int", name = "maxsize", role = "cap" },
   { type = "int", name = "minsize" },
 ]
 joined = true
@@ -1259,7 +1259,7 @@ since = "0.2.0"
 summary = "a protocol version from its name, \"3.1\" to \"3.5\""
 args = [
   { type = "const char *", name = "s" },
-  { type = "enum tuya_protocol *", name = "out" },
+  { type = "enum tuya_protocol *", name = "out", role = "out" },
 ]
 joined = true
 
@@ -1301,7 +1301,7 @@ result = "value"
 since = "0.2.0"
 summary = "a new handle, not connected, into *out"
 args = [
-  { type = "tuya_device_t **", name = "out" },
+  { type = "tuya_device_t **", name = "out", role = "out" },
   { type = "enum tuya_protocol", name = "proto" },
 ]
 joined = true
@@ -1320,7 +1320,7 @@ result = "value"
 since = "0.2.0"
 summary = "a new handle into *out, its credentials set, connected and negotiated"
 args = [
-  { type = "tuya_device_t **", name = "out" },
+  { type = "tuya_device_t **", name = "out", role = "out" },
   { type = "const char *", name = "device_id" },
   { type = "const char *", name = "host" },
   { type = "const char *", name = "local_key" },
@@ -1661,8 +1661,8 @@ since = "0.2.0"
 summary = "the data points a device22 status query asks for"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "const uint16_t *", name = "dps" },
-  { type = "int", name = "n" },
+  { type = "const uint16_t *", name = "dps", role = "array" },
+  { type = "int", name = "n", role = "count" },
 ]
 joined = true
 
@@ -2054,8 +2054,8 @@ args = [
   { type = "tuya_device_t *", name = "dev" },
   { type = "enum tuya_command", name = "cmd" },
   { type = "const char *", name = "payload" },
-  { type = "unsigned char *", name = "out" },
-  { type = "int", name = "cap" },
+  { type = "unsigned char *", name = "out", role = "buffer" },
+  { type = "int", name = "cap", role = "cap" },
 ]
 joined = true
 
@@ -2074,8 +2074,8 @@ since = "0.2.0"
 summary = "decrypt a received frame and keep its data points"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "const unsigned char *", name = "in" },
-  { type = "int", name = "len" },
+  { type = "const unsigned char *", name = "in", role = "bytes" },
+  { type = "int", name = "len", role = "len" },
 ]
 joined = true
 
@@ -2095,8 +2095,8 @@ since = "0.2.0"
 summary = "send bytes as they are"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "const unsigned char *", name = "buf" },
-  { type = "int", name = "len" },
+  { type = "const unsigned char *", name = "buf", role = "bytes" },
+  { type = "int", name = "len", role = "len" },
 ]
 joined = true
 
@@ -2109,8 +2109,8 @@ since = "0.2.0"
 summary = "receive what bytes there are"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "unsigned char *", name = "buf" },
-  { type = "int", name = "cap" },
+  { type = "unsigned char *", name = "buf", role = "buffer" },
+  { type = "int", name = "cap", role = "cap" },
 ]
 joined = true
 
@@ -2133,8 +2133,8 @@ since = "0.2.0"
 summary = "receive one whole frame"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "unsigned char *", name = "buf" },
-  { type = "int", name = "cap" },
+  { type = "unsigned char *", name = "buf", role = "buffer" },
+  { type = "int", name = "cap", role = "cap" },
   { type = "int", name = "minsize" },
 ]
 joined = true
@@ -2185,10 +2185,10 @@ name = "tuya_trace_fn"
 returns = "void"
 summary = "told of each frame sent or received"
 args = [
-  { type = "void *", name = "ctx" },
+  { type = "void *", name = "ctx", role = "ctx" },
   { type = "int", name = "tx" },
-  { type = "const unsigned char *", name = "buf" },
-  { type = "int", name = "len" },
+  { type = "const unsigned char *", name = "buf", role = "bytes" },
+  { type = "int", name = "len", role = "len" },
 ]
 joined = true
 
@@ -2202,7 +2202,7 @@ summary = "a function told of every frame, for debugging"
 args = [
   { type = "tuya_device_t *", name = "dev" },
   { type = "tuya_trace_fn", name = "cb" },
-  { type = "void *", name = "ctx" },
+  { type = "void *", name = "ctx", role = "ctx" },
 ]
 joined = true
 
@@ -2267,7 +2267,7 @@ since = "0.2.0"
 summary = "check the device's answer and send the closing frame"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "const unsigned char *", name = "in" },
-  { type = "int", name = "len" },
+  { type = "const unsigned char *", name = "in", role = "bytes" },
+  { type = "int", name = "len", role = "len" },
 ]
 joined = true

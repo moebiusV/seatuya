@@ -1,0 +1,2 @@
+genapi: api/bad-role-stray.api:9:1: n (role len) must follow the argument it sizes
+exit 1

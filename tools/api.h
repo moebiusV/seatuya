@@ -33,6 +33,8 @@ enum api_result {
 struct api_arg {
 	char *type;             /* as C writes it: "const char *" */
 	char *name;
+	char *role;             /* NULL (in), out, bytes, len, buffer, cap,
+	                           array, count, ctx: seatuya.api(5) */
 };
 
 struct api_value {
