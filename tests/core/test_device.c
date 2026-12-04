@@ -8,6 +8,7 @@
 #include "config.h"  /* first: the feature-test macros configure chose */
 #include "seatuya_core.h"
 #include "seatuya_crypto.h"
+#include "device_link.h"        /* the core's internal calls */
 #include <locale.h>
 #include <math.h>
 #include <stdio.h>
@@ -156,6 +157,25 @@ int main(void)
 		ck_int("decode ok", tuya_frame_decode(d, f, n), TUYA_OK);
 		ck_int("count zero", tuya_dp_count(d), 0);
 	}
+
+	printf("\nsettings read back\n");
+	ck_int("timeout default", tuya_timeout(d), TUYA_DEFAULT_TIMEOUT_MS);
+	ck_int("retry limit default", tuya_retry_limit(d), TUYA_DEFAULT_RETRY_LIMIT);
+	ck_int("retry delay default", tuya_retry_delay(d), TUYA_DEFAULT_RETRY_DELAY_MS);
+	tuya_set_timeout(d, 2500);
+	tuya_set_retry(d, 7, 300);
+	ck_int("timeout set", tuya_timeout(d), 2500);
+	ck_int("retry limit set", tuya_retry_limit(d), 7);
+	ck_int("retry delay set", tuya_retry_delay(d), 300);
+	ck_int("a bad retry leaves them", tuya_set_retry(d, -1, 5), TUYA_ERR_INVAL);
+	ck_int("retry limit kept", tuya_retry_limit(d), 7);
+	ck_int("NULL handle", tuya_retry_limit(NULL), TUYA_ERR_INVAL);
+	ck_int("device22 off by default", tuya_device22_enabled(d), 0);
+	tuya_device22_enable(d, 5);
+	ck_int("device22 on", tuya_device22_enabled(d), 1);
+	tuya_device22_enable(d, 0);
+	ck_int("device22 off again", tuya_device22_enabled(d), 0);
+	ck_int("device22 of NULL", tuya_device22_enabled(NULL), 0);
 
 	printf("\nwrite batching state machine\n");
 	ck_int("write without begin", tuya_write_int(d, 1, 5), TUYA_ERR_STATE);

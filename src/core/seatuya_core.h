@@ -456,6 +456,14 @@ int tuya_set_timeout(tuya_device_t *dev, int ms);
 int tuya_set_retry(tuya_device_t *dev, int limit, int delay_ms);
 
 /*
+ * What tuya_set_timeout() and tuya_set_retry() set, or the defaults above;
+ * TUYA_ERR_INVAL for a NULL handle.
+ */
+int tuya_timeout(const tuya_device_t *dev);
+int tuya_retry_limit(const tuya_device_t *dev);
+int tuya_retry_delay(const tuya_device_t *dev);
+
+/*
  * Non-blocking mode.  When enabled, calls that would block return
  * TUYA_ERR_AGAIN and the caller resumes them after polling
  * tuya_fd().  Default is blocking.

@@ -25,6 +25,8 @@ tuya_link_t *tuya_device_link(tuya_device_t *dev);
 /* device22 remapping on (ENABLE nonzero) or off; tuya_set_device22, v1's
    call, is the public way (POLICIES 3.10) */
 int tuya_device22_enable(tuya_device_t *dev, int enable);
+/* 1 when device22 remapping is on, else 0 (and for NULL) */
+int tuya_device22_enabled(const tuya_device_t *dev);
 /* record ERR as the handle's last error (tuya_errno); returns ERR */
 int tuya_device_fail(tuya_device_t *dev, int err);
 

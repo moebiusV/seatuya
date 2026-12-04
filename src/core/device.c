@@ -262,6 +262,19 @@ int tuya_set_retry(tuya_device_t *d, int limit, int delay_ms)
 	return ok(d);
 }
 
+int tuya_timeout(const tuya_device_t *d)
+{
+	return d ? d->timeout_ms : TUYA_ERR_INVAL;
+}
+int tuya_retry_limit(const tuya_device_t *d)
+{
+	return d ? d->retry_limit : TUYA_ERR_INVAL;
+}
+int tuya_retry_delay(const tuya_device_t *d)
+{
+	return d ? d->retry_delay_ms : TUYA_ERR_INVAL;
+}
+
 int tuya_set_nonblocking(tuya_device_t *d, int enable)
 {
 	if (!d) return TUYA_ERR_INVAL;
@@ -275,6 +288,11 @@ int tuya_device22_enable(tuya_device_t *d, int enable)
 	if (!d) return TUYA_ERR_INVAL;
 	d->device22 = enable ? 1 : 0;
 	return ok(d);
+}
+
+int tuya_device22_enabled(const tuya_device_t *d)
+{
+	return d ? d->device22 : 0;
 }
 
 int tuya_set_poll_dps(tuya_device_t *d, const uint16_t *dps, int n)
