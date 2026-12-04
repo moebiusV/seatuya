@@ -58,7 +58,31 @@ TESTS += conf.lsp
 LSP_LOG_COMPILER = $(NEWLISP)
 endif
 
-EXTRA_DIST = conf.lsp conf core_wire.sh wire.sh wire.conf wire.expected abi.sh abi.decls \
-	abi.symbols
+# make fuzz: libFuzzer targets for what the core reads off the network,
+# built with clang under ASan and UBSan from the core's sources (not from
+# libcore, which is not instrumented), each run for FUZZ_TIME seconds from
+# its seeds (fuzz/NAME/) and the corpus it grows (fuzz-corpus/NAME, kept
+# between runs).  Never part of all or check.
+FUZZ_CC = clang
+FUZZ_TIME = 120
+FUZZ_FLAGS = -g -O1 -std=c17 -fsanitize=fuzzer,address,undefined \
+	-fno-sanitize-recover=all
+CORE = $(top_srcdir)/src/core
+FUZZ_CPPFLAGS = -I$(top_builddir) -I$(CORE) -DCBC=0 -DCTR=0 \
+	-Dtuya_set_credentials=tuya_core_set_credentials \
+	-Dtuya_disconnect=tuya_core_disconnect -Dtuya_version=tuya_core_version
+FUZZ_CORE = $(CORE)/crypto.c $(CORE)/frame.c $(CORE)/device.c $(CORE)/sa.c \
+	$(CORE)/plat_posix.c $(CORE)/var_$(core_var).c $(CORE)/vendor/aes.c \
+	$(CORE)/vendor/sha256.c $(CORE)/vendor/md5.c
+fuzz_frame: $(srcdir)/fuzz/fuzz_frame.c $(FUZZ_CORE)
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(FUZZ_CPPFLAGS) -o $@ \
+		$(srcdir)/fuzz/fuzz_frame.c $(FUZZ_CORE) $(LIBS) -lm
+fuzz: fuzz_frame
+	mkdir -p fuzz-corpus/frame
+	./fuzz_frame -max_total_time=$(FUZZ_TIME) fuzz-corpus/frame $(srcdir)/fuzz/frame
+.PHONY: fuzz
 
-CLEANFILES = wire.out
+EXTRA_DIST = conf.lsp conf core_wire.sh wire.sh wire.conf wire.expected abi.sh abi.decls \
+	abi.symbols fuzz/fuzz_frame.c fuzz/frame
+
+CLEANFILES = wire.out fuzz_frame

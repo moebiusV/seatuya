@@ -56,3 +56,5 @@ tests/*.trs
 /tools/genapi
 .dirstamp
 /test-suite.log
+/tests/fuzz_frame
+/tests/fuzz-corpus/

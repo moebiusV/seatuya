@@ -42,6 +42,8 @@ AM_CONDITIONAL([CORE_VAR_LINUX], [test "x$core_var" = "xlinux"])
 AM_CONDITIONAL([CORE_VAR_BSD], [test "x$core_var" = "xbsd"])
 AM_CONDITIONAL([CORE_VAR_HAIKU], [test "x$core_var" = "xhaiku"])
 AM_CONDITIONAL([CORE_VAR_QNX], [test "x$core_var" = "xqnx"])
+# for make fuzz, which compiles the core's sources itself (tests/Makefile.am)
+AC_SUBST([core_var])
 # CLOCK_MONOTONIC may need -lrt on older systems; sockets need more on some
 AC_SEARCH_LIBS([clock_gettime], [rt])
 AC_SEARCH_LIBS([socket], [socket network])

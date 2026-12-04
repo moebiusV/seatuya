@@ -101,3 +101,9 @@ HBNF_TEMPLATES =
 regen-parsers:
 	HBNF='$(HBNF)' HBNF_TEMPLATES='$(HBNF_TEMPLATES)' sh $(srcdir)/tools/regen-parsers.sh
 .PHONY: regen-parsers
+
+# libFuzzer targets for what comes off the network, under ASan and UBSan
+# (POLICIES 6.7); needs clang.  make fuzz FUZZ_TIME=SECS for longer runs.
+fuzz:
+	cd tests && $(MAKE) $(AM_MAKEFLAGS) fuzz
+.PHONY: fuzz

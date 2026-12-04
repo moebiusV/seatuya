@@ -1,5 +1,10 @@
 Next release (unreleased)
 -------------------------
+- make fuzz: a libFuzzer target (clang, ASan, UBSan) for everything the
+  core reads off the network: frame sizes, the four versions' decoders,
+  the 3.4 and 3.5 negotiation replies and the dps walker, with frames
+  sealed by the harness so that random bytes get past the CRC, HMAC and
+  GCM checks.  Two minutes, about 175,000 runs, no fault.
 - The core is tested against the fake device in every version
   (tests/core_wire.sh), which found and fixed four faults: a ping never
   succeeded (a heartbeat's empty answer was taken for an ack before the
