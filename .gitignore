@@ -62,3 +62,4 @@ tests/*.trs
 __pycache__/
 bindings/rust/Cargo.lock
 bindings/rust/target/
+node_modules/

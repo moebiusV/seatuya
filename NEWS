@@ -18,6 +18,14 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- JavaScript and TypeScript: bindings/node/seatuya_ffi.js and its
+  seatuya_ffi.d.ts are made by genapi, over koffi: every call, the roles
+  applied, caller strings freed once.  seatuya.js keeps every v1 export
+  and name, now on koffi (ffi-napi no longer builds on current Node), and
+  its strings no longer leak; package.json depends on koffi.  New: Device
+  (refresh, get, set, write in one frame, ping, frames, trace,
+  fromConfig), SeatuyaError, Config, and seatuya.d.ts.  Tested against
+  tests/fakedev, and the declarations with tsc --strict.
 - Ruby: bindings/ruby/seatuya_ffi.rb (module SeatuyaFFI) is made by
   genapi: every call, the roles applied, caller strings freed once.
   seatuya.rb keeps v1's module, names and attached functions; its

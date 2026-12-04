@@ -62,6 +62,32 @@ else
 	lang ruby ruby ruby_
 fi
 
+# koffi: in bindings/node/node_modules (npm install there), or on NODE_PATH
+if command -v node >/dev/null 2>&1 &&
+    ! node -e 'require.resolve("koffi", { paths: [process.argv[1]].concat((process.env.NODE_PATH || "").split(":")) })' \
+	"$BINDINGS/node" 2>/dev/null; then
+	echo "SKIP: javascript (koffi is not installed: npm install in bindings/node)"
+else
+	lang javascript node node "$srcdir/bindings/test_node.js"
+fi
+
+# the TypeScript declarations: tsc and @types/node beside koffi
+tsc_() {
+	d=$TMPDIR_BIND/ts
+	mkdir -p "$d/node_modules"
+	ln -sfn "$BINDINGS/node" "$d/node_modules/seatuya"
+	ln -sfn "$BINDINGS/node/node_modules/@types" "$d/node_modules/@types"
+	cp "$srcdir/bindings/test_node_types.ts" "$d/"
+	"$BINDINGS/node/node_modules/.bin/tsc" --noEmit --strict --esModuleInterop \
+	    --module nodenext --moduleResolution nodenext --target es2022 \
+	    --types node --typeRoots "$d/node_modules/@types" "$d/test_node_types.ts"
+}
+if [ -x "$BINDINGS/node/node_modules/.bin/tsc" ] && [ -d "$BINDINGS/node/node_modules/@types/node" ]; then
+	lang typescript node tsc_
+else
+	echo "SKIP: typescript (npm install typescript @types/node in bindings/node)"
+fi
+
 rm -rf "$TMPDIR_BIND"
 
 [ "$ran" -gt 0 ] || exit 77
