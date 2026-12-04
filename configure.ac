@@ -1,5 +1,5 @@
 AC_PREREQ([2.69])
-AC_INIT([seatuya], [0.1.0], [david@clearbrookdistillery.com])
+AC_INIT([seatuya], [0.2.0], [david@clearbrookdistillery.com])
 AC_CONFIG_SRCDIR([src/compat.c])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_AUX_DIR([build-aux])

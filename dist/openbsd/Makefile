@@ -1,6 +1,6 @@
 COMMENT =	C library for local Tuya device control
 
-DISTNAME =	seatuya-0.1.0
+DISTNAME =	seatuya-0.2.0
 
 CATEGORIES =	net
 

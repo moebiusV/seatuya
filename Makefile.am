@@ -65,7 +65,7 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES \
 	dist/netbsd/DESCR \
 	dist/netbsd/PLIST \
 	dist/netbsd/distinfo \
-	dist/gentoo/seatuya-0.1.0.ebuild \
+	dist/gentoo/seatuya-0.2.0.ebuild \
 	dist/gentoo/metadata.xml \
 	dist/nixos/default.nix \
 	dist/slackware/seatuya.SlackBuild \

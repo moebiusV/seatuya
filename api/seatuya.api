@@ -27,7 +27,7 @@ name = "tuya_version"
 returns = "const char *"
 result = "static"
 since = "0.1.0"
-summary = "the library's version, \"0.1.0\""
+summary = "the library's version, \"0.2.0\""
 args = []
 
 [[item]]

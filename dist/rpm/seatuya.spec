@@ -1,5 +1,5 @@
 Name:           seatuya
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        C library for local Tuya device communication
 
@@ -55,5 +55,5 @@ find %{buildroot} -name '*.la' -delete
 
 %changelog
 # Packager: add your changelog entries below in standard RPM format.
-# * Thu Mar 06 2026 Your Name <your@email.com> - 0.1.0-1
+# * Thu Mar 06 2026 Your Name <your@email.com> - 0.2.0-1
 # - Initial package

@@ -159,7 +159,7 @@ Gentoo
     - KEYWORDS — adjust for your target architectures
     - SRC_URI — point to your tarball or GitHub release
 
-  Build:  ebuild dist/gentoo/seatuya-0.1.0.ebuild manifest && emerge seatuya
+  Build:  ebuild dist/gentoo/seatuya-0.2.0.ebuild manifest && emerge seatuya
   Submit: File a bug at bugs.gentoo.org with category "Ebuild"
           or maintain via the GURU overlay
 

@@ -1,5 +1,5 @@
-Next release (unreleased)
--------------------------
+0.2.0 (unreleased)
+------------------
 - v1's calls are deprecated, not removed: 38 of the 48 are marked in
   seatuya.h ("/* deprecated: use tuya_open */") and in seatuya.3 with what
   to use instead, and stay until the author retires them.  Still current:
