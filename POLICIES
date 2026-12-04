@@ -1,0 +1,333 @@
+seatuya POLICIES
+================
+
+seatuya is the author's flagship: his other projects copy its principles
+("look at seatuya on github for more on how i like things to be done",
+2026-09-16).  These are the rules it is built by, in the author's own words
+where they survive, with the date each was decided.  They were gathered on
+2026-12-03 from the repository history and the conversation archive.  No
+record survives of March 9 to July 11 2026, and of March 6 to 8 only the
+author's prompts survive (the rule list he approved on March 8, "the rules I
+set out for seatuya", is lost): a rule remembered from then is added here
+when it is recalled.  The design began on 2026-03-05..07 in a cheesemaking
+conversation (a programmable sous vide for an Emmentaler's temperature
+steps: "I want to be able to enter my ramp time and end temperature then
+walk off"), where the first rules below marked 2026-03-07 were set.
+
+An upgrade evolves what works; it does not break it (2026-12-03): "don't
+break shit when upgrading; start from a known working state and evolve it
+one step at a time toward the new design".  After every step everything
+that worked before (the API and its names, the programs, the bindings,
+the tests) still builds, runs and passes.  seatuya2 broke this: it was a
+rewrite from scratch that renamed v1's calls and left sousctl, the wizard,
+the newLISP modules and the bindings behind.  So seatuya is evolved from
+v1, in its own repository, one step at a time, and seatuya2 (the rewrite)
+is a source of parts for it (decided 2026-12-03).  This file came into v1
+from seatuya2 on 2026-12-03, with the decisions of that day added.
+
+A decision is a decision even when its details are not worked out: the
+unfinished part is marked "details tbd".  A later decision replaces an
+earlier one only where it says so; both are kept here, the old one marked
+"replaced".
+
+
+1  Packaging, documentation, licence
+------------------------------------
+
+1.1  GNU packaging from the first commit (2026-03-06: the first commit was
+     configure.ac, Makefile.am, README, COPYING, AUTHORS, NEWS, ChangeLog,
+     INSTALL, a man page and a test).  ./configure && make && make check &&
+     make install works; the targets all, install, uninstall, clean,
+     distclean, check, dist.
+1.2  Full documentation: README, a man page for every program, library and
+     file format in the section that fits it (1, 3, 5, 8), INSTALL, NEWS,
+     ChangeLog (2026-03-06, restated 2026-12-03: "I said to include full
+     documentation readme manpage etc.").
+1.3  Packages for the distributions: deb, rpm, apk, pacman, gentoo, nixos,
+     slackware, void, Homebrew, and the BSD ports, with README.distributions
+     for packagers (2026-03-07).
+1.4  Documentation tone: "soften, but don't obsequiate"; credit the other
+     libraries without being inflammatory; explain what a DP is and the
+     request/response cycle; "don't promise more than we can deliver"; "let
+     them breathe" (wide code samples) (2026-03-07).
+1.5  README layout (2026-07-23): three points at the top (a C library for
+     FFI; the ISV-300W and the SoX-style sousctl; idiomatic FFI, with
+     newLISP worked through), then all the languages in one linked sentence.
+1.6  Licence: ISC, "Copyright (c) YEAR David Walther", no mail address
+     (the author's default from 2026-12-02; GPL only when a GPL part is
+     compiled in and cannot be done without).  Replaces "no gpl. lgpl is
+     fine ... clean room implementation" (2026-07-24) and the BSD-2 text.
+     The BSD-2 text was changed to ISC on the author's word (2026-12-03:
+     "move the licenses to isc").
+1.7  Git: commit every substantive change; branch main; README.md for
+     GitHub (2026-03-07).
+1.8  Generated files are not tracked, unless they are the final output or
+     are needed to build without specialised software (2026-12-03): the
+     hbnf-generated parsers are committed, and configure with what it needs
+     to run (config.h.in, config.guess, config.sub), so that building needs
+     no autoreconf; the rest of autoreconf's output, config.h, the Makefile,
+     objects, libraries and binaries are not.
+1.9  Research is kept: intermediate results, the scripts that made them and
+     downloaded sources are saved, organised by topic and date with a note
+     of where each came from (2026-12-03): research/.
+
+
+2  Language and the preprocessor
+--------------------------------
+
+2.1  "No #define except as a header file guard.  Use const, enum, struct, or
+     typedef instead." (2026-03-06, the first CLAUDE.md.)
+2.1a The first form (2026-03-07): "there shall be no #ifdef or #define
+     unless absolutely necessary. if they are necessary, isolate them into a
+     separate file and from the syntax make it very clear what it is they
+     are providing"; "never use a #define where constant will do"; "of
+     course the #ifdef to guard the header file is fine."
+2.1b C, not C++, for the user: "Keep that C++ away from me"; "the library
+     doesn't have to be C. I just have to be able to USE it from C"
+     (2026-03-06).  The extern "C" block, where there is one, ends with a
+     comment: "} /* extern C */" (2026-03-07).
+2.2  Stricter (2026-07-25): "no macros ever except for H-guards"; ".h files
+     are to only contain header guard, struct, enum, and constants. and
+     #include for outside projects"; "nothing in this seatuya project should
+     be invisible to dlopen/dlsym"; "if we absolutely need some stuff
+     #define ... all go in config.h"; "as long as nothing in the public api
+     for seatuya is a #define ... a little more flexible (but not much) for
+     seatuya internals".
+2.3  The x-macro table (overlay_table.h) and NS() go, unless a very good
+     reason turns up (2026-12-03).
+2.4  No conditional compilation except at the "what to link together" level:
+     plat_posix.c, plat_win32.c, plat_qnx.c, split where the system APIs
+     really differ; configure decides, config.h pre-evaluates (2026-07-25).
+     A test of a system macro such as #ifdef __linux__ is allowed where it
+     cannot be avoided ("certain defines can't be avoided", 2026-12-03).
+2.5  C17: "we standardize on c17 that is final" (2026-07-24; "drop to c17",
+     2026-03-07).
+2.6  First-party code in C or newLISP only; no Python, Perl or shell beyond
+     trivial glue (2026-07-24: gen.py "must be translated to newlisp ... then
+     remove gen.py").
+2.7  "Modernized ... best idioms and practices" (2026-03-07).
+2.8  Every file a person writes that a program reads is parsed by a parser
+     generated from an hbnf grammar, committed with its grammar (the
+     author's rule for all projects, 2026-12-01).
+
+
+3  The API
+----------
+
+3.1  For FFI first: "the whole point of FFI is the niche languages ... the
+     bread and butter of niche languages is those nice thin wrappers. put
+     them in!" (2026-03-07).  "I want the ffi to be a very thin binding,
+     whatever makes sense to do in C, let's do in C ... give all languages
+     first class access to the devices"; "an idiomatic C api, while making
+     the newlisp and tinytuya api trivially implementable" (2026-07-24).
+3.1a Complete: "make the wrapper a full and complete mapping of tinytuya and
+     tuyapp api"; "expand to full raw api plus helper and convenience
+     functions as in the python tinytuya" (2026-03-07).  "why not use the
+     power_on() set_temperature_f() wrappers? those wrappers are the whole
+     point!"; "let's get this right; we'll be following these design
+     patterns in future projects"; "don't be afraid of over-engineering at
+     this small scale" (2026-03-07).  Document where the API is like and
+     unlike tinytuya's convenience classes and helpers (2026-03-07).
+3.2  Simple and easy to use from FFI, "no hidden shit" (2026-12-03): only
+     pointers to opaque handles, int and const char * cross the boundary;
+     no structs by value, no floats where an integer will do, no callbacks
+     a binding must supply (an optional debug hook excepted), no state the
+     caller cannot see.  (So the cloud's HTTPS is set by a plain call,
+     tuya_cloud_use_https; a transport given as a function is for C.)
+3.3  The six points of the ABI critique, agreed 2026-07-24 ("I agree to each
+     point in it. make it so."): accessors by index, not structs; no JSON in
+     the ABI (a convenience JSON string may be offered, never required);
+     no ownership crossing the ABI (returned strings belong to the handle,
+     valid until the next call on it; nothing for the caller to free);
+     int status codes, not NULL; the protocol version as an enum (REPLACED
+     2026-12-03: the protocol is given as a string, "3.5"); per-protocol
+     operations in an internal struct tuya_proto_ops.  Ownership applies
+     to the calls added from now on; v1's calls keep their malloc'd
+     results, freed with tuya_free_string, for as long as they are kept
+     (3.9).
+3.4  Names: v1's names are kept wherever v2 renamed for no reason (tuya_create,
+     tuya_destroy, tuya_status ...); v2's good parts are merged in tastefully
+     (typed dp store, batched writes, error codes, timeouts, the fd for
+     poll loops).  v1 is a base to improve, not a frozen API; there is no
+     compatibility layer (2026-12-03; REPLACED the same day, in part, by
+     3.9: v1's calls are kept, deprecated, until the author retires them).  The API is stable once released:
+     bindings and generated classes depend on it (2026-12-03); versioning
+     details tbd (filsys's VERSIONING.md is the model: semver on the
+     installed header).  The merge, call by call: seatuya2's docs/api-merge.md
+     (accepted 2026-12-03, with tuya_create always returning a handle and
+     the error read with tuya_get_last_error).
+3.5  tuya_create() connects and is ready ("have tuya_create() do what one
+     would expect, let tuya_alloc() do what create is doing now",
+     2026-03-07).
+3.6  Retry as tinytuya does, built into the base call ("can't the retry be
+     built into the base call", 2026-03-07).
+3.7  Layers: "we do things in layers, raw protocol, wrapped protocol with
+     sequences of protocol calls, then with helper functions added as
+     syntactic sugar. so as much 'to the metal' as one wants" (2026-07-25).
+     Each layer is reachable from the one above (d:handle).
+3.8  Copy tinytuya closely: its device hierarchy with Device as TuyaDevice,
+     "no need for polymorphism ... encapsulation", the object called d as in
+     tinytuya's examples, and a mapping table from tinytuya so "anyone who is
+     familiar with one can very quickly use the other" (2026-03-07).
+3.9  v1's 48 calls are kept, marked deprecated, and retired only on the
+     author's word: "Keep, then retire on my word" (2026-12-03; when and
+     how, details tbd).  The library becomes all C underneath them first
+     ("get seatuya where I want it; completely in C", 2026-12-03).
+3.10 Where a new call's name clashes with one of v1's, the new one gets a
+     descriptive name of its own (2026-12-03): tuya_connect_port(d, host,
+     port); tuya_reconnect_rc(d), which returns an int code; v1's
+     tuya_set_credentials returns int (a caller that expects void ignores
+     it); v2's int form of tuya_set_device22 becomes tuya_set_poll_dps,
+     beside v1's call.
+3.11 One description of the API makes the header and every binding
+     (2026-12-03): "if using hbnf grammar to generate the ffi shims, then
+     should also use it to generate the .h file that they will be reading
+     in, so everything stays consistent, a change in api changes the
+     shim."  api/seatuya.api, read by a parser hbnf generates; the header
+     and each language's raw layer are generated from it and committed,
+     and make check fails when they differ from what it makes.  Bindings
+     are "generated + idiomatic": the generated raw layer, a hand-written
+     idiomatic layer over it, and a test for each, the most common
+     languages first ("beautifully comprehensive FFI shims for all
+     supported languages, the most common languages first", 2026-12-03).
+
+
+4  Device data and classes
+--------------------------
+
+4.1  The device catalogue is generated in C from tuya-local's YAML at build
+     configuration time, never at run time; the generated C is committed and
+     regenerated when tuya-local is updated (2026-07-24).  Superseded in
+     part: the generator is now our own C (tools/gencat), so the generated
+     C is made by the build and not committed (1.8, 2026-12-03); models
+     fetched from the cloud are also loaded at run time (4.9).
+4.2  The class layer is "dead simple dict lookups ... we are just mapping
+     devices so we know which bits to flip on or off or to read ... which bit
+     in which dp on which device of which deviceType" (2026-12-03).
+4.3  Class names: "use tuya-local taxonomy but give the classes tinytuya
+     flavor in naming, direct 1:1 for the ones tinytuya already defined";
+     mixins such as Switchable (2026-07-25).  Friendly CamelCase classes
+     with helpers that suit each device (2026-12-02).
+4.4  "map role to dp not the other way around"; a class's default is the most
+     common dp and a device overrides it; "maximum dedup"; flat static
+     tables with relative offsets; optimise for "ease of adding and updating
+     new devices, and small binary size", not compile speed (2026-07-25).
+4.5  Escape hatches: "always have escape hatches for special casing ... very
+     easy for a human coder".  A hand-written device_X_quirks.c, which
+     regeneration never overwrites; a quirk is a function pointer in the
+     device's table, called when not NULL; "the _quirks.c must know the
+     device name", "never ... derive anything from the filename"; "no command
+     line option, the autogenerator must autogenerate this all"; one file per
+     device AND an all-in-one build, "no need to be either-or" (2026-07-25).
+4.6  "keep ALL data in the yaml; follow jonathan postel's principle"; static
+     tables, no dynamic allocation; facts tuya-local lacks go in a
+     per-device _extra.yaml that can be sent upstream ("locking it up in a .c
+     or a .h file is counterproductive"); protocol version and device22 are
+     attributes there, a small diff against upstream (2026-07-24..26).
+     Superseded on 2026-12-03 by 4.8: the data move into seatuya's own
+     format; Postel's principle stays (tuya-local's files are read
+     liberally, ours are written strictly).
+4.6a Real devices only: "remove the fictional invented devices and add all
+     the community contributed ones" (2026-03-07).
+4.7  "i don't want any information to go missing": every reverse-engineered
+     fact is written down with its date and how it was learned; an untested
+     claim is marked SPECULATIVE or UNVERIFIED until the hardware confirms
+     it (2026-07-26).
+4.8  seatuya has its own device database, "a properly structured"
+     alternative to tuya-local: text with an hbnf grammar, "not yaml, not
+     tsv" (2026-12-03), in OpenBSD's obconf style (2026-12-03), one file per
+     model in db/, tables plus rules as in the cross-project rule.
+     tuya-local's YAML is imported into it; db/ is the source the
+     catalogue is built from (db/ and its grammar are in seatuya2 so far,
+     and come into this tree on the author's word).  Grammar and details:
+     seatuya-device(5)
+     (written 2026-12-03, grammars/seatuya-device.hbnf; 1794 models
+     imported by tuyalocal2dev(1)).
+4.9  Cloud data are incorporated into the catalogue, automatically: when a
+     user's device is not in the database, seatuya fetches its model from
+     the Tuya cloud, and the user is "presented the opportunity to make the
+     software better by clicking yes" to send it to us; nothing is sent
+     without that yes (2026-12-03).  Reports go by HTTPS to an endpoint the
+     author runs (2026-12-03; host and URL: details tbd).  A report holds
+     only what describes the product (product id and name, category, the
+     data-point model, seatuya's version), never a device id, local key,
+     address, account or token.  Carried out 2026-12-03: the cloud client
+     tuya_cloud(3) and cloud2dev(1); the question and the sending,
+     tuya_report(3) and seatuya-report(1), each answer an event of
+     seatuya-report.journal(5); the receiver, seatuya-collect(8), which
+     keeps nothing of the sender.  What a report holds, and what the
+     receiver keeps: PRIVACY.  The host and its URL: details tbd (until
+     then a report agreed to waits in the user's outbox, or goes where
+     configure --with-report-url or -u says).
+
+
+5  newLISP, the model of the user interface
+-------------------------------------------
+
+5.1  The newLISP layer is the model of the library's user interface; every
+     other language's classes mirror it name for name, in that language's
+     spelling (2026-12-03).
+5.2  Context tuya: tuya_func is tuya:func, TUYA_X is tuya:X; every C example
+     has a matching newLISP program (2026-03-07).
+5.3  "the newlisp way is all about leaky abstractions. it isn't about
+     straightjackets" (2026-03-07); contexts rather than FOOP; the default
+     functor is the constructor; d:id, and the address stored as in tinytuya
+     (2026-03-07).
+5.4  "newlisp first among many brethren": the newLISP binding is updated
+     first, then the others; libffi imports preferred (2026-07-24).
+5.5  Do not hide state in a wrapper; explicit arguments rather than globals.
+
+
+6  Platforms and portability
+----------------------------
+
+6.1  Linux, macOS, FreeBSD, OpenBSD, Windows (Win32), and WSL2 calling out
+     to Win32; QNX 7+ kept in mind (2026-07-24).
+6.2  As filsys does (2026-12-03): 32- and 64-bit, big- and little-endian
+     hosts (middle-endian where it applies); Linux distributions
+     (Debian/Ubuntu, Fedora/openSUSE, Arch, Alpine/musl, Gentoo, NixOS,
+     Slackware, Void), the BSDs (FreeBSD, NetBSD, OpenBSD, DragonFly and the
+     rest), macOS and illumos; tested across the matrix, not only on amd64.
+6.3  Bundle a dependency unless the distributions ship it; link statically
+     where asked ("did I or did I not say to compile it statically",
+     2026-03-08); prefer libtls/LibreSSL, with a polite per-distribution
+     install hint (2026-03-07).
+6.4  Configuration files are real formats, TOML or obconf (OpenBSD's
+     configuration syntax), each read by a parser generated by hbnf from a
+     grammar made for that program's needs; hbnf wherever anything is
+     parsed, so every grammar can be edited (2026-12-03).  This replaces
+     "settings in a dot file" (2026-03-07), which was kept only in that
+     settings are never embedded in a program; # comments allowed.
+6.5  XDG Base Directory placement for everything: configuration in
+     $XDG_CONFIG_HOME, shared data in $XDG_DATA_HOME / $XDG_DATA_DIRS, cache
+     in $XDG_CACHE_HOME, state in $XDG_STATE_HOME, sockets and locks in
+     $XDG_RUNTIME_DIR (2026-03-07, restated 2026-12-03).
+6.6  djb-style string and temporary-file handling everywhere it fits
+     (2026-12-03): counted strings that grow (stralloc), buffered I/O
+     without stdio's traps, every length checked, files written to a
+     temporary name and renamed into place, unique names never guessed.
+     The library is skalibs (ISC; decided 2026-12-03, over djb's
+     unmaintained public-domain originals and libowfat, which is GPL-2);
+     bundled where a distribution does not ship it; its macros never
+     appear in seatuya's own public header.
+6.7  CI on every push (2026-12-03), building and testing:
+     glibc, dynamically linked; musl, static PIE; OpenBSD, built AND run
+     where possible, so the code survives its memory-safety mitigations
+     (malloc junking and guard pages, W^X, pledge/unveil where used);
+     the sanitizers (ASan, UBSan) and fuzzers (libFuzzer or AFL) on every
+     parser and every decoder of what comes off the network.
+
+7  sousctl, the model client
+----------------------------
+
+7.1  A SoX-style chain of commands; each line timestamped and ending in
+     "success" or "FAILED"; raw JSON only with -v/--debug (2026-07-19..27).
+7.2  Power off on exit, on ^C and on a crash; verify every target by reading
+     it back (2026-07; 2026-12-02).
+7.2a The cooker in a cheese vat: "+-0.5C maximum" (2026-07-20).
+7.3  Never skip ahead on a ramp; a ramp that lags is not FAILED (2026-07).
+7.4  A debug harness good enough that a weak model can diagnose from it
+     (2026-07).
+7.5  "no compatibility shim ... sousctl ... a fully native user"; ported by
+     "minimal update", never rewritten; "make the C behavior match the C++
+     behavior" (2026-07-24..27).  No commands the author did not ask for.
