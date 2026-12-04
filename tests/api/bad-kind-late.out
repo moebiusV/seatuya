@@ -1,0 +1,2 @@
+genapi: api/bad-kind-late.api:5:1: name comes before kind: an [[item]] begins with its kind
+exit 1

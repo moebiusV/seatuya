@@ -29,51 +29,51 @@ const char *tuya_version(void);
 /* ------------------------------------------------------------------ */
 
 enum tuya_command {
-	TUYA_CMD_UDP                       = 0,
-	TUYA_CMD_AP_CONFIG                 = 1,
-	TUYA_CMD_ACTIVE                    = 2,
-	TUYA_CMD_BIND                      = 3,
-	TUYA_CMD_RENAME_GW                 = 4,
-	TUYA_CMD_RENAME_DEVICE             = 5,
-	TUYA_CMD_UNBIND                    = 6,
-	TUYA_CMD_CONTROL                   = 7,
-	TUYA_CMD_STATUS                    = 8,
-	TUYA_CMD_HEART_BEAT                = 9,
-	TUYA_CMD_DP_QUERY                  = 10,
-	TUYA_CMD_QUERY_WIFI                = 11,
-	TUYA_CMD_TOKEN_BIND                = 12,
-	TUYA_CMD_CONTROL_NEW               = 13,
-	TUYA_CMD_ENABLE_WIFI               = 14,
-	TUYA_CMD_DP_QUERY_NEW              = 16,
-	TUYA_CMD_SCENE_EXECUTE             = 17,
-	TUYA_CMD_UPDATEDPS                 = 18,
-	TUYA_CMD_UDP_NEW                   = 19,
-	TUYA_CMD_AP_CONFIG_NEW             = 20,
-	TUYA_CMD_GET_LOCAL_TIME            = 28,
-	TUYA_CMD_WEATHER_OPEN              = 32,
-	TUYA_CMD_WEATHER_DATA              = 33,
-	TUYA_CMD_STATE_UPLOAD_SYN          = 34,
-	TUYA_CMD_STATE_UPLOAD_SYN_RECV     = 35,
-	TUYA_CMD_HEART_BEAT_STOP           = 37,
-	TUYA_CMD_STREAM_TRANS              = 38,
-	TUYA_CMD_GET_WIFI_STATUS           = 43,
-	TUYA_CMD_WIFI_CONNECT_TEST         = 44,
-	TUYA_CMD_GET_MAC                   = 45,
-	TUYA_CMD_GET_IR_STATUS             = 46,
-	TUYA_CMD_IR_TX_RX_TEST             = 47,
+	TUYA_CMD_UDP                      = 0,
+	TUYA_CMD_AP_CONFIG                = 1,
+	TUYA_CMD_ACTIVE                   = 2,
+	TUYA_CMD_BIND                     = 3,
+	TUYA_CMD_RENAME_GW                = 4,
+	TUYA_CMD_RENAME_DEVICE            = 5,
+	TUYA_CMD_UNBIND                   = 6,
+	TUYA_CMD_CONTROL                  = 7,
+	TUYA_CMD_STATUS                   = 8,
+	TUYA_CMD_HEART_BEAT               = 9,
+	TUYA_CMD_DP_QUERY                 = 10,
+	TUYA_CMD_QUERY_WIFI               = 11,
+	TUYA_CMD_TOKEN_BIND               = 12,
+	TUYA_CMD_CONTROL_NEW              = 13,
+	TUYA_CMD_ENABLE_WIFI              = 14,
+	TUYA_CMD_DP_QUERY_NEW             = 16,
+	TUYA_CMD_SCENE_EXECUTE            = 17,
+	TUYA_CMD_UPDATEDPS                = 18,
+	TUYA_CMD_UDP_NEW                  = 19,
+	TUYA_CMD_AP_CONFIG_NEW            = 20,
+	TUYA_CMD_GET_LOCAL_TIME           = 28,
+	TUYA_CMD_WEATHER_OPEN             = 32,
+	TUYA_CMD_WEATHER_DATA             = 33,
+	TUYA_CMD_STATE_UPLOAD_SYN         = 34,
+	TUYA_CMD_STATE_UPLOAD_SYN_RECV    = 35,
+	TUYA_CMD_HEART_BEAT_STOP          = 37,
+	TUYA_CMD_STREAM_TRANS             = 38,
+	TUYA_CMD_GET_WIFI_STATUS          = 43,
+	TUYA_CMD_WIFI_CONNECT_TEST        = 44,
+	TUYA_CMD_GET_MAC                  = 45,
+	TUYA_CMD_GET_IR_STATUS            = 46,
+	TUYA_CMD_IR_TX_RX_TEST            = 47,
 	TUYA_CMD_LAN_GW_ACTIVE            = 240,
 	TUYA_CMD_LAN_SUB_DEV_REQUEST      = 241,
-	TUYA_CMD_LAN_DELETE_SUB_DEV        = 242,
+	TUYA_CMD_LAN_DELETE_SUB_DEV       = 242,
 	TUYA_CMD_LAN_REPORT_SUB_DEV       = 243,
-	TUYA_CMD_LAN_SCENE                 = 244,
-	TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG  = 245,
-	TUYA_CMD_LAN_PUBLISH_APP_CONFIG    = 246,
-	TUYA_CMD_LAN_EXPORT_APP_CONFIG     = 247,
-	TUYA_CMD_LAN_PUBLISH_SCENE_PANEL   = 248,
-	TUYA_CMD_LAN_REMOVE_GW             = 249,
-	TUYA_CMD_LAN_CHECK_GW_UPDATE       = 250,
-	TUYA_CMD_LAN_GW_UPDATE             = 251,
-	TUYA_CMD_LAN_SET_GW_CHANNEL        = 252
+	TUYA_CMD_LAN_SCENE                = 244,
+	TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG = 245,
+	TUYA_CMD_LAN_PUBLISH_APP_CONFIG   = 246,
+	TUYA_CMD_LAN_EXPORT_APP_CONFIG    = 247,
+	TUYA_CMD_LAN_PUBLISH_SCENE_PANEL  = 248,
+	TUYA_CMD_LAN_REMOVE_GW            = 249,
+	TUYA_CMD_LAN_CHECK_GW_UPDATE      = 250,
+	TUYA_CMD_LAN_GW_UPDATE            = 251,
+	TUYA_CMD_LAN_SET_GW_CHANNEL       = 252
 };
 
 
@@ -166,9 +166,8 @@ void tuya_destroy(tuya_device_t *dev);
  * Store device_id and local_key on the handle.
  * Call after create, before high-level operations.
  */
-void tuya_set_credentials(tuya_device_t *dev,
-                             const char *device_id,
-                             const char *local_key);
+void tuya_set_credentials(tuya_device_t *dev, const char *device_id,
+                          const char *local_key);
 
 /*
  * Credential getters (for FFI callers that need them).
@@ -187,8 +186,7 @@ const char *tuya_get_ip(tuya_device_t *dev);
  * Connect to a Tuya device by hostname or IP address (port 6668).
  * Also stores the IP internally for reconnect.
  */
-bool tuya_connect(tuya_device_t *dev,
-                                   const char *hostname);
+bool tuya_connect(tuya_device_t *dev, const char *hostname);
 
 /*
  * Disconnect from the device.
@@ -229,23 +227,19 @@ int tuya_get_retry_delay(tuya_device_t *dev);
  * Perform full session negotiation (blocking).
  * For protocol 3.1/3.3 this is a no-op that returns success.
  */
-bool tuya_negotiate_session(tuya_device_t *dev,
-                                             const char *local_key);
+bool tuya_negotiate_session(tuya_device_t *dev, const char *local_key);
 
 /*
  * Start session negotiation (async-friendly).
  */
-bool tuya_negotiate_session_start(tuya_device_t *dev,
-                                                   const char *local_key);
+bool tuya_negotiate_session_start(tuya_device_t *dev, const char *local_key);
 
 /*
  * Finalize session negotiation with device response data.
  * buf/size: the raw response received from the device.
  */
-bool tuya_negotiate_session_finalize(tuya_device_t *dev,
-                                                      unsigned char *buf,
-                                                      int size,
-                                                      const char *local_key);
+bool tuya_negotiate_session_finalize(tuya_device_t *dev, unsigned char *buf,
+                                     int size, const char *local_key);
 
 
 /* ------------------------------------------------------------------ */
@@ -297,11 +291,9 @@ bool tuya_set_session_ready(tuya_device_t *dev);
  * key:     device local key (encryption key)
  * Returns message size in bytes, or -1 on error.
  */
-int tuya_build_message(tuya_device_t *dev,
-                                        unsigned char *buf,
-                                        enum tuya_command cmd,
-                                        const char *payload,
-                                        const char *key);
+int tuya_build_message(tuya_device_t *dev, unsigned char *buf,
+                       enum tuya_command cmd, const char *payload,
+                       const char *key);
 
 /*
  * Decode a received Tuya protocol message.
@@ -310,9 +302,8 @@ int tuya_build_message(tuya_device_t *dev,
  * Returns a newly allocated JSON string, or NULL on error.
  * Caller must free the result with tuya_free_string().
  */
-char *tuya_decode_message(tuya_device_t *dev,
-                                           unsigned char *buf, int size,
-                                           const char *key);
+char *tuya_decode_message(tuya_device_t *dev, unsigned char *buf, int size,
+                          const char *key);
 
 /*
  * Generate a JSON payload for a command.
@@ -322,10 +313,8 @@ char *tuya_decode_message(tuya_device_t *dev,
  * Returns a newly allocated string, or NULL on error.
  * Caller must free the result with tuya_free_string().
  */
-char *tuya_generate_payload(tuya_device_t *dev,
-                                             enum tuya_command cmd,
-                                             const char *device_id,
-                                             const char *datapoints);
+char *tuya_generate_payload(tuya_device_t *dev, enum tuya_command cmd,
+                            const char *device_id, const char *datapoints);
 
 
 /* ------------------------------------------------------------------ */
@@ -346,8 +335,8 @@ int tuya_send(tuya_device_t *dev, unsigned char *buf, int size);
  *          ignored in async mode)
  * Returns number of bytes received, or -1 on error/no data.
  */
-int tuya_receive(tuya_device_t *dev, unsigned char *buf,
-                    int maxsize, int minsize);
+int tuya_receive(tuya_device_t *dev, unsigned char *buf, int maxsize,
+                 int minsize);
 
 
 /* ------------------------------------------------------------------ */
@@ -383,8 +372,7 @@ bool tuya_is_device22(const tuya_device_t *dev);
  */
 char *tuya_set_value_bool(tuya_device_t *dev, int dp, bool value);
 char *tuya_set_value_int(tuya_device_t *dev, int dp, int value);
-char *tuya_set_value_string(tuya_device_t *dev, int dp,
-                               const char *value);
+char *tuya_set_value_string(tuya_device_t *dev, int dp, const char *value);
 char *tuya_set_value_float(tuya_device_t *dev, int dp, double value);
 
 /*
@@ -432,7 +420,7 @@ tuya_conf_t *tuya_conf_load(const char *path);
 tuya_conf_t *tuya_conf_load_tinytuya(const char *path);
 const char *tuya_conf_error(const tuya_conf_t *conf);
 const char *tuya_conf_get(const tuya_conf_t *conf, const char *table,
-    const char *key);
+                          const char *key);
 void tuya_conf_free(tuya_conf_t *conf);
 
 

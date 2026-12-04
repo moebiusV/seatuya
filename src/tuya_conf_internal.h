@@ -9,6 +9,7 @@
 
 #include <stddef.h>
 #include "seatuya.h"
+#include "tuya_unquote.h"   /* tuya_conf_unquote, tuya_conf_strndup */
 
 /*
  * Walk the text of PATH, already read, into CONF: 0 when it is good, else
@@ -34,16 +35,5 @@ int tuya_conf_fail(tuya_conf_t *conf, const char *path, const char *text,
  */
 int tuya_conf_fail_parse(tuya_conf_t *conf, const char *path, size_t line,
     size_t col, const char *msg);
-
-/*
- * The value of a string token, quotes included, that the grammar has checked:
- * TOML basic ("...", """..."""), with its escapes, or literal ('...',
- * '''...'''), as written; or JSON ("..."), with its escapes and surrogate
- * pairs.  A new string, NUL-terminated; a \u0000 ends it.
- */
-char *tuya_conf_unquote(const char *s, size_t n);
-
-/* A copy of N bytes of S, NUL-terminated. */
-char *tuya_conf_strndup(const char *s, size_t n);
 
 #endif /* TUYA_CONF_INTERNAL_H */

@@ -1,0 +1,2 @@
+genapi: api/bad-not-of-kind.api:7:1: joined is not a key of this kind of item
+exit 1

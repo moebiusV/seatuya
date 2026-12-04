@@ -1,0 +1,2 @@
+genapi: api/bad-no-includes.api: guard and includes are both required, before the first [[item]]
+exit 1

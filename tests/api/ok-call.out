@@ -1,0 +1,17 @@
+#ifndef G
+#define G
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int f(int x);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* G */
+exit 0

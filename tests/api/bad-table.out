@@ -1,0 +1,2 @@
+genapi: api/bad-table.api:4:3: thing: the only table is [[item]]
+exit 1

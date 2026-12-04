@@ -1,0 +1,332 @@
+/*
+ * genapi -- write include/seatuya.h from api/seatuya.api, the one
+ * description of seatuya's API (seatuya.api(5)).
+ *
+ *     genapi [-o OUTPUT] API
+ *
+ * Without -o it writes to standard output.  With it, the header is written
+ * to a temporary file beside OUTPUT and renamed into place, so OUTPUT is
+ * never half written.  Exit 0, or 1 with the reason on standard error
+ * ("FILE:LINE:COL: why" for a fault in the description).
+ *
+ * The header is laid out by fixed rules: a section is a banner with two
+ * blank lines before it; an item has one blank line before it unless it
+ * is joined to the one above; a declaration that does not fit in 80
+ * columns breaks after a comma, under its first argument.  (The bindings,
+ * written from the same description, come in plan step E.)
+ */
+
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include "api.h"
+
+/* ------------------------------------------------------------------ */
+/*  The output: one growing string                                    */
+/* ------------------------------------------------------------------ */
+
+struct out {
+	char *s;
+	size_t len, cap;
+};
+
+static void
+put(struct out *o, const char *s, size_t n)
+{
+	if (o->len + n + 1 > o->cap) {
+		size_t cap = o->cap ? o->cap : 4096;
+		char *p;
+		while (o->len + n + 1 > cap)
+			cap *= 2;
+		if ((p = realloc(o->s, cap)) == NULL) {
+			perror("genapi");
+			exit(1);
+		}
+		o->s = p;
+		o->cap = cap;
+	}
+	memcpy(o->s + o->len, s, n);
+	o->len += n;
+	o->s[o->len] = '\0';
+}
+
+static void
+puts_(struct out *o, const char *s)
+{
+	put(o, s, strlen(s));
+}
+
+static void
+pad(struct out *o, size_t n)
+{
+	while (n-- > 0)
+		put(o, " ", 1);
+}
+
+/* "TYPE NAME", with no space after a type that ends in '*' */
+static void
+typed(struct out *o, const char *type, const char *name)
+{
+	size_t n = strlen(type);
+	puts_(o, type);
+	if (n == 0 || type[n - 1] != '*')
+		put(o, " ", 1);
+	puts_(o, name);
+}
+
+/* ------------------------------------------------------------------ */
+/*  The items                                                         */
+/* ------------------------------------------------------------------ */
+
+static void
+section(struct out *o, const char *title)
+{
+	static const char rule[] = "/* ------------------------------------------------------------------ */\n";
+	size_t n = strlen(title);
+	puts_(o, rule);
+	puts_(o, "/*  ");
+	puts_(o, title);
+	pad(o, n < 66 ? 66 - n : 1);
+	puts_(o, "*/\n");
+	puts_(o, rule);
+}
+
+static void
+comment(struct out *o, const char *text)
+{
+	const char *p = text, *nl;
+	puts_(o, "/*\n");
+	for (;;) {
+		nl = strchr(p, '\n');
+		size_t n = nl ? (size_t)(nl - p) : strlen(p);
+		puts_(o, n ? " * " : " *");
+		put(o, p, n);
+		put(o, "\n", 1);
+		if (!nl || !nl[1])
+			break;
+		p = nl + 1;
+	}
+	puts_(o, " */\n");
+}
+
+static void
+call(struct out *o, const struct api_item *it)
+{
+	struct out line = { 0 };
+	size_t i, col, at;
+
+	typed(&line, it->returns, it->name);
+	put(&line, "(", 1);
+	col = line.len;
+	if (it->nargs == 0)
+		puts_(&line, "void");
+	for (i = 0; i < it->nargs; i++) {
+		struct out arg = { 0 };
+		typed(&arg, it->args[i].type, it->args[i].name);
+		if (i > 0) {
+			/* the line so far, from its last newline */
+			const char *nl = strrchr(line.s, '\n');
+			at = nl ? line.len - (size_t)(nl + 1 - line.s) : line.len;
+			if (at + 2 + arg.len + 2 > 80) {
+				put(&line, ",\n", 2);
+				pad(&line, col);
+			} else
+				put(&line, ", ", 2);
+		}
+		put(&line, arg.s, arg.len);
+		free(arg.s);
+	}
+	puts_(&line, ");\n");
+	put(o, line.s, line.len);
+	free(line.s);
+}
+
+static void
+enumeration(struct out *o, const struct api_item *it)
+{
+	size_t i, w = 0;
+	for (i = 0; i < it->nvalues; i++)
+		if (it->values[i].value && strlen(it->values[i].name) > w)
+			w = strlen(it->values[i].name);
+	puts_(o, "enum ");
+	puts_(o, it->name);
+	puts_(o, " {\n");
+	for (i = 0; i < it->nvalues; i++) {
+		puts_(o, "\t");
+		puts_(o, it->values[i].name);
+		if (it->values[i].value) {
+			pad(o, w + 1 - strlen(it->values[i].name));
+			puts_(o, "= ");
+			puts_(o, it->values[i].value);
+		}
+		puts_(o, i + 1 < it->nvalues ? ",\n" : "\n");
+	}
+	puts_(o, "};\n");
+}
+
+static void
+header(struct out *o, const struct api *a)
+{
+	size_t i;
+
+	puts_(o, "#ifndef ");
+	puts_(o, a->guard);
+	puts_(o, "\n#define ");
+	puts_(o, a->guard);
+	puts_(o, "\n\n");
+	for (i = 0; i < a->nincludes; i++) {
+		puts_(o, "#include <");
+		puts_(o, a->includes[i]);
+		puts_(o, ">\n");
+	}
+	puts_(o, "\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n");
+
+	for (i = 0; i < a->nitems; i++) {
+		const struct api_item *it = &a->items[i];
+		if (it->kind == API_SECTION)
+			puts_(o, i ? "\n\n" : "\n");
+		else if (!it->joined)
+			puts_(o, "\n");
+		switch (it->kind) {
+		case API_SECTION:
+			section(o, it->title);
+			break;
+		case API_COMMENT:
+			comment(o, it->text);
+			break;
+		case API_CALL:
+			call(o, it);
+			break;
+		case API_ENUM:
+			enumeration(o, it);
+			break;
+		case API_CONST:
+			puts_(o, "enum { ");
+			puts_(o, it->name);
+			puts_(o, " = ");
+			puts_(o, it->value);
+			puts_(o, " };\n");
+			break;
+		case API_TYPEDEF:
+			puts_(o, "typedef struct ");
+			puts_(o, it->strct);
+			puts_(o, " ");
+			puts_(o, it->name);
+			puts_(o, ";\n");
+			break;
+		}
+	}
+	puts_(o, "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif /* ");
+	puts_(o, a->guard);
+	puts_(o, " */\n");
+}
+
+/* ------------------------------------------------------------------ */
+/*  Files                                                             */
+/* ------------------------------------------------------------------ */
+
+/* PATH's contents, NUL-terminated; NULL with errno set */
+static char *
+slurp(const char *path)
+{
+	FILE *fp = fopen(path, "rb");
+	struct out o = { 0 };
+	char buf[8192];
+	size_t n;
+
+	if (fp == NULL)
+		return NULL;
+	put(&o, "", 0);
+	while ((n = fread(buf, 1, sizeof buf, fp)) > 0) {
+		if (memchr(buf, '\0', n)) {
+			fclose(fp);
+			free(o.s);
+			errno = EINVAL;
+			return NULL;
+		}
+		put(&o, buf, n);
+	}
+	if (ferror(fp)) {
+		fclose(fp);
+		free(o.s);
+		return NULL;
+	}
+	fclose(fp);
+	return o.s;
+}
+
+/* O into PATH: written to PATH.tmpPID, then renamed over PATH */
+static int
+spill(const struct out *o, const char *path)
+{
+	size_t n = strlen(path) + 32;
+	char *tmp = malloc(n);
+	FILE *fp;
+	int ok;
+
+	if (tmp == NULL)
+		return -1;
+	snprintf(tmp, n, "%s.tmp%ld", path, (long)getpid());
+	if ((fp = fopen(tmp, "wx")) == NULL) {
+		free(tmp);
+		return -1;
+	}
+	ok = fwrite(o->s, 1, o->len, fp) == o->len;
+	ok = (fclose(fp) == 0) && ok;
+	if (!ok || rename(tmp, path) != 0) {
+		int e = errno;
+		remove(tmp);
+		free(tmp);
+		errno = e;
+		return -1;
+	}
+	free(tmp);
+	return 0;
+}
+
+int
+main(int argc, char **argv)
+{
+	const char *outpath = NULL, *in;
+	struct api a = { 0 };
+	struct out o = { 0 };
+	char *text;
+	int opt, rc = 0;
+
+	while ((opt = getopt(argc, argv, "o:")) != -1) {
+		if (opt != 'o')
+			goto usage;
+		outpath = optarg;
+	}
+	if (optind + 1 != argc)
+		goto usage;
+	in = argv[optind];
+
+	if ((text = slurp(in)) == NULL) {
+		fprintf(stderr, "genapi: %s: %s\n", in, strerror(errno));
+		return 1;
+	}
+	if (api_walk(&a, in, text) != 0) {
+		fprintf(stderr, "genapi: %s\n", a.error);
+		rc = 1;
+	} else {
+		header(&o, &a);
+		if (outpath == NULL)
+			rc = fwrite(o.s, 1, o.len, stdout) == o.len && fflush(stdout) == 0 ? 0 : 1;
+		else if (spill(&o, outpath) != 0) {
+			fprintf(stderr, "genapi: %s: %s\n", outpath, strerror(errno));
+			rc = 1;
+		}
+	}
+	api_free(&a);
+	free(o.s);
+	free(text);
+	return rc;
+
+usage:
+	fprintf(stderr, "usage: genapi [-o OUTPUT] API\n");
+	return 1;
+}

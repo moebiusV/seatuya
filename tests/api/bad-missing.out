@@ -1,0 +1,2 @@
+genapi: api/bad-missing.api:4:3: this item lacks its returns
+exit 1

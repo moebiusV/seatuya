@@ -1,0 +1,2 @@
+genapi: api/bad-twice.api:7:1: text is given twice
+exit 1

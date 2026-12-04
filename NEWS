@@ -1,5 +1,13 @@
 Next release (unreleased)
 -------------------------
+- include/seatuya.h is generated, from api/seatuya.api, the one description
+  of the API (seatuya.api(5)), by tools/genapi, whose parser hbnf makes from
+  grammars/seatuya.api.hbnf.  The description says of each call what its
+  result is and who owns it, whether it may be NULL, the version it came in
+  and what it does in a line, for the bindings that are to be generated from
+  it too.  Change the API there and run make api; make check fails while
+  the header differs.  The header declares exactly what it did, laid out by
+  fixed rules.
 - tuya_version returns configure's version, 0.1.0, which it said was 0.2.0
   (as did seatuya.3).  README.md's claims are made true: the library
   exports tuyapp's C++ symbols too, it and the wizard need shared

@@ -1,0 +1,1059 @@
+# api/seatuya.api -- seatuya's API, the one description that
+# include/seatuya.h (and, to come, every language's binding) is generated
+# from by tools/genapi.  Its format is seatuya.api(5), and its grammar
+# grammars/seatuya.api.hbnf.  Change the API here, then run
+#     make api
+# and commit this file and what it remakes together.
+
+guard = "TUYA_H"
+includes = ["stdbool.h", "stddef.h", "stdint.h"]
+
+
+[[item]]
+kind = "comment"
+text = '''
+seatuya - C wrapper for the tuyapp C++ Tuya library
+
+Provides a pure C API for local Tuya device communication
+over all supported protocol versions (3.1, 3.3, 3.4, 3.5).'''
+
+[[item]]
+kind = "section"
+title = "Version"
+
+[[item]]
+kind = "call"
+name = "tuya_version"
+returns = "const char *"
+result = "static"
+since = "0.1.0"
+summary = "the library's version, \"0.1.0\""
+args = []
+
+[[item]]
+kind = "section"
+title = "Tuya command types"
+
+[[item]]
+kind = "enum"
+name = "tuya_command"
+values = [
+  { name = "TUYA_CMD_UDP", value = 0 },
+  { name = "TUYA_CMD_AP_CONFIG", value = 1 },
+  { name = "TUYA_CMD_ACTIVE", value = 2 },
+  { name = "TUYA_CMD_BIND", value = 3 },
+  { name = "TUYA_CMD_RENAME_GW", value = 4 },
+  { name = "TUYA_CMD_RENAME_DEVICE", value = 5 },
+  { name = "TUYA_CMD_UNBIND", value = 6 },
+  { name = "TUYA_CMD_CONTROL", value = 7 },
+  { name = "TUYA_CMD_STATUS", value = 8 },
+  { name = "TUYA_CMD_HEART_BEAT", value = 9 },
+  { name = "TUYA_CMD_DP_QUERY", value = 10 },
+  { name = "TUYA_CMD_QUERY_WIFI", value = 11 },
+  { name = "TUYA_CMD_TOKEN_BIND", value = 12 },
+  { name = "TUYA_CMD_CONTROL_NEW", value = 13 },
+  { name = "TUYA_CMD_ENABLE_WIFI", value = 14 },
+  { name = "TUYA_CMD_DP_QUERY_NEW", value = 16 },
+  { name = "TUYA_CMD_SCENE_EXECUTE", value = 17 },
+  { name = "TUYA_CMD_UPDATEDPS", value = 18 },
+  { name = "TUYA_CMD_UDP_NEW", value = 19 },
+  { name = "TUYA_CMD_AP_CONFIG_NEW", value = 20 },
+  { name = "TUYA_CMD_GET_LOCAL_TIME", value = 28 },
+  { name = "TUYA_CMD_WEATHER_OPEN", value = 32 },
+  { name = "TUYA_CMD_WEATHER_DATA", value = 33 },
+  { name = "TUYA_CMD_STATE_UPLOAD_SYN", value = 34 },
+  { name = "TUYA_CMD_STATE_UPLOAD_SYN_RECV", value = 35 },
+  { name = "TUYA_CMD_HEART_BEAT_STOP", value = 37 },
+  { name = "TUYA_CMD_STREAM_TRANS", value = 38 },
+  { name = "TUYA_CMD_GET_WIFI_STATUS", value = 43 },
+  { name = "TUYA_CMD_WIFI_CONNECT_TEST", value = 44 },
+  { name = "TUYA_CMD_GET_MAC", value = 45 },
+  { name = "TUYA_CMD_GET_IR_STATUS", value = 46 },
+  { name = "TUYA_CMD_IR_TX_RX_TEST", value = 47 },
+  { name = "TUYA_CMD_LAN_GW_ACTIVE", value = 240 },
+  { name = "TUYA_CMD_LAN_SUB_DEV_REQUEST", value = 241 },
+  { name = "TUYA_CMD_LAN_DELETE_SUB_DEV", value = 242 },
+  { name = "TUYA_CMD_LAN_REPORT_SUB_DEV", value = 243 },
+  { name = "TUYA_CMD_LAN_SCENE", value = 244 },
+  { name = "TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG", value = 245 },
+  { name = "TUYA_CMD_LAN_PUBLISH_APP_CONFIG", value = 246 },
+  { name = "TUYA_CMD_LAN_EXPORT_APP_CONFIG", value = 247 },
+  { name = "TUYA_CMD_LAN_PUBLISH_SCENE_PANEL", value = 248 },
+  { name = "TUYA_CMD_LAN_REMOVE_GW", value = 249 },
+  { name = "TUYA_CMD_LAN_CHECK_GW_UPDATE", value = 250 },
+  { name = "TUYA_CMD_LAN_GW_UPDATE", value = 251 },
+  { name = "TUYA_CMD_LAN_SET_GW_CHANNEL", value = 252 },
+]
+
+[[item]]
+kind = "section"
+title = "Protocol versions"
+
+[[item]]
+kind = "enum"
+name = "tuya_protocol"
+values = [
+  { name = "TUYA_PROTO_V31" },
+  { name = "TUYA_PROTO_V33" },
+  { name = "TUYA_PROTO_V34" },
+  { name = "TUYA_PROTO_V35" },
+]
+
+[[item]]
+kind = "section"
+title = "Session state"
+
+[[item]]
+kind = "enum"
+name = "tuya_session_state"
+values = [
+  { name = "TUYA_SESSION_INVALID" },
+  { name = "TUYA_SESSION_STARTING" },
+  { name = "TUYA_SESSION_FINALIZING" },
+  { name = "TUYA_SESSION_ESTABLISHED" },
+]
+
+[[item]]
+kind = "section"
+title = "Socket state"
+
+[[item]]
+kind = "enum"
+name = "tuya_socket_state"
+values = [
+  { name = "TUYA_SOCK_NO_SUCH_HOST" },
+  { name = "TUYA_SOCK_NO_SOCK_AVAIL" },
+  { name = "TUYA_SOCK_FAILED" },
+  { name = "TUYA_SOCK_DISCONNECTED" },
+  { name = "TUYA_SOCK_CONNECTING" },
+  { name = "TUYA_SOCK_CONNECTED" },
+  { name = "TUYA_SOCK_READY" },
+  { name = "TUYA_SOCK_RECEIVING" },
+]
+
+[[item]]
+kind = "section"
+title = "Opaque device handle"
+
+[[item]]
+kind = "typedef"
+struct = "tuya_device"
+name = "tuya_device_t"
+
+[[item]]
+kind = "section"
+title = "Lifecycle"
+
+[[item]]
+kind = "comment"
+text = '''
+Recommended buffer size for internal round-trip operations.
+Used by high-level functions (set_value, status, etc.).'''
+
+[[item]]
+kind = "comment"
+text = '''
+Create a device handle, store credentials, connect, and negotiate
+session -- the full setup in one call.  Equivalent to tinytuya's
+Device(dev_id, address, local_key, version) constructor.
+Returns NULL on failure (invalid version, connection error, or
+session negotiation failure).'''
+
+[[item]]
+kind = "call"
+name = "tuya_create"
+returns = "tuya_device_t *"
+result = "new"
+free = "tuya_destroy"
+null = true
+since = "0.1.0"
+summary = "a handle for a device, connected and its session negotiated"
+args = [
+  { type = "const char *", name = "device_id" },
+  { type = "const char *", name = "address" },
+  { type = "const char *", name = "local_key" },
+  { type = "const char *", name = "version" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Allocate a device handle without connecting.
+version: one of "3.1", "3.3", "3.4", "3.5"
+Returns NULL on invalid version.
+For incremental setup: call tuya_set_credentials() and
+tuya_connect() separately.'''
+
+[[item]]
+kind = "call"
+name = "tuya_alloc"
+returns = "tuya_device_t *"
+result = "new"
+free = "tuya_destroy"
+null = true
+since = "0.1.0"
+summary = "a handle for a device that speaks VERSION, not connected"
+args = [
+  { type = "const char *", name = "version" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Destroy a device handle and free all resources.'''
+
+[[item]]
+kind = "call"
+name = "tuya_destroy"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "disconnect and free the handle"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Credentials"
+
+[[item]]
+kind = "comment"
+text = '''
+Store device_id and local_key on the handle.
+Call after create, before high-level operations.'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_credentials"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "set the device id and local key"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "device_id" },
+  { type = "const char *", name = "local_key" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Credential getters (for FFI callers that need them).
+Return internal pointers -- do not free.'''
+
+[[item]]
+kind = "call"
+name = "tuya_get_device_id"
+returns = "const char *"
+result = "handle"
+null = true
+since = "0.1.0"
+summary = "the device id set"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_get_local_key"
+returns = "const char *"
+result = "handle"
+null = true
+since = "0.1.0"
+summary = "the local key set"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_get_ip"
+returns = "const char *"
+result = "handle"
+null = true
+since = "0.1.0"
+summary = "the address connected to"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Connection"
+
+[[item]]
+kind = "comment"
+text = '''
+Connect to a Tuya device by hostname or IP address (port 6668).
+Also stores the IP internally for reconnect.'''
+
+[[item]]
+kind = "call"
+name = "tuya_connect"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "connect to the device at HOSTNAME, port 6668"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "hostname" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Disconnect from the device.'''
+
+[[item]]
+kind = "call"
+name = "tuya_disconnect"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "close the connection"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Returns true if connected.'''
+
+[[item]]
+kind = "call"
+name = "tuya_is_connected"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "whether it is connected"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Reconnect if connection dropped.
+Re-negotiates session for protocol 3.4+.
+Requires credentials and IP to have been set previously.'''
+
+[[item]]
+kind = "call"
+name = "tuya_reconnect"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "connect again, and negotiate the session again in 3.4 and 3.5"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Connection retry settings for high-level round-trip operations.
+On socket timeout or network error, round_trip disconnects and
+retries up to retry_limit times with retry_delay_ms between
+attempts (matching tinytuya's _send_receive behavior).
+
+Defaults: limit=5, delay=100ms.'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_retry_limit"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "how many times a round trip retries"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "limit" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_set_retry_delay"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "the milliseconds between retries"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "delay_ms" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_get_retry_limit"
+returns = "int"
+result = "value"
+since = "0.1.0"
+summary = "how many times a round trip retries"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_get_retry_delay"
+returns = "int"
+result = "value"
+since = "0.1.0"
+summary = "the milliseconds between retries"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Session negotiation (required for protocol 3.4+)"
+
+[[item]]
+kind = "comment"
+text = '''
+Perform full session negotiation (blocking).
+For protocol 3.1/3.3 this is a no-op that returns success.'''
+
+[[item]]
+kind = "call"
+name = "tuya_negotiate_session"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "local_key" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Start session negotiation (async-friendly).'''
+
+[[item]]
+kind = "call"
+name = "tuya_negotiate_session_start"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "send the first message of the negotiation"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "local_key" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Finalize session negotiation with device response data.
+buf/size: the raw response received from the device.'''
+
+[[item]]
+kind = "call"
+name = "tuya_negotiate_session_finalize"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "finish the negotiation with the device's answer"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "unsigned char *", name = "buf" },
+  { type = "int", name = "size" },
+  { type = "const char *", name = "local_key" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "State queries"
+
+[[item]]
+kind = "call"
+name = "tuya_get_protocol"
+returns = "enum tuya_protocol"
+result = "value"
+since = "0.1.0"
+summary = "the protocol version"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+
+[[item]]
+kind = "call"
+name = "tuya_get_session_state"
+returns = "enum tuya_session_state"
+result = "value"
+since = "0.1.0"
+summary = "the state of the session"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_get_socket_state"
+returns = "enum tuya_socket_state"
+result = "value"
+since = "0.1.0"
+summary = "the state of the connection"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_get_last_error"
+returns = "int"
+result = "value"
+since = "0.1.0"
+summary = "the last error of the connection, an errno value"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Async mode"
+
+[[item]]
+kind = "comment"
+text = '''
+Enable or disable asynchronous socket mode.
+When enabled, receive() returns immediately if no data is available.'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_async_mode"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "make receives return at once when nothing is waiting"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "bool", name = "async" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Returns true if the socket has data available to read.'''
+
+[[item]]
+kind = "call"
+name = "tuya_is_socket_readable"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "whether something is waiting to be read"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Returns true if the socket is ready for writing.'''
+
+[[item]]
+kind = "call"
+name = "tuya_is_socket_writable"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "whether the connection can be written"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Mark the session as ready (call after connection + negotiation in
+async mode for protocol 3.4+).'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_session_ready"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "mark the session ready (async use, 3.4 and 3.5)"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Message building and decoding"
+
+[[item]]
+kind = "comment"
+text = '''
+Build an encrypted Tuya protocol message.
+buf:     output buffer (caller-allocated, recommend 1024+ bytes)
+cmd:     Tuya command type
+payload: JSON payload string
+key:     device local key (encryption key)
+Returns message size in bytes, or -1 on error.'''
+
+[[item]]
+kind = "call"
+name = "tuya_build_message"
+returns = "int"
+result = "value"
+since = "0.1.0"
+summary = "a frame for CMD carrying PAYLOAD, into BUF"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "unsigned char *", name = "buf" },
+  { type = "enum tuya_command", name = "cmd" },
+  { type = "const char *", name = "payload" },
+  { type = "const char *", name = "key" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Decode a received Tuya protocol message.
+buf/size: raw received data
+key:      device local key (encryption key)
+Returns a newly allocated JSON string, or NULL on error.
+Caller must free the result with tuya_free_string().'''
+
+[[item]]
+kind = "call"
+name = "tuya_decode_message"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "the payload of the frames in BUF"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "unsigned char *", name = "buf" },
+  { type = "int", name = "size" },
+  { type = "const char *", name = "key" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Generate a JSON payload for a command.
+cmd:        Tuya command type
+device_id:  device identifier
+datapoints: JSON data points string (e.g. "{\"1\":true}")
+Returns a newly allocated string, or NULL on error.
+Caller must free the result with tuya_free_string().'''
+
+[[item]]
+kind = "call"
+name = "tuya_generate_payload"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "the JSON payload of CMD for a device"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "enum tuya_command", name = "cmd" },
+  { type = "const char *", name = "device_id" },
+  { type = "const char *", name = "datapoints" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Raw send/receive"
+
+[[item]]
+kind = "comment"
+text = '''
+Send raw bytes to the device.
+Returns number of bytes sent, or -1 on error.'''
+
+[[item]]
+kind = "call"
+name = "tuya_send"
+returns = "int"
+result = "value"
+since = "0.1.0"
+summary = "send bytes as they are"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "unsigned char *", name = "buf" },
+  { type = "int", name = "size" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Receive raw bytes from the device.
+buf:     output buffer (caller-allocated)
+maxsize: buffer capacity
+minsize: minimum response size (use 0 for default of 30,
+         ignored in async mode)
+Returns number of bytes received, or -1 on error/no data.'''
+
+[[item]]
+kind = "call"
+name = "tuya_receive"
+returns = "int"
+result = "value"
+since = "0.1.0"
+summary = "receive bytes as they come"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "unsigned char *", name = "buf" },
+  { type = "int", name = "maxsize" },
+  { type = "int", name = "minsize" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "High-level round-trip operations"
+
+[[item]]
+kind = "comment"
+text = '''
+device22 mode.  Firmware found on many devices with 22-character
+device ids reports protocol 3.3 but ignores DP_QUERY (10) and
+CONTROL (7).  In device22 mode tuya_status() sends CONTROL_NEW
+(13) with the null-valued DP map given here, and the tuya_set_*
+family also uses CONTROL_NEW.  This is the same behavior tinytuya
+calls dev_type="device22" and tuya-local exposes as protocol
+"3.22".
+
+null_dps_json names the data points to poll, all null, e.g.:
+    {"101":null,"102":null,"103":null,"104":null}
+Pass NULL to disable device22 mode.
+
+Enable explicitly for devices with 22-character ids; there is no
+reliable auto-detection (see tuya-local's changelog on why theirs
+was made explicit).'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_device22"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "poll the data points named (device22 mode), or stop with NULL"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "null_dps_json" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_is_device22"
+returns = "bool"
+result = "value"
+since = "0.1.0"
+summary = "whether device22 mode is on"
+args = [
+  { type = "const tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Set a single data point value.  Full round-trip: generate payload,
+build message, send, receive, decode.
+Returns a malloc'd JSON response string, or NULL on error.
+Caller must free the result with tuya_free_string().
+Requires credentials to have been set with tuya_set_credentials().'''
+
+[[item]]
+kind = "call"
+name = "tuya_set_value_bool"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "set data point DP to a boolean"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "dp" },
+  { type = "bool", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_set_value_int"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "set data point DP to an integer"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "dp" },
+  { type = "int", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_set_value_string"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "set data point DP to a string"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "dp" },
+  { type = "const char *", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_set_value_float"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "set data point DP to a number"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "dp" },
+  { type = "double", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+Convenience wrappers (tinytuya equivalents).
+Returns a malloc'd JSON response string, or NULL on error.
+Caller must free the result with tuya_free_string().'''
+
+[[item]]
+kind = "call"
+name = "tuya_turn_on"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "set the switch data point to true"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "switch_dp" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_turn_off"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "set the switch data point to false"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "int", name = "switch_dp" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_status"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "the device's data points"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_heartbeat"
+returns = "char *"
+result = "caller"
+null = true
+since = "0.1.0"
+summary = "send a heartbeat"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Memory management"
+
+[[item]]
+kind = "comment"
+text = '''
+Free a string returned by tuya_decode_message(),
+tuya_generate_payload(), or any high-level round-trip function.'''
+
+[[item]]
+kind = "call"
+name = "tuya_free_string"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "free a string the library returned to the caller"
+args = [
+  { type = "char *", name = "str" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Configuration files"
+
+[[item]]
+kind = "comment"
+text = '''
+The files a person writes: seatuya.conf (TOML, seatuya.conf(5)), the
+devices' credentials, and tinytuya.json (JSON, tinytuya.json(5)), the
+Tuya cloud credentials.  Their parsers are generated by hbnf from
+grammars/seatuya.conf.hbnf and grammars/tinytuya.json.hbnf.
+
+A load always returns a handle (NULL only when memory runs out), to be
+freed with tuya_conf_free().  tuya_conf_error() is NULL when the file
+was read, else "FILE:LINE:COL: why" or "FILE: why".  tuya_conf_get()
+gives the value of KEY in [TABLE] (TABLE NULL for tinytuya.json), or
+NULL when it is not given or the file was not read; the string belongs
+to the handle.'''
+
+[[item]]
+kind = "typedef"
+struct = "tuya_conf"
+name = "tuya_conf_t"
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_conf_load"
+returns = "tuya_conf_t *"
+result = "new"
+free = "tuya_conf_free"
+null = true
+since = "0.1.0"
+summary = "read seatuya.conf at PATH"
+args = [
+  { type = "const char *", name = "path" },
+]
+
+[[item]]
+kind = "call"
+name = "tuya_conf_load_tinytuya"
+returns = "tuya_conf_t *"
+result = "new"
+free = "tuya_conf_free"
+null = true
+since = "0.1.0"
+summary = "read tinytuya.json at PATH"
+args = [
+  { type = "const char *", name = "path" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_conf_error"
+returns = "const char *"
+result = "handle"
+null = true
+since = "0.1.0"
+summary = "why the file was not read, or NULL"
+args = [
+  { type = "const tuya_conf_t *", name = "conf" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_conf_get"
+returns = "const char *"
+result = "handle"
+null = true
+since = "0.1.0"
+summary = "the value of KEY in [TABLE]"
+args = [
+  { type = "const tuya_conf_t *", name = "conf" },
+  { type = "const char *", name = "table" },
+  { type = "const char *", name = "key" },
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_conf_free"
+returns = "void"
+result = "none"
+since = "0.1.0"
+summary = "free the handle"
+args = [
+  { type = "tuya_conf_t *", name = "conf" },
+]
+joined = true
+
+[[item]]
+kind = "section"
+title = "Constants"
+
+[[item]]
+kind = "const"
+name = "TUYA_DEFAULT_PORT"
+value = 6668
+
+[[item]]
+kind = "const"
+name = "TUYA_RECOMMENDED_BUFSIZE"
+value = 1024
+joined = true
+
+[[item]]
+kind = "const"
+name = "TUYA_DEFAULT_RETRY_LIMIT"
+value = 5
+joined = true
+
+[[item]]
+kind = "const"
+name = "TUYA_DEFAULT_RETRY_DELAY_MS"
+value = 100
+joined = true

@@ -1,0 +1,2 @@
+genapi: api/bad-arg-no-name.api:11:1: an argument needs its name
+exit 1

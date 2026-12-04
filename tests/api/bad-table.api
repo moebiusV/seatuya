@@ -1,0 +1,5 @@
+guard = "G"
+includes = []
+
+[[thing]]
+kind = "section"

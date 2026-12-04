@@ -49,3 +49,6 @@ tinytuya.json
 tests/conf_test
 tests/*.log
 tests/*.trs
+/tools/genapi
+.dirstamp
+/test-suite.log

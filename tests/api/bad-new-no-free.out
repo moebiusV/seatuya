@@ -1,0 +1,2 @@
+genapi: api/bad-new-no-free.api:4:3: free is given with result "new", and only then
+exit 1

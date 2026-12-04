@@ -8,11 +8,38 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES fetch-dep
 	find-lib.lsp \
 	libtls.lsp \
 	crypto.lsp \
-	grammars/seatuya.conf.hbnf grammars/tinytuya.json.hbnf \
+	grammars/seatuya.conf.hbnf grammars/tinytuya.json.hbnf grammars/seatuya.api.hbnf \
 	grammars/toml.hbnf grammars/toml-tokens.hbnf \
 	grammars/json.hbnf grammars/json-tokens.hbnf \
 	grammars/common.hbnf grammars/ascii.hbnf \
 	tools/regen-parsers.sh \
+	api/seatuya.api tests/api.sh \
+	tests/api/bad-arg-no-name.api \
+	tests/api/bad-arg-no-name.out \
+	tests/api/bad-kind-late.api \
+	tests/api/bad-kind-late.out \
+	tests/api/bad-kind.api \
+	tests/api/bad-kind.out \
+	tests/api/bad-missing.api \
+	tests/api/bad-missing.out \
+	tests/api/bad-negative.api \
+	tests/api/bad-negative.out \
+	tests/api/bad-new-no-free.api \
+	tests/api/bad-new-no-free.out \
+	tests/api/bad-no-includes.api \
+	tests/api/bad-no-includes.out \
+	tests/api/bad-not-of-kind.api \
+	tests/api/bad-not-of-kind.out \
+	tests/api/bad-syntax.api \
+	tests/api/bad-syntax.out \
+	tests/api/bad-table.api \
+	tests/api/bad-table.out \
+	tests/api/bad-twice.api \
+	tests/api/bad-twice.out \
+	tests/api/ok-call.api \
+	tests/api/ok-call.out \
+	tests/api/ok-minimal.api \
+	tests/api/ok-minimal.out \
 	dist/rpm/seatuya.spec \
 	dist/debian/control \
 	dist/debian/rules \
@@ -41,7 +68,30 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES fetch-dep
 	dist/slackware/slack-desc \
 	dist/slackware/seatuya.info
 
-dist_man_MANS = seatuya.3 seatuya.conf.5 tinytuya.json.5
+dist_man_MANS = seatuya.3 seatuya.conf.5 tinytuya.json.5 seatuya.api.5
+
+# tools/genapi writes include/seatuya.h from api/seatuya.api, the one description of the API
+# (seatuya.api(5)), with the parser hbnf made from grammars/seatuya.api.hbnf (committed, so hbnf
+# is not needed).  The header is committed too.  After changing the description:
+#     make api
+# make check fails (tests/api.sh) while the header differs from what the description makes.
+# genapi is a tool of the build, not installed; it is built for make api and make check only.
+EXTRA_PROGRAMS = tools/genapi
+tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
+	src/tuya_unquote.c src/tuya_unquote.h
+tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
+tools_genapi_CFLAGS = -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
+check_PROGRAMS = tools/genapi
+TESTS = tests/api.sh
+TEST_EXTENSIONS = .sh
+SH_LOG_COMPILER = $(SHELL)
+AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI;
+CLEANFILES = tools/genapi
+
+api: tools/genapi
+	tools/genapi -o $(srcdir)/include/seatuya.h $(srcdir)/api/seatuya.api
+	@echo "wrote include/seatuya.h from api/seatuya.api"
+.PHONY: api
 
 # for the maintainer only: regenerate src/seatuya_conf.c and src/tinytuya_conf.c from grammars/
 # (needs hbnf, which the build does not):

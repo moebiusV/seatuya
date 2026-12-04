@@ -1,0 +1,7 @@
+genapi: api/bad-syntax.api:4:7: expected one of `.`, `]]`, found ]
+  [[item]
+        ^
+  1:1:0: inside the toml that begins here:
+  guard = "G"
+  ^
+exit 1

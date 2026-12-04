@@ -1,0 +1,34 @@
+#!/bin/sh
+# api.sh -- include/seatuya.h is exactly what tools/genapi makes of
+# api/seatuya.api, and genapi reads tests/api/*.api as it should.  The header is never edited by hand: change the
+# description and run make api (POLICIES 3.11).
+: "${srcdir:=.}" "${GENAPI:=tools/genapi}"
+[ -x "$GENAPI" ] || { echo "api.sh: build tools/genapi first"; exit 1; }
+tmp=$(mktemp) || exit 1
+trap 'rm -f "$tmp"' EXIT
+"$GENAPI" "$srcdir/api/seatuya.api" > "$tmp" || exit 1
+bad=0
+if cmp -s "$tmp" "$srcdir/include/seatuya.h"; then
+	echo "api: include/seatuya.h is what api/seatuya.api makes"
+else
+	diff -u "$srcdir/include/seatuya.h" "$tmp"
+	echo "FAIL: include/seatuya.h differs from what api/seatuya.api makes: run make api"
+	bad=1
+fi
+
+# the reader itself: each tests/api/NAME.api against NAME.out, what genapi
+# writes (the header, or why it refuses the file) and its exit status
+case $GENAPI in /*) ;; *) GENAPI=$PWD/$GENAPI ;; esac
+n=0
+for f in "$srcdir"/tests/api/*.api; do
+	name=$(basename "$f" .api)
+	(cd "$srcdir/tests" && { "$GENAPI" "api/$name.api" 2>&1; echo "exit $?"; }) > "$tmp"
+	n=$((n + 1))
+	if ! cmp -s "$tmp" "$srcdir/tests/api/$name.out"; then
+		diff -u "$srcdir/tests/api/$name.out" "$tmp"
+		echo "FAIL: tests/api/$name.api"
+		bad=1
+	fi
+done
+echo "api: $n descriptions read as expected"
+exit $bad

@@ -1,0 +1,482 @@
+; seatuya.api -- the description of seatuya's API, as an hbnf grammar.  seatuya.api(5) says the
+; same.  api/seatuya.api is the one such file; tools/genapi writes include/seatuya.h from it (and,
+; to come, every language's binding).
+;
+; This is the source of tools/seatuya_api.c, which was generated from it by the hbnf parser
+; generator meta compiler (https://github.com/moebiusV/hbnf).  The package does not need hbnf to be
+; built: the generated file is committed.  Regenerate it with
+;
+;     make regen-parsers HBNF=/path/to/hbnf HBNF_TEMPLATES=/path/to/hbnf/templates
+;
+; which runs tools/regen-parsers.sh, in short:  hbnf grammars/seatuya.api.hbnf --backend=c
+;
+; The file is TOML 1.0, read by toml.hbnf (hbnf's own TOML grammar, included unchanged).  The C
+; below walks the tree it builds.  First, before any table:
+;
+;   guard = STRING          the header's include guard
+;   includes = [STRING...]  the system headers it includes, <NAME>
+;
+; then the header's contents in order, each an [[item]] whose first key is its kind:
+;
+;   kind = "section"        a banner;  title = STRING
+;   kind = "comment"        a block comment;  text = STRING, its lines without the stars
+;   kind = "call"           a function:
+;     name = STRING           its name
+;     returns = STRING        the C type of its result ("void", "const char *" ...)
+;     result = STRING         what the result is: "none" (void), "value" (an int, bool or
+;                             enum), "static" (a string as long-lived as the library),
+;                             "handle" (a string belonging to the handle), "caller" (a string
+;                             the caller frees with tuya_free_string), "new" (a new handle)
+;     free = STRING           with "new" only, and then required: the call that frees it
+;     null = BOOLEAN          it may return NULL (default false)
+;     since = STRING          the version it came in
+;     summary = STRING        one line saying what it does, for the bindings
+;     args = [ { type = STRING, name = STRING }, ... ]   its arguments, [] for none
+;   kind = "enum"           enum NAME { ... };  name = STRING,
+;                           values = [ { name = STRING, value = INTEGER }, ... ], value optional
+;   kind = "const"          enum { NAME = VALUE };  name = STRING, value = INTEGER
+;   kind = "typedef"        typedef struct STRUCT NAME;  struct = STRING, name = STRING
+;
+; Any item but a section may say  joined = true : written straight under the item before it,
+; with no blank line between.  Integers are decimal and not negative.
+;
+; Refused, with the line and column: a key that is not one of these, or not of its kind, or not
+; of its type, or given twice; a missing key; a kind first given after another key; a table
+; other than [[item]]; dotted keys.
+
+language C
+include "toml.hbnf"
+
+{
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "api.h"
+#include "tuya_unquote.h"
+
+enum {
+	K_KIND, K_JOINED, K_TITLE, K_TEXT, K_NAME, K_RETURNS, K_RESULT, K_FREE,
+	K_NULL, K_SINCE, K_SUMMARY, K_ARGS, K_VALUES, K_VALUE, K_STRUCT, K_N
+};
+static const char *const api_keys[K_N] = {
+	"kind", "joined", "title", "text", "name", "returns", "result", "free",
+	"null", "since", "summary", "args", "values", "value", "struct"
+};
+static const char *const api_kinds[] = {
+	"section", "comment", "call", "enum", "const", "typedef"
+};
+static const char *const api_results[] = {
+	"none", "value", "static", "handle", "caller", "new"
+};
+
+/* the keys each kind allows, and those it requires (free, for "new", is
+   checked on its own) */
+static const unsigned api_allowed[] = {
+	1u << K_KIND | 1u << K_TITLE,
+	1u << K_KIND | 1u << K_JOINED | 1u << K_TEXT,
+	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_RETURNS |
+	    1u << K_RESULT | 1u << K_FREE | 1u << K_NULL | 1u << K_SINCE |
+	    1u << K_SUMMARY | 1u << K_ARGS,
+	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_VALUES,
+	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_VALUE,
+	1u << K_KIND | 1u << K_JOINED | 1u << K_STRUCT | 1u << K_NAME
+};
+static const unsigned api_required[] = {
+	1u << K_TITLE,
+	1u << K_TEXT,
+	1u << K_NAME | 1u << K_RETURNS | 1u << K_RESULT | 1u << K_SINCE |
+	    1u << K_SUMMARY | 1u << K_ARGS,
+	1u << K_NAME | 1u << K_VALUES,
+	1u << K_NAME | 1u << K_VALUE,
+	1u << K_STRUCT | 1u << K_NAME
+};
+
+struct api_walk {
+	struct api *a;
+	const char *path, *text;
+	struct api_item *item;  /* the [[item]] being read; NULL before the first */
+	hbnf_str item_at;       /* where it began */
+	unsigned top;           /* the top-level keys given, a bit each */
+};
+
+static void *api_xalloc(size_t n)
+{
+	void *p = calloc(1, n);
+	if (p == NULL) {
+		perror("genapi");
+		abort();
+	}
+	return p;
+}
+
+static void *api_grow(void *p, size_t n, size_t size)
+{
+	void *q = realloc(p, (n + 1) * size);
+	if (q == NULL) {
+		perror("genapi");
+		abort();
+	}
+	memset((char *)q + n * size, 0, size);
+	return q;
+}
+
+/* the error: "PATH:LINE:COL: why", the place being AT, or "PATH: why"
+   when AT is 0; returns 1 */
+static int api_fail(struct api_walk *w, hbnf_str at, const char *fmt, const char *arg)
+{
+	char why[512], msg[1024];
+	size_t line = 1, col = 1, i, end;
+
+	snprintf(why, sizeof why, fmt, arg);
+	if (at == 0)
+		snprintf(msg, sizeof msg, "%s: %s", w->path, why);
+	else {
+		end = (size_t)(hbnf_sp(at) - w->text);
+		for (i = 0; w->text[i] && i < end; i++)
+			if (w->text[i] == '\n') {
+				line++;
+				col = 1;
+			} else
+				col++;
+		snprintf(msg, sizeof msg, "%s:%zu:%zu: %s", w->path, line, col, why);
+	}
+	free(w->a->error);
+	w->a->error = tuya_conf_strndup(msg, strlen(msg));
+	return 1;
+}
+
+/* a key: bare as written, or quoted, as a string */
+static char *api_key(hbnf_str v)
+{
+	const char *s = hbnf_sp(v);
+	if (s[0] == '"' || s[0] == '\'')
+		return tuya_conf_unquote(s, hbnf_sn(v));
+	return tuya_conf_strndup(s, hbnf_sn(v));
+}
+
+/* a value of the type wanted, into *OUT; 0, or 1 with the error set */
+static int api_string(struct api_walk *w, hbnf_str at, const value_t *v, const char *k, char **out)
+{
+	if (v->_alt != 1)
+		return api_fail(w, at, "%s must be a string", k);
+	*out = tuya_conf_unquote(hbnf_sp(v->string), hbnf_sn(v->string));
+	return 0;
+}
+
+static int api_integer(struct api_walk *w, hbnf_str at, const value_t *v, const char *k, char **out)
+{
+	const char *s;
+	size_t i, n;
+
+	if (v->_alt != 5)
+		return api_fail(w, at, "%s must be an integer", k);
+	s = hbnf_sp(v->integer);
+	n = hbnf_sn(v->integer);
+	for (i = 0; i < n; i++)
+		if (s[i] < '0' || s[i] > '9')
+			return api_fail(w, at, "%s must be written in decimal digits, not negative", k);
+	*out = tuya_conf_strndup(s, n);
+	return 0;
+}
+
+static int api_boolean(struct api_walk *w, hbnf_str at, const value_t *v, const char *k, int *out)
+{
+	if (v->_alt != 2)
+		return api_fail(w, at, "%s must be true or false", k);
+	*out = v->boolean == BOOLEAN_TRUE;
+	return 0;
+}
+
+/* the values of an array, in order, into *VS (a new array); their number in *N */
+static int api_array(struct api_walk *w, hbnf_str at, const value_t *v, const char *k,
+    const value_t ***vs, size_t *n)
+{
+	const struct array_2_s *h;
+	const struct array_2_2_s *r;
+
+	if (v->_alt != 6)
+		return api_fail(w, at, "%s must be an array", k);
+	*n = 0;
+	*vs = NULL;
+	if ((h = v->array.array_2.head) == NULL)
+		return 0;
+	*vs = api_grow(NULL, 0, sizeof **vs);
+	(*vs)[(*n)++] = &h->value;
+	for (r = h->array_2_2.head; r; r = r->_link) {
+		*vs = api_grow(*vs, *n, sizeof **vs);
+		(*vs)[(*n)++] = &r->value;
+	}
+	return 0;
+}
+
+/* an inline table { a = ..., b = ... } of the two string or integer keys
+   K1 (required) and K2 (required when REQ2): their values into *V1, *V2 */
+static int api_pair(struct api_walk *w, hbnf_str at, const value_t *v, const char *what,
+    const char *k1, const char *k2, int int2, int req2, char **v1, char **v2)
+{
+	const struct inline_1_s *h;
+	const struct inline_1_1_s *r;
+	const keyval_t *kv;
+	char *k;
+	int rc = 0;
+
+	if (v->_alt != 7)
+		return api_fail(w, at, "%s must be an inline table, { ... }", what);
+	if ((h = v->hyper_inline.inline_1.head) == NULL)
+		return api_fail(w, at, "%s is empty", what);
+	for (kv = &h->keyval, r = h->inline_1_1.head; kv && !rc;
+	    kv = r ? &r->keyval : NULL, r = r ? r->_link : NULL) {
+		hbnf_str kat = kv->key.simple;
+		if (kv->key.key_1.head)
+			return api_fail(w, kat, "%s", "dotted keys are not used in seatuya.api");
+		k = api_key(kat);
+		if (strcmp(k, k1) == 0 && !*v1)
+			rc = api_string(w, kat, &kv->value, k, v1);
+		else if (strcmp(k, k2) == 0 && !*v2)
+			rc = int2 ? api_integer(w, kat, &kv->value, k, v2)
+			    : api_string(w, kat, &kv->value, k, v2);
+		else if (strcmp(k, k1) == 0 || strcmp(k, k2) == 0)
+			rc = api_fail(w, kat, "%s is given twice", k);
+		else
+			rc = api_fail(w, kat, "unknown key %s", k);
+		free(k);
+	}
+	if (!rc && !*v1)
+		rc = api_fail(w, at, "%s needs its name", what);
+	if (!rc && req2 && !*v2)
+		rc = api_fail(w, at, "%s needs its type", what);
+	return rc;
+}
+
+static int api_top(struct api_walk *w, hbnf_str at, const char *k, const value_t *v)
+{
+	const value_t **vs;
+	size_t i, n;
+	int rc;
+
+	if (strcmp(k, "guard") == 0 && !(w->top & 1u)) {
+		w->top |= 1u;
+		rc = api_string(w, at, v, k, &w->a->guard);
+	} else if (strcmp(k, "includes") == 0 && !(w->top & 2u)) {
+		w->top |= 2u;
+		if ((rc = api_array(w, at, v, k, &vs, &n)) != 0)
+			return rc;
+		w->a->includes = api_xalloc((n + 1) * sizeof *w->a->includes);
+		for (i = 0; i < n && !rc; i++)
+			rc = api_string(w, at, vs[i], "each of includes", &w->a->includes[i]);
+		w->a->nincludes = i;
+		free(vs);
+	} else if (strcmp(k, "guard") == 0 || strcmp(k, "includes") == 0)
+		rc = api_fail(w, at, "%s is given twice", k);
+	else
+		rc = api_fail(w, at, "%s is not a key before the first [[item]]: guard, includes", k);
+	return rc;
+}
+
+static int api_field(struct api_walk *w, hbnf_str at, const char *k, const value_t *v)
+{
+	struct api_item *it = w->item;
+	const value_t **vs;
+	char *s = NULL;
+	size_t i, n;
+	int f, rc = 0;
+
+	for (f = 0; f < K_N && strcmp(k, api_keys[f]) != 0; f++)
+		;
+	if (f == K_N)
+		return api_fail(w, at, "unknown key %s", k);
+	if (it->seen & 1u << f)
+		return api_fail(w, at, "%s is given twice", k);
+	if (f != K_KIND && !(it->seen & 1u << K_KIND))
+		return api_fail(w, at, "%s comes before kind: an [[item]] begins with its kind", k);
+	if (f != K_KIND && !(api_allowed[it->kind] & 1u << f))
+		return api_fail(w, at, "%s is not a key of this kind of item", k);
+	it->seen |= 1u << f;
+
+	switch (f) {
+	case K_KIND:
+	case K_RESULT:
+		if ((rc = api_string(w, at, v, k, &s)) != 0)
+			return rc;
+		if (f == K_KIND) {
+			for (i = 0; i < sizeof api_kinds / sizeof *api_kinds && strcmp(s, api_kinds[i]); i++)
+				;
+			if (i == sizeof api_kinds / sizeof *api_kinds)
+				rc = api_fail(w, at, "kind %s is not one of section, comment, call, enum, const, typedef", s);
+			it->kind = (enum api_kind)i;
+		} else {
+			for (i = 0; i < sizeof api_results / sizeof *api_results && strcmp(s, api_results[i]); i++)
+				;
+			if (i == sizeof api_results / sizeof *api_results)
+				rc = api_fail(w, at, "result %s is not one of none, value, static, handle, caller, new", s);
+			it->result = (enum api_result)i;
+		}
+		free(s);
+		return rc;
+	case K_JOINED:  return api_boolean(w, at, v, k, &it->joined);
+	case K_NULL:    return api_boolean(w, at, v, k, &it->null);
+	case K_TITLE:   return api_string(w, at, v, k, &it->title);
+	case K_TEXT:    return api_string(w, at, v, k, &it->text);
+	case K_NAME:    return api_string(w, at, v, k, &it->name);
+	case K_RETURNS: return api_string(w, at, v, k, &it->returns);
+	case K_FREE:    return api_string(w, at, v, k, &it->free_fn);
+	case K_SINCE:   return api_string(w, at, v, k, &it->since);
+	case K_SUMMARY: return api_string(w, at, v, k, &it->summary);
+	case K_STRUCT:  return api_string(w, at, v, k, &it->strct);
+	case K_VALUE:   return api_integer(w, at, v, k, &it->value);
+	case K_ARGS:
+		if ((rc = api_array(w, at, v, k, &vs, &n)) != 0)
+			return rc;
+		it->args = api_xalloc((n + 1) * sizeof *it->args);
+		for (i = 0; i < n && !rc; i++, it->nargs++)
+			rc = api_pair(w, at, vs[i], "an argument", "name", "type", 0, 1,
+			    &it->args[i].name, &it->args[i].type);
+		free(vs);
+		return rc;
+	default:        /* K_VALUES */
+		if ((rc = api_array(w, at, v, k, &vs, &n)) != 0)
+			return rc;
+		it->values = api_xalloc((n + 1) * sizeof *it->values);
+		for (i = 0; i < n && !rc; i++, it->nvalues++)
+			rc = api_pair(w, at, vs[i], "an enum's value", "name", "value", 1, 0,
+			    &it->values[i].name, &it->values[i].value);
+		free(vs);
+		return rc;
+	}
+}
+
+/* the item just ended: has it what its kind requires? */
+static int api_done(struct api_walk *w)
+{
+	struct api_item *it = w->item;
+	unsigned miss;
+	int f;
+
+	if (it == NULL)
+		return 0;
+	if (!(it->seen & 1u << K_KIND))
+		return api_fail(w, w->item_at, "%s", "an [[item]] without its kind");
+	miss = api_required[it->kind] & ~it->seen;
+	for (f = 0; f < K_N; f++)
+		if (miss & 1u << f)
+			return api_fail(w, w->item_at, "this item lacks its %s", api_keys[f]);
+	if (it->kind == API_CALL && (it->result == API_RESULT_NEW) != (it->free_fn != NULL))
+		return api_fail(w, w->item_at, "%s", "free is given with result \"new\", and only then");
+	return 0;
+}
+
+static int api_keyval(struct api_walk *w, const keyval_t *kv)
+{
+	hbnf_str at = kv->key.simple;
+	char *k;
+	int rc;
+
+	if (kv->key.key_1.head)
+		return api_fail(w, at, "%s", "dotted keys are not used in seatuya.api");
+	k = api_key(at);
+	rc = w->item ? api_field(w, at, k, &kv->value) : api_top(w, at, k, &kv->value);
+	free(k);
+	return rc;
+}
+
+static int api_table(struct api_walk *w, const table_t *t)
+{
+	hbnf_str at = t->key.simple;
+	char *k;
+	int rc = 0;
+
+	if (t->key.key_1.head)
+		return api_fail(w, at, "%s", "dotted table names are not used in seatuya.api");
+	k = api_key(at);
+	if (t->kind != TABLE_OP1 || strcmp(k, "item") != 0)
+		rc = api_fail(w, at, "%s: the only table is [[item]]", k);
+	free(k);
+	if (rc || (rc = api_done(w)) != 0)
+		return rc;
+	w->a->items = api_grow(w->a->items, w->a->nitems, sizeof *w->a->items);
+	w->item = &w->a->items[w->a->nitems++];
+	w->item_at = at;
+	return 0;
+}
+
+static int api_expr(struct api_walk *w, const expr_t *e)
+{
+	return e->_alt == 1 ? api_keyval(w, &e->keyval) : api_table(w, &e->table);
+}
+
+int api_walk(struct api *a, const char *path, const char *text)
+{
+	struct api_walk w = { a, path, text, NULL, 0, 0 };
+	toml_t tree;
+	char perr[1024], msg[1536];
+	const char *m = perr;
+	size_t line = 0, col = 0;
+	const struct toml_1_s *x;
+	const struct toml_2_s *y;
+	const struct toml_2_1_s *z;
+	int rc = 0;
+
+	if (!parse_text(text, &tree, perr, sizeof perr, &line, &col)) {
+		free_arena();
+		/* the parser's message begins with its own LINE:COL...: place */
+		while (*m >= '0' && *m <= '9') {
+			while (*m >= '0' && *m <= '9')
+				m++;
+			if (*m == ':')
+				m++;
+		}
+		if (m != perr && *m == ' ')
+			m++;
+		snprintf(msg, sizeof msg, "%s:%zu:%zu: %s", path, line, col, m);
+		a->error = tuya_conf_strndup(msg, strlen(msg));
+		return 1;
+	}
+	for (x = tree.toml_1.head; x && !rc; x = x->_link)
+		rc = api_expr(&w, &x->expr);
+	for (y = tree.toml_2.head; y && !rc; y = y->_link)
+		for (z = y->toml_2_1.head; z && !rc; z = z->_link)
+			rc = api_expr(&w, &z->expr);
+	if (!rc)
+		rc = api_done(&w);
+	if (!rc && (w.top & 3u) != 3u)
+		rc = api_fail(&w, 0, "%s", "guard and includes are both required, before the first [[item]]");
+	free_toml(&tree);
+	return rc;
+}
+
+void api_free(struct api *a)
+{
+	size_t i, j;
+
+	free(a->guard);
+	for (i = 0; i < a->nincludes; i++)
+		free(a->includes[i]);
+	free(a->includes);
+	for (i = 0; i < a->nitems; i++) {
+		struct api_item *it = &a->items[i];
+		free(it->title);
+		free(it->text);
+		free(it->name);
+		free(it->returns);
+		free(it->free_fn);
+		free(it->since);
+		free(it->summary);
+		free(it->value);
+		free(it->strct);
+		for (j = 0; j < it->nargs; j++) {
+			free(it->args[j].type);
+			free(it->args[j].name);
+		}
+		free(it->args);
+		for (j = 0; j < it->nvalues; j++) {
+			free(it->values[j].name);
+			free(it->values[j].value);
+		}
+		free(it->values);
+	}
+	free(a->items);
+	free(a->error);
+	memset(a, 0, sizeof *a);
+}
+}
