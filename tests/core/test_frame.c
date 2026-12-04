@@ -307,6 +307,37 @@ int main(void)
 		n = cli.ops->build(&cli, TUYA_CMD_CONTROL, pay, n, buf, sizeof buf);
 		ck("3.4 control accepted once established", n > 0);
 
+		/*
+		 * What a device checks, worked out here apart from the core:
+		 * the finish frame is signed with the local key; after it,
+		 * the session key, AES-128 of (local nonce XOR remote nonce)
+		 * under the local key, both signs and encrypts (tinytuya
+		 * core.py, _negotiate_session_key_generate_finalize).
+		 */
+		{
+			uint8_t x[16], skey[16], want[32];
+			int ms;
+
+			ms = (int)be32(finish + 12) + 16;
+			tuya_hmac_sha256((const uint8_t *)key, 16, finish, ms - 36, want);
+			ck("3.4 finish signed with the local key",
+			   memcmp(want, finish + ms - 36, 32) == 0);
+
+			for (i = 0; i < 16; i++) x[i] = (uint8_t)(cli.local_nonce[i] ^ remote_nonce[i]);
+			tuya_aes_init(&k, (const uint8_t *)key);
+			tuya_aes_encrypt_block(&k, x, skey);
+			ms = (int)be32(buf + 12) + 16;
+			ck_int("3.4 control frame size", n, ms);
+			tuya_hmac_sha256(skey, 16, buf, ms - 36, want);
+			ck("3.4 control signed with the session key",
+			   memcmp(want, buf + ms - 36, 32) == 0);
+			tuya_aes_init(&k, skey);
+			ck("3.4 control decrypts under the session key",
+			   tuya_aes_ecb_decrypt(&k, buf + 16, ms - 16 - 36,
+			                        (uint8_t *)dbody) > 0 &&
+			   memcmp(dbody, "3.4", 3) == 0);
+		}
+
 		/* tampering with the HMAC must be caught */
 		reply[rn - 6] ^= 0xff;
 		{

@@ -407,6 +407,19 @@ static const tuya_aes_t *v34_key(const struct tuya_frame_ctx *fc)
 	       ? &fc->session_aes : &fc->aes;
 }
 
+/*
+ * The 3.4 HMAC key: the local key until the session is established, the
+ * session key after it, as tinytuya has it (core.py: after negotiation
+ * local_key becomes the session key, and pack_message signs with
+ * local_key).  The FINISH frame is signed with the local key: it is built
+ * before the session is established.
+ */
+static const uint8_t *v34_hmac(const struct tuya_frame_ctx *fc)
+{
+	return fc->session == TUYA_SESSION_ESTABLISHED
+	       ? fc->session_key : fc->hmac_key;
+}
+
 static int v34_build(struct tuya_frame_ctx *fc, enum tuya_command cmd,
                      const char *payload, int plen, uint8_t *out, int cap)
 {
@@ -454,7 +467,7 @@ static int v34_build(struct tuya_frame_ctx *fc, enum tuya_command cmd,
 	pos += enc;
 
 	put_be32(out + 12, (uint32_t)(pos + V34_TRAILER - FRAME_HDR));
-	tuya_hmac_sha256(fc->hmac_key, 16, out, pos, out + pos);
+	tuya_hmac_sha256(v34_hmac(fc), 16, out, pos, out + pos);
 	put_be32(out + pos + 32, FRAME_SUFFIX);
 	return pos + V34_TRAILER;
 }
@@ -484,7 +497,7 @@ static int v34_decode(struct tuya_frame_ctx *fc, const uint8_t *in, int len,
 	 * leaves every subsequent frame unauthenticated -- the opposite
 	 * of what 3.4 exists to provide.
 	 */
-	tuya_hmac_sha256(fc->hmac_key, 16, in, msgsize - V34_TRAILER, want);
+	tuya_hmac_sha256(v34_hmac(fc), 16, in, msgsize - V34_TRAILER, want);
 	if (tuya_ct_memcmp(want, in + msgsize - V34_TRAILER, 32) != 0)
 		return TUYA_ERR_PROTOCOL;
 
@@ -551,6 +564,7 @@ static int v34_session_finish(struct tuya_frame_ctx *fc,
 	/* Session key is the raw block cipher over the XOR, not padded ECB. */
 	tuya_aes_encrypt_block(&fc->aes, xor_nonce, sesskey);
 	tuya_aes_init(&fc->session_aes, sesskey);
+	memcpy(fc->session_key, sesskey, 16);
 
 	/* We prove possession in return by HMAC-ing theirs. */
 	tuya_hmac_sha256(fc->hmac_key, 16, fc->remote_nonce, 16, rhmac);
@@ -753,6 +767,7 @@ static int v35_session_finish(struct tuya_frame_ctx *fc,
 	tuya_aes_gcm_encrypt(&fc->aes, fc->local_nonce, NULL, 0,
 	                     xor_nonce, 16, sesskey, tag);
 	tuya_aes_init(&fc->session_aes, sesskey);
+	memcpy(fc->session_key, sesskey, 16);
 
 	tuya_hmac_sha256(fc->hmac_key, 16, fc->remote_nonce, 16, rhmac);
 	n = v35_build(fc, (enum tuya_command)SESS_NEG_FINISH,

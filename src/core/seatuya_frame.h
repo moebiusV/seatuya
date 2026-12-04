@@ -55,7 +55,8 @@ struct tuya_frame_ctx {
 	uint8_t    local_nonce[16];
 	uint8_t    remote_nonce[16];
 	char       key[17];              /* local key, NUL-terminated    */
-	uint8_t    hmac_key[16];         /* 3.4 HMAC key = local key     */
+	uint8_t    hmac_key[16];         /* the local key, for HMACs     */
+	uint8_t    session_key[16];      /* 3.4/3.5 negotiated key       */
 };
 
 const struct tuya_proto_ops *tuya_proto_for(enum tuya_protocol p);

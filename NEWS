@@ -1,5 +1,9 @@
 Next release (unreleased)
 -------------------------
+- 3.4: once the session is set up, frames are signed with the session key,
+  as devices expect (tinytuya does the same); the core signed with the local
+  key, which a device rejects.  Where the wire and any implementation
+  disagree, the wire wins.
 - The core receives one whole frame at a time, tuya_recv_frame(d, buf,
   cap, minsize), passing over frames shorter than minsize (empty acks), as
   v1's tuya_receive meant to; and says without waiting whether a receive
