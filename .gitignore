@@ -23,6 +23,9 @@ Makefile.in
 
 # Test binaries
 /tests/test_seatuya
+/tests/fakedev
+/tests/test_wire
+/tests/wire.out
 
 # Example binaries
 /examples/seatuya-wizard

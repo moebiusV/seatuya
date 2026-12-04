@@ -1,0 +1,364 @@
+version: 0.2.0
+conf_error: NULL
+conf_get sousvide ip: 192.0.2.1
+conf_get sousvide version: 3.5
+conf_get none: NULL
+conf_load_tinytuya, no file: error: an error
+== protocol 3.1
+alloc: true
+get_protocol: 0
+get_session_state: 0
+get_socket_state: 3
+get_device_id: bfa1b2c3d4e5f60718293a
+get_local_key: 0123456789abcdef
+get_retry_limit: 3
+get_retry_delay: 50
+is_device22: false
+connect: true
+is_connected: true
+get_ip: 127.0.0.1
+get_socket_state: 5
+status: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":0,"3":"hello"}}\xa6
+turn_on 1: \x18{"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":true},"t":1764800000}\xab
+set_value_int 2 42: \xc5{"devId":"bfa1b2c3d4e5f60718293a","dps":{"2":42},"t":1764800000}\xe4
+set_value_string 3 world: \xb8{"devId":"bfa1b2c3d4e5f60718293a","dps":{"3":"world"},"t":1764800000}l
+set_value_bool 1 false: e{"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false},"t":1764800000}\xad
+set_value_float 4 2.5: \xd8{"devId":"bfa1b2c3d4e5f60718293a","dps":{"4":2.5},"t":1764800000}\xdb
+turn_off 1: \x05{"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false},"t":1764800000}\x95
+heartbeat: hangs (no answer in 10 s)
+status again: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}\x07
+generate_payload DP_QUERY: {"gwId":"bfa1b2c3d4e5f60718293a","devId":"bfa1b2c3d4e5f60718293a","uid":"bfa1b2c3d4e5f60718293a","t":"T"}
+build_message gives a frame: true
+send sends it all: 1
+receive gets a frame: true
+decode_message: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}\x17
+is_socket_writable: true
+is_socket_readable (nothing sent): false
+is_connected after disconnect: false
+reconnect: true
+is_connected after reconnect: true
+get_session_state after reconnect: 0
+status after reconnect: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}'
+get_last_error: 0
+is_device22 after set_device22: true
+status as device22: \x0a{"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42},"t":1764800000}\x8f
+create: true
+create: get_session_state: 3
+create: status: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}\x97
+create with a wrong key: true
+wrong key: status: NULL
+-- the device received:
+   1: CONNECT
+   1: NOTE 3.1 signature of 24 characters
+   1: QUERY
+   1: NOTE 3.1 signature of 24 characters
+   1: CONTROL 1=true
+   1: NOTE 3.1 signature of 24 characters
+   1: CONTROL 2=42
+   1: NOTE 3.1 signature of 24 characters
+   1: CONTROL 3="world"
+   1: NOTE 3.1 signature of 24 characters
+   1: CONTROL 1=false
+   1: NOTE 3.1 signature of 24 characters
+   1: CONTROL 4=2.5
+   1: NOTE 3.1 signature of 24 characters
+   1: CONTROL 1=false
+   1: NOTE 3.1 signature of 24 characters
+   1: HEART_BEAT
+   1: NOTE 3.1 signature of 24 characters
+   1: QUERY
+   1: NOTE 3.1 signature of 24 characters
+   1: QUERY
+   1: CLOSE
+   2: CONNECT
+   2: NOTE 3.1 signature of 24 characters
+   2: QUERY
+   2: NOTE 3.1 signature of 24 characters
+   2: CONTROL 1=false 2=42
+   2: CLOSE
+   3: CONNECT
+   3: NOTE 3.1 signature of 24 characters
+   3: QUERY
+   3: CLOSE
+   4: CONNECT
+   4: BAD 3.1 frame (signature)
+   4: CLOSE
+   5: CONNECT
+   5: BAD 3.1 frame (signature)
+   5: CLOSE
+   6: CONNECT
+   6: BAD 3.1 frame (signature)
+   6: CLOSE
+   7: CONNECT
+   7: BAD 3.1 frame (signature)
+   7: CLOSE
+   8: CONNECT
+   8: BAD 3.1 frame (signature)
+   8: CLOSE
+   9: CONNECT
+   9: BAD 3.1 frame (signature)
+   9: CLOSE
+== protocol 3.3
+alloc: true
+get_protocol: 1
+get_session_state: 0
+get_socket_state: 3
+get_device_id: bfa1b2c3d4e5f60718293a
+get_local_key: 0123456789abcdef
+get_retry_limit: 3
+get_retry_delay: 50
+is_device22: false
+connect: true
+is_connected: true
+get_ip: 127.0.0.1
+get_socket_state: 5
+status: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":0,"3":"hello"}}
+turn_on 1: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":true},"t":1764800000}
+set_value_int 2 42: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"2":42},"t":1764800000}
+set_value_string 3 world: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"3":"world"},"t":1764800000}
+set_value_bool 1 false: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false},"t":1764800000}
+set_value_float 4 2.5: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"4":2.5},"t":1764800000}
+turn_off 1: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false},"t":1764800000}
+heartbeat: hangs (no answer in 10 s)
+status again: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}
+generate_payload DP_QUERY: {"gwId":"bfa1b2c3d4e5f60718293a","devId":"bfa1b2c3d4e5f60718293a","uid":"bfa1b2c3d4e5f60718293a","t":"T"}
+build_message gives a frame: true
+send sends it all: 1
+receive gets a frame: true
+decode_message: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}
+is_socket_writable: true
+is_socket_readable (nothing sent): false
+is_connected after disconnect: false
+reconnect: true
+is_connected after reconnect: true
+get_session_state after reconnect: 0
+status after reconnect: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}
+get_last_error: 0
+is_device22 after set_device22: true
+status as device22: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42},"t":1764800000}
+create: true
+create: get_session_state: 3
+create: status: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}
+create with a wrong key: true
+wrong key: status: NULL
+-- the device received:
+   1: CONNECT
+   1: QUERY
+   1: CONTROL 1=true
+   1: CONTROL 2=42
+   1: CONTROL 3="world"
+   1: CONTROL 1=false
+   1: CONTROL 4=2.5
+   1: CONTROL 1=false
+   1: HEART_BEAT
+   1: QUERY
+   1: QUERY
+   1: CLOSE
+   2: CONNECT
+   2: QUERY
+   2: CONTROL 1=false 2=42
+   2: CLOSE
+   3: CONNECT
+   3: QUERY
+   3: CLOSE
+   4: CONNECT
+   4: BAD 3.3 frame (padding)
+   4: CLOSE
+   5: CONNECT
+   5: BAD 3.3 frame (padding)
+   5: CLOSE
+   6: CONNECT
+   6: BAD 3.3 frame (padding)
+   6: CLOSE
+   7: CONNECT
+   7: BAD 3.3 frame (padding)
+   7: CLOSE
+   8: CONNECT
+   8: BAD 3.3 frame (padding)
+   8: CLOSE
+   9: CONNECT
+   9: BAD 3.3 frame (padding)
+   9: CLOSE
+== protocol 3.4
+alloc: true
+get_protocol: 2
+get_session_state: 0
+get_socket_state: 3
+get_device_id: bfa1b2c3d4e5f60718293a
+get_local_key: 0123456789abcdef
+get_retry_limit: 3
+get_retry_delay: 50
+is_device22: false
+connect: true
+is_connected: true
+get_ip: 127.0.0.1
+get_socket_state: 5
+negotiate_session: true
+get_session_state: 3
+status: {"dps":{"1":false,"2":0,"3":"hello"}}
+turn_on 1: {"protocol":4,"t":1764800000,"data":{"dps":{"1":true}}}
+set_value_int 2 42: {"protocol":4,"t":1764800000,"data":{"dps":{"2":42}}}
+set_value_string 3 world: {"protocol":4,"t":1764800000,"data":{"dps":{"3":"world"}}}
+set_value_bool 1 false: {"protocol":4,"t":1764800000,"data":{"dps":{"1":false}}}
+set_value_float 4 2.5: {"protocol":4,"t":1764800000,"data":{"dps":{"4":2.5}}}
+turn_off 1: {"protocol":4,"t":1764800000,"data":{"dps":{"1":false}}}
+heartbeat: NULL
+status again: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
+generate_payload DP_QUERY: {"devId":"bfa1b2c3d4e5f60718293a","uid":"bfa1b2c3d4e5f60718293a","t":"T"}
+build_message gives a frame: true
+send sends it all: 1
+receive gets a frame: true
+decode_message: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
+is_socket_writable: true
+is_socket_readable (nothing sent): false
+is_connected after disconnect: false
+reconnect: true
+is_connected after reconnect: true
+get_session_state after reconnect: 3
+status after reconnect: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
+get_last_error: 0
+is_device22 after set_device22: true
+status as device22: {"protocol":4,"t":1764800000,"data":{"dps":{"1":false,"2":42}}}
+create: true
+create: get_session_state: 3
+create: status: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
+create with a wrong key: false
+-- the device received:
+   1: CONNECT
+   1: NEG_START
+   1: NEG_FINISH ok
+   1: QUERY
+   1: NOTE 3.4 command without its 3.4 header
+   1: CONTROL 1=true
+   1: NOTE 3.4 command without its 3.4 header
+   1: CONTROL 2=42
+   1: NOTE 3.4 command without its 3.4 header
+   1: CONTROL 3="world"
+   1: NOTE 3.4 command without its 3.4 header
+   1: CONTROL 1=false
+   1: NOTE 3.4 command without its 3.4 header
+   1: CONTROL 4=2.5
+   1: NOTE 3.4 command without its 3.4 header
+   1: CONTROL 1=false
+   1: HEART_BEAT
+   1: QUERY
+   1: QUERY
+   1: CLOSE
+   2: CONNECT
+   2: NEG_START
+   2: NEG_FINISH ok
+   2: HEART_BEAT
+   2: CLOSE
+   3: CONNECT
+   3: NEG_START
+   3: NEG_FINISH ok
+   3: HEART_BEAT
+   3: CLOSE
+   4: CONNECT
+   4: NEG_START
+   4: NEG_FINISH ok
+   4: HEART_BEAT
+   4: CLOSE
+   5: CONNECT
+   5: NEG_START
+   5: NEG_FINISH ok
+   5: QUERY
+   5: NOTE 3.4 command without its 3.4 header
+   5: CONTROL 1=false 2=42
+   5: CLOSE
+   6: CONNECT
+   6: NEG_START
+   6: NEG_FINISH ok
+   6: QUERY
+   6: CLOSE
+   7: CONNECT
+   7: BAD 3.4 frame (HMAC)
+   7: CLOSE
+== protocol 3.5
+alloc: true
+get_protocol: 3
+get_session_state: 1
+get_socket_state: 3
+get_device_id: bfa1b2c3d4e5f60718293a
+get_local_key: 0123456789abcdef
+get_retry_limit: 3
+get_retry_delay: 50
+is_device22: false
+connect: true
+is_connected: true
+get_ip: 127.0.0.1
+get_socket_state: 5
+negotiate_session: true
+get_session_state: 3
+status: {"dps":{"1":false,"2":0,"3":"hello"}}
+turn_on 1: {"protocol":4,"t":1764800000,"data":{"dps":{"1":true}}}
+set_value_int 2 42: {"protocol":4,"t":1764800000,"data":{"dps":{"2":42}}}
+set_value_string 3 world: {"protocol":4,"t":1764800000,"data":{"dps":{"3":"world"}}}
+set_value_bool 1 false: {"protocol":4,"t":1764800000,"data":{"dps":{"1":false}}}
+set_value_float 4 2.5: {"protocol":4,"t":1764800000,"data":{"dps":{"4":2.5}}}
+turn_off 1: {"protocol":4,"t":1764800000,"data":{"dps":{"1":false}}}
+heartbeat: NULL
+status again: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
+generate_payload DP_QUERY: {"devId":"bfa1b2c3d4e5f60718293a","uid":"bfa1b2c3d4e5f60718293a","t":"T"}
+build_message gives a frame: true
+send sends it all: 1
+receive gets a frame: true
+decode_message: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
+is_socket_writable: true
+is_socket_readable (nothing sent): false
+is_connected after disconnect: false
+reconnect: true
+is_connected after reconnect: true
+get_session_state after reconnect: 3
+status after reconnect: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
+get_last_error: 0
+is_device22 after set_device22: true
+status as device22: {"protocol":4,"t":1764800000,"data":{"dps":{"1":false,"2":42}}}
+create: true
+create: get_session_state: 3
+create: status: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
+create with a wrong key: false
+-- the device received:
+   1: CONNECT
+   1: NEG_START
+   1: NEG_FINISH ok
+   1: QUERY
+   1: CONTROL 1=true
+   1: CONTROL 2=42
+   1: CONTROL 3="world"
+   1: CONTROL 1=false
+   1: CONTROL 4=2.5
+   1: CONTROL 1=false
+   1: HEART_BEAT
+   1: QUERY
+   1: QUERY
+   1: CLOSE
+   2: CONNECT
+   2: NEG_START
+   2: NEG_FINISH ok
+   2: HEART_BEAT
+   2: CLOSE
+   3: CONNECT
+   3: NEG_START
+   3: NEG_FINISH ok
+   3: HEART_BEAT
+   3: CLOSE
+   4: CONNECT
+   4: NEG_START
+   4: NEG_FINISH ok
+   4: HEART_BEAT
+   4: CLOSE
+   5: CONNECT
+   5: NEG_START
+   5: NEG_FINISH ok
+   5: QUERY
+   5: CONTROL 1=false 2=42
+   5: CLOSE
+   6: CONNECT
+   6: NEG_START
+   6: NEG_FINISH ok
+   6: QUERY
+   6: CLOSE
+   7: CONNECT
+   7: BAD 3.5 frame (tag)
+   7: CLOSE
