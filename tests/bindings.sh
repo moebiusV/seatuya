@@ -25,7 +25,23 @@ lang() {        # NAME TOOL COMMAND...
 	fi
 }
 
+# the scratch a test may write in (logs, a seatuya.conf, a build)
+TMPDIR_BIND=$PWD/bindings.tmp
+rm -rf "$TMPDIR_BIND" && mkdir -p "$TMPDIR_BIND/inc/seatuya" || exit 1
+cp "$srcdir/../include/seatuya.h" "$TMPDIR_BIND/inc/seatuya/" || exit 1
+export TMPDIR_BIND
+LIBDIR=$(dirname "$SEATUYA_LIB")
+
 lang python python3 python3 -I "$srcdir/bindings/test_python.py"
+
+cpp() {
+	${CXX:-c++} -std=c++17 -Wall -Wextra -Werror -I"$TMPDIR_BIND/inc" -I"$BINDINGS/cpp" \
+	    -o "$TMPDIR_BIND/test_cpp" "$srcdir/bindings/test_cpp.cpp" \
+	    "$SEATUYA_LIB" -Wl,-rpath,"$LIBDIR" && "$TMPDIR_BIND/test_cpp"
+}
+lang c++ "${CXX:-c++}" cpp
+
+rm -rf "$TMPDIR_BIND"
 
 [ "$ran" -gt 0 ] || exit 77
 exit $bad

@@ -13,6 +13,7 @@ static const struct {
 	bind_fn fn;
 } writers[] = {
 	{ "python", bind_python },
+	{ "cpp", bind_cpp },
 };
 
 bind_fn
@@ -28,7 +29,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python";
+	return "python, cpp";
 }
 
 const char *

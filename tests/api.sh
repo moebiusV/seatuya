@@ -18,7 +18,7 @@ else
 	bad=1
 fi
 # each generated binding, as make api writes it
-for b in python=bindings/python/seatuya_ffi.py; do
+for b in python=bindings/python/seatuya_ffi.py cpp=bindings/cpp/seatuya_gen.hpp; do
 	file=${b#*=}
 	"$GENAPI" -b "${b%%=*}=$tmp.bind" "$srcdir/api/seatuya.api" > /dev/null || exit 1
 	if cmp -s "$tmp.bind" "$srcdir/$file"; then
