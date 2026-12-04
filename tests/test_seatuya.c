@@ -63,8 +63,10 @@ test_create_destroy(void)
 	dev = tuya_create("id", "addr", "key", "9.9");
 	check("create invalid version returns NULL", dev == NULL);
 
-	/* tuya_open with unreachable host returns NULL */
-	dev = tuya_create("id", "192.0.2.1", "key", "3.3");
+	/* tuya_open with unreachable host returns NULL: this machine's own
+	   loopback, where nothing listens on 6668, refuses at once (it was
+	   192.0.2.1, which sent a connect out to the network) */
+	dev = tuya_create("id", "127.0.0.1", "key", "3.3");
 	check("create unreachable host returns NULL", dev == NULL);
 }
 
