@@ -696,6 +696,26 @@ int tuya_send_raw(tuya_device_t *dev, const unsigned char *buf, int len);
 int tuya_recv_raw(tuya_device_t *dev, unsigned char *buf, int cap);
 
 /*
+ * Receive one whole frame into buf, joining it from as many reads as it
+ * takes, and passing over frames shorter than minsize (an empty ack is 28
+ * bytes in 3.1 and 3.3; v1's tuya_receive skipped reads under 30).
+ * Returns the frame's length; TUYA_ERR_TIMEOUT when none came within the
+ * timeout, or at once TUYA_ERR_AGAIN in non-blocking mode;
+ * TUYA_ERR_NOSPACE when it is longer than cap, and then it stays for the
+ * next call.  Frames after it in the same read wait for the next call.
+ */
+int tuya_recv_frame(tuya_device_t *dev, unsigned char *buf, int cap,
+                    int minsize);
+
+/*
+ * 1 when a receive would find something at once (bytes already read
+ * count), or a send would not wait; 0 otherwise, and when not connected.
+ * They never wait.
+ */
+int tuya_readable(const tuya_device_t *dev);
+int tuya_writable(const tuya_device_t *dev);
+
+/*
  * Largest frame the library will build or accept.  A caller sizing a
  * buffer with this cannot receive TUYA_ERR_NOSPACE.
  */

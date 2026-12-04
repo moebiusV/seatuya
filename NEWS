@@ -1,5 +1,9 @@
 Next release (unreleased)
 -------------------------
+- The core receives one whole frame at a time, tuya_recv_frame(d, buf,
+  cap, minsize), passing over frames shorter than minsize (empty acks), as
+  v1's tuya_receive meant to; and says without waiting whether a receive
+  or a send would go at once, tuya_readable and tuya_writable.
 - The core's socket states are v1's, with v1's values, and change as
   tuyapp's did: NO_SUCH_HOST, NO_SOCK_AVAIL or FAILED after a failed
   connect, CONNECTED, READY (v1's tuya_set_session_ready), RECEIVING from a

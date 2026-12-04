@@ -70,6 +70,19 @@ static int dev_response(const char *json, int with_hdr, uint8_t *out)
 	return pos + 8;
 }
 
+/* An empty ack as 3.3 devices send it: no ciphertext at all, 28 bytes. */
+static int dev_ack(uint8_t *out)
+{
+	memset(out, 0, 20);
+	put32(out, 0x000055aa);
+	put32(out + 4, 1);
+	put32(out + 8, 7);              /* CONTROL */
+	put32(out + 12, 12);            /* retcode + crc + suffix */
+	put32(out + 20, tuya_crc32(out, 20));
+	put32(out + 24, 0x0000aa55);
+	return 28;
+}
+
 /* Recover the plaintext request a client sent us. */
 static int dev_request(const uint8_t *in, int len, char *out)
 {
@@ -270,6 +283,85 @@ int main(void)
 		ck_int("state: failed", tuya_socket(d), TUYA_SOCK_FAILED);
 		tuya_disconnect(d);
 		ck_int("a failure stays one after disconnect", tuya_socket(d), TUYA_SOCK_FAILED);
+		waitpid(pid, NULL, 0);
+		tuya_free(d);
+	}
+
+	printf("\nraw frames: receive, readable, writable\n");
+	{
+		int lsock, port;
+		struct sockaddr_in sa;
+		socklen_t slen = sizeof sa;
+		pid_t pid;
+		uint8_t fb[TUYA_MAX_FRAME], small[16];
+		int n;
+
+		lsock = socket(AF_INET, SOCK_STREAM, 0);
+		memset(&sa, 0, sizeof sa);
+		sa.sin_family = AF_INET;
+		sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+		bind(lsock, (struct sockaddr *)&sa, sizeof sa);
+		listen(lsock, 1);
+		getsockname(lsock, (struct sockaddr *)&sa, &slen);
+		port = ntohs(sa.sin_port);
+		pid = fork();
+		if (pid == 0) {
+			uint8_t in[4096], outb[1024];
+			int c = accept(lsock, NULL, NULL), k;
+			/* a query: an ack at once, the status a little later */
+			k = (int)recv(c, in, sizeof in, 0);
+			k = dev_ack(outb);
+			send(c, outb, (size_t)k, 0);
+			usleep(50000);
+			k = dev_response("{\"dps\":{\"7\":77}}", 0, outb);
+			send(c, outb, (size_t)k, 0);
+			/* a second query: the status alone */
+			k = (int)recv(c, in, sizeof in, 0);
+			k = dev_response("{\"dps\":{\"8\":88}}", 0, outb);
+			send(c, outb, (size_t)k, 0);
+			k = (int)recv(c, in, sizeof in, 0);
+			close(c);
+			close(lsock);
+			_exit(0);
+		}
+		close(lsock);
+
+		tuya_new(&d, TUYA_PROTO_V33);
+		tuya_set_credentials(d, DEV, KEY);
+		tuya_set_timeout(d, 2000);
+		ck_int("not readable when not connected", tuya_readable(d), 0);
+		ck_int("receive when not connected", tuya_recv_frame(d, fb, (int)sizeof fb, 30),
+		       TUYA_ERR_STATE);
+		ck_int("connect", tuya_connect_port(d, "127.0.0.1", port), TUYA_OK);
+		ck_int("writable", tuya_writable(d), 1);
+		ck_int("not readable: nothing sent", tuya_readable(d), 0);
+
+		n = tuya_frame_build(d, TUYA_CMD_DP_QUERY, NULL, fb, (int)sizeof fb);
+		ck_int("send a query", tuya_send_raw(d, fb, n), n);
+		n = tuya_recv_frame(d, fb, (int)sizeof fb, 30);
+		ck("the ack passed over, the status received", n > 30);
+		ck_int("decode it", tuya_frame_decode(d, fb, n), TUYA_OK);
+		ck_int("dp 7", tuya_dp_int_at(d, 0), 77);
+
+		n = tuya_frame_build(d, TUYA_CMD_DP_QUERY, NULL, fb, (int)sizeof fb);
+		tuya_send_raw(d, fb, n);
+		usleep(100000);
+		ck_int("readable: the status has come", tuya_readable(d), 1);
+		ck_int("too small a buffer", tuya_recv_frame(d, small, (int)sizeof small, 30),
+		       TUYA_ERR_NOSPACE);
+		ck_int("still readable: the frame stays", tuya_readable(d), 1);
+		n = tuya_recv_frame(d, fb, (int)sizeof fb, 30);
+		ck_int("then received whole", tuya_frame_decode(d, fb, n), TUYA_OK);
+		ck_int("dp 8", tuya_dp_int_at(d, 0), 88);
+
+		tuya_set_nonblocking(d, 1);
+		ck_int("nothing there, non-blocking", tuya_recv_frame(d, fb, (int)sizeof fb, 30),
+		       TUYA_ERR_AGAIN);
+		tuya_set_nonblocking(d, 0);
+		tuya_set_timeout(d, 100);
+		ck_int("nothing there, blocking", tuya_recv_frame(d, fb, (int)sizeof fb, 30),
+		       TUYA_ERR_TIMEOUT);
+		tuya_disconnect(d);
 		waitpid(pid, NULL, 0);
 		tuya_free(d);
 	}

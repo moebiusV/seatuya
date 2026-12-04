@@ -1024,6 +1024,43 @@ int tuya_recv_raw(tuya_device_t *d, unsigned char *buf, int cap)
 	}
 }
 
+int tuya_recv_frame(tuya_device_t *d, unsigned char *buf, int cap,
+                    int minsize)
+{
+	int64_t deadline;
+
+	if (!d || !buf || cap < 0) return TUYA_ERR_INVAL;
+	if (!d->connected) return fail(d, TUYA_ERR_STATE);
+
+	deadline = tuya_now_ms() + (d->nonblocking ? 0 : d->timeout_ms);
+	for (;;) {
+		int n = next_frame(d, deadline);
+
+		if (n == TUYA_ERR_TIMEOUT && d->nonblocking)
+			return fail(d, TUYA_ERR_AGAIN);
+		if (n < 0) return fail(d, n);
+		if (n < minsize) { drop_frame(d, n); continue; }   /* an ack */
+		if (n > cap) return fail(d, TUYA_ERR_NOSPACE);     /* it stays */
+		memcpy(buf, d->rx, (size_t)n);
+		drop_frame(d, n);
+		ok(d);
+		return n;
+	}
+}
+
+int tuya_readable(const tuya_device_t *d)
+{
+	if (!d || !d->connected) return 0;
+	if (d->rxlen > 0) return 1;
+	return tuya_sock_wait(d->sock, 0, 0) == 1;
+}
+
+int tuya_writable(const tuya_device_t *d)
+{
+	if (!d || !d->connected) return 0;
+	return tuya_sock_wait(d->sock, 1, 0) == 1;
+}
+
 int tuya_open(tuya_device_t **out, const char *device_id, const char *host,
               const char *local_key, enum tuya_protocol proto)
 {
