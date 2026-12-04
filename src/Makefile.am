@@ -16,10 +16,16 @@ libconf_json_la_SOURCES = tinytuya_conf.c
 libconf_json_la_CFLAGS = -Dparse_text=tuya_conf_parse_json $(CONF_GENERATED_CFLAGS)
 
 # The C core, from seatuya2 (2026-12-03): crypto, frames, the device and the
-# platform layer, with its vendored AES, SHA-256, MD5 and jsmn.  C17.  For now a
-# library of its own that the tests use (tests/core, and the fake device);
-# it joins libseatuya when its calls that clash with v1's are renamed (plan
-# step C2), and replaces tuyapp under v1's calls in C4.
+# platform layer, with its vendored AES, SHA-256, MD5 and jsmn.  C17.  It is
+# linked into libseatuya, unused so far, with hidden visibility: nothing of
+# it is exported yet, so the library's interface is v1's alone.  It replaces
+# tuyapp under v1's calls in plan step C4.
+#
+# Three of its calls are v1's calls too, with the same meaning, and become one
+# function each in C4 (POLICIES 3.10: tuya_set_credentials returns int).
+# Until then the core's copies take other names here, given to the compiler
+# (as parse_text is for the parsers above), not by renaming the source.
+# The tests of the core take the same names (tests/Makefile.am).
 noinst_LTLIBRARIES += libcore.la
 libcore_la_SOURCES = core/seatuya_core.h \
 	core/crypto.c core/seatuya_crypto.h \
@@ -48,8 +54,10 @@ if CORE_VAR_QNX
 libcore_la_SOURCES += core/var_qnx.c
 endif
 # tiny-AES with ECB only: CBC and CTR are switched off here, not #defined
-libcore_la_CPPFLAGS = -I$(srcdir)/core -DCBC=0 -DCTR=0
-libcore_la_CFLAGS = -std=c17
+CORE_UNTIL_C4 = -Dtuya_set_credentials=tuya_core_set_credentials \
+	-Dtuya_disconnect=tuya_core_disconnect -Dtuya_version=tuya_core_version
+libcore_la_CPPFLAGS = -I$(srcdir)/core -DCBC=0 -DCTR=0 $(CORE_UNTIL_C4)
+libcore_la_CFLAGS = -std=c17 -fvisibility=hidden
 EXTRA_DIST = core/plat_win32.c core/plat_posix.c core/var_linux.c core/var_bsd.c \
 	core/var_haiku.c core/var_qnx.c core/vendor/README.seatuya \
 	core/vendor/BCON-README.md core/vendor/unlicense.txt
@@ -81,7 +89,7 @@ libseatuya_la_CXXFLAGS = \
 libseatuya_la_CFLAGS = -I$(top_srcdir)/include
 
 libseatuya_la_LIBADD = \
-	libconf_toml.la libconf_json.la \
+	libconf_toml.la libconf_json.la libcore.la \
 	$(JSONCPP_LIBS) \
 	$(OPENSSL_LIBS) \
 	$(PTHREAD_LIBS)

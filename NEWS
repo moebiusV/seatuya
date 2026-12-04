@@ -1,5 +1,13 @@
 Next release (unreleased)
 -------------------------
+- The core is linked into libseatuya, unused so far and hidden: the library
+  exports what it did.  Its calls that clashed with v1's take the
+  descriptive names decided for them: tuya_connect_port(d, host, port),
+  tuya_reconnect_rc(d), returning an int code; its int form of
+  tuya_set_device22 is internal, v1's tuya_set_device22(d, json) with
+  tuya_set_poll_dps being the public way.  tuya_set_credentials,
+  tuya_disconnect and tuya_version, which mean the same in both, become
+  one function each when v1's calls go over the core.
 - The C core comes in from seatuya2, in src/core: crypto (AES, GCM, HMAC,
   SHA-256, MD5, CRC32, vendored or written for it), the frames of protocols
   3.1 to 3.5, the device, and the platform layer chosen by configure for the

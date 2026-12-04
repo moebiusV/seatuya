@@ -17,7 +17,11 @@ fakedev_LDADD = $(top_builddir)/src/libcore.la
 
 # the core's own tests, from seatuya2: its crypto against NIST and RFC
 # vectors, its frames in every protocol, its device against a forked fake
-CORE_TEST_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/core
+# with the names src/Makefile.am gives the core's copies of three of v1's calls
+# until plan step C4
+CORE_TEST_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/core \
+	-Dtuya_set_credentials=tuya_core_set_credentials \
+	-Dtuya_disconnect=tuya_core_disconnect -Dtuya_version=tuya_core_version
 test_crypto_SOURCES = core/test_crypto.c
 test_crypto_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
 test_crypto_LDADD = $(top_builddir)/src/libcore.la

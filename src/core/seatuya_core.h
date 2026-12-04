@@ -131,10 +131,10 @@ const char *tuya_errstr(int err);
  * not appear here.  It changes which command carries a status query
  * (CONTROL_NEW with an all-null dps map instead of DP_QUERY) and
  * nothing about framing, so it is orthogonal to the version and is
- * set with tuya_set_device22().  tinytuya models it the same way, as
- * a dev_type attribute; tuya-local instead folds it into its version
- * list as "3.22", which conflates two independent axes.  Such a
- * device also requires tuya_set_poll_dps().
+ * set with v1's tuya_set_device22(dev, null_dps_json).  tinytuya
+ * models it the same way, as a dev_type attribute; tuya-local instead
+ * folds it into its version list as "3.22", which conflates two
+ * independent axes.
  */
 enum tuya_protocol {
 	TUYA_PROTO_V31 = 0,
@@ -344,7 +344,7 @@ int tuya_new(tuya_device_t **out, enum tuya_protocol proto);
 
 /*
  * Allocate, set credentials, connect, and negotiate in one call.
- * Equivalent to tuya_new() + tuya_set_credentials() + tuya_connect().
+ * Equivalent to tuya_new() + tuya_set_credentials() + tuya_connect_port().
  * On failure *out is NULL and nothing is left allocated.
  */
 int tuya_open(tuya_device_t **out,
@@ -392,19 +392,19 @@ enum { TUYA_DEFAULT_PORT = 6668 };
 /*
  * Resolve host, connect (port defaults to TUYA_DEFAULT_PORT when 0),
  * and for 3.4/3.5 negotiate the session.  The host is retained for
- * tuya_reconnect().
+ * tuya_reconnect_rc().
  *
  * In non-blocking mode this may return TUYA_ERR_AGAIN; poll
  * tuya_fd() for writability and call tuya_connect_resume().
  */
-int tuya_connect(tuya_device_t *dev, const char *host, int port);
+int tuya_connect_port(tuya_device_t *dev, const char *host, int port);
 int tuya_connect_resume(tuya_device_t *dev);
 
 /*
  * Reconnect to the retained host, re-negotiating if the protocol
  * requires it.  TUYA_ERR_STATE if no host has been set.
  */
-int tuya_reconnect(tuya_device_t *dev);
+int tuya_reconnect_rc(tuya_device_t *dev);
 
 void tuya_disconnect(tuya_device_t *dev);
 
@@ -483,13 +483,14 @@ int tuya_set_nonblocking(tuya_device_t *dev, int enable);
 int tuya_set_poll_dps(tuya_device_t *dev, const uint16_t *dps, int n);
 
 /*
- * Enable device22 command remapping: status queries go out as
- * CONTROL_NEW with an all-null dps map instead of DP_QUERY, and
- * writes use CONTROL_NEW instead of CONTROL.  Orthogonal to the
- * protocol version -- it is a firmware quirk, not a wire format --
- * and defaults to off.  Requires tuya_set_poll_dps().
+ * device22 command remapping (status queries go out as CONTROL_NEW with
+ * an all-null dps map instead of DP_QUERY, and writes use CONTROL_NEW
+ * instead of CONTROL) is switched on and off by v1's
+ * tuya_set_device22(dev, null_dps_json), which gives the dps too.  The
+ * int form that stood here is internal (device_link.h:
+ * tuya_device22_enable), by the author's decision of 2026-12-03 (POLICIES
+ * 3.10).
  */
-int tuya_set_device22(tuya_device_t *dev, int enable);
 
 /*
  * Change the protocol version on an existing handle, reinitialising

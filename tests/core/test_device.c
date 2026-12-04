@@ -224,7 +224,7 @@ int main(void)
 		tuya_set_timeout(d, 2000);
 		tuya_set_retry(d, 0, 0);
 
-		ck_int("connect", tuya_connect(d, "127.0.0.1", port), TUYA_OK);
+		ck_int("connect", tuya_connect_port(d, "127.0.0.1", port), TUYA_OK);
 		ck("fd exposed for event loops", tuya_fd(d) >= 0);
 		ck_int("socket state", tuya_socket(d), TUYA_SOCK_CONNECTED);
 

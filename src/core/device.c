@@ -263,7 +263,7 @@ int tuya_set_nonblocking(tuya_device_t *d, int enable)
 	return ok(d);
 }
 
-int tuya_set_device22(tuya_device_t *d, int enable)
+int tuya_device22_enable(tuya_device_t *d, int enable)
 {
 	if (!d) return TUYA_ERR_INVAL;
 	d->device22 = enable ? 1 : 0;
@@ -334,7 +334,7 @@ static int negotiate(tuya_device_t *d)
 	return TUYA_OK;
 }
 
-int tuya_connect(tuya_device_t *d, const char *host, int port)
+int tuya_connect_port(tuya_device_t *d, const char *host, int port)
 {
 	int rc;
 
@@ -375,11 +375,11 @@ int tuya_connect_resume(tuya_device_t *d)
 	return ok(d);
 }
 
-int tuya_reconnect(tuya_device_t *d)
+int tuya_reconnect_rc(tuya_device_t *d)
 {
 	if (!d) return TUYA_ERR_INVAL;
 	if (!d->host[0]) return fail(d, TUYA_ERR_STATE);
-	return tuya_connect(d, d->host, d->port);
+	return tuya_connect_port(d, d->host, d->port);
 }
 
 void tuya_disconnect(tuya_device_t *d)
@@ -627,7 +627,7 @@ static int exchange(tuya_device_t *d, enum tuya_command cmd, const char *dps)
 
 		tuya_disconnect(d);
 		tuya_sleep_ms(d->retry_delay_ms);
-		if (tuya_reconnect(d) != TUYA_OK) return fail(d, rc);
+		if (tuya_reconnect_rc(d) != TUYA_OK) return fail(d, rc);
 	}
 }
 
@@ -901,7 +901,7 @@ int tuya_open(tuya_device_t **out, const char *device_id, const char *host,
 	rc = tuya_set_credentials(d, device_id, local_key);
 	if (rc != TUYA_OK) { tuya_free(d); return rc; }
 
-	rc = tuya_connect(d, host, 0);
+	rc = tuya_connect_port(d, host, 0);
 	if (rc != TUYA_OK) { tuya_free(d); return rc; }
 
 	*out = d;
