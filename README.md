@@ -14,8 +14,11 @@ tinytuya (Python), tuyapi (Node.js), tuyapp (C++), and others (see
 seatuya takes a different approach: wrap the protocol behind a plain
 C ABI so that any language with a foreign-function interface can use
 it.  Opaque handles, C strings, ints, enums -- no templates, no
-exceptions, no mangled symbols.  If your language can call `dlopen`,
-it can control Tuya devices.
+exceptions, every call `extern "C"`.  If your language can call
+`dlopen`, it can control Tuya devices.  (Today the library is built
+from C++ over tuyapp and also exports tuyapp's mangled C++ symbols;
+they are not part of the interface, and go when the library becomes
+all C -- see "Where seatuya is going" below.)
 
 The newLISP modules shipped in this repository are a proof of concept.
 newLISP has no Tuya support of its own and never will.  But with
@@ -31,11 +34,12 @@ library once, and every language gets Tuya for free.
 seatuya is built on tuyapp and modeled after tinytuya.  It fills a
 different niche: a C ABI that any language can call.
 
-1. **No runtime dependencies.**  seatuya-wizard is a statically-linked
-   binary.  Copy it to a machine and run it.  No interpreter, no
-   package manager, no dependency resolution.  It works on a bare
-   Debian container, a FreeBSD jail, or a Raspberry Pi with nothing
-   installed.
+1. **Few runtime dependencies, and fewer to come.**  No interpreter
+   and no package from a language's ecosystem.  Today libseatuya needs
+   libstdc++, OpenSSL's libcrypto and zlib (through tuyapp), and
+   seatuya-wizard links libtls or OpenSSL as shared libraries too.  The
+   library is being made all C underneath its unchanged calls, after
+   which it needs libc alone.
 
 2. **Any language gets Tuya for free.**  tuyapp is C++ and tinytuya
    is Python -- both are great in their ecosystems, but not every
@@ -599,9 +603,23 @@ already did that.  It is a C ABI layer that makes the protocol
 accessible from any language with FFI, plus a device-class hierarchy
 (inspired by tinytuya) that maps named operations to raw DP numbers.
 
+## Where seatuya is going
+
+The plan, one step at a time, with everything that works kept working
+at every step (POLICIES has the rules): a test suite that pins what the
+library does on the wire (done: a pretend device in protocols 3.1 to
+3.5, and every call checked against it); a pure-C protocol core in
+place of tuyapp, under the same 48 calls; then new calls beside them,
+and bindings for every language generated from one description of the
+API, with a hand-written idiomatic layer over each.  v1's 48 calls are
+kept until the author retires them.
+
 ## License
 
-BSD-2-Clause.  See `COPYING` for details.
-
-tuyapp is licensed under GPL-3.0+ (see `deps/tuyapp/LICENSE` after fetch).
-jsoncpp is licensed under MIT (see `deps/jsoncpp/LICENSE` after fetch).
+The files written for seatuya are under the BSD-2-Clause licence (see
+`COPYING`).  The library as built, though, contains tuyapp, which is
+GPL-3.0-or-later (see `deps/tuyapp/LICENSE` after the fetch), so
+libseatuya and every program linked with it are distributed under the
+GPL-3.0-or-later as a whole.  jsoncpp is MIT (see `deps/jsoncpp/LICENSE`
+after the fetch).  When the C core replaces tuyapp, the GPL no longer
+applies and seatuya's own files move to the ISC licence.

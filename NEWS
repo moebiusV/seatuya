@@ -1,5 +1,11 @@
 Next release (unreleased)
 -------------------------
+- tuya_version returns configure's version, 0.1.0, which it said was 0.2.0
+  (as did seatuya.3).  README.md's claims are made true: the library
+  exports tuyapp's C++ symbols too, it and the wizard need shared
+  libraries (libstdc++, libcrypto, zlib, libtls), and with tuyapp in it
+  the library is GPL-3.0-or-later as a whole, though seatuya's own files
+  are BSD-2-Clause.
 - make check no longer touches the network, and tests the library on the
   wire: tests/fake/fakedev.c is a pretend device in protocols 3.1, 3.3, 3.4
   and 3.5 (session negotiation included), and test_wire drives every call

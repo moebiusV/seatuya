@@ -5,6 +5,7 @@
  * BSD-2-Clause — see COPYING for details.
  */
 
+#include "config.h"   /* PACKAGE_VERSION */
 #include "seatuya.h"
 #include "tuyaAPI.hpp"
 
@@ -43,7 +44,7 @@ struct tuya_device {
 extern "C" const char *
 tuya_version(void)
 {
-	return "0.2.0";
+	return PACKAGE_VERSION;         /* configure's, so the two agree */
 }
 
 
