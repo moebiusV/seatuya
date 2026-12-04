@@ -441,10 +441,21 @@ decode(struct client *c, const uint8_t *in, int len, char *plain, int *cmd,
 	int n;
 	if (ver == V35) {
 		const tuya_aes_t *aes = c->established ? &c->session : &local_aes;
+		/* header 18, IV 12, ciphertext, tag 16, suffix 4: a frame
+		   in another version's layout (tuyaprobe sends them) must
+		   not be decrypted past what came in */
+		if (len < 18 + 12 + 16 + 4) {
+			note("BAD 3.5 frame (short)%s", "");
+			return -1;
+		}
 		int ct = (int)get_be32(in + 14) - 12 - 16;
 		*seq = get_be32(in + 6);
 		*cmd = (int)get_be32(in + 10);
-		if (ct < 0 || tuya_aes_gcm_decrypt(aes, in + 18, in + 4, 14,
+		if (ct < 0 || ct > len - (18 + 12 + 16 + 4) || ct >= MAXFRAME) {
+			note("BAD 3.5 frame (length)%s", "");
+			return -1;
+		}
+		if (tuya_aes_gcm_decrypt(aes, in + 18, in + 4, 14,
 		    in + 30, ct, in + 30 + ct, (uint8_t *)plain) != 0) {
 			note("BAD 3.5 frame (tag)%s", "");
 			return -1;
@@ -464,6 +475,10 @@ decode(struct client *c, const uint8_t *in, int len, char *plain, int *cmd,
 	*cmd = (int)get_be32(in + 8);
 	const uint8_t *body = in + 16;
 	int blen;
+	if (len < 16 + 8 || (ver == V34 && len < 16 + 36)) {
+		note("BAD frame (short)%s", "");
+		return -1;
+	}
 	if (ver == V34) {
 		uint8_t want[32];
 		blen = len - 16 - 36;

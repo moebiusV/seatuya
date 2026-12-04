@@ -331,62 +331,69 @@ send_frame(const char *label, const char *version,
 /*
  * Protocol 3.4/3.5 refuse ordinary commands until session
  * negotiation completes, so those versions are probed with the
- * negotiation opener itself: a device speaking that version MUST
- * answer SESS_KEY_NEG_START (even a wrong local key gets a reply;
- * the key is only verifiable one step later).  Silence here means
- * the version is not spoken or nothing is listening.
+ * negotiation opener itself, a step at a time (tuya_connect_tcp,
+ * tuya_session_begin, tuya_session_end).  An answer means the device
+ * speaks that version AND could read the opener, which is encrypted
+ * with the local key: a 3.5 device drops an opener made with a wrong
+ * key and says nothing (seen on a real 3.5 device, 2026-12-04; 3.4 has
+ * not been tried on one).  Silence therefore means the version is not
+ * spoken, the key is wrong, or nothing is listening; phase 2 tells the
+ * last apart.
  */
 static void
 probe_negotiation(const char *version)
 {
 	printf("\n  --- %s session negotiation ---\n", version);
 
-	tuya_device_t *dev = tuya_alloc(version);
-	if (!dev) {
-		printf("    tuya_alloc(%s) failed\n", version);
+	tuya_device_t *dev = NULL;
+	enum tuya_protocol proto;
+	int rc = tuya_protocol_parse(version, &proto);
+	if (rc == TUYA_OK)
+		rc = tuya_new(&dev, proto);
+	if (rc != TUYA_OK) {
+		printf("    tuya_new(%s): %s\n", version, tuya_errstr(rc));
 		return;
 	}
-	tuya_set_credentials(dev, arg_devid, arg_key);
-
-	if (!tuya_connect(dev, arg_ip)) {
-		printf("    connect failed\n");
-		tuya_destroy(dev);
+	if ((rc = tuya_set_credentials(dev, arg_devid, arg_key)) != TUYA_OK) {
+		printf("    credentials: %s\n", tuya_errstr(rc));
+		tuya_free(dev);
 		return;
 	}
-	if (!tuya_negotiate_session_start(dev, arg_key)) {
-		printf("    could not send SESS_KEY_NEG_START\n");
-		tuya_disconnect(dev);
-		tuya_destroy(dev);
+	tuya_set_timeout(dev, arg_wait * 1000);
+	if ((rc = tuya_connect_tcp(dev, arg_ip, 0)) != TUYA_OK) {
+		printf("    connect: %s\n", tuya_errstr(rc));
+		tuya_free(dev);
+		return;
+	}
+	if ((rc = tuya_session_begin(dev)) != TUYA_OK) {
+		printf("    could not send SESS_KEY_NEG_START: %s\n",
+		    tuya_errstr(rc));
+		tuya_free(dev);
 		return;
 	}
 	printf("    SESS_KEY_NEG_START sent, waiting %ds...\n", arg_wait);
 
-	unsigned char buf[1024];
-	int total = 0;
-	long long deadline = now_ms() + (long long)arg_wait * 1000;
-	while (now_ms() < deadline) {
-		int n = tuya_receive(dev, buf, sizeof(buf), 1);
-		if (n > 0) {
-			printf("    received %d bytes:\n", n);
-			hexdump(buf, n);
-			total += n;
-			if (tuya_negotiate_session_finalize(dev, buf, n,
-			        arg_key))
-				printf("    session ESTABLISHED -- device "
-				       "speaks %s and the key is GOOD\n",
-				    version);
-			else
-				printf("    finalize failed -- device "
-				       "speaks %s but the key is likely "
-				       "WRONG\n", version);
-			break;
-		}
-	}
-	if (total == 0)
-		printf("    silence\n");
+	unsigned char buf[TUYA_MAX_FRAME];
+	int n = tuya_recv_frame(dev, buf, (int)sizeof buf, 1);
+	if (n > 0) {
+		printf("    received %d bytes:\n", n);
+		hexdump(buf, n);
+		rc = tuya_session_end(dev, buf, n);
+		if (rc == TUYA_OK)
+			printf("    session ESTABLISHED -- device "
+			       "speaks %s and the key is GOOD\n", version);
+		else
+			printf("    finalize failed (%s) -- device "
+			       "speaks %s but the key is likely WRONG\n",
+			    tuya_errstr(rc), version);
+	} else if (n == TUYA_ERR_TIMEOUT)
+		printf("    silence -- %s not spoken, or the key is "
+		       "wrong (a 3.5 device drops an opener it cannot "
+		       "read)\n", version);
+	else
+		printf("    receive: %s\n", tuya_errstr(n));
 
-	tuya_disconnect(dev);
-	tuya_destroy(dev);
+	tuya_free(dev);
 }
 
 static void
