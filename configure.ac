@@ -1,6 +1,6 @@
 AC_PREREQ([2.69])
 AC_INIT([seatuya], [0.2.0], [david@clearbrookdistillery.com])
-AC_CONFIG_SRCDIR([src/compat.c])
+AC_CONFIG_SRCDIR([src/core/device.c])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIRS([m4])

@@ -51,6 +51,14 @@ long bind_enum_value(const struct api_item *e, size_t i);
 /* how many leading characters every member of E shares, up to and
    including an underscore ("TUYA_PROTO_V31", "TUYA_PROTO_V35": 11) */
 size_t bind_enum_prefix(const struct api_item *e);
+/* 1 when some call returns a string the caller frees with
+   tuya_free_string: only then do the bindings get their helper for such
+   strings, which calls it */
+int bind_has_caller(const struct api *a);
+/* 1 when some call has an argument of role ROLE ("frame") */
+int bind_has_role(const struct api *a, const char *role);
+/* 1 when some call has an argument of the C type TYPE ("bool") */
+int bind_has_type(const struct api *a, const char *type);
 /* NAME without a leading "tuya_", in CamelCase: "tuya_socket_state" is
    "SocketState"; into O */
 void bind_camel(struct out *o, const char *name);

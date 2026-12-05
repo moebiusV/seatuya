@@ -191,8 +191,6 @@ local({
 
   F$TUYA_DEFAULT_PORT <- 6668L
 
-  F$TUYA_RECOMMENDED_BUFSIZE <- 1024L
-
   F$TUYA_DEFAULT_RETRY_LIMIT <- 5L
 
   F$TUYA_DEFAULT_RETRY_DELAY_MS <- 100L
@@ -233,6 +231,8 @@ local({
   F$tuya_errstr <- function(err)
     .Call("seatuya_ffi_tuya_errstr", err)
 
+  # ---- Rules ----
+
   # ---- Tuya command types ----
 
   # ---- Protocol versions ----
@@ -243,223 +243,7 @@ local({
 
   # ---- Opaque device handle ----
 
-  # ---- Lifecycle ----
-
-  # a handle for a device, connected and its session negotiated
-  F$tuya_create <- function(device_id, address, local_key, version)
-    .Call("seatuya_ffi_tuya_create", device_id, address, local_key, version)
-
-  # a handle for a device that speaks VERSION, not connected
-  F$tuya_alloc <- function(version)
-    .Call("seatuya_ffi_tuya_alloc", version)
-
-  # disconnect and free the handle
-  F$tuya_destroy <- function(dev)
-    .Call("seatuya_ffi_tuya_destroy", dev)
-
-  # ---- Credentials ----
-
-  # set the device id and local key
-  F$tuya_set_credentials <- function(dev, device_id, local_key)
-    .Call("seatuya_ffi_tuya_set_credentials", dev, device_id, local_key)
-
-  # the device id set
-  F$tuya_get_device_id <- function(dev)
-    .Call("seatuya_ffi_tuya_get_device_id", dev)
-
-  # the local key set
-  F$tuya_get_local_key <- function(dev)
-    .Call("seatuya_ffi_tuya_get_local_key", dev)
-
-  # the address connected to
-  F$tuya_get_ip <- function(dev)
-    .Call("seatuya_ffi_tuya_get_ip", dev)
-
-  # ---- Connection ----
-
-  # connect to the device at HOSTNAME, port 6668
-  F$tuya_connect <- function(dev, hostname)
-    .Call("seatuya_ffi_tuya_connect", dev, hostname)
-
-  # close the connection
-  F$tuya_disconnect <- function(dev)
-    .Call("seatuya_ffi_tuya_disconnect", dev)
-
-  # whether it is connected
-  F$tuya_is_connected <- function(dev)
-    .Call("seatuya_ffi_tuya_is_connected", dev)
-
-  # connect again, and negotiate the session again in 3.4 and 3.5
-  F$tuya_reconnect <- function(dev)
-    .Call("seatuya_ffi_tuya_reconnect", dev)
-
-  # how many times a round trip retries
-  F$tuya_set_retry_limit <- function(dev, limit)
-    .Call("seatuya_ffi_tuya_set_retry_limit", dev, limit)
-
-  # the milliseconds between retries
-  F$tuya_set_retry_delay <- function(dev, delay_ms)
-    .Call("seatuya_ffi_tuya_set_retry_delay", dev, delay_ms)
-
-  # how many times a round trip retries
-  F$tuya_get_retry_limit <- function(dev)
-    .Call("seatuya_ffi_tuya_get_retry_limit", dev)
-
-  # the milliseconds between retries
-  F$tuya_get_retry_delay <- function(dev)
-    .Call("seatuya_ffi_tuya_get_retry_delay", dev)
-
-  # ---- Session negotiation (required for protocol 3.4+) ----
-
-  # negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-  F$tuya_negotiate_session <- function(dev, local_key)
-    .Call("seatuya_ffi_tuya_negotiate_session", dev, local_key)
-
-  # send the first message of the negotiation
-  F$tuya_negotiate_session_start <- function(dev, local_key)
-    .Call("seatuya_ffi_tuya_negotiate_session_start", dev, local_key)
-
-  # finish the negotiation with the device's answer
-  F$tuya_negotiate_session_finalize <- function(dev, buf, local_key)
-    .Call("seatuya_ffi_tuya_negotiate_session_finalize", dev, buf, local_key)
-
-  # ---- State queries ----
-
-  # the protocol version
-  F$tuya_get_protocol <- function(dev)
-    .Call("seatuya_ffi_tuya_get_protocol", dev)
-
-  # the state of the session
-  F$tuya_get_session_state <- function(dev)
-    .Call("seatuya_ffi_tuya_get_session_state", dev)
-
-  # the state of the connection
-  F$tuya_get_socket_state <- function(dev)
-    .Call("seatuya_ffi_tuya_get_socket_state", dev)
-
-  # the last error of the connection, an errno value
-  F$tuya_get_last_error <- function(dev)
-    .Call("seatuya_ffi_tuya_get_last_error", dev)
-
-  # the status code of the handle's last failing call, TUYA_OK when it succeeded
-  F$tuya_errno <- function(dev)
-    .Call("seatuya_ffi_tuya_errno", dev)
-
-  # ---- Async mode ----
-
-  # make receives return at once when nothing is waiting
-  F$tuya_set_async_mode <- function(dev, async)
-    .Call("seatuya_ffi_tuya_set_async_mode", dev, async)
-
-  # whether something is waiting to be read
-  F$tuya_is_socket_readable <- function(dev)
-    .Call("seatuya_ffi_tuya_is_socket_readable", dev)
-
-  # whether the connection can be written
-  F$tuya_is_socket_writable <- function(dev)
-    .Call("seatuya_ffi_tuya_is_socket_writable", dev)
-
-  # mark the session ready (async use, 3.4 and 3.5)
-  F$tuya_set_session_ready <- function(dev)
-    .Call("seatuya_ffi_tuya_set_session_ready", dev)
-
-  # ---- Message building and decoding ----
-
-  # a frame for CMD carrying PAYLOAD, into BUF
-  F$tuya_build_message <- function(dev, cmd, payload, key)
-    .Call("seatuya_ffi_tuya_build_message", dev, cmd, payload, key)
-
-  # the payload of the frames in BUF
-  F$tuya_decode_message <- function(dev, buf, key)
-    .Call("seatuya_ffi_tuya_decode_message", dev, buf, key)
-
-  # the JSON payload of CMD for a device
-  F$tuya_generate_payload <- function(dev, cmd, device_id, datapoints)
-    .Call("seatuya_ffi_tuya_generate_payload", dev, cmd, device_id, datapoints)
-
-  # ---- Raw send/receive ----
-
-  # send bytes as they are
-  F$tuya_send <- function(dev, buf)
-    .Call("seatuya_ffi_tuya_send", dev, buf)
-
-  # receive bytes as they come
-  F$tuya_receive <- function(dev, maxsize = 4096L, minsize)
-    .Call("seatuya_ffi_tuya_receive", dev, maxsize, minsize)
-
-  # ---- High-level round-trip operations ----
-
-  # poll the data points named (device22 mode), or stop with NULL
-  F$tuya_set_device22 <- function(dev, null_dps_json)
-    .Call("seatuya_ffi_tuya_set_device22", dev, null_dps_json)
-
-  # whether device22 mode is on
-  F$tuya_is_device22 <- function(dev)
-    .Call("seatuya_ffi_tuya_is_device22", dev)
-
-  # set data point DP to a boolean
-  F$tuya_set_value_bool <- function(dev, dp, value)
-    .Call("seatuya_ffi_tuya_set_value_bool", dev, dp, value)
-
-  # set data point DP to an integer
-  F$tuya_set_value_int <- function(dev, dp, value)
-    .Call("seatuya_ffi_tuya_set_value_int", dev, dp, value)
-
-  # set data point DP to a string
-  F$tuya_set_value_string <- function(dev, dp, value)
-    .Call("seatuya_ffi_tuya_set_value_string", dev, dp, value)
-
-  # set data point DP to a number
-  F$tuya_set_value_float <- function(dev, dp, value)
-    .Call("seatuya_ffi_tuya_set_value_float", dev, dp, value)
-
-  # set the switch data point to true
-  F$tuya_turn_on <- function(dev, switch_dp)
-    .Call("seatuya_ffi_tuya_turn_on", dev, switch_dp)
-
-  # set the switch data point to false
-  F$tuya_turn_off <- function(dev, switch_dp)
-    .Call("seatuya_ffi_tuya_turn_off", dev, switch_dp)
-
-  # the device's data points
-  F$tuya_status <- function(dev)
-    .Call("seatuya_ffi_tuya_status", dev)
-
-  # send a heartbeat
-  F$tuya_heartbeat <- function(dev)
-    .Call("seatuya_ffi_tuya_heartbeat", dev)
-
-  # ---- Memory management ----
-
-  # free a string the library returned to the caller
-  F$tuya_free_string <- function(str)
-    .Call("seatuya_ffi_tuya_free_string", str)
-
-  # ---- Configuration files ----
-
-  # read seatuya.conf at PATH
-  F$tuya_conf_load <- function(path)
-    .Call("seatuya_ffi_tuya_conf_load", path)
-
-  # read tinytuya.json at PATH
-  F$tuya_conf_load_tinytuya <- function(path)
-    .Call("seatuya_ffi_tuya_conf_load_tinytuya", path)
-
-  # why the file was not read, or NULL
-  F$tuya_conf_error <- function(conf)
-    .Call("seatuya_ffi_tuya_conf_error", conf)
-
-  # the value of KEY in [TABLE]
-  F$tuya_conf_get <- function(conf, table, key)
-    .Call("seatuya_ffi_tuya_conf_get", conf, table, key)
-
-  # free the handle
-  F$tuya_conf_free <- function(conf)
-    .Call("seatuya_ffi_tuya_conf_free", conf)
-
   # ---- Constants ----
-
-  # ---- The 0.2.0 interface: rules ----
 
   # ---- Protocol names ----
 
@@ -489,6 +273,10 @@ local({
   F$tuya_set_protocol <- function(dev, proto)
     .Call("seatuya_ffi_tuya_set_protocol", dev, proto)
 
+  # set the device id and local key
+  F$tuya_set_credentials <- function(dev, device_id, local_key)
+    .Call("seatuya_ffi_tuya_set_credentials", dev, device_id, local_key)
+
   # the device id
   F$tuya_device_id <- function(dev)
     .Call("seatuya_ffi_tuya_device_id", dev)
@@ -513,6 +301,10 @@ local({
   F$tuya_socket <- function(dev)
     .Call("seatuya_ffi_tuya_socket", dev)
 
+  # the status code of the handle's last failing call, TUYA_OK when it succeeded
+  F$tuya_errno <- function(dev)
+    .Call("seatuya_ffi_tuya_errno", dev)
+
   # ---- Connection ----
 
   # connect to a host and port and negotiate the session
@@ -522,6 +314,10 @@ local({
   # carry on a non-blocking connect
   F$tuya_connect_resume <- function(dev)
     .Call("seatuya_ffi_tuya_connect_resume", dev)
+
+  # close the connection
+  F$tuya_disconnect <- function(dev)
+    .Call("seatuya_ffi_tuya_disconnect", dev)
 
   # reconnect to the same host, with a status code
   F$tuya_reconnect_rc <- function(dev)
@@ -557,11 +353,19 @@ local({
   F$tuya_set_nonblocking <- function(dev, enable)
     .Call("seatuya_ffi_tuya_set_nonblocking", dev, enable)
 
-  # ---- Poll set (device22) ----
+  # ---- device22 ----
 
   # the data points a device22 status query asks for
   F$tuya_set_poll_dps <- function(dev, dps)
     .Call("seatuya_ffi_tuya_set_poll_dps", dev, dps)
+
+  # poll the data points named (device22 mode), or stop with NULL
+  F$tuya_set_device22 <- function(dev, null_dps_json)
+    .Call("seatuya_ffi_tuya_set_device22", dev, null_dps_json)
+
+  # whether device22 mode is on
+  F$tuya_is_device22 <- function(dev)
+    .Call("seatuya_ffi_tuya_is_device22", dev)
 
   # ---- Data points ----
 
@@ -694,4 +498,26 @@ local({
   # check the device's answer and send the closing frame
   F$tuya_session_end <- function(dev, in_)
     .Call("seatuya_ffi_tuya_session_end", dev, in_)
+
+  # ---- Configuration files ----
+
+  # read seatuya.conf at PATH
+  F$tuya_conf_load <- function(path)
+    .Call("seatuya_ffi_tuya_conf_load", path)
+
+  # read tinytuya.json at PATH
+  F$tuya_conf_load_tinytuya <- function(path)
+    .Call("seatuya_ffi_tuya_conf_load_tinytuya", path)
+
+  # why the file was not read, or NULL
+  F$tuya_conf_error <- function(conf)
+    .Call("seatuya_ffi_tuya_conf_error", conf)
+
+  # the value of KEY in [TABLE]
+  F$tuya_conf_get <- function(conf, table, key)
+    .Call("seatuya_ffi_tuya_conf_get", conf, table, key)
+
+  # free the handle
+  F$tuya_conf_free <- function(conf)
+    .Call("seatuya_ffi_tuya_conf_free", conf)
 })

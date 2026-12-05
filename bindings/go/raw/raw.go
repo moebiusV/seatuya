@@ -38,16 +38,6 @@ type Device unsafe.Pointer
 // Conf is a tuya_conf_t *, opaque.
 type Conf unsafe.Pointer
 
-// a string the caller frees: copied, then freed
-func take(p *C.char) string {
-	if p == nil {
-		return ""
-	}
-	s := C.GoString(p)
-	C.tuya_free_string(p)
-	return s
-}
-
 func bytesPtr(b []byte) *C.uchar {
 	if len(b) == 0 {
 		return nil
@@ -324,9 +314,6 @@ const (
 // TUYA_DEFAULT_PORT is the C constant.
 const TUYA_DEFAULT_PORT = 6668
 
-// TUYA_RECOMMENDED_BUFSIZE is the C constant.
-const TUYA_RECOMMENDED_BUFSIZE = 1024
-
 // TUYA_DEFAULT_RETRY_LIMIT is the C constant.
 const TUYA_DEFAULT_RETRY_LIMIT = 5
 
@@ -387,6 +374,8 @@ func Errstr(err int) string {
 	return C.GoString(r)
 }
 
+// ---- Rules ----
+
 // ---- Tuya command types ----
 
 // ---- Protocol versions ----
@@ -397,358 +386,7 @@ func Errstr(err int) string {
 
 // ---- Opaque device handle ----
 
-// ---- Lifecycle ----
-
-// Create is tuya_create: a handle for a device, connected and its session negotiated.
-func Create(deviceId string, address string, localKey string, version string) Device {
-	_device_id := C.CString(deviceId)
-	defer C.free(unsafe.Pointer(_device_id))
-	_address := C.CString(address)
-	defer C.free(unsafe.Pointer(_address))
-	_local_key := C.CString(localKey)
-	defer C.free(unsafe.Pointer(_local_key))
-	_version := C.CString(version)
-	defer C.free(unsafe.Pointer(_version))
-	r := C.tuya_create(_device_id, _address, _local_key, _version)
-	return Device(unsafe.Pointer(r))
-}
-
-// Alloc is tuya_alloc: a handle for a device that speaks VERSION, not connected.
-func Alloc(version string) Device {
-	_version := C.CString(version)
-	defer C.free(unsafe.Pointer(_version))
-	r := C.tuya_alloc(_version)
-	return Device(unsafe.Pointer(r))
-}
-
-// Destroy is tuya_destroy: disconnect and free the handle.
-func Destroy(dev Device) {
-	C.tuya_destroy((*C.tuya_device_t)(dev))
-}
-
-// ---- Credentials ----
-
-// SetCredentials is tuya_set_credentials: set the device id and local key.
-func SetCredentials(dev Device, deviceId string, localKey string) int {
-	_device_id := C.CString(deviceId)
-	defer C.free(unsafe.Pointer(_device_id))
-	_local_key := C.CString(localKey)
-	defer C.free(unsafe.Pointer(_local_key))
-	r := C.tuya_set_credentials((*C.tuya_device_t)(dev), _device_id, _local_key)
-	return int(r)
-}
-
-// GetDeviceId is tuya_get_device_id: the device id set.
-func GetDeviceId(dev Device) string {
-	r := C.tuya_get_device_id((*C.tuya_device_t)(dev))
-	return C.GoString(r)
-}
-
-// GetLocalKey is tuya_get_local_key: the local key set.
-func GetLocalKey(dev Device) string {
-	r := C.tuya_get_local_key((*C.tuya_device_t)(dev))
-	return C.GoString(r)
-}
-
-// GetIp is tuya_get_ip: the address connected to.
-func GetIp(dev Device) string {
-	r := C.tuya_get_ip((*C.tuya_device_t)(dev))
-	return C.GoString(r)
-}
-
-// ---- Connection ----
-
-// Connect is tuya_connect: connect to the device at HOSTNAME, port 6668.
-func Connect(dev Device, hostname string) bool {
-	_hostname := C.CString(hostname)
-	defer C.free(unsafe.Pointer(_hostname))
-	r := C.tuya_connect((*C.tuya_device_t)(dev), _hostname)
-	return bool(r)
-}
-
-// Disconnect is tuya_disconnect: close the connection.
-func Disconnect(dev Device) {
-	C.tuya_disconnect((*C.tuya_device_t)(dev))
-}
-
-// IsConnected is tuya_is_connected: whether it is connected.
-func IsConnected(dev Device) bool {
-	r := C.tuya_is_connected((*C.tuya_device_t)(dev))
-	return bool(r)
-}
-
-// Reconnect is tuya_reconnect: connect again, and negotiate the session again in 3.4 and 3.5.
-func Reconnect(dev Device) bool {
-	r := C.tuya_reconnect((*C.tuya_device_t)(dev))
-	return bool(r)
-}
-
-// SetRetryLimit is tuya_set_retry_limit: how many times a round trip retries.
-func SetRetryLimit(dev Device, limit int) {
-	C.tuya_set_retry_limit((*C.tuya_device_t)(dev), C.int(limit))
-}
-
-// SetRetryDelay is tuya_set_retry_delay: the milliseconds between retries.
-func SetRetryDelay(dev Device, delayMs int) {
-	C.tuya_set_retry_delay((*C.tuya_device_t)(dev), C.int(delayMs))
-}
-
-// GetRetryLimit is tuya_get_retry_limit: how many times a round trip retries.
-func GetRetryLimit(dev Device) int {
-	r := C.tuya_get_retry_limit((*C.tuya_device_t)(dev))
-	return int(r)
-}
-
-// GetRetryDelay is tuya_get_retry_delay: the milliseconds between retries.
-func GetRetryDelay(dev Device) int {
-	r := C.tuya_get_retry_delay((*C.tuya_device_t)(dev))
-	return int(r)
-}
-
-// ---- Session negotiation (required for protocol 3.4+) ----
-
-// NegotiateSession is tuya_negotiate_session: negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3).
-func NegotiateSession(dev Device, localKey string) bool {
-	_local_key := C.CString(localKey)
-	defer C.free(unsafe.Pointer(_local_key))
-	r := C.tuya_negotiate_session((*C.tuya_device_t)(dev), _local_key)
-	return bool(r)
-}
-
-// NegotiateSessionStart is tuya_negotiate_session_start: send the first message of the negotiation.
-func NegotiateSessionStart(dev Device, localKey string) bool {
-	_local_key := C.CString(localKey)
-	defer C.free(unsafe.Pointer(_local_key))
-	r := C.tuya_negotiate_session_start((*C.tuya_device_t)(dev), _local_key)
-	return bool(r)
-}
-
-// NegotiateSessionFinalize is tuya_negotiate_session_finalize: finish the negotiation with the device's answer.
-func NegotiateSessionFinalize(dev Device, buf []byte, localKey string) bool {
-	_local_key := C.CString(localKey)
-	defer C.free(unsafe.Pointer(_local_key))
-	r := C.tuya_negotiate_session_finalize((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)), _local_key)
-	return bool(r)
-}
-
-// ---- State queries ----
-
-// GetProtocol is tuya_get_protocol: the protocol version.
-func GetProtocol(dev Device) int {
-	r := C.tuya_get_protocol((*C.tuya_device_t)(dev))
-	return int(r)
-}
-
-// GetSessionState is tuya_get_session_state: the state of the session.
-func GetSessionState(dev Device) int {
-	r := C.tuya_get_session_state((*C.tuya_device_t)(dev))
-	return int(r)
-}
-
-// GetSocketState is tuya_get_socket_state: the state of the connection.
-func GetSocketState(dev Device) int {
-	r := C.tuya_get_socket_state((*C.tuya_device_t)(dev))
-	return int(r)
-}
-
-// GetLastError is tuya_get_last_error: the last error of the connection, an errno value.
-func GetLastError(dev Device) int {
-	r := C.tuya_get_last_error((*C.tuya_device_t)(dev))
-	return int(r)
-}
-
-// Errno is tuya_errno: the status code of the handle's last failing call, TUYA_OK when it succeeded.
-func Errno(dev Device) int {
-	r := C.tuya_errno((*C.tuya_device_t)(dev))
-	return int(r)
-}
-
-// ---- Async mode ----
-
-// SetAsyncMode is tuya_set_async_mode: make receives return at once when nothing is waiting.
-func SetAsyncMode(dev Device, async bool) {
-	C.tuya_set_async_mode((*C.tuya_device_t)(dev), C.bool(async))
-}
-
-// IsSocketReadable is tuya_is_socket_readable: whether something is waiting to be read.
-func IsSocketReadable(dev Device) bool {
-	r := C.tuya_is_socket_readable((*C.tuya_device_t)(dev))
-	return bool(r)
-}
-
-// IsSocketWritable is tuya_is_socket_writable: whether the connection can be written.
-func IsSocketWritable(dev Device) bool {
-	r := C.tuya_is_socket_writable((*C.tuya_device_t)(dev))
-	return bool(r)
-}
-
-// SetSessionReady is tuya_set_session_ready: mark the session ready (async use, 3.4 and 3.5).
-func SetSessionReady(dev Device) bool {
-	r := C.tuya_set_session_ready((*C.tuya_device_t)(dev))
-	return bool(r)
-}
-
-// ---- Message building and decoding ----
-
-// BuildMessage is tuya_build_message: a frame for CMD carrying PAYLOAD, into BUF.
-func BuildMessage(dev Device, buf []byte, cmd int, payload string, key string) int {
-	if len(buf) < 1024 {
-		panic("seatuya/raw: buf: fewer than 1024 bytes")
-	}
-	_payload := C.CString(payload)
-	defer C.free(unsafe.Pointer(_payload))
-	_key := C.CString(key)
-	defer C.free(unsafe.Pointer(_key))
-	r := C.tuya_build_message((*C.tuya_device_t)(dev), bytesPtr(buf), C.enum_tuya_command(cmd), _payload, _key)
-	return int(r)
-}
-
-// DecodeMessage is tuya_decode_message: the payload of the frames in BUF.
-func DecodeMessage(dev Device, buf []byte, key string) string {
-	_key := C.CString(key)
-	defer C.free(unsafe.Pointer(_key))
-	r := C.tuya_decode_message((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)), _key)
-	return take(r)
-}
-
-// GeneratePayload is tuya_generate_payload: the JSON payload of CMD for a device.
-func GeneratePayload(dev Device, cmd int, deviceId string, datapoints string) string {
-	_device_id := C.CString(deviceId)
-	defer C.free(unsafe.Pointer(_device_id))
-	_datapoints := C.CString(datapoints)
-	defer C.free(unsafe.Pointer(_datapoints))
-	r := C.tuya_generate_payload((*C.tuya_device_t)(dev), C.enum_tuya_command(cmd), _device_id, _datapoints)
-	return take(r)
-}
-
-// ---- Raw send/receive ----
-
-// Send is tuya_send: send bytes as they are.
-func Send(dev Device, buf []byte) int {
-	r := C.tuya_send((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)))
-	return int(r)
-}
-
-// Receive is tuya_receive: receive bytes as they come.
-func Receive(dev Device, buf []byte, minsize int) int {
-	r := C.tuya_receive((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)), C.int(minsize))
-	return int(r)
-}
-
-// ---- High-level round-trip operations ----
-
-// SetDevice22 is tuya_set_device22: poll the data points named (device22 mode), or stop with NULL.
-func SetDevice22(dev Device, nullDpsJson string) {
-	_null_dps_json := C.CString(nullDpsJson)
-	defer C.free(unsafe.Pointer(_null_dps_json))
-	C.tuya_set_device22((*C.tuya_device_t)(dev), _null_dps_json)
-}
-
-// IsDevice22 is tuya_is_device22: whether device22 mode is on.
-func IsDevice22(dev Device) bool {
-	r := C.tuya_is_device22((*C.tuya_device_t)(dev))
-	return bool(r)
-}
-
-// SetValueBool is tuya_set_value_bool: set data point DP to a boolean.
-func SetValueBool(dev Device, dp int, value bool) string {
-	r := C.tuya_set_value_bool((*C.tuya_device_t)(dev), C.int(dp), C.bool(value))
-	return take(r)
-}
-
-// SetValueInt is tuya_set_value_int: set data point DP to an integer.
-func SetValueInt(dev Device, dp int, value int) string {
-	r := C.tuya_set_value_int((*C.tuya_device_t)(dev), C.int(dp), C.int(value))
-	return take(r)
-}
-
-// SetValueString is tuya_set_value_string: set data point DP to a string.
-func SetValueString(dev Device, dp int, value string) string {
-	_value := C.CString(value)
-	defer C.free(unsafe.Pointer(_value))
-	r := C.tuya_set_value_string((*C.tuya_device_t)(dev), C.int(dp), _value)
-	return take(r)
-}
-
-// SetValueFloat is tuya_set_value_float: set data point DP to a number.
-func SetValueFloat(dev Device, dp int, value float64) string {
-	r := C.tuya_set_value_float((*C.tuya_device_t)(dev), C.int(dp), C.double(value))
-	return take(r)
-}
-
-// TurnOn is tuya_turn_on: set the switch data point to true.
-func TurnOn(dev Device, switchDp int) string {
-	r := C.tuya_turn_on((*C.tuya_device_t)(dev), C.int(switchDp))
-	return take(r)
-}
-
-// TurnOff is tuya_turn_off: set the switch data point to false.
-func TurnOff(dev Device, switchDp int) string {
-	r := C.tuya_turn_off((*C.tuya_device_t)(dev), C.int(switchDp))
-	return take(r)
-}
-
-// Status is tuya_status: the device's data points.
-func Status(dev Device) string {
-	r := C.tuya_status((*C.tuya_device_t)(dev))
-	return take(r)
-}
-
-// Heartbeat is tuya_heartbeat: send a heartbeat.
-func Heartbeat(dev Device) string {
-	r := C.tuya_heartbeat((*C.tuya_device_t)(dev))
-	return take(r)
-}
-
-// ---- Memory management ----
-
-// FreeString is tuya_free_string: free a string the library returned to the caller (this layer frees the strings it returns already).
-func FreeString(str unsafe.Pointer) {
-	C.tuya_free_string((*C.char)(str))
-}
-
-// ---- Configuration files ----
-
-// ConfLoad is tuya_conf_load: read seatuya.conf at PATH.
-func ConfLoad(path string) Conf {
-	_path := C.CString(path)
-	defer C.free(unsafe.Pointer(_path))
-	r := C.tuya_conf_load(_path)
-	return Conf(unsafe.Pointer(r))
-}
-
-// ConfLoadTinytuya is tuya_conf_load_tinytuya: read tinytuya.json at PATH.
-func ConfLoadTinytuya(path string) Conf {
-	_path := C.CString(path)
-	defer C.free(unsafe.Pointer(_path))
-	r := C.tuya_conf_load_tinytuya(_path)
-	return Conf(unsafe.Pointer(r))
-}
-
-// ConfError is tuya_conf_error: why the file was not read, or NULL.
-func ConfError(conf Conf) string {
-	r := C.tuya_conf_error((*C.tuya_conf_t)(conf))
-	return C.GoString(r)
-}
-
-// ConfGet is tuya_conf_get: the value of KEY in [TABLE].
-func ConfGet(conf Conf, table string, key string) string {
-	_table := C.CString(table)
-	defer C.free(unsafe.Pointer(_table))
-	_key := C.CString(key)
-	defer C.free(unsafe.Pointer(_key))
-	r := C.tuya_conf_get((*C.tuya_conf_t)(conf), _table, _key)
-	return C.GoString(r)
-}
-
-// ConfFree is tuya_conf_free: free the handle.
-func ConfFree(conf Conf) {
-	C.tuya_conf_free((*C.tuya_conf_t)(conf))
-}
-
 // ---- Constants ----
-
-// ---- The 0.2.0 interface: rules ----
 
 // ---- Protocol names ----
 
@@ -800,6 +438,16 @@ func SetProtocol(dev Device, proto int) int {
 	return int(r)
 }
 
+// SetCredentials is tuya_set_credentials: set the device id and local key.
+func SetCredentials(dev Device, deviceId string, localKey string) int {
+	_device_id := C.CString(deviceId)
+	defer C.free(unsafe.Pointer(_device_id))
+	_local_key := C.CString(localKey)
+	defer C.free(unsafe.Pointer(_local_key))
+	r := C.tuya_set_credentials((*C.tuya_device_t)(dev), _device_id, _local_key)
+	return int(r)
+}
+
 // DeviceId is tuya_device_id: the device id.
 func DeviceId(dev Device) string {
 	r := C.tuya_device_id((*C.tuya_device_t)(dev))
@@ -836,6 +484,12 @@ func Socket(dev Device) int {
 	return int(r)
 }
 
+// Errno is tuya_errno: the status code of the handle's last failing call, TUYA_OK when it succeeded.
+func Errno(dev Device) int {
+	r := C.tuya_errno((*C.tuya_device_t)(dev))
+	return int(r)
+}
+
 // ---- Connection ----
 
 // ConnectPort is tuya_connect_port: connect to a host and port and negotiate the session.
@@ -850,6 +504,11 @@ func ConnectPort(dev Device, host string, port int) int {
 func ConnectResume(dev Device) int {
 	r := C.tuya_connect_resume((*C.tuya_device_t)(dev))
 	return int(r)
+}
+
+// Disconnect is tuya_disconnect: close the connection.
+func Disconnect(dev Device) {
+	C.tuya_disconnect((*C.tuya_device_t)(dev))
 }
 
 // ReconnectRc is tuya_reconnect_rc: reconnect to the same host, with a status code.
@@ -902,12 +561,25 @@ func SetNonblocking(dev Device, enable int) int {
 	return int(r)
 }
 
-// ---- Poll set (device22) ----
+// ---- device22 ----
 
 // SetPollDps is tuya_set_poll_dps: the data points a device22 status query asks for.
 func SetPollDps(dev Device, dps []uint16) int {
 	r := C.tuya_set_poll_dps((*C.tuya_device_t)(dev), uint16Ptr(dps), C.int(len(dps)))
 	return int(r)
+}
+
+// SetDevice22 is tuya_set_device22: poll the data points named (device22 mode), or stop with NULL.
+func SetDevice22(dev Device, nullDpsJson string) {
+	_null_dps_json := C.CString(nullDpsJson)
+	defer C.free(unsafe.Pointer(_null_dps_json))
+	C.tuya_set_device22((*C.tuya_device_t)(dev), _null_dps_json)
+}
+
+// IsDevice22 is tuya_is_device22: whether device22 mode is on.
+func IsDevice22(dev Device) bool {
+	r := C.tuya_is_device22((*C.tuya_device_t)(dev))
+	return bool(r)
 }
 
 // ---- Data points ----
@@ -1109,4 +781,43 @@ func SessionBegin(dev Device) int {
 func SessionEnd(dev Device, in_ []byte) int {
 	r := C.tuya_session_end((*C.tuya_device_t)(dev), bytesPtr(in_), C.int(len(in_)))
 	return int(r)
+}
+
+// ---- Configuration files ----
+
+// ConfLoad is tuya_conf_load: read seatuya.conf at PATH.
+func ConfLoad(path string) Conf {
+	_path := C.CString(path)
+	defer C.free(unsafe.Pointer(_path))
+	r := C.tuya_conf_load(_path)
+	return Conf(unsafe.Pointer(r))
+}
+
+// ConfLoadTinytuya is tuya_conf_load_tinytuya: read tinytuya.json at PATH.
+func ConfLoadTinytuya(path string) Conf {
+	_path := C.CString(path)
+	defer C.free(unsafe.Pointer(_path))
+	r := C.tuya_conf_load_tinytuya(_path)
+	return Conf(unsafe.Pointer(r))
+}
+
+// ConfError is tuya_conf_error: why the file was not read, or NULL.
+func ConfError(conf Conf) string {
+	r := C.tuya_conf_error((*C.tuya_conf_t)(conf))
+	return C.GoString(r)
+}
+
+// ConfGet is tuya_conf_get: the value of KEY in [TABLE].
+func ConfGet(conf Conf, table string, key string) string {
+	_table := C.CString(table)
+	defer C.free(unsafe.Pointer(_table))
+	_key := C.CString(key)
+	defer C.free(unsafe.Pointer(_key))
+	r := C.tuya_conf_get((*C.tuya_conf_t)(conf), _table, _key)
+	return C.GoString(r)
+}
+
+// ConfFree is tuya_conf_free: free the handle.
+func ConfFree(conf Conf) {
+	C.tuya_conf_free((*C.tuya_conf_t)(conf))
 }

@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-/* the types and calls shared with v1's API, and v1's calls themselves */
+/* the public types and calls */
 #include "seatuya.h"
 
 #ifdef __cplusplus
@@ -100,7 +100,7 @@ const char *tuya_version(void);
  * not appear here.  It changes which command carries a status query
  * (CONTROL_NEW with an all-null dps map instead of DP_QUERY) and
  * nothing about framing, so it is orthogonal to the version and is
- * set with v1's tuya_set_device22(dev, null_dps_json).  tinytuya
+ * set with tuya_set_device22(dev, null_dps_json).  tinytuya
  * models it the same way, as a dev_type attribute; tuya-local instead
  * folds it into its version list as "3.22", which conflates two
  * independent axes.
@@ -118,12 +118,12 @@ const char *tuya_version(void);
 /* enum tuya_session_state: seatuya.h */
 
 /*
- * v1's states, with v1's values (seatuya.h; tuyapp's Tuya::TCP::Socket):
+ * The states, with the values tuyapp's Tuya::TCP::Socket gave them (seatuya.h):
  * NO_SUCH_HOST and NO_SOCK_AVAIL when a connect failed to resolve the host
  * or to make a socket, FAILED when it failed otherwise, while still
  * connecting it was dropped, or the line was lost; DISCONNECTED before a
  * connect and after a disconnect; CONNECTED after a connect; READY after
- * v1's tuya_set_session_ready, RECEIVING from a send until a whole frame
+ * a negotiated session, RECEIVING from a send until a whole frame
  * has come back, then READY again.
  */
 /* enum tuya_socket_state: seatuya.h */
@@ -304,11 +304,10 @@ const char *tuya_entity_error(tuya_device_t *dev);
 /*
  * device22 command remapping (status queries go out as CONTROL_NEW with
  * an all-null dps map instead of DP_QUERY, and writes use CONTROL_NEW
- * instead of CONTROL) is switched on and off by v1's
+ * instead of CONTROL) is switched on and off by
  * tuya_set_device22(dev, null_dps_json), which gives the dps too.  The
- * int form that stood here is internal (device_link.h:
- * tuya_device22_enable), by the author's decision of 2026-12-03 (POLICIES
- * 3.10).
+ * int form is internal (device_link.h: tuya_device22_enable), by the
+ * author's decision of 2026-12-03 (POLICIES 3.10).
  */
 
 /* tuya_set_protocol: seatuya.h */

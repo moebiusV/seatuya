@@ -369,7 +369,10 @@ bind_rc(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\t\tRf_error(\"seatuya: %s must be a number\", what);\n"
 	    "\treturn v;\n"
 	    "}\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_type(a, "bool"))
+		putv(o,
 	    "static bool\n"
 	    "bool_of(SEXP s, const char *what)\n"
 	    "{\n"
@@ -378,7 +381,9 @@ bind_rc(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\t\tRf_error(\"seatuya: %s must be TRUE or FALSE\", what);\n"
 	    "\treturn v != 0;\n"
 	    "}\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	putv(o,
 	    "/* a string, or NULL for NULL or NA */\n"
 	    "static const char *\n"
 	    "str_of(SEXP s, const char *what)\n"
@@ -449,7 +454,10 @@ bind_rc(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\t\tmemcpy(RAW(r), p, (size_t)n);\n"
 	    "\treturn r;\n"
 	    "}\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_caller(a))
+		putv(o,
 	    "/* a string the caller frees: copied, then freed */\n"
 	    "static SEXP\n"
 	    "take(char *s)\n"
@@ -462,7 +470,9 @@ bind_rc(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\tUNPROTECT(1);\n"
 	    "\treturn r;\n"
 	    "}\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	putv(o,
 	    "/* the handle in S, of the type TYPE; NULL only when MAY_BE_FREED */\n"
 	    "static void *\n"
 	    "handle_of(SEXP s, const char *type, int may_be_freed)\n"

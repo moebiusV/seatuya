@@ -20,27 +20,6 @@ package body Seatuya_FFI is
    function Value_Of (P : CS.chars_ptr) return String is
      (if P = CS.Null_Ptr then "" else CS.Value (P));
 
-   --  a string the caller frees: copied, then freed
-   function Take (P : CS.chars_ptr) return String is
-   begin
-      if P = CS.Null_Ptr then
-         return "";
-      end if;
-      declare
-         S : constant String := CS.Value (P);
-      begin
-         C_tuya_free_string (P);
-         return S;
-      end;
-   end Take;
-
-   --  the first N bytes of FROM into TO, as many as fit
-   procedure Copy (From : Byte_Array; N : Integer; To : out Byte_Array) is
-      K : constant Natural := Natural'Max (0, Integer'Min (N, Integer'Min (From'Length, To'Length)));
-   begin
-      To := (others => 0);
-      To (To'First .. To'First + K - 1) := From (From'First .. From'First + K - 1);
-   end Copy;
 
    --  tuya_trace_fn: the handler is kept in a cell, by handle; ctx is the cell
    type Tuya_Trace_Fn_Cell is record
@@ -124,6 +103,8 @@ package body Seatuya_FFI is
       return Value_Of (R);
    end Tuya_Errstr;
 
+   --  ---- Rules ----
+
    --  ---- Tuya command types ----
 
    --  ---- Protocol versions ----
@@ -134,572 +115,7 @@ package body Seatuya_FFI is
 
    --  ---- Opaque device handle ----
 
-   --  ---- Lifecycle ----
-
-   function Tuya_Create
-     (Device_Id : String;
-      Address : String;
-      Local_Key : String;
-      Version : String)
-      return Tuya_Device_Ptr
-   is
-      S_Device_Id : CS.chars_ptr := New_C (Device_Id);
-      S_Address : CS.chars_ptr := New_C (Address);
-      S_Local_Key : CS.chars_ptr := New_C (Local_Key);
-      S_Version : CS.chars_ptr := New_C (Version);
-      R : constant Tuya_Device_Ptr :=
-        C_tuya_create (S_Device_Id, S_Address, S_Local_Key, S_Version);
-   begin
-      CS.Free (S_Device_Id);
-      CS.Free (S_Address);
-      CS.Free (S_Local_Key);
-      CS.Free (S_Version);
-      return R;
-   end Tuya_Create;
-
-   function Tuya_Alloc
-     (Version : String)
-      return Tuya_Device_Ptr
-   is
-      S_Version : CS.chars_ptr := New_C (Version);
-      R : constant Tuya_Device_Ptr :=
-        C_tuya_alloc (S_Version);
-   begin
-      CS.Free (S_Version);
-      return R;
-   end Tuya_Alloc;
-
-   procedure Tuya_Destroy
-     (Dev : Tuya_Device_Ptr)
-   is
-   begin
-      C_tuya_destroy (Dev);
-   end Tuya_Destroy;
-
-   --  ---- Credentials ----
-
-   function Tuya_Set_Credentials
-     (Dev : Tuya_Device_Ptr;
-      Device_Id : String;
-      Local_Key : String)
-      return Integer
-   is
-      S_Device_Id : CS.chars_ptr := New_C (Device_Id);
-      S_Local_Key : CS.chars_ptr := New_C (Local_Key);
-      R : constant C.int :=
-        C_tuya_set_credentials (Dev, S_Device_Id, S_Local_Key);
-   begin
-      CS.Free (S_Device_Id);
-      CS.Free (S_Local_Key);
-      return Integer (R);
-   end Tuya_Set_Credentials;
-
-   function Tuya_Get_Device_Id
-     (Dev : Tuya_Device_Ptr)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_get_device_id (Dev);
-   begin
-      return Value_Of (R);
-   end Tuya_Get_Device_Id;
-
-   function Tuya_Get_Local_Key
-     (Dev : Tuya_Device_Ptr)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_get_local_key (Dev);
-   begin
-      return Value_Of (R);
-   end Tuya_Get_Local_Key;
-
-   function Tuya_Get_Ip
-     (Dev : Tuya_Device_Ptr)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_get_ip (Dev);
-   begin
-      return Value_Of (R);
-   end Tuya_Get_Ip;
-
-   --  ---- Connection ----
-
-   function Tuya_Connect
-     (Dev : Tuya_Device_Ptr;
-      Hostname : String)
-      return Boolean
-   is
-      S_Hostname : CS.chars_ptr := New_C (Hostname);
-      R : constant C.C_bool :=
-        C_tuya_connect (Dev, S_Hostname);
-   begin
-      CS.Free (S_Hostname);
-      return Boolean (R);
-   end Tuya_Connect;
-
-   procedure Tuya_Disconnect
-     (Dev : Tuya_Device_Ptr)
-   is
-   begin
-      C_tuya_disconnect (Dev);
-   end Tuya_Disconnect;
-
-   function Tuya_Is_Connected
-     (Dev : Tuya_Device_Ptr)
-      return Boolean
-   is
-      R : constant C.C_bool :=
-        C_tuya_is_connected (Dev);
-   begin
-      return Boolean (R);
-   end Tuya_Is_Connected;
-
-   function Tuya_Reconnect
-     (Dev : Tuya_Device_Ptr)
-      return Boolean
-   is
-      R : constant C.C_bool :=
-        C_tuya_reconnect (Dev);
-   begin
-      return Boolean (R);
-   end Tuya_Reconnect;
-
-   procedure Tuya_Set_Retry_Limit
-     (Dev : Tuya_Device_Ptr;
-      Limit : Integer)
-   is
-   begin
-      C_tuya_set_retry_limit (Dev, C.int (Limit));
-   end Tuya_Set_Retry_Limit;
-
-   procedure Tuya_Set_Retry_Delay
-     (Dev : Tuya_Device_Ptr;
-      Delay_Ms : Integer)
-   is
-   begin
-      C_tuya_set_retry_delay (Dev, C.int (Delay_Ms));
-   end Tuya_Set_Retry_Delay;
-
-   function Tuya_Get_Retry_Limit
-     (Dev : Tuya_Device_Ptr)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_get_retry_limit (Dev);
-   begin
-      return Integer (R);
-   end Tuya_Get_Retry_Limit;
-
-   function Tuya_Get_Retry_Delay
-     (Dev : Tuya_Device_Ptr)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_get_retry_delay (Dev);
-   begin
-      return Integer (R);
-   end Tuya_Get_Retry_Delay;
-
-   --  ---- Session negotiation (required for protocol 3.4+) ----
-
-   function Tuya_Negotiate_Session
-     (Dev : Tuya_Device_Ptr;
-      Local_Key : String)
-      return Boolean
-   is
-      S_Local_Key : CS.chars_ptr := New_C (Local_Key);
-      R : constant C.C_bool :=
-        C_tuya_negotiate_session (Dev, S_Local_Key);
-   begin
-      CS.Free (S_Local_Key);
-      return Boolean (R);
-   end Tuya_Negotiate_Session;
-
-   function Tuya_Negotiate_Session_Start
-     (Dev : Tuya_Device_Ptr;
-      Local_Key : String)
-      return Boolean
-   is
-      S_Local_Key : CS.chars_ptr := New_C (Local_Key);
-      R : constant C.C_bool :=
-        C_tuya_negotiate_session_start (Dev, S_Local_Key);
-   begin
-      CS.Free (S_Local_Key);
-      return Boolean (R);
-   end Tuya_Negotiate_Session_Start;
-
-   function Tuya_Negotiate_Session_Finalize
-     (Dev : Tuya_Device_Ptr;
-      Buf : Byte_Array;
-      Local_Key : String)
-      return Boolean
-   is
-      S_Local_Key : CS.chars_ptr := New_C (Local_Key);
-      R : constant C.C_bool :=
-        C_tuya_negotiate_session_finalize (Dev, (if Buf'Length = 0 then System.Null_Address else Buf (Buf'First)'Address), C.int (Buf'Length), S_Local_Key);
-   begin
-      CS.Free (S_Local_Key);
-      return Boolean (R);
-   end Tuya_Negotiate_Session_Finalize;
-
-   --  ---- State queries ----
-
-   function Tuya_Get_Protocol
-     (Dev : Tuya_Device_Ptr)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_get_protocol (Dev);
-   begin
-      return Integer (R);
-   end Tuya_Get_Protocol;
-
-   function Tuya_Get_Session_State
-     (Dev : Tuya_Device_Ptr)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_get_session_state (Dev);
-   begin
-      return Integer (R);
-   end Tuya_Get_Session_State;
-
-   function Tuya_Get_Socket_State
-     (Dev : Tuya_Device_Ptr)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_get_socket_state (Dev);
-   begin
-      return Integer (R);
-   end Tuya_Get_Socket_State;
-
-   function Tuya_Get_Last_Error
-     (Dev : Tuya_Device_Ptr)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_get_last_error (Dev);
-   begin
-      return Integer (R);
-   end Tuya_Get_Last_Error;
-
-   function Tuya_Errno
-     (Dev : Tuya_Device_Ptr)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_errno (Dev);
-   begin
-      return Integer (R);
-   end Tuya_Errno;
-
-   --  ---- Async mode ----
-
-   procedure Tuya_Set_Async_Mode
-     (Dev : Tuya_Device_Ptr;
-      Async : Boolean)
-   is
-   begin
-      C_tuya_set_async_mode (Dev, C.C_bool (Async));
-   end Tuya_Set_Async_Mode;
-
-   function Tuya_Is_Socket_Readable
-     (Dev : Tuya_Device_Ptr)
-      return Boolean
-   is
-      R : constant C.C_bool :=
-        C_tuya_is_socket_readable (Dev);
-   begin
-      return Boolean (R);
-   end Tuya_Is_Socket_Readable;
-
-   function Tuya_Is_Socket_Writable
-     (Dev : Tuya_Device_Ptr)
-      return Boolean
-   is
-      R : constant C.C_bool :=
-        C_tuya_is_socket_writable (Dev);
-   begin
-      return Boolean (R);
-   end Tuya_Is_Socket_Writable;
-
-   function Tuya_Set_Session_Ready
-     (Dev : Tuya_Device_Ptr)
-      return Boolean
-   is
-      R : constant C.C_bool :=
-        C_tuya_set_session_ready (Dev);
-   begin
-      return Boolean (R);
-   end Tuya_Set_Session_Ready;
-
-   --  ---- Message building and decoding ----
-
-   function Tuya_Build_Message
-     (Dev : Tuya_Device_Ptr;
-      Buf : out Byte_Array;
-      Cmd : Integer;
-      Payload : String;
-      Key : String)
-      return Integer
-   is
-      F_Buf : aliased Byte_Array (0 .. 1023) := (others => 0);
-      S_Payload : CS.chars_ptr := New_C (Payload);
-      S_Key : CS.chars_ptr := New_C (Key);
-      R : constant C.int :=
-        C_tuya_build_message (Dev, F_Buf (0)'Address, C.int (Cmd), S_Payload, S_Key);
-   begin
-      Copy (F_Buf, Integer (R), Buf);
-      CS.Free (S_Payload);
-      CS.Free (S_Key);
-      return Integer (R);
-   end Tuya_Build_Message;
-
-   function Tuya_Decode_Message
-     (Dev : Tuya_Device_Ptr;
-      Buf : Byte_Array;
-      Key : String)
-      return String
-   is
-      S_Key : CS.chars_ptr := New_C (Key);
-      R : constant CS.chars_ptr :=
-        C_tuya_decode_message (Dev, (if Buf'Length = 0 then System.Null_Address else Buf (Buf'First)'Address), C.int (Buf'Length), S_Key);
-   begin
-      CS.Free (S_Key);
-      return Take (R);
-   end Tuya_Decode_Message;
-
-   function Tuya_Generate_Payload
-     (Dev : Tuya_Device_Ptr;
-      Cmd : Integer;
-      Device_Id : String;
-      Datapoints : String)
-      return String
-   is
-      S_Device_Id : CS.chars_ptr := New_C (Device_Id);
-      S_Datapoints : CS.chars_ptr := New_C (Datapoints);
-      R : constant CS.chars_ptr :=
-        C_tuya_generate_payload (Dev, C.int (Cmd), S_Device_Id, S_Datapoints);
-   begin
-      CS.Free (S_Device_Id);
-      CS.Free (S_Datapoints);
-      return Take (R);
-   end Tuya_Generate_Payload;
-
-   --  ---- Raw send/receive ----
-
-   function Tuya_Send
-     (Dev : Tuya_Device_Ptr;
-      Buf : Byte_Array)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_send (Dev, (if Buf'Length = 0 then System.Null_Address else Buf (Buf'First)'Address), C.int (Buf'Length));
-   begin
-      return Integer (R);
-   end Tuya_Send;
-
-   function Tuya_Receive
-     (Dev : Tuya_Device_Ptr;
-      Buf : out Byte_Array;
-      Minsize : Integer)
-      return Integer
-   is
-      R : constant C.int :=
-        C_tuya_receive (Dev, (if Buf'Length = 0 then System.Null_Address else Buf (Buf'First)'Address), C.int (Buf'Length), C.int (Minsize));
-   begin
-      return Integer (R);
-   end Tuya_Receive;
-
-   --  ---- High-level round-trip operations ----
-
-   procedure Tuya_Set_Device22
-     (Dev : Tuya_Device_Ptr;
-      Null_Dps_Json : String)
-   is
-      S_Null_Dps_Json : CS.chars_ptr := New_C (Null_Dps_Json);
-   begin
-      C_tuya_set_device22 (Dev, S_Null_Dps_Json);
-      CS.Free (S_Null_Dps_Json);
-   end Tuya_Set_Device22;
-
-   function Tuya_Is_Device22
-     (Dev : Tuya_Device_Ptr)
-      return Boolean
-   is
-      R : constant C.C_bool :=
-        C_tuya_is_device22 (Dev);
-   begin
-      return Boolean (R);
-   end Tuya_Is_Device22;
-
-   function Tuya_Set_Value_Bool
-     (Dev : Tuya_Device_Ptr;
-      Dp : Integer;
-      Value : Boolean)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_set_value_bool (Dev, C.int (Dp), C.C_bool (Value));
-   begin
-      return Take (R);
-   end Tuya_Set_Value_Bool;
-
-   function Tuya_Set_Value_Int
-     (Dev : Tuya_Device_Ptr;
-      Dp : Integer;
-      Value : Integer)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_set_value_int (Dev, C.int (Dp), C.int (Value));
-   begin
-      return Take (R);
-   end Tuya_Set_Value_Int;
-
-   function Tuya_Set_Value_String
-     (Dev : Tuya_Device_Ptr;
-      Dp : Integer;
-      Value : String)
-      return String
-   is
-      S_Value : CS.chars_ptr := New_C (Value);
-      R : constant CS.chars_ptr :=
-        C_tuya_set_value_string (Dev, C.int (Dp), S_Value);
-   begin
-      CS.Free (S_Value);
-      return Take (R);
-   end Tuya_Set_Value_String;
-
-   function Tuya_Set_Value_Float
-     (Dev : Tuya_Device_Ptr;
-      Dp : Integer;
-      Value : Long_Float)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_set_value_float (Dev, C.int (Dp), C.double (Value));
-   begin
-      return Take (R);
-   end Tuya_Set_Value_Float;
-
-   function Tuya_Turn_On
-     (Dev : Tuya_Device_Ptr;
-      Switch_Dp : Integer)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_turn_on (Dev, C.int (Switch_Dp));
-   begin
-      return Take (R);
-   end Tuya_Turn_On;
-
-   function Tuya_Turn_Off
-     (Dev : Tuya_Device_Ptr;
-      Switch_Dp : Integer)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_turn_off (Dev, C.int (Switch_Dp));
-   begin
-      return Take (R);
-   end Tuya_Turn_Off;
-
-   function Tuya_Status
-     (Dev : Tuya_Device_Ptr)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_status (Dev);
-   begin
-      return Take (R);
-   end Tuya_Status;
-
-   function Tuya_Heartbeat
-     (Dev : Tuya_Device_Ptr)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_heartbeat (Dev);
-   begin
-      return Take (R);
-   end Tuya_Heartbeat;
-
-   --  ---- Memory management ----
-
-   procedure Tuya_Free_String
-     (Str : String)
-   is
-      pragma Unreferenced (Str);
-   begin
-      null;  --  the strings Ada holds are copies, freed already
-   end Tuya_Free_String;
-
-   --  ---- Configuration files ----
-
-   function Tuya_Conf_Load
-     (Path : String)
-      return Tuya_Conf_Ptr
-   is
-      S_Path : CS.chars_ptr := New_C (Path);
-      R : constant Tuya_Conf_Ptr :=
-        C_tuya_conf_load (S_Path);
-   begin
-      CS.Free (S_Path);
-      return R;
-   end Tuya_Conf_Load;
-
-   function Tuya_Conf_Load_Tinytuya
-     (Path : String)
-      return Tuya_Conf_Ptr
-   is
-      S_Path : CS.chars_ptr := New_C (Path);
-      R : constant Tuya_Conf_Ptr :=
-        C_tuya_conf_load_tinytuya (S_Path);
-   begin
-      CS.Free (S_Path);
-      return R;
-   end Tuya_Conf_Load_Tinytuya;
-
-   function Tuya_Conf_Error
-     (Conf : Tuya_Conf_Ptr)
-      return String
-   is
-      R : constant CS.chars_ptr :=
-        C_tuya_conf_error (Conf);
-   begin
-      return Value_Of (R);
-   end Tuya_Conf_Error;
-
-   function Tuya_Conf_Get
-     (Conf : Tuya_Conf_Ptr;
-      Table : String;
-      Key : String)
-      return String
-   is
-      S_Table : CS.chars_ptr := New_C (Table);
-      S_Key : CS.chars_ptr := New_C (Key);
-      R : constant CS.chars_ptr :=
-        C_tuya_conf_get (Conf, S_Table, S_Key);
-   begin
-      CS.Free (S_Table);
-      CS.Free (S_Key);
-      return Value_Of (R);
-   end Tuya_Conf_Get;
-
-   procedure Tuya_Conf_Free
-     (Conf : Tuya_Conf_Ptr)
-   is
-   begin
-      C_tuya_conf_free (Conf);
-   end Tuya_Conf_Free;
-
    --  ---- Constants ----
-
-   --  ---- The 0.2.0 interface: rules ----
 
    --  ---- Protocol names ----
 
@@ -783,6 +199,22 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Set_Protocol;
 
+   function Tuya_Set_Credentials
+     (Dev : Tuya_Device_Ptr;
+      Device_Id : String;
+      Local_Key : String)
+      return Integer
+   is
+      S_Device_Id : CS.chars_ptr := New_C (Device_Id);
+      S_Local_Key : CS.chars_ptr := New_C (Local_Key);
+      R : constant C.int :=
+        C_tuya_set_credentials (Dev, S_Device_Id, S_Local_Key);
+   begin
+      CS.Free (S_Device_Id);
+      CS.Free (S_Local_Key);
+      return Integer (R);
+   end Tuya_Set_Credentials;
+
    function Tuya_Device_Id
      (Dev : Tuya_Device_Ptr)
       return String
@@ -843,6 +275,16 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Socket;
 
+   function Tuya_Errno
+     (Dev : Tuya_Device_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_errno (Dev);
+   begin
+      return Integer (R);
+   end Tuya_Errno;
+
    --  ---- Connection ----
 
    function Tuya_Connect_Port
@@ -868,6 +310,13 @@ package body Seatuya_FFI is
    begin
       return Integer (R);
    end Tuya_Connect_Resume;
+
+   procedure Tuya_Disconnect
+     (Dev : Tuya_Device_Ptr)
+   is
+   begin
+      C_tuya_disconnect (Dev);
+   end Tuya_Disconnect;
 
    function Tuya_Reconnect_Rc
      (Dev : Tuya_Device_Ptr)
@@ -955,7 +404,7 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Set_Nonblocking;
 
-   --  ---- Poll set (device22) ----
+   --  ---- device22 ----
 
    function Tuya_Set_Poll_Dps
      (Dev : Tuya_Device_Ptr;
@@ -967,6 +416,26 @@ package body Seatuya_FFI is
    begin
       return Integer (R);
    end Tuya_Set_Poll_Dps;
+
+   procedure Tuya_Set_Device22
+     (Dev : Tuya_Device_Ptr;
+      Null_Dps_Json : String)
+   is
+      S_Null_Dps_Json : CS.chars_ptr := New_C (Null_Dps_Json);
+   begin
+      C_tuya_set_device22 (Dev, S_Null_Dps_Json);
+      CS.Free (S_Null_Dps_Json);
+   end Tuya_Set_Device22;
+
+   function Tuya_Is_Device22
+     (Dev : Tuya_Device_Ptr)
+      return Boolean
+   is
+      R : constant C.C_bool :=
+        C_tuya_is_device22 (Dev);
+   begin
+      return Boolean (R);
+   end Tuya_Is_Device22;
 
    --  ---- Data points ----
 
@@ -1322,5 +791,64 @@ package body Seatuya_FFI is
    begin
       return Integer (R);
    end Tuya_Session_End;
+
+   --  ---- Configuration files ----
+
+   function Tuya_Conf_Load
+     (Path : String)
+      return Tuya_Conf_Ptr
+   is
+      S_Path : CS.chars_ptr := New_C (Path);
+      R : constant Tuya_Conf_Ptr :=
+        C_tuya_conf_load (S_Path);
+   begin
+      CS.Free (S_Path);
+      return R;
+   end Tuya_Conf_Load;
+
+   function Tuya_Conf_Load_Tinytuya
+     (Path : String)
+      return Tuya_Conf_Ptr
+   is
+      S_Path : CS.chars_ptr := New_C (Path);
+      R : constant Tuya_Conf_Ptr :=
+        C_tuya_conf_load_tinytuya (S_Path);
+   begin
+      CS.Free (S_Path);
+      return R;
+   end Tuya_Conf_Load_Tinytuya;
+
+   function Tuya_Conf_Error
+     (Conf : Tuya_Conf_Ptr)
+      return String
+   is
+      R : constant CS.chars_ptr :=
+        C_tuya_conf_error (Conf);
+   begin
+      return Value_Of (R);
+   end Tuya_Conf_Error;
+
+   function Tuya_Conf_Get
+     (Conf : Tuya_Conf_Ptr;
+      Table : String;
+      Key : String)
+      return String
+   is
+      S_Table : CS.chars_ptr := New_C (Table);
+      S_Key : CS.chars_ptr := New_C (Key);
+      R : constant CS.chars_ptr :=
+        C_tuya_conf_get (Conf, S_Table, S_Key);
+   begin
+      CS.Free (S_Table);
+      CS.Free (S_Key);
+      return Value_Of (R);
+   end Tuya_Conf_Get;
+
+   procedure Tuya_Conf_Free
+     (Conf : Tuya_Conf_Ptr)
+   is
+   begin
+      C_tuya_conf_free (Conf);
+   end Tuya_Conf_Free;
 
 end Seatuya_FFI;

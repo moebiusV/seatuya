@@ -351,7 +351,7 @@ bind_js(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\n"
 	    "const lib = koffi.load(process.env.SEATUYA_LIB ||\n"
 	    "  (process.platform === 'darwin' ? 'libseatuya.dylib' :\n"
-	    "   process.platform === 'win32' ? 'seatuya.dll' : 'libseatuya.so.0'));\n"
+	    "   process.platform === 'win32' ? 'seatuya.dll' : 'libseatuya.so.2'));\n"
 	    "const c = {};\n"
 	    "\n"
 	    "// callbacks, kept alive while they are set: \"call address\" -> registered\n"
@@ -380,7 +380,8 @@ bind_js(struct out *o, const struct api *a, char *err, size_t errlen)
 		if (it->kind == API_TYPEDEF)
 			putv(o, "\nkoffi.opaque('", it->name, "');\n", NULL);
 	}
-	putv(o, "\nc.tuya_free_string = lib.func('void tuya_free_string(void *)');\n"
+	if (bind_has_caller(a))
+		putv(o, "\nc.tuya_free_string = lib.func('void tuya_free_string(void *)');\n"
 	    "\n"
 	    "// a string the caller frees: copied, then freed\n"
 	    "function _take(p) {\n"

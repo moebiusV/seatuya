@@ -472,7 +472,7 @@ bind_csharp(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "            return NativeLibrary.Load(p);\n"
 	    "        if (NativeLibrary.TryLoad(name, asm, path, out nint h))\n"
 	    "            return h;\n"
-	    "        return NativeLibrary.TryLoad(\"libseatuya.so.0\", out h) ? h : 0;\n"
+	    "        return NativeLibrary.TryLoad(\"libseatuya.so.2\", out h) ? h : 0;\n"
 	    "    }\n"
 	    "\n"
 	    "    /* S as NUL-terminated UTF-8, or null */\n"
@@ -486,7 +486,10 @@ bind_csharp(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "        else\n"
 	    "            Callbacks[k] = d;\n"
 	    "    }\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_caller(a))
+		putv(o,
 	    "    [LibraryImport(Lib, EntryPoint = \"tuya_free_string\")]\n"
 	    "    private static partial void c_tuya_free_string(nint str);\n"
 	    "\n"

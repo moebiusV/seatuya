@@ -31,14 +31,6 @@ public enum SeatuyaFFI {
         _kept.held[key] = value
     }
 
-    /// a string the caller frees: copied, then freed
-    static func _take(_ p: UnsafeMutablePointer<CChar>?) -> String? {
-        guard let p else { return nil }
-        defer { CSeatuya.tuya_free_string(p) }
-        return String(cString: p)
-    }
-
-    /// a string the library or the handle keeps: copied
     static func _string(_ p: UnsafePointer<CChar>?) -> String? {
         p.map { String(cString: $0) }
     }
@@ -225,8 +217,6 @@ public enum SeatuyaFFI {
 
     public static let TUYA_DEFAULT_PORT: Int32 = 6668
 
-    public static let TUYA_RECOMMENDED_BUFSIZE: Int32 = 1024
-
     public static let TUYA_DEFAULT_RETRY_LIMIT: Int32 = 5
 
     public static let TUYA_DEFAULT_RETRY_DELAY_MS: Int32 = 100
@@ -289,6 +279,8 @@ public enum SeatuyaFFI {
         return r
     }
 
+    // MARK: - Rules
+
     // MARK: - Tuya command types
 
     // MARK: - Protocol versions
@@ -299,327 +291,7 @@ public enum SeatuyaFFI {
 
     // MARK: - Opaque device handle
 
-    // MARK: - Lifecycle
-
-    /// a handle for a device, connected and its session negotiated
-    public static func tuya_create(_ device_id: String?, _ address: String?, _ local_key: String?, _ version: String?) -> OpaquePointer? {
-        let r = CSeatuya.tuya_create(device_id, address, local_key, version)
-        return r
-    }
-
-    /// a handle for a device that speaks VERSION, not connected
-    public static func tuya_alloc(_ version: String?) -> OpaquePointer? {
-        let r = CSeatuya.tuya_alloc(version)
-        return r
-    }
-
-    /// disconnect and free the handle
-    public static func tuya_destroy(_ dev: OpaquePointer) {
-        CSeatuya.tuya_destroy(dev)
-    }
-
-    // MARK: - Credentials
-
-    /// set the device id and local key
-    public static func tuya_set_credentials(_ dev: OpaquePointer, _ device_id: String?, _ local_key: String?) -> Int32 {
-        let r = CSeatuya.tuya_set_credentials(dev, device_id, local_key)
-        return r
-    }
-
-    /// the device id set
-    public static func tuya_get_device_id(_ dev: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_get_device_id(dev))
-        return r
-    }
-
-    /// the local key set
-    public static func tuya_get_local_key(_ dev: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_get_local_key(dev))
-        return r
-    }
-
-    /// the address connected to
-    public static func tuya_get_ip(_ dev: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_get_ip(dev))
-        return r
-    }
-
-    // MARK: - Connection
-
-    /// connect to the device at HOSTNAME, port 6668
-    public static func tuya_connect(_ dev: OpaquePointer, _ hostname: String?) -> Bool {
-        let r = CSeatuya.tuya_connect(dev, hostname)
-        return r
-    }
-
-    /// close the connection
-    public static func tuya_disconnect(_ dev: OpaquePointer) {
-        CSeatuya.tuya_disconnect(dev)
-    }
-
-    /// whether it is connected
-    public static func tuya_is_connected(_ dev: OpaquePointer) -> Bool {
-        let r = CSeatuya.tuya_is_connected(dev)
-        return r
-    }
-
-    /// connect again, and negotiate the session again in 3.4 and 3.5
-    public static func tuya_reconnect(_ dev: OpaquePointer) -> Bool {
-        let r = CSeatuya.tuya_reconnect(dev)
-        return r
-    }
-
-    /// how many times a round trip retries
-    public static func tuya_set_retry_limit(_ dev: OpaquePointer, _ limit: Int32) {
-        CSeatuya.tuya_set_retry_limit(dev, limit)
-    }
-
-    /// the milliseconds between retries
-    public static func tuya_set_retry_delay(_ dev: OpaquePointer, _ delay_ms: Int32) {
-        CSeatuya.tuya_set_retry_delay(dev, delay_ms)
-    }
-
-    /// how many times a round trip retries
-    public static func tuya_get_retry_limit(_ dev: OpaquePointer) -> Int32 {
-        let r = CSeatuya.tuya_get_retry_limit(dev)
-        return r
-    }
-
-    /// the milliseconds between retries
-    public static func tuya_get_retry_delay(_ dev: OpaquePointer) -> Int32 {
-        let r = CSeatuya.tuya_get_retry_delay(dev)
-        return r
-    }
-
-    // MARK: - Session negotiation (required for protocol 3.4+)
-
-    /// negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-    public static func tuya_negotiate_session(_ dev: OpaquePointer, _ local_key: String?) -> Bool {
-        let r = CSeatuya.tuya_negotiate_session(dev, local_key)
-        return r
-    }
-
-    /// send the first message of the negotiation
-    public static func tuya_negotiate_session_start(_ dev: OpaquePointer, _ local_key: String?) -> Bool {
-        let r = CSeatuya.tuya_negotiate_session_start(dev, local_key)
-        return r
-    }
-
-    /// finish the negotiation with the device's answer
-    public static func tuya_negotiate_session_finalize(_ dev: OpaquePointer, _ buf: [UInt8], _ local_key: String?) -> Bool {
-        var _buf_m = buf
-        let r = _buf_m.withUnsafeMutableBufferPointer { _buf_p in
-            CSeatuya.tuya_negotiate_session_finalize(dev, _buf_p.baseAddress, Int32(_buf_p.count), local_key)
-        }
-        return r
-    }
-
-    // MARK: - State queries
-
-    /// the protocol version
-    public static func tuya_get_protocol(_ dev: OpaquePointer) -> Int32 {
-        let r = Int32(truncatingIfNeeded: CSeatuya.tuya_get_protocol(dev).rawValue)
-        return r
-    }
-
-    /// the state of the session
-    public static func tuya_get_session_state(_ dev: OpaquePointer) -> Int32 {
-        let r = Int32(truncatingIfNeeded: CSeatuya.tuya_get_session_state(dev).rawValue)
-        return r
-    }
-
-    /// the state of the connection
-    public static func tuya_get_socket_state(_ dev: OpaquePointer) -> Int32 {
-        let r = Int32(truncatingIfNeeded: CSeatuya.tuya_get_socket_state(dev).rawValue)
-        return r
-    }
-
-    /// the last error of the connection, an errno value
-    public static func tuya_get_last_error(_ dev: OpaquePointer) -> Int32 {
-        let r = CSeatuya.tuya_get_last_error(dev)
-        return r
-    }
-
-    /// the status code of the handle's last failing call, TUYA_OK when it succeeded
-    public static func tuya_errno(_ dev: OpaquePointer) -> Int32 {
-        let r = CSeatuya.tuya_errno(dev)
-        return r
-    }
-
-    // MARK: - Async mode
-
-    /// make receives return at once when nothing is waiting
-    public static func tuya_set_async_mode(_ dev: OpaquePointer, _ async: Bool) {
-        CSeatuya.tuya_set_async_mode(dev, async)
-    }
-
-    /// whether something is waiting to be read
-    public static func tuya_is_socket_readable(_ dev: OpaquePointer) -> Bool {
-        let r = CSeatuya.tuya_is_socket_readable(dev)
-        return r
-    }
-
-    /// whether the connection can be written
-    public static func tuya_is_socket_writable(_ dev: OpaquePointer) -> Bool {
-        let r = CSeatuya.tuya_is_socket_writable(dev)
-        return r
-    }
-
-    /// mark the session ready (async use, 3.4 and 3.5)
-    public static func tuya_set_session_ready(_ dev: OpaquePointer) -> Bool {
-        let r = CSeatuya.tuya_set_session_ready(dev)
-        return r
-    }
-
-    // MARK: - Message building and decoding
-
-    /// a frame for CMD carrying PAYLOAD, into BUF
-    public static func tuya_build_message(_ dev: OpaquePointer, _ cmd: Int32, _ payload: String?, _ key: String?) -> (Int32, [UInt8]) {
-        var _buf = [UInt8](repeating: 0, count: 1024)
-        let r = _buf.withUnsafeMutableBufferPointer { _buf_p in
-            CSeatuya.tuya_build_message(dev, _buf_p.baseAddress, .init(rawValue: .init(truncatingIfNeeded: cmd)), payload, key)
-        }
-        return (r, r > 0 ? Array(_buf[0..<Int(r)]) : [])
-    }
-
-    /// the payload of the frames in BUF
-    public static func tuya_decode_message(_ dev: OpaquePointer, _ buf: [UInt8], _ key: String?) -> String? {
-        var _buf_m = buf
-        let r = _buf_m.withUnsafeMutableBufferPointer { _buf_p in
-            _take(CSeatuya.tuya_decode_message(dev, _buf_p.baseAddress, Int32(_buf_p.count), key))
-        }
-        return r
-    }
-
-    /// the JSON payload of CMD for a device
-    public static func tuya_generate_payload(_ dev: OpaquePointer, _ cmd: Int32, _ device_id: String?, _ datapoints: String?) -> String? {
-        let r = _take(CSeatuya.tuya_generate_payload(dev, .init(rawValue: .init(truncatingIfNeeded: cmd)), device_id, datapoints))
-        return r
-    }
-
-    // MARK: - Raw send/receive
-
-    /// send bytes as they are
-    public static func tuya_send(_ dev: OpaquePointer, _ buf: [UInt8]) -> Int32 {
-        var _buf_m = buf
-        let r = _buf_m.withUnsafeMutableBufferPointer { _buf_p in
-            CSeatuya.tuya_send(dev, _buf_p.baseAddress, Int32(_buf_p.count))
-        }
-        return r
-    }
-
-    /// receive bytes as they come
-    public static func tuya_receive(_ dev: OpaquePointer, _ maxsize: Int32, _ minsize: Int32) -> (Int32, [UInt8]) {
-        var _buf = [UInt8](repeating: 0, count: Int(max(maxsize, 1)))
-        let _buf_size = Int32(_buf.count)
-        let r = _buf.withUnsafeMutableBufferPointer { _buf_p in
-            CSeatuya.tuya_receive(dev, _buf_p.baseAddress, _buf_size, minsize)
-        }
-        return (r, r > 0 ? Array(_buf[0..<Int(r)]) : [])
-    }
-
-    // MARK: - High-level round-trip operations
-
-    /// poll the data points named (device22 mode), or stop with NULL
-    public static func tuya_set_device22(_ dev: OpaquePointer, _ null_dps_json: String?) {
-        CSeatuya.tuya_set_device22(dev, null_dps_json)
-    }
-
-    /// whether device22 mode is on
-    public static func tuya_is_device22(_ dev: OpaquePointer) -> Bool {
-        let r = CSeatuya.tuya_is_device22(dev)
-        return r
-    }
-
-    /// set data point DP to a boolean
-    public static func tuya_set_value_bool(_ dev: OpaquePointer, _ dp: Int32, _ value: Bool) -> String? {
-        let r = _take(CSeatuya.tuya_set_value_bool(dev, dp, value))
-        return r
-    }
-
-    /// set data point DP to an integer
-    public static func tuya_set_value_int(_ dev: OpaquePointer, _ dp: Int32, _ value: Int32) -> String? {
-        let r = _take(CSeatuya.tuya_set_value_int(dev, dp, value))
-        return r
-    }
-
-    /// set data point DP to a string
-    public static func tuya_set_value_string(_ dev: OpaquePointer, _ dp: Int32, _ value: String?) -> String? {
-        let r = _take(CSeatuya.tuya_set_value_string(dev, dp, value))
-        return r
-    }
-
-    /// set data point DP to a number
-    public static func tuya_set_value_float(_ dev: OpaquePointer, _ dp: Int32, _ value: Double) -> String? {
-        let r = _take(CSeatuya.tuya_set_value_float(dev, dp, value))
-        return r
-    }
-
-    /// set the switch data point to true
-    public static func tuya_turn_on(_ dev: OpaquePointer, _ switch_dp: Int32) -> String? {
-        let r = _take(CSeatuya.tuya_turn_on(dev, switch_dp))
-        return r
-    }
-
-    /// set the switch data point to false
-    public static func tuya_turn_off(_ dev: OpaquePointer, _ switch_dp: Int32) -> String? {
-        let r = _take(CSeatuya.tuya_turn_off(dev, switch_dp))
-        return r
-    }
-
-    /// the device's data points
-    public static func tuya_status(_ dev: OpaquePointer) -> String? {
-        let r = _take(CSeatuya.tuya_status(dev))
-        return r
-    }
-
-    /// send a heartbeat
-    public static func tuya_heartbeat(_ dev: OpaquePointer) -> String? {
-        let r = _take(CSeatuya.tuya_heartbeat(dev))
-        return r
-    }
-
-    // MARK: - Memory management
-
-    /// free a string the library returned to the caller
-    public static func tuya_free_string(_ str: UnsafeMutablePointer<CChar>?) {
-        CSeatuya.tuya_free_string(str)
-    }
-
-    // MARK: - Configuration files
-
-    /// read seatuya.conf at PATH
-    public static func tuya_conf_load(_ path: String?) -> OpaquePointer? {
-        let r = CSeatuya.tuya_conf_load(path)
-        return r
-    }
-
-    /// read tinytuya.json at PATH
-    public static func tuya_conf_load_tinytuya(_ path: String?) -> OpaquePointer? {
-        let r = CSeatuya.tuya_conf_load_tinytuya(path)
-        return r
-    }
-
-    /// why the file was not read, or NULL
-    public static func tuya_conf_error(_ conf: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_conf_error(conf))
-        return r
-    }
-
-    /// the value of KEY in [TABLE]
-    public static func tuya_conf_get(_ conf: OpaquePointer, _ table: String?, _ key: String?) -> String? {
-        let r = _string(CSeatuya.tuya_conf_get(conf, table, key))
-        return r
-    }
-
-    /// free the handle
-    public static func tuya_conf_free(_ conf: OpaquePointer) {
-        CSeatuya.tuya_conf_free(conf)
-    }
-
     // MARK: - Constants
-
-    // MARK: - The 0.2.0 interface: rules
 
     // MARK: - Protocol names
 
@@ -663,6 +335,12 @@ public enum SeatuyaFFI {
         return r
     }
 
+    /// set the device id and local key
+    public static func tuya_set_credentials(_ dev: OpaquePointer, _ device_id: String?, _ local_key: String?) -> Int32 {
+        let r = CSeatuya.tuya_set_credentials(dev, device_id, local_key)
+        return r
+    }
+
     /// the device id
     public static func tuya_device_id(_ dev: OpaquePointer) -> String? {
         let r = _string(CSeatuya.tuya_device_id(dev))
@@ -699,6 +377,12 @@ public enum SeatuyaFFI {
         return r
     }
 
+    /// the status code of the handle's last failing call, TUYA_OK when it succeeded
+    public static func tuya_errno(_ dev: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_errno(dev)
+        return r
+    }
+
     // MARK: - Connection
 
     /// connect to a host and port and negotiate the session
@@ -711,6 +395,11 @@ public enum SeatuyaFFI {
     public static func tuya_connect_resume(_ dev: OpaquePointer) -> Int32 {
         let r = CSeatuya.tuya_connect_resume(dev)
         return r
+    }
+
+    /// close the connection
+    public static func tuya_disconnect(_ dev: OpaquePointer) {
+        CSeatuya.tuya_disconnect(dev)
     }
 
     /// reconnect to the same host, with a status code
@@ -763,13 +452,24 @@ public enum SeatuyaFFI {
         return r
     }
 
-    // MARK: - Poll set (device22)
+    // MARK: - device22
 
     /// the data points a device22 status query asks for
     public static func tuya_set_poll_dps(_ dev: OpaquePointer, _ dps: [UInt16]) -> Int32 {
         let r = dps.withUnsafeBufferPointer { _dps_p in
             CSeatuya.tuya_set_poll_dps(dev, _dps_p.baseAddress, Int32(_dps_p.count))
         }
+        return r
+    }
+
+    /// poll the data points named (device22 mode), or stop with NULL
+    public static func tuya_set_device22(_ dev: OpaquePointer, _ null_dps_json: String?) {
+        CSeatuya.tuya_set_device22(dev, null_dps_json)
+    }
+
+    /// whether device22 mode is on
+    public static func tuya_is_device22(_ dev: OpaquePointer) -> Bool {
+        let r = CSeatuya.tuya_is_device22(dev)
         return r
     }
 
@@ -983,5 +683,36 @@ public enum SeatuyaFFI {
             CSeatuya.tuya_session_end(dev, _in_p.baseAddress, Int32(_in_p.count))
         }
         return r
+    }
+
+    // MARK: - Configuration files
+
+    /// read seatuya.conf at PATH
+    public static func tuya_conf_load(_ path: String?) -> OpaquePointer? {
+        let r = CSeatuya.tuya_conf_load(path)
+        return r
+    }
+
+    /// read tinytuya.json at PATH
+    public static func tuya_conf_load_tinytuya(_ path: String?) -> OpaquePointer? {
+        let r = CSeatuya.tuya_conf_load_tinytuya(path)
+        return r
+    }
+
+    /// why the file was not read, or NULL
+    public static func tuya_conf_error(_ conf: OpaquePointer) -> String? {
+        let r = _string(CSeatuya.tuya_conf_error(conf))
+        return r
+    }
+
+    /// the value of KEY in [TABLE]
+    public static func tuya_conf_get(_ conf: OpaquePointer, _ table: String?, _ key: String?) -> String? {
+        let r = _string(CSeatuya.tuya_conf_get(conf, table, key))
+        return r
+    }
+
+    /// free the handle
+    public static func tuya_conf_free(_ conf: OpaquePointer) {
+        CSeatuya.tuya_conf_free(conf)
     }
 }

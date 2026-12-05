@@ -603,7 +603,10 @@ bind_adabody(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "   --  a C string, or the empty string for NULL\n"
 	    "   function Value_Of (P : CS.chars_ptr) return String is\n"
 	    "     (if P = CS.Null_Ptr then \"\" else CS.Value (P));\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_caller(a))
+		putv(o,
 	    "   --  a string the caller frees: copied, then freed\n"
 	    "   function Take (P : CS.chars_ptr) return String is\n"
 	    "   begin\n"
@@ -617,7 +620,10 @@ bind_adabody(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "         return S;\n"
 	    "      end;\n"
 	    "   end Take;\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_role(a, "frame"))
+		putv(o,
 	    "   --  the first N bytes of FROM into TO, as many as fit\n"
 	    "   procedure Copy (From : Byte_Array; N : Integer; To : out Byte_Array) is\n"
 	    "      K : constant Natural := Natural'Max (0, Integer'Min (N, Integer'Min (From'Length, To'Length)));\n"

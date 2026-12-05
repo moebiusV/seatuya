@@ -13,31 +13,30 @@
     (begin (println "FAIL: " name ": got " got ", want " want) (inc failed))))
 
 ;; status codes
-(check "abi-version" (tuya:abi-version) 1)
+(check "abi-version" (tuya:abi-version) 2)
 (check "errstr OK" (tuya:errstr tuya:OK) "ok")
 (check "errstr TIMEOUT" (tuya:errstr tuya:ERR_TIMEOUT) "timed out")
 (check "errstr AGAIN" (tuya:errstr tuya:ERR_AGAIN) "would block")
 (check "errstr unknown" (tuya:errstr 12345) "unknown error")
 
-(let (d (tuya:alloc "3.3"))
+(let (d (tuya:new "3.3"))
   (check "errno, new" (tuya:errno d) tuya:OK)
   (tuya:set-credentials d "bfa1b2c3d4e5f60718293a" "0123456789abcdef")
   (check "errno, credentials" (tuya:errno d) tuya:OK)
   ; nothing listens on 127.0.0.1:6668 here: the connect is refused
-  (check "connect refused" (tuya:connect d "127.0.0.1") nil)
+  (check "connect refused" (tuya:connect-port d "127.0.0.1") tuya:ERR_CONNECT)
   (check "errno, refused" (tuya:errno d) tuya:ERR_CONNECT)
-  (tuya:set-credentials d "bfa1b2c3d4e5f60718293a" "short")
+  (check "set-credentials, a short key" (tuya:set-credentials d "x" "short") tuya:ERR_INVAL)
   (check "errno, a short key" (tuya:errno d) tuya:ERR_INVAL)
-  (tuya:destroy d))
-
-;; v1's calls through seatuya.lsp: a false bool and a negative int read as
-;; such (the bits a C bool leaves above its byte, and an int's sign)
-(let (d (tuya:alloc "3.3"))
-  (check "v1 is-connected, false" (tuya:is-connected d) nil)
-  (check "v1 set-credentials, a short key" (tuya:set-credentials d "x" "short") -1)
-  (check "v1 receive, not connected" (tuya:receive d) nil)
-  (check "v1 send, not connected" (< (tuya:send d "abc") 0) true)
-  (tuya:destroy d))
+  ; a negative int and a false C bool read as such through the FFI
+  (check "recv-raw, not connected" (tuya:recv-raw d) nil)
+  (check "send-raw, not connected" (< (tuya:send-raw d "abc") 0) true)
+  (check "is-device22, off" (tuya:is-device22 d) nil)
+  (tuya:set-device22 d {{"101":null,"104":null}})
+  (check "is-device22, on" (tuya:is-device22 d) true)
+  (tuya:set-device22 d nil)
+  (check "is-device22, off again" (tuya:is-device22 d) nil)
+  (tuya:free d))
 
 ;; handles and connections (D2), against tests/fakedev in 3.3 and 3.4 (the
 ;; second with its session negotiation)
@@ -92,7 +91,8 @@
     (check (string v " socket") (tuya:socket d) tuya:SOCK_CONNECTED)
     (check (string v " session") (tuya:session d) tuya:SESSION_ESTABLISHED)
     (check (string v " fd") (>= (tuya:fd d) 0) true)
-    (check (string v " v1 status on it") (true? (find "hello" (or (tuya:status d) ""))) true)
+    (check (string v " refresh") (tuya:refresh d) tuya:OK)
+    (check (string v " status-json") (true? (find "hello" (or (tuya:status-json d) ""))) true)
     (check (string v " set-protocol, connected") (tuya:set-protocol d "3.5") tuya:ERR_STATE)
     (tuya:disconnect d)
     (check (string v " disconnected: fd") (tuya:fd d) -1)
@@ -102,7 +102,8 @@
     (let (o (tuya:open DEV "127.0.0.1" KEY v))
       (check (string v " open") (true? o) true)
       (if o (begin
-        (check (string v " open: status") (true? (find "hello" (or (tuya:status o) ""))) true)
+        (check (string v " open: refresh") (tuya:refresh o) tuya:OK)
+        (check (string v " open: dp 3") (tuya:dp o 3) "hello")
         (tuya:free o))))
     (stop pid)))
 

@@ -1,5 +1,26 @@
 0.2.0 (unreleased)
 ------------------
+- One API (the author, 2026-12-04: "drop the twins ... so, at the end, no
+  duplicates"): the 38 original calls that had a newer form are removed,
+  with their newLISP wrappers and every binding's helper for strings the
+  caller frees, since no call returns one now: tuya_create, tuya_alloc,
+  tuya_destroy, tuya_get_device_id, tuya_get_local_key, tuya_get_ip,
+  tuya_connect, tuya_is_connected, tuya_reconnect, tuya_set_retry_limit,
+  tuya_set_retry_delay, tuya_get_retry_limit, tuya_get_retry_delay,
+  tuya_negotiate_session, _start and _finalize, tuya_get_protocol,
+  tuya_get_session_state, tuya_get_socket_state, tuya_get_last_error,
+  tuya_set_async_mode, tuya_is_socket_readable, tuya_is_socket_writable,
+  tuya_set_session_ready, tuya_build_message, tuya_decode_message,
+  tuya_generate_payload, tuya_send, tuya_receive, tuya_set_value_bool,
+  _int, _string and _float, tuya_turn_on, tuya_turn_off, tuya_status,
+  tuya_heartbeat and tuya_free_string, and the constant
+  TUYA_RECOMMENDED_BUFSIZE.  The newer forms stand for them (tuya_open,
+  tuya_refresh with tuya_status_json, tuya_set_bool ...; README's API
+  mapping).  src/compat.c goes; tuya_set_device22 and tuya_is_device22
+  move into the core.  tuya_abi_version() is 2 and the library
+  libseatuya.so.2 (libtool 2:0:0).  test_seatuya and test_wire test the
+  same things through the single API; wire.expected shows the same frames
+  received by the fake device.
 - Bindings generated from api/seatuya.api (plan step E): make api now
   also writes each language's raw layer (genapi -b LANG=FILE), and
   make check fails when one differs from what the description makes.

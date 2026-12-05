@@ -37,15 +37,6 @@ real_of(SEXP s, const char *what)
 	return v;
 }
 
-static bool
-bool_of(SEXP s, const char *what)
-{
-	int v = Rf_asLogical(s);
-	if (v == NA_LOGICAL)
-		Rf_error("seatuya: %s must be TRUE or FALSE", what);
-	return v != 0;
-}
-
 /* a string, or NULL for NULL or NA */
 static const char *
 str_of(SEXP s, const char *what)
@@ -117,19 +108,6 @@ raw_of(const unsigned char *p, int n)
 	return r;
 }
 
-/* a string the caller frees: copied, then freed */
-static SEXP
-take(char *s)
-{
-	SEXP r;
-	if (!s)
-		return R_NilValue;
-	r = PROTECT(Rf_mkString(s));
-	tuya_free_string(s);
-	UNPROTECT(1);
-	return r;
-}
-
 /* the handle in S, of the type TYPE; NULL only when MAY_BE_FREED */
 static void *
 handle_of(SEXP s, const char *type, int may_be_freed)
@@ -162,14 +140,14 @@ wrap(void *p, const char *type, R_CFinalizer_t fin)
 }
 
 static void
-fin_tuya_destroy(SEXP s)
+fin_tuya_free(SEXP s)
 {
 	void *p = R_ExternalPtrAddr(s);
 	if (!p)
 		return;
 	R_ClearExternalPtr(s);
 	R_SetExternalPtrProtected(s, R_NilValue);
-	tuya_destroy(p);
+	tuya_free(p);
 }
 
 static void
@@ -181,17 +159,6 @@ fin_tuya_conf_free(SEXP s)
 	R_ClearExternalPtr(s);
 	R_SetExternalPtrProtected(s, R_NilValue);
 	tuya_conf_free(p);
-}
-
-static void
-fin_tuya_free(SEXP s)
-{
-	void *p = R_ExternalPtrAddr(s);
-	if (!p)
-		return;
-	R_ClearExternalPtr(s);
-	R_SetExternalPtrProtected(s, R_NilValue);
-	tuya_free(p);
 }
 
 /* told of each frame sent or received: calls the R function;
@@ -245,6 +212,8 @@ SEXP seatuya_ffi_tuya_errstr(SEXP s_err)
 	return v;
 }
 
+/* ---- Rules ---- */
+
 /* ---- Tuya command types ---- */
 
 /* ---- Protocol versions ---- */
@@ -255,573 +224,7 @@ SEXP seatuya_ffi_tuya_errstr(SEXP s_err)
 
 /* ---- Opaque device handle ---- */
 
-/* ---- Lifecycle ---- */
-
-/* a handle for a device, connected and its session negotiated */
-SEXP seatuya_ffi_tuya_create(SEXP s_device_id, SEXP s_address, SEXP s_local_key, SEXP s_version)
-{
-	const char *c_device_id = str_of(s_device_id, "device_id");
-	const char *c_address = str_of(s_address, "address");
-	const char *c_local_key = str_of(s_local_key, "local_key");
-	const char *c_version = str_of(s_version, "version");
-	tuya_device_t *r = tuya_create(c_device_id, c_address, c_local_key, c_version);
-	SEXP v = PROTECT(wrap(r, "tuya_device_t", fin_tuya_destroy));
-	UNPROTECT(1);
-	return v;
-}
-
-/* a handle for a device that speaks VERSION, not connected */
-SEXP seatuya_ffi_tuya_alloc(SEXP s_version)
-{
-	const char *c_version = str_of(s_version, "version");
-	tuya_device_t *r = tuya_alloc(c_version);
-	SEXP v = PROTECT(wrap(r, "tuya_device_t", fin_tuya_destroy));
-	UNPROTECT(1);
-	return v;
-}
-
-/* disconnect and free the handle */
-SEXP seatuya_ffi_tuya_destroy(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 1);
-	if (!c_dev)
-		return R_NilValue;
-	tuya_destroy(c_dev);
-	R_ClearExternalPtr(s_dev);
-	R_SetExternalPtrProtected(s_dev, R_NilValue);
-	SEXP v = PROTECT(R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* ---- Credentials ---- */
-
-/* set the device id and local key */
-SEXP seatuya_ffi_tuya_set_credentials(SEXP s_dev, SEXP s_device_id, SEXP s_local_key)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *c_device_id = str_of(s_device_id, "device_id");
-	const char *c_local_key = str_of(s_local_key, "local_key");
-	int r = tuya_set_credentials(c_dev, c_device_id, c_local_key);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* the device id set */
-SEXP seatuya_ffi_tuya_get_device_id(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *r = tuya_get_device_id(c_dev);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* the local key set */
-SEXP seatuya_ffi_tuya_get_local_key(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *r = tuya_get_local_key(c_dev);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* the address connected to */
-SEXP seatuya_ffi_tuya_get_ip(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *r = tuya_get_ip(c_dev);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* ---- Connection ---- */
-
-/* connect to the device at HOSTNAME, port 6668 */
-SEXP seatuya_ffi_tuya_connect(SEXP s_dev, SEXP s_hostname)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *c_hostname = str_of(s_hostname, "hostname");
-	bool r = tuya_connect(c_dev, c_hostname);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* close the connection */
-SEXP seatuya_ffi_tuya_disconnect(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	tuya_disconnect(c_dev);
-	SEXP v = PROTECT(R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* whether it is connected */
-SEXP seatuya_ffi_tuya_is_connected(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	bool r = tuya_is_connected(c_dev);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* connect again, and negotiate the session again in 3.4 and 3.5 */
-SEXP seatuya_ffi_tuya_reconnect(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	bool r = tuya_reconnect(c_dev);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* how many times a round trip retries */
-SEXP seatuya_ffi_tuya_set_retry_limit(SEXP s_dev, SEXP s_limit)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_limit = (int)int_of(s_limit, "limit");
-	tuya_set_retry_limit(c_dev, c_limit);
-	SEXP v = PROTECT(R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* the milliseconds between retries */
-SEXP seatuya_ffi_tuya_set_retry_delay(SEXP s_dev, SEXP s_delay_ms)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_delay_ms = (int)int_of(s_delay_ms, "delay_ms");
-	tuya_set_retry_delay(c_dev, c_delay_ms);
-	SEXP v = PROTECT(R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* how many times a round trip retries */
-SEXP seatuya_ffi_tuya_get_retry_limit(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int r = tuya_get_retry_limit(c_dev);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* the milliseconds between retries */
-SEXP seatuya_ffi_tuya_get_retry_delay(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int r = tuya_get_retry_delay(c_dev);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* ---- Session negotiation (required for protocol 3.4+) ---- */
-
-/* negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3) */
-SEXP seatuya_ffi_tuya_negotiate_session(SEXP s_dev, SEXP s_local_key)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *c_local_key = str_of(s_local_key, "local_key");
-	bool r = tuya_negotiate_session(c_dev, c_local_key);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* send the first message of the negotiation */
-SEXP seatuya_ffi_tuya_negotiate_session_start(SEXP s_dev, SEXP s_local_key)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *c_local_key = str_of(s_local_key, "local_key");
-	bool r = tuya_negotiate_session_start(c_dev, c_local_key);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* finish the negotiation with the device's answer */
-SEXP seatuya_ffi_tuya_negotiate_session_finalize(SEXP s_dev, SEXP s_buf, SEXP s_local_key)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_size = 0;
-	unsigned char *c_buf = bytes_of(s_buf, &c_size, "buf");
-	const char *c_local_key = str_of(s_local_key, "local_key");
-	bool r = tuya_negotiate_session_finalize(c_dev, c_buf, c_size, c_local_key);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* ---- State queries ---- */
-
-/* the protocol version */
-SEXP seatuya_ffi_tuya_get_protocol(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	enum tuya_protocol r = tuya_get_protocol(c_dev);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* the state of the session */
-SEXP seatuya_ffi_tuya_get_session_state(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	enum tuya_session_state r = tuya_get_session_state(c_dev);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* the state of the connection */
-SEXP seatuya_ffi_tuya_get_socket_state(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	enum tuya_socket_state r = tuya_get_socket_state(c_dev);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* the last error of the connection, an errno value */
-SEXP seatuya_ffi_tuya_get_last_error(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int r = tuya_get_last_error(c_dev);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* the status code of the handle's last failing call, TUYA_OK when it succeeded */
-SEXP seatuya_ffi_tuya_errno(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int r = tuya_errno(c_dev);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* ---- Async mode ---- */
-
-/* make receives return at once when nothing is waiting */
-SEXP seatuya_ffi_tuya_set_async_mode(SEXP s_dev, SEXP s_async)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	bool c_async = bool_of(s_async, "async");
-	tuya_set_async_mode(c_dev, c_async);
-	SEXP v = PROTECT(R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* whether something is waiting to be read */
-SEXP seatuya_ffi_tuya_is_socket_readable(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	bool r = tuya_is_socket_readable(c_dev);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* whether the connection can be written */
-SEXP seatuya_ffi_tuya_is_socket_writable(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	bool r = tuya_is_socket_writable(c_dev);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* mark the session ready (async use, 3.4 and 3.5) */
-SEXP seatuya_ffi_tuya_set_session_ready(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	bool r = tuya_set_session_ready(c_dev);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* ---- Message building and decoding ---- */
-
-/* a frame for CMD carrying PAYLOAD, into BUF */
-SEXP seatuya_ffi_tuya_build_message(SEXP s_dev, SEXP s_cmd, SEXP s_payload, SEXP s_key)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	unsigned char *c_buf = (unsigned char *)R_alloc(1024, 1);
-	enum tuya_command c_cmd = (enum tuya_command)int_of(s_cmd, "cmd");
-	const char *c_payload = str_of(s_payload, "payload");
-	const char *c_key = str_of(s_key, "key");
-	int r = tuya_build_message(c_dev, c_buf, c_cmd, c_payload, c_key);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
-	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
-	SET_VECTOR_ELT(l, 0, v);
-	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
-	SET_VECTOR_ELT(l, 1, raw_of(c_buf, r));
-	SET_STRING_ELT(nm, 1, Rf_mkChar("buf"));
-	Rf_setAttrib(l, R_NamesSymbol, nm);
-	UNPROTECT(3);
-	return l;
-}
-
-/* the payload of the frames in BUF */
-SEXP seatuya_ffi_tuya_decode_message(SEXP s_dev, SEXP s_buf, SEXP s_key)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_size = 0;
-	unsigned char *c_buf = bytes_of(s_buf, &c_size, "buf");
-	const char *c_key = str_of(s_key, "key");
-	char *r = tuya_decode_message(c_dev, c_buf, c_size, c_key);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* the JSON payload of CMD for a device */
-SEXP seatuya_ffi_tuya_generate_payload(SEXP s_dev, SEXP s_cmd, SEXP s_device_id, SEXP s_datapoints)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	enum tuya_command c_cmd = (enum tuya_command)int_of(s_cmd, "cmd");
-	const char *c_device_id = str_of(s_device_id, "device_id");
-	const char *c_datapoints = str_of(s_datapoints, "datapoints");
-	char *r = tuya_generate_payload(c_dev, c_cmd, c_device_id, c_datapoints);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* ---- Raw send/receive ---- */
-
-/* send bytes as they are */
-SEXP seatuya_ffi_tuya_send(SEXP s_dev, SEXP s_buf)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_size = 0;
-	unsigned char *c_buf = bytes_of(s_buf, &c_size, "buf");
-	int r = tuya_send(c_dev, c_buf, c_size);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* receive bytes as they come */
-SEXP seatuya_ffi_tuya_receive(SEXP s_dev, SEXP s_maxsize, SEXP s_minsize)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_maxsize = int_of(s_maxsize, "maxsize");
-	unsigned char *c_buf = (unsigned char *)R_alloc((size_t)(c_maxsize > 1 ? c_maxsize : 1), 1);
-	int c_minsize = (int)int_of(s_minsize, "minsize");
-	int r = tuya_receive(c_dev, c_buf, c_maxsize, c_minsize);
-	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
-	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
-	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
-	SET_VECTOR_ELT(l, 0, v);
-	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
-	SET_VECTOR_ELT(l, 1, raw_of(c_buf, r));
-	SET_STRING_ELT(nm, 1, Rf_mkChar("buf"));
-	Rf_setAttrib(l, R_NamesSymbol, nm);
-	UNPROTECT(3);
-	return l;
-}
-
-/* ---- High-level round-trip operations ---- */
-
-/* poll the data points named (device22 mode), or stop with NULL */
-SEXP seatuya_ffi_tuya_set_device22(SEXP s_dev, SEXP s_null_dps_json)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *c_null_dps_json = str_of(s_null_dps_json, "null_dps_json");
-	tuya_set_device22(c_dev, c_null_dps_json);
-	SEXP v = PROTECT(R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* whether device22 mode is on */
-SEXP seatuya_ffi_tuya_is_device22(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	bool r = tuya_is_device22(c_dev);
-	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
-	UNPROTECT(1);
-	return v;
-}
-
-/* set data point DP to a boolean */
-SEXP seatuya_ffi_tuya_set_value_bool(SEXP s_dev, SEXP s_dp, SEXP s_value)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_dp = (int)int_of(s_dp, "dp");
-	bool c_value = bool_of(s_value, "value");
-	char *r = tuya_set_value_bool(c_dev, c_dp, c_value);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* set data point DP to an integer */
-SEXP seatuya_ffi_tuya_set_value_int(SEXP s_dev, SEXP s_dp, SEXP s_value)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_dp = (int)int_of(s_dp, "dp");
-	int c_value = (int)int_of(s_value, "value");
-	char *r = tuya_set_value_int(c_dev, c_dp, c_value);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* set data point DP to a string */
-SEXP seatuya_ffi_tuya_set_value_string(SEXP s_dev, SEXP s_dp, SEXP s_value)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_dp = (int)int_of(s_dp, "dp");
-	const char *c_value = str_of(s_value, "value");
-	char *r = tuya_set_value_string(c_dev, c_dp, c_value);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* set data point DP to a number */
-SEXP seatuya_ffi_tuya_set_value_float(SEXP s_dev, SEXP s_dp, SEXP s_value)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_dp = (int)int_of(s_dp, "dp");
-	double c_value = real_of(s_value, "value");
-	char *r = tuya_set_value_float(c_dev, c_dp, c_value);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* set the switch data point to true */
-SEXP seatuya_ffi_tuya_turn_on(SEXP s_dev, SEXP s_switch_dp)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_switch_dp = (int)int_of(s_switch_dp, "switch_dp");
-	char *r = tuya_turn_on(c_dev, c_switch_dp);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* set the switch data point to false */
-SEXP seatuya_ffi_tuya_turn_off(SEXP s_dev, SEXP s_switch_dp)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int c_switch_dp = (int)int_of(s_switch_dp, "switch_dp");
-	char *r = tuya_turn_off(c_dev, c_switch_dp);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* the device's data points */
-SEXP seatuya_ffi_tuya_status(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	char *r = tuya_status(c_dev);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* send a heartbeat */
-SEXP seatuya_ffi_tuya_heartbeat(SEXP s_dev)
-{
-	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	char *r = tuya_heartbeat(c_dev);
-	SEXP v = PROTECT(take(r));
-	UNPROTECT(1);
-	return v;
-}
-
-/* ---- Memory management ---- */
-
-/* free a string the library returned to the caller */
-SEXP seatuya_ffi_tuya_free_string(SEXP s_str)
-{
-	(void)s_str;
-	/* the strings R holds are copies, freed already */
-	return R_NilValue;
-}
-
-/* ---- Configuration files ---- */
-
-/* read seatuya.conf at PATH */
-SEXP seatuya_ffi_tuya_conf_load(SEXP s_path)
-{
-	const char *c_path = str_of(s_path, "path");
-	tuya_conf_t *r = tuya_conf_load(c_path);
-	SEXP v = PROTECT(wrap(r, "tuya_conf_t", fin_tuya_conf_free));
-	UNPROTECT(1);
-	return v;
-}
-
-/* read tinytuya.json at PATH */
-SEXP seatuya_ffi_tuya_conf_load_tinytuya(SEXP s_path)
-{
-	const char *c_path = str_of(s_path, "path");
-	tuya_conf_t *r = tuya_conf_load_tinytuya(c_path);
-	SEXP v = PROTECT(wrap(r, "tuya_conf_t", fin_tuya_conf_free));
-	UNPROTECT(1);
-	return v;
-}
-
-/* why the file was not read, or NULL */
-SEXP seatuya_ffi_tuya_conf_error(SEXP s_conf)
-{
-	tuya_conf_t *c_conf = handle_of(s_conf, "tuya_conf_t", 0);
-	const char *r = tuya_conf_error(c_conf);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* the value of KEY in [TABLE] */
-SEXP seatuya_ffi_tuya_conf_get(SEXP s_conf, SEXP s_table, SEXP s_key)
-{
-	tuya_conf_t *c_conf = handle_of(s_conf, "tuya_conf_t", 0);
-	const char *c_table = str_of(s_table, "table");
-	const char *c_key = str_of(s_key, "key");
-	const char *r = tuya_conf_get(c_conf, c_table, c_key);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
-/* free the handle */
-SEXP seatuya_ffi_tuya_conf_free(SEXP s_conf)
-{
-	tuya_conf_t *c_conf = handle_of(s_conf, "tuya_conf_t", 1);
-	if (!c_conf)
-		return R_NilValue;
-	tuya_conf_free(c_conf);
-	R_ClearExternalPtr(s_conf);
-	R_SetExternalPtrProtected(s_conf, R_NilValue);
-	SEXP v = PROTECT(R_NilValue);
-	UNPROTECT(1);
-	return v;
-}
-
 /* ---- Constants ---- */
-
-/* ---- The 0.2.0 interface: rules ---- */
 
 /* ---- Protocol names ---- */
 
@@ -919,6 +322,18 @@ SEXP seatuya_ffi_tuya_set_protocol(SEXP s_dev, SEXP s_proto)
 	return v;
 }
 
+/* set the device id and local key */
+SEXP seatuya_ffi_tuya_set_credentials(SEXP s_dev, SEXP s_device_id, SEXP s_local_key)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_device_id = str_of(s_device_id, "device_id");
+	const char *c_local_key = str_of(s_local_key, "local_key");
+	int r = tuya_set_credentials(c_dev, c_device_id, c_local_key);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
 /* the device id */
 SEXP seatuya_ffi_tuya_device_id(SEXP s_dev)
 {
@@ -979,6 +394,16 @@ SEXP seatuya_ffi_tuya_socket(SEXP s_dev)
 	return v;
 }
 
+/* the status code of the handle's last failing call, TUYA_OK when it succeeded */
+SEXP seatuya_ffi_tuya_errno(SEXP s_dev)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	int r = tuya_errno(c_dev);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
 /* ---- Connection ---- */
 
 /* connect to a host and port and negotiate the session */
@@ -999,6 +424,16 @@ SEXP seatuya_ffi_tuya_connect_resume(SEXP s_dev)
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
 	int r = tuya_connect_resume(c_dev);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* close the connection */
+SEXP seatuya_ffi_tuya_disconnect(SEXP s_dev)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	tuya_disconnect(c_dev);
+	SEXP v = PROTECT(R_NilValue);
 	UNPROTECT(1);
 	return v;
 }
@@ -1089,7 +524,7 @@ SEXP seatuya_ffi_tuya_set_nonblocking(SEXP s_dev, SEXP s_enable)
 	return v;
 }
 
-/* ---- Poll set (device22) ---- */
+/* ---- device22 ---- */
 
 /* the data points a device22 status query asks for */
 SEXP seatuya_ffi_tuya_set_poll_dps(SEXP s_dev, SEXP s_dps)
@@ -1099,6 +534,27 @@ SEXP seatuya_ffi_tuya_set_poll_dps(SEXP s_dev, SEXP s_dps)
 	uint16_t *c_dps = array_of(s_dps, &c_n, "dps");
 	int r = tuya_set_poll_dps(c_dev, c_dps, c_n);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* poll the data points named (device22 mode), or stop with NULL */
+SEXP seatuya_ffi_tuya_set_device22(SEXP s_dev, SEXP s_null_dps_json)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_null_dps_json = str_of(s_null_dps_json, "null_dps_json");
+	tuya_set_device22(c_dev, c_null_dps_json);
+	SEXP v = PROTECT(R_NilValue);
+	UNPROTECT(1);
+	return v;
+}
+
+/* whether device22 mode is on */
+SEXP seatuya_ffi_tuya_is_device22(SEXP s_dev)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	bool r = tuya_is_device22(c_dev);
+	SEXP v = PROTECT(Rf_ScalarLogical(r ? TRUE : FALSE));
 	UNPROTECT(1);
 	return v;
 }
@@ -1479,6 +935,64 @@ SEXP seatuya_ffi_tuya_session_end(SEXP s_dev, SEXP s_in)
 	unsigned char *c_in = bytes_of(s_in, &c_len, "in");
 	int r = tuya_session_end(c_dev, c_in, c_len);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* ---- Configuration files ---- */
+
+/* read seatuya.conf at PATH */
+SEXP seatuya_ffi_tuya_conf_load(SEXP s_path)
+{
+	const char *c_path = str_of(s_path, "path");
+	tuya_conf_t *r = tuya_conf_load(c_path);
+	SEXP v = PROTECT(wrap(r, "tuya_conf_t", fin_tuya_conf_free));
+	UNPROTECT(1);
+	return v;
+}
+
+/* read tinytuya.json at PATH */
+SEXP seatuya_ffi_tuya_conf_load_tinytuya(SEXP s_path)
+{
+	const char *c_path = str_of(s_path, "path");
+	tuya_conf_t *r = tuya_conf_load_tinytuya(c_path);
+	SEXP v = PROTECT(wrap(r, "tuya_conf_t", fin_tuya_conf_free));
+	UNPROTECT(1);
+	return v;
+}
+
+/* why the file was not read, or NULL */
+SEXP seatuya_ffi_tuya_conf_error(SEXP s_conf)
+{
+	tuya_conf_t *c_conf = handle_of(s_conf, "tuya_conf_t", 0);
+	const char *r = tuya_conf_error(c_conf);
+	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
+	UNPROTECT(1);
+	return v;
+}
+
+/* the value of KEY in [TABLE] */
+SEXP seatuya_ffi_tuya_conf_get(SEXP s_conf, SEXP s_table, SEXP s_key)
+{
+	tuya_conf_t *c_conf = handle_of(s_conf, "tuya_conf_t", 0);
+	const char *c_table = str_of(s_table, "table");
+	const char *c_key = str_of(s_key, "key");
+	const char *r = tuya_conf_get(c_conf, c_table, c_key);
+	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
+	UNPROTECT(1);
+	return v;
+}
+
+/* free the handle */
+SEXP seatuya_ffi_tuya_conf_free(SEXP s_conf)
+{
+	tuya_conf_t *c_conf = handle_of(s_conf, "tuya_conf_t", 1);
+	if (!c_conf)
+		return R_NilValue;
+	tuya_conf_free(c_conf);
+	R_ClearExternalPtr(s_conf);
+	R_SetExternalPtrProtected(s_conf, R_NilValue);
+	SEXP v = PROTECT(R_NilValue);
 	UNPROTECT(1);
 	return v;
 }

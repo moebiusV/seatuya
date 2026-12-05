@@ -329,15 +329,7 @@ pub struct tuya_device_t {
     _private: [u8; 0],
 }
 
-/// struct tuya_conf, opaque
-#[repr(C)]
-pub struct tuya_conf_t {
-    _private: [u8; 0],
-}
-
 pub const TUYA_DEFAULT_PORT: c_int = 6668;
-
-pub const TUYA_RECOMMENDED_BUFSIZE: c_int = 1024;
 
 pub const TUYA_DEFAULT_RETRY_LIMIT: c_int = 5;
 
@@ -386,6 +378,12 @@ pub const TUYA_MAX_FRAME: c_int = 4096;
 /// told of each frame sent or received
 pub type tuya_trace_fn = Option<unsafe extern "C" fn(ctx: *mut c_void, tx: c_int, buf: *const c_uchar, len: c_int)>;
 
+/// struct tuya_conf, opaque
+#[repr(C)]
+pub struct tuya_conf_t {
+    _private: [u8; 0],
+}
+
 #[link(name = "seatuya")]
 extern "C" {
 
@@ -402,6 +400,8 @@ extern "C" {
     /// the words for a status code
     pub fn tuya_errstr(err: c_int) -> *const c_char;
 
+    // ---- Rules ----
+
     // ---- Tuya command types ----
 
     // ---- Protocol versions ----
@@ -412,175 +412,7 @@ extern "C" {
 
     // ---- Opaque device handle ----
 
-    // ---- Lifecycle ----
-
-    /// a handle for a device, connected and its session negotiated
-    pub fn tuya_create(device_id: *const c_char, address: *const c_char, local_key: *const c_char, version: *const c_char) -> *mut tuya_device_t;
-
-    /// a handle for a device that speaks VERSION, not connected
-    pub fn tuya_alloc(version: *const c_char) -> *mut tuya_device_t;
-
-    /// disconnect and free the handle
-    pub fn tuya_destroy(dev: *mut tuya_device_t);
-
-    // ---- Credentials ----
-
-    /// set the device id and local key
-    pub fn tuya_set_credentials(dev: *mut tuya_device_t, device_id: *const c_char, local_key: *const c_char) -> c_int;
-
-    /// the device id set
-    pub fn tuya_get_device_id(dev: *mut tuya_device_t) -> *const c_char;
-
-    /// the local key set
-    pub fn tuya_get_local_key(dev: *mut tuya_device_t) -> *const c_char;
-
-    /// the address connected to
-    pub fn tuya_get_ip(dev: *mut tuya_device_t) -> *const c_char;
-
-    // ---- Connection ----
-
-    /// connect to the device at HOSTNAME, port 6668
-    pub fn tuya_connect(dev: *mut tuya_device_t, hostname: *const c_char) -> bool;
-
-    /// close the connection
-    pub fn tuya_disconnect(dev: *mut tuya_device_t);
-
-    /// whether it is connected
-    pub fn tuya_is_connected(dev: *mut tuya_device_t) -> bool;
-
-    /// connect again, and negotiate the session again in 3.4 and 3.5
-    pub fn tuya_reconnect(dev: *mut tuya_device_t) -> bool;
-
-    /// how many times a round trip retries
-    pub fn tuya_set_retry_limit(dev: *mut tuya_device_t, limit: c_int);
-
-    /// the milliseconds between retries
-    pub fn tuya_set_retry_delay(dev: *mut tuya_device_t, delay_ms: c_int);
-
-    /// how many times a round trip retries
-    pub fn tuya_get_retry_limit(dev: *mut tuya_device_t) -> c_int;
-
-    /// the milliseconds between retries
-    pub fn tuya_get_retry_delay(dev: *mut tuya_device_t) -> c_int;
-
-    // ---- Session negotiation (required for protocol 3.4+) ----
-
-    /// negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-    pub fn tuya_negotiate_session(dev: *mut tuya_device_t, local_key: *const c_char) -> bool;
-
-    /// send the first message of the negotiation
-    pub fn tuya_negotiate_session_start(dev: *mut tuya_device_t, local_key: *const c_char) -> bool;
-
-    /// finish the negotiation with the device's answer
-    pub fn tuya_negotiate_session_finalize(dev: *mut tuya_device_t, buf: *mut c_uchar, size: c_int, local_key: *const c_char) -> bool;
-
-    // ---- State queries ----
-
-    /// the protocol version
-    pub fn tuya_get_protocol(dev: *mut tuya_device_t) -> tuya_protocol;
-
-    /// the state of the session
-    pub fn tuya_get_session_state(dev: *mut tuya_device_t) -> tuya_session_state;
-
-    /// the state of the connection
-    pub fn tuya_get_socket_state(dev: *mut tuya_device_t) -> tuya_socket_state;
-
-    /// the last error of the connection, an errno value
-    pub fn tuya_get_last_error(dev: *mut tuya_device_t) -> c_int;
-
-    /// the status code of the handle's last failing call, TUYA_OK when it succeeded
-    pub fn tuya_errno(dev: *const tuya_device_t) -> c_int;
-
-    // ---- Async mode ----
-
-    /// make receives return at once when nothing is waiting
-    pub fn tuya_set_async_mode(dev: *mut tuya_device_t, r#async: bool);
-
-    /// whether something is waiting to be read
-    pub fn tuya_is_socket_readable(dev: *mut tuya_device_t) -> bool;
-
-    /// whether the connection can be written
-    pub fn tuya_is_socket_writable(dev: *mut tuya_device_t) -> bool;
-
-    /// mark the session ready (async use, 3.4 and 3.5)
-    pub fn tuya_set_session_ready(dev: *mut tuya_device_t) -> bool;
-
-    // ---- Message building and decoding ----
-
-    /// a frame for CMD carrying PAYLOAD, into BUF
-    pub fn tuya_build_message(dev: *mut tuya_device_t, buf: *mut c_uchar, cmd: tuya_command, payload: *const c_char, key: *const c_char) -> c_int;
-
-    /// the payload of the frames in BUF
-    pub fn tuya_decode_message(dev: *mut tuya_device_t, buf: *mut c_uchar, size: c_int, key: *const c_char) -> *mut c_char;
-
-    /// the JSON payload of CMD for a device
-    pub fn tuya_generate_payload(dev: *mut tuya_device_t, cmd: tuya_command, device_id: *const c_char, datapoints: *const c_char) -> *mut c_char;
-
-    // ---- Raw send/receive ----
-
-    /// send bytes as they are
-    pub fn tuya_send(dev: *mut tuya_device_t, buf: *mut c_uchar, size: c_int) -> c_int;
-
-    /// receive bytes as they come
-    pub fn tuya_receive(dev: *mut tuya_device_t, buf: *mut c_uchar, maxsize: c_int, minsize: c_int) -> c_int;
-
-    // ---- High-level round-trip operations ----
-
-    /// poll the data points named (device22 mode), or stop with NULL
-    pub fn tuya_set_device22(dev: *mut tuya_device_t, null_dps_json: *const c_char);
-
-    /// whether device22 mode is on
-    pub fn tuya_is_device22(dev: *const tuya_device_t) -> bool;
-
-    /// set data point DP to a boolean
-    pub fn tuya_set_value_bool(dev: *mut tuya_device_t, dp: c_int, value: bool) -> *mut c_char;
-
-    /// set data point DP to an integer
-    pub fn tuya_set_value_int(dev: *mut tuya_device_t, dp: c_int, value: c_int) -> *mut c_char;
-
-    /// set data point DP to a string
-    pub fn tuya_set_value_string(dev: *mut tuya_device_t, dp: c_int, value: *const c_char) -> *mut c_char;
-
-    /// set data point DP to a number
-    pub fn tuya_set_value_float(dev: *mut tuya_device_t, dp: c_int, value: f64) -> *mut c_char;
-
-    /// set the switch data point to true
-    pub fn tuya_turn_on(dev: *mut tuya_device_t, switch_dp: c_int) -> *mut c_char;
-
-    /// set the switch data point to false
-    pub fn tuya_turn_off(dev: *mut tuya_device_t, switch_dp: c_int) -> *mut c_char;
-
-    /// the device's data points
-    pub fn tuya_status(dev: *mut tuya_device_t) -> *mut c_char;
-
-    /// send a heartbeat
-    pub fn tuya_heartbeat(dev: *mut tuya_device_t) -> *mut c_char;
-
-    // ---- Memory management ----
-
-    /// free a string the library returned to the caller
-    pub fn tuya_free_string(str: *mut c_char);
-
-    // ---- Configuration files ----
-
-    /// read seatuya.conf at PATH
-    pub fn tuya_conf_load(path: *const c_char) -> *mut tuya_conf_t;
-
-    /// read tinytuya.json at PATH
-    pub fn tuya_conf_load_tinytuya(path: *const c_char) -> *mut tuya_conf_t;
-
-    /// why the file was not read, or NULL
-    pub fn tuya_conf_error(conf: *const tuya_conf_t) -> *const c_char;
-
-    /// the value of KEY in [TABLE]
-    pub fn tuya_conf_get(conf: *const tuya_conf_t, table: *const c_char, key: *const c_char) -> *const c_char;
-
-    /// free the handle
-    pub fn tuya_conf_free(conf: *mut tuya_conf_t);
-
     // ---- Constants ----
-
-    // ---- The 0.2.0 interface: rules ----
 
     // ---- Protocol names ----
 
@@ -604,6 +436,9 @@ extern "C" {
     /// change the protocol of a handle that is not connected
     pub fn tuya_set_protocol(dev: *mut tuya_device_t, proto: tuya_protocol) -> c_int;
 
+    /// set the device id and local key
+    pub fn tuya_set_credentials(dev: *mut tuya_device_t, device_id: *const c_char, local_key: *const c_char) -> c_int;
+
     /// the device id
     pub fn tuya_device_id(dev: *const tuya_device_t) -> *const c_char;
 
@@ -622,6 +457,9 @@ extern "C" {
     /// the state of the socket
     pub fn tuya_socket(dev: *const tuya_device_t) -> tuya_socket_state;
 
+    /// the status code of the handle's last failing call, TUYA_OK when it succeeded
+    pub fn tuya_errno(dev: *const tuya_device_t) -> c_int;
+
     // ---- Connection ----
 
     /// connect to a host and port and negotiate the session
@@ -629,6 +467,9 @@ extern "C" {
 
     /// carry on a non-blocking connect
     pub fn tuya_connect_resume(dev: *mut tuya_device_t) -> c_int;
+
+    /// close the connection
+    pub fn tuya_disconnect(dev: *mut tuya_device_t);
 
     /// reconnect to the same host, with a status code
     pub fn tuya_reconnect_rc(dev: *mut tuya_device_t) -> c_int;
@@ -656,10 +497,16 @@ extern "C" {
     /// non-blocking mode on (1) or off (0)
     pub fn tuya_set_nonblocking(dev: *mut tuya_device_t, enable: c_int) -> c_int;
 
-    // ---- Poll set (device22) ----
+    // ---- device22 ----
 
     /// the data points a device22 status query asks for
     pub fn tuya_set_poll_dps(dev: *mut tuya_device_t, dps: *const u16, n: c_int) -> c_int;
+
+    /// poll the data points named (device22 mode), or stop with NULL
+    pub fn tuya_set_device22(dev: *mut tuya_device_t, null_dps_json: *const c_char);
+
+    /// whether device22 mode is on
+    pub fn tuya_is_device22(dev: *const tuya_device_t) -> bool;
 
     // ---- Data points ----
 
@@ -761,4 +608,21 @@ extern "C" {
 
     /// check the device's answer and send the closing frame
     pub fn tuya_session_end(dev: *mut tuya_device_t, r#in: *const c_uchar, len: c_int) -> c_int;
+
+    // ---- Configuration files ----
+
+    /// read seatuya.conf at PATH
+    pub fn tuya_conf_load(path: *const c_char) -> *mut tuya_conf_t;
+
+    /// read tinytuya.json at PATH
+    pub fn tuya_conf_load_tinytuya(path: *const c_char) -> *mut tuya_conf_t;
+
+    /// why the file was not read, or NULL
+    pub fn tuya_conf_error(conf: *const tuya_conf_t) -> *const c_char;
+
+    /// the value of KEY in [TABLE]
+    pub fn tuya_conf_get(conf: *const tuya_conf_t, table: *const c_char, key: *const c_char) -> *const c_char;
+
+    /// free the handle
+    pub fn tuya_conf_free(conf: *mut tuya_conf_t);
 }

@@ -336,7 +336,7 @@ bind_lua(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "local F = {}\n"
 	    "local C = ffi.load(os.getenv(\"SEATUYA_LIB\") or\n"
 	    "  (ffi.os == \"OSX\" and \"libseatuya.dylib\" or\n"
-	    "   ffi.os == \"Windows\" and \"seatuya.dll\" or \"libseatuya.so.0\"))\n"
+	    "   ffi.os == \"Windows\" and \"seatuya.dll\" or \"libseatuya.so.2\"))\n"
 	    "F.C = C\n"
 	    "\n"
 	    "-- the C callbacks set, kept while they are, freed when replaced\n"
@@ -347,7 +347,9 @@ bind_lua(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "  if kept[k] then kept[k]:free() end\n"
 	    "  kept[k] = cb\n"
 	    "end\n"
-	    "\n"
+	    "\n");
+	if (bind_has_caller(a))
+		puts_(o,
 	    "-- a string the caller frees: copied, then freed\n"
 	    "local function _take(p)\n"
 	    "  if p == nil then return nil end\n"

@@ -403,13 +403,15 @@ bind_php(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "            $lib = getenv('SEATUYA_LIB') ?: match (PHP_OS_FAMILY) {\n"
 	    "                'Darwin' => 'libseatuya.dylib',\n"
 	    "                'Windows' => 'seatuya.dll',\n"
-	    "                default => 'libseatuya.so.0',\n"
+	    "                default => 'libseatuya.so.2',\n"
 	    "            };\n"
 	    "            self::$ffi = \\FFI::cdef(self::CDEF, $lib);\n"
 	    "        }\n"
 	    "        return self::$ffi;\n"
 	    "    }\n"
-	    "\n"
+	    "\n");
+	if (bind_has_caller(a))
+		puts_(o,
 	    "    /** a string the caller frees: copied, then freed */\n"
 	    "    private static function take(?\\FFI\\CData $p): ?string\n"
 	    "    {\n"
@@ -420,7 +422,8 @@ bind_php(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "        self::ffi()->tuya_free_string(self::ffi()->cast('char *', $p));\n"
 	    "        return $s;\n"
 	    "    }\n"
-	    "\n"
+	    "\n");
+	puts_(o,
 	    "    /** a handle's address, for the table of callbacks */\n"
 	    "    public static function address(\\FFI\\CData $h): int\n"
 	    "    {\n"

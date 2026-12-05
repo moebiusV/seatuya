@@ -33,6 +33,11 @@
  * tuyapp) on 2026-12-03, before the C core replaced tuyapp: whatever
  * changes in it is a change in what the library does, to be explained.
  *
+ * On 2026-12-04 the original calls went (one API, POLICIES 3.9) and this
+ * test moved to their newer forms, call for call: the frames the fake
+ * received stayed byte for byte the same in every protocol, and so did
+ * every answer; a failure is now named ("timed out") where it was NULL.
+ *
  * It needs port 6668 on 127.0.0.1 free; wire.sh skips otherwise.
  */
 
@@ -73,12 +78,21 @@ show(const char *what, const char *s)
 	putchar('\n');
 }
 
-/* a malloc'd result: shown, then freed as the API says */
+/* a status code: "OK", or its words */
 static void
-owned(const char *what, char *s)
+rc(const char *what, int r)
 {
-	show(what, s);
-	tuya_free_string(s);
+	printf("%s: %s\n", what, r == TUYA_OK ? "OK" : tuya_errstr(r));
+}
+
+/* a round trip: the device's answer as it sent it, or the failure */
+static void
+answer(const char *what, tuya_device_t *d, int r)
+{
+	if (r == TUYA_OK)
+		show(what, tuya_status_json(d));
+	else
+		rc(what, r);
 }
 
 static void
@@ -91,44 +105,6 @@ static void
 num(const char *what, long n)
 {
 	printf("%s: %ld\n", what, n);
-}
-
-/* tuya_heartbeat in a child process, given SECS to answer: what it
-   returns, or "hangs" */
-static void
-heartbeat_limited(tuya_device_t *d, int secs)
-{
-	int pfd[2], st;
-	char out[1024];
-	ssize_t n, got = 0;
-	pid_t pid;
-	if (pipe(pfd) != 0)
-		return;
-	if ((pid = fork()) == 0) {
-		char *r = tuya_heartbeat(d);
-		close(pfd[0]);
-		if (r && write(pfd[1], r, strlen(r)) < 0)
-			_exit(1);
-		_exit(r ? 0 : 3);
-	}
-	close(pfd[1]);
-	for (int i = 0; i < secs * 10; i++) {
-		if (waitpid(pid, &st, WNOHANG) == pid) {
-			while ((n = read(pfd[0], out + got,
-			    sizeof out - 1 - (size_t)got)) > 0)
-				got += n;
-			out[got] = '\0';
-			close(pfd[0]);
-			show("heartbeat", WIFEXITED(st) && WEXITSTATUS(st) == 0
-			    ? out : NULL);
-			return;
-		}
-		usleep(100000);
-	}
-	kill(pid, SIGKILL);
-	waitpid(pid, NULL, 0);
-	close(pfd[0]);
-	printf("heartbeat: hangs (no answer in %d s)\n", secs);
 }
 
 /* the fake, started for VERSION; its pid, its log in LOG */
@@ -205,99 +181,86 @@ one_version(const char *fake, const char *version, const char *logdir)
 	}
 
 	/* the handle, step by step */
-	d = tuya_alloc(version);
-	yesno("alloc", d != NULL);
+	enum tuya_protocol proto;
+	enum tuya_command query;
+	rc("protocol_parse", tuya_protocol_parse(version, &proto));
+	query = proto >= TUYA_PROTO_V34 ? TUYA_CMD_DP_QUERY_NEW
+	    : TUYA_CMD_DP_QUERY;
+	rc("new", tuya_new(&d, proto));
 	if (!d) {
 		stop_fake(pid, log);
 		return;
 	}
-	num("get_protocol", tuya_get_protocol(d));
-	num("get_session_state", tuya_get_session_state(d));
-	num("get_socket_state", tuya_get_socket_state(d));
-	tuya_set_credentials(d, DEV, KEY);
-	show("get_device_id", tuya_get_device_id(d));
-	show("get_local_key", tuya_get_local_key(d));
-	tuya_set_retry_limit(d, 3);
-	tuya_set_retry_delay(d, 50);
-	num("get_retry_limit", tuya_get_retry_limit(d));
-	num("get_retry_delay", tuya_get_retry_delay(d));
+	num("protocol", tuya_protocol(d));
+	num("session", tuya_session(d));
+	num("socket", tuya_socket(d));
+	rc("set_credentials", tuya_set_credentials(d, DEV, KEY));
+	show("device_id", tuya_device_id(d));
+	show("local_key", tuya_local_key(d));
+	rc("set_retry", tuya_set_retry(d, 3, 50));
+	num("retry_limit", tuya_retry_limit(d));
+	num("retry_delay", tuya_retry_delay(d));
 	yesno("is_device22", tuya_is_device22(d));
 
-	yesno("connect", tuya_connect(d, "127.0.0.1"));
-	yesno("is_connected", tuya_is_connected(d));
-	show("get_ip", tuya_get_ip(d));
-	num("get_socket_state", tuya_get_socket_state(d));
-	if (tuya_get_protocol(d) >= TUYA_PROTO_V34) {
-		yesno("negotiate_session", tuya_negotiate_session(d, KEY));
-		num("get_session_state", tuya_get_session_state(d));
-	}
+	rc("connect_port", tuya_connect_port(d, "127.0.0.1", 0));
+	yesno("fd >= 0", tuya_fd(d) >= 0);
+	show("host", tuya_host(d));
+	num("socket", tuya_socket(d));
+	num("session", tuya_session(d));
 
-	owned("status", tuya_status(d));
-	owned("turn_on 1", tuya_turn_on(d, 1));
-	owned("set_value_int 2 42", tuya_set_value_int(d, 2, 42));
-	owned("set_value_string 3 world", tuya_set_value_string(d, 3, "world"));
-	owned("set_value_bool 1 false", tuya_set_value_bool(d, 1, false));
-	owned("set_value_float 4 2.5", tuya_set_value_float(d, 4, 2.5));
-	owned("turn_off 1", tuya_turn_off(d, 1));
-	heartbeat_limited(d, 10);
-	owned("status again", tuya_status(d));
+	answer("refresh", d, tuya_refresh(d));
+	answer("set_bool 1 true", d, tuya_set_bool(d, 1, 1));
+	answer("set_int 2 42", d, tuya_set_int(d, 2, 42));
+	answer("set_str 3 world", d, tuya_set_str(d, 3, "world"));
+	answer("set_bool 1 false", d, tuya_set_bool(d, 1, 0));
+	answer("set_double 4 2.5", d, tuya_set_double(d, 4, 2.5));
+	answer("set_bool 1 false (turn_off)", d, tuya_set_bool(d, 1, 0));
+	rc("ping", tuya_ping(d));
+	answer("refresh again", d, tuya_refresh(d));
 
-	/* the raw path: a payload, a frame, sent and received, decoded */
-	owned("generate_payload DP_QUERY",
-	    tuya_generate_payload(d, tuya_get_protocol(d) >= TUYA_PROTO_V34
-	        ? TUYA_CMD_DP_QUERY_NEW : TUYA_CMD_DP_QUERY, DEV, NULL));
-	{
-		char *p = tuya_generate_payload(d, tuya_get_protocol(d)
-		    >= TUYA_PROTO_V34 ? TUYA_CMD_DP_QUERY_NEW
-		    : TUYA_CMD_DP_QUERY, DEV, NULL);
-		n = p ? tuya_build_message(d, buf, tuya_get_protocol(d)
-		    >= TUYA_PROTO_V34 ? TUYA_CMD_DP_QUERY_NEW : TUYA_CMD_DP_QUERY,
-		    p, KEY) : -1;
-		tuya_free_string(p);
-		yesno("build_message gives a frame", n > 0);
-		num("send sends it all", tuya_send(d, buf, n) == n);
-		usleep(200000);
-		n = tuya_receive(d, buf, (int)sizeof buf, 30);
-		yesno("receive gets a frame", n > 0);
-		owned("decode_message", n > 0
-		    ? tuya_decode_message(d, buf, n, KEY) : NULL);
-	}
+	/* the raw path: a frame, sent and received, decoded */
+	n = tuya_frame_build(d, query, NULL, buf, (int)sizeof buf);
+	yesno("frame_build gives a frame", n > 0);
+	num("send_raw sends it all", tuya_send_raw(d, buf, n) == n);
+	usleep(200000);
+	n = tuya_recv_frame(d, buf, (int)sizeof buf, 30);
+	yesno("recv_frame gets a frame", n > 0);
+	answer("frame_decode", d, n > 0 ? tuya_frame_decode(d, buf, n) : n);
 
-	/* async mode and the socket tests */
-	tuya_set_async_mode(d, true);
-	yesno("is_socket_writable", tuya_is_socket_writable(d));
-	yesno("is_socket_readable (nothing sent)", tuya_is_socket_readable(d));
-	tuya_set_async_mode(d, false);
+	/* non-blocking mode and the socket tests */
+	rc("set_nonblocking", tuya_set_nonblocking(d, 1));
+	yesno("writable", tuya_writable(d));
+	yesno("readable (nothing sent)", tuya_readable(d));
+	rc("set_nonblocking off", tuya_set_nonblocking(d, 0));
 
 	tuya_disconnect(d);
-	yesno("is_connected after disconnect", tuya_is_connected(d));
-	yesno("reconnect", tuya_reconnect(d));
-	yesno("is_connected after reconnect", tuya_is_connected(d));
-	num("get_session_state after reconnect", tuya_get_session_state(d));
-	owned("status after reconnect", tuya_status(d));
-	num("get_last_error", tuya_get_last_error(d));
+	yesno("fd >= 0 after disconnect", tuya_fd(d) >= 0);
+	rc("reconnect_rc", tuya_reconnect_rc(d));
+	yesno("fd >= 0 after reconnect", tuya_fd(d) >= 0);
+	num("session after reconnect", tuya_session(d));
+	answer("refresh after reconnect", d, tuya_refresh(d));
+	rc("errno", tuya_errno(d));
 
 	/* device22: the data points to ask for */
 	tuya_set_device22(d, "{\"1\":null,\"2\":null}");
 	yesno("is_device22 after set_device22", tuya_is_device22(d));
-	owned("status as device22", tuya_status(d));
-	tuya_destroy(d);
+	answer("refresh as device22", d, tuya_refresh(d));
+	tuya_free(d);
 
 	/* all in one call */
-	d = tuya_create(DEV, "127.0.0.1", KEY, version);
-	yesno("create", d != NULL);
+	rc("open", tuya_open(&d, DEV, "127.0.0.1", KEY, proto));
 	if (d) {
-		num("create: get_session_state", tuya_get_session_state(d));
-		owned("create: status", tuya_status(d));
-		tuya_destroy(d);
+		num("open: session", tuya_session(d));
+		answer("open: refresh", d, tuya_refresh(d));
+		tuya_free(d);
 	}
 
 	/* a wrong key: nothing readable comes back */
-	d = tuya_create(DEV, "127.0.0.1", "fedcba9876543210", version);
-	yesno("create with a wrong key", d != NULL);
+	rc("open with a wrong key",
+	    tuya_open(&d, DEV, "127.0.0.1", "fedcba9876543210", proto));
 	if (d) {
-		owned("wrong key: status", tuya_status(d));
-		tuya_destroy(d);
+		answer("wrong key: refresh", d, tuya_refresh(d));
+		tuya_free(d);
 	}
 
 	stop_fake(pid, log);

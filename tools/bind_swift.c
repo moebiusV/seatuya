@@ -575,7 +575,10 @@ bind_swift(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "        defer { _kept.lock.unlock() }\n"
 	    "        _kept.held[key] = value\n"
 	    "    }\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_caller(a))
+		putv(o,
 	    "    /// a string the caller frees: copied, then freed\n"
 	    "    static func _take(_ p: UnsafeMutablePointer<CChar>?) -> String? {\n"
 	    "        guard let p else { return nil }\n"
@@ -583,7 +586,9 @@ bind_swift(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "        return String(cString: p)\n"
 	    "    }\n"
 	    "\n"
-	    "    /// a string the library or the handle keeps: copied\n"
+	    "    /// a string the library or the handle keeps: copied\n",
+	    NULL);
+	putv(o,
 	    "    static func _string(_ p: UnsafePointer<CChar>?) -> String? {\n"
 	    "        p.map { String(cString: $0) }\n"
 	    "    }\n",

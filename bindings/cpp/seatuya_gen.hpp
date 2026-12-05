@@ -109,8 +109,6 @@ enum class SocketState : int {
 
 inline constexpr int DEFAULT_PORT = TUYA_DEFAULT_PORT;
 
-inline constexpr int RECOMMENDED_BUFSIZE = TUYA_RECOMMENDED_BUFSIZE;
-
 inline constexpr int DEFAULT_RETRY_LIMIT = TUYA_DEFAULT_RETRY_LIMIT;
 
 inline constexpr int DEFAULT_RETRY_DELAY_MS = TUYA_DEFAULT_RETRY_DELAY_MS;

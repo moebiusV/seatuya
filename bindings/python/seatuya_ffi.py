@@ -23,7 +23,7 @@ def _load():
     name = os.environ.get("SEATUYA_LIB")
     if name:
         return ctypes.CDLL(name)
-    names = ["libseatuya.so.0", "libseatuya.so", "libseatuya.0.dylib",
+    names = ["libseatuya.so.2", "libseatuya.so", "libseatuya.2.dylib",
              "libseatuya.dylib", "libseatuya-0.dll", "seatuya.dll"]
     found = ctypes.util.find_library("seatuya")
     if found:
@@ -48,15 +48,6 @@ def _s(v):
 
 def _str(b):
     return None if b is None else b.decode("utf-8", "replace")
-
-
-def _take(p):
-    """A string the caller frees: copied, then freed."""
-    if not p:
-        return None
-    s = ctypes.string_at(p).decode("utf-8", "replace")
-    lib.tuya_free_string(p)
-    return s
 
 
 class Err(IntEnum):
@@ -240,8 +231,6 @@ TUYA_SOCK_RECEIVING = 7
 
 TUYA_DEFAULT_PORT = 6668
 
-TUYA_RECOMMENDED_BUFSIZE = 1024
-
 TUYA_DEFAULT_RETRY_LIMIT = 5
 
 TUYA_DEFAULT_RETRY_DELAY_MS = 100
@@ -322,6 +311,9 @@ def tuya_errstr(err):
     return r
 
 
+# ---- Rules ----
+
+
 # ---- Tuya command types ----
 
 
@@ -337,539 +329,7 @@ def tuya_errstr(err):
 # ---- Opaque device handle ----
 
 
-# ---- Lifecycle ----
-
-
-lib.tuya_create.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
-lib.tuya_create.restype = ctypes.c_void_p
-
-
-def tuya_create(device_id, address, local_key, version):
-    """a handle for a device, connected and its session negotiated."""
-    r = lib.tuya_create(_s(device_id), _s(address), _s(local_key), _s(version))
-    return r
-
-
-lib.tuya_alloc.argtypes = [ctypes.c_char_p]
-lib.tuya_alloc.restype = ctypes.c_void_p
-
-
-def tuya_alloc(version):
-    """a handle for a device that speaks VERSION, not connected."""
-    r = lib.tuya_alloc(_s(version))
-    return r
-
-
-lib.tuya_destroy.argtypes = [ctypes.c_void_p]
-lib.tuya_destroy.restype = None
-
-
-def tuya_destroy(dev):
-    """disconnect and free the handle."""
-    r = lib.tuya_destroy(dev)
-
-
-# ---- Credentials ----
-
-
-lib.tuya_set_credentials.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
-lib.tuya_set_credentials.restype = ctypes.c_int
-
-
-def tuya_set_credentials(dev, device_id, local_key):
-    """set the device id and local key."""
-    r = lib.tuya_set_credentials(dev, _s(device_id), _s(local_key))
-    return r
-
-
-lib.tuya_get_device_id.argtypes = [ctypes.c_void_p]
-lib.tuya_get_device_id.restype = ctypes.c_char_p
-
-
-def tuya_get_device_id(dev):
-    """the device id set."""
-    r = lib.tuya_get_device_id(dev)
-    r = _str(r)
-    return r
-
-
-lib.tuya_get_local_key.argtypes = [ctypes.c_void_p]
-lib.tuya_get_local_key.restype = ctypes.c_char_p
-
-
-def tuya_get_local_key(dev):
-    """the local key set."""
-    r = lib.tuya_get_local_key(dev)
-    r = _str(r)
-    return r
-
-
-lib.tuya_get_ip.argtypes = [ctypes.c_void_p]
-lib.tuya_get_ip.restype = ctypes.c_char_p
-
-
-def tuya_get_ip(dev):
-    """the address connected to."""
-    r = lib.tuya_get_ip(dev)
-    r = _str(r)
-    return r
-
-
-# ---- Connection ----
-
-
-lib.tuya_connect.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-lib.tuya_connect.restype = ctypes.c_bool
-
-
-def tuya_connect(dev, hostname):
-    """connect to the device at HOSTNAME, port 6668."""
-    r = lib.tuya_connect(dev, _s(hostname))
-    return r
-
-
-lib.tuya_disconnect.argtypes = [ctypes.c_void_p]
-lib.tuya_disconnect.restype = None
-
-
-def tuya_disconnect(dev):
-    """close the connection."""
-    r = lib.tuya_disconnect(dev)
-
-
-lib.tuya_is_connected.argtypes = [ctypes.c_void_p]
-lib.tuya_is_connected.restype = ctypes.c_bool
-
-
-def tuya_is_connected(dev):
-    """whether it is connected."""
-    r = lib.tuya_is_connected(dev)
-    return r
-
-
-lib.tuya_reconnect.argtypes = [ctypes.c_void_p]
-lib.tuya_reconnect.restype = ctypes.c_bool
-
-
-def tuya_reconnect(dev):
-    """connect again, and negotiate the session again in 3.4 and 3.5."""
-    r = lib.tuya_reconnect(dev)
-    return r
-
-
-lib.tuya_set_retry_limit.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lib.tuya_set_retry_limit.restype = None
-
-
-def tuya_set_retry_limit(dev, limit):
-    """how many times a round trip retries."""
-    r = lib.tuya_set_retry_limit(dev, limit)
-
-
-lib.tuya_set_retry_delay.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lib.tuya_set_retry_delay.restype = None
-
-
-def tuya_set_retry_delay(dev, delay_ms):
-    """the milliseconds between retries."""
-    r = lib.tuya_set_retry_delay(dev, delay_ms)
-
-
-lib.tuya_get_retry_limit.argtypes = [ctypes.c_void_p]
-lib.tuya_get_retry_limit.restype = ctypes.c_int
-
-
-def tuya_get_retry_limit(dev):
-    """how many times a round trip retries."""
-    r = lib.tuya_get_retry_limit(dev)
-    return r
-
-
-lib.tuya_get_retry_delay.argtypes = [ctypes.c_void_p]
-lib.tuya_get_retry_delay.restype = ctypes.c_int
-
-
-def tuya_get_retry_delay(dev):
-    """the milliseconds between retries."""
-    r = lib.tuya_get_retry_delay(dev)
-    return r
-
-
-# ---- Session negotiation (required for protocol 3.4+) ----
-
-
-lib.tuya_negotiate_session.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-lib.tuya_negotiate_session.restype = ctypes.c_bool
-
-
-def tuya_negotiate_session(dev, local_key):
-    """negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)."""
-    r = lib.tuya_negotiate_session(dev, _s(local_key))
-    return r
-
-
-lib.tuya_negotiate_session_start.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-lib.tuya_negotiate_session_start.restype = ctypes.c_bool
-
-
-def tuya_negotiate_session_start(dev, local_key):
-    """send the first message of the negotiation."""
-    r = lib.tuya_negotiate_session_start(dev, _s(local_key))
-    return r
-
-
-lib.tuya_negotiate_session_finalize.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p]
-lib.tuya_negotiate_session_finalize.restype = ctypes.c_bool
-
-
-def tuya_negotiate_session_finalize(dev, buf, local_key):
-    """finish the negotiation with the device's answer."""
-    _buf = bytes(buf)
-    r = lib.tuya_negotiate_session_finalize(dev, _buf, len(_buf), _s(local_key))
-    return r
-
-
-# ---- State queries ----
-
-
-lib.tuya_get_protocol.argtypes = [ctypes.c_void_p]
-lib.tuya_get_protocol.restype = ctypes.c_int
-
-
-def tuya_get_protocol(dev):
-    """the protocol version."""
-    r = lib.tuya_get_protocol(dev)
-    return r
-
-
-lib.tuya_get_session_state.argtypes = [ctypes.c_void_p]
-lib.tuya_get_session_state.restype = ctypes.c_int
-
-
-def tuya_get_session_state(dev):
-    """the state of the session."""
-    r = lib.tuya_get_session_state(dev)
-    return r
-
-
-lib.tuya_get_socket_state.argtypes = [ctypes.c_void_p]
-lib.tuya_get_socket_state.restype = ctypes.c_int
-
-
-def tuya_get_socket_state(dev):
-    """the state of the connection."""
-    r = lib.tuya_get_socket_state(dev)
-    return r
-
-
-lib.tuya_get_last_error.argtypes = [ctypes.c_void_p]
-lib.tuya_get_last_error.restype = ctypes.c_int
-
-
-def tuya_get_last_error(dev):
-    """the last error of the connection, an errno value."""
-    r = lib.tuya_get_last_error(dev)
-    return r
-
-
-lib.tuya_errno.argtypes = [ctypes.c_void_p]
-lib.tuya_errno.restype = ctypes.c_int
-
-
-def tuya_errno(dev):
-    """the status code of the handle's last failing call, TUYA_OK when it succeeded."""
-    r = lib.tuya_errno(dev)
-    return r
-
-
-# ---- Async mode ----
-
-
-lib.tuya_set_async_mode.argtypes = [ctypes.c_void_p, ctypes.c_bool]
-lib.tuya_set_async_mode.restype = None
-
-
-def tuya_set_async_mode(dev, async_):
-    """make receives return at once when nothing is waiting."""
-    r = lib.tuya_set_async_mode(dev, async_)
-
-
-lib.tuya_is_socket_readable.argtypes = [ctypes.c_void_p]
-lib.tuya_is_socket_readable.restype = ctypes.c_bool
-
-
-def tuya_is_socket_readable(dev):
-    """whether something is waiting to be read."""
-    r = lib.tuya_is_socket_readable(dev)
-    return r
-
-
-lib.tuya_is_socket_writable.argtypes = [ctypes.c_void_p]
-lib.tuya_is_socket_writable.restype = ctypes.c_bool
-
-
-def tuya_is_socket_writable(dev):
-    """whether the connection can be written."""
-    r = lib.tuya_is_socket_writable(dev)
-    return r
-
-
-lib.tuya_set_session_ready.argtypes = [ctypes.c_void_p]
-lib.tuya_set_session_ready.restype = ctypes.c_bool
-
-
-def tuya_set_session_ready(dev):
-    """mark the session ready (async use, 3.4 and 3.5)."""
-    r = lib.tuya_set_session_ready(dev)
-    return r
-
-
-# ---- Message building and decoding ----
-
-
-lib.tuya_build_message.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p]
-lib.tuya_build_message.restype = ctypes.c_int
-
-
-def tuya_build_message(dev, cmd, payload, key):
-    """a frame for CMD carrying PAYLOAD, into BUF.
-
-    Returns (result, buf as bytes)."""
-    _buf = ctypes.create_string_buffer(1024)
-    r = lib.tuya_build_message(dev, _buf, cmd, _s(payload), _s(key))
-    return r, _buf.raw[:r] if r > 0 else b""
-
-
-lib.tuya_decode_message.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p]
-lib.tuya_decode_message.restype = ctypes.c_void_p
-
-
-def tuya_decode_message(dev, buf, key):
-    """the payload of the frames in BUF."""
-    _buf = bytes(buf)
-    r = lib.tuya_decode_message(dev, _buf, len(_buf), _s(key))
-    r = _take(r)
-    return r
-
-
-lib.tuya_generate_payload.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p]
-lib.tuya_generate_payload.restype = ctypes.c_void_p
-
-
-def tuya_generate_payload(dev, cmd, device_id, datapoints):
-    """the JSON payload of CMD for a device."""
-    r = lib.tuya_generate_payload(dev, cmd, _s(device_id), _s(datapoints))
-    r = _take(r)
-    return r
-
-
-# ---- Raw send/receive ----
-
-
-lib.tuya_send.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
-lib.tuya_send.restype = ctypes.c_int
-
-
-def tuya_send(dev, buf):
-    """send bytes as they are."""
-    _buf = bytes(buf)
-    r = lib.tuya_send(dev, _buf, len(_buf))
-    return r
-
-
-lib.tuya_receive.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_int]
-lib.tuya_receive.restype = ctypes.c_int
-
-
-def tuya_receive(dev, maxsize, minsize):
-    """receive bytes as they come.
-
-    Returns (result, buf as bytes)."""
-    _buf = ctypes.create_string_buffer(max(int(maxsize), 1))
-    r = lib.tuya_receive(dev, _buf, len(_buf), minsize)
-    return r, _buf.raw[:r] if r > 0 else b""
-
-
-# ---- High-level round-trip operations ----
-
-
-lib.tuya_set_device22.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-lib.tuya_set_device22.restype = None
-
-
-def tuya_set_device22(dev, null_dps_json):
-    """poll the data points named (device22 mode), or stop with NULL."""
-    r = lib.tuya_set_device22(dev, _s(null_dps_json))
-
-
-lib.tuya_is_device22.argtypes = [ctypes.c_void_p]
-lib.tuya_is_device22.restype = ctypes.c_bool
-
-
-def tuya_is_device22(dev):
-    """whether device22 mode is on."""
-    r = lib.tuya_is_device22(dev)
-    return r
-
-
-lib.tuya_set_value_bool.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_bool]
-lib.tuya_set_value_bool.restype = ctypes.c_void_p
-
-
-def tuya_set_value_bool(dev, dp, value):
-    """set data point DP to a boolean."""
-    r = lib.tuya_set_value_bool(dev, dp, value)
-    r = _take(r)
-    return r
-
-
-lib.tuya_set_value_int.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
-lib.tuya_set_value_int.restype = ctypes.c_void_p
-
-
-def tuya_set_value_int(dev, dp, value):
-    """set data point DP to an integer."""
-    r = lib.tuya_set_value_int(dev, dp, value)
-    r = _take(r)
-    return r
-
-
-lib.tuya_set_value_string.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p]
-lib.tuya_set_value_string.restype = ctypes.c_void_p
-
-
-def tuya_set_value_string(dev, dp, value):
-    """set data point DP to a string."""
-    r = lib.tuya_set_value_string(dev, dp, _s(value))
-    r = _take(r)
-    return r
-
-
-lib.tuya_set_value_float.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_double]
-lib.tuya_set_value_float.restype = ctypes.c_void_p
-
-
-def tuya_set_value_float(dev, dp, value):
-    """set data point DP to a number."""
-    r = lib.tuya_set_value_float(dev, dp, value)
-    r = _take(r)
-    return r
-
-
-lib.tuya_turn_on.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lib.tuya_turn_on.restype = ctypes.c_void_p
-
-
-def tuya_turn_on(dev, switch_dp):
-    """set the switch data point to true."""
-    r = lib.tuya_turn_on(dev, switch_dp)
-    r = _take(r)
-    return r
-
-
-lib.tuya_turn_off.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lib.tuya_turn_off.restype = ctypes.c_void_p
-
-
-def tuya_turn_off(dev, switch_dp):
-    """set the switch data point to false."""
-    r = lib.tuya_turn_off(dev, switch_dp)
-    r = _take(r)
-    return r
-
-
-lib.tuya_status.argtypes = [ctypes.c_void_p]
-lib.tuya_status.restype = ctypes.c_void_p
-
-
-def tuya_status(dev):
-    """the device's data points."""
-    r = lib.tuya_status(dev)
-    r = _take(r)
-    return r
-
-
-lib.tuya_heartbeat.argtypes = [ctypes.c_void_p]
-lib.tuya_heartbeat.restype = ctypes.c_void_p
-
-
-def tuya_heartbeat(dev):
-    """send a heartbeat."""
-    r = lib.tuya_heartbeat(dev)
-    r = _take(r)
-    return r
-
-
-# ---- Memory management ----
-
-
-lib.tuya_free_string.argtypes = [ctypes.c_void_p]
-lib.tuya_free_string.restype = None
-
-
-def tuya_free_string(str_):
-    """free a string the library returned to the caller."""
-    r = lib.tuya_free_string(str_)
-
-
-# ---- Configuration files ----
-
-
-lib.tuya_conf_load.argtypes = [ctypes.c_char_p]
-lib.tuya_conf_load.restype = ctypes.c_void_p
-
-
-def tuya_conf_load(path):
-    """read seatuya.conf at PATH."""
-    r = lib.tuya_conf_load(_s(path))
-    return r
-
-
-lib.tuya_conf_load_tinytuya.argtypes = [ctypes.c_char_p]
-lib.tuya_conf_load_tinytuya.restype = ctypes.c_void_p
-
-
-def tuya_conf_load_tinytuya(path):
-    """read tinytuya.json at PATH."""
-    r = lib.tuya_conf_load_tinytuya(_s(path))
-    return r
-
-
-lib.tuya_conf_error.argtypes = [ctypes.c_void_p]
-lib.tuya_conf_error.restype = ctypes.c_char_p
-
-
-def tuya_conf_error(conf):
-    """why the file was not read, or NULL."""
-    r = lib.tuya_conf_error(conf)
-    r = _str(r)
-    return r
-
-
-lib.tuya_conf_get.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
-lib.tuya_conf_get.restype = ctypes.c_char_p
-
-
-def tuya_conf_get(conf, table, key):
-    """the value of KEY in [TABLE]."""
-    r = lib.tuya_conf_get(conf, _s(table), _s(key))
-    r = _str(r)
-    return r
-
-
-lib.tuya_conf_free.argtypes = [ctypes.c_void_p]
-lib.tuya_conf_free.restype = None
-
-
-def tuya_conf_free(conf):
-    """free the handle."""
-    r = lib.tuya_conf_free(conf)
-
-
 # ---- Constants ----
-
-
-# ---- The 0.2.0 interface: rules ----
 
 
 # ---- Protocol names ----
@@ -947,6 +407,16 @@ def tuya_set_protocol(dev, proto):
     return r
 
 
+lib.tuya_set_credentials.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_set_credentials.restype = ctypes.c_int
+
+
+def tuya_set_credentials(dev, device_id, local_key):
+    """set the device id and local key."""
+    r = lib.tuya_set_credentials(dev, _s(device_id), _s(local_key))
+    return r
+
+
 lib.tuya_device_id.argtypes = [ctypes.c_void_p]
 lib.tuya_device_id.restype = ctypes.c_char_p
 
@@ -1010,6 +480,16 @@ def tuya_socket(dev):
     return r
 
 
+lib.tuya_errno.argtypes = [ctypes.c_void_p]
+lib.tuya_errno.restype = ctypes.c_int
+
+
+def tuya_errno(dev):
+    """the status code of the handle's last failing call, TUYA_OK when it succeeded."""
+    r = lib.tuya_errno(dev)
+    return r
+
+
 # ---- Connection ----
 
 
@@ -1031,6 +511,15 @@ def tuya_connect_resume(dev):
     """carry on a non-blocking connect."""
     r = lib.tuya_connect_resume(dev)
     return r
+
+
+lib.tuya_disconnect.argtypes = [ctypes.c_void_p]
+lib.tuya_disconnect.restype = None
+
+
+def tuya_disconnect(dev):
+    """close the connection."""
+    r = lib.tuya_disconnect(dev)
 
 
 lib.tuya_reconnect_rc.argtypes = [ctypes.c_void_p]
@@ -1116,7 +605,7 @@ def tuya_set_nonblocking(dev, enable):
     return r
 
 
-# ---- Poll set (device22) ----
+# ---- device22 ----
 
 
 lib.tuya_set_poll_dps.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint16), ctypes.c_int]
@@ -1128,6 +617,25 @@ def tuya_set_poll_dps(dev, dps):
     _dps = list(dps or ())
     _dps_c = (ctypes.c_uint16 * max(len(_dps), 1))(*_dps)
     r = lib.tuya_set_poll_dps(dev, _dps_c, len(_dps))
+    return r
+
+
+lib.tuya_set_device22.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_set_device22.restype = None
+
+
+def tuya_set_device22(dev, null_dps_json):
+    """poll the data points named (device22 mode), or stop with NULL."""
+    r = lib.tuya_set_device22(dev, _s(null_dps_json))
+
+
+lib.tuya_is_device22.argtypes = [ctypes.c_void_p]
+lib.tuya_is_device22.restype = ctypes.c_bool
+
+
+def tuya_is_device22(dev):
+    """whether device22 mode is on."""
+    r = lib.tuya_is_device22(dev)
     return r
 
 
@@ -1465,3 +973,57 @@ def tuya_session_end(dev, in_):
     _in = bytes(in_)
     r = lib.tuya_session_end(dev, _in, len(_in))
     return r
+
+
+# ---- Configuration files ----
+
+
+lib.tuya_conf_load.argtypes = [ctypes.c_char_p]
+lib.tuya_conf_load.restype = ctypes.c_void_p
+
+
+def tuya_conf_load(path):
+    """read seatuya.conf at PATH."""
+    r = lib.tuya_conf_load(_s(path))
+    return r
+
+
+lib.tuya_conf_load_tinytuya.argtypes = [ctypes.c_char_p]
+lib.tuya_conf_load_tinytuya.restype = ctypes.c_void_p
+
+
+def tuya_conf_load_tinytuya(path):
+    """read tinytuya.json at PATH."""
+    r = lib.tuya_conf_load_tinytuya(_s(path))
+    return r
+
+
+lib.tuya_conf_error.argtypes = [ctypes.c_void_p]
+lib.tuya_conf_error.restype = ctypes.c_char_p
+
+
+def tuya_conf_error(conf):
+    """why the file was not read, or NULL."""
+    r = lib.tuya_conf_error(conf)
+    r = _str(r)
+    return r
+
+
+lib.tuya_conf_get.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_conf_get.restype = ctypes.c_char_p
+
+
+def tuya_conf_get(conf, table, key):
+    """the value of KEY in [TABLE]."""
+    r = lib.tuya_conf_get(conf, _s(table), _s(key))
+    r = _str(r)
+    return r
+
+
+lib.tuya_conf_free.argtypes = [ctypes.c_void_p]
+lib.tuya_conf_free.restype = None
+
+
+def tuya_conf_free(conf):
+    """free the handle."""
+    r = lib.tuya_conf_free(conf)

@@ -407,7 +407,7 @@ bind_python(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "    name = os.environ.get(\"SEATUYA_LIB\")\n"
 	    "    if name:\n"
 	    "        return ctypes.CDLL(name)\n"
-	    "    names = [\"libseatuya.so.0\", \"libseatuya.so\", \"libseatuya.0.dylib\",\n"
+	    "    names = [\"libseatuya.so.2\", \"libseatuya.so\", \"libseatuya.2.dylib\",\n"
 	    "             \"libseatuya.dylib\", \"libseatuya-0.dll\", \"seatuya.dll\"]\n"
 	    "    found = ctypes.util.find_library(\"seatuya\")\n"
 	    "    if found:\n"
@@ -431,7 +431,10 @@ bind_python(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\n"
 	    "\n"
 	    "def _str(b):\n"
-	    "    return None if b is None else b.decode(\"utf-8\", \"replace\")\n"
+	    "    return None if b is None else b.decode(\"utf-8\", \"replace\")\n",
+	    NULL);
+	if (bind_has_caller(a))
+		putv(o,
 	    "\n"
 	    "\n"
 	    "def _take(p):\n"

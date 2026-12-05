@@ -117,7 +117,7 @@ static int ok(tuya_device_t *d)
 }
 
 const char *tuya_version(void)     { return PACKAGE_VERSION; }
-int         tuya_abi_version(void) { return 1; }
+int         tuya_abi_version(void) { return 2; }
 
 const char *tuya_errstr(int err)
 {
@@ -296,6 +296,52 @@ int tuya_device22_enable(tuya_device_t *d, int enable)
 int tuya_device22_enabled(const tuya_device_t *d)
 {
 	return d ? d->device22 : 0;
+}
+
+/* tuya_set_device22, tuya_is_device22: seatuya.h.  The poll set is the
+   keys of null_dps_json's top object; jsmn tokenises it without
+   allocating. */
+void tuya_set_device22(tuya_device_t *dev, const char *null_dps_json)
+{
+	jsmn_parser p;
+	jsmntok_t tok[130];
+	uint16_t ids[64];
+	int n, i, k = 0;
+
+	if (!dev) return;
+	if (!null_dps_json) {
+		tuya_device22_enable(dev, 0);
+		tuya_set_poll_dps(dev, NULL, 0);
+		return;
+	}
+	jsmn_init(&p);
+	n = jsmn_parse(&p, null_dps_json, strlen(null_dps_json), tok,
+	               sizeof tok / sizeof *tok);
+	if (n > 0 && tok[0].type == JSMN_OBJECT) {
+		/* the keys of the top object: every other token, values flat */
+		for (i = 1; i + 1 < n && k < (int)(sizeof ids / sizeof *ids); i += 2) {
+			char num[8];
+			int len = tok[i].end - tok[i].start;
+			long v;
+			char *end;
+
+			if (tok[i].type != JSMN_STRING || len <= 0 || len >= (int)sizeof num)
+				continue;
+			memcpy(num, null_dps_json + tok[i].start, (size_t)len);
+			num[len] = '\0';
+			v = strtol(num, &end, 10);
+			if (*end == '\0' && v > 0 && v <= 65535) ids[k++] = (uint16_t)v;
+		}
+	}
+	if (k == 0) ids[k++] = 1;      /* no key: {"1":null}, as before */
+	tuya_set_poll_dps(dev, ids, k);
+	tuya_device22_enable(dev, 1);
+}
+
+
+bool tuya_is_device22(const tuya_device_t *dev)
+{
+	return tuya_device22_enabled(dev) == 1;
 }
 
 int tuya_set_poll_dps(tuya_device_t *d, const uint16_t *dps, int n)

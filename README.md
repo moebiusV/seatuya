@@ -87,8 +87,8 @@ ABI that any language can call.
 
 7. **Familiar API -- if you know tinytuya, you know seatuya.**  The
    function names, argument order, and semantics deliberately mirror
-   tinytuya's `Device` class: `tuya_create`, `tuya_turn_on`,
-   `tuya_status`, `tuya_set_value_int`, `tuya_reconnect`,
+   tinytuya's `Device` class: `tuya_open`, `tuya_refresh`,
+   `tuya_set_bool`, `tuya_set_int`, `tuya_ping`, `tuya_reconnect_rc`,
    etc.  Anyone who has used tinytuya can read seatuya code (C or
    newLISP) and understand it immediately, and vice versa.  The API
    mapping table in the "Device classes" section below shows the
@@ -235,19 +235,22 @@ For comparison, the same thing in C:
 #include <seatuya/seatuya.h>
 #include <stdio.h>
 
-tuya_device_t *d = tuya_create(device_id, "192.168.1.100", local_key, "3.4");
+enum tuya_protocol proto;
+tuya_device_t *d;
 
-/* turn on switch (data point 1) */
-char *resp = tuya_turn_on(d, 1);
-printf("%s\n", resp);
-tuya_free_string(resp);
+tuya_protocol_parse("3.4", &proto);
+if (tuya_open(&d, device_id, "192.168.1.50", local_key, proto) != TUYA_OK)
+        return 1;
+
+/* turn on switch (data point 1); the device's answer, as it sent it */
+if (tuya_set_bool(d, 1, 1) == TUYA_OK)
+        printf("%s\n", tuya_status_json(d));
 
 /* query all data points */
-resp = tuya_status(d);
-printf("%s\n", resp);
-tuya_free_string(resp);
+if (tuya_refresh(d) == TUYA_OK)
+        printf("%s\n", tuya_status_json(d));
 
-tuya_destroy(d);
+tuya_free(d);   /* every string it gave goes with it */
 ```
 
 The same approach works in Python ctypes, Lua FFI, Ruby FFI, Tcl,
@@ -287,12 +290,12 @@ stays open: a program can use the high one for most things and drop to
 a lower one for the case the high one does not model, on the same
 handle.  Each layer hides one kind of detail.
 
-| Layer | What it hides | 0.2.0 calls | the original calls |
-|---|---|---|---|
-| 1. Bytes | nothing: the socket, the handshake a step at a time, every frame seen | `tuya_connect_tcp`, `tuya_session_begin`, `tuya_session_end`, `tuya_send_raw`, `tuya_recv_raw`, `tuya_set_trace` | `tuya_negotiate_session_start`, `_finalize` |
-| 2. Frames | encryption and framing | `tuya_frame_build`, `tuya_recv_frame`, `tuya_frame_decode`, `tuya_status_json` | `tuya_generate_payload`, `tuya_build_message`, `tuya_send`, `tuya_receive`, `tuya_decode_message` |
-| 3. Round trips, by DP number | the five steps, retries, reconnection | `tuya_refresh`, the `tuya_dp_*` accessors, `tuya_set_bool` and the other `tuya_set_*`, `tuya_write_begin` ... `tuya_write_commit`, `tuya_ping` | `tuya_status`, `tuya_set_value_*`, `tuya_turn_on`, `tuya_turn_off`, `tuya_heartbeat` |
-| 4. Named methods | which DP number means what | the newLISP device classes in `tuya-devices.lsp` | (the same) |
+| Layer | What it hides | Calls |
+|---|---|---|
+| 1. Bytes | nothing: the socket, the handshake a step at a time, every frame seen | `tuya_connect_tcp`, `tuya_session_begin`, `tuya_session_end`, `tuya_send_raw`, `tuya_recv_raw`, `tuya_set_trace` |
+| 2. Frames | encryption and framing | `tuya_frame_build`, `tuya_recv_frame`, `tuya_frame_decode`, `tuya_status_json` |
+| 3. Round trips, by DP number | the five steps, retries, reconnection | `tuya_refresh`, the `tuya_dp_*` accessors, `tuya_set_bool` and the other `tuya_set_*`, `tuya_write_begin` ... `tuya_write_commit`, `tuya_ping` |
+| 4. Named methods | which DP number means what | the newLISP device classes in `tuya-devices.lsp` |
 
 Layer 2, the five steps by hand, in C:
 
@@ -308,7 +311,7 @@ tuya_frame_decode(d, buf, n);
 ```
 
 (`tuya_frame_build` with a NULL payload makes the command's usual
-payload for the device, which is v1's `tuya_generate_payload` step.)
+payload for the device.)
 
 That is a lot of boilerplate for "turn on the plug".  Every
 interaction follows exactly the same pattern -- the only things that
@@ -337,11 +340,6 @@ credentials and the buffers kept on the device handle, and return a
 status code (`TUYA_OK`, or a negative `TUYA_ERR_*` that `tuya_errstr`
 names).  Strings they give back belong to the handle; nothing is for the
 caller to free.
-
-v1's calls for the same layers (`tuya_turn_on`, `tuya_set_value_int`,
-`tuya_status` and the rest, which return a `malloc`'d JSON string freed
-with `tuya_free_string`) work as they always have; `seatuya.3` gives
-the 0.2.0 form beside each.
 
 ### From data points to named methods
 
@@ -407,68 +405,69 @@ There is no generic `SensorDevice` yet.
 ### API mapping
 
 The API mirrors tinytuya's `Device` class closely enough that the
-mapping is mechanical.  (The C column gives the original calls, which the
-newLISP classes use; seatuya.3 gives the 0.2.0 form beside each.)  If you know tinytuya, you already know
+mapping is mechanical.  If you know tinytuya, you already know
 seatuya -- just change the syntax.
 
 **Base TuyaDevice (lifecycle and connection):**
 
 | tinytuya (Python) | seatuya (C) | seatuya (newLISP) |
 |--------------------|-------------|---------------------|
-| `d = Device(id, addr, key, ver)` | `tuya_device_t *d = tuya_create(id, addr, key, ver)` | `(new TuyaDevice 'd) (d ver addr id key)` |
-| *(incremental setup)* | `tuya_alloc(ver)` | *(use tuya:alloc directly)* |
+| `d = Device(id, addr, key, ver)` | `tuya_open(&d, id, addr, key, proto)` | `(new TuyaDevice 'd) (d ver addr id key)` |
+| *(incremental setup)* | `tuya_new(&d, proto)` | *(use tuya:new directly)* |
 | *(incremental setup)* | `tuya_set_credentials(d, id, key)` | *(use tuya:set-credentials directly)* |
-| *(incremental setup)* | `tuya_connect(d, addr)` | *(use tuya:connect directly)* |
-| *(incremental setup)* | `tuya_negotiate_session(d, key)` | *(use tuya:negotiate-session directly)* |
+| *(incremental setup)* | `tuya_connect_port(d, addr, 0)` (it negotiates 3.4 and 3.5) | *(use tuya:connect-port directly)* |
 | `d.close()` | `tuya_disconnect(d)` | `(d:destroy)` |
-| `del d` | `tuya_destroy(d)` | `(d:destroy) (delete 'd)` |
+| `del d` | `tuya_free(d)` | `(d:destroy) (delete 'd)` |
 
-**High-level operations (full round-trip):**
+**Round trips:**
 
 | tinytuya (Python) | seatuya (C) | seatuya (newLISP) |
 |--------------------|-------------|---------------------|
-| `d.turn_on(switch)` | `tuya_turn_on(d, dp)` | `(d:turn-on dp)` |
-| `d.turn_off(switch)` | `tuya_turn_off(d, dp)` | `(d:turn-off dp)` |
-| `d.set_value(dp, value)` | `tuya_set_value_bool(d, dp, val)` | `(d:set-value dp val)` |
-| | `tuya_set_value_int(d, dp, val)` | *(type auto-detected)* |
-| | `tuya_set_value_string(d, dp, val)` | |
-| | `tuya_set_value_float(d, dp, val)` | |
-| `d.status()` | `tuya_status(d)` | `(d:status)` |
-| `d.heartbeat()` | `tuya_heartbeat(d)` | `(d:heartbeat)` |
-| *(retry in transport layer)* | `tuya_reconnect(d)` | `(d:reconnect)` |
+| `d.turn_on(switch)` | `tuya_set_bool(d, dp, 1)` | `(d:turn-on dp)` |
+| `d.turn_off(switch)` | `tuya_set_bool(d, dp, 0)` | `(d:turn-off dp)` |
+| `d.set_value(dp, value)` | `tuya_set_bool(d, dp, val)` | `(d:set-value dp val)` |
+| | `tuya_set_int(d, dp, val)` | *(type auto-detected)* |
+| | `tuya_set_str(d, dp, val)` | |
+| | `tuya_set_double(d, dp, val)` | |
+| `d.set_multiple_values(...)` | `tuya_write_begin`, `tuya_write_*`, `tuya_write_commit` | *(use tuya:write-begin ... directly)* |
+| `d.status()` | `tuya_refresh(d)`, then `tuya_status_json(d)` or the `tuya_dp_*` accessors | `(d:status)` |
+| `d.heartbeat()` | `tuya_ping(d)` | `(d:heartbeat)` |
+| *(retry in transport layer)* | `tuya_reconnect_rc(d)` | `(d:reconnect)` |
+
+The round trips return `TUYA_OK` or a negative `TUYA_ERR_*`
+(`tuya_errstr` names it); the answer is read from the handle.  The
+newLISP methods return the device's answer as JSON text, or nil;
+`heartbeat` and `reconnect` return true or nil.
 
 **Credential and state getters:**
 
 | tinytuya (Python) | seatuya (C) | seatuya (newLISP) |
 |--------------------|-------------|---------------------|
-| `d.id` | `tuya_get_device_id(d)` | `d:id` |
-| `d.local_key` | `tuya_get_local_key(d)` | `d:local-key` |
-| `d.address` | `tuya_get_ip(d)` | `d:host` |
-| `d.version` | *(n/a)* | `d:version` |
-| *(n/a)* | `tuya_get_protocol(d)` | `(tuya:get-protocol d:handle)` |
-| *(n/a)* | `tuya_get_session_state(d)` | `(tuya:get-session-state d:handle)` |
-| *(n/a)* | `tuya_get_socket_state(d)` | `(tuya:get-socket-state d:handle)` |
-| *(n/a)* | `tuya_get_last_error(d)` | `(tuya:get-last-error d:handle)` |
+| `d.id` | `tuya_device_id(d)` | `d:id` |
+| `d.local_key` | `tuya_local_key(d)` | `d:local-key` |
+| `d.address` | `tuya_host(d)` | `d:host` |
+| `d.version` | `tuya_protocol_name(tuya_protocol(d))` | `d:version` |
+| *(n/a)* | `tuya_session(d)` | `(tuya:session d:handle)` |
+| *(n/a)* | `tuya_socket(d)` | `(tuya:socket d:handle)` |
+| *(n/a)* | `tuya_errno(d)` | `(tuya:errno d:handle)` |
 
 **Low-level (no tinytuya equivalent -- for pipelining or custom commands):**
 
 | seatuya (C) | seatuya (newLISP) |
 |-------------|---------------------|
-| `tuya_generate_payload(d, cmd, id, dps)` | `(tuya:generate-payload d:handle cmd id dps)` |
-| `tuya_build_message(d, buf, cmd, payload, key)` | `(tuya:build-message d:handle cmd payload key)` |
-| `tuya_send(d, buf, size)` | `(tuya:send d:handle buf)` |
-| `tuya_receive(d, buf, max, min)` | `(tuya:receive d:handle)` |
-| `tuya_decode_message(d, buf, size, key)` | `(tuya:decode-message d:handle buf key)` |
-| `tuya_free_string(str)` | *(automatic)* |
+| `tuya_frame_build(d, cmd, payload, buf, cap)` | `(tuya:frame-build d:handle cmd payload)` |
+| `tuya_send_raw(d, buf, len)` | `(tuya:send-raw d:handle bytes)` |
+| `tuya_recv_frame(d, buf, cap, minsize)` | `(tuya:recv-frame d:handle)` |
+| `tuya_frame_decode(d, buf, len)` | `(tuya:frame-decode d:handle frame)` |
 
 tinytuya's `set_value` accepts any Python type and serializes it.
 The C API splits this into four typed functions because C has no
-dynamic typing.  The newLISP `TuyaDevice:set-value` (and `tuya:set-value`
+dynamic typing.  The newLISP `TuyaDevice:set-value` (and `tuya:set-dp`
 underneath) inspects the value and dispatches to the right C function.
 
-All `char *` returns from C are `malloc`'d.  C callers free them with
-`tuya_free_string()`.  The newLISP wrapper copies the string and frees
-the original automatically.
+Every string a C call returns belongs to the handle (or is static), and
+stays good until the next call on that handle: nothing is the caller's
+to free.
 
 ### Architectural difference
 
@@ -477,8 +476,8 @@ and device semantics into a single `Device` object.  seatuya splits
 these across two layers:
 
 1. **`libseatuya` (C)** -- transport, encryption, framing, credential
-   storage, and high-level round-trip operations (`tuya_set_value_*`,
-   `tuya_status`, `tuya_turn_on`, etc.).
+   storage, and round-trip operations (`tuya_refresh`, `tuya_set_*`,
+   the batched `tuya_write_*`, `tuya_ping`).
 2. **`tuya-devices.lsp` (newLISP)** -- `TuyaDevice` base class (mirrors
    tinytuya's `Device` with `d:turn-on`, `d:status`, etc.) plus device
    subclasses with DP mappings and named methods.
@@ -614,10 +613,13 @@ library does on the wire (done: a pretend device in protocols 3.1 to
 place of tuyapp, under the same 48 calls (done, NEWS lists what changed
 on the wire); then new calls beside them (done in 0.2.0: status codes,
 handle-owned strings, typed data points, batched writes, raw frames and
-the handshake a step at a time); next, bindings for every language
+the handshake a step at a time); bindings for every language
 generated from one description of the API (`api/seatuya.api`, which
-already makes `seatuya.h`), with a hand-written idiomatic layer over
-each.  The original 48 calls stay part of the API.
+also makes `seatuya.h`), with a hand-written idiomatic layer over each
+(done for the first fifteen languages); then one API, without the
+twins the original calls and the new ones had made (in progress: the
+original calls with a newer form are gone; the newer forms take back
+the Unix names next).
 
 ## License
 

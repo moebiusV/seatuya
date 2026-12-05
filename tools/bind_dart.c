@@ -499,7 +499,7 @@ bind_dart(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "            ? 'libseatuya.dylib'\n"
 	    "            : Platform.isWindows\n"
 	    "                ? 'seatuya.dll'\n"
-	    "                : 'libseatuya.so.0'));\n"
+	    "                : 'libseatuya.so.2'));\n"
 	    "\n"
 	    "// C's malloc and free, for what is passed: dart:ffi alone has none\n"
 	    "final DynamicLibrary _libc = Platform.isWindows\n"
@@ -539,7 +539,10 @@ bind_dart(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "  }\n"
 	    "  return utf8.decode(p.asTypedList(n), allowMalformed: true);\n"
 	    "}\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_caller(a))
+		putv(o,
 	    "// a string the caller frees: copied, then freed\n"
 	    "String? _take(Pointer<Uint8> p) {\n"
 	    "  if (p == nullptr) return null;\n"
@@ -547,7 +550,9 @@ bind_dart(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "  c_tuya_free_string(p);\n"
 	    "  return s;\n"
 	    "}\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	putv(o,
 	    "// bytes, copied to C, and their length; null is none\n"
 	    "(Pointer<Uint8>, int) _bytes(Uint8List? b) {\n"
 	    "  if (b == null) return (nullptr, 0);\n"

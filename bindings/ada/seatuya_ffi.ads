@@ -202,14 +202,7 @@ package Seatuya_FFI is
    type Tuya_Device_Ptr is access all Tuya_Device
      with Convention => C;
 
-   --  tuya_conf_t, a handle
-   type Tuya_Conf is limited private;
-   type Tuya_Conf_Ptr is access all Tuya_Conf
-     with Convention => C;
-
    TUYA_DEFAULT_PORT : constant := 6668;
-
-   TUYA_RECOMMENDED_BUFSIZE : constant := 1024;
 
    TUYA_DEFAULT_RETRY_LIMIT : constant := 5;
 
@@ -245,6 +238,11 @@ package Seatuya_FFI is
    --  the Ada procedure it calls
    type Tuya_Trace_Fn_Handler is access procedure (Tx : Integer; Buf : Byte_Array);
 
+   --  tuya_conf_t, a handle
+   type Tuya_Conf is limited private;
+   type Tuya_Conf_Ptr is access all Tuya_Conf
+     with Convention => C;
+
    --  ---- Version ----
 
    function C_tuya_version
@@ -275,6 +273,8 @@ package Seatuya_FFI is
      (Err : Integer)
       return String;
 
+   --  ---- Rules ----
+
    --  ---- Tuya command types ----
 
    --  ---- Protocol versions ----
@@ -285,575 +285,7 @@ package Seatuya_FFI is
 
    --  ---- Opaque device handle ----
 
-   --  ---- Lifecycle ----
-
-   function C_tuya_create
-     (Device_Id : CS.chars_ptr;
-      Address : CS.chars_ptr;
-      Local_Key : CS.chars_ptr;
-      Version : CS.chars_ptr)
-      return Tuya_Device_Ptr
-     with Import, Convention => C, External_Name => "tuya_create";
-
-   --  a handle for a device, connected and its session negotiated
-   function Tuya_Create
-     (Device_Id : String;
-      Address : String;
-      Local_Key : String;
-      Version : String)
-      return Tuya_Device_Ptr;
-
-   function C_tuya_alloc
-     (Version : CS.chars_ptr)
-      return Tuya_Device_Ptr
-     with Import, Convention => C, External_Name => "tuya_alloc";
-
-   --  a handle for a device that speaks VERSION, not connected
-   function Tuya_Alloc
-     (Version : String)
-      return Tuya_Device_Ptr;
-
-   procedure C_tuya_destroy
-     (Dev : Tuya_Device_Ptr)
-     with Import, Convention => C, External_Name => "tuya_destroy";
-
-   --  disconnect and free the handle
-   procedure Tuya_Destroy
-     (Dev : Tuya_Device_Ptr);
-
-   --  ---- Credentials ----
-
-   function C_tuya_set_credentials
-     (Dev : Tuya_Device_Ptr;
-      Device_Id : CS.chars_ptr;
-      Local_Key : CS.chars_ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_set_credentials";
-
-   --  set the device id and local key
-   function Tuya_Set_Credentials
-     (Dev : Tuya_Device_Ptr;
-      Device_Id : String;
-      Local_Key : String)
-      return Integer;
-
-   function C_tuya_get_device_id
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_get_device_id";
-
-   --  the device id set
-   function Tuya_Get_Device_Id
-     (Dev : Tuya_Device_Ptr)
-      return String;
-
-   function C_tuya_get_local_key
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_get_local_key";
-
-   --  the local key set
-   function Tuya_Get_Local_Key
-     (Dev : Tuya_Device_Ptr)
-      return String;
-
-   function C_tuya_get_ip
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_get_ip";
-
-   --  the address connected to
-   function Tuya_Get_Ip
-     (Dev : Tuya_Device_Ptr)
-      return String;
-
-   --  ---- Connection ----
-
-   function C_tuya_connect
-     (Dev : Tuya_Device_Ptr;
-      Hostname : CS.chars_ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_connect";
-
-   --  connect to the device at HOSTNAME, port 6668
-   function Tuya_Connect
-     (Dev : Tuya_Device_Ptr;
-      Hostname : String)
-      return Boolean;
-
-   procedure C_tuya_disconnect
-     (Dev : Tuya_Device_Ptr)
-     with Import, Convention => C, External_Name => "tuya_disconnect";
-
-   --  close the connection
-   procedure Tuya_Disconnect
-     (Dev : Tuya_Device_Ptr);
-
-   function C_tuya_is_connected
-     (Dev : Tuya_Device_Ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_is_connected";
-
-   --  whether it is connected
-   function Tuya_Is_Connected
-     (Dev : Tuya_Device_Ptr)
-      return Boolean;
-
-   function C_tuya_reconnect
-     (Dev : Tuya_Device_Ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_reconnect";
-
-   --  connect again, and negotiate the session again in 3.4 and 3.5
-   function Tuya_Reconnect
-     (Dev : Tuya_Device_Ptr)
-      return Boolean;
-
-   procedure C_tuya_set_retry_limit
-     (Dev : Tuya_Device_Ptr;
-      Limit : C.int)
-     with Import, Convention => C, External_Name => "tuya_set_retry_limit";
-
-   --  how many times a round trip retries
-   procedure Tuya_Set_Retry_Limit
-     (Dev : Tuya_Device_Ptr;
-      Limit : Integer);
-
-   procedure C_tuya_set_retry_delay
-     (Dev : Tuya_Device_Ptr;
-      Delay_Ms : C.int)
-     with Import, Convention => C, External_Name => "tuya_set_retry_delay";
-
-   --  the milliseconds between retries
-   procedure Tuya_Set_Retry_Delay
-     (Dev : Tuya_Device_Ptr;
-      Delay_Ms : Integer);
-
-   function C_tuya_get_retry_limit
-     (Dev : Tuya_Device_Ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_get_retry_limit";
-
-   --  how many times a round trip retries
-   function Tuya_Get_Retry_Limit
-     (Dev : Tuya_Device_Ptr)
-      return Integer;
-
-   function C_tuya_get_retry_delay
-     (Dev : Tuya_Device_Ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_get_retry_delay";
-
-   --  the milliseconds between retries
-   function Tuya_Get_Retry_Delay
-     (Dev : Tuya_Device_Ptr)
-      return Integer;
-
-   --  ---- Session negotiation (required for protocol 3.4+) ----
-
-   function C_tuya_negotiate_session
-     (Dev : Tuya_Device_Ptr;
-      Local_Key : CS.chars_ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_negotiate_session";
-
-   --  negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-   function Tuya_Negotiate_Session
-     (Dev : Tuya_Device_Ptr;
-      Local_Key : String)
-      return Boolean;
-
-   function C_tuya_negotiate_session_start
-     (Dev : Tuya_Device_Ptr;
-      Local_Key : CS.chars_ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_negotiate_session_start";
-
-   --  send the first message of the negotiation
-   function Tuya_Negotiate_Session_Start
-     (Dev : Tuya_Device_Ptr;
-      Local_Key : String)
-      return Boolean;
-
-   function C_tuya_negotiate_session_finalize
-     (Dev : Tuya_Device_Ptr;
-      Buf : System.Address;
-      Size : C.int;
-      Local_Key : CS.chars_ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_negotiate_session_finalize";
-
-   --  finish the negotiation with the device's answer
-   function Tuya_Negotiate_Session_Finalize
-     (Dev : Tuya_Device_Ptr;
-      Buf : Byte_Array;
-      Local_Key : String)
-      return Boolean;
-
-   --  ---- State queries ----
-
-   function C_tuya_get_protocol
-     (Dev : Tuya_Device_Ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_get_protocol";
-
-   --  the protocol version
-   function Tuya_Get_Protocol
-     (Dev : Tuya_Device_Ptr)
-      return Integer;
-
-   function C_tuya_get_session_state
-     (Dev : Tuya_Device_Ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_get_session_state";
-
-   --  the state of the session
-   function Tuya_Get_Session_State
-     (Dev : Tuya_Device_Ptr)
-      return Integer;
-
-   function C_tuya_get_socket_state
-     (Dev : Tuya_Device_Ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_get_socket_state";
-
-   --  the state of the connection
-   function Tuya_Get_Socket_State
-     (Dev : Tuya_Device_Ptr)
-      return Integer;
-
-   function C_tuya_get_last_error
-     (Dev : Tuya_Device_Ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_get_last_error";
-
-   --  the last error of the connection, an errno value
-   function Tuya_Get_Last_Error
-     (Dev : Tuya_Device_Ptr)
-      return Integer;
-
-   function C_tuya_errno
-     (Dev : Tuya_Device_Ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_errno";
-
-   --  the status code of the handle's last failing call, TUYA_OK when it succeeded
-   function Tuya_Errno
-     (Dev : Tuya_Device_Ptr)
-      return Integer;
-
-   --  ---- Async mode ----
-
-   procedure C_tuya_set_async_mode
-     (Dev : Tuya_Device_Ptr;
-      Async : C.C_bool)
-     with Import, Convention => C, External_Name => "tuya_set_async_mode";
-
-   --  make receives return at once when nothing is waiting
-   procedure Tuya_Set_Async_Mode
-     (Dev : Tuya_Device_Ptr;
-      Async : Boolean);
-
-   function C_tuya_is_socket_readable
-     (Dev : Tuya_Device_Ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_is_socket_readable";
-
-   --  whether something is waiting to be read
-   function Tuya_Is_Socket_Readable
-     (Dev : Tuya_Device_Ptr)
-      return Boolean;
-
-   function C_tuya_is_socket_writable
-     (Dev : Tuya_Device_Ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_is_socket_writable";
-
-   --  whether the connection can be written
-   function Tuya_Is_Socket_Writable
-     (Dev : Tuya_Device_Ptr)
-      return Boolean;
-
-   function C_tuya_set_session_ready
-     (Dev : Tuya_Device_Ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_set_session_ready";
-
-   --  mark the session ready (async use, 3.4 and 3.5)
-   function Tuya_Set_Session_Ready
-     (Dev : Tuya_Device_Ptr)
-      return Boolean;
-
-   --  ---- Message building and decoding ----
-
-   function C_tuya_build_message
-     (Dev : Tuya_Device_Ptr;
-      Buf : System.Address;
-      Cmd : C.int;
-      Payload : CS.chars_ptr;
-      Key : CS.chars_ptr)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_build_message";
-
-   --  a frame for CMD carrying PAYLOAD, into BUF
-   function Tuya_Build_Message
-     (Dev : Tuya_Device_Ptr;
-      Buf : out Byte_Array;
-      Cmd : Integer;
-      Payload : String;
-      Key : String)
-      return Integer;
-
-   function C_tuya_decode_message
-     (Dev : Tuya_Device_Ptr;
-      Buf : System.Address;
-      Size : C.int;
-      Key : CS.chars_ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_decode_message";
-
-   --  the payload of the frames in BUF
-   function Tuya_Decode_Message
-     (Dev : Tuya_Device_Ptr;
-      Buf : Byte_Array;
-      Key : String)
-      return String;
-
-   function C_tuya_generate_payload
-     (Dev : Tuya_Device_Ptr;
-      Cmd : C.int;
-      Device_Id : CS.chars_ptr;
-      Datapoints : CS.chars_ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_generate_payload";
-
-   --  the JSON payload of CMD for a device
-   function Tuya_Generate_Payload
-     (Dev : Tuya_Device_Ptr;
-      Cmd : Integer;
-      Device_Id : String;
-      Datapoints : String)
-      return String;
-
-   --  ---- Raw send/receive ----
-
-   function C_tuya_send
-     (Dev : Tuya_Device_Ptr;
-      Buf : System.Address;
-      Size : C.int)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_send";
-
-   --  send bytes as they are
-   function Tuya_Send
-     (Dev : Tuya_Device_Ptr;
-      Buf : Byte_Array)
-      return Integer;
-
-   function C_tuya_receive
-     (Dev : Tuya_Device_Ptr;
-      Buf : System.Address;
-      Maxsize : C.int;
-      Minsize : C.int)
-      return C.int
-     with Import, Convention => C, External_Name => "tuya_receive";
-
-   --  receive bytes as they come
-   function Tuya_Receive
-     (Dev : Tuya_Device_Ptr;
-      Buf : out Byte_Array;
-      Minsize : Integer)
-      return Integer;
-
-   --  ---- High-level round-trip operations ----
-
-   procedure C_tuya_set_device22
-     (Dev : Tuya_Device_Ptr;
-      Null_Dps_Json : CS.chars_ptr)
-     with Import, Convention => C, External_Name => "tuya_set_device22";
-
-   --  poll the data points named (device22 mode), or stop with NULL
-   procedure Tuya_Set_Device22
-     (Dev : Tuya_Device_Ptr;
-      Null_Dps_Json : String);
-
-   function C_tuya_is_device22
-     (Dev : Tuya_Device_Ptr)
-      return C.C_bool
-     with Import, Convention => C, External_Name => "tuya_is_device22";
-
-   --  whether device22 mode is on
-   function Tuya_Is_Device22
-     (Dev : Tuya_Device_Ptr)
-      return Boolean;
-
-   function C_tuya_set_value_bool
-     (Dev : Tuya_Device_Ptr;
-      Dp : C.int;
-      Value : C.C_bool)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_set_value_bool";
-
-   --  set data point DP to a boolean
-   function Tuya_Set_Value_Bool
-     (Dev : Tuya_Device_Ptr;
-      Dp : Integer;
-      Value : Boolean)
-      return String;
-
-   function C_tuya_set_value_int
-     (Dev : Tuya_Device_Ptr;
-      Dp : C.int;
-      Value : C.int)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_set_value_int";
-
-   --  set data point DP to an integer
-   function Tuya_Set_Value_Int
-     (Dev : Tuya_Device_Ptr;
-      Dp : Integer;
-      Value : Integer)
-      return String;
-
-   function C_tuya_set_value_string
-     (Dev : Tuya_Device_Ptr;
-      Dp : C.int;
-      Value : CS.chars_ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_set_value_string";
-
-   --  set data point DP to a string
-   function Tuya_Set_Value_String
-     (Dev : Tuya_Device_Ptr;
-      Dp : Integer;
-      Value : String)
-      return String;
-
-   function C_tuya_set_value_float
-     (Dev : Tuya_Device_Ptr;
-      Dp : C.int;
-      Value : C.double)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_set_value_float";
-
-   --  set data point DP to a number
-   function Tuya_Set_Value_Float
-     (Dev : Tuya_Device_Ptr;
-      Dp : Integer;
-      Value : Long_Float)
-      return String;
-
-   function C_tuya_turn_on
-     (Dev : Tuya_Device_Ptr;
-      Switch_Dp : C.int)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_turn_on";
-
-   --  set the switch data point to true
-   function Tuya_Turn_On
-     (Dev : Tuya_Device_Ptr;
-      Switch_Dp : Integer)
-      return String;
-
-   function C_tuya_turn_off
-     (Dev : Tuya_Device_Ptr;
-      Switch_Dp : C.int)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_turn_off";
-
-   --  set the switch data point to false
-   function Tuya_Turn_Off
-     (Dev : Tuya_Device_Ptr;
-      Switch_Dp : Integer)
-      return String;
-
-   function C_tuya_status
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_status";
-
-   --  the device's data points
-   function Tuya_Status
-     (Dev : Tuya_Device_Ptr)
-      return String;
-
-   function C_tuya_heartbeat
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_heartbeat";
-
-   --  send a heartbeat
-   function Tuya_Heartbeat
-     (Dev : Tuya_Device_Ptr)
-      return String;
-
-   --  ---- Memory management ----
-
-   procedure C_tuya_free_string
-     (Str : CS.chars_ptr)
-     with Import, Convention => C, External_Name => "tuya_free_string";
-
-   --  free a string the library returned to the caller
-   procedure Tuya_Free_String
-     (Str : String);
-
-   --  ---- Configuration files ----
-
-   function C_tuya_conf_load
-     (Path : CS.chars_ptr)
-      return Tuya_Conf_Ptr
-     with Import, Convention => C, External_Name => "tuya_conf_load";
-
-   --  read seatuya.conf at PATH
-   function Tuya_Conf_Load
-     (Path : String)
-      return Tuya_Conf_Ptr;
-
-   function C_tuya_conf_load_tinytuya
-     (Path : CS.chars_ptr)
-      return Tuya_Conf_Ptr
-     with Import, Convention => C, External_Name => "tuya_conf_load_tinytuya";
-
-   --  read tinytuya.json at PATH
-   function Tuya_Conf_Load_Tinytuya
-     (Path : String)
-      return Tuya_Conf_Ptr;
-
-   function C_tuya_conf_error
-     (Conf : Tuya_Conf_Ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_conf_error";
-
-   --  why the file was not read, or NULL
-   function Tuya_Conf_Error
-     (Conf : Tuya_Conf_Ptr)
-      return String;
-
-   function C_tuya_conf_get
-     (Conf : Tuya_Conf_Ptr;
-      Table : CS.chars_ptr;
-      Key : CS.chars_ptr)
-      return CS.chars_ptr
-     with Import, Convention => C, External_Name => "tuya_conf_get";
-
-   --  the value of KEY in [TABLE]
-   function Tuya_Conf_Get
-     (Conf : Tuya_Conf_Ptr;
-      Table : String;
-      Key : String)
-      return String;
-
-   procedure C_tuya_conf_free
-     (Conf : Tuya_Conf_Ptr)
-     with Import, Convention => C, External_Name => "tuya_conf_free";
-
-   --  free the handle
-   procedure Tuya_Conf_Free
-     (Conf : Tuya_Conf_Ptr);
-
    --  ---- Constants ----
-
-   --  ---- The 0.2.0 interface: rules ----
 
    --  ---- Protocol names ----
 
@@ -931,6 +363,20 @@ package Seatuya_FFI is
       Proto : Integer)
       return Integer;
 
+   function C_tuya_set_credentials
+     (Dev : Tuya_Device_Ptr;
+      Device_Id : CS.chars_ptr;
+      Local_Key : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_set_credentials";
+
+   --  set the device id and local key
+   function Tuya_Set_Credentials
+     (Dev : Tuya_Device_Ptr;
+      Device_Id : String;
+      Local_Key : String)
+      return Integer;
+
    function C_tuya_device_id
      (Dev : Tuya_Device_Ptr)
       return CS.chars_ptr
@@ -991,6 +437,16 @@ package Seatuya_FFI is
      (Dev : Tuya_Device_Ptr)
       return Integer;
 
+   function C_tuya_errno
+     (Dev : Tuya_Device_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_errno";
+
+   --  the status code of the handle's last failing call, TUYA_OK when it succeeded
+   function Tuya_Errno
+     (Dev : Tuya_Device_Ptr)
+      return Integer;
+
    --  ---- Connection ----
 
    function C_tuya_connect_port
@@ -1016,6 +472,14 @@ package Seatuya_FFI is
    function Tuya_Connect_Resume
      (Dev : Tuya_Device_Ptr)
       return Integer;
+
+   procedure C_tuya_disconnect
+     (Dev : Tuya_Device_Ptr)
+     with Import, Convention => C, External_Name => "tuya_disconnect";
+
+   --  close the connection
+   procedure Tuya_Disconnect
+     (Dev : Tuya_Device_Ptr);
 
    function C_tuya_reconnect_rc
      (Dev : Tuya_Device_Ptr)
@@ -1107,7 +571,7 @@ package Seatuya_FFI is
       Enable : Integer)
       return Integer;
 
-   --  ---- Poll set (device22) ----
+   --  ---- device22 ----
 
    function C_tuya_set_poll_dps
      (Dev : Tuya_Device_Ptr;
@@ -1121,6 +585,26 @@ package Seatuya_FFI is
      (Dev : Tuya_Device_Ptr;
       Dps : Uint16_Array)
       return Integer;
+
+   procedure C_tuya_set_device22
+     (Dev : Tuya_Device_Ptr;
+      Null_Dps_Json : CS.chars_ptr)
+     with Import, Convention => C, External_Name => "tuya_set_device22";
+
+   --  poll the data points named (device22 mode), or stop with NULL
+   procedure Tuya_Set_Device22
+     (Dev : Tuya_Device_Ptr;
+      Null_Dps_Json : String);
+
+   function C_tuya_is_device22
+     (Dev : Tuya_Device_Ptr)
+      return C.C_bool
+     with Import, Convention => C, External_Name => "tuya_is_device22";
+
+   --  whether device22 mode is on
+   function Tuya_Is_Device22
+     (Dev : Tuya_Device_Ptr)
+      return Boolean;
 
    --  ---- Data points ----
 
@@ -1508,6 +992,60 @@ package Seatuya_FFI is
      (Dev : Tuya_Device_Ptr;
       In_Arg : Byte_Array)
       return Integer;
+
+   --  ---- Configuration files ----
+
+   function C_tuya_conf_load
+     (Path : CS.chars_ptr)
+      return Tuya_Conf_Ptr
+     with Import, Convention => C, External_Name => "tuya_conf_load";
+
+   --  read seatuya.conf at PATH
+   function Tuya_Conf_Load
+     (Path : String)
+      return Tuya_Conf_Ptr;
+
+   function C_tuya_conf_load_tinytuya
+     (Path : CS.chars_ptr)
+      return Tuya_Conf_Ptr
+     with Import, Convention => C, External_Name => "tuya_conf_load_tinytuya";
+
+   --  read tinytuya.json at PATH
+   function Tuya_Conf_Load_Tinytuya
+     (Path : String)
+      return Tuya_Conf_Ptr;
+
+   function C_tuya_conf_error
+     (Conf : Tuya_Conf_Ptr)
+      return CS.chars_ptr
+     with Import, Convention => C, External_Name => "tuya_conf_error";
+
+   --  why the file was not read, or NULL
+   function Tuya_Conf_Error
+     (Conf : Tuya_Conf_Ptr)
+      return String;
+
+   function C_tuya_conf_get
+     (Conf : Tuya_Conf_Ptr;
+      Table : CS.chars_ptr;
+      Key : CS.chars_ptr)
+      return CS.chars_ptr
+     with Import, Convention => C, External_Name => "tuya_conf_get";
+
+   --  the value of KEY in [TABLE]
+   function Tuya_Conf_Get
+     (Conf : Tuya_Conf_Ptr;
+      Table : String;
+      Key : String)
+      return String;
+
+   procedure C_tuya_conf_free
+     (Conf : Tuya_Conf_Ptr)
+     with Import, Convention => C, External_Name => "tuya_conf_free";
+
+   --  free the handle
+   procedure Tuya_Conf_Free
+     (Conf : Tuya_Conf_Ptr);
 
 private
 

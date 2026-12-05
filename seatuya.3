@@ -13,96 +13,10 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int tuya_errno(const tuya_device_t *" dev ");"
 .PP
-.BI "tuya_device_t *tuya_create(const char *" device_id ","
-.BI "    const char *" address ", const char *" local_key ","
-.BI "    const char *" version ");"
-.br
-.BI "tuya_device_t *tuya_alloc(const char *" version ");"
-.br
-.BI "void tuya_destroy(tuya_device_t *" dev ");"
-.PP
 .BI "int tuya_set_credentials(tuya_device_t *" dev ","
 .BI "    const char *" device_id ", const char *" local_key ");"
-.br
-.BI "const char *tuya_get_device_id(tuya_device_t *" dev ");"
-.br
-.BI "const char *tuya_get_local_key(tuya_device_t *" dev ");"
-.br
-.BI "const char *tuya_get_ip(tuya_device_t *" dev ");"
 .PP
-.BI "bool tuya_connect(tuya_device_t *" dev ", const char *" hostname ");"
-.br
 .BI "void tuya_disconnect(tuya_device_t *" dev ");"
-.br
-.BI "bool tuya_is_connected(tuya_device_t *" dev ");"
-.br
-.BI "bool tuya_reconnect(tuya_device_t *" dev ");"
-.PP
-.BI "void tuya_set_retry_limit(tuya_device_t *" dev ", int " limit ");"
-.br
-.BI "void tuya_set_retry_delay(tuya_device_t *" dev ", int " delay_ms ");"
-.br
-.BI "int tuya_get_retry_limit(tuya_device_t *" dev ");"
-.br
-.BI "int tuya_get_retry_delay(tuya_device_t *" dev ");"
-.PP
-.BI "bool tuya_negotiate_session(tuya_device_t *" dev ", const char *" key ");"
-.br
-.BI "bool tuya_negotiate_session_start(tuya_device_t *" dev ", const char *" key ");"
-.br
-.BI "bool tuya_negotiate_session_finalize(tuya_device_t *" dev ","
-.BI "    unsigned char *" buf ", int " size ", const char *" key ");"
-.PP
-.BI "char *tuya_set_value_bool(tuya_device_t *" dev ", int " dp ", bool " value ");"
-.br
-.BI "char *tuya_set_value_int(tuya_device_t *" dev ", int " dp ", int " value ");"
-.br
-.BI "char *tuya_set_value_string(tuya_device_t *" dev ", int " dp ","
-.BI "    const char *" value ");"
-.br
-.BI "char *tuya_set_value_float(tuya_device_t *" dev ", int " dp ","
-.BI "    double " value ");"
-.PP
-.BI "char *tuya_turn_on(tuya_device_t *" dev ", int " switch_dp ");"
-.br
-.BI "char *tuya_turn_off(tuya_device_t *" dev ", int " switch_dp ");"
-.br
-.BI "char *tuya_status(tuya_device_t *" dev ");"
-.br
-.BI "char *tuya_heartbeat(tuya_device_t *" dev ");"
-.PP
-.BI "int tuya_build_message(tuya_device_t *" dev ", unsigned char *" buf ","
-.BI "    enum tuya_command " cmd ", const char *" payload ", const char *" key ");"
-.br
-.BI "char *tuya_decode_message(tuya_device_t *" dev ", unsigned char *" buf ","
-.BI "    int " size ", const char *" key ");"
-.br
-.BI "char *tuya_generate_payload(tuya_device_t *" dev ","
-.BI "    enum tuya_command " cmd ", const char *" device_id ","
-.BI "    const char *" datapoints ");"
-.PP
-.BI "int tuya_send(tuya_device_t *" dev ", unsigned char *" buf ", int " size ");"
-.br
-.BI "int tuya_receive(tuya_device_t *" dev ", unsigned char *" buf ","
-.BI "    int " maxsize ", int " minsize ");"
-.PP
-.BI "void tuya_free_string(char *" str ");"
-.PP
-.BI "void tuya_set_async_mode(tuya_device_t *" dev ", bool " async ");"
-.br
-.BI "bool tuya_is_socket_readable(tuya_device_t *" dev ");"
-.br
-.BI "bool tuya_is_socket_writable(tuya_device_t *" dev ");"
-.br
-.BI "bool tuya_set_session_ready(tuya_device_t *" dev ");"
-.PP
-.BI "enum tuya_protocol tuya_get_protocol(tuya_device_t *" dev ");"
-.br
-.BI "enum tuya_session_state tuya_get_session_state(tuya_device_t *" dev ");"
-.br
-.BI "enum tuya_socket_state tuya_get_socket_state(tuya_device_t *" dev ");"
-.br
-.BI "int tuya_get_last_error(tuya_device_t *" dev ");"
 .PP
 .BI "tuya_conf_t *tuya_conf_load(const char *" path ");"
 .br
@@ -161,6 +75,10 @@ seatuya \- C library for local control of Tuya smart devices
 .BI "int tuya_set_nonblocking(tuya_device_t *" dev ", int " enable ");"
 .br
 .BI "int tuya_set_poll_dps(tuya_device_t *" dev ", const uint16_t *" dps ", int " n ");"
+.br
+.BI "void tuya_set_device22(tuya_device_t *" dev ", const char *" null_dps_json ");"
+.br
+.BI "bool tuya_is_device22(const tuya_device_t *" dev ");"
 .PP
 .BI "int tuya_refresh(tuya_device_t *" dev ");"
 .br
@@ -232,37 +150,40 @@ is a C library with a stable C ABI for communicating with Tuya / Smart Life
 devices on the local network, supporting protocol versions 3.1, 3.3,
 3.4, and 3.5.
 .PP
-The API has two tiers:
-.TP
-.B High-level (recommended)
-Store credentials once with
-.BR tuya_set_credentials (),
-then use
-.BR tuya_set_value_bool (),
-.BR tuya_set_value_int (),
-.BR tuya_turn_on (),
-.BR tuya_status (),
-etc.
-Each call performs a complete round-trip (generate payload, encrypt,
-send, receive, decrypt) and returns a malloc'd JSON response string.
-.TP
-.B Low-level
-.BR tuya_generate_payload (),
-.BR tuya_build_message (),
-.BR tuya_send (),
-.BR tuya_receive (),
+A device is a handle,
+.BR tuya_device_t ,
+opaque to the caller.
+.BR tuya_open ()
+makes one and connects it;
+.BR tuya_refresh ()
+asks the device for its data points, which the handle keeps and the
+.BR tuya_dp_* ()
+accessors read;
+.BR tuya_set_bool ()
+and its kin write one data point, and
+.BR tuya_write_begin ()
+to
+.BR tuya_write_commit ()
+several in one frame;
+.BR tuya_free ()
+lets it go.
+Below them,
+.BR tuya_frame_build (),
+.BR tuya_send_raw (),
+.BR tuya_recv_frame ()
 and
-.BR tuya_decode_message ()
-give full control over each step.
-Useful for pipelining, async workflows, or custom command types.
+.BR tuya_frame_decode ()
+give each step of an exchange to the caller.
 .PP
-The calls that came in with 0.2.0 return an int status code,
+A call that can fail returns an int status code,
 .B TUYA_OK
 (0) or a negative
 .BR TUYA_ERR_ *
 (see
 .BR "Status codes" ),
-and keep the code of the last failure on the handle.
+and keeps the code of the last failure on the handle.
+Every string a call returns belongs to the handle or is static: nothing
+is the caller's to free.
 .SS Status codes
 .BR tuya_errstr ()
 gives the words for a status code, e.g. "timed out", in static
@@ -272,7 +193,7 @@ gives the code of the last call on the handle that failed, or
 .B TUYA_OK
 when the last call succeeded.
 .BR tuya_abi_version ()
-gives the ABI generation, now 1: it is raised only when a symbol changes
+gives the ABI generation, now 2: it is raised only when a symbol changes
 meaning or goes, so a binding may check it when it loads.
 The codes (enum tuya_err):
 .TP
@@ -317,140 +238,7 @@ the caller's buffer is too small.
 .TP
 .BR TUYA_ERR_AGAIN " (\-13)"
 non-blocking, and nothing yet: try again later.
-.SS Lifecycle
-.BR tuya_create ()
-creates a device handle, stores credentials, connects, and
-negotiates the session -- the full setup in one call.
-Returns NULL on failure.
-This is equivalent to tinytuya's
-.B Device(dev_id, address, local_key, version)
-constructor.
-.PP
-.BR tuya_alloc ()
-allocates a device handle without connecting (for incremental
-setup with separate
-.BR tuya_set_credentials ()
-and
-.BR tuya_connect ()
-calls).
-Returns NULL on invalid version.
-.PP
-The handle must be freed with
-.BR tuya_destroy ().
-.SS Credentials
-.BR tuya_set_credentials ()
-stores the device_id and local_key on the handle.
-These are required by all high-level round-trip functions.
-.BR tuya_get_device_id (),
-.BR tuya_get_local_key (),
-and
-.BR tuya_get_ip ()
-return the stored values (internal pointers -- do not free).
-.SS Connection
-.BR tuya_connect ()
-opens a TCP connection to the device on port 6668 and stores the
-IP internally for later use by
-.BR tuya_reconnect ().
-For protocol 3.4 and above, call
-.BR tuya_negotiate_session ()
-after connecting to establish an encrypted session.
-For 3.1 and 3.3, session negotiation is a no-op.
-.PP
-.BR tuya_reconnect ()
-re-establishes a dropped connection using the stored IP and
-local_key.  For protocol 3.4+, it also re-negotiates the session.
-If already connected, it returns immediately.
-.SS Connection retry
-All high-level round-trip operations
-.RB ( tuya_set_value_bool (),
-.BR tuya_status (),
-etc.) automatically retry on socket timeout or network error:
-disconnect, wait, reconnect, and resend the same message.
-This matches tinytuya's
-.B _send_receive()
-behavior.
-.PP
-.BR tuya_set_retry_limit ()
-sets the maximum number of retries (default 5).
-.BR tuya_set_retry_delay ()
-sets the delay between retries in milliseconds (default 100).
-.BR tuya_get_retry_limit ()
-and
-.BR tuya_get_retry_delay ()
-return the current settings.
-Setting the retry limit to 0 disables retry.
-.SS High-level operations
-.BR tuya_set_value_bool (),
-.BR tuya_set_value_int (),
-.BR tuya_set_value_string (),
-and
-.BR tuya_set_value_float ()
-set a single data point on the device.
-Each performs the full round-trip and returns a malloc'd JSON
-response string, or NULL on error.
-.PP
-.BR tuya_turn_on ()
-and
-.BR tuya_turn_off ()
-are convenience wrappers that set a boolean data point to true
-or false.
-.PP
-.BR tuya_status ()
-queries all data points from the device.
-.PP
-.BR tuya_heartbeat ()
-sends a heartbeat to the device.
-.PP
-All returned strings must be freed with
-.BR tuya_free_string ().
-.SS Async mode
-By default, receive calls block.
-.BR tuya_set_async_mode ()
-enables non-blocking operation.
-When async mode is on,
-.BR tuya_receive ()
-returns immediately with \-1 if no data is available, and
-.BR tuya_is_socket_readable ()
-can be used to poll.
-For protocol 3.4+, call
-.BR tuya_set_session_ready ()
-after async negotiation completes.
-.SS Session negotiation
-Protocol versions 3.4 and 3.5 require a key-exchange handshake before
-encrypted communication can begin.
-.BR tuya_negotiate_session ()
-performs this in a single blocking call.
-For async workflows, use
-.BR tuya_negotiate_session_start ()
-to send the initial handshake, then call
-.BR tuya_negotiate_session_finalize ()
-with the device's response.
-.SS Low-level messages
-.BR tuya_build_message ()
-encrypts and frames a JSON payload for transmission.
-.BR tuya_decode_message ()
-decrypts a received response.
-Both require the device's local encryption key (a 16-byte hex string
-from the Tuya cloud).
-.PP
-.BR tuya_generate_payload ()
-builds the JSON payload structure expected by the device for a given
-command and set of data points.
-.PP
-Strings returned by
-.BR tuya_decode_message ()
-and
-.BR tuya_generate_payload ()
-are heap-allocated and must be freed with
-.BR tuya_free_string ().
-.SS State queries
-.BR tuya_get_protocol (),
-.BR tuya_get_session_state (),
-.BR tuya_get_socket_state (),
-and
-.BR tuya_get_last_error ()
-return the current state of the device handle.
-.SS Handles (0.2.0)
+.SS Handles
 .BR tuya_new ()
 puts a new handle for protocol
 .I proto
@@ -475,9 +263,15 @@ fails, usually with
 .BR TUYA_ERR_TIMEOUT :
 a device drops a handshake it cannot read and does not answer it.
 .BR tuya_free ()
-disconnects and frees the handle (v1's
-.BR tuya_destroy ()
-under its 0.2.0 name).
+disconnects and frees the handle.
+.BR tuya_set_credentials ()
+stores the device id and the local key on a handle before it
+connects:
+.BR TUYA_OK ,
+or
+.B TUYA_ERR_INVAL
+when an argument is missing, the device id is 32 characters or more,
+or the key is not 16 characters; the credentials it had are kept.
 .BR tuya_protocol_parse ()
 reads "3.1" to "3.5" into an
 .BR "enum tuya_protocol" ,
@@ -498,7 +292,7 @@ give the handle's own strings, or NULL when not set;
 and
 .BR tuya_socket ()
 its protocol and the states of its session and socket.
-.SS Connection (0.2.0)
+.SS Connection
 .BR tuya_connect_port ()
 resolves
 .IR host ,
@@ -520,7 +314,7 @@ is writable and call
 gives the socket for an event loop, or \-1 when not connected; it
 belongs to the handle, and is never closed, read or written by the
 caller.
-.SS Timing and retry (0.2.0)
+.SS Timing and retry
 .BR tuya_set_timeout ()
 sets the deadline of a round trip in milliseconds
 (default
@@ -547,10 +341,20 @@ instead.
 gives the
 .I n
 data points a device22 status query asks for (copied; NULL and 0 clear
-them); v1's
+them);
 .BR tuya_set_device22 ()
-takes them as JSON and switches device22 on.
-.SS Data points (0.2.0)
+takes them as JSON,
+.IR {"101":null,"102":null} ,
+and switches device22 on: firmware found on many devices with
+22-character ids, which reports 3.3 but ignores DP_QUERY and CONTROL,
+so that queries and writes go out as CONTROL_NEW (tinytuya's
+dev_type="device22").
+NULL switches it off;
+.BR tuya_is_device22 ()
+says whether it is on.
+There is no reliable way to detect such firmware: switch it on for
+the devices that need it.
+.SS Data points
 .BR tuya_refresh ()
 asks the device for its data points and keeps them on the handle,
 replacing what it held;
@@ -595,7 +399,7 @@ gives the set as the device sent it, JSON, for a caller with a parser
 of its own.
 None of these strings is the caller's to free; each lasts until the next
 call on the handle that is not an accessor.
-.SS Writing data points (0.2.0)
+.SS Writing data points
 .BR tuya_write_begin ()
 opens a batch;
 .BR tuya_write_bool (),
@@ -613,9 +417,7 @@ drops the batch and sends nothing, and a begin drops one left open.
 A write with no batch open returns
 .BR TUYA_ERR_STATE .
 .BR tuya_write_double ()
-writes the number as v1's
-.BR tuya_set_value_float ()
-did (%g, six significant digits, a point in every locale) and refuses
+writes the number with %g (six significant digits, a point in every locale) and refuses
 one that is not finite
 .RB ( TUYA_ERR_INVAL ).
 .BR tuya_set_bool (),
@@ -624,7 +426,7 @@ one that is not finite
 and
 .BR tuya_set_double ()
 write one data point: begin, write, commit.
-.SS Raw frames (0.2.0)
+.SS Raw frames
 For commands this API does not model, replaying captures, and tests;
 the key is always the handle's, and no frame is longer than
 .B TUYA_MAX_FRAME
@@ -674,7 +476,7 @@ are not traced.
 .I cb
 runs inside the call on the handle and must not call the library on it;
 NULL turns the trace off.
-.SS The handshake, step by step (0.2.0)
+.SS The handshake, step by step
 For diagnosis, the 3.4 and 3.5 handshake that
 .BR tuya_connect_port ()
 does in one call, a step at a time, so that a device that does not
@@ -770,144 +572,65 @@ offers the same as
 .B tuya:conf-get
 (nil for no table or no value) and
 .BR tuya:conf-free .
-.SH THE ORIGINAL CALLS AND THE 0.2.0 FORMS
-The original calls are part of the API, as they always were.
-For most of them 0.2.0 adds a second form, which returns a status code
-and keeps its strings in the handle; the table gives it.
-Two differences matter: the buffer
-.BR tuya_build_message ()
-fills is at most 1024 bytes, too small for some 3.5 frames
-.RB ( tuya_frame_build ()
-takes
-.BR TUYA_MAX_FRAME ),
-and
-.BR tuya_connect_port ()
-does the session negotiation the
-.BR tuya_negotiate_session* ()
-calls do by hand.
-With no second form:
-.BR tuya_version (),
-.BR tuya_set_credentials (),
-.BR tuya_disconnect (),
-.BR tuya_set_device22 ()
+.SH RETURN VALUES
+A call that can fail returns
+.B TUYA_OK
+(0) or a negative
+.BR TUYA_ERR_ *
+code; a call that moves bytes or builds a frame returns its length, or
+such a code.
+.BR tuya_readable (),
+.BR tuya_writable ()
 and
 .BR tuya_is_device22 ()
-(device22 is switched on and off with them; its poll set is also given
-by
-.BR tuya_set_poll_dps ()),
-and the
-.BR tuya_conf_* ()
-calls.
-Each original call and its 0.2.0 form:
-.TS
-l l.
-tuya_create	tuya_open
-tuya_alloc	tuya_new
-tuya_destroy	tuya_free
-tuya_get_device_id	tuya_device_id
-tuya_get_local_key	tuya_local_key
-tuya_get_ip	tuya_host
-tuya_connect	tuya_connect_port
-tuya_is_connected	tuya_fd (\-1 when not connected)
-tuya_reconnect	tuya_reconnect_rc
-tuya_set_retry_limit, _delay	tuya_set_retry
-tuya_get_retry_limit	tuya_retry_limit
-tuya_get_retry_delay	tuya_retry_delay
-tuya_negotiate_session*	tuya_connect_port (it negotiates)
-tuya_set_session_ready	tuya_connect_port
-tuya_get_protocol	tuya_protocol
-tuya_get_session_state	tuya_session
-tuya_get_socket_state	tuya_socket
-tuya_get_last_error	tuya_errno
-tuya_set_async_mode	tuya_set_nonblocking
-tuya_is_socket_readable	tuya_readable
-tuya_is_socket_writable	tuya_writable
-tuya_build_message	tuya_frame_build
-tuya_decode_message	tuya_frame_decode
-tuya_generate_payload	tuya_frame_build, payload NULL
-tuya_send	tuya_send_raw
-tuya_receive	tuya_recv_frame
-tuya_set_value_bool	tuya_set_bool
-tuya_set_value_int	tuya_set_int
-tuya_set_value_string	tuya_set_str
-tuya_set_value_float	tuya_set_double
-tuya_turn_on, tuya_turn_off	tuya_set_bool
-tuya_status	tuya_refresh, tuya_dp_*
-tuya_heartbeat	tuya_ping
-tuya_free_string	(v1's strings only)
-.TE
-.SH RETURN VALUES
-.BR tuya_connect (),
-.BR tuya_reconnect (),
-.BR tuya_negotiate_session (),
-and related session functions return
-.B true
-on success and
-.B false
-on failure.
-.PP
-.BR tuya_set_value_bool (),
-.BR tuya_set_value_int (),
-.BR tuya_set_value_string (),
-.BR tuya_set_value_float (),
-.BR tuya_turn_on (),
-.BR tuya_turn_off (),
-.BR tuya_status (),
-and
-.BR tuya_heartbeat ()
-return a malloc'd JSON string on success, or NULL on error.
-.PP
-.BR tuya_build_message ()
-returns the message size in bytes, or \-1 on error.
-.PP
-.BR tuya_send ()
-and
-.BR tuya_receive ()
-return byte counts, or \-1 on error.
-.PP
-.BR tuya_set_credentials ()
-returns 0, or \-1 when an argument is missing, the device id is 32
-characters or more, or the key is not 16 characters; the credentials it
-had are kept.
+return 1 (true) or 0.
+An accessor that finds nothing returns NULL, \-1 or 0, as its
+description says.
 .SH EXAMPLES
-Connect to a device and turn on data point 1 (high-level API):
+Connect to a device, read its data points and turn on data point 1:
 .PP
 .RS
 .nf
-tuya_device_t *d = tuya_create(device_id, "192.168.1.100", local_key, "3.4");
+enum tuya_protocol proto;
+tuya_device_t *d;
+int rc;
 
-char *resp = tuya_turn_on(d, 1);
-printf("%s\\n", resp);
-tuya_free_string(resp);
-
-resp = tuya_status(d);
-printf("%s\\n", resp);
-tuya_free_string(resp);
-
-tuya_destroy(d);
+tuya_protocol_parse("3.4", &proto);
+rc = tuya_open(&d, device_id, "192.168.1.50", local_key, proto);
+if (rc != TUYA_OK) {
+	fprintf(stderr, "open: %s\en", tuya_errstr(rc));
+	return 1;
+}
+if (tuya_refresh(d) == TUYA_OK)
+	for (int i = 0; i < tuya_dp_count(d); i++)
+		printf("%u: %s\en", tuya_dp_id_at(d, i), tuya_dp_str_at(d, i));
+rc = tuya_set_bool(d, 1, 1);
+printf("%s\en", rc == TUYA_OK ? tuya_status_json(d) : tuya_errstr(rc));
+tuya_free(d);
 .fi
 .RE
 .PP
-The same using the low-level API:
+The same write, step by step:
 .PP
 .RS
 .nf
-tuya_device_t *d = tuya_alloc("3.4");
-tuya_connect(d, "192.168.1.100");
-tuya_negotiate_session(d, local_key);
+unsigned char buf[TUYA_MAX_FRAME];
+int n;
 
-char *payload = tuya_generate_payload(d, TUYA_CMD_CONTROL, device_id, "{\\"1\\":true}");
-unsigned char buf[1024];
-int n = tuya_build_message(d, buf, TUYA_CMD_CONTROL, payload, local_key);
-tuya_free_string(payload);
-
-tuya_send(d, buf, n);
-n = tuya_receive(d, buf, sizeof buf, 0);
-char *response = tuya_decode_message(d, buf, n, local_key);
-printf("%s\\n", response);
-tuya_free_string(response);
-
-tuya_destroy(d);
+tuya_new(&d, proto);
+tuya_set_credentials(d, device_id, local_key);
+tuya_connect_port(d, "192.168.1.50", 0);   /* negotiates in 3.4, 3.5 */
+tuya_write_begin(d);
+tuya_write_bool(d, 1, 1);
+n = tuya_frame_build(d, TUYA_CMD_CONTROL_NEW,
+    "{\e"protocol\e":5,\e"t\e":1764800000,\e"data\e":{\e"dps\e":{\e"1\e":true}}}",
+    buf, sizeof buf);
+tuya_write_abort(d);
+tuya_send_raw(d, buf, n);
+n = tuya_recv_frame(d, buf, sizeof buf, 0);
+if (n > 0 && tuya_frame_decode(d, buf, n) == TUYA_OK)
+	printf("%s\en", tuya_status_json(d));
+tuya_free(d);
 .fi
 .RE
 .PP
@@ -1002,9 +725,6 @@ round-trip operations.
 .TP
 .B TUYA_DEFAULT_PORT
 6668 (Tuya local protocol port).
-.TP
-.B TUYA_RECOMMENDED_BUFSIZE
-1024 bytes.
 .TP
 .B TUYA_DEFAULT_RETRY_LIMIT
 5 (number of reconnect attempts on transport failure).

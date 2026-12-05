@@ -17,7 +17,7 @@ const koffi = require('koffi');
 
 const lib = koffi.load(process.env.SEATUYA_LIB ||
   (process.platform === 'darwin' ? 'libseatuya.dylib' :
-   process.platform === 'win32' ? 'seatuya.dll' : 'libseatuya.so.0'));
+   process.platform === 'win32' ? 'seatuya.dll' : 'libseatuya.so.2'));
 const c = {};
 
 // callbacks, kept alive while they are set: "call address" -> registered
@@ -43,16 +43,6 @@ function _copy(p, n) {
 koffi.opaque('tuya_device_t');
 
 koffi.opaque('tuya_conf_t');
-
-c.tuya_free_string = lib.func('void tuya_free_string(void *)');
-
-// a string the caller frees: copied, then freed
-function _take(p) {
-  if (p === null) return null;
-  const s = koffi.decode(p, 'char', -1);
-  c.tuya_free_string(p);
-  return s;
-}
 
 // enum tuya_err
 const TUYA_OK = 0;
@@ -226,8 +216,6 @@ const SocketState = Object.freeze({
 
 const TUYA_DEFAULT_PORT = 6668;
 
-const TUYA_RECOMMENDED_BUFSIZE = 1024;
-
 const TUYA_DEFAULT_RETRY_LIMIT = 5;
 
 const TUYA_DEFAULT_RETRY_DELAY_MS = 100;
@@ -289,6 +277,8 @@ function tuya_errstr(err) {
   return r;
 }
 
+// ---- Rules ----
+
 // ---- Tuya command types ----
 
 // ---- Protocol versions ----
@@ -299,424 +289,7 @@ function tuya_errstr(err) {
 
 // ---- Opaque device handle ----
 
-// ---- Lifecycle ----
-
-c.tuya_create = lib.func('tuya_device_t *tuya_create(const char *, const char *, const char *, const char *)');
-
-/** a handle for a device, connected and its session negotiated */
-function tuya_create(device_id, address, local_key, version) {
-  let r = c.tuya_create(device_id, address, local_key, version);
-  if (r === null) return null;
-  return r;
-}
-
-c.tuya_alloc = lib.func('tuya_device_t *tuya_alloc(const char *)');
-
-/** a handle for a device that speaks VERSION, not connected */
-function tuya_alloc(version) {
-  let r = c.tuya_alloc(version);
-  if (r === null) return null;
-  return r;
-}
-
-c.tuya_destroy = lib.func('void tuya_destroy(tuya_device_t *)');
-
-/** disconnect and free the handle */
-function tuya_destroy(dev) {
-  c.tuya_destroy(dev);
-}
-
-// ---- Credentials ----
-
-c.tuya_set_credentials = lib.func('int tuya_set_credentials(tuya_device_t *, const char *, const char *)');
-
-/** set the device id and local key */
-function tuya_set_credentials(dev, device_id, local_key) {
-  let r = c.tuya_set_credentials(dev, device_id, local_key);
-  return r;
-}
-
-c.tuya_get_device_id = lib.func('const char *tuya_get_device_id(tuya_device_t *)');
-
-/** the device id set */
-function tuya_get_device_id(dev) {
-  let r = c.tuya_get_device_id(dev);
-  return r;
-}
-
-c.tuya_get_local_key = lib.func('const char *tuya_get_local_key(tuya_device_t *)');
-
-/** the local key set */
-function tuya_get_local_key(dev) {
-  let r = c.tuya_get_local_key(dev);
-  return r;
-}
-
-c.tuya_get_ip = lib.func('const char *tuya_get_ip(tuya_device_t *)');
-
-/** the address connected to */
-function tuya_get_ip(dev) {
-  let r = c.tuya_get_ip(dev);
-  return r;
-}
-
-// ---- Connection ----
-
-c.tuya_connect = lib.func('bool tuya_connect(tuya_device_t *, const char *)');
-
-/** connect to the device at HOSTNAME, port 6668 */
-function tuya_connect(dev, hostname) {
-  let r = c.tuya_connect(dev, hostname);
-  return r;
-}
-
-c.tuya_disconnect = lib.func('void tuya_disconnect(tuya_device_t *)');
-
-/** close the connection */
-function tuya_disconnect(dev) {
-  c.tuya_disconnect(dev);
-}
-
-c.tuya_is_connected = lib.func('bool tuya_is_connected(tuya_device_t *)');
-
-/** whether it is connected */
-function tuya_is_connected(dev) {
-  let r = c.tuya_is_connected(dev);
-  return r;
-}
-
-c.tuya_reconnect = lib.func('bool tuya_reconnect(tuya_device_t *)');
-
-/** connect again, and negotiate the session again in 3.4 and 3.5 */
-function tuya_reconnect(dev) {
-  let r = c.tuya_reconnect(dev);
-  return r;
-}
-
-c.tuya_set_retry_limit = lib.func('void tuya_set_retry_limit(tuya_device_t *, int)');
-
-/** how many times a round trip retries */
-function tuya_set_retry_limit(dev, limit) {
-  c.tuya_set_retry_limit(dev, limit);
-}
-
-c.tuya_set_retry_delay = lib.func('void tuya_set_retry_delay(tuya_device_t *, int)');
-
-/** the milliseconds between retries */
-function tuya_set_retry_delay(dev, delay_ms) {
-  c.tuya_set_retry_delay(dev, delay_ms);
-}
-
-c.tuya_get_retry_limit = lib.func('int tuya_get_retry_limit(tuya_device_t *)');
-
-/** how many times a round trip retries */
-function tuya_get_retry_limit(dev) {
-  let r = c.tuya_get_retry_limit(dev);
-  return r;
-}
-
-c.tuya_get_retry_delay = lib.func('int tuya_get_retry_delay(tuya_device_t *)');
-
-/** the milliseconds between retries */
-function tuya_get_retry_delay(dev) {
-  let r = c.tuya_get_retry_delay(dev);
-  return r;
-}
-
-// ---- Session negotiation (required for protocol 3.4+) ----
-
-c.tuya_negotiate_session = lib.func('bool tuya_negotiate_session(tuya_device_t *, const char *)');
-
-/** negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3) */
-function tuya_negotiate_session(dev, local_key) {
-  let r = c.tuya_negotiate_session(dev, local_key);
-  return r;
-}
-
-c.tuya_negotiate_session_start = lib.func('bool tuya_negotiate_session_start(tuya_device_t *, const char *)');
-
-/** send the first message of the negotiation */
-function tuya_negotiate_session_start(dev, local_key) {
-  let r = c.tuya_negotiate_session_start(dev, local_key);
-  return r;
-}
-
-c.tuya_negotiate_session_finalize = lib.func('bool tuya_negotiate_session_finalize(tuya_device_t *, uint8_t *, int, const char *)');
-
-/** finish the negotiation with the device's answer */
-function tuya_negotiate_session_finalize(dev, buf, local_key) {
-  const _buf = _bytes(buf);
-  let r = c.tuya_negotiate_session_finalize(dev, _buf, _buf.length, local_key);
-  return r;
-}
-
-// ---- State queries ----
-
-c.tuya_get_protocol = lib.func('int tuya_get_protocol(tuya_device_t *)');
-
-/** the protocol version */
-function tuya_get_protocol(dev) {
-  let r = c.tuya_get_protocol(dev);
-  return r;
-}
-
-c.tuya_get_session_state = lib.func('int tuya_get_session_state(tuya_device_t *)');
-
-/** the state of the session */
-function tuya_get_session_state(dev) {
-  let r = c.tuya_get_session_state(dev);
-  return r;
-}
-
-c.tuya_get_socket_state = lib.func('int tuya_get_socket_state(tuya_device_t *)');
-
-/** the state of the connection */
-function tuya_get_socket_state(dev) {
-  let r = c.tuya_get_socket_state(dev);
-  return r;
-}
-
-c.tuya_get_last_error = lib.func('int tuya_get_last_error(tuya_device_t *)');
-
-/** the last error of the connection, an errno value */
-function tuya_get_last_error(dev) {
-  let r = c.tuya_get_last_error(dev);
-  return r;
-}
-
-c.tuya_errno = lib.func('int tuya_errno(const tuya_device_t *)');
-
-/** the status code of the handle's last failing call, TUYA_OK when it succeeded */
-function tuya_errno(dev) {
-  let r = c.tuya_errno(dev);
-  return r;
-}
-
-// ---- Async mode ----
-
-c.tuya_set_async_mode = lib.func('void tuya_set_async_mode(tuya_device_t *, bool)');
-
-/** make receives return at once when nothing is waiting */
-function tuya_set_async_mode(dev, async) {
-  c.tuya_set_async_mode(dev, async);
-}
-
-c.tuya_is_socket_readable = lib.func('bool tuya_is_socket_readable(tuya_device_t *)');
-
-/** whether something is waiting to be read */
-function tuya_is_socket_readable(dev) {
-  let r = c.tuya_is_socket_readable(dev);
-  return r;
-}
-
-c.tuya_is_socket_writable = lib.func('bool tuya_is_socket_writable(tuya_device_t *)');
-
-/** whether the connection can be written */
-function tuya_is_socket_writable(dev) {
-  let r = c.tuya_is_socket_writable(dev);
-  return r;
-}
-
-c.tuya_set_session_ready = lib.func('bool tuya_set_session_ready(tuya_device_t *)');
-
-/** mark the session ready (async use, 3.4 and 3.5) */
-function tuya_set_session_ready(dev) {
-  let r = c.tuya_set_session_ready(dev);
-  return r;
-}
-
-// ---- Message building and decoding ----
-
-c.tuya_build_message = lib.func('int tuya_build_message(tuya_device_t *, uint8_t *, int, const char *, const char *)');
-
-/** a frame for CMD carrying PAYLOAD, into BUF */
-function tuya_build_message(dev, cmd, payload, key) {
-  const _buf = Buffer.alloc(1024);
-  let r = c.tuya_build_message(dev, _buf, cmd, payload, key);
-  return [r, (r > 0 ? Buffer.from(_buf.subarray(0, r)) : Buffer.alloc(0))];
-}
-
-c.tuya_decode_message = lib.func('void *tuya_decode_message(tuya_device_t *, uint8_t *, int, const char *)');
-
-/** the payload of the frames in BUF */
-function tuya_decode_message(dev, buf, key) {
-  const _buf = _bytes(buf);
-  let r = c.tuya_decode_message(dev, _buf, _buf.length, key);
-  r = _take(r);
-  return r;
-}
-
-c.tuya_generate_payload = lib.func('void *tuya_generate_payload(tuya_device_t *, int, const char *, const char *)');
-
-/** the JSON payload of CMD for a device */
-function tuya_generate_payload(dev, cmd, device_id, datapoints) {
-  let r = c.tuya_generate_payload(dev, cmd, device_id, datapoints);
-  r = _take(r);
-  return r;
-}
-
-// ---- Raw send/receive ----
-
-c.tuya_send = lib.func('int tuya_send(tuya_device_t *, uint8_t *, int)');
-
-/** send bytes as they are */
-function tuya_send(dev, buf) {
-  const _buf = _bytes(buf);
-  let r = c.tuya_send(dev, _buf, _buf.length);
-  return r;
-}
-
-c.tuya_receive = lib.func('int tuya_receive(tuya_device_t *, uint8_t *, int, int)');
-
-/** receive bytes as they come */
-function tuya_receive(dev, maxsize, minsize) {
-  const _buf = Buffer.alloc(Math.max(Number(maxsize), 1));
-  let r = c.tuya_receive(dev, _buf, _buf.length, minsize);
-  return [r, (r > 0 ? Buffer.from(_buf.subarray(0, r)) : Buffer.alloc(0))];
-}
-
-// ---- High-level round-trip operations ----
-
-c.tuya_set_device22 = lib.func('void tuya_set_device22(tuya_device_t *, const char *)');
-
-/** poll the data points named (device22 mode), or stop with NULL */
-function tuya_set_device22(dev, null_dps_json) {
-  c.tuya_set_device22(dev, null_dps_json);
-}
-
-c.tuya_is_device22 = lib.func('bool tuya_is_device22(const tuya_device_t *)');
-
-/** whether device22 mode is on */
-function tuya_is_device22(dev) {
-  let r = c.tuya_is_device22(dev);
-  return r;
-}
-
-c.tuya_set_value_bool = lib.func('void *tuya_set_value_bool(tuya_device_t *, int, bool)');
-
-/** set data point DP to a boolean */
-function tuya_set_value_bool(dev, dp, value) {
-  let r = c.tuya_set_value_bool(dev, dp, value);
-  r = _take(r);
-  return r;
-}
-
-c.tuya_set_value_int = lib.func('void *tuya_set_value_int(tuya_device_t *, int, int)');
-
-/** set data point DP to an integer */
-function tuya_set_value_int(dev, dp, value) {
-  let r = c.tuya_set_value_int(dev, dp, value);
-  r = _take(r);
-  return r;
-}
-
-c.tuya_set_value_string = lib.func('void *tuya_set_value_string(tuya_device_t *, int, const char *)');
-
-/** set data point DP to a string */
-function tuya_set_value_string(dev, dp, value) {
-  let r = c.tuya_set_value_string(dev, dp, value);
-  r = _take(r);
-  return r;
-}
-
-c.tuya_set_value_float = lib.func('void *tuya_set_value_float(tuya_device_t *, int, double)');
-
-/** set data point DP to a number */
-function tuya_set_value_float(dev, dp, value) {
-  let r = c.tuya_set_value_float(dev, dp, value);
-  r = _take(r);
-  return r;
-}
-
-c.tuya_turn_on = lib.func('void *tuya_turn_on(tuya_device_t *, int)');
-
-/** set the switch data point to true */
-function tuya_turn_on(dev, switch_dp) {
-  let r = c.tuya_turn_on(dev, switch_dp);
-  r = _take(r);
-  return r;
-}
-
-c.tuya_turn_off = lib.func('void *tuya_turn_off(tuya_device_t *, int)');
-
-/** set the switch data point to false */
-function tuya_turn_off(dev, switch_dp) {
-  let r = c.tuya_turn_off(dev, switch_dp);
-  r = _take(r);
-  return r;
-}
-
-c.tuya_status = lib.func('void *tuya_status(tuya_device_t *)');
-
-/** the device's data points */
-function tuya_status(dev) {
-  let r = c.tuya_status(dev);
-  r = _take(r);
-  return r;
-}
-
-c.tuya_heartbeat = lib.func('void *tuya_heartbeat(tuya_device_t *)');
-
-/** send a heartbeat */
-function tuya_heartbeat(dev) {
-  let r = c.tuya_heartbeat(dev);
-  r = _take(r);
-  return r;
-}
-
-// ---- Memory management ----
-
-/** free a string the library returned to the caller */
-function tuya_free_string(str) {
-  c.tuya_free_string(str);
-}
-
-// ---- Configuration files ----
-
-c.tuya_conf_load = lib.func('tuya_conf_t *tuya_conf_load(const char *)');
-
-/** read seatuya.conf at PATH */
-function tuya_conf_load(path) {
-  let r = c.tuya_conf_load(path);
-  if (r === null) return null;
-  return r;
-}
-
-c.tuya_conf_load_tinytuya = lib.func('tuya_conf_t *tuya_conf_load_tinytuya(const char *)');
-
-/** read tinytuya.json at PATH */
-function tuya_conf_load_tinytuya(path) {
-  let r = c.tuya_conf_load_tinytuya(path);
-  if (r === null) return null;
-  return r;
-}
-
-c.tuya_conf_error = lib.func('const char *tuya_conf_error(const tuya_conf_t *)');
-
-/** why the file was not read, or NULL */
-function tuya_conf_error(conf) {
-  let r = c.tuya_conf_error(conf);
-  return r;
-}
-
-c.tuya_conf_get = lib.func('const char *tuya_conf_get(const tuya_conf_t *, const char *, const char *)');
-
-/** the value of KEY in [TABLE] */
-function tuya_conf_get(conf, table, key) {
-  let r = c.tuya_conf_get(conf, table, key);
-  return r;
-}
-
-c.tuya_conf_free = lib.func('void tuya_conf_free(tuya_conf_t *)');
-
-/** free the handle */
-function tuya_conf_free(conf) {
-  c.tuya_conf_free(conf);
-}
-
 // ---- Constants ----
-
-// ---- The 0.2.0 interface: rules ----
 
 // ---- Protocol names ----
 
@@ -772,6 +345,14 @@ function tuya_set_protocol(dev, proto) {
   return r;
 }
 
+c.tuya_set_credentials = lib.func('int tuya_set_credentials(tuya_device_t *, const char *, const char *)');
+
+/** set the device id and local key */
+function tuya_set_credentials(dev, device_id, local_key) {
+  let r = c.tuya_set_credentials(dev, device_id, local_key);
+  return r;
+}
+
 c.tuya_device_id = lib.func('const char *tuya_device_id(const tuya_device_t *)');
 
 /** the device id */
@@ -820,6 +401,14 @@ function tuya_socket(dev) {
   return r;
 }
 
+c.tuya_errno = lib.func('int tuya_errno(const tuya_device_t *)');
+
+/** the status code of the handle's last failing call, TUYA_OK when it succeeded */
+function tuya_errno(dev) {
+  let r = c.tuya_errno(dev);
+  return r;
+}
+
 // ---- Connection ----
 
 c.tuya_connect_port = lib.func('int tuya_connect_port(tuya_device_t *, const char *, int)');
@@ -836,6 +425,13 @@ c.tuya_connect_resume = lib.func('int tuya_connect_resume(tuya_device_t *)');
 function tuya_connect_resume(dev) {
   let r = c.tuya_connect_resume(dev);
   return r;
+}
+
+c.tuya_disconnect = lib.func('void tuya_disconnect(tuya_device_t *)');
+
+/** close the connection */
+function tuya_disconnect(dev) {
+  c.tuya_disconnect(dev);
 }
 
 c.tuya_reconnect_rc = lib.func('int tuya_reconnect_rc(tuya_device_t *)');
@@ -904,7 +500,7 @@ function tuya_set_nonblocking(dev, enable) {
   return r;
 }
 
-// ---- Poll set (device22) ----
+// ---- device22 ----
 
 c.tuya_set_poll_dps = lib.func('int tuya_set_poll_dps(tuya_device_t *, const uint16_t *, int)');
 
@@ -912,6 +508,21 @@ c.tuya_set_poll_dps = lib.func('int tuya_set_poll_dps(tuya_device_t *, const uin
 function tuya_set_poll_dps(dev, dps) {
   const _dps = Uint16Array.from(dps || []);
   let r = c.tuya_set_poll_dps(dev, _dps, _dps.length);
+  return r;
+}
+
+c.tuya_set_device22 = lib.func('void tuya_set_device22(tuya_device_t *, const char *)');
+
+/** poll the data points named (device22 mode), or stop with NULL */
+function tuya_set_device22(dev, null_dps_json) {
+  c.tuya_set_device22(dev, null_dps_json);
+}
+
+c.tuya_is_device22 = lib.func('bool tuya_is_device22(const tuya_device_t *)');
+
+/** whether device22 mode is on */
+function tuya_is_device22(dev) {
+  let r = c.tuya_is_device22(dev);
   return r;
 }
 
@@ -1177,6 +788,49 @@ function tuya_session_end(dev, in_) {
   return r;
 }
 
+// ---- Configuration files ----
+
+c.tuya_conf_load = lib.func('tuya_conf_t *tuya_conf_load(const char *)');
+
+/** read seatuya.conf at PATH */
+function tuya_conf_load(path) {
+  let r = c.tuya_conf_load(path);
+  if (r === null) return null;
+  return r;
+}
+
+c.tuya_conf_load_tinytuya = lib.func('tuya_conf_t *tuya_conf_load_tinytuya(const char *)');
+
+/** read tinytuya.json at PATH */
+function tuya_conf_load_tinytuya(path) {
+  let r = c.tuya_conf_load_tinytuya(path);
+  if (r === null) return null;
+  return r;
+}
+
+c.tuya_conf_error = lib.func('const char *tuya_conf_error(const tuya_conf_t *)');
+
+/** why the file was not read, or NULL */
+function tuya_conf_error(conf) {
+  let r = c.tuya_conf_error(conf);
+  return r;
+}
+
+c.tuya_conf_get = lib.func('const char *tuya_conf_get(const tuya_conf_t *, const char *, const char *)');
+
+/** the value of KEY in [TABLE] */
+function tuya_conf_get(conf, table, key) {
+  let r = c.tuya_conf_get(conf, table, key);
+  return r;
+}
+
+c.tuya_conf_free = lib.func('void tuya_conf_free(tuya_conf_t *)');
+
+/** free the handle */
+function tuya_conf_free(conf) {
+  c.tuya_conf_free(conf);
+}
+
 module.exports = {
   koffi,
   lib,
@@ -1265,56 +919,7 @@ module.exports = {
   TUYA_SOCK_READY,
   TUYA_SOCK_RECEIVING,
   SocketState,
-  tuya_create,
-  tuya_alloc,
-  tuya_destroy,
-  tuya_set_credentials,
-  tuya_get_device_id,
-  tuya_get_local_key,
-  tuya_get_ip,
-  tuya_connect,
-  tuya_disconnect,
-  tuya_is_connected,
-  tuya_reconnect,
-  tuya_set_retry_limit,
-  tuya_set_retry_delay,
-  tuya_get_retry_limit,
-  tuya_get_retry_delay,
-  tuya_negotiate_session,
-  tuya_negotiate_session_start,
-  tuya_negotiate_session_finalize,
-  tuya_get_protocol,
-  tuya_get_session_state,
-  tuya_get_socket_state,
-  tuya_get_last_error,
-  tuya_errno,
-  tuya_set_async_mode,
-  tuya_is_socket_readable,
-  tuya_is_socket_writable,
-  tuya_set_session_ready,
-  tuya_build_message,
-  tuya_decode_message,
-  tuya_generate_payload,
-  tuya_send,
-  tuya_receive,
-  tuya_set_device22,
-  tuya_is_device22,
-  tuya_set_value_bool,
-  tuya_set_value_int,
-  tuya_set_value_string,
-  tuya_set_value_float,
-  tuya_turn_on,
-  tuya_turn_off,
-  tuya_status,
-  tuya_heartbeat,
-  tuya_free_string,
-  tuya_conf_load,
-  tuya_conf_load_tinytuya,
-  tuya_conf_error,
-  tuya_conf_get,
-  tuya_conf_free,
   TUYA_DEFAULT_PORT,
-  TUYA_RECOMMENDED_BUFSIZE,
   TUYA_DEFAULT_RETRY_LIMIT,
   TUYA_DEFAULT_RETRY_DELAY_MS,
   tuya_protocol_parse,
@@ -1323,14 +928,17 @@ module.exports = {
   tuya_open,
   tuya_free,
   tuya_set_protocol,
+  tuya_set_credentials,
   tuya_device_id,
   tuya_local_key,
   tuya_host,
   tuya_protocol,
   tuya_session,
   tuya_socket,
+  tuya_errno,
   tuya_connect_port,
   tuya_connect_resume,
+  tuya_disconnect,
   tuya_reconnect_rc,
   tuya_fd,
   TUYA_DEFAULT_TIMEOUT_MS,
@@ -1341,6 +949,8 @@ module.exports = {
   tuya_retry_delay,
   tuya_set_nonblocking,
   tuya_set_poll_dps,
+  tuya_set_device22,
+  tuya_is_device22,
   TUYA_VAL_NONE,
   TUYA_VAL_BOOL,
   TUYA_VAL_INT,
@@ -1380,4 +990,9 @@ module.exports = {
   tuya_connect_tcp,
   tuya_session_begin,
   tuya_session_end,
+  tuya_conf_load,
+  tuya_conf_load_tinytuya,
+  tuya_conf_error,
+  tuya_conf_get,
+  tuya_conf_free,
 };

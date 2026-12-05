@@ -24,57 +24,7 @@ enum tuya_protocol { TUYA_PROTO_V31 = 0, TUYA_PROTO_V33 = 1, TUYA_PROTO_V34 = 2,
 enum tuya_session_state { TUYA_SESSION_INVALID = 0, TUYA_SESSION_STARTING = 1, TUYA_SESSION_FINALIZING = 2, TUYA_SESSION_ESTABLISHED = 3 };
 enum tuya_socket_state { TUYA_SOCK_NO_SUCH_HOST = 0, TUYA_SOCK_NO_SOCK_AVAIL = 1, TUYA_SOCK_FAILED = 2, TUYA_SOCK_DISCONNECTED = 3, TUYA_SOCK_CONNECTING = 4, TUYA_SOCK_CONNECTED = 5, TUYA_SOCK_READY = 6, TUYA_SOCK_RECEIVING = 7 };
 typedef struct tuya_device tuya_device_t;
-tuya_device_t *tuya_create(const char *device_id, const char *address, const char *local_key, const char *version);
-tuya_device_t *tuya_alloc(const char *version);
-void tuya_destroy(tuya_device_t *dev);
-int tuya_set_credentials(tuya_device_t *dev, const char *device_id, const char *local_key);
-const char *tuya_get_device_id(tuya_device_t *dev);
-const char *tuya_get_local_key(tuya_device_t *dev);
-const char *tuya_get_ip(tuya_device_t *dev);
-bool tuya_connect(tuya_device_t *dev, const char *hostname);
-void tuya_disconnect(tuya_device_t *dev);
-bool tuya_is_connected(tuya_device_t *dev);
-bool tuya_reconnect(tuya_device_t *dev);
-void tuya_set_retry_limit(tuya_device_t *dev, int limit);
-void tuya_set_retry_delay(tuya_device_t *dev, int delay_ms);
-int tuya_get_retry_limit(tuya_device_t *dev);
-int tuya_get_retry_delay(tuya_device_t *dev);
-bool tuya_negotiate_session(tuya_device_t *dev, const char *local_key);
-bool tuya_negotiate_session_start(tuya_device_t *dev, const char *local_key);
-bool tuya_negotiate_session_finalize(tuya_device_t *dev, unsigned char *buf, int size, const char *local_key);
-enum tuya_protocol tuya_get_protocol(tuya_device_t *dev);
-enum tuya_session_state tuya_get_session_state(tuya_device_t *dev);
-enum tuya_socket_state tuya_get_socket_state(tuya_device_t *dev);
-int tuya_get_last_error(tuya_device_t *dev);
-int tuya_errno(const tuya_device_t *dev);
-void tuya_set_async_mode(tuya_device_t *dev, bool async);
-bool tuya_is_socket_readable(tuya_device_t *dev);
-bool tuya_is_socket_writable(tuya_device_t *dev);
-bool tuya_set_session_ready(tuya_device_t *dev);
-int tuya_build_message(tuya_device_t *dev, unsigned char *buf, enum tuya_command cmd, const char *payload, const char *key);
-char *tuya_decode_message(tuya_device_t *dev, unsigned char *buf, int size, const char *key);
-char *tuya_generate_payload(tuya_device_t *dev, enum tuya_command cmd, const char *device_id, const char *datapoints);
-int tuya_send(tuya_device_t *dev, unsigned char *buf, int size);
-int tuya_receive(tuya_device_t *dev, unsigned char *buf, int maxsize, int minsize);
-void tuya_set_device22(tuya_device_t *dev, const char *null_dps_json);
-bool tuya_is_device22(const tuya_device_t *dev);
-char *tuya_set_value_bool(tuya_device_t *dev, int dp, bool value);
-char *tuya_set_value_int(tuya_device_t *dev, int dp, int value);
-char *tuya_set_value_string(tuya_device_t *dev, int dp, const char *value);
-char *tuya_set_value_float(tuya_device_t *dev, int dp, double value);
-char *tuya_turn_on(tuya_device_t *dev, int switch_dp);
-char *tuya_turn_off(tuya_device_t *dev, int switch_dp);
-char *tuya_status(tuya_device_t *dev);
-char *tuya_heartbeat(tuya_device_t *dev);
-void tuya_free_string(char *str);
-typedef struct tuya_conf tuya_conf_t;
-tuya_conf_t *tuya_conf_load(const char *path);
-tuya_conf_t *tuya_conf_load_tinytuya(const char *path);
-const char *tuya_conf_error(const tuya_conf_t *conf);
-const char *tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key);
-void tuya_conf_free(tuya_conf_t *conf);
 enum { TUYA_DEFAULT_PORT = 6668 };
-enum { TUYA_RECOMMENDED_BUFSIZE = 1024 };
 enum { TUYA_DEFAULT_RETRY_LIMIT = 5 };
 enum { TUYA_DEFAULT_RETRY_DELAY_MS = 100 };
 int tuya_protocol_parse(const char *s, enum tuya_protocol *out);
@@ -83,14 +33,17 @@ int tuya_new(tuya_device_t **out, enum tuya_protocol proto);
 int tuya_open(tuya_device_t **out, const char *device_id, const char *host, const char *local_key, enum tuya_protocol proto);
 void tuya_free(tuya_device_t *dev);
 int tuya_set_protocol(tuya_device_t *dev, enum tuya_protocol proto);
+int tuya_set_credentials(tuya_device_t *dev, const char *device_id, const char *local_key);
 const char *tuya_device_id(const tuya_device_t *dev);
 const char *tuya_local_key(const tuya_device_t *dev);
 const char *tuya_host(const tuya_device_t *dev);
 enum tuya_protocol tuya_protocol(const tuya_device_t *dev);
 enum tuya_session_state tuya_session(const tuya_device_t *dev);
 enum tuya_socket_state tuya_socket(const tuya_device_t *dev);
+int tuya_errno(const tuya_device_t *dev);
 int tuya_connect_port(tuya_device_t *dev, const char *host, int port);
 int tuya_connect_resume(tuya_device_t *dev);
+void tuya_disconnect(tuya_device_t *dev);
 int tuya_reconnect_rc(tuya_device_t *dev);
 intptr_t tuya_fd(const tuya_device_t *dev);
 enum { TUYA_DEFAULT_TIMEOUT_MS = 1000 };
@@ -101,6 +54,8 @@ int tuya_retry_limit(const tuya_device_t *dev);
 int tuya_retry_delay(const tuya_device_t *dev);
 int tuya_set_nonblocking(tuya_device_t *dev, int enable);
 int tuya_set_poll_dps(tuya_device_t *dev, const uint16_t *dps, int n);
+void tuya_set_device22(tuya_device_t *dev, const char *null_dps_json);
+bool tuya_is_device22(const tuya_device_t *dev);
 enum tuya_value_type { TUYA_VAL_NONE = 0, TUYA_VAL_BOOL = 1, TUYA_VAL_INT = 2, TUYA_VAL_STR = 3, TUYA_VAL_JSON = 4, TUYA_VAL_NUMBER = 5 };
 int tuya_refresh(tuya_device_t *dev);
 int tuya_ping(tuya_device_t *dev);
@@ -135,12 +90,18 @@ void tuya_set_trace(tuya_device_t *dev, tuya_trace_fn cb, void *ctx);
 int tuya_connect_tcp(tuya_device_t *dev, const char *host, int port);
 int tuya_session_begin(tuya_device_t *dev);
 int tuya_session_end(tuya_device_t *dev, const unsigned char *in, int len);
+typedef struct tuya_conf tuya_conf_t;
+tuya_conf_t *tuya_conf_load(const char *path);
+tuya_conf_t *tuya_conf_load_tinytuya(const char *path);
+const char *tuya_conf_error(const tuya_conf_t *conf);
+const char *tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key);
+void tuya_conf_free(tuya_conf_t *conf);
 ]]
 
 local F = {}
 local C = ffi.load(os.getenv("SEATUYA_LIB") or
   (ffi.os == "OSX" and "libseatuya.dylib" or
-   ffi.os == "Windows" and "seatuya.dll" or "libseatuya.so.0"))
+   ffi.os == "Windows" and "seatuya.dll" or "libseatuya.so.2"))
 F.C = C
 
 -- the C callbacks set, kept while they are, freed when replaced
@@ -152,13 +113,6 @@ local function _keep(what, h, cb)
   kept[k] = cb
 end
 
--- a string the caller frees: copied, then freed
-local function _take(p)
-  if p == nil then return nil end
-  local s = ffi.string(p)
-  C.tuya_free_string(p)
-  return s
-end
 
 -- enum tuya_err
 F.TUYA_OK = 0
@@ -332,8 +286,6 @@ F.SocketState = {
 
 F.TUYA_DEFAULT_PORT = 6668
 
-F.TUYA_RECOMMENDED_BUFSIZE = 1024
-
 F.TUYA_DEFAULT_RETRY_LIMIT = 5
 
 F.TUYA_DEFAULT_RETRY_DELAY_MS = 100
@@ -382,6 +334,8 @@ function F.tuya_errstr(err)
   return r
 end
 
+-- ---- Rules ----
+
 -- ---- Tuya command types ----
 
 -- ---- Protocol versions ----
@@ -392,346 +346,7 @@ end
 
 -- ---- Opaque device handle ----
 
--- ---- Lifecycle ----
-
--- a handle for a device, connected and its session negotiated
-function F.tuya_create(device_id, address, local_key, version)
-  local r = C.tuya_create(device_id, address, local_key, version)
-  if r == nil then r = nil end
-  return r
-end
-
--- a handle for a device that speaks VERSION, not connected
-function F.tuya_alloc(version)
-  local r = C.tuya_alloc(version)
-  if r == nil then r = nil end
-  return r
-end
-
--- disconnect and free the handle
-function F.tuya_destroy(dev)
-  C.tuya_destroy(dev)
-end
-
--- ---- Credentials ----
-
--- set the device id and local key
-function F.tuya_set_credentials(dev, device_id, local_key)
-  local r = C.tuya_set_credentials(dev, device_id, local_key)
-  return r
-end
-
--- the device id set
-function F.tuya_get_device_id(dev)
-  local r = C.tuya_get_device_id(dev)
-  r = r ~= nil and ffi.string(r) or nil
-  return r
-end
-
--- the local key set
-function F.tuya_get_local_key(dev)
-  local r = C.tuya_get_local_key(dev)
-  r = r ~= nil and ffi.string(r) or nil
-  return r
-end
-
--- the address connected to
-function F.tuya_get_ip(dev)
-  local r = C.tuya_get_ip(dev)
-  r = r ~= nil and ffi.string(r) or nil
-  return r
-end
-
--- ---- Connection ----
-
--- connect to the device at HOSTNAME, port 6668
-function F.tuya_connect(dev, hostname)
-  local r = C.tuya_connect(dev, hostname)
-  return r
-end
-
--- close the connection
-function F.tuya_disconnect(dev)
-  C.tuya_disconnect(dev)
-end
-
--- whether it is connected
-function F.tuya_is_connected(dev)
-  local r = C.tuya_is_connected(dev)
-  return r
-end
-
--- connect again, and negotiate the session again in 3.4 and 3.5
-function F.tuya_reconnect(dev)
-  local r = C.tuya_reconnect(dev)
-  return r
-end
-
--- how many times a round trip retries
-function F.tuya_set_retry_limit(dev, limit)
-  C.tuya_set_retry_limit(dev, limit)
-end
-
--- the milliseconds between retries
-function F.tuya_set_retry_delay(dev, delay_ms)
-  C.tuya_set_retry_delay(dev, delay_ms)
-end
-
--- how many times a round trip retries
-function F.tuya_get_retry_limit(dev)
-  local r = C.tuya_get_retry_limit(dev)
-  return r
-end
-
--- the milliseconds between retries
-function F.tuya_get_retry_delay(dev)
-  local r = C.tuya_get_retry_delay(dev)
-  return r
-end
-
--- ---- Session negotiation (required for protocol 3.4+) ----
-
--- negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-function F.tuya_negotiate_session(dev, local_key)
-  local r = C.tuya_negotiate_session(dev, local_key)
-  return r
-end
-
--- send the first message of the negotiation
-function F.tuya_negotiate_session_start(dev, local_key)
-  local r = C.tuya_negotiate_session_start(dev, local_key)
-  return r
-end
-
--- finish the negotiation with the device's answer
-function F.tuya_negotiate_session_finalize(dev, buf, local_key)
-  local _buf_s = tostring(buf)
-  local _buf = ffi.new("unsigned char[?]", math.max(#_buf_s, 1))
-  ffi.copy(_buf, _buf_s, #_buf_s)
-  local r = C.tuya_negotiate_session_finalize(dev, _buf, #_buf_s, local_key)
-  return r
-end
-
--- ---- State queries ----
-
--- the protocol version
-function F.tuya_get_protocol(dev)
-  local r = C.tuya_get_protocol(dev)
-  r = tonumber(r)
-  return r
-end
-
--- the state of the session
-function F.tuya_get_session_state(dev)
-  local r = C.tuya_get_session_state(dev)
-  r = tonumber(r)
-  return r
-end
-
--- the state of the connection
-function F.tuya_get_socket_state(dev)
-  local r = C.tuya_get_socket_state(dev)
-  r = tonumber(r)
-  return r
-end
-
--- the last error of the connection, an errno value
-function F.tuya_get_last_error(dev)
-  local r = C.tuya_get_last_error(dev)
-  return r
-end
-
--- the status code of the handle's last failing call, TUYA_OK when it succeeded
-function F.tuya_errno(dev)
-  local r = C.tuya_errno(dev)
-  return r
-end
-
--- ---- Async mode ----
-
--- make receives return at once when nothing is waiting
-function F.tuya_set_async_mode(dev, async)
-  C.tuya_set_async_mode(dev, async)
-end
-
--- whether something is waiting to be read
-function F.tuya_is_socket_readable(dev)
-  local r = C.tuya_is_socket_readable(dev)
-  return r
-end
-
--- whether the connection can be written
-function F.tuya_is_socket_writable(dev)
-  local r = C.tuya_is_socket_writable(dev)
-  return r
-end
-
--- mark the session ready (async use, 3.4 and 3.5)
-function F.tuya_set_session_ready(dev)
-  local r = C.tuya_set_session_ready(dev)
-  return r
-end
-
--- ---- Message building and decoding ----
-
--- a frame for CMD carrying PAYLOAD, into BUF
-function F.tuya_build_message(dev, cmd, payload, key)
-  local _buf = ffi.new("unsigned char[?]", 1024)
-  local r = C.tuya_build_message(dev, _buf, cmd, payload, key)
-  return r, (r > 0 and ffi.string(_buf, r) or "")
-end
-
--- the payload of the frames in BUF
-function F.tuya_decode_message(dev, buf, key)
-  local _buf_s = tostring(buf)
-  local _buf = ffi.new("unsigned char[?]", math.max(#_buf_s, 1))
-  ffi.copy(_buf, _buf_s, #_buf_s)
-  local r = C.tuya_decode_message(dev, _buf, #_buf_s, key)
-  r = _take(r)
-  return r
-end
-
--- the JSON payload of CMD for a device
-function F.tuya_generate_payload(dev, cmd, device_id, datapoints)
-  local r = C.tuya_generate_payload(dev, cmd, device_id, datapoints)
-  r = _take(r)
-  return r
-end
-
--- ---- Raw send/receive ----
-
--- send bytes as they are
-function F.tuya_send(dev, buf)
-  local _buf_s = tostring(buf)
-  local _buf = ffi.new("unsigned char[?]", math.max(#_buf_s, 1))
-  ffi.copy(_buf, _buf_s, #_buf_s)
-  local r = C.tuya_send(dev, _buf, #_buf_s)
-  return r
-end
-
--- receive bytes as they come
-function F.tuya_receive(dev, maxsize, minsize)
-  maxsize = maxsize or 4096
-  local _buf_size = math.max(maxsize, 1)
-  local _buf = ffi.new("unsigned char[?]", _buf_size)
-  local r = C.tuya_receive(dev, _buf, _buf_size, minsize)
-  return r, (r > 0 and ffi.string(_buf, r) or "")
-end
-
--- ---- High-level round-trip operations ----
-
--- poll the data points named (device22 mode), or stop with NULL
-function F.tuya_set_device22(dev, null_dps_json)
-  C.tuya_set_device22(dev, null_dps_json)
-end
-
--- whether device22 mode is on
-function F.tuya_is_device22(dev)
-  local r = C.tuya_is_device22(dev)
-  return r
-end
-
--- set data point DP to a boolean
-function F.tuya_set_value_bool(dev, dp, value)
-  local r = C.tuya_set_value_bool(dev, dp, value)
-  r = _take(r)
-  return r
-end
-
--- set data point DP to an integer
-function F.tuya_set_value_int(dev, dp, value)
-  local r = C.tuya_set_value_int(dev, dp, value)
-  r = _take(r)
-  return r
-end
-
--- set data point DP to a string
-function F.tuya_set_value_string(dev, dp, value)
-  local r = C.tuya_set_value_string(dev, dp, value)
-  r = _take(r)
-  return r
-end
-
--- set data point DP to a number
-function F.tuya_set_value_float(dev, dp, value)
-  local r = C.tuya_set_value_float(dev, dp, value)
-  r = _take(r)
-  return r
-end
-
--- set the switch data point to true
-function F.tuya_turn_on(dev, switch_dp)
-  local r = C.tuya_turn_on(dev, switch_dp)
-  r = _take(r)
-  return r
-end
-
--- set the switch data point to false
-function F.tuya_turn_off(dev, switch_dp)
-  local r = C.tuya_turn_off(dev, switch_dp)
-  r = _take(r)
-  return r
-end
-
--- the device's data points
-function F.tuya_status(dev)
-  local r = C.tuya_status(dev)
-  r = _take(r)
-  return r
-end
-
--- send a heartbeat
-function F.tuya_heartbeat(dev)
-  local r = C.tuya_heartbeat(dev)
-  r = _take(r)
-  return r
-end
-
--- ---- Memory management ----
-
--- free a string the library returned to the caller
-function F.tuya_free_string(str)
-  C.tuya_free_string(str)
-end
-
--- ---- Configuration files ----
-
--- read seatuya.conf at PATH
-function F.tuya_conf_load(path)
-  local r = C.tuya_conf_load(path)
-  if r == nil then r = nil end
-  return r
-end
-
--- read tinytuya.json at PATH
-function F.tuya_conf_load_tinytuya(path)
-  local r = C.tuya_conf_load_tinytuya(path)
-  if r == nil then r = nil end
-  return r
-end
-
--- why the file was not read, or NULL
-function F.tuya_conf_error(conf)
-  local r = C.tuya_conf_error(conf)
-  r = r ~= nil and ffi.string(r) or nil
-  return r
-end
-
--- the value of KEY in [TABLE]
-function F.tuya_conf_get(conf, table, key)
-  local r = C.tuya_conf_get(conf, table, key)
-  r = r ~= nil and ffi.string(r) or nil
-  return r
-end
-
--- free the handle
-function F.tuya_conf_free(conf)
-  C.tuya_conf_free(conf)
-end
-
 -- ---- Constants ----
-
--- ---- The 0.2.0 interface: rules ----
 
 -- ---- Protocol names ----
 
@@ -773,6 +388,12 @@ end
 -- change the protocol of a handle that is not connected
 function F.tuya_set_protocol(dev, proto)
   local r = C.tuya_set_protocol(dev, proto)
+  return r
+end
+
+-- set the device id and local key
+function F.tuya_set_credentials(dev, device_id, local_key)
+  local r = C.tuya_set_credentials(dev, device_id, local_key)
   return r
 end
 
@@ -818,6 +439,12 @@ function F.tuya_socket(dev)
   return r
 end
 
+-- the status code of the handle's last failing call, TUYA_OK when it succeeded
+function F.tuya_errno(dev)
+  local r = C.tuya_errno(dev)
+  return r
+end
+
 -- ---- Connection ----
 
 -- connect to a host and port and negotiate the session
@@ -830,6 +457,11 @@ end
 function F.tuya_connect_resume(dev)
   local r = C.tuya_connect_resume(dev)
   return r
+end
+
+-- close the connection
+function F.tuya_disconnect(dev)
+  C.tuya_disconnect(dev)
 end
 
 -- reconnect to the same host, with a status code
@@ -883,7 +515,7 @@ function F.tuya_set_nonblocking(dev, enable)
   return r
 end
 
--- ---- Poll set (device22) ----
+-- ---- device22 ----
 
 -- the data points a device22 status query asks for
 function F.tuya_set_poll_dps(dev, dps)
@@ -891,6 +523,17 @@ function F.tuya_set_poll_dps(dev, dps)
   local _dps = ffi.new("uint16_t[?]", math.max(_dps_n, 1))
   for i = 1, _dps_n do _dps[i - 1] = dps[i] end
   local r = C.tuya_set_poll_dps(dev, _dps, _dps_n)
+  return r
+end
+
+-- poll the data points named (device22 mode), or stop with NULL
+function F.tuya_set_device22(dev, null_dps_json)
+  C.tuya_set_device22(dev, null_dps_json)
+end
+
+-- whether device22 mode is on
+function F.tuya_is_device22(dev)
+  local r = C.tuya_is_device22(dev)
   return r
 end
 
@@ -1112,6 +755,41 @@ function F.tuya_session_end(dev, in_)
   ffi.copy(_in, _in_s, #_in_s)
   local r = C.tuya_session_end(dev, _in, #_in_s)
   return r
+end
+
+-- ---- Configuration files ----
+
+-- read seatuya.conf at PATH
+function F.tuya_conf_load(path)
+  local r = C.tuya_conf_load(path)
+  if r == nil then r = nil end
+  return r
+end
+
+-- read tinytuya.json at PATH
+function F.tuya_conf_load_tinytuya(path)
+  local r = C.tuya_conf_load_tinytuya(path)
+  if r == nil then r = nil end
+  return r
+end
+
+-- why the file was not read, or NULL
+function F.tuya_conf_error(conf)
+  local r = C.tuya_conf_error(conf)
+  r = r ~= nil and ffi.string(r) or nil
+  return r
+end
+
+-- the value of KEY in [TABLE]
+function F.tuya_conf_get(conf, table, key)
+  local r = C.tuya_conf_get(conf, table, key)
+  r = r ~= nil and ffi.string(r) or nil
+  return r
+end
+
+-- free the handle
+function F.tuya_conf_free(conf)
+  C.tuya_conf_free(conf)
 end
 
 -- A C call that may call back into Lua (the trace) must not be made from

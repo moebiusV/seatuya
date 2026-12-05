@@ -495,7 +495,10 @@ bind_go(struct out *o, const struct api *a, char *err, size_t errlen)
 		}
 	}
 	putv(o,
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_caller(a))
+		putv(o,
 	    "// a string the caller frees: copied, then freed\n"
 	    "func take(p *C.char) string {\n"
 	    "\tif p == nil {\n"
@@ -505,7 +508,9 @@ bind_go(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\tC.tuya_free_string(p)\n"
 	    "\treturn s\n"
 	    "}\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	putv(o,
 	    "func bytesPtr(b []byte) *C.uchar {\n"
 	    "\tif len(b) == 0 {\n"
 	    "\t\treturn nil\n"

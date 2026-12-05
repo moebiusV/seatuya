@@ -19,22 +19,18 @@ typedef struct {
 	void (*on_result)(tuya_device_t *dev);
 	/* called by tuya_free() */
 	void (*free_es)(struct tuya_entity_state *es);
-	/* v1's tuya_set_async_mode (compat.c): its tuya_receive returns at
-	   once when nothing is there */
-	int v1_async;
 } tuya_link_t;
 
 tuya_link_t *tuya_device_link(tuya_device_t *dev);
-/* device22 remapping on (ENABLE nonzero) or off; tuya_set_device22, v1's
-   call, is the public way (POLICIES 3.10) */
+/* device22 remapping on (ENABLE nonzero) or off; tuya_set_device22 is
+   the public way */
 int tuya_device22_enable(tuya_device_t *dev, int enable);
-/* CONNECTED becomes READY: 1, else nothing changes: 0 (v1's
-   tuya_set_session_ready, tuyapp's setSessionReady) */
+/* CONNECTED becomes READY: 1, else nothing changes: 0 (tuyapp's
+   setSessionReady; the core's own tests use it) */
 int tuya_sock_set_ready(tuya_device_t *dev);
 /* 1 when device22 remapping is on, else 0 (and for NULL) */
 int tuya_device22_enabled(const tuya_device_t *dev);
-/* For v1's calls (compat.c), which connect and negotiate apart:
-   tuya_negotiate negotiates on a handle connected by tuya_connect_tcp
+/* tuya_negotiate negotiates on a handle connected by tuya_connect_tcp
    (3.4 and 3.5; the others are ESTABLISHED at once), disconnecting if it
    fails.  tuya_connect_tcp, tuya_session_begin and tuya_session_end are
    public (seatuya.h, "The handshake, step by step"). */

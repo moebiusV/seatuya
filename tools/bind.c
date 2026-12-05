@@ -128,3 +128,35 @@ bind_made(void)
 {
 	return "Made by tools/genapi from api/seatuya.api (make api): do not edit.";
 }
+
+int
+bind_has_caller(const struct api *a)
+{
+	for (size_t i = 0; i < a->nitems; i++)
+		if (a->items[i].kind == API_CALL
+		    && a->items[i].result == API_RESULT_CALLER)
+			return 1;
+	return 0;
+}
+
+int
+bind_has_role(const struct api *a, const char *role)
+{
+	for (size_t i = 0; i < a->nitems; i++)
+		for (size_t j = 0; a->items[i].kind == API_CALL
+		    && j < a->items[i].nargs; j++)
+			if (bind_is(&a->items[i].args[j], role))
+				return 1;
+	return 0;
+}
+
+int
+bind_has_type(const struct api *a, const char *type)
+{
+	for (size_t i = 0; i < a->nitems; i++)
+		for (size_t j = 0; a->items[i].kind == API_CALL
+		    && j < a->items[i].nargs; j++)
+			if (strcmp(a->items[i].args[j].type, type) == 0)
+				return 1;
+	return 0;
+}

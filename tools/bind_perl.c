@@ -307,7 +307,7 @@ bind_perl(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "our $VERSION = '0.2.0';\n"
 	    "\n"
 	    "my $ffi = FFI::Platypus->new(api => 2);\n"
-	    "$ffi->lib($ENV{SEATUYA_LIB} || $ffi->find_lib(lib => 'seatuya') || 'libseatuya.so.0');\n"
+	    "$ffi->lib($ENV{SEATUYA_LIB} || $ffi->find_lib(lib => 'seatuya') || 'libseatuya.so.2');\n"
 	    "\n"
 	    "# the closures set, kept while they are\n"
 	    "our %CALLBACKS;\n",
@@ -357,7 +357,8 @@ bind_perl(struct out *o, const struct api *a, char *err, size_t errlen)
 		}
 	}
 
-	puts_(o,
+	if (bind_has_caller(a))
+		puts_(o,
 	    "\n# a string the caller frees: copied, then freed\n"
 	    "sub _take {\n"
 	    "    my ($p) = @_;\n"

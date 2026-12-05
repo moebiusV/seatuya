@@ -141,10 +141,10 @@ earlier one only where it says so; both are kept here, the old one marked
      valid until the next call on it; nothing for the caller to free);
      int status codes, not NULL; the protocol version as an enum (REPLACED
      2026-12-03: the protocol is given as a string, "3.5"); per-protocol
-     operations in an internal struct tuya_proto_ops.  Ownership applies
-     to the calls added from now on; v1's calls keep their malloc'd
-     results, freed with tuya_free_string, for as long as they are kept
-     (3.9).
+     operations in an internal struct tuya_proto_ops.  Ownership applied
+     at first to the calls added from then on; since 2026-12-04 it holds
+     for every call, and tuya_free_string is gone with the calls that
+     needed it (3.9).
 3.4  Names: v1's names are kept wherever v2 renamed for no reason (tuya_create,
      tuya_destroy, tuya_status ...); v2's good parts are merged in tastefully
      (typed dp store, batched writes, error codes, timeouts, the fd for
@@ -169,15 +169,26 @@ earlier one only where it says so; both are kept here, the old one marked
      "no need for polymorphism ... encapsulation", the object called d as in
      tinytuya's examples, and a mapping table from tinytuya so "anyone who is
      familiar with one can very quickly use the other" (2026-03-07).
-3.9  The original 48 calls are part of the API and are not deprecated
-     (2026-12-04: "un-deprecate them all"; it REPLACES 2026-12-03's "Keep,
-     then retire on my word", under which 38 were marked deprecated for a
-     day).  The 0.2.0 calls stand beside them; what of 0.2.0 to keep, and
-     whether the API changes now while sousctl is its only user, is being
-     re-evaluated (2026-12-04, details tbd).  The library becomes all C underneath them first
-     ("get seatuya where I want it; completely in C", 2026-12-03).
-3.10 Where a new call's name clashes with one of v1's, the new one gets a
-     descriptive name of its own (2026-12-03): tuya_connect_port(d, host,
+3.9  One API, no duplicates (2026-12-04): "drop the twins, but out of the
+     twins, keep the one that is more 'posix/unix' in style"; "where v1 had
+     the unix type name, keep it, where v2 had the unix type function
+     signature, keep that. the v2 renaming was wrong but the api rewrite was
+     right. rewriting sousctl to the new api names is fine. so, at the end,
+     no duplicates, and all example programs are correct"; "now is the time
+     to do an api change, apart from sousctl noone else uses it".  The 38
+     original calls that had a newer form are removed (tuya_create,
+     tuya_status, tuya_free_string ...: seatuya.3 and NEWS list them), and
+     the ABI generation becomes 2 (libseatuya.so.2); the newer forms then
+     take back v1's names where v1's were the Unix ones (tuya_connect,
+     tuya_reconnect, tuya_send, tuya_recv; the protocol as a string, 3.3),
+     details in progress.  This REPLACES the same day's "un-deprecate them
+     all" (under which the original calls were kept beside the new ones)
+     and 2026-12-03's "Keep, then retire on my word".  The library became
+     all C underneath first ("get seatuya where I want it; completely in
+     C", 2026-12-03).
+3.10 Where a new call's name clashed with one of v1's, the new one got a
+     descriptive name of its own (2026-12-03; REPLACED 2026-12-04 by 3.9,
+     under which the twins go and the names come back): tuya_connect_port(d, host,
      port); tuya_reconnect_rc(d), which returns an int code; v1's
      tuya_set_credentials returns int (a caller that expects void ignores
      it); v2's int form of tuya_set_device22 becomes tuya_set_poll_dps,

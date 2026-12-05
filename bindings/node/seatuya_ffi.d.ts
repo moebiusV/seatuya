@@ -185,8 +185,6 @@ export const SocketState: Readonly<{
 
 export const TUYA_DEFAULT_PORT: number;
 
-export const TUYA_RECOMMENDED_BUFSIZE: number;
-
 export const TUYA_DEFAULT_RETRY_LIMIT: number;
 
 export const TUYA_DEFAULT_RETRY_DELAY_MS: number;
@@ -227,6 +225,8 @@ export function tuya_abi_version(): number;
 /** the words for a status code */
 export function tuya_errstr(err: number): string | null;
 
+// ---- Rules ----
+
 // ---- Tuya command types ----
 
 // ---- Protocol versions ----
@@ -237,175 +237,7 @@ export function tuya_errstr(err: number): string | null;
 
 // ---- Opaque device handle ----
 
-// ---- Lifecycle ----
-
-/** a handle for a device, connected and its session negotiated */
-export function tuya_create(device_id: string | null, address: string | null, local_key: string | null, version: string | null): Pointer | null;
-
-/** a handle for a device that speaks VERSION, not connected */
-export function tuya_alloc(version: string | null): Pointer | null;
-
-/** disconnect and free the handle */
-export function tuya_destroy(dev: Pointer | null): void;
-
-// ---- Credentials ----
-
-/** set the device id and local key */
-export function tuya_set_credentials(dev: Pointer | null, device_id: string | null, local_key: string | null): number;
-
-/** the device id set */
-export function tuya_get_device_id(dev: Pointer | null): string | null;
-
-/** the local key set */
-export function tuya_get_local_key(dev: Pointer | null): string | null;
-
-/** the address connected to */
-export function tuya_get_ip(dev: Pointer | null): string | null;
-
-// ---- Connection ----
-
-/** connect to the device at HOSTNAME, port 6668 */
-export function tuya_connect(dev: Pointer | null, hostname: string | null): boolean;
-
-/** close the connection */
-export function tuya_disconnect(dev: Pointer | null): void;
-
-/** whether it is connected */
-export function tuya_is_connected(dev: Pointer | null): boolean;
-
-/** connect again, and negotiate the session again in 3.4 and 3.5 */
-export function tuya_reconnect(dev: Pointer | null): boolean;
-
-/** how many times a round trip retries */
-export function tuya_set_retry_limit(dev: Pointer | null, limit: number): void;
-
-/** the milliseconds between retries */
-export function tuya_set_retry_delay(dev: Pointer | null, delay_ms: number): void;
-
-/** how many times a round trip retries */
-export function tuya_get_retry_limit(dev: Pointer | null): number;
-
-/** the milliseconds between retries */
-export function tuya_get_retry_delay(dev: Pointer | null): number;
-
-// ---- Session negotiation (required for protocol 3.4+) ----
-
-/** negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3) */
-export function tuya_negotiate_session(dev: Pointer | null, local_key: string | null): boolean;
-
-/** send the first message of the negotiation */
-export function tuya_negotiate_session_start(dev: Pointer | null, local_key: string | null): boolean;
-
-/** finish the negotiation with the device's answer */
-export function tuya_negotiate_session_finalize(dev: Pointer | null, buf: Buffer | Uint8Array | string, local_key: string | null): boolean;
-
-// ---- State queries ----
-
-/** the protocol version */
-export function tuya_get_protocol(dev: Pointer | null): number;
-
-/** the state of the session */
-export function tuya_get_session_state(dev: Pointer | null): number;
-
-/** the state of the connection */
-export function tuya_get_socket_state(dev: Pointer | null): number;
-
-/** the last error of the connection, an errno value */
-export function tuya_get_last_error(dev: Pointer | null): number;
-
-/** the status code of the handle's last failing call, TUYA_OK when it succeeded */
-export function tuya_errno(dev: Pointer | null): number;
-
-// ---- Async mode ----
-
-/** make receives return at once when nothing is waiting */
-export function tuya_set_async_mode(dev: Pointer | null, async: boolean): void;
-
-/** whether something is waiting to be read */
-export function tuya_is_socket_readable(dev: Pointer | null): boolean;
-
-/** whether the connection can be written */
-export function tuya_is_socket_writable(dev: Pointer | null): boolean;
-
-/** mark the session ready (async use, 3.4 and 3.5) */
-export function tuya_set_session_ready(dev: Pointer | null): boolean;
-
-// ---- Message building and decoding ----
-
-/** a frame for CMD carrying PAYLOAD, into BUF */
-export function tuya_build_message(dev: Pointer | null, cmd: number, payload: string | null, key: string | null): [number, Buffer];
-
-/** the payload of the frames in BUF */
-export function tuya_decode_message(dev: Pointer | null, buf: Buffer | Uint8Array | string, key: string | null): string | null;
-
-/** the JSON payload of CMD for a device */
-export function tuya_generate_payload(dev: Pointer | null, cmd: number, device_id: string | null, datapoints: string | null): string | null;
-
-// ---- Raw send/receive ----
-
-/** send bytes as they are */
-export function tuya_send(dev: Pointer | null, buf: Buffer | Uint8Array | string): number;
-
-/** receive bytes as they come */
-export function tuya_receive(dev: Pointer | null, maxsize: number, minsize: number): [number, Buffer];
-
-// ---- High-level round-trip operations ----
-
-/** poll the data points named (device22 mode), or stop with NULL */
-export function tuya_set_device22(dev: Pointer | null, null_dps_json: string | null): void;
-
-/** whether device22 mode is on */
-export function tuya_is_device22(dev: Pointer | null): boolean;
-
-/** set data point DP to a boolean */
-export function tuya_set_value_bool(dev: Pointer | null, dp: number, value: boolean): string | null;
-
-/** set data point DP to an integer */
-export function tuya_set_value_int(dev: Pointer | null, dp: number, value: number): string | null;
-
-/** set data point DP to a string */
-export function tuya_set_value_string(dev: Pointer | null, dp: number, value: string | null): string | null;
-
-/** set data point DP to a number */
-export function tuya_set_value_float(dev: Pointer | null, dp: number, value: number): string | null;
-
-/** set the switch data point to true */
-export function tuya_turn_on(dev: Pointer | null, switch_dp: number): string | null;
-
-/** set the switch data point to false */
-export function tuya_turn_off(dev: Pointer | null, switch_dp: number): string | null;
-
-/** the device's data points */
-export function tuya_status(dev: Pointer | null): string | null;
-
-/** send a heartbeat */
-export function tuya_heartbeat(dev: Pointer | null): string | null;
-
-// ---- Memory management ----
-
-/** free a string the library returned to the caller (strings are freed by this layer already) */
-export function tuya_free_string(str: unknown): void;
-
-// ---- Configuration files ----
-
-/** read seatuya.conf at PATH */
-export function tuya_conf_load(path: string | null): Pointer | null;
-
-/** read tinytuya.json at PATH */
-export function tuya_conf_load_tinytuya(path: string | null): Pointer | null;
-
-/** why the file was not read, or NULL */
-export function tuya_conf_error(conf: Pointer | null): string | null;
-
-/** the value of KEY in [TABLE] */
-export function tuya_conf_get(conf: Pointer | null, table: string | null, key: string | null): string | null;
-
-/** free the handle */
-export function tuya_conf_free(conf: Pointer | null): void;
-
 // ---- Constants ----
-
-// ---- The 0.2.0 interface: rules ----
 
 // ---- Protocol names ----
 
@@ -429,6 +261,9 @@ export function tuya_free(dev: Pointer | null): void;
 /** change the protocol of a handle that is not connected */
 export function tuya_set_protocol(dev: Pointer | null, proto: number): number;
 
+/** set the device id and local key */
+export function tuya_set_credentials(dev: Pointer | null, device_id: string | null, local_key: string | null): number;
+
 /** the device id */
 export function tuya_device_id(dev: Pointer | null): string | null;
 
@@ -447,6 +282,9 @@ export function tuya_session(dev: Pointer | null): number;
 /** the state of the socket */
 export function tuya_socket(dev: Pointer | null): number;
 
+/** the status code of the handle's last failing call, TUYA_OK when it succeeded */
+export function tuya_errno(dev: Pointer | null): number;
+
 // ---- Connection ----
 
 /** connect to a host and port and negotiate the session */
@@ -454,6 +292,9 @@ export function tuya_connect_port(dev: Pointer | null, host: string | null, port
 
 /** carry on a non-blocking connect */
 export function tuya_connect_resume(dev: Pointer | null): number;
+
+/** close the connection */
+export function tuya_disconnect(dev: Pointer | null): void;
 
 /** reconnect to the same host, with a status code */
 export function tuya_reconnect_rc(dev: Pointer | null): number;
@@ -481,10 +322,16 @@ export function tuya_retry_delay(dev: Pointer | null): number;
 /** non-blocking mode on (1) or off (0) */
 export function tuya_set_nonblocking(dev: Pointer | null, enable: number): number;
 
-// ---- Poll set (device22) ----
+// ---- device22 ----
 
 /** the data points a device22 status query asks for */
 export function tuya_set_poll_dps(dev: Pointer | null, dps: number[]): number;
+
+/** poll the data points named (device22 mode), or stop with NULL */
+export function tuya_set_device22(dev: Pointer | null, null_dps_json: string | null): void;
+
+/** whether device22 mode is on */
+export function tuya_is_device22(dev: Pointer | null): boolean;
 
 // ---- Data points ----
 
@@ -586,3 +433,20 @@ export function tuya_session_begin(dev: Pointer | null): number;
 
 /** check the device's answer and send the closing frame */
 export function tuya_session_end(dev: Pointer | null, in_: Buffer | Uint8Array | string): number;
+
+// ---- Configuration files ----
+
+/** read seatuya.conf at PATH */
+export function tuya_conf_load(path: string | null): Pointer | null;
+
+/** read tinytuya.json at PATH */
+export function tuya_conf_load_tinytuya(path: string | null): Pointer | null;
+
+/** why the file was not read, or NULL */
+export function tuya_conf_error(conf: Pointer | null): string | null;
+
+/** the value of KEY in [TABLE] */
+export function tuya_conf_get(conf: Pointer | null, table: string | null, key: string | null): string | null;
+
+/** free the handle */
+export function tuya_conf_free(conf: Pointer | null): void;

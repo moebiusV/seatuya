@@ -480,7 +480,7 @@ bind_java(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "        try {\n"
 	    "            return SymbolLookup.libraryLookup(System.mapLibraryName(\"seatuya\"), Arena.global());\n"
 	    "        } catch (IllegalArgumentException e) {\n"
-	    "            return SymbolLookup.libraryLookup(\"libseatuya.so.0\", Arena.global());\n"
+	    "            return SymbolLookup.libraryLookup(\"libseatuya.so.2\", Arena.global());\n"
 	    "        }\n"
 	    "    }\n"
 	    "\n"
@@ -542,7 +542,8 @@ bind_java(struct out *o, const struct api *a, char *err, size_t errlen)
 	    NULL);
 
 	/* tuya_free_string first: take() needs it */
-	putv(o, "\n    private static final MethodHandle tuya_free_string$ = down(\"tuya_free_string\", false,\n"
+	if (bind_has_caller(a))
+		putv(o, "\n    private static final MethodHandle tuya_free_string$ = down(\"tuya_free_string\", false,\n"
 	    "        FunctionDescriptor.ofVoid(ADDRESS));\n"
 	    "\n"
 	    "    /** a string the caller frees: copied, then freed */\n"

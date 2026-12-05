@@ -17,18 +17,10 @@ require 'ffi'
 module SeatuyaFFI
   extend FFI::Library
 
-  ffi_lib ENV['SEATUYA_LIB'] || ['seatuya', 'libseatuya.so.0']
+  ffi_lib ENV['SEATUYA_LIB'] || ['seatuya', 'libseatuya.so.2']
 
   CALLBACKS = {}   # kept alive while they are set
 
-  # a string the caller frees: copied, then freed
-  def self._take(p)
-    return nil if p.null?
-
-    s = p.read_string.force_encoding(Encoding::UTF_8)
-    c_tuya_free_string(p)
-    s
-  end
 
   # enum tuya_err
   TUYA_OK = 0
@@ -202,8 +194,6 @@ module SeatuyaFFI
 
   TUYA_DEFAULT_PORT = 6668
 
-  TUYA_RECOMMENDED_BUFSIZE = 1024
-
   TUYA_DEFAULT_RETRY_LIMIT = 5
 
   TUYA_DEFAULT_RETRY_DELAY_MS = 100
@@ -270,6 +260,8 @@ module SeatuyaFFI
     r
   end
 
+  # ---- Rules ----
+
   # ---- Tuya command types ----
 
   # ---- Protocol versions ----
@@ -280,447 +272,7 @@ module SeatuyaFFI
 
   # ---- Opaque device handle ----
 
-  # ---- Lifecycle ----
-
-  attach_function :c_tuya_create, :tuya_create, [:string, :string, :string, :string], :pointer
-
-  # a handle for a device, connected and its session negotiated
-  def self.tuya_create(device_id, address, local_key, version)
-    r = c_tuya_create(device_id, address, local_key, version)
-    r = nil if r.null?
-    r
-  end
-
-  attach_function :c_tuya_alloc, :tuya_alloc, [:string], :pointer
-
-  # a handle for a device that speaks VERSION, not connected
-  def self.tuya_alloc(version)
-    r = c_tuya_alloc(version)
-    r = nil if r.null?
-    r
-  end
-
-  attach_function :c_tuya_destroy, :tuya_destroy, [:pointer], :void
-
-  # disconnect and free the handle
-  def self.tuya_destroy(dev)
-    r = c_tuya_destroy(dev)
-    nil
-  end
-
-  # ---- Credentials ----
-
-  attach_function :c_tuya_set_credentials, :tuya_set_credentials, [:pointer, :string, :string], :int
-
-  # set the device id and local key
-  def self.tuya_set_credentials(dev, device_id, local_key)
-    r = c_tuya_set_credentials(dev, device_id, local_key)
-    r
-  end
-
-  attach_function :c_tuya_get_device_id, :tuya_get_device_id, [:pointer], :string
-
-  # the device id set
-  def self.tuya_get_device_id(dev)
-    r = c_tuya_get_device_id(dev)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
-  end
-
-  attach_function :c_tuya_get_local_key, :tuya_get_local_key, [:pointer], :string
-
-  # the local key set
-  def self.tuya_get_local_key(dev)
-    r = c_tuya_get_local_key(dev)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
-  end
-
-  attach_function :c_tuya_get_ip, :tuya_get_ip, [:pointer], :string
-
-  # the address connected to
-  def self.tuya_get_ip(dev)
-    r = c_tuya_get_ip(dev)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
-  end
-
-  # ---- Connection ----
-
-  attach_function :c_tuya_connect, :tuya_connect, [:pointer, :string], :bool
-
-  # connect to the device at HOSTNAME, port 6668
-  def self.tuya_connect(dev, hostname)
-    r = c_tuya_connect(dev, hostname)
-    r
-  end
-
-  attach_function :c_tuya_disconnect, :tuya_disconnect, [:pointer], :void
-
-  # close the connection
-  def self.tuya_disconnect(dev)
-    r = c_tuya_disconnect(dev)
-    nil
-  end
-
-  attach_function :c_tuya_is_connected, :tuya_is_connected, [:pointer], :bool
-
-  # whether it is connected
-  def self.tuya_is_connected(dev)
-    r = c_tuya_is_connected(dev)
-    r
-  end
-
-  attach_function :c_tuya_reconnect, :tuya_reconnect, [:pointer], :bool
-
-  # connect again, and negotiate the session again in 3.4 and 3.5
-  def self.tuya_reconnect(dev)
-    r = c_tuya_reconnect(dev)
-    r
-  end
-
-  attach_function :c_tuya_set_retry_limit, :tuya_set_retry_limit, [:pointer, :int], :void
-
-  # how many times a round trip retries
-  def self.tuya_set_retry_limit(dev, limit)
-    r = c_tuya_set_retry_limit(dev, limit)
-    nil
-  end
-
-  attach_function :c_tuya_set_retry_delay, :tuya_set_retry_delay, [:pointer, :int], :void
-
-  # the milliseconds between retries
-  def self.tuya_set_retry_delay(dev, delay_ms)
-    r = c_tuya_set_retry_delay(dev, delay_ms)
-    nil
-  end
-
-  attach_function :c_tuya_get_retry_limit, :tuya_get_retry_limit, [:pointer], :int
-
-  # how many times a round trip retries
-  def self.tuya_get_retry_limit(dev)
-    r = c_tuya_get_retry_limit(dev)
-    r
-  end
-
-  attach_function :c_tuya_get_retry_delay, :tuya_get_retry_delay, [:pointer], :int
-
-  # the milliseconds between retries
-  def self.tuya_get_retry_delay(dev)
-    r = c_tuya_get_retry_delay(dev)
-    r
-  end
-
-  # ---- Session negotiation (required for protocol 3.4+) ----
-
-  attach_function :c_tuya_negotiate_session, :tuya_negotiate_session, [:pointer, :string], :bool
-
-  # negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-  def self.tuya_negotiate_session(dev, local_key)
-    r = c_tuya_negotiate_session(dev, local_key)
-    r
-  end
-
-  attach_function :c_tuya_negotiate_session_start, :tuya_negotiate_session_start, [:pointer, :string], :bool
-
-  # send the first message of the negotiation
-  def self.tuya_negotiate_session_start(dev, local_key)
-    r = c_tuya_negotiate_session_start(dev, local_key)
-    r
-  end
-
-  attach_function :c_tuya_negotiate_session_finalize, :tuya_negotiate_session_finalize, [:pointer, :pointer, :int, :string], :bool
-
-  # finish the negotiation with the device's answer
-  def self.tuya_negotiate_session_finalize(dev, buf, local_key)
-    _buf_s = String(buf).b
-    _buf = FFI::MemoryPointer.new(:uchar, [_buf_s.bytesize, 1].max)
-    _buf.put_bytes(0, _buf_s)
-    r = c_tuya_negotiate_session_finalize(dev, _buf, _buf_s.bytesize, local_key)
-    r
-  end
-
-  # ---- State queries ----
-
-  attach_function :c_tuya_get_protocol, :tuya_get_protocol, [:pointer], :int
-
-  # the protocol version
-  def self.tuya_get_protocol(dev)
-    r = c_tuya_get_protocol(dev)
-    r
-  end
-
-  attach_function :c_tuya_get_session_state, :tuya_get_session_state, [:pointer], :int
-
-  # the state of the session
-  def self.tuya_get_session_state(dev)
-    r = c_tuya_get_session_state(dev)
-    r
-  end
-
-  attach_function :c_tuya_get_socket_state, :tuya_get_socket_state, [:pointer], :int
-
-  # the state of the connection
-  def self.tuya_get_socket_state(dev)
-    r = c_tuya_get_socket_state(dev)
-    r
-  end
-
-  attach_function :c_tuya_get_last_error, :tuya_get_last_error, [:pointer], :int
-
-  # the last error of the connection, an errno value
-  def self.tuya_get_last_error(dev)
-    r = c_tuya_get_last_error(dev)
-    r
-  end
-
-  attach_function :c_tuya_errno, :tuya_errno, [:pointer], :int
-
-  # the status code of the handle's last failing call, TUYA_OK when it succeeded
-  def self.tuya_errno(dev)
-    r = c_tuya_errno(dev)
-    r
-  end
-
-  # ---- Async mode ----
-
-  attach_function :c_tuya_set_async_mode, :tuya_set_async_mode, [:pointer, :bool], :void
-
-  # make receives return at once when nothing is waiting
-  def self.tuya_set_async_mode(dev, async)
-    r = c_tuya_set_async_mode(dev, async)
-    nil
-  end
-
-  attach_function :c_tuya_is_socket_readable, :tuya_is_socket_readable, [:pointer], :bool
-
-  # whether something is waiting to be read
-  def self.tuya_is_socket_readable(dev)
-    r = c_tuya_is_socket_readable(dev)
-    r
-  end
-
-  attach_function :c_tuya_is_socket_writable, :tuya_is_socket_writable, [:pointer], :bool
-
-  # whether the connection can be written
-  def self.tuya_is_socket_writable(dev)
-    r = c_tuya_is_socket_writable(dev)
-    r
-  end
-
-  attach_function :c_tuya_set_session_ready, :tuya_set_session_ready, [:pointer], :bool
-
-  # mark the session ready (async use, 3.4 and 3.5)
-  def self.tuya_set_session_ready(dev)
-    r = c_tuya_set_session_ready(dev)
-    r
-  end
-
-  # ---- Message building and decoding ----
-
-  attach_function :c_tuya_build_message, :tuya_build_message, [:pointer, :pointer, :int, :string, :string], :int
-
-  # a frame for CMD carrying PAYLOAD, into BUF
-  def self.tuya_build_message(dev, cmd, payload, key)
-    _buf_size = 1024
-    _buf = FFI::MemoryPointer.new(:uchar, _buf_size)
-    r = c_tuya_build_message(dev, _buf, cmd, payload, key)
-    [r, (r > 0 ? _buf.read_bytes(r) : "".b)]
-  end
-
-  attach_function :c_tuya_decode_message, :tuya_decode_message, [:pointer, :pointer, :int, :string], :pointer
-
-  # the payload of the frames in BUF
-  def self.tuya_decode_message(dev, buf, key)
-    _buf_s = String(buf).b
-    _buf = FFI::MemoryPointer.new(:uchar, [_buf_s.bytesize, 1].max)
-    _buf.put_bytes(0, _buf_s)
-    r = c_tuya_decode_message(dev, _buf, _buf_s.bytesize, key)
-    r = _take(r)
-    r
-  end
-
-  attach_function :c_tuya_generate_payload, :tuya_generate_payload, [:pointer, :int, :string, :string], :pointer
-
-  # the JSON payload of CMD for a device
-  def self.tuya_generate_payload(dev, cmd, device_id, datapoints)
-    r = c_tuya_generate_payload(dev, cmd, device_id, datapoints)
-    r = _take(r)
-    r
-  end
-
-  # ---- Raw send/receive ----
-
-  attach_function :c_tuya_send, :tuya_send, [:pointer, :pointer, :int], :int
-
-  # send bytes as they are
-  def self.tuya_send(dev, buf)
-    _buf_s = String(buf).b
-    _buf = FFI::MemoryPointer.new(:uchar, [_buf_s.bytesize, 1].max)
-    _buf.put_bytes(0, _buf_s)
-    r = c_tuya_send(dev, _buf, _buf_s.bytesize)
-    r
-  end
-
-  attach_function :c_tuya_receive, :tuya_receive, [:pointer, :pointer, :int, :int], :int
-
-  # receive bytes as they come
-  def self.tuya_receive(dev, maxsize, minsize)
-    _buf_size = [Integer(maxsize), 1].max
-    _buf = FFI::MemoryPointer.new(:uchar, _buf_size)
-    r = c_tuya_receive(dev, _buf, _buf_size, minsize)
-    [r, (r > 0 ? _buf.read_bytes(r) : "".b)]
-  end
-
-  # ---- High-level round-trip operations ----
-
-  attach_function :c_tuya_set_device22, :tuya_set_device22, [:pointer, :string], :void
-
-  # poll the data points named (device22 mode), or stop with NULL
-  def self.tuya_set_device22(dev, null_dps_json)
-    r = c_tuya_set_device22(dev, null_dps_json)
-    nil
-  end
-
-  attach_function :c_tuya_is_device22, :tuya_is_device22, [:pointer], :bool
-
-  # whether device22 mode is on
-  def self.tuya_is_device22(dev)
-    r = c_tuya_is_device22(dev)
-    r
-  end
-
-  attach_function :c_tuya_set_value_bool, :tuya_set_value_bool, [:pointer, :int, :bool], :pointer
-
-  # set data point DP to a boolean
-  def self.tuya_set_value_bool(dev, dp, value)
-    r = c_tuya_set_value_bool(dev, dp, value)
-    r = _take(r)
-    r
-  end
-
-  attach_function :c_tuya_set_value_int, :tuya_set_value_int, [:pointer, :int, :int], :pointer
-
-  # set data point DP to an integer
-  def self.tuya_set_value_int(dev, dp, value)
-    r = c_tuya_set_value_int(dev, dp, value)
-    r = _take(r)
-    r
-  end
-
-  attach_function :c_tuya_set_value_string, :tuya_set_value_string, [:pointer, :int, :string], :pointer
-
-  # set data point DP to a string
-  def self.tuya_set_value_string(dev, dp, value)
-    r = c_tuya_set_value_string(dev, dp, value)
-    r = _take(r)
-    r
-  end
-
-  attach_function :c_tuya_set_value_float, :tuya_set_value_float, [:pointer, :int, :double], :pointer
-
-  # set data point DP to a number
-  def self.tuya_set_value_float(dev, dp, value)
-    r = c_tuya_set_value_float(dev, dp, value)
-    r = _take(r)
-    r
-  end
-
-  attach_function :c_tuya_turn_on, :tuya_turn_on, [:pointer, :int], :pointer
-
-  # set the switch data point to true
-  def self.tuya_turn_on(dev, switch_dp)
-    r = c_tuya_turn_on(dev, switch_dp)
-    r = _take(r)
-    r
-  end
-
-  attach_function :c_tuya_turn_off, :tuya_turn_off, [:pointer, :int], :pointer
-
-  # set the switch data point to false
-  def self.tuya_turn_off(dev, switch_dp)
-    r = c_tuya_turn_off(dev, switch_dp)
-    r = _take(r)
-    r
-  end
-
-  attach_function :c_tuya_status, :tuya_status, [:pointer], :pointer
-
-  # the device's data points
-  def self.tuya_status(dev)
-    r = c_tuya_status(dev)
-    r = _take(r)
-    r
-  end
-
-  attach_function :c_tuya_heartbeat, :tuya_heartbeat, [:pointer], :pointer
-
-  # send a heartbeat
-  def self.tuya_heartbeat(dev)
-    r = c_tuya_heartbeat(dev)
-    r = _take(r)
-    r
-  end
-
-  # ---- Memory management ----
-
-  attach_function :c_tuya_free_string, :tuya_free_string, [:pointer], :void
-
-  # free a string the library returned to the caller
-  def self.tuya_free_string(str)
-    r = c_tuya_free_string(str)
-    nil
-  end
-
-  # ---- Configuration files ----
-
-  attach_function :c_tuya_conf_load, :tuya_conf_load, [:string], :pointer
-
-  # read seatuya.conf at PATH
-  def self.tuya_conf_load(path)
-    r = c_tuya_conf_load(path)
-    r = nil if r.null?
-    r
-  end
-
-  attach_function :c_tuya_conf_load_tinytuya, :tuya_conf_load_tinytuya, [:string], :pointer
-
-  # read tinytuya.json at PATH
-  def self.tuya_conf_load_tinytuya(path)
-    r = c_tuya_conf_load_tinytuya(path)
-    r = nil if r.null?
-    r
-  end
-
-  attach_function :c_tuya_conf_error, :tuya_conf_error, [:pointer], :string
-
-  # why the file was not read, or NULL
-  def self.tuya_conf_error(conf)
-    r = c_tuya_conf_error(conf)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
-  end
-
-  attach_function :c_tuya_conf_get, :tuya_conf_get, [:pointer, :string, :string], :string
-
-  # the value of KEY in [TABLE]
-  def self.tuya_conf_get(conf, table, key)
-    r = c_tuya_conf_get(conf, table, key)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
-  end
-
-  attach_function :c_tuya_conf_free, :tuya_conf_free, [:pointer], :void
-
-  # free the handle
-  def self.tuya_conf_free(conf)
-    r = c_tuya_conf_free(conf)
-    nil
-  end
-
   # ---- Constants ----
-
-  # ---- The 0.2.0 interface: rules ----
 
   # ---- Protocol names ----
 
@@ -778,6 +330,14 @@ module SeatuyaFFI
     r
   end
 
+  attach_function :c_tuya_set_credentials, :tuya_set_credentials, [:pointer, :string, :string], :int
+
+  # set the device id and local key
+  def self.tuya_set_credentials(dev, device_id, local_key)
+    r = c_tuya_set_credentials(dev, device_id, local_key)
+    r
+  end
+
   attach_function :c_tuya_device_id, :tuya_device_id, [:pointer], :string
 
   # the device id
@@ -829,6 +389,14 @@ module SeatuyaFFI
     r
   end
 
+  attach_function :c_tuya_errno, :tuya_errno, [:pointer], :int
+
+  # the status code of the handle's last failing call, TUYA_OK when it succeeded
+  def self.tuya_errno(dev)
+    r = c_tuya_errno(dev)
+    r
+  end
+
   # ---- Connection ----
 
   attach_function :c_tuya_connect_port, :tuya_connect_port, [:pointer, :string, :int], :int
@@ -845,6 +413,14 @@ module SeatuyaFFI
   def self.tuya_connect_resume(dev)
     r = c_tuya_connect_resume(dev)
     r
+  end
+
+  attach_function :c_tuya_disconnect, :tuya_disconnect, [:pointer], :void
+
+  # close the connection
+  def self.tuya_disconnect(dev)
+    r = c_tuya_disconnect(dev)
+    nil
   end
 
   attach_function :c_tuya_reconnect_rc, :tuya_reconnect_rc, [:pointer], :int
@@ -913,7 +489,7 @@ module SeatuyaFFI
     r
   end
 
-  # ---- Poll set (device22) ----
+  # ---- device22 ----
 
   attach_function :c_tuya_set_poll_dps, :tuya_set_poll_dps, [:pointer, :pointer, :int], :int
 
@@ -923,6 +499,22 @@ module SeatuyaFFI
     _dps = FFI::MemoryPointer.new(:uint16, [_dps_a.size, 1].max)
     _dps.write_array_of_uint16(_dps_a)
     r = c_tuya_set_poll_dps(dev, _dps, _dps_a.size)
+    r
+  end
+
+  attach_function :c_tuya_set_device22, :tuya_set_device22, [:pointer, :string], :void
+
+  # poll the data points named (device22 mode), or stop with NULL
+  def self.tuya_set_device22(dev, null_dps_json)
+    r = c_tuya_set_device22(dev, null_dps_json)
+    nil
+  end
+
+  attach_function :c_tuya_is_device22, :tuya_is_device22, [:pointer], :bool
+
+  # whether device22 mode is on
+  def self.tuya_is_device22(dev)
+    r = c_tuya_is_device22(dev)
     r
   end
 
@@ -1199,5 +791,51 @@ module SeatuyaFFI
     _in.put_bytes(0, _in_s)
     r = c_tuya_session_end(dev, _in, _in_s.bytesize)
     r
+  end
+
+  # ---- Configuration files ----
+
+  attach_function :c_tuya_conf_load, :tuya_conf_load, [:string], :pointer
+
+  # read seatuya.conf at PATH
+  def self.tuya_conf_load(path)
+    r = c_tuya_conf_load(path)
+    r = nil if r.null?
+    r
+  end
+
+  attach_function :c_tuya_conf_load_tinytuya, :tuya_conf_load_tinytuya, [:string], :pointer
+
+  # read tinytuya.json at PATH
+  def self.tuya_conf_load_tinytuya(path)
+    r = c_tuya_conf_load_tinytuya(path)
+    r = nil if r.null?
+    r
+  end
+
+  attach_function :c_tuya_conf_error, :tuya_conf_error, [:pointer], :string
+
+  # why the file was not read, or NULL
+  def self.tuya_conf_error(conf)
+    r = c_tuya_conf_error(conf)
+    r = r&.dup&.force_encoding(Encoding::UTF_8)
+    r
+  end
+
+  attach_function :c_tuya_conf_get, :tuya_conf_get, [:pointer, :string, :string], :string
+
+  # the value of KEY in [TABLE]
+  def self.tuya_conf_get(conf, table, key)
+    r = c_tuya_conf_get(conf, table, key)
+    r = r&.dup&.force_encoding(Encoding::UTF_8)
+    r
+  end
+
+  attach_function :c_tuya_conf_free, :tuya_conf_free, [:pointer], :void
+
+  # free the handle
+  def self.tuya_conf_free(conf)
+    r = c_tuya_conf_free(conf)
+    nil
   end
 end

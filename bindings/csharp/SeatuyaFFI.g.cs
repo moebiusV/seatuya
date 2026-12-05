@@ -49,7 +49,7 @@ public static unsafe partial class SeatuyaFFI
             return NativeLibrary.Load(p);
         if (NativeLibrary.TryLoad(name, asm, path, out nint h))
             return h;
-        return NativeLibrary.TryLoad("libseatuya.so.0", out h) ? h : 0;
+        return NativeLibrary.TryLoad("libseatuya.so.2", out h) ? h : 0;
     }
 
     /* S as NUL-terminated UTF-8, or null */
@@ -64,18 +64,6 @@ public static unsafe partial class SeatuyaFFI
             Callbacks[k] = d;
     }
 
-    [LibraryImport(Lib, EntryPoint = "tuya_free_string")]
-    private static partial void c_tuya_free_string(nint str);
-
-    /* a string the caller frees: copied, then freed */
-    private static string? Take(nint p)
-    {
-        if (p == 0)
-            return null;
-        string? s = Marshal.PtrToStringUTF8(p);
-        c_tuya_free_string(p);
-        return s;
-    }
 
     // enum tuya_err
     public const int TUYA_OK = 0;
@@ -264,8 +252,6 @@ public static unsafe partial class SeatuyaFFI
 
     public const int TUYA_DEFAULT_PORT = 6668;
 
-    public const int TUYA_RECOMMENDED_BUFSIZE = 1024;
-
     public const int TUYA_DEFAULT_RETRY_LIMIT = 5;
 
     public const int TUYA_DEFAULT_RETRY_DELAY_MS = 100;
@@ -355,6 +341,8 @@ public static unsafe partial class SeatuyaFFI
         return Marshal.PtrToStringUTF8((nint)r);
     }
 
+    // ---- Rules ----
+
     // ---- Tuya command types ----
 
     // ---- Protocol versions ----
@@ -365,560 +353,7 @@ public static unsafe partial class SeatuyaFFI
 
     // ---- Opaque device handle ----
 
-    // ---- Lifecycle ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_create")]
-    private static partial nint c_tuya_create(byte* device_id, byte* address, byte* local_key, byte* version);
-
-    /// <summary>a handle for a device, connected and its session negotiated</summary>
-    public static nint tuya_create(string? device_id, string? address, string? local_key, string? version)
-    {
-        fixed (byte* _device_id = Utf8(device_id))
-        fixed (byte* _address = Utf8(address))
-        fixed (byte* _local_key = Utf8(local_key))
-        fixed (byte* _version = Utf8(version))
-        {
-            var r = c_tuya_create(_device_id, _address, _local_key, _version);
-            return r;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_alloc")]
-    private static partial nint c_tuya_alloc(byte* version);
-
-    /// <summary>a handle for a device that speaks VERSION, not connected</summary>
-    public static nint tuya_alloc(string? version)
-    {
-        fixed (byte* _version = Utf8(version))
-        {
-            var r = c_tuya_alloc(_version);
-            return r;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_destroy")]
-    private static partial void c_tuya_destroy(nint dev);
-
-    /// <summary>disconnect and free the handle</summary>
-    public static void tuya_destroy(nint dev)
-    {
-        c_tuya_destroy(dev);
-    }
-
-    // ---- Credentials ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_credentials")]
-    private static partial int c_tuya_set_credentials(nint dev, byte* device_id, byte* local_key);
-
-    /// <summary>set the device id and local key</summary>
-    public static int tuya_set_credentials(nint dev, string? device_id, string? local_key)
-    {
-        fixed (byte* _device_id = Utf8(device_id))
-        fixed (byte* _local_key = Utf8(local_key))
-        {
-            var r = c_tuya_set_credentials(dev, _device_id, _local_key);
-            return r;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_device_id")]
-    private static partial byte* c_tuya_get_device_id(nint dev);
-
-    /// <summary>the device id set</summary>
-    public static string? tuya_get_device_id(nint dev)
-    {
-        var r = c_tuya_get_device_id(dev);
-        return Marshal.PtrToStringUTF8((nint)r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_local_key")]
-    private static partial byte* c_tuya_get_local_key(nint dev);
-
-    /// <summary>the local key set</summary>
-    public static string? tuya_get_local_key(nint dev)
-    {
-        var r = c_tuya_get_local_key(dev);
-        return Marshal.PtrToStringUTF8((nint)r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_ip")]
-    private static partial byte* c_tuya_get_ip(nint dev);
-
-    /// <summary>the address connected to</summary>
-    public static string? tuya_get_ip(nint dev)
-    {
-        var r = c_tuya_get_ip(dev);
-        return Marshal.PtrToStringUTF8((nint)r);
-    }
-
-    // ---- Connection ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_connect")]
-    private static partial byte c_tuya_connect(nint dev, byte* hostname);
-
-    /// <summary>connect to the device at HOSTNAME, port 6668</summary>
-    public static bool tuya_connect(nint dev, string? hostname)
-    {
-        fixed (byte* _hostname = Utf8(hostname))
-        {
-            var r = c_tuya_connect(dev, _hostname);
-            return r != 0;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_disconnect")]
-    private static partial void c_tuya_disconnect(nint dev);
-
-    /// <summary>close the connection</summary>
-    public static void tuya_disconnect(nint dev)
-    {
-        c_tuya_disconnect(dev);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_is_connected")]
-    private static partial byte c_tuya_is_connected(nint dev);
-
-    /// <summary>whether it is connected</summary>
-    public static bool tuya_is_connected(nint dev)
-    {
-        var r = c_tuya_is_connected(dev);
-        return r != 0;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_reconnect")]
-    private static partial byte c_tuya_reconnect(nint dev);
-
-    /// <summary>connect again, and negotiate the session again in 3.4 and 3.5</summary>
-    public static bool tuya_reconnect(nint dev)
-    {
-        var r = c_tuya_reconnect(dev);
-        return r != 0;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_retry_limit")]
-    private static partial void c_tuya_set_retry_limit(nint dev, int limit);
-
-    /// <summary>how many times a round trip retries</summary>
-    public static void tuya_set_retry_limit(nint dev, int limit)
-    {
-        c_tuya_set_retry_limit(dev, limit);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_retry_delay")]
-    private static partial void c_tuya_set_retry_delay(nint dev, int delay_ms);
-
-    /// <summary>the milliseconds between retries</summary>
-    public static void tuya_set_retry_delay(nint dev, int delay_ms)
-    {
-        c_tuya_set_retry_delay(dev, delay_ms);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_retry_limit")]
-    private static partial int c_tuya_get_retry_limit(nint dev);
-
-    /// <summary>how many times a round trip retries</summary>
-    public static int tuya_get_retry_limit(nint dev)
-    {
-        var r = c_tuya_get_retry_limit(dev);
-        return r;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_retry_delay")]
-    private static partial int c_tuya_get_retry_delay(nint dev);
-
-    /// <summary>the milliseconds between retries</summary>
-    public static int tuya_get_retry_delay(nint dev)
-    {
-        var r = c_tuya_get_retry_delay(dev);
-        return r;
-    }
-
-    // ---- Session negotiation (required for protocol 3.4+) ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_negotiate_session")]
-    private static partial byte c_tuya_negotiate_session(nint dev, byte* local_key);
-
-    /// <summary>negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)</summary>
-    public static bool tuya_negotiate_session(nint dev, string? local_key)
-    {
-        fixed (byte* _local_key = Utf8(local_key))
-        {
-            var r = c_tuya_negotiate_session(dev, _local_key);
-            return r != 0;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_negotiate_session_start")]
-    private static partial byte c_tuya_negotiate_session_start(nint dev, byte* local_key);
-
-    /// <summary>send the first message of the negotiation</summary>
-    public static bool tuya_negotiate_session_start(nint dev, string? local_key)
-    {
-        fixed (byte* _local_key = Utf8(local_key))
-        {
-            var r = c_tuya_negotiate_session_start(dev, _local_key);
-            return r != 0;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_negotiate_session_finalize")]
-    private static partial byte c_tuya_negotiate_session_finalize(nint dev, byte* buf, int size, byte* local_key);
-
-    /// <summary>finish the negotiation with the device's answer</summary>
-    public static bool tuya_negotiate_session_finalize(nint dev, ReadOnlySpan<byte> buf, string? local_key)
-    {
-        fixed (byte* _buf = buf)
-        fixed (byte* _local_key = Utf8(local_key))
-        {
-            var r = c_tuya_negotiate_session_finalize(dev, _buf, buf.Length, _local_key);
-            return r != 0;
-        }
-    }
-
-    // ---- State queries ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_protocol")]
-    private static partial int c_tuya_get_protocol(nint dev);
-
-    /// <summary>the protocol version</summary>
-    public static int tuya_get_protocol(nint dev)
-    {
-        var r = c_tuya_get_protocol(dev);
-        return r;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_session_state")]
-    private static partial int c_tuya_get_session_state(nint dev);
-
-    /// <summary>the state of the session</summary>
-    public static int tuya_get_session_state(nint dev)
-    {
-        var r = c_tuya_get_session_state(dev);
-        return r;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_socket_state")]
-    private static partial int c_tuya_get_socket_state(nint dev);
-
-    /// <summary>the state of the connection</summary>
-    public static int tuya_get_socket_state(nint dev)
-    {
-        var r = c_tuya_get_socket_state(dev);
-        return r;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_get_last_error")]
-    private static partial int c_tuya_get_last_error(nint dev);
-
-    /// <summary>the last error of the connection, an errno value</summary>
-    public static int tuya_get_last_error(nint dev)
-    {
-        var r = c_tuya_get_last_error(dev);
-        return r;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_errno")]
-    private static partial int c_tuya_errno(nint dev);
-
-    /// <summary>the status code of the handle's last failing call, TUYA_OK when it succeeded</summary>
-    public static int tuya_errno(nint dev)
-    {
-        var r = c_tuya_errno(dev);
-        return r;
-    }
-
-    // ---- Async mode ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_async_mode")]
-    private static partial void c_tuya_set_async_mode(nint dev, byte async);
-
-    /// <summary>make receives return at once when nothing is waiting</summary>
-    public static void tuya_set_async_mode(nint dev, bool async)
-    {
-        c_tuya_set_async_mode(dev, (byte)(async ? 1 : 0));
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_is_socket_readable")]
-    private static partial byte c_tuya_is_socket_readable(nint dev);
-
-    /// <summary>whether something is waiting to be read</summary>
-    public static bool tuya_is_socket_readable(nint dev)
-    {
-        var r = c_tuya_is_socket_readable(dev);
-        return r != 0;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_is_socket_writable")]
-    private static partial byte c_tuya_is_socket_writable(nint dev);
-
-    /// <summary>whether the connection can be written</summary>
-    public static bool tuya_is_socket_writable(nint dev)
-    {
-        var r = c_tuya_is_socket_writable(dev);
-        return r != 0;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_session_ready")]
-    private static partial byte c_tuya_set_session_ready(nint dev);
-
-    /// <summary>mark the session ready (async use, 3.4 and 3.5)</summary>
-    public static bool tuya_set_session_ready(nint dev)
-    {
-        var r = c_tuya_set_session_ready(dev);
-        return r != 0;
-    }
-
-    // ---- Message building and decoding ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_build_message")]
-    private static partial int c_tuya_build_message(nint dev, byte* buf, int cmd, byte* payload, byte* key);
-
-    /// <summary>a frame for CMD carrying PAYLOAD, into BUF</summary>
-    public static int tuya_build_message(nint dev, Span<byte> buf, int cmd, string? payload, string? key)
-    {
-        if (buf.Length < 1024)
-            throw new ArgumentException("fewer than 1024 bytes", nameof(buf));
-        fixed (byte* _buf = buf)
-        fixed (byte* _payload = Utf8(payload))
-        fixed (byte* _key = Utf8(key))
-        {
-            var r = c_tuya_build_message(dev, _buf, cmd, _payload, _key);
-            return r;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_decode_message")]
-    private static partial nint c_tuya_decode_message(nint dev, byte* buf, int size, byte* key);
-
-    /// <summary>the payload of the frames in BUF</summary>
-    public static string? tuya_decode_message(nint dev, ReadOnlySpan<byte> buf, string? key)
-    {
-        fixed (byte* _buf = buf)
-        fixed (byte* _key = Utf8(key))
-        {
-            var r = c_tuya_decode_message(dev, _buf, buf.Length, _key);
-            return Take(r);
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_generate_payload")]
-    private static partial nint c_tuya_generate_payload(nint dev, int cmd, byte* device_id, byte* datapoints);
-
-    /// <summary>the JSON payload of CMD for a device</summary>
-    public static string? tuya_generate_payload(nint dev, int cmd, string? device_id, string? datapoints)
-    {
-        fixed (byte* _device_id = Utf8(device_id))
-        fixed (byte* _datapoints = Utf8(datapoints))
-        {
-            var r = c_tuya_generate_payload(dev, cmd, _device_id, _datapoints);
-            return Take(r);
-        }
-    }
-
-    // ---- Raw send/receive ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_send")]
-    private static partial int c_tuya_send(nint dev, byte* buf, int size);
-
-    /// <summary>send bytes as they are</summary>
-    public static int tuya_send(nint dev, ReadOnlySpan<byte> buf)
-    {
-        fixed (byte* _buf = buf)
-        {
-            var r = c_tuya_send(dev, _buf, buf.Length);
-            return r;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_receive")]
-    private static partial int c_tuya_receive(nint dev, byte* buf, int maxsize, int minsize);
-
-    /// <summary>receive bytes as they come</summary>
-    public static int tuya_receive(nint dev, Span<byte> buf, int minsize)
-    {
-        fixed (byte* _buf = buf)
-        {
-            var r = c_tuya_receive(dev, _buf, buf.Length, minsize);
-            return r;
-        }
-    }
-
-    // ---- High-level round-trip operations ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_device22")]
-    private static partial void c_tuya_set_device22(nint dev, byte* null_dps_json);
-
-    /// <summary>poll the data points named (device22 mode), or stop with NULL</summary>
-    public static void tuya_set_device22(nint dev, string? null_dps_json)
-    {
-        fixed (byte* _null_dps_json = Utf8(null_dps_json))
-        {
-            c_tuya_set_device22(dev, _null_dps_json);
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_is_device22")]
-    private static partial byte c_tuya_is_device22(nint dev);
-
-    /// <summary>whether device22 mode is on</summary>
-    public static bool tuya_is_device22(nint dev)
-    {
-        var r = c_tuya_is_device22(dev);
-        return r != 0;
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_value_bool")]
-    private static partial nint c_tuya_set_value_bool(nint dev, int dp, byte value);
-
-    /// <summary>set data point DP to a boolean</summary>
-    public static string? tuya_set_value_bool(nint dev, int dp, bool value)
-    {
-        var r = c_tuya_set_value_bool(dev, dp, (byte)(value ? 1 : 0));
-        return Take(r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_value_int")]
-    private static partial nint c_tuya_set_value_int(nint dev, int dp, int value);
-
-    /// <summary>set data point DP to an integer</summary>
-    public static string? tuya_set_value_int(nint dev, int dp, int value)
-    {
-        var r = c_tuya_set_value_int(dev, dp, value);
-        return Take(r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_value_string")]
-    private static partial nint c_tuya_set_value_string(nint dev, int dp, byte* value);
-
-    /// <summary>set data point DP to a string</summary>
-    public static string? tuya_set_value_string(nint dev, int dp, string? value)
-    {
-        fixed (byte* _value = Utf8(value))
-        {
-            var r = c_tuya_set_value_string(dev, dp, _value);
-            return Take(r);
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_set_value_float")]
-    private static partial nint c_tuya_set_value_float(nint dev, int dp, double value);
-
-    /// <summary>set data point DP to a number</summary>
-    public static string? tuya_set_value_float(nint dev, int dp, double value)
-    {
-        var r = c_tuya_set_value_float(dev, dp, value);
-        return Take(r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_turn_on")]
-    private static partial nint c_tuya_turn_on(nint dev, int switch_dp);
-
-    /// <summary>set the switch data point to true</summary>
-    public static string? tuya_turn_on(nint dev, int switch_dp)
-    {
-        var r = c_tuya_turn_on(dev, switch_dp);
-        return Take(r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_turn_off")]
-    private static partial nint c_tuya_turn_off(nint dev, int switch_dp);
-
-    /// <summary>set the switch data point to false</summary>
-    public static string? tuya_turn_off(nint dev, int switch_dp)
-    {
-        var r = c_tuya_turn_off(dev, switch_dp);
-        return Take(r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_status")]
-    private static partial nint c_tuya_status(nint dev);
-
-    /// <summary>the device's data points</summary>
-    public static string? tuya_status(nint dev)
-    {
-        var r = c_tuya_status(dev);
-        return Take(r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_heartbeat")]
-    private static partial nint c_tuya_heartbeat(nint dev);
-
-    /// <summary>send a heartbeat</summary>
-    public static string? tuya_heartbeat(nint dev)
-    {
-        var r = c_tuya_heartbeat(dev);
-        return Take(r);
-    }
-
-    // ---- Memory management ----
-
-    /// <summary>free a string the library returned to the caller (this layer frees the strings it returns already)</summary>
-    public static void tuya_free_string(nint str) => c_tuya_free_string(str);
-
-    // ---- Configuration files ----
-
-    [LibraryImport(Lib, EntryPoint = "tuya_conf_load")]
-    private static partial nint c_tuya_conf_load(byte* path);
-
-    /// <summary>read seatuya.conf at PATH</summary>
-    public static nint tuya_conf_load(string? path)
-    {
-        fixed (byte* _path = Utf8(path))
-        {
-            var r = c_tuya_conf_load(_path);
-            return r;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_conf_load_tinytuya")]
-    private static partial nint c_tuya_conf_load_tinytuya(byte* path);
-
-    /// <summary>read tinytuya.json at PATH</summary>
-    public static nint tuya_conf_load_tinytuya(string? path)
-    {
-        fixed (byte* _path = Utf8(path))
-        {
-            var r = c_tuya_conf_load_tinytuya(_path);
-            return r;
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_conf_error")]
-    private static partial byte* c_tuya_conf_error(nint conf);
-
-    /// <summary>why the file was not read, or NULL</summary>
-    public static string? tuya_conf_error(nint conf)
-    {
-        var r = c_tuya_conf_error(conf);
-        return Marshal.PtrToStringUTF8((nint)r);
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_conf_get")]
-    private static partial byte* c_tuya_conf_get(nint conf, byte* table, byte* key);
-
-    /// <summary>the value of KEY in [TABLE]</summary>
-    public static string? tuya_conf_get(nint conf, string? table, string? key)
-    {
-        fixed (byte* _table = Utf8(table))
-        fixed (byte* _key = Utf8(key))
-        {
-            var r = c_tuya_conf_get(conf, _table, _key);
-            return Marshal.PtrToStringUTF8((nint)r);
-        }
-    }
-
-    [LibraryImport(Lib, EntryPoint = "tuya_conf_free")]
-    private static partial void c_tuya_conf_free(nint conf);
-
-    /// <summary>free the handle</summary>
-    public static void tuya_conf_free(nint conf)
-    {
-        c_tuya_conf_free(conf);
-    }
-
     // ---- Constants ----
-
-    // ---- The 0.2.0 interface: rules ----
 
     // ---- Protocol names ----
 
@@ -997,6 +432,20 @@ public static unsafe partial class SeatuyaFFI
         return r;
     }
 
+    [LibraryImport(Lib, EntryPoint = "tuya_set_credentials")]
+    private static partial int c_tuya_set_credentials(nint dev, byte* device_id, byte* local_key);
+
+    /// <summary>set the device id and local key</summary>
+    public static int tuya_set_credentials(nint dev, string? device_id, string? local_key)
+    {
+        fixed (byte* _device_id = Utf8(device_id))
+        fixed (byte* _local_key = Utf8(local_key))
+        {
+            var r = c_tuya_set_credentials(dev, _device_id, _local_key);
+            return r;
+        }
+    }
+
     [LibraryImport(Lib, EntryPoint = "tuya_device_id")]
     private static partial byte* c_tuya_device_id(nint dev);
 
@@ -1057,6 +506,16 @@ public static unsafe partial class SeatuyaFFI
         return r;
     }
 
+    [LibraryImport(Lib, EntryPoint = "tuya_errno")]
+    private static partial int c_tuya_errno(nint dev);
+
+    /// <summary>the status code of the handle's last failing call, TUYA_OK when it succeeded</summary>
+    public static int tuya_errno(nint dev)
+    {
+        var r = c_tuya_errno(dev);
+        return r;
+    }
+
     // ---- Connection ----
 
     [LibraryImport(Lib, EntryPoint = "tuya_connect_port")]
@@ -1080,6 +539,15 @@ public static unsafe partial class SeatuyaFFI
     {
         var r = c_tuya_connect_resume(dev);
         return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_disconnect")]
+    private static partial void c_tuya_disconnect(nint dev);
+
+    /// <summary>close the connection</summary>
+    public static void tuya_disconnect(nint dev)
+    {
+        c_tuya_disconnect(dev);
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_reconnect_rc")]
@@ -1164,7 +632,7 @@ public static unsafe partial class SeatuyaFFI
         return r;
     }
 
-    // ---- Poll set (device22) ----
+    // ---- device22 ----
 
     [LibraryImport(Lib, EntryPoint = "tuya_set_poll_dps")]
     private static partial int c_tuya_set_poll_dps(nint dev, ushort* dps, int n);
@@ -1177,6 +645,28 @@ public static unsafe partial class SeatuyaFFI
             var r = c_tuya_set_poll_dps(dev, _dps, dps.Length);
             return r;
         }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_set_device22")]
+    private static partial void c_tuya_set_device22(nint dev, byte* null_dps_json);
+
+    /// <summary>poll the data points named (device22 mode), or stop with NULL</summary>
+    public static void tuya_set_device22(nint dev, string? null_dps_json)
+    {
+        fixed (byte* _null_dps_json = Utf8(null_dps_json))
+        {
+            c_tuya_set_device22(dev, _null_dps_json);
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_is_device22")]
+    private static partial byte c_tuya_is_device22(nint dev);
+
+    /// <summary>whether device22 mode is on</summary>
+    public static bool tuya_is_device22(nint dev)
+    {
+        var r = c_tuya_is_device22(dev);
+        return r != 0;
     }
 
     // ---- Data points ----
@@ -1523,5 +1013,66 @@ public static unsafe partial class SeatuyaFFI
             var r = c_tuya_session_end(dev, _in, @in.Length);
             return r;
         }
+    }
+
+    // ---- Configuration files ----
+
+    [LibraryImport(Lib, EntryPoint = "tuya_conf_load")]
+    private static partial nint c_tuya_conf_load(byte* path);
+
+    /// <summary>read seatuya.conf at PATH</summary>
+    public static nint tuya_conf_load(string? path)
+    {
+        fixed (byte* _path = Utf8(path))
+        {
+            var r = c_tuya_conf_load(_path);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_conf_load_tinytuya")]
+    private static partial nint c_tuya_conf_load_tinytuya(byte* path);
+
+    /// <summary>read tinytuya.json at PATH</summary>
+    public static nint tuya_conf_load_tinytuya(string? path)
+    {
+        fixed (byte* _path = Utf8(path))
+        {
+            var r = c_tuya_conf_load_tinytuya(_path);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_conf_error")]
+    private static partial byte* c_tuya_conf_error(nint conf);
+
+    /// <summary>why the file was not read, or NULL</summary>
+    public static string? tuya_conf_error(nint conf)
+    {
+        var r = c_tuya_conf_error(conf);
+        return Marshal.PtrToStringUTF8((nint)r);
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_conf_get")]
+    private static partial byte* c_tuya_conf_get(nint conf, byte* table, byte* key);
+
+    /// <summary>the value of KEY in [TABLE]</summary>
+    public static string? tuya_conf_get(nint conf, string? table, string? key)
+    {
+        fixed (byte* _table = Utf8(table))
+        fixed (byte* _key = Utf8(key))
+        {
+            var r = c_tuya_conf_get(conf, _table, _key);
+            return Marshal.PtrToStringUTF8((nint)r);
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_conf_free")]
+    private static partial void c_tuya_conf_free(nint conf);
+
+    /// <summary>free the handle</summary>
+    public static void tuya_conf_free(nint conf)
+    {
+        c_tuya_conf_free(conf);
     }
 }

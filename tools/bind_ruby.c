@@ -341,10 +341,13 @@ bind_ruby(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "module SeatuyaFFI\n"
 	    "  extend FFI::Library\n"
 	    "\n"
-	    "  ffi_lib ENV['SEATUYA_LIB'] || ['seatuya', 'libseatuya.so.0']\n"
+	    "  ffi_lib ENV['SEATUYA_LIB'] || ['seatuya', 'libseatuya.so.2']\n"
 	    "\n"
 	    "  CALLBACKS = {}   # kept alive while they are set\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_caller(a))
+		putv(o,
 	    "  # a string the caller frees: copied, then freed\n"
 	    "  def self._take(p)\n"
 	    "    return nil if p.null?\n"

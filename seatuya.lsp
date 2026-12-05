@@ -2,11 +2,11 @@
 ;
 ; Usage:
 ;   (load "seatuya.lsp")
-;   (setq dev (tuya:create "3.3"))
-;   (tuya:set-credentials dev "device-id" "local-key")
-;   (tuya:connect dev "192.168.1.50")
-;   (tuya:set-value dev 1 true)
-;   (tuya:destroy dev)
+;   (setq dev (tuya:open "device-id" "192.168.1.50" "local-key" "3.3"))
+;   (tuya:refresh dev)            ; OK, or an ERR_*
+;   (tuya:dps dev)                ; ((1 true) (2 450) ...)
+;   (tuya:set-dp dev 1 true)
+;   (tuya:free dev)
 
 (context 'tuya)
 
@@ -23,54 +23,17 @@
 ;; an int that may be negative are imported with their C types.
 
 (import LIB "tuya_version")
-(import LIB "tuya_create")
-(import LIB "tuya_alloc")
-(import LIB "tuya_destroy")
 (import LIB "tuya_set_credentials" "int" "void*" "char*" "char*")
-(import LIB "tuya_get_device_id")
-(import LIB "tuya_get_local_key")
-(import LIB "tuya_get_ip")
-(import LIB "tuya_connect")
 (import LIB "tuya_disconnect")
-(import LIB "tuya_is_connected")
-(import LIB "tuya_reconnect")
-(import LIB "tuya_set_retry_limit")
-(import LIB "tuya_set_retry_delay")
-(import LIB "tuya_get_retry_limit")
-(import LIB "tuya_get_retry_delay")
-(import LIB "tuya_negotiate_session")
-(import LIB "tuya_negotiate_session_start")
-(import LIB "tuya_negotiate_session_finalize")
-(import LIB "tuya_get_protocol")
-(import LIB "tuya_get_session_state")
-(import LIB "tuya_get_socket_state")
-(import LIB "tuya_get_last_error")
-(import LIB "tuya_set_async_mode")
-(import LIB "tuya_is_socket_readable")
-(import LIB "tuya_is_socket_writable")
-(import LIB "tuya_set_session_ready")
-(import LIB "tuya_build_message" "int" "void*" "void*" "int" "char*" "char*")
-(import LIB "tuya_decode_message")
-(import LIB "tuya_generate_payload")
-(import LIB "tuya_send" "int" "void*" "void*" "int")
-(import LIB "tuya_receive" "int" "void*" "void*" "int" "int")
-(import LIB "tuya_set_value_bool")
-(import LIB "tuya_set_value_int")
-(import LIB "tuya_set_value_string")
-(import LIB "tuya_set_value_float")
-(import LIB "tuya_turn_on")
-(import LIB "tuya_turn_off")
-(import LIB "tuya_status")
-(import LIB "tuya_heartbeat")
-(import LIB "tuya_free_string")
+(import LIB "tuya_set_device22" "void" "void*" "void*")
+(import LIB "tuya_is_device22")
 (import LIB "tuya_conf_load")
 (import LIB "tuya_conf_load_tinytuya")
 (import LIB "tuya_conf_error")
 (import LIB "tuya_conf_get")
 (import LIB "tuya_conf_free")
 
-;; the calls that came in with 0.2.0, imported with their C types: they
-;; return int status codes that are negative on failure, which an untyped
+;; the calls imported with their C types: they return int status codes that are negative on failure, which an untyped
 ;; import would read as large positive numbers.  A string that may be NULL
 ;; is imported as void* (a typed char* NULL is an error in newLISP) and
 ;; read with str-or-nil.
@@ -210,9 +173,8 @@
 (constant 'MAX_FRAME 4096)   ; TUYA_MAX_FRAME: no frame is longer
 
 (constant 'DEFAULT_PORT   6668)
-(constant 'BUFSIZE        1024)
 
-;; ---- constants: status codes (enum tuya_err), the 0.2.0 calls' results ----
+;; ---- constants: status codes (enum tuya_err) ----
 
 (constant 'OK                0)
 (constant 'ERR_INVAL        -1)
@@ -245,155 +207,23 @@
 
 (define (bool? n) (if (!= (& n 0xff) 0) true nil))
 
-;; ---- helper: extract malloc'd C string, free original ----
-
-(define (consume-cstr ptr)
-  (if (!= ptr 0)
-    (let (str (get-string ptr))
-      (tuya_free_string ptr)
-      str)
-    nil))
-
 ;; ---- wrapper functions ----
 
 (define (version)
   (get-string (tuya_version)))
 
-(define (create device-id host local-key ver)
-  "Create handle, store credentials, connect, and negotiate session.
-   Returns handle or nil on failure."
-  (let (ptr (tuya_create device-id host local-key ver))
-    (if (!= ptr 0) ptr nil)))
-
-(define (alloc ver)
-  "Allocate handle without connecting (for incremental setup)."
-  (let (ptr (tuya_alloc ver))
-    (if (!= ptr 0) ptr nil)))
-
-(define (tuya:destroy dev)
-  (tuya_destroy dev))
-
 (define (set-credentials dev device-id local-key)
   (tuya_set_credentials dev device-id local-key))
-
-(define (get-device-id dev)
-  (let (ptr (tuya_get_device_id dev))
-    (if (!= ptr 0) (get-string ptr) nil)))
-
-(define (get-local-key dev)
-  (let (ptr (tuya_get_local_key dev))
-    (if (!= ptr 0) (get-string ptr) nil)))
-
-(define (get-ip dev)
-  (let (ptr (tuya_get_ip dev))
-    (if (!= ptr 0) (get-string ptr) nil)))
-
-(define (connect dev hostname)
-  (bool? (tuya_connect dev hostname)))
 
 (define (disconnect dev)
   (tuya_disconnect dev))
 
-(define (is-connected dev)
-  (bool? (tuya_is_connected dev)))
+(define (set-device22 dev null-dps-json)
+  "device22 mode on, polling the data points named in NULL-DPS-JSON
+   ({\"1\":null,...}); nil turns it off."
+  (tuya_set_device22 dev (or null-dps-json 0)))
 
-(define (reconnect dev)
-  (bool? (tuya_reconnect dev)))
-
-(define (set-retry-limit dev limit)
-  (tuya_set_retry_limit dev limit))
-
-(define (set-retry-delay dev delay-ms)
-  (tuya_set_retry_delay dev delay-ms))
-
-(define (get-retry-limit dev)
-  (tuya_get_retry_limit dev))
-
-(define (get-retry-delay dev)
-  (tuya_get_retry_delay dev))
-
-(define (negotiate-session dev local-key)
-  (bool? (tuya_negotiate_session dev local-key)))
-
-(define (negotiate-session-start dev local-key)
-  (bool? (tuya_negotiate_session_start dev local-key)))
-
-(define (negotiate-session-finalize dev buf local-key)
-  (bool? (tuya_negotiate_session_finalize dev buf (length buf) local-key)))
-
-(define (get-protocol dev)
-  (tuya_get_protocol dev))
-
-(define (get-session-state dev)
-  (tuya_get_session_state dev))
-
-(define (get-socket-state dev)
-  (tuya_get_socket_state dev))
-
-(define (get-last-error dev)
-  (tuya_get_last_error dev))
-
-(define (set-async-mode dev flag)
-  (tuya_set_async_mode dev (if flag 1 0)))
-
-(define (is-socket-readable dev)
-  (bool? (tuya_is_socket_readable dev)))
-
-(define (is-socket-writable dev)
-  (bool? (tuya_is_socket_writable dev)))
-
-(define (set-session-ready dev)
-  (bool? (tuya_set_session_ready dev)))
-
-;; ---- low-level message functions (still available for advanced use) ----
-
-(define (build-message dev cmd payload key)
-  (letn (buf (dup "\000" BUFSIZE)
-         n   (tuya_build_message dev buf cmd payload key))
-    (if (> n 0) (slice buf 0 n) nil)))
-
-(define (decode-message dev buf key)
-  (consume-cstr (tuya_decode_message dev buf (length buf) key)))
-
-(define (generate-payload dev cmd device-id datapoints)
-  (consume-cstr (tuya_generate_payload dev cmd device-id (or datapoints ""))))
-
-(define (tuya:send dev buf)
-  (tuya_send dev buf (length buf)))
-
-(define (tuya:receive dev (maxsize BUFSIZE) (minsize 0))
-  (letn (buf (dup "\000" maxsize)
-         n   (tuya_receive dev buf maxsize minsize))
-    (if (> n 0) (slice buf 0 n) nil)))
-
-;; ---- high-level convenience functions ----
-
-(define (set-value dev dp value)
-  "Set a single data point on the device.  Value type is auto-detected.
-   Returns decoded JSON response or nil."
-  (consume-cstr
-    (cond
-      ((= value true)  (tuya_set_value_bool dev dp 1))
-      ((= value nil)   (tuya_set_value_bool dev dp 0))
-      ((string? value) (tuya_set_value_string dev dp value))
-      ((float? value)  (tuya_set_value_float dev dp (float value)))
-      (true            (tuya_set_value_int dev dp (int value))))))
-
-(define (turn-on dev (switch-dp 1))
-  "Turn on a switch data point."
-  (consume-cstr (tuya_turn_on dev switch-dp)))
-
-(define (turn-off dev (switch-dp 1))
-  "Turn off a switch data point."
-  (consume-cstr (tuya_turn_off dev switch-dp)))
-
-(define (status dev)
-  "Query all data points from the device."
-  (consume-cstr (tuya_status dev)))
-
-(define (heartbeat dev)
-  "Send a heartbeat to the device."
-  (consume-cstr (tuya_heartbeat dev)))
+(define (is-device22 dev) (bool? (tuya_is_device22 dev)))
 
 ;; ---- status codes ----
 
@@ -409,7 +239,7 @@
   "The status code of the handle's last failing call; OK when it succeeded."
   (tuya_errno dev))
 
-;; ---- the 0.2.0 calls: handles and connections ----
+;; ---- handles and connections ----
 ;; A call that can fail returns its status code: OK (0) or an ERR_*.  A
 ;; string the library gives belongs to the handle, and is copied here.
 
@@ -475,7 +305,7 @@
     (tuya_set_poll_dps dev (pack (dup "u" (length ids)) ids) (length ids))
     (tuya_set_poll_dps dev 0 0)))
 
-;; ---- the 0.2.0 calls: data points ----
+;; ---- data points ----
 
 (define (refresh dev)
   "Ask the device for its data points and keep them on the handle; a status code."
@@ -514,7 +344,7 @@
   (let (i (tuya_dp_index dev id))
     (if (>= i 0) (dp-value dev i) nil)))
 
-;; ---- the 0.2.0 calls: writing data points ----
+;; ---- writing data points ----
 
 (define (write-begin dev) (tuya_write_begin dev))
 (define (write-bool dev dp flag) (tuya_write_bool dev dp (if flag 1 0)))
@@ -549,7 +379,7 @@
   "Write one data point, its value by type as tuya:write takes it."
   (tuya:write dev (list (list dp value))))
 
-;; ---- the 0.2.0 calls: raw frames and the wire trace ----
+;; ---- raw frames and the wire trace ----
 
 (define (frame-build dev cmd (payload nil))
   "An encrypted frame of command CMD (CMD_*), its payload PAYLOAD or, when
@@ -591,7 +421,7 @@
   (set 'trace-handler handler)
   (tuya_set_trace dev (if handler (callback 'trace-hook "void" "void*" "int" "void*" "int") 0) 0))
 
-;; ---- the 0.2.0 calls: the handshake, step by step (for diagnosis) ----
+;; ---- the handshake, step by step (for diagnosis) ----
 
 (define (connect-tcp dev host (port 0))
   "Connect to HOST and PORT (6668 when 0) without the handshake; a status code."
