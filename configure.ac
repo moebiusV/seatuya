@@ -162,6 +162,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/fsharp/Makefile
                  bindings/fortran/Makefile
                  bindings/d/Makefile
+                 bindings/objc/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

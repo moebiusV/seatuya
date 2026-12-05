@@ -382,6 +382,21 @@ d_() {
 }
 lang d ldc2 d_
 
+# Objective-C: GNUstep Base; the class, the test and the example with
+# -Wall -Wextra -Werror (GNUstep's own headers trip -Wexpansion-to-defined)
+objc_() {
+	od="$TMPDIR_BIND/objc"
+	mkdir -p "$od" || return 1
+	for m in test example; do
+		if [ $m = test ]; then main=$srcdir/bindings/test_objc.m; else main=$BINDINGS/objc/example.m; fi
+		${OBJC:-gcc} $(gnustep-config --objc-flags) -Wextra -Wno-expansion-to-defined -Werror \
+		    -I"$TMPDIR_BIND/inc" -I"$BINDINGS/objc" "$BINDINGS/objc/Seatuya.m" "$main" -o "$od/$m" \
+		    $(gnustep-config --base-libs) -L"$LIBDIR" -lseatuya -Wl,-rpath,"$LIBDIR" || return 1
+	done
+	"$od/test"
+}
+lang objective-c gnustep-config objc_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else
