@@ -1,0 +1,139 @@
+# ci.yml -- seatuya's build and tests on every push and pull request, as
+# the engineering principles ask: glibc, dynamically linked; musl, as a
+# static PIE; OpenBSD, built and run, so the code survives its memory-safety
+# mitigations; the sanitizers (ASan, UBSan) and the fuzzer; and every
+# language binding whose toolchain the distribution has.
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  glibc:
+    name: glibc (Ubuntu), make check and distcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config newlisp
+      - name: configure
+        run: autoreconf -fi && ./configure
+      - name: make
+        run: make -j"$(nproc)"
+      - name: make check
+        run: make check
+      - name: make distcheck
+        run: make distcheck
+      - name: logs
+        if: failure()
+        run: cat tests/test-suite.log || true
+
+  bindings:
+    name: every binding (Ubuntu, all toolchains)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config newlisp
+          sudo sh tools/install-binding-toolchains.sh
+      - name: build
+        run: autoreconf -fi && ./configure && make -j"$(nproc)"
+      - name: node packages
+        run: cd bindings/node && npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund typescript @types/node
+      - name: make check
+        run: make check
+      - name: what ran
+        if: always()
+        run: |
+          grep -E '^(PASS|FAIL|SKIP): [a-z]' tests/bindings.log || cat tests/test-suite.log || true
+
+  sanitizers:
+    name: ASan and UBSan (Ubuntu, clang)
+    runs-on: ubuntu-latest
+    env:
+      ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config clang
+      - name: configure
+        run: |
+          autoreconf -fi
+          ./configure CC=clang \
+            CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" \
+            LDFLAGS="-fsanitize=address,undefined"
+      - name: make
+        run: make -j"$(nproc)"
+      # the C tests only: an interpreter that loads the instrumented library
+      # (newLISP, Python ...) is not itself instrumented
+      - name: make check (C)
+        run: make check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
+      - name: logs
+        if: failure()
+        run: cat tests/test-suite.log || true
+
+  fuzz:
+    name: fuzzer (libFuzzer, ASan, UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config clang
+      - name: configure
+        run: autoreconf -fi && ./configure
+      - name: make fuzz
+        run: make fuzz FUZZ_TIME=120
+
+  musl:
+    name: musl (Alpine), static PIE
+    runs-on: ubuntu-latest
+    container: alpine:latest
+    steps:
+      - name: tools
+        run: apk add --no-cache build-base autoconf automake libtool pkgconf linux-headers git file
+      - uses: actions/checkout@v4
+      - name: configure
+        run: |
+          autoreconf -fi
+          ./configure --disable-shared --enable-static CFLAGS="-O2 -fPIE" LDFLAGS="-static-pie"
+      - name: make
+        run: make -j"$(nproc)"
+      - name: static PIE
+        run: |
+          file examples/tuyaprobe
+          file examples/tuyaprobe | grep -q 'static-pie linked'
+      - name: make check (C)
+        run: make check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
+      - name: logs
+        if: failure()
+        run: cat tests/test-suite.log || true
+
+  openbsd:
+    name: OpenBSD, built and run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg_add -I autoconf%2.72 automake%1.16 libtool gmake
+          run: |
+            export AUTOCONF_VERSION=2.72 AUTOMAKE_VERSION=1.16
+            autoreconf -fi
+            ./configure MAKE=gmake
+            gmake -j2
+            gmake check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh" || { cat tests/test-suite.log; exit 1; }
