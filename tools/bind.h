@@ -34,6 +34,9 @@ int bind_rc(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_dart(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ada(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_adabody(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_haskell(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_ocaml(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_ocamlc(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_gocb(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ts(struct out *o, const struct api *a, char *err, size_t errlen);
 

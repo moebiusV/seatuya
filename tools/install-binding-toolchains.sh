@@ -88,7 +88,7 @@ apt-get install -y \
     $dart
 
 # the second tier: every language the distribution packages.  A release
-# that lacks one of these (Ubuntu 26.04 has no ocaml-nox) skips it, named,
+# that lacks one of these skips it, named,
 # and its binding is not tested there.
 second=
 for p in \
@@ -120,9 +120,7 @@ for p in \
     hy \
     gobjc \
     gnustep-devel \
-    ocaml-nox \
-    ocaml-findlib \
-    libctypes-ocaml-dev \
+    ocaml \
     picolisp \
     swi-prolog-nox \
     racket \

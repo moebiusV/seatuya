@@ -155,6 +155,8 @@ AC_CONFIG_FILES([Makefile
                  bindings/swift/Makefile
                  bindings/r/Makefile
                  bindings/php/Makefile
+                 bindings/haskell/Makefile
+                 bindings/ocaml/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

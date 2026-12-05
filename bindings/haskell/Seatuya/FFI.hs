@@ -1,0 +1,859 @@
+{-# LANGUAGE PatternSynonyms #-}
+-- | Seatuya.FFI -- the raw layer of seatuya's Haskell binding.
+-- Made by tools/genapi from api/seatuya.api (make api): do not edit.
+-- Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+--
+-- Every call of libseatuya (seatuya(3)): c_NAME is the C function as it
+-- is, NAME its wrapper with Haskell's types.  An out argument is not
+-- passed but returned after the result, in a tuple; bytes are a
+-- ByteString; a buffer the call fills is given by its size and returned
+-- as a ByteString; an array is a list.  A string argument is a String,
+-- "" passed as NULL; a string result is copied (a Maybe String when the
+-- call may return NULL).  Handles are Ptrs, freed with their free call;
+-- a callback is a FunPtr made with mkNAME, freed by its maker with
+-- freeHaskellFunPtr once nothing calls it.  Every constant and enum
+-- member is a pattern of type Int.  The idiomatic layer is Seatuya.
+module Seatuya.FFI where
+
+import Data.ByteString (ByteString)
+import qualified Data.ByteString as B
+import Foreign
+import Foreign.C
+import qualified GHC.Foreign as GF
+import GHC.IO.Encoding (utf8)
+
+-- | S as a C string for the call (UTF-8), or NULL when it is empty
+withStr :: String -> (CString -> IO a) -> IO a
+withStr "" f = f nullPtr
+withStr s f = GF.withCString utf8 s f
+
+-- | a string the library returned, copied; NULL is ""
+peekStr :: CString -> IO String
+peekStr p = if p == nullPtr then return "" else GF.peekCString utf8 p
+
+-- | a string the library returned, copied, or Nothing for NULL
+peekMaybeStr :: CString -> IO (Maybe String)
+peekMaybeStr p = if p == nullPtr then return Nothing else Just <$> GF.peekCString utf8 p
+
+-- | tuya_device_t, a handle: only ever a Ptr
+data Device
+
+-- | told of each frame sent or received
+type TraceFn = (Ptr ()) -> CInt -> (Ptr CUChar) -> CInt -> IO ()
+
+-- | a FunPtr for a Haskell function, to be freed with freeHaskellFunPtr
+foreign import ccall "wrapper" mkTraceFn :: TraceFn -> IO (FunPtr TraceFn)
+
+-- | tuya_conf_t, a handle: only ever a Ptr
+data Conf
+
+-- enum tuya_err
+pattern TUYA_OK :: Int
+pattern TUYA_OK = 0
+pattern TUYA_ERR_INVAL :: Int
+pattern TUYA_ERR_INVAL = -1
+pattern TUYA_ERR_NOMEM :: Int
+pattern TUYA_ERR_NOMEM = -2
+pattern TUYA_ERR_STATE :: Int
+pattern TUYA_ERR_STATE = -3
+pattern TUYA_ERR_RESOLVE :: Int
+pattern TUYA_ERR_RESOLVE = -4
+pattern TUYA_ERR_CONNECT :: Int
+pattern TUYA_ERR_CONNECT = -5
+pattern TUYA_ERR_TIMEOUT :: Int
+pattern TUYA_ERR_TIMEOUT = -6
+pattern TUYA_ERR_IO :: Int
+pattern TUYA_ERR_IO = -7
+pattern TUYA_ERR_PROTOCOL :: Int
+pattern TUYA_ERR_PROTOCOL = -8
+pattern TUYA_ERR_CRYPTO :: Int
+pattern TUYA_ERR_CRYPTO = -9
+pattern TUYA_ERR_SESSION :: Int
+pattern TUYA_ERR_SESSION = -10
+pattern TUYA_ERR_DEVICE :: Int
+pattern TUYA_ERR_DEVICE = -11
+pattern TUYA_ERR_NOSPACE :: Int
+pattern TUYA_ERR_NOSPACE = -12
+pattern TUYA_ERR_AGAIN :: Int
+pattern TUYA_ERR_AGAIN = -13
+
+-- enum tuya_command
+pattern TUYA_CMD_UDP :: Int
+pattern TUYA_CMD_UDP = 0
+pattern TUYA_CMD_AP_CONFIG :: Int
+pattern TUYA_CMD_AP_CONFIG = 1
+pattern TUYA_CMD_ACTIVE :: Int
+pattern TUYA_CMD_ACTIVE = 2
+pattern TUYA_CMD_BIND :: Int
+pattern TUYA_CMD_BIND = 3
+pattern TUYA_CMD_RENAME_GW :: Int
+pattern TUYA_CMD_RENAME_GW = 4
+pattern TUYA_CMD_RENAME_DEVICE :: Int
+pattern TUYA_CMD_RENAME_DEVICE = 5
+pattern TUYA_CMD_UNBIND :: Int
+pattern TUYA_CMD_UNBIND = 6
+pattern TUYA_CMD_CONTROL :: Int
+pattern TUYA_CMD_CONTROL = 7
+pattern TUYA_CMD_STATUS :: Int
+pattern TUYA_CMD_STATUS = 8
+pattern TUYA_CMD_HEART_BEAT :: Int
+pattern TUYA_CMD_HEART_BEAT = 9
+pattern TUYA_CMD_DP_QUERY :: Int
+pattern TUYA_CMD_DP_QUERY = 10
+pattern TUYA_CMD_QUERY_WIFI :: Int
+pattern TUYA_CMD_QUERY_WIFI = 11
+pattern TUYA_CMD_TOKEN_BIND :: Int
+pattern TUYA_CMD_TOKEN_BIND = 12
+pattern TUYA_CMD_CONTROL_NEW :: Int
+pattern TUYA_CMD_CONTROL_NEW = 13
+pattern TUYA_CMD_ENABLE_WIFI :: Int
+pattern TUYA_CMD_ENABLE_WIFI = 14
+pattern TUYA_CMD_DP_QUERY_NEW :: Int
+pattern TUYA_CMD_DP_QUERY_NEW = 16
+pattern TUYA_CMD_SCENE_EXECUTE :: Int
+pattern TUYA_CMD_SCENE_EXECUTE = 17
+pattern TUYA_CMD_UPDATEDPS :: Int
+pattern TUYA_CMD_UPDATEDPS = 18
+pattern TUYA_CMD_UDP_NEW :: Int
+pattern TUYA_CMD_UDP_NEW = 19
+pattern TUYA_CMD_AP_CONFIG_NEW :: Int
+pattern TUYA_CMD_AP_CONFIG_NEW = 20
+pattern TUYA_CMD_GET_LOCAL_TIME :: Int
+pattern TUYA_CMD_GET_LOCAL_TIME = 28
+pattern TUYA_CMD_WEATHER_OPEN :: Int
+pattern TUYA_CMD_WEATHER_OPEN = 32
+pattern TUYA_CMD_WEATHER_DATA :: Int
+pattern TUYA_CMD_WEATHER_DATA = 33
+pattern TUYA_CMD_STATE_UPLOAD_SYN :: Int
+pattern TUYA_CMD_STATE_UPLOAD_SYN = 34
+pattern TUYA_CMD_STATE_UPLOAD_SYN_RECV :: Int
+pattern TUYA_CMD_STATE_UPLOAD_SYN_RECV = 35
+pattern TUYA_CMD_HEART_BEAT_STOP :: Int
+pattern TUYA_CMD_HEART_BEAT_STOP = 37
+pattern TUYA_CMD_STREAM_TRANS :: Int
+pattern TUYA_CMD_STREAM_TRANS = 38
+pattern TUYA_CMD_GET_WIFI_STATUS :: Int
+pattern TUYA_CMD_GET_WIFI_STATUS = 43
+pattern TUYA_CMD_WIFI_CONNECT_TEST :: Int
+pattern TUYA_CMD_WIFI_CONNECT_TEST = 44
+pattern TUYA_CMD_GET_MAC :: Int
+pattern TUYA_CMD_GET_MAC = 45
+pattern TUYA_CMD_GET_IR_STATUS :: Int
+pattern TUYA_CMD_GET_IR_STATUS = 46
+pattern TUYA_CMD_IR_TX_RX_TEST :: Int
+pattern TUYA_CMD_IR_TX_RX_TEST = 47
+pattern TUYA_CMD_LAN_GW_ACTIVE :: Int
+pattern TUYA_CMD_LAN_GW_ACTIVE = 240
+pattern TUYA_CMD_LAN_SUB_DEV_REQUEST :: Int
+pattern TUYA_CMD_LAN_SUB_DEV_REQUEST = 241
+pattern TUYA_CMD_LAN_DELETE_SUB_DEV :: Int
+pattern TUYA_CMD_LAN_DELETE_SUB_DEV = 242
+pattern TUYA_CMD_LAN_REPORT_SUB_DEV :: Int
+pattern TUYA_CMD_LAN_REPORT_SUB_DEV = 243
+pattern TUYA_CMD_LAN_SCENE :: Int
+pattern TUYA_CMD_LAN_SCENE = 244
+pattern TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG :: Int
+pattern TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG = 245
+pattern TUYA_CMD_LAN_PUBLISH_APP_CONFIG :: Int
+pattern TUYA_CMD_LAN_PUBLISH_APP_CONFIG = 246
+pattern TUYA_CMD_LAN_EXPORT_APP_CONFIG :: Int
+pattern TUYA_CMD_LAN_EXPORT_APP_CONFIG = 247
+pattern TUYA_CMD_LAN_PUBLISH_SCENE_PANEL :: Int
+pattern TUYA_CMD_LAN_PUBLISH_SCENE_PANEL = 248
+pattern TUYA_CMD_LAN_REMOVE_GW :: Int
+pattern TUYA_CMD_LAN_REMOVE_GW = 249
+pattern TUYA_CMD_LAN_CHECK_GW_UPDATE :: Int
+pattern TUYA_CMD_LAN_CHECK_GW_UPDATE = 250
+pattern TUYA_CMD_LAN_GW_UPDATE :: Int
+pattern TUYA_CMD_LAN_GW_UPDATE = 251
+pattern TUYA_CMD_LAN_SET_GW_CHANNEL :: Int
+pattern TUYA_CMD_LAN_SET_GW_CHANNEL = 252
+
+-- enum tuya_protocol
+pattern TUYA_PROTO_V31 :: Int
+pattern TUYA_PROTO_V31 = 0
+pattern TUYA_PROTO_V33 :: Int
+pattern TUYA_PROTO_V33 = 1
+pattern TUYA_PROTO_V34 :: Int
+pattern TUYA_PROTO_V34 = 2
+pattern TUYA_PROTO_V35 :: Int
+pattern TUYA_PROTO_V35 = 3
+
+-- enum tuya_session_state
+pattern TUYA_SESSION_INVALID :: Int
+pattern TUYA_SESSION_INVALID = 0
+pattern TUYA_SESSION_STARTING :: Int
+pattern TUYA_SESSION_STARTING = 1
+pattern TUYA_SESSION_FINALIZING :: Int
+pattern TUYA_SESSION_FINALIZING = 2
+pattern TUYA_SESSION_ESTABLISHED :: Int
+pattern TUYA_SESSION_ESTABLISHED = 3
+
+-- enum tuya_socket_state
+pattern TUYA_SOCK_NO_SUCH_HOST :: Int
+pattern TUYA_SOCK_NO_SUCH_HOST = 0
+pattern TUYA_SOCK_NO_SOCK_AVAIL :: Int
+pattern TUYA_SOCK_NO_SOCK_AVAIL = 1
+pattern TUYA_SOCK_FAILED :: Int
+pattern TUYA_SOCK_FAILED = 2
+pattern TUYA_SOCK_DISCONNECTED :: Int
+pattern TUYA_SOCK_DISCONNECTED = 3
+pattern TUYA_SOCK_CONNECTING :: Int
+pattern TUYA_SOCK_CONNECTING = 4
+pattern TUYA_SOCK_CONNECTED :: Int
+pattern TUYA_SOCK_CONNECTED = 5
+pattern TUYA_SOCK_READY :: Int
+pattern TUYA_SOCK_READY = 6
+pattern TUYA_SOCK_RECEIVING :: Int
+pattern TUYA_SOCK_RECEIVING = 7
+
+pattern TUYA_DEFAULT_PORT :: Int
+pattern TUYA_DEFAULT_PORT = 6668
+
+pattern TUYA_DEFAULT_RETRY_LIMIT :: Int
+pattern TUYA_DEFAULT_RETRY_LIMIT = 5
+
+pattern TUYA_DEFAULT_RETRY_DELAY_MS :: Int
+pattern TUYA_DEFAULT_RETRY_DELAY_MS = 100
+
+pattern TUYA_DEFAULT_TIMEOUT_MS :: Int
+pattern TUYA_DEFAULT_TIMEOUT_MS = 1000
+
+-- enum tuya_value_type
+pattern TUYA_VAL_NONE :: Int
+pattern TUYA_VAL_NONE = 0
+pattern TUYA_VAL_BOOL :: Int
+pattern TUYA_VAL_BOOL = 1
+pattern TUYA_VAL_INT :: Int
+pattern TUYA_VAL_INT = 2
+pattern TUYA_VAL_STR :: Int
+pattern TUYA_VAL_STR = 3
+pattern TUYA_VAL_JSON :: Int
+pattern TUYA_VAL_JSON = 4
+pattern TUYA_VAL_NUMBER :: Int
+pattern TUYA_VAL_NUMBER = 5
+
+pattern TUYA_MAX_FRAME :: Int
+pattern TUYA_MAX_FRAME = 4096
+
+-- ---- Version ----
+
+-- | the library's version, "0.2.0"
+foreign import ccall "tuya_version" c_tuya_version :: IO CString
+tuya_version :: IO String
+tuya_version =
+  do
+    rv <- c_tuya_version
+    sv <- peekStr rv
+    return sv
+
+-- | the ABI generation, raised only when a symbol changes meaning or goes
+foreign import ccall "tuya_abi_version" c_tuya_abi_version :: IO CInt
+tuya_abi_version :: IO Int
+tuya_abi_version =
+  do
+    rv <- c_tuya_abi_version
+    return (fromIntegral rv)
+
+-- ---- Status codes ----
+
+-- | the words for a status code
+foreign import ccall "tuya_errstr" c_tuya_errstr :: CInt -> IO CString
+tuya_errstr :: Int -> IO String
+tuya_errstr err =
+  do
+    rv <- c_tuya_errstr (fromIntegral err)
+    sv <- peekStr rv
+    return sv
+
+-- ---- Rules ----
+
+-- ---- Tuya command types ----
+
+-- ---- Protocol versions ----
+
+-- ---- Session state ----
+
+-- ---- Socket state ----
+
+-- ---- Opaque device handle ----
+
+-- ---- Constants ----
+
+-- ---- Protocol names ----
+
+-- | a protocol version from its name, "3.1" to "3.5"
+foreign import ccall "tuya_protocol_parse" c_tuya_protocol_parse :: CString -> (Ptr CInt) -> IO CInt
+tuya_protocol_parse :: String -> IO (Int, Int)
+tuya_protocol_parse s =
+  withStr s $ \c_s ->
+  alloca $ \c_out ->
+  do
+    poke c_out 0
+    rv <- c_tuya_protocol_parse c_s c_out
+    o_out <- fromIntegral <$> peek c_out
+    return ((fromIntegral rv), o_out)
+
+-- | the name of a protocol version, "3.3"
+foreign import ccall "tuya_protocol_name" c_tuya_protocol_name :: CInt -> IO CString
+tuya_protocol_name :: Int -> IO (Maybe String)
+tuya_protocol_name p =
+  do
+    rv <- c_tuya_protocol_name (fromIntegral p)
+    sv <- peekMaybeStr rv
+    return sv
+
+-- ---- Handles ----
+
+-- | a new handle, not connected, into *out
+foreign import ccall "tuya_new" c_tuya_new :: (Ptr (Ptr Device)) -> CString -> IO CInt
+tuya_new :: String -> IO (Int, (Ptr Device))
+tuya_new version =
+  alloca $ \c_out ->
+  withStr version $ \c_version ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_new c_out c_version
+    o_out <- peek c_out
+    return ((fromIntegral rv), o_out)
+
+-- | a new handle into *out, its credentials set, connected and negotiated
+foreign import ccall "tuya_open" c_tuya_open :: (Ptr (Ptr Device)) -> CString -> CString -> CString -> CString -> IO CInt
+tuya_open :: String -> String -> String -> String -> IO (Int, (Ptr Device))
+tuya_open device_id host local_key version =
+  alloca $ \c_out ->
+  withStr device_id $ \c_device_id ->
+  withStr host $ \c_host ->
+  withStr local_key $ \c_local_key ->
+  withStr version $ \c_version ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_open c_out c_device_id c_host c_local_key c_version
+    o_out <- peek c_out
+    return ((fromIntegral rv), o_out)
+
+-- | disconnect and free a handle
+foreign import ccall "tuya_free" c_tuya_free :: (Ptr Device) -> IO ()
+tuya_free :: (Ptr Device) -> IO ()
+tuya_free dev =
+  do
+    rv <- c_tuya_free dev
+    return rv
+
+-- | change the protocol of a handle that is not connected
+foreign import ccall "tuya_set_protocol" c_tuya_set_protocol :: (Ptr Device) -> CString -> IO CInt
+tuya_set_protocol :: (Ptr Device) -> String -> IO Int
+tuya_set_protocol dev version =
+  withStr version $ \c_version ->
+  do
+    rv <- c_tuya_set_protocol dev c_version
+    return (fromIntegral rv)
+
+-- | set the device id and local key
+foreign import ccall "tuya_set_credentials" c_tuya_set_credentials :: (Ptr Device) -> CString -> CString -> IO CInt
+tuya_set_credentials :: (Ptr Device) -> String -> String -> IO Int
+tuya_set_credentials dev device_id local_key =
+  withStr device_id $ \c_device_id ->
+  withStr local_key $ \c_local_key ->
+  do
+    rv <- c_tuya_set_credentials dev c_device_id c_local_key
+    return (fromIntegral rv)
+
+-- | the device id
+foreign import ccall "tuya_device_id" c_tuya_device_id :: (Ptr Device) -> IO CString
+tuya_device_id :: (Ptr Device) -> IO (Maybe String)
+tuya_device_id dev =
+  do
+    rv <- c_tuya_device_id dev
+    sv <- peekMaybeStr rv
+    return sv
+
+-- | the local key
+foreign import ccall "tuya_local_key" c_tuya_local_key :: (Ptr Device) -> IO CString
+tuya_local_key :: (Ptr Device) -> IO (Maybe String)
+tuya_local_key dev =
+  do
+    rv <- c_tuya_local_key dev
+    sv <- peekMaybeStr rv
+    return sv
+
+-- | the host it connects to
+foreign import ccall "tuya_host" c_tuya_host :: (Ptr Device) -> IO CString
+tuya_host :: (Ptr Device) -> IO (Maybe String)
+tuya_host dev =
+  do
+    rv <- c_tuya_host dev
+    sv <- peekMaybeStr rv
+    return sv
+
+-- | the protocol version
+foreign import ccall "tuya_protocol" c_tuya_protocol :: (Ptr Device) -> IO CInt
+tuya_protocol :: (Ptr Device) -> IO Int
+tuya_protocol dev =
+  do
+    rv <- c_tuya_protocol dev
+    return (fromIntegral rv)
+
+-- | the state of the session
+foreign import ccall "tuya_session" c_tuya_session :: (Ptr Device) -> IO CInt
+tuya_session :: (Ptr Device) -> IO Int
+tuya_session dev =
+  do
+    rv <- c_tuya_session dev
+    return (fromIntegral rv)
+
+-- | the state of the socket
+foreign import ccall "tuya_socket" c_tuya_socket :: (Ptr Device) -> IO CInt
+tuya_socket :: (Ptr Device) -> IO Int
+tuya_socket dev =
+  do
+    rv <- c_tuya_socket dev
+    return (fromIntegral rv)
+
+-- | the status code of the handle's last failing call, TUYA_OK when it succeeded
+foreign import ccall "tuya_errno" c_tuya_errno :: (Ptr Device) -> IO CInt
+tuya_errno :: (Ptr Device) -> IO Int
+tuya_errno dev =
+  do
+    rv <- c_tuya_errno dev
+    return (fromIntegral rv)
+
+-- ---- Connection ----
+
+-- | connect to a host and port and negotiate the session
+foreign import ccall "tuya_connect" c_tuya_connect :: (Ptr Device) -> CString -> CInt -> IO CInt
+tuya_connect :: (Ptr Device) -> String -> Int -> IO Int
+tuya_connect dev host port =
+  withStr host $ \c_host ->
+  do
+    rv <- c_tuya_connect dev c_host (fromIntegral port)
+    return (fromIntegral rv)
+
+-- | carry on a non-blocking connect
+foreign import ccall "tuya_connect_resume" c_tuya_connect_resume :: (Ptr Device) -> IO CInt
+tuya_connect_resume :: (Ptr Device) -> IO Int
+tuya_connect_resume dev =
+  do
+    rv <- c_tuya_connect_resume dev
+    return (fromIntegral rv)
+
+-- | close the connection
+foreign import ccall "tuya_disconnect" c_tuya_disconnect :: (Ptr Device) -> IO ()
+tuya_disconnect :: (Ptr Device) -> IO ()
+tuya_disconnect dev =
+  do
+    rv <- c_tuya_disconnect dev
+    return rv
+
+-- | reconnect to the same host, with a status code
+foreign import ccall "tuya_reconnect" c_tuya_reconnect :: (Ptr Device) -> IO CInt
+tuya_reconnect :: (Ptr Device) -> IO Int
+tuya_reconnect dev =
+  do
+    rv <- c_tuya_reconnect dev
+    return (fromIntegral rv)
+
+-- | the socket, for an event loop; -1 when not connected
+foreign import ccall "tuya_fd" c_tuya_fd :: (Ptr Device) -> IO CIntPtr
+tuya_fd :: (Ptr Device) -> IO Int
+tuya_fd dev =
+  do
+    rv <- c_tuya_fd dev
+    return (fromIntegral rv)
+
+-- ---- Timing and retry ----
+
+-- | the deadline of a round trip, in milliseconds
+foreign import ccall "tuya_set_timeout" c_tuya_set_timeout :: (Ptr Device) -> CInt -> IO CInt
+tuya_set_timeout :: (Ptr Device) -> Int -> IO Int
+tuya_set_timeout dev ms =
+  do
+    rv <- c_tuya_set_timeout dev (fromIntegral ms)
+    return (fromIntegral rv)
+
+-- | how often, and how far apart, a failed exchange is retried
+foreign import ccall "tuya_set_retry" c_tuya_set_retry :: (Ptr Device) -> CInt -> CInt -> IO CInt
+tuya_set_retry :: (Ptr Device) -> Int -> Int -> IO Int
+tuya_set_retry dev limit delay_ms =
+  do
+    rv <- c_tuya_set_retry dev (fromIntegral limit) (fromIntegral delay_ms)
+    return (fromIntegral rv)
+
+-- | the deadline of a round trip, in milliseconds
+foreign import ccall "tuya_timeout" c_tuya_timeout :: (Ptr Device) -> IO CInt
+tuya_timeout :: (Ptr Device) -> IO Int
+tuya_timeout dev =
+  do
+    rv <- c_tuya_timeout dev
+    return (fromIntegral rv)
+
+-- | how often a failed exchange is retried
+foreign import ccall "tuya_retry_limit" c_tuya_retry_limit :: (Ptr Device) -> IO CInt
+tuya_retry_limit :: (Ptr Device) -> IO Int
+tuya_retry_limit dev =
+  do
+    rv <- c_tuya_retry_limit dev
+    return (fromIntegral rv)
+
+-- | the milliseconds between retries
+foreign import ccall "tuya_retry_delay" c_tuya_retry_delay :: (Ptr Device) -> IO CInt
+tuya_retry_delay :: (Ptr Device) -> IO Int
+tuya_retry_delay dev =
+  do
+    rv <- c_tuya_retry_delay dev
+    return (fromIntegral rv)
+
+-- | non-blocking mode on (1) or off (0)
+foreign import ccall "tuya_set_nonblocking" c_tuya_set_nonblocking :: (Ptr Device) -> CInt -> IO CInt
+tuya_set_nonblocking :: (Ptr Device) -> Int -> IO Int
+tuya_set_nonblocking dev enable =
+  do
+    rv <- c_tuya_set_nonblocking dev (fromIntegral enable)
+    return (fromIntegral rv)
+
+-- ---- device22 ----
+
+-- | the data points a device22 status query asks for
+foreign import ccall "tuya_set_poll_dps" c_tuya_set_poll_dps :: (Ptr Device) -> (Ptr Word16) -> CInt -> IO CInt
+tuya_set_poll_dps :: (Ptr Device) -> [Int] -> IO Int
+tuya_set_poll_dps dev dps =
+  withArrayLen (map fromIntegral dps) $ \c_n c_dps ->
+  do
+    rv <- c_tuya_set_poll_dps dev c_dps (fromIntegral c_n)
+    return (fromIntegral rv)
+
+-- | poll the data points named (device22 mode), or stop with NULL
+foreign import ccall "tuya_set_device22" c_tuya_set_device22 :: (Ptr Device) -> CString -> IO ()
+tuya_set_device22 :: (Ptr Device) -> String -> IO ()
+tuya_set_device22 dev null_dps_json =
+  withStr null_dps_json $ \c_null_dps_json ->
+  do
+    rv <- c_tuya_set_device22 dev c_null_dps_json
+    return rv
+
+-- | whether device22 mode is on
+foreign import ccall "tuya_is_device22" c_tuya_is_device22 :: (Ptr Device) -> IO CBool
+tuya_is_device22 :: (Ptr Device) -> IO Bool
+tuya_is_device22 dev =
+  do
+    rv <- c_tuya_is_device22 dev
+    return (toBool rv)
+
+-- ---- Data points ----
+
+-- | ask the device for its data points and keep them on the handle
+foreign import ccall "tuya_refresh" c_tuya_refresh :: (Ptr Device) -> IO CInt
+tuya_refresh :: (Ptr Device) -> IO Int
+tuya_refresh dev =
+  do
+    rv <- c_tuya_refresh dev
+    return (fromIntegral rv)
+
+-- | a heartbeat: whether the device answers
+foreign import ccall "tuya_ping" c_tuya_ping :: (Ptr Device) -> IO CInt
+tuya_ping :: (Ptr Device) -> IO Int
+tuya_ping dev =
+  do
+    rv <- c_tuya_ping dev
+    return (fromIntegral rv)
+
+-- | how many data points the handle holds
+foreign import ccall "tuya_dp_count" c_tuya_dp_count :: (Ptr Device) -> IO CInt
+tuya_dp_count :: (Ptr Device) -> IO Int
+tuya_dp_count dev =
+  do
+    rv <- c_tuya_dp_count dev
+    return (fromIntegral rv)
+
+-- | the position of data point dp, or -1
+foreign import ccall "tuya_dp_index" c_tuya_dp_index :: (Ptr Device) -> Word16 -> IO CInt
+tuya_dp_index :: (Ptr Device) -> Int -> IO Int
+tuya_dp_index dev dp =
+  do
+    rv <- c_tuya_dp_index dev (fromIntegral dp)
+    return (fromIntegral rv)
+
+-- | the id of the data point at position i
+foreign import ccall "tuya_dp_id_at" c_tuya_dp_id_at :: (Ptr Device) -> CInt -> IO Word16
+tuya_dp_id_at :: (Ptr Device) -> Int -> IO Int
+tuya_dp_id_at dev i =
+  do
+    rv <- c_tuya_dp_id_at dev (fromIntegral i)
+    return (fromIntegral rv)
+
+-- | the kind of the value at position i, enum tuya_value_type
+foreign import ccall "tuya_dp_type_at" c_tuya_dp_type_at :: (Ptr Device) -> CInt -> IO CInt
+tuya_dp_type_at :: (Ptr Device) -> Int -> IO Int
+tuya_dp_type_at dev i =
+  do
+    rv <- c_tuya_dp_type_at dev (fromIntegral i)
+    return (fromIntegral rv)
+
+-- | the value at position i, a bool or int
+foreign import ccall "tuya_dp_int_at" c_tuya_dp_int_at :: (Ptr Device) -> CInt -> IO Int32
+tuya_dp_int_at :: (Ptr Device) -> Int -> IO Int
+tuya_dp_int_at dev i =
+  do
+    rv <- c_tuya_dp_int_at dev (fromIntegral i)
+    return (fromIntegral rv)
+
+-- | the value at position i as text
+foreign import ccall "tuya_dp_str_at" c_tuya_dp_str_at :: (Ptr Device) -> CInt -> IO CString
+tuya_dp_str_at :: (Ptr Device) -> Int -> IO (Maybe String)
+tuya_dp_str_at dev i =
+  do
+    rv <- c_tuya_dp_str_at dev (fromIntegral i)
+    sv <- peekMaybeStr rv
+    return sv
+
+-- | the data points as the device sent them, JSON
+foreign import ccall "tuya_status_json" c_tuya_status_json :: (Ptr Device) -> IO CString
+tuya_status_json :: (Ptr Device) -> IO (Maybe String)
+tuya_status_json dev =
+  do
+    rv <- c_tuya_status_json dev
+    sv <- peekMaybeStr rv
+    return sv
+
+-- ---- Writing data points ----
+
+-- | open a batch of writes
+foreign import ccall "tuya_write_begin" c_tuya_write_begin :: (Ptr Device) -> IO CInt
+tuya_write_begin :: (Ptr Device) -> IO Int
+tuya_write_begin dev =
+  do
+    rv <- c_tuya_write_begin dev
+    return (fromIntegral rv)
+
+-- | add a bool (0 or 1) to the batch
+foreign import ccall "tuya_write_bool" c_tuya_write_bool :: (Ptr Device) -> Word16 -> CInt -> IO CInt
+tuya_write_bool :: (Ptr Device) -> Int -> Int -> IO Int
+tuya_write_bool dev dp value =
+  do
+    rv <- c_tuya_write_bool dev (fromIntegral dp) (fromIntegral value)
+    return (fromIntegral rv)
+
+-- | add an integer to the batch
+foreign import ccall "tuya_write_int" c_tuya_write_int :: (Ptr Device) -> Word16 -> Int32 -> IO CInt
+tuya_write_int :: (Ptr Device) -> Int -> Int -> IO Int
+tuya_write_int dev dp value =
+  do
+    rv <- c_tuya_write_int dev (fromIntegral dp) (fromIntegral value)
+    return (fromIntegral rv)
+
+-- | add a string to the batch
+foreign import ccall "tuya_write_str" c_tuya_write_str :: (Ptr Device) -> Word16 -> CString -> IO CInt
+tuya_write_str :: (Ptr Device) -> Int -> String -> IO Int
+tuya_write_str dev dp value =
+  withStr value $ \c_value ->
+  do
+    rv <- c_tuya_write_str dev (fromIntegral dp) c_value
+    return (fromIntegral rv)
+
+-- | add a number with a fraction to the batch
+foreign import ccall "tuya_write_double" c_tuya_write_double :: (Ptr Device) -> Word16 -> CDouble -> IO CInt
+tuya_write_double :: (Ptr Device) -> Int -> Double -> IO Int
+tuya_write_double dev dp value =
+  do
+    rv <- c_tuya_write_double dev (fromIntegral dp) (realToFrac value)
+    return (fromIntegral rv)
+
+-- | send the batch in one frame and keep the answer
+foreign import ccall "tuya_write_commit" c_tuya_write_commit :: (Ptr Device) -> IO CInt
+tuya_write_commit :: (Ptr Device) -> IO Int
+tuya_write_commit dev =
+  do
+    rv <- c_tuya_write_commit dev
+    return (fromIntegral rv)
+
+-- | drop the batch
+foreign import ccall "tuya_write_abort" c_tuya_write_abort :: (Ptr Device) -> IO ()
+tuya_write_abort :: (Ptr Device) -> IO ()
+tuya_write_abort dev =
+  do
+    rv <- c_tuya_write_abort dev
+    return rv
+
+-- | write one bool (0 or 1)
+foreign import ccall "tuya_set_bool" c_tuya_set_bool :: (Ptr Device) -> Word16 -> CInt -> IO CInt
+tuya_set_bool :: (Ptr Device) -> Int -> Int -> IO Int
+tuya_set_bool dev dp value =
+  do
+    rv <- c_tuya_set_bool dev (fromIntegral dp) (fromIntegral value)
+    return (fromIntegral rv)
+
+-- | write one integer
+foreign import ccall "tuya_set_int" c_tuya_set_int :: (Ptr Device) -> Word16 -> Int32 -> IO CInt
+tuya_set_int :: (Ptr Device) -> Int -> Int -> IO Int
+tuya_set_int dev dp value =
+  do
+    rv <- c_tuya_set_int dev (fromIntegral dp) (fromIntegral value)
+    return (fromIntegral rv)
+
+-- | write one string
+foreign import ccall "tuya_set_str" c_tuya_set_str :: (Ptr Device) -> Word16 -> CString -> IO CInt
+tuya_set_str :: (Ptr Device) -> Int -> String -> IO Int
+tuya_set_str dev dp value =
+  withStr value $ \c_value ->
+  do
+    rv <- c_tuya_set_str dev (fromIntegral dp) c_value
+    return (fromIntegral rv)
+
+-- | write one number with a fraction
+foreign import ccall "tuya_set_double" c_tuya_set_double :: (Ptr Device) -> Word16 -> CDouble -> IO CInt
+tuya_set_double :: (Ptr Device) -> Int -> Double -> IO Int
+tuya_set_double dev dp value =
+  do
+    rv <- c_tuya_set_double dev (fromIntegral dp) (realToFrac value)
+    return (fromIntegral rv)
+
+-- ---- Raw frames ----
+
+-- | an encrypted frame for a command, into the caller's buffer
+foreign import ccall "tuya_frame_build" c_tuya_frame_build :: (Ptr Device) -> CInt -> CString -> (Ptr CUChar) -> CInt -> IO CInt
+tuya_frame_build :: (Ptr Device) -> Int -> String -> Int -> IO (Int, ByteString)
+tuya_frame_build dev cmd payload cap =
+  withStr payload $ \c_payload ->
+  allocaBytes (max 1 cap) $ \c_out ->
+  do
+    rv <- c_tuya_frame_build dev (fromIntegral cmd) c_payload (castPtr c_out) (fromIntegral cap)
+    o_out <- if rv > 0 then B.packCStringLen (castPtr c_out, fromIntegral rv) else return B.empty
+    return ((fromIntegral rv), o_out)
+
+-- | decrypt a received frame and keep its data points
+foreign import ccall "tuya_frame_decode" c_tuya_frame_decode :: (Ptr Device) -> (Ptr CUChar) -> CInt -> IO CInt
+tuya_frame_decode :: (Ptr Device) -> ByteString -> IO Int
+tuya_frame_decode dev in_ =
+  B.useAsCStringLen in_ $ \(c_in, c_len) ->
+  do
+    rv <- c_tuya_frame_decode dev (castPtr c_in) (fromIntegral c_len)
+    return (fromIntegral rv)
+
+-- | send bytes as they are
+foreign import ccall "tuya_send" c_tuya_send :: (Ptr Device) -> (Ptr CUChar) -> CInt -> IO CInt
+tuya_send :: (Ptr Device) -> ByteString -> IO Int
+tuya_send dev buf =
+  B.useAsCStringLen buf $ \(c_buf, c_len) ->
+  do
+    rv <- c_tuya_send dev (castPtr c_buf) (fromIntegral c_len)
+    return (fromIntegral rv)
+
+-- | receive what bytes there are
+foreign import ccall "tuya_recv" c_tuya_recv :: (Ptr Device) -> (Ptr CUChar) -> CInt -> IO CInt
+tuya_recv :: (Ptr Device) -> Int -> IO (Int, ByteString)
+tuya_recv dev cap =
+  allocaBytes (max 1 cap) $ \c_buf ->
+  do
+    rv <- c_tuya_recv dev (castPtr c_buf) (fromIntegral cap)
+    o_buf <- if rv > 0 then B.packCStringLen (castPtr c_buf, fromIntegral rv) else return B.empty
+    return ((fromIntegral rv), o_buf)
+
+-- | receive one whole frame
+foreign import ccall "tuya_recv_frame" c_tuya_recv_frame :: (Ptr Device) -> (Ptr CUChar) -> CInt -> CInt -> IO CInt
+tuya_recv_frame :: (Ptr Device) -> Int -> Int -> IO (Int, ByteString)
+tuya_recv_frame dev cap minsize =
+  allocaBytes (max 1 cap) $ \c_buf ->
+  do
+    rv <- c_tuya_recv_frame dev (castPtr c_buf) (fromIntegral cap) (fromIntegral minsize)
+    o_buf <- if rv > 0 then B.packCStringLen (castPtr c_buf, fromIntegral rv) else return B.empty
+    return ((fromIntegral rv), o_buf)
+
+-- | 1 when a receive would not wait
+foreign import ccall "tuya_readable" c_tuya_readable :: (Ptr Device) -> IO CInt
+tuya_readable :: (Ptr Device) -> IO Int
+tuya_readable dev =
+  do
+    rv <- c_tuya_readable dev
+    return (fromIntegral rv)
+
+-- | 1 when a send would not wait
+foreign import ccall "tuya_writable" c_tuya_writable :: (Ptr Device) -> IO CInt
+tuya_writable :: (Ptr Device) -> IO Int
+tuya_writable dev =
+  do
+    rv <- c_tuya_writable dev
+    return (fromIntegral rv)
+
+-- | a function told of every frame, for debugging
+foreign import ccall "tuya_set_trace" c_tuya_set_trace :: (Ptr Device) -> (FunPtr TraceFn) -> (Ptr ()) -> IO ()
+tuya_set_trace :: (Ptr Device) -> (FunPtr TraceFn) -> Ptr () -> IO ()
+tuya_set_trace dev cb ctx =
+  do
+    rv <- c_tuya_set_trace dev cb ctx
+    return rv
+
+-- ---- The handshake, step by step ----
+
+-- | connect to a host and port without the handshake
+foreign import ccall "tuya_connect_tcp" c_tuya_connect_tcp :: (Ptr Device) -> CString -> CInt -> IO CInt
+tuya_connect_tcp :: (Ptr Device) -> String -> Int -> IO Int
+tuya_connect_tcp dev host port =
+  withStr host $ \c_host ->
+  do
+    rv <- c_tuya_connect_tcp dev c_host (fromIntegral port)
+    return (fromIntegral rv)
+
+-- | send the handshake's opening frame
+foreign import ccall "tuya_session_begin" c_tuya_session_begin :: (Ptr Device) -> IO CInt
+tuya_session_begin :: (Ptr Device) -> IO Int
+tuya_session_begin dev =
+  do
+    rv <- c_tuya_session_begin dev
+    return (fromIntegral rv)
+
+-- | check the device's answer and send the closing frame
+foreign import ccall "tuya_session_end" c_tuya_session_end :: (Ptr Device) -> (Ptr CUChar) -> CInt -> IO CInt
+tuya_session_end :: (Ptr Device) -> ByteString -> IO Int
+tuya_session_end dev in_ =
+  B.useAsCStringLen in_ $ \(c_in, c_len) ->
+  do
+    rv <- c_tuya_session_end dev (castPtr c_in) (fromIntegral c_len)
+    return (fromIntegral rv)
+
+-- ---- Configuration files ----
+
+-- | read seatuya.conf at PATH
+foreign import ccall "tuya_conf_load" c_tuya_conf_load :: CString -> IO (Ptr Conf)
+tuya_conf_load :: String -> IO (Ptr Conf)
+tuya_conf_load path =
+  withStr path $ \c_path ->
+  do
+    rv <- c_tuya_conf_load c_path
+    return rv
+
+-- | read tinytuya.json at PATH
+foreign import ccall "tuya_conf_load_tinytuya" c_tuya_conf_load_tinytuya :: CString -> IO (Ptr Conf)
+tuya_conf_load_tinytuya :: String -> IO (Ptr Conf)
+tuya_conf_load_tinytuya path =
+  withStr path $ \c_path ->
+  do
+    rv <- c_tuya_conf_load_tinytuya c_path
+    return rv
+
+-- | why the file was not read, or NULL
+foreign import ccall "tuya_conf_error" c_tuya_conf_error :: (Ptr Conf) -> IO CString
+tuya_conf_error :: (Ptr Conf) -> IO (Maybe String)
+tuya_conf_error conf =
+  do
+    rv <- c_tuya_conf_error conf
+    sv <- peekMaybeStr rv
+    return sv
+
+-- | the value of KEY in [TABLE]
+foreign import ccall "tuya_conf_get" c_tuya_conf_get :: (Ptr Conf) -> CString -> CString -> IO CString
+tuya_conf_get :: (Ptr Conf) -> String -> String -> IO (Maybe String)
+tuya_conf_get conf table key =
+  withStr table $ \c_table ->
+  withStr key $ \c_key ->
+  do
+    rv <- c_tuya_conf_get conf c_table c_key
+    sv <- peekMaybeStr rv
+    return sv
+
+-- | free the handle
+foreign import ccall "tuya_conf_free" c_tuya_conf_free :: (Ptr Conf) -> IO ()
+tuya_conf_free :: (Ptr Conf) -> IO ()
+tuya_conf_free conf =
+  do
+    rv <- c_tuya_conf_free conf
+    return rv

@@ -613,7 +613,7 @@ at every step (POLICIES has the rules):
   on the wire); status codes, handle-owned strings, typed data points,
   batched writes, raw frames and the handshake a step at a time; one API,
   with v1's Unix names and the new calls' signatures, and no twins
-  (0.2.0); bindings for fifteen languages generated from one description
+  (0.2.0); bindings for seventeen languages generated from one description
   of the API (`api/seatuya.api`, which also makes `seatuya.h`), each with
   a hand-written idiomatic layer and a test;
 - next: the other languages, generated the same way; CI on every push

@@ -239,6 +239,38 @@ ada_() {
 }
 lang ada gnatmake ada_
 
+# Haskell: GHC, -Wall -Werror; Seatuya.FFI and Seatuya built with the
+# test and with example.hs
+haskell_() {
+	hd="$TMPDIR_BIND/haskell"
+	mkdir -p "$hd" || return 1
+	for m in test_haskell example; do
+		f="$srcdir/bindings/test_haskell.hs"
+		[ "$m" = example ] && f="$BINDINGS/haskell/example.hs"
+		ghc -v0 -Wall -Werror -i"$BINDINGS/haskell" -outputdir "$hd/$m.o" \
+		    -o "$hd/$m" "$f" -L"$LIBDIR" -lseatuya -optl-Wl,-rpath,"$LIBDIR" || return 1
+	done
+	"$hd/test_haskell"
+}
+lang haskell ghc haskell_
+
+# OCaml: ocamlopt, every warning an error (the C stubs too); Seatuya_ffi
+# and Seatuya built with the test and with example.ml
+ocaml_() {
+	od="$TMPDIR_BIND/ocaml"
+	mkdir -p "$od" && cp "$BINDINGS/ocaml/"*.ml "$BINDINGS/ocaml/"*.mli \
+	    "$BINDINGS/ocaml/"*.c "$srcdir/bindings/test_ocaml.ml" "$od/" || return 1
+	(cd "$od" &&
+	    for m in test_ocaml example; do
+		ocamlopt -w +a-4-9-40-41-42-44-45-70 -warn-error +a -I +unix unix.cmxa \
+		    -ccopt "-std=c17 -Wall -Wextra -Werror -I$TMPDIR_BIND/inc" \
+		    seatuya_ffi_stubs.c seatuya_ffi.ml seatuya.mli seatuya.ml "$m.ml" -o "$m" \
+		    -cclib -L"$LIBDIR" -cclib -lseatuya -ccopt -Wl,-rpath,"$LIBDIR" || exit 1
+	    done) || return 1
+	"$od/test_ocaml"
+}
+lang ocaml ocamlopt ocaml_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

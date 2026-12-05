@@ -1,0 +1,1155 @@
+/*
+ * seatuya_ffi_stubs.c -- the raw layer of seatuya's OCaml binding: the
+ * C stubs of the module Seatuya_ffi (seatuya_ffi.ml).
+ * Made by tools/genapi from api/seatuya.api (make api): do not edit.
+ * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+ *
+ * seatuya_ffi_NAME calls NAME of libseatuya (seatuya(3)).  A handle is a
+ * custom block holding the pointer and, while a callback is set on it,
+ * the root that keeps the OCaml function; its finalizer frees it unless
+ * its free call has.  Strings and bytes are copied out of the OCaml
+ * heap before the call, for a callback may run the GC, which moves them.
+ * ocamlopt builds it with the program, with -cclib -lseatuya.
+ */
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+
+#include <caml/alloc.h>
+#include <caml/callback.h>
+#include <caml/custom.h>
+#include <caml/fail.h>
+#include <caml/memory.h>
+#include <caml/mlvalues.h>
+
+#include <seatuya/seatuya.h>
+
+/* a handle: the C pointer (NULL once freed) and the callback's root */
+struct box {
+	void *p;
+	value *root;
+};
+
+/* the callback's root, dropped */
+static void
+drop(struct box *b)
+{
+	if (b->root) {
+		caml_remove_generational_global_root(b->root);
+		caml_stat_free(b->root);
+		b->root = NULL;
+	}
+}
+
+/* the handle in V, of the type TYPE; Failure when it is freed */
+static void *
+ptr_of(value v, const char *type)
+{
+	struct box *b = Data_custom_val(v);
+	if (!b->p)
+		caml_failwith(type);
+	return b->p;
+}
+
+/* a copy of the string V for C, or NULL when it is empty */
+static char *
+str_dup(value v)
+{
+	return caml_string_length(v) ? caml_stat_strdup(String_val(v)) : NULL;
+}
+
+/* a copy of the bytes of V; its length into LEN */
+static unsigned char *
+bytes_dup(value v, int *len)
+{
+	size_t n = caml_string_length(v);
+	unsigned char *p = caml_stat_alloc(n > 0 ? n : 1);
+	memcpy(p, String_val(v), n);
+	*len = (int)n;
+	return p;
+}
+
+/* the int array V as uint16_t values; how many into COUNT */
+static uint16_t *
+array_dup(value v, int *count)
+{
+	mlsize_t i, n = Wosize_val(v);
+	uint16_t *p = caml_stat_alloc((n > 0 ? n : 1) * sizeof *p);
+	for (i = 0; i < n; i++) {
+		long x = Long_val(Field(v, i));
+		if (x < 0 || x > 65535) {
+			caml_stat_free(p);
+			caml_invalid_argument("seatuya: a data point is from 0 to 65535");
+		}
+		p[i] = (uint16_t)x;
+	}
+	*count = (int)n;
+	return p;
+}
+
+/* the function in the option F kept in V's root, and the root (the
+   callback's ctx); NULL for None (the root is dropped after the call) */
+static void *
+keep(value v, value f)
+{
+	struct box *b = Data_custom_val(v);
+	if (!b->p)
+		caml_failwith("seatuya: the handle is freed");
+	if (!Is_some(f))
+		return NULL;
+	if (!b->root) {
+		b->root = caml_stat_alloc(sizeof *b->root);
+		*b->root = Some_val(f);
+		caml_register_generational_global_root(b->root);
+	} else
+		caml_modify_generational_global_root(b->root, Some_val(f));
+	return b->root;
+}
+
+/* a tuya_device_t: freed by the GC unless tuya_free has freed it */
+static void
+fin_tuya_device_t(value v)
+{
+	struct box *b = Data_custom_val(v);
+	if (b->p)
+		tuya_free(b->p);
+	b->p = NULL;
+	drop(b);
+}
+
+static struct custom_operations ops_tuya_device_t = {
+	"seatuya.tuya_device_t", fin_tuya_device_t, custom_compare_default,
+	custom_hash_default, custom_serialize_default, custom_deserialize_default,
+	custom_compare_ext_default, custom_fixed_length_default,
+};
+
+static value
+wrap_tuya_device_t(tuya_device_t *p)
+{
+	value v = caml_alloc_custom(&ops_tuya_device_t, sizeof(struct box), 0, 1);
+	struct box *b = Data_custom_val(v);
+	b->p = p;
+	b->root = NULL;
+	return v;
+}
+
+/* a tuya_conf_t: freed by the GC unless tuya_conf_free has freed it */
+static void
+fin_tuya_conf_t(value v)
+{
+	struct box *b = Data_custom_val(v);
+	if (b->p)
+		tuya_conf_free(b->p);
+	b->p = NULL;
+	drop(b);
+}
+
+static struct custom_operations ops_tuya_conf_t = {
+	"seatuya.tuya_conf_t", fin_tuya_conf_t, custom_compare_default,
+	custom_hash_default, custom_serialize_default, custom_deserialize_default,
+	custom_compare_ext_default, custom_fixed_length_default,
+};
+
+static value
+wrap_tuya_conf_t(tuya_conf_t *p)
+{
+	value v = caml_alloc_custom(&ops_tuya_conf_t, sizeof(struct box), 0, 1);
+	struct box *b = Data_custom_val(v);
+	b->p = p;
+	b->root = NULL;
+	return v;
+}
+
+/* told of each frame sent or received: calls the OCaml function;
+   an exception it raises goes no further */
+static void
+trampoline_tuya_trace_fn(void *ctx, int tx, const unsigned char *buf, int len)
+{
+	CAMLparam0();
+	CAMLlocal3(a0, a1, a2);
+	a0 = Val_long((long)tx);
+	a1 = caml_alloc_initialized_string((mlsize_t)(len > 0 ? len : 0), (const char *)buf);
+	(void)caml_callback2_exn(*(value *)ctx, a0, a1);
+	CAMLreturn0;
+}
+
+/* ---- Version ---- */
+
+/* the library's version, "0.2.0" */
+CAMLprim value
+seatuya_ffi_tuya_version(value v_unit)
+{
+	CAMLparam1(v_unit);
+	CAMLlocal3(res, ov, sv);
+	const char *rv = tuya_version();
+	res = caml_copy_string(rv ? rv : "");
+	CAMLreturn(res);
+}
+
+/* the ABI generation, raised only when a symbol changes meaning or goes */
+CAMLprim value
+seatuya_ffi_tuya_abi_version(value v_unit)
+{
+	CAMLparam1(v_unit);
+	CAMLlocal3(res, ov, sv);
+	int rv = tuya_abi_version();
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* ---- Status codes ---- */
+
+/* the words for a status code */
+CAMLprim value
+seatuya_ffi_tuya_errstr(value v_err)
+{
+	CAMLparam1(v_err);
+	CAMLlocal3(res, ov, sv);
+	int c_err = (int)Long_val(v_err);
+	const char *rv = tuya_errstr(c_err);
+	res = caml_copy_string(rv ? rv : "");
+	CAMLreturn(res);
+}
+
+/* ---- Rules ---- */
+
+/* ---- Tuya command types ---- */
+
+/* ---- Protocol versions ---- */
+
+/* ---- Session state ---- */
+
+/* ---- Socket state ---- */
+
+/* ---- Opaque device handle ---- */
+
+/* ---- Constants ---- */
+
+/* ---- Protocol names ---- */
+
+/* a protocol version from its name, "3.1" to "3.5" */
+CAMLprim value
+seatuya_ffi_tuya_protocol_parse(value v_s)
+{
+	CAMLparam1(v_s);
+	CAMLlocal3(res, ov, sv);
+	char *c_s = str_dup(v_s);
+	enum tuya_protocol c_out = 0;
+	int rv = tuya_protocol_parse(c_s, &c_out);
+	if (c_s)
+		caml_stat_free(c_s);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = Val_long((long)c_out);
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* the name of a protocol version, "3.3" */
+CAMLprim value
+seatuya_ffi_tuya_protocol_name(value v_p)
+{
+	CAMLparam1(v_p);
+	CAMLlocal3(res, ov, sv);
+	enum tuya_protocol c_p = (enum tuya_protocol)Long_val(v_p);
+	const char *rv = tuya_protocol_name(c_p);
+	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	CAMLreturn(res);
+}
+
+/* ---- Handles ---- */
+
+/* a new handle, not connected, into *out */
+CAMLprim value
+seatuya_ffi_tuya_new(value v_version)
+{
+	CAMLparam1(v_version);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_out = NULL;
+	char *c_version = str_dup(v_version);
+	int rv = tuya_new(&c_out, c_version);
+	if (c_version)
+		caml_stat_free(c_version);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = wrap_tuya_device_t(c_out);
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* a new handle into *out, its credentials set, connected and negotiated */
+CAMLprim value
+seatuya_ffi_tuya_open(value v_device_id, value v_host, value v_local_key, value v_version)
+{
+	CAMLparam4(v_device_id, v_host, v_local_key, v_version);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_out = NULL;
+	char *c_device_id = str_dup(v_device_id);
+	char *c_host = str_dup(v_host);
+	char *c_local_key = str_dup(v_local_key);
+	char *c_version = str_dup(v_version);
+	int rv = tuya_open(&c_out, c_device_id, c_host, c_local_key, c_version);
+	if (c_device_id)
+		caml_stat_free(c_device_id);
+	if (c_host)
+		caml_stat_free(c_host);
+	if (c_local_key)
+		caml_stat_free(c_local_key);
+	if (c_version)
+		caml_stat_free(c_version);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = wrap_tuya_device_t(c_out);
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* disconnect and free a handle */
+CAMLprim value
+seatuya_ffi_tuya_free(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	struct box *b_dev = Data_custom_val(v_dev);
+	if (!b_dev->p)
+		CAMLreturn(Val_unit);
+	tuya_free(b_dev->p);
+	b_dev->p = NULL;
+	drop(b_dev);
+	CAMLreturn(Val_unit);
+}
+
+/* change the protocol of a handle that is not connected */
+CAMLprim value
+seatuya_ffi_tuya_set_protocol(value v_dev, value v_version)
+{
+	CAMLparam2(v_dev, v_version);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_version = str_dup(v_version);
+	int rv = tuya_set_protocol(c_dev, c_version);
+	if (c_version)
+		caml_stat_free(c_version);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* set the device id and local key */
+CAMLprim value
+seatuya_ffi_tuya_set_credentials(value v_dev, value v_device_id, value v_local_key)
+{
+	CAMLparam3(v_dev, v_device_id, v_local_key);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_device_id = str_dup(v_device_id);
+	char *c_local_key = str_dup(v_local_key);
+	int rv = tuya_set_credentials(c_dev, c_device_id, c_local_key);
+	if (c_device_id)
+		caml_stat_free(c_device_id);
+	if (c_local_key)
+		caml_stat_free(c_local_key);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the device id */
+CAMLprim value
+seatuya_ffi_tuya_device_id(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	const char *rv = tuya_device_id(c_dev);
+	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	CAMLreturn(res);
+}
+
+/* the local key */
+CAMLprim value
+seatuya_ffi_tuya_local_key(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	const char *rv = tuya_local_key(c_dev);
+	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	CAMLreturn(res);
+}
+
+/* the host it connects to */
+CAMLprim value
+seatuya_ffi_tuya_host(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	const char *rv = tuya_host(c_dev);
+	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	CAMLreturn(res);
+}
+
+/* the protocol version */
+CAMLprim value
+seatuya_ffi_tuya_protocol(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	enum tuya_protocol rv = tuya_protocol(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the state of the session */
+CAMLprim value
+seatuya_ffi_tuya_session(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	enum tuya_session_state rv = tuya_session(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the state of the socket */
+CAMLprim value
+seatuya_ffi_tuya_socket(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	enum tuya_socket_state rv = tuya_socket(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the status code of the handle's last failing call, TUYA_OK when it succeeded */
+CAMLprim value
+seatuya_ffi_tuya_errno(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_errno(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* ---- Connection ---- */
+
+/* connect to a host and port and negotiate the session */
+CAMLprim value
+seatuya_ffi_tuya_connect(value v_dev, value v_host, value v_port)
+{
+	CAMLparam3(v_dev, v_host, v_port);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_host = str_dup(v_host);
+	int c_port = (int)Long_val(v_port);
+	int rv = tuya_connect(c_dev, c_host, c_port);
+	if (c_host)
+		caml_stat_free(c_host);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* carry on a non-blocking connect */
+CAMLprim value
+seatuya_ffi_tuya_connect_resume(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_connect_resume(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* close the connection */
+CAMLprim value
+seatuya_ffi_tuya_disconnect(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	tuya_disconnect(c_dev);
+	res = Val_unit;
+	CAMLreturn(res);
+}
+
+/* reconnect to the same host, with a status code */
+CAMLprim value
+seatuya_ffi_tuya_reconnect(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_reconnect(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the socket, for an event loop; -1 when not connected */
+CAMLprim value
+seatuya_ffi_tuya_fd(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	intptr_t rv = tuya_fd(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* ---- Timing and retry ---- */
+
+/* the deadline of a round trip, in milliseconds */
+CAMLprim value
+seatuya_ffi_tuya_set_timeout(value v_dev, value v_ms)
+{
+	CAMLparam2(v_dev, v_ms);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_ms = (int)Long_val(v_ms);
+	int rv = tuya_set_timeout(c_dev, c_ms);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* how often, and how far apart, a failed exchange is retried */
+CAMLprim value
+seatuya_ffi_tuya_set_retry(value v_dev, value v_limit, value v_delay_ms)
+{
+	CAMLparam3(v_dev, v_limit, v_delay_ms);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_limit = (int)Long_val(v_limit);
+	int c_delay_ms = (int)Long_val(v_delay_ms);
+	int rv = tuya_set_retry(c_dev, c_limit, c_delay_ms);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the deadline of a round trip, in milliseconds */
+CAMLprim value
+seatuya_ffi_tuya_timeout(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_timeout(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* how often a failed exchange is retried */
+CAMLprim value
+seatuya_ffi_tuya_retry_limit(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_retry_limit(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the milliseconds between retries */
+CAMLprim value
+seatuya_ffi_tuya_retry_delay(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_retry_delay(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* non-blocking mode on (1) or off (0) */
+CAMLprim value
+seatuya_ffi_tuya_set_nonblocking(value v_dev, value v_enable)
+{
+	CAMLparam2(v_dev, v_enable);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_enable = (int)Long_val(v_enable);
+	int rv = tuya_set_nonblocking(c_dev, c_enable);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* ---- device22 ---- */
+
+/* the data points a device22 status query asks for */
+CAMLprim value
+seatuya_ffi_tuya_set_poll_dps(value v_dev, value v_dps)
+{
+	CAMLparam2(v_dev, v_dps);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_n = 0;
+	uint16_t *c_dps = array_dup(v_dps, &c_n);
+	int rv = tuya_set_poll_dps(c_dev, c_dps, c_n);
+	if (c_dps)
+		caml_stat_free(c_dps);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* poll the data points named (device22 mode), or stop with NULL */
+CAMLprim value
+seatuya_ffi_tuya_set_device22(value v_dev, value v_null_dps_json)
+{
+	CAMLparam2(v_dev, v_null_dps_json);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_null_dps_json = str_dup(v_null_dps_json);
+	tuya_set_device22(c_dev, c_null_dps_json);
+	if (c_null_dps_json)
+		caml_stat_free(c_null_dps_json);
+	res = Val_unit;
+	CAMLreturn(res);
+}
+
+/* whether device22 mode is on */
+CAMLprim value
+seatuya_ffi_tuya_is_device22(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	bool rv = tuya_is_device22(c_dev);
+	res = Val_bool(rv);
+	CAMLreturn(res);
+}
+
+/* ---- Data points ---- */
+
+/* ask the device for its data points and keep them on the handle */
+CAMLprim value
+seatuya_ffi_tuya_refresh(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_refresh(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* a heartbeat: whether the device answers */
+CAMLprim value
+seatuya_ffi_tuya_ping(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_ping(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* how many data points the handle holds */
+CAMLprim value
+seatuya_ffi_tuya_dp_count(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_dp_count(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the position of data point dp, or -1 */
+CAMLprim value
+seatuya_ffi_tuya_dp_index(value v_dev, value v_dp)
+{
+	CAMLparam2(v_dev, v_dp);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	int rv = tuya_dp_index(c_dev, c_dp);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the id of the data point at position i */
+CAMLprim value
+seatuya_ffi_tuya_dp_id_at(value v_dev, value v_i)
+{
+	CAMLparam2(v_dev, v_i);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_i = (int)Long_val(v_i);
+	uint16_t rv = tuya_dp_id_at(c_dev, c_i);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the kind of the value at position i, enum tuya_value_type */
+CAMLprim value
+seatuya_ffi_tuya_dp_type_at(value v_dev, value v_i)
+{
+	CAMLparam2(v_dev, v_i);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_i = (int)Long_val(v_i);
+	int rv = tuya_dp_type_at(c_dev, c_i);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the value at position i, a bool or int */
+CAMLprim value
+seatuya_ffi_tuya_dp_int_at(value v_dev, value v_i)
+{
+	CAMLparam2(v_dev, v_i);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_i = (int)Long_val(v_i);
+	int32_t rv = tuya_dp_int_at(c_dev, c_i);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the value at position i as text */
+CAMLprim value
+seatuya_ffi_tuya_dp_str_at(value v_dev, value v_i)
+{
+	CAMLparam2(v_dev, v_i);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_i = (int)Long_val(v_i);
+	const char *rv = tuya_dp_str_at(c_dev, c_i);
+	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	CAMLreturn(res);
+}
+
+/* the data points as the device sent them, JSON */
+CAMLprim value
+seatuya_ffi_tuya_status_json(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	const char *rv = tuya_status_json(c_dev);
+	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	CAMLreturn(res);
+}
+
+/* ---- Writing data points ---- */
+
+/* open a batch of writes */
+CAMLprim value
+seatuya_ffi_tuya_write_begin(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_write_begin(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* add a bool (0 or 1) to the batch */
+CAMLprim value
+seatuya_ffi_tuya_write_bool(value v_dev, value v_dp, value v_value)
+{
+	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	int c_value = (int)Long_val(v_value);
+	int rv = tuya_write_bool(c_dev, c_dp, c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* add an integer to the batch */
+CAMLprim value
+seatuya_ffi_tuya_write_int(value v_dev, value v_dp, value v_value)
+{
+	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	int32_t c_value = (int32_t)Long_val(v_value);
+	int rv = tuya_write_int(c_dev, c_dp, c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* add a string to the batch */
+CAMLprim value
+seatuya_ffi_tuya_write_str(value v_dev, value v_dp, value v_value)
+{
+	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	char *c_value = str_dup(v_value);
+	int rv = tuya_write_str(c_dev, c_dp, c_value);
+	if (c_value)
+		caml_stat_free(c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* add a number with a fraction to the batch */
+CAMLprim value
+seatuya_ffi_tuya_write_double(value v_dev, value v_dp, value v_value)
+{
+	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	double c_value = Double_val(v_value);
+	int rv = tuya_write_double(c_dev, c_dp, c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* send the batch in one frame and keep the answer */
+CAMLprim value
+seatuya_ffi_tuya_write_commit(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_write_commit(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* drop the batch */
+CAMLprim value
+seatuya_ffi_tuya_write_abort(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	tuya_write_abort(c_dev);
+	res = Val_unit;
+	CAMLreturn(res);
+}
+
+/* write one bool (0 or 1) */
+CAMLprim value
+seatuya_ffi_tuya_set_bool(value v_dev, value v_dp, value v_value)
+{
+	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	int c_value = (int)Long_val(v_value);
+	int rv = tuya_set_bool(c_dev, c_dp, c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* write one integer */
+CAMLprim value
+seatuya_ffi_tuya_set_int(value v_dev, value v_dp, value v_value)
+{
+	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	int32_t c_value = (int32_t)Long_val(v_value);
+	int rv = tuya_set_int(c_dev, c_dp, c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* write one string */
+CAMLprim value
+seatuya_ffi_tuya_set_str(value v_dev, value v_dp, value v_value)
+{
+	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	char *c_value = str_dup(v_value);
+	int rv = tuya_set_str(c_dev, c_dp, c_value);
+	if (c_value)
+		caml_stat_free(c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* write one number with a fraction */
+CAMLprim value
+seatuya_ffi_tuya_set_double(value v_dev, value v_dp, value v_value)
+{
+	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	uint16_t c_dp = (uint16_t)Long_val(v_dp);
+	double c_value = Double_val(v_value);
+	int rv = tuya_set_double(c_dev, c_dp, c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* ---- Raw frames ---- */
+
+/* an encrypted frame for a command, into the caller's buffer */
+CAMLprim value
+seatuya_ffi_tuya_frame_build(value v_dev, value v_cmd, value v_payload, value v_cap)
+{
+	CAMLparam4(v_dev, v_cmd, v_payload, v_cap);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	enum tuya_command c_cmd = (enum tuya_command)Long_val(v_cmd);
+	char *c_payload = str_dup(v_payload);
+	int c_cap = Int_val(v_cap);
+	unsigned char *c_out = caml_stat_alloc((size_t)(c_cap > 0 ? c_cap : 1));
+	int rv = tuya_frame_build(c_dev, c_cmd, c_payload, c_out, c_cap);
+	if (c_payload)
+		caml_stat_free(c_payload);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_alloc_initialized_string((mlsize_t)(rv > 0 ? rv : 0), (const char *)c_out);
+	caml_stat_free(c_out);
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* decrypt a received frame and keep its data points */
+CAMLprim value
+seatuya_ffi_tuya_frame_decode(value v_dev, value v_in)
+{
+	CAMLparam2(v_dev, v_in);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_len = 0;
+	unsigned char *c_in = bytes_dup(v_in, &c_len);
+	int rv = tuya_frame_decode(c_dev, c_in, c_len);
+	if (c_in)
+		caml_stat_free(c_in);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* send bytes as they are */
+CAMLprim value
+seatuya_ffi_tuya_send(value v_dev, value v_buf)
+{
+	CAMLparam2(v_dev, v_buf);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_len = 0;
+	unsigned char *c_buf = bytes_dup(v_buf, &c_len);
+	int rv = tuya_send(c_dev, c_buf, c_len);
+	if (c_buf)
+		caml_stat_free(c_buf);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* receive what bytes there are */
+CAMLprim value
+seatuya_ffi_tuya_recv(value v_dev, value v_cap)
+{
+	CAMLparam2(v_dev, v_cap);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_cap = Int_val(v_cap);
+	unsigned char *c_buf = caml_stat_alloc((size_t)(c_cap > 0 ? c_cap : 1));
+	int rv = tuya_recv(c_dev, c_buf, c_cap);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_alloc_initialized_string((mlsize_t)(rv > 0 ? rv : 0), (const char *)c_buf);
+	caml_stat_free(c_buf);
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* receive one whole frame */
+CAMLprim value
+seatuya_ffi_tuya_recv_frame(value v_dev, value v_cap, value v_minsize)
+{
+	CAMLparam3(v_dev, v_cap, v_minsize);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_cap = Int_val(v_cap);
+	unsigned char *c_buf = caml_stat_alloc((size_t)(c_cap > 0 ? c_cap : 1));
+	int c_minsize = (int)Long_val(v_minsize);
+	int rv = tuya_recv_frame(c_dev, c_buf, c_cap, c_minsize);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_alloc_initialized_string((mlsize_t)(rv > 0 ? rv : 0), (const char *)c_buf);
+	caml_stat_free(c_buf);
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* 1 when a receive would not wait */
+CAMLprim value
+seatuya_ffi_tuya_readable(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_readable(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* 1 when a send would not wait */
+CAMLprim value
+seatuya_ffi_tuya_writable(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_writable(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* a function told of every frame, for debugging */
+CAMLprim value
+seatuya_ffi_tuya_set_trace(value v_dev, value v_cb)
+{
+	CAMLparam2(v_dev, v_cb);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	tuya_trace_fn c_cb = Is_some(v_cb) ? trampoline_tuya_trace_fn : NULL;
+	void *c_ctx = keep(v_dev, v_cb);
+	tuya_set_trace(c_dev, c_cb, c_ctx);
+	if (!c_ctx)
+		drop(Data_custom_val(v_dev));
+	res = Val_unit;
+	CAMLreturn(res);
+}
+
+/* ---- The handshake, step by step ---- */
+
+/* connect to a host and port without the handshake */
+CAMLprim value
+seatuya_ffi_tuya_connect_tcp(value v_dev, value v_host, value v_port)
+{
+	CAMLparam3(v_dev, v_host, v_port);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_host = str_dup(v_host);
+	int c_port = (int)Long_val(v_port);
+	int rv = tuya_connect_tcp(c_dev, c_host, c_port);
+	if (c_host)
+		caml_stat_free(c_host);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* send the handshake's opening frame */
+CAMLprim value
+seatuya_ffi_tuya_session_begin(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_session_begin(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* check the device's answer and send the closing frame */
+CAMLprim value
+seatuya_ffi_tuya_session_end(value v_dev, value v_in)
+{
+	CAMLparam2(v_dev, v_in);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_len = 0;
+	unsigned char *c_in = bytes_dup(v_in, &c_len);
+	int rv = tuya_session_end(c_dev, c_in, c_len);
+	if (c_in)
+		caml_stat_free(c_in);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* ---- Configuration files ---- */
+
+/* read seatuya.conf at PATH */
+CAMLprim value
+seatuya_ffi_tuya_conf_load(value v_path)
+{
+	CAMLparam1(v_path);
+	CAMLlocal3(res, ov, sv);
+	char *c_path = str_dup(v_path);
+	tuya_conf_t *rv = tuya_conf_load(c_path);
+	if (c_path)
+		caml_stat_free(c_path);
+	res = wrap_tuya_conf_t(rv);
+	CAMLreturn(res);
+}
+
+/* read tinytuya.json at PATH */
+CAMLprim value
+seatuya_ffi_tuya_conf_load_tinytuya(value v_path)
+{
+	CAMLparam1(v_path);
+	CAMLlocal3(res, ov, sv);
+	char *c_path = str_dup(v_path);
+	tuya_conf_t *rv = tuya_conf_load_tinytuya(c_path);
+	if (c_path)
+		caml_stat_free(c_path);
+	res = wrap_tuya_conf_t(rv);
+	CAMLreturn(res);
+}
+
+/* why the file was not read, or NULL */
+CAMLprim value
+seatuya_ffi_tuya_conf_error(value v_conf)
+{
+	CAMLparam1(v_conf);
+	CAMLlocal3(res, ov, sv);
+	tuya_conf_t *c_conf = ptr_of(v_conf, "tuya_conf_t");
+	const char *rv = tuya_conf_error(c_conf);
+	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	CAMLreturn(res);
+}
+
+/* the value of KEY in [TABLE] */
+CAMLprim value
+seatuya_ffi_tuya_conf_get(value v_conf, value v_table, value v_key)
+{
+	CAMLparam3(v_conf, v_table, v_key);
+	CAMLlocal3(res, ov, sv);
+	tuya_conf_t *c_conf = ptr_of(v_conf, "tuya_conf_t");
+	char *c_table = str_dup(v_table);
+	char *c_key = str_dup(v_key);
+	const char *rv = tuya_conf_get(c_conf, c_table, c_key);
+	if (c_table)
+		caml_stat_free(c_table);
+	if (c_key)
+		caml_stat_free(c_key);
+	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	CAMLreturn(res);
+}
+
+/* free the handle */
+CAMLprim value
+seatuya_ffi_tuya_conf_free(value v_conf)
+{
+	CAMLparam1(v_conf);
+	CAMLlocal3(res, ov, sv);
+	struct box *b_conf = Data_custom_val(v_conf);
+	if (!b_conf->p)
+		CAMLreturn(Val_unit);
+	tuya_conf_free(b_conf->p);
+	b_conf->p = NULL;
+	drop(b_conf);
+	CAMLreturn(Val_unit);
+}

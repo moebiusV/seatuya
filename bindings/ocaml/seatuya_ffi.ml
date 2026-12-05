@@ -1,0 +1,432 @@
+(* seatuya_ffi.ml -- the raw layer of seatuya's OCaml binding: Seatuya_ffi.
+   Made by tools/genapi from api/seatuya.api (make api): do not edit.
+   Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+
+   Every call of libseatuya (seatuya(3)) under its C name, through the C
+   stubs of seatuya_ffi_stubs.c, and every constant and enum member as an
+   int named in lower case (tuya_proto_v35).  An out argument is not
+   passed but returned after the result, in a tuple; bytes are a string;
+   a buffer the call fills is given by its size and returned as a
+   string; an array is an int array.  A string argument "" is passed as
+   NULL; a string result is copied (a string option when the call may
+   return NULL).  A handle is freed by its free call or by the GC; any
+   other call on a freed handle raises Failure.  A callback is a function
+   option, kept while it is set.  The idiomatic layer is Seatuya. *)
+
+(** tuya_device_t, a handle *)
+type device
+
+(** told of each frame sent or received *)
+type trace_fn = int -> string -> unit
+
+(** tuya_conf_t, a handle *)
+type conf
+
+(* enum tuya_err *)
+let tuya_ok = 0
+let tuya_err_inval = (-1)
+let tuya_err_nomem = (-2)
+let tuya_err_state = (-3)
+let tuya_err_resolve = (-4)
+let tuya_err_connect = (-5)
+let tuya_err_timeout = (-6)
+let tuya_err_io = (-7)
+let tuya_err_protocol = (-8)
+let tuya_err_crypto = (-9)
+let tuya_err_session = (-10)
+let tuya_err_device = (-11)
+let tuya_err_nospace = (-12)
+let tuya_err_again = (-13)
+
+(* enum tuya_command *)
+let tuya_cmd_udp = 0
+let tuya_cmd_ap_config = 1
+let tuya_cmd_active = 2
+let tuya_cmd_bind = 3
+let tuya_cmd_rename_gw = 4
+let tuya_cmd_rename_device = 5
+let tuya_cmd_unbind = 6
+let tuya_cmd_control = 7
+let tuya_cmd_status = 8
+let tuya_cmd_heart_beat = 9
+let tuya_cmd_dp_query = 10
+let tuya_cmd_query_wifi = 11
+let tuya_cmd_token_bind = 12
+let tuya_cmd_control_new = 13
+let tuya_cmd_enable_wifi = 14
+let tuya_cmd_dp_query_new = 16
+let tuya_cmd_scene_execute = 17
+let tuya_cmd_updatedps = 18
+let tuya_cmd_udp_new = 19
+let tuya_cmd_ap_config_new = 20
+let tuya_cmd_get_local_time = 28
+let tuya_cmd_weather_open = 32
+let tuya_cmd_weather_data = 33
+let tuya_cmd_state_upload_syn = 34
+let tuya_cmd_state_upload_syn_recv = 35
+let tuya_cmd_heart_beat_stop = 37
+let tuya_cmd_stream_trans = 38
+let tuya_cmd_get_wifi_status = 43
+let tuya_cmd_wifi_connect_test = 44
+let tuya_cmd_get_mac = 45
+let tuya_cmd_get_ir_status = 46
+let tuya_cmd_ir_tx_rx_test = 47
+let tuya_cmd_lan_gw_active = 240
+let tuya_cmd_lan_sub_dev_request = 241
+let tuya_cmd_lan_delete_sub_dev = 242
+let tuya_cmd_lan_report_sub_dev = 243
+let tuya_cmd_lan_scene = 244
+let tuya_cmd_lan_publish_cloud_config = 245
+let tuya_cmd_lan_publish_app_config = 246
+let tuya_cmd_lan_export_app_config = 247
+let tuya_cmd_lan_publish_scene_panel = 248
+let tuya_cmd_lan_remove_gw = 249
+let tuya_cmd_lan_check_gw_update = 250
+let tuya_cmd_lan_gw_update = 251
+let tuya_cmd_lan_set_gw_channel = 252
+
+(* enum tuya_protocol *)
+let tuya_proto_v31 = 0
+let tuya_proto_v33 = 1
+let tuya_proto_v34 = 2
+let tuya_proto_v35 = 3
+
+(* enum tuya_session_state *)
+let tuya_session_invalid = 0
+let tuya_session_starting = 1
+let tuya_session_finalizing = 2
+let tuya_session_established = 3
+
+(* enum tuya_socket_state *)
+let tuya_sock_no_such_host = 0
+let tuya_sock_no_sock_avail = 1
+let tuya_sock_failed = 2
+let tuya_sock_disconnected = 3
+let tuya_sock_connecting = 4
+let tuya_sock_connected = 5
+let tuya_sock_ready = 6
+let tuya_sock_receiving = 7
+
+let tuya_default_port = 6668
+
+let tuya_default_retry_limit = 5
+
+let tuya_default_retry_delay_ms = 100
+
+let tuya_default_timeout_ms = 1000
+
+(* enum tuya_value_type *)
+let tuya_val_none = 0
+let tuya_val_bool = 1
+let tuya_val_int = 2
+let tuya_val_str = 3
+let tuya_val_json = 4
+let tuya_val_number = 5
+
+let tuya_max_frame = 4096
+
+(* ---- Version ---- *)
+
+(** the library's version, "0.2.0" *)
+external tuya_version : unit -> string
+  = "seatuya_ffi_tuya_version"
+
+(** the ABI generation, raised only when a symbol changes meaning or goes *)
+external tuya_abi_version : unit -> int
+  = "seatuya_ffi_tuya_abi_version"
+
+(* ---- Status codes ---- *)
+
+(** the words for a status code *)
+external tuya_errstr : int -> string
+  = "seatuya_ffi_tuya_errstr"
+
+(* ---- Rules ---- *)
+
+(* ---- Tuya command types ---- *)
+
+(* ---- Protocol versions ---- *)
+
+(* ---- Session state ---- *)
+
+(* ---- Socket state ---- *)
+
+(* ---- Opaque device handle ---- *)
+
+(* ---- Constants ---- *)
+
+(* ---- Protocol names ---- *)
+
+(** a protocol version from its name, "3.1" to "3.5" *)
+external tuya_protocol_parse : string -> int * int
+  = "seatuya_ffi_tuya_protocol_parse"
+
+(** the name of a protocol version, "3.3" *)
+external tuya_protocol_name : int -> string option
+  = "seatuya_ffi_tuya_protocol_name"
+
+(* ---- Handles ---- *)
+
+(** a new handle, not connected, into *out *)
+external tuya_new : string -> int * device
+  = "seatuya_ffi_tuya_new"
+
+(** a new handle into *out, its credentials set, connected and negotiated *)
+external tuya_open : string -> string -> string -> string -> int * device
+  = "seatuya_ffi_tuya_open"
+
+(** disconnect and free a handle *)
+external tuya_free : device -> unit
+  = "seatuya_ffi_tuya_free"
+
+(** change the protocol of a handle that is not connected *)
+external tuya_set_protocol : device -> string -> int
+  = "seatuya_ffi_tuya_set_protocol"
+
+(** set the device id and local key *)
+external tuya_set_credentials : device -> string -> string -> int
+  = "seatuya_ffi_tuya_set_credentials"
+
+(** the device id *)
+external tuya_device_id : device -> string option
+  = "seatuya_ffi_tuya_device_id"
+
+(** the local key *)
+external tuya_local_key : device -> string option
+  = "seatuya_ffi_tuya_local_key"
+
+(** the host it connects to *)
+external tuya_host : device -> string option
+  = "seatuya_ffi_tuya_host"
+
+(** the protocol version *)
+external tuya_protocol : device -> int
+  = "seatuya_ffi_tuya_protocol"
+
+(** the state of the session *)
+external tuya_session : device -> int
+  = "seatuya_ffi_tuya_session"
+
+(** the state of the socket *)
+external tuya_socket : device -> int
+  = "seatuya_ffi_tuya_socket"
+
+(** the status code of the handle's last failing call, TUYA_OK when it succeeded *)
+external tuya_errno : device -> int
+  = "seatuya_ffi_tuya_errno"
+
+(* ---- Connection ---- *)
+
+(** connect to a host and port and negotiate the session *)
+external tuya_connect : device -> string -> int -> int
+  = "seatuya_ffi_tuya_connect"
+
+(** carry on a non-blocking connect *)
+external tuya_connect_resume : device -> int
+  = "seatuya_ffi_tuya_connect_resume"
+
+(** close the connection *)
+external tuya_disconnect : device -> unit
+  = "seatuya_ffi_tuya_disconnect"
+
+(** reconnect to the same host, with a status code *)
+external tuya_reconnect : device -> int
+  = "seatuya_ffi_tuya_reconnect"
+
+(** the socket, for an event loop; -1 when not connected *)
+external tuya_fd : device -> int
+  = "seatuya_ffi_tuya_fd"
+
+(* ---- Timing and retry ---- *)
+
+(** the deadline of a round trip, in milliseconds *)
+external tuya_set_timeout : device -> int -> int
+  = "seatuya_ffi_tuya_set_timeout"
+
+(** how often, and how far apart, a failed exchange is retried *)
+external tuya_set_retry : device -> int -> int -> int
+  = "seatuya_ffi_tuya_set_retry"
+
+(** the deadline of a round trip, in milliseconds *)
+external tuya_timeout : device -> int
+  = "seatuya_ffi_tuya_timeout"
+
+(** how often a failed exchange is retried *)
+external tuya_retry_limit : device -> int
+  = "seatuya_ffi_tuya_retry_limit"
+
+(** the milliseconds between retries *)
+external tuya_retry_delay : device -> int
+  = "seatuya_ffi_tuya_retry_delay"
+
+(** non-blocking mode on (1) or off (0) *)
+external tuya_set_nonblocking : device -> int -> int
+  = "seatuya_ffi_tuya_set_nonblocking"
+
+(* ---- device22 ---- *)
+
+(** the data points a device22 status query asks for *)
+external tuya_set_poll_dps : device -> int array -> int
+  = "seatuya_ffi_tuya_set_poll_dps"
+
+(** poll the data points named (device22 mode), or stop with NULL *)
+external tuya_set_device22 : device -> string -> unit
+  = "seatuya_ffi_tuya_set_device22"
+
+(** whether device22 mode is on *)
+external tuya_is_device22 : device -> bool
+  = "seatuya_ffi_tuya_is_device22"
+
+(* ---- Data points ---- *)
+
+(** ask the device for its data points and keep them on the handle *)
+external tuya_refresh : device -> int
+  = "seatuya_ffi_tuya_refresh"
+
+(** a heartbeat: whether the device answers *)
+external tuya_ping : device -> int
+  = "seatuya_ffi_tuya_ping"
+
+(** how many data points the handle holds *)
+external tuya_dp_count : device -> int
+  = "seatuya_ffi_tuya_dp_count"
+
+(** the position of data point dp, or -1 *)
+external tuya_dp_index : device -> int -> int
+  = "seatuya_ffi_tuya_dp_index"
+
+(** the id of the data point at position i *)
+external tuya_dp_id_at : device -> int -> int
+  = "seatuya_ffi_tuya_dp_id_at"
+
+(** the kind of the value at position i, enum tuya_value_type *)
+external tuya_dp_type_at : device -> int -> int
+  = "seatuya_ffi_tuya_dp_type_at"
+
+(** the value at position i, a bool or int *)
+external tuya_dp_int_at : device -> int -> int
+  = "seatuya_ffi_tuya_dp_int_at"
+
+(** the value at position i as text *)
+external tuya_dp_str_at : device -> int -> string option
+  = "seatuya_ffi_tuya_dp_str_at"
+
+(** the data points as the device sent them, JSON *)
+external tuya_status_json : device -> string option
+  = "seatuya_ffi_tuya_status_json"
+
+(* ---- Writing data points ---- *)
+
+(** open a batch of writes *)
+external tuya_write_begin : device -> int
+  = "seatuya_ffi_tuya_write_begin"
+
+(** add a bool (0 or 1) to the batch *)
+external tuya_write_bool : device -> int -> int -> int
+  = "seatuya_ffi_tuya_write_bool"
+
+(** add an integer to the batch *)
+external tuya_write_int : device -> int -> int -> int
+  = "seatuya_ffi_tuya_write_int"
+
+(** add a string to the batch *)
+external tuya_write_str : device -> int -> string -> int
+  = "seatuya_ffi_tuya_write_str"
+
+(** add a number with a fraction to the batch *)
+external tuya_write_double : device -> int -> float -> int
+  = "seatuya_ffi_tuya_write_double"
+
+(** send the batch in one frame and keep the answer *)
+external tuya_write_commit : device -> int
+  = "seatuya_ffi_tuya_write_commit"
+
+(** drop the batch *)
+external tuya_write_abort : device -> unit
+  = "seatuya_ffi_tuya_write_abort"
+
+(** write one bool (0 or 1) *)
+external tuya_set_bool : device -> int -> int -> int
+  = "seatuya_ffi_tuya_set_bool"
+
+(** write one integer *)
+external tuya_set_int : device -> int -> int -> int
+  = "seatuya_ffi_tuya_set_int"
+
+(** write one string *)
+external tuya_set_str : device -> int -> string -> int
+  = "seatuya_ffi_tuya_set_str"
+
+(** write one number with a fraction *)
+external tuya_set_double : device -> int -> float -> int
+  = "seatuya_ffi_tuya_set_double"
+
+(* ---- Raw frames ---- *)
+
+(** an encrypted frame for a command, into the caller's buffer *)
+external tuya_frame_build : device -> int -> string -> int -> int * string
+  = "seatuya_ffi_tuya_frame_build"
+
+(** decrypt a received frame and keep its data points *)
+external tuya_frame_decode : device -> string -> int
+  = "seatuya_ffi_tuya_frame_decode"
+
+(** send bytes as they are *)
+external tuya_send : device -> string -> int
+  = "seatuya_ffi_tuya_send"
+
+(** receive what bytes there are *)
+external tuya_recv : device -> int -> int * string
+  = "seatuya_ffi_tuya_recv"
+
+(** receive one whole frame *)
+external tuya_recv_frame : device -> int -> int -> int * string
+  = "seatuya_ffi_tuya_recv_frame"
+
+(** 1 when a receive would not wait *)
+external tuya_readable : device -> int
+  = "seatuya_ffi_tuya_readable"
+
+(** 1 when a send would not wait *)
+external tuya_writable : device -> int
+  = "seatuya_ffi_tuya_writable"
+
+(** a function told of every frame, for debugging *)
+external tuya_set_trace : device -> trace_fn option -> unit
+  = "seatuya_ffi_tuya_set_trace"
+
+(* ---- The handshake, step by step ---- *)
+
+(** connect to a host and port without the handshake *)
+external tuya_connect_tcp : device -> string -> int -> int
+  = "seatuya_ffi_tuya_connect_tcp"
+
+(** send the handshake's opening frame *)
+external tuya_session_begin : device -> int
+  = "seatuya_ffi_tuya_session_begin"
+
+(** check the device's answer and send the closing frame *)
+external tuya_session_end : device -> string -> int
+  = "seatuya_ffi_tuya_session_end"
+
+(* ---- Configuration files ---- *)
+
+(** read seatuya.conf at PATH *)
+external tuya_conf_load : string -> conf
+  = "seatuya_ffi_tuya_conf_load"
+
+(** read tinytuya.json at PATH *)
+external tuya_conf_load_tinytuya : string -> conf
+  = "seatuya_ffi_tuya_conf_load_tinytuya"
+
+(** why the file was not read, or NULL *)
+external tuya_conf_error : conf -> string option
+  = "seatuya_ffi_tuya_conf_error"
+
+(** the value of KEY in [TABLE] *)
+external tuya_conf_get : conf -> string -> string -> string option
+  = "seatuya_ffi_tuya_conf_get"
+
+(** free the handle *)
+external tuya_conf_free : conf -> unit
+  = "seatuya_ffi_tuya_conf_free"
