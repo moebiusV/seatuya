@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Seatuya.FSharp.fsproj: the F# binding of libseatuya, over the C#
+       binding.  dotnet run runs Example.fs; dotnet pack makes a NuGet
+       package.  Copyright (c) 2026 David Walther.  ISC licence: see COPYING. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Seatuya.FSharp</RootNamespace>
+    <PackageId>Seatuya.FSharp</PackageId>
+    <Version>0.2.0</Version>
+    <Authors>David Walther</Authors>
+    <Description>Local control of Tuya devices: libseatuya for F#</Description>
+    <PackageLicenseExpression>ISC</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Seatuya.fs" />
+    <Compile Include="Example.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../csharp/Seatuya.csproj" />
+  </ItemGroup>
+</Project>

@@ -116,6 +116,56 @@ EOF
 }
 lang c# dotnet csharp_
 
+# F#: the module Seatuya.FSharp.Tuya over the C# binding, every warning an
+# error; the example built with it
+fsharp_() {
+	d=$TMPDIR_BIND/fs
+	mkdir -p "$d"
+	src=$(cd "$srcdir" && pwd) bnd=$(cd "$BINDINGS" && pwd)
+	tfm=net$(dotnet --version | sed 's/^\([0-9]*\).*/\1/').0
+	cat > "$d/SeatuyaCs.csproj" <<EOF
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$tfm</TargetFramework>
+    <AssemblyName>Seatuya</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$bnd/csharp/SeatuyaFFI.g.cs" />
+    <Compile Include="$bnd/csharp/Device.cs" />
+  </ItemGroup>
+</Project>
+EOF
+	for m in TestFSharp Example; do
+		if [ $m = TestFSharp ]; then main=$src/bindings/test_fsharp.fs; else main=$bnd/fsharp/Example.fs; fi
+		mkdir -p "$d/$m"
+		cat > "$d/$m/$m.fsproj" <<EOF
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$tfm</TargetFramework>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$bnd/fsharp/Seatuya.fs" />
+    <Compile Include="$main" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$d/SeatuyaCs.csproj" />
+  </ItemGroup>
+</Project>
+EOF
+		DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+		    dotnet build -nologo -v q -o "$d/$m/out" "$d/$m/$m.fsproj" >"$d/$m/build.log" 2>&1 ||
+		    { cat "$d/$m/build.log"; return 1; }
+	done
+	"$d/TestFSharp/out/TestFSharp"
+}
+lang f# dotnet fsharp_
+
 # Go: a module of its own that points seatuya at bindings/go, built
 # offline against the header in inc/ and the library in LIBDIR; gofmt and
 # go vet must find nothing in the binding

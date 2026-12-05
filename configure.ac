@@ -159,6 +159,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/ocaml/Makefile
                  bindings/tcl/Makefile
                  bindings/guile/Makefile
+                 bindings/fsharp/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

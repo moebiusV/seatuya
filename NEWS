@@ -57,11 +57,12 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
   check fails when they differ.  Python, C++, Rust, Ruby,
   JavaScript/TypeScript, Java, C#, Go, PHP, Swift, Lua, Perl, R, Dart,
   Ada, Haskell, OCaml, Tcl and Guile each have a raw layer, an idiomatic
-  layer by hand, and a test against the fake device (tests/bindings.sh).
+  layer by hand, and a test against the fake device (tests/bindings.sh);
+  F# has an idiomatic layer and a test over the C# binding's raw layer.
   Haskell needs GHC alone (foreign import ccall), OCaml ocamlopt alone (C
   stubs genapi writes), Tcl a stubs-built extension genapi writes, Guile
-  nothing but (system foreign).  The 53 old bindings, never built or tested, are gone;
-  the other languages come back generated.
+  nothing but (system foreign).  The 53 old bindings, never built or
+  tested, are gone; the other languages come back generated.
 - newLISP: seatuya.lsp wraps the single API; tuya-devices.lsp's classes
   keep their methods and still return the device's answer as JSON.
 - Tests: make check needs no network: a fake device in 3.1 to 3.5
