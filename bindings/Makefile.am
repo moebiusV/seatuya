@@ -1,3 +1,3 @@
 ## Process this file with automake to produce Makefile.in.
 
-SUBDIRS = node java ada csharp lua perl python cpp go ruby dart rust swift r php haskell ocaml
+SUBDIRS = node java ada csharp lua perl python cpp go ruby dart rust swift r php haskell ocaml tcl guile

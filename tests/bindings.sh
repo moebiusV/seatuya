@@ -271,6 +271,36 @@ ocaml_() {
 }
 lang ocaml ocamlopt ocaml_
 
+# Tcl: the extension built against Tcl's stubs, every warning an error,
+# and loaded through pkgIndex.tcl as an installed package is; the example
+# checked to be complete Tcl
+tcl_() {
+	td="$TMPDIR_BIND/tcl"
+	tv=$(pkg-config --modversion tcl | cut -d. -f1,2)
+	mkdir -p "$td" && cp "$BINDINGS/tcl/seatuya.tcl" "$BINDINGS/tcl/pkgIndex.tcl" "$td/" || return 1
+	cc -std=c17 -Wall -Wextra -Werror -shared -fPIC -DUSE_TCL_STUBS $(pkg-config --cflags tcl) \
+	    -I"$TMPDIR_BIND/inc" -o "$td/libseatuya_ffi.so" "$BINDINGS/tcl/seatuya_ffi.c" \
+	    -ltclstub"$tv" -L"$LIBDIR" -lseatuya -Wl,-rpath,"$LIBDIR" || return 1
+	echo 'set f [open [lindex $argv 0]]; exit [expr {![info complete [read $f]]}]' |
+	    tclsh /dev/stdin "$BINDINGS/tcl/example.tcl" || return 1
+	TCLLIBPATH="$td" tclsh "$srcdir/bindings/test_tcl.tcl"
+}
+if pkg-config --exists tcl 2>/dev/null; then
+	lang tcl tclsh tcl_
+else
+	lang tcl tcl-dev tcl_   # SKIP: no tcl.pc
+fi
+
+# Guile: the module (seatuya) over (system foreign), no C; the example
+# compiled
+guile_() {
+	GUILE_AUTO_COMPILE=0 SEATUYA_LIB="$SEATUYA_LIB" guile -L "$BINDINGS/guile" -c \
+	    "(use-modules (system base compile)) (compile-file \"$BINDINGS/guile/example.scm\" #:output-file \"$TMPDIR_BIND/example.go\")" \
+	    >/dev/null || return 1
+	GUILE_AUTO_COMPILE=0 SEATUYA_LIB="$SEATUYA_LIB" guile -L "$BINDINGS/guile" "$srcdir/bindings/test_guile.scm"
+}
+lang guile guile guile_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else
