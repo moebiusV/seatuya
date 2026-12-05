@@ -19,7 +19,7 @@ seatuya::device d(device_id, "192.168.1.50", local_key, seatuya::Protocol::V35);
 for (auto &[dp, v] : d.refresh())           // std::map<uint16_t, seatuya::value>
         ;                                    // value: bool, int32_t, double, std::string
 d.set(1, true);                              // one data point
-d.write({{1, true}, {2, 500}, {3, "hi"}});   // several, in one frame
+d.write({ {1, true}, {2, 500}, {3, "hi"} }); // several, in one frame
 
 auto k = seatuya::device::from_config("sousvide");   // from seatuya.conf
 ```
