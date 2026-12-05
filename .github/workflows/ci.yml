@@ -55,6 +55,7 @@ jobs:
         if: always()
         run: |
           grep -E '^(PASS|FAIL|SKIP): [a-z]' tests/bindings.log || cat tests/test-suite.log || true
+          grep -B120 '^FAIL: [a-z]' tests/bindings.log || true
 
   sanitizers:
     name: ASan and UBSan (Ubuntu, clang)

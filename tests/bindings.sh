@@ -397,15 +397,17 @@ objc_() {
 }
 lang objective-c gnustep-config objc_
 
-# Common Lisp: SBCL and CFFI; the system compiled with every warning a
-# failure (but SBCL's notice that loading redefines what compiling
-# defined), its fasls under $TMPDIR_BIND
+# Common Lisp: SBCL and CFFI; CFFI loaded first (its warnings are not
+# ours), then the system compiled with every warning a failure (but
+# SBCL's notice that loading redefines what compiling defined), the
+# fasls under $TMPDIR_BIND
 cl_() {
 	cd_=$TMPDIR_BIND/common-lisp
 	rm -rf "$cd_" && mkdir -p "$cd_" && cp "$BINDINGS"/common-lisp/*.asd "$BINDINGS"/common-lisp/*.lisp "$cd_"/ || return 1
 	XDG_CACHE_HOME=$TMPDIR_BIND/cache sbcl --noinform --non-interactive \
 	    --eval '(require :asdf)' \
 	    --eval "(push #p\"$cd_/\" asdf:*central-registry*)" \
+	    --eval '(asdf:load-systems "cffi" "babel")' \
 	    --eval '(handler-bind ((warning (lambda (w) (unless (typep w (quote sb-kernel:redefinition-warning)) (format t "WARNING: ~a~%" w) (uiop:quit 2))))) (asdf:load-system "seatuya"))' \
 	    --load "$srcdir/bindings/test_cl.lisp"
 }
