@@ -385,29 +385,33 @@ public static unsafe partial class SeatuyaFFI
     // ---- Handles ----
 
     [LibraryImport(Lib, EntryPoint = "tuya_new")]
-    private static partial int c_tuya_new(nint* @out, int proto);
+    private static partial int c_tuya_new(nint* @out, byte* version);
 
     /// <summary>a new handle, not connected, into *out</summary>
-    public static int tuya_new(out nint @out, int proto)
+    public static int tuya_new(out nint @out, string? version)
     {
-        nint _out;
-        var r = c_tuya_new(&_out, proto);
-        @out = _out;
-        return r;
+        fixed (byte* _version = Utf8(version))
+        {
+            nint _out;
+            var r = c_tuya_new(&_out, _version);
+            @out = _out;
+            return r;
+        }
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_open")]
-    private static partial int c_tuya_open(nint* @out, byte* device_id, byte* host, byte* local_key, int proto);
+    private static partial int c_tuya_open(nint* @out, byte* device_id, byte* host, byte* local_key, byte* version);
 
     /// <summary>a new handle into *out, its credentials set, connected and negotiated</summary>
-    public static int tuya_open(out nint @out, string? device_id, string? host, string? local_key, int proto)
+    public static int tuya_open(out nint @out, string? device_id, string? host, string? local_key, string? version)
     {
         fixed (byte* _device_id = Utf8(device_id))
         fixed (byte* _host = Utf8(host))
         fixed (byte* _local_key = Utf8(local_key))
+        fixed (byte* _version = Utf8(version))
         {
             nint _out;
-            var r = c_tuya_open(&_out, _device_id, _host, _local_key, proto);
+            var r = c_tuya_open(&_out, _device_id, _host, _local_key, _version);
             @out = _out;
             return r;
         }
@@ -423,13 +427,16 @@ public static unsafe partial class SeatuyaFFI
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_set_protocol")]
-    private static partial int c_tuya_set_protocol(nint dev, int proto);
+    private static partial int c_tuya_set_protocol(nint dev, byte* version);
 
     /// <summary>change the protocol of a handle that is not connected</summary>
-    public static int tuya_set_protocol(nint dev, int proto)
+    public static int tuya_set_protocol(nint dev, string? version)
     {
-        var r = c_tuya_set_protocol(dev, proto);
-        return r;
+        fixed (byte* _version = Utf8(version))
+        {
+            var r = c_tuya_set_protocol(dev, _version);
+            return r;
+        }
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_set_credentials")]
@@ -518,15 +525,15 @@ public static unsafe partial class SeatuyaFFI
 
     // ---- Connection ----
 
-    [LibraryImport(Lib, EntryPoint = "tuya_connect_port")]
-    private static partial int c_tuya_connect_port(nint dev, byte* host, int port);
+    [LibraryImport(Lib, EntryPoint = "tuya_connect")]
+    private static partial int c_tuya_connect(nint dev, byte* host, int port);
 
     /// <summary>connect to a host and port and negotiate the session</summary>
-    public static int tuya_connect_port(nint dev, string? host, int port)
+    public static int tuya_connect(nint dev, string? host, int port)
     {
         fixed (byte* _host = Utf8(host))
         {
-            var r = c_tuya_connect_port(dev, _host, port);
+            var r = c_tuya_connect(dev, _host, port);
             return r;
         }
     }
@@ -550,13 +557,13 @@ public static unsafe partial class SeatuyaFFI
         c_tuya_disconnect(dev);
     }
 
-    [LibraryImport(Lib, EntryPoint = "tuya_reconnect_rc")]
-    private static partial int c_tuya_reconnect_rc(nint dev);
+    [LibraryImport(Lib, EntryPoint = "tuya_reconnect")]
+    private static partial int c_tuya_reconnect(nint dev);
 
     /// <summary>reconnect to the same host, with a status code</summary>
-    public static int tuya_reconnect_rc(nint dev)
+    public static int tuya_reconnect(nint dev)
     {
-        var r = c_tuya_reconnect_rc(dev);
+        var r = c_tuya_reconnect(dev);
         return r;
     }
 
@@ -907,28 +914,28 @@ public static unsafe partial class SeatuyaFFI
         }
     }
 
-    [LibraryImport(Lib, EntryPoint = "tuya_send_raw")]
-    private static partial int c_tuya_send_raw(nint dev, byte* buf, int len);
+    [LibraryImport(Lib, EntryPoint = "tuya_send")]
+    private static partial int c_tuya_send(nint dev, byte* buf, int len);
 
     /// <summary>send bytes as they are</summary>
-    public static int tuya_send_raw(nint dev, ReadOnlySpan<byte> buf)
+    public static int tuya_send(nint dev, ReadOnlySpan<byte> buf)
     {
         fixed (byte* _buf = buf)
         {
-            var r = c_tuya_send_raw(dev, _buf, buf.Length);
+            var r = c_tuya_send(dev, _buf, buf.Length);
             return r;
         }
     }
 
-    [LibraryImport(Lib, EntryPoint = "tuya_recv_raw")]
-    private static partial int c_tuya_recv_raw(nint dev, byte* buf, int cap);
+    [LibraryImport(Lib, EntryPoint = "tuya_recv")]
+    private static partial int c_tuya_recv(nint dev, byte* buf, int cap);
 
     /// <summary>receive what bytes there are</summary>
-    public static int tuya_recv_raw(nint dev, Span<byte> buf)
+    public static int tuya_recv(nint dev, Span<byte> buf)
     {
         fixed (byte* _buf = buf)
         {
-            var r = c_tuya_recv_raw(dev, _buf, buf.Length);
+            var r = c_tuya_recv(dev, _buf, buf.Length);
             return r;
         }
     }

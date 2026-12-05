@@ -113,7 +113,7 @@ foreach (['3.3', '3.5'] as $v) {
 
 // the handshake a step at a time, through the raw layer
 $f = fake('3.5', "$tmp/fake-php-hs.log");
-[$rc, $h] = F::tuya_new(F::TUYA_PROTO_V35);
+[$rc, $h] = F::tuya_new("3.5");
 check('hs new', $rc, 0);
 F::tuya_set_credentials($h, DEV, KEY);
 check('hs connect_tcp', F::tuya_connect_tcp($h, '127.0.0.1', 0), 0);

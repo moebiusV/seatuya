@@ -90,14 +90,14 @@ M.Device = Device
 -- VERSION, unless opts.connect is false; opts.timeout_ms
 function M.open(device_id, host, local_key, version, opts)
   opts = opts or {}
-  local rc, h = F.tuya_new(M.parse_protocol(version or "3.3"))
+  local rc, h = F.tuya_new(F.tuya_protocol_name(M.parse_protocol(version or "3.3")))
   check(rc, "tuya_new")
   local d = setmetatable({ h = ffi.gc(h, F.C.tuya_free) }, Device)
   local ok, e = pcall(function()
     check(F.tuya_set_credentials(h, device_id, local_key), "credentials")
     if opts.timeout_ms then check(F.tuya_set_timeout(h, opts.timeout_ms), "timeout") end
     if opts.connect ~= false then
-      check(F.tuya_connect_port(h, host, opts.port or 0), "connect " .. host)
+      check(F.tuya_connect(h, host, opts.port or 0), "connect " .. host)
     end
   end)
   if not ok then
@@ -137,7 +137,7 @@ function Device:close()
 end
 
 -- connection
-function Device:reconnect() check(F.tuya_reconnect_rc(self:handle()), "reconnect") end
+function Device:reconnect() check(F.tuya_reconnect(self:handle()), "reconnect") end
 function Device:disconnect() F.tuya_disconnect(self:handle()) end
 function Device:device_id() return F.tuya_device_id(self:handle()) end
 function Device:local_key() return F.tuya_local_key(self:handle()) end
@@ -240,7 +240,7 @@ end
 function Device:frame_decode(frame) check(F.tuya_frame_decode(self:handle(), frame), "frame_decode") end
 
 -- send bytes as they are; how many were sent
-function Device:send_raw(data) return check(F.tuya_send_raw(self:handle(), data), "send_raw") end
+function Device:send_raw(data) return check(F.tuya_send(self:handle(), data), "send_raw") end
 
 -- receive one whole frame
 function Device:recv_frame(minsize)

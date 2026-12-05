@@ -117,7 +117,7 @@ class Device:
 
     def __init__(self, device_id, host, local_key, version="3.3", port=0,
                  timeout_ms=None, connect=True):
-        rc, h = _ffi.tuya_new(_protocol(version))
+        rc, h = _ffi.tuya_new(_ffi.tuya_protocol_name(_protocol(version)))
         _check(rc, "tuya_new")
         self._h = h
         try:
@@ -125,7 +125,7 @@ class Device:
             if timeout_ms is not None:
                 _check(_ffi.tuya_set_timeout(h, timeout_ms), "timeout")
             if connect:
-                _check(_ffi.tuya_connect_port(h, host, port), f"connect {host}")
+                _check(_ffi.tuya_connect(h, host, port), f"connect {host}")
         except BaseException:
             self.close()
             raise
@@ -163,7 +163,7 @@ class Device:
 
     # -- connection
     def reconnect(self):
-        _check(_ffi.tuya_reconnect_rc(self._h), "reconnect")
+        _check(_ffi.tuya_reconnect(self._h), "reconnect")
 
     def disconnect(self):
         _ffi.tuya_disconnect(self._h)
@@ -248,7 +248,7 @@ class Device:
         _check(_ffi.tuya_frame_decode(self._h, frame), "frame_decode")
 
     def send_raw(self, data):
-        return _check(_ffi.tuya_send_raw(self._h, data), "send_raw")
+        return _check(_ffi.tuya_send(self._h, data), "send_raw")
 
     def recv_frame(self, minsize=0):
         rc, frame = _ffi.tuya_recv_frame(self._h, MAX_FRAME, minsize)

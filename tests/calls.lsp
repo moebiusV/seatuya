@@ -24,13 +24,13 @@
   (tuya:set-credentials d "bfa1b2c3d4e5f60718293a" "0123456789abcdef")
   (check "errno, credentials" (tuya:errno d) tuya:OK)
   ; nothing listens on 127.0.0.1:6668 here: the connect is refused
-  (check "connect refused" (tuya:connect-port d "127.0.0.1") tuya:ERR_CONNECT)
+  (check "connect refused" (tuya:connect d "127.0.0.1") tuya:ERR_CONNECT)
   (check "errno, refused" (tuya:errno d) tuya:ERR_CONNECT)
   (check "set-credentials, a short key" (tuya:set-credentials d "x" "short") tuya:ERR_INVAL)
   (check "errno, a short key" (tuya:errno d) tuya:ERR_INVAL)
   ; a negative int and a false C bool read as such through the FFI
-  (check "recv-raw, not connected" (tuya:recv-raw d) nil)
-  (check "send-raw, not connected" (< (tuya:send-raw d "abc") 0) true)
+  (check "recv, not connected" (tuya:recv d) nil)
+  (check "send, not connected" (< (tuya:send d "abc") 0) true)
   (check "is-device22, off" (tuya:is-device22 d) nil)
   (tuya:set-device22 d {{"101":null,"104":null}})
   (check "is-device22, on" (tuya:is-device22 d) true)
@@ -52,7 +52,7 @@
   (check "new: protocol" (tuya:protocol f) tuya:PROTO_V33)
   (check "new: not connected" (tuya:fd f) -1)
   (check "new: no host" (tuya:host f) nil)
-  (check "reconnect-rc, no host" (tuya:reconnect-rc f) tuya:ERR_STATE)
+  (check "reconnect, no host" (tuya:reconnect f) tuya:ERR_STATE)
   (check "set-timeout" (tuya:set-timeout f 250) tuya:OK)
   (check "timeout" (tuya:timeout f) 250)
   (check "set-retry" (tuya:set-retry f 2 40) tuya:OK)
@@ -61,6 +61,7 @@
   (check "set-poll-dps" (tuya:set-poll-dps f '(101 102)) tuya:OK)
   (check "set-poll-dps, cleared" (tuya:set-poll-dps f '()) tuya:OK)
   (check "set-protocol, not connected" (tuya:set-protocol f "3.4") tuya:OK)
+  (check "set-protocol, not a version" (tuya:set-protocol f "9.9") tuya:ERR_INVAL)
   (check "protocol after" (tuya:protocol f) tuya:PROTO_V34)
   (tuya:free f))
 
@@ -74,10 +75,10 @@
   (wait-pid pid))
 
 (define (connect-when-ready d)
-  "connect-port, tried until the fake is listening (5 s at most)."
+  "connect, tried until the fake is listening (5 s at most)."
   (let (rc tuya:ERR_CONNECT)
     (dotimes (i 50 (= rc tuya:OK))
-      (set 'rc (tuya:connect-port d "127.0.0.1" 0))
+      (set 'rc (tuya:connect d "127.0.0.1" 0))
       (if (!= rc tuya:OK) (sleep 100)))
     rc))
 
@@ -86,7 +87,7 @@
     (check (string v " set-credentials") (tuya:set-credentials d DEV KEY) 0)
     (check (string v " device-id") (tuya:device-id d) DEV)
     (check (string v " local-key") (tuya:local-key d) KEY)
-    (check (string v " connect-port") (connect-when-ready d) tuya:OK)
+    (check (string v " connect") (connect-when-ready d) tuya:OK)
     (check (string v " host") (tuya:host d) "127.0.0.1")
     (check (string v " socket") (tuya:socket d) tuya:SOCK_CONNECTED)
     (check (string v " session") (tuya:session d) tuya:SESSION_ESTABLISHED)
@@ -96,7 +97,7 @@
     (check (string v " set-protocol, connected") (tuya:set-protocol d "3.5") tuya:ERR_STATE)
     (tuya:disconnect d)
     (check (string v " disconnected: fd") (tuya:fd d) -1)
-    (check (string v " reconnect-rc") (tuya:reconnect-rc d) tuya:OK)
+    (check (string v " reconnect") (tuya:reconnect d) tuya:OK)
     (check (string v " reconnected: session") (tuya:session d) tuya:SESSION_ESTABLISHED)
     (tuya:free d)
     (let (o (tuya:open DEV "127.0.0.1" KEY v))
@@ -180,7 +181,7 @@
     (check (string v " not readable") (tuya:readable d) nil)
     (let (f (tuya:frame-build d tuya:CMD_DP_QUERY))
       (check (string v " frame-build") (and f (<= (length f) tuya:MAX_FRAME) (= (slice f 0 4) "\000\000U\170")) true)
-      (check (string v " send-raw") (tuya:send-raw d f) (length f)))
+      (check (string v " send") (tuya:send d f) (length f)))
     (let (r (tuya:recv-frame d 30))
       (check (string v " recv-frame") (true? r) true)
       (check (string v " frame-decode") (and r (tuya:frame-decode d r)) tuya:OK)

@@ -312,21 +312,21 @@ function tuya_protocol_name(p) {
 
 // ---- Handles ----
 
-c.tuya_new = lib.func('int tuya_new(_Out_ tuya_device_t **, int)');
+c.tuya_new = lib.func('int tuya_new(_Out_ tuya_device_t **, const char *)');
 
 /** a new handle, not connected, into *out */
-function tuya_new(proto) {
+function tuya_new(version) {
   const _out = [null];
-  let r = c.tuya_new(_out, proto);
+  let r = c.tuya_new(_out, version);
   return [r, _out[0]];
 }
 
-c.tuya_open = lib.func('int tuya_open(_Out_ tuya_device_t **, const char *, const char *, const char *, int)');
+c.tuya_open = lib.func('int tuya_open(_Out_ tuya_device_t **, const char *, const char *, const char *, const char *)');
 
 /** a new handle into *out, its credentials set, connected and negotiated */
-function tuya_open(device_id, host, local_key, proto) {
+function tuya_open(device_id, host, local_key, version) {
   const _out = [null];
-  let r = c.tuya_open(_out, device_id, host, local_key, proto);
+  let r = c.tuya_open(_out, device_id, host, local_key, version);
   return [r, _out[0]];
 }
 
@@ -337,11 +337,11 @@ function tuya_free(dev) {
   c.tuya_free(dev);
 }
 
-c.tuya_set_protocol = lib.func('int tuya_set_protocol(tuya_device_t *, int)');
+c.tuya_set_protocol = lib.func('int tuya_set_protocol(tuya_device_t *, const char *)');
 
 /** change the protocol of a handle that is not connected */
-function tuya_set_protocol(dev, proto) {
-  let r = c.tuya_set_protocol(dev, proto);
+function tuya_set_protocol(dev, version) {
+  let r = c.tuya_set_protocol(dev, version);
   return r;
 }
 
@@ -411,11 +411,11 @@ function tuya_errno(dev) {
 
 // ---- Connection ----
 
-c.tuya_connect_port = lib.func('int tuya_connect_port(tuya_device_t *, const char *, int)');
+c.tuya_connect = lib.func('int tuya_connect(tuya_device_t *, const char *, int)');
 
 /** connect to a host and port and negotiate the session */
-function tuya_connect_port(dev, host, port) {
-  let r = c.tuya_connect_port(dev, host, port);
+function tuya_connect(dev, host, port) {
+  let r = c.tuya_connect(dev, host, port);
   return r;
 }
 
@@ -434,11 +434,11 @@ function tuya_disconnect(dev) {
   c.tuya_disconnect(dev);
 }
 
-c.tuya_reconnect_rc = lib.func('int tuya_reconnect_rc(tuya_device_t *)');
+c.tuya_reconnect = lib.func('int tuya_reconnect(tuya_device_t *)');
 
 /** reconnect to the same host, with a status code */
-function tuya_reconnect_rc(dev) {
-  let r = c.tuya_reconnect_rc(dev);
+function tuya_reconnect(dev) {
+  let r = c.tuya_reconnect(dev);
   return r;
 }
 
@@ -709,21 +709,21 @@ function tuya_frame_decode(dev, in_) {
   return r;
 }
 
-c.tuya_send_raw = lib.func('int tuya_send_raw(tuya_device_t *, const uint8_t *, int)');
+c.tuya_send = lib.func('int tuya_send(tuya_device_t *, const uint8_t *, int)');
 
 /** send bytes as they are */
-function tuya_send_raw(dev, buf) {
+function tuya_send(dev, buf) {
   const _buf = _bytes(buf);
-  let r = c.tuya_send_raw(dev, _buf, _buf.length);
+  let r = c.tuya_send(dev, _buf, _buf.length);
   return r;
 }
 
-c.tuya_recv_raw = lib.func('int tuya_recv_raw(tuya_device_t *, uint8_t *, int)');
+c.tuya_recv = lib.func('int tuya_recv(tuya_device_t *, uint8_t *, int)');
 
 /** receive what bytes there are */
-function tuya_recv_raw(dev, cap = 4096) {
+function tuya_recv(dev, cap = 4096) {
   const _buf = Buffer.alloc(Math.max(Number(cap), 1));
-  let r = c.tuya_recv_raw(dev, _buf, _buf.length);
+  let r = c.tuya_recv(dev, _buf, _buf.length);
   return [r, (r > 0 ? Buffer.from(_buf.subarray(0, r)) : Buffer.alloc(0))];
 }
 
@@ -936,10 +936,10 @@ module.exports = {
   tuya_session,
   tuya_socket,
   tuya_errno,
-  tuya_connect_port,
+  tuya_connect,
   tuya_connect_resume,
   tuya_disconnect,
-  tuya_reconnect_rc,
+  tuya_reconnect,
   tuya_fd,
   TUYA_DEFAULT_TIMEOUT_MS,
   tuya_set_timeout,
@@ -981,8 +981,8 @@ module.exports = {
   TUYA_MAX_FRAME,
   tuya_frame_build,
   tuya_frame_decode,
-  tuya_send_raw,
-  tuya_recv_raw,
+  tuya_send,
+  tuya_recv,
   tuya_recv_frame,
   tuya_readable,
   tuya_writable,

@@ -179,9 +179,9 @@ earlier one only where it says so; both are kept here, the old one marked
      original calls that had a newer form are removed (tuya_create,
      tuya_status, tuya_free_string ...: seatuya.3 and NEWS list them), and
      the ABI generation becomes 2 (libseatuya.so.2); the newer forms then
-     take back v1's names where v1's were the Unix ones (tuya_connect,
-     tuya_reconnect, tuya_send, tuya_recv; the protocol as a string, 3.3),
-     details in progress.  This REPLACES the same day's "un-deprecate them
+     took back v1's names where v1's were the Unix ones (tuya_connect,
+     tuya_reconnect, tuya_send, tuya_recv), and tuya_new, tuya_open and
+     tuya_set_protocol take the protocol as a string (3.3), the same day.  This REPLACES the same day's "un-deprecate them
      all" (under which the original calls were kept beside the new ones)
      and 2026-12-03's "Keep, then retire on my word".  The library became
      all C underneath first ("get seatuya where I want it; completely in

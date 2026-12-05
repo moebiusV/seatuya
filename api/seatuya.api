@@ -330,9 +330,10 @@ title = "Handles"
 [[item]]
 kind = "comment"
 text = '''
-A new handle into *out, not connected, for protocol proto.  TUYA_OK,
-or TUYA_ERR_INVAL / TUYA_ERR_NOMEM with *out NULL.  Free it with
-tuya_free().'''
+A new handle into *out, not connected, for the protocol named by
+version, "3.1", "3.3", "3.4" or "3.5".  TUYA_OK, or TUYA_ERR_INVAL (a
+version that is not one of them) / TUYA_ERR_NOMEM with *out NULL.  Free
+it with tuya_free().'''
 
 [[item]]
 kind = "call"
@@ -343,14 +344,14 @@ since = "0.2.0"
 summary = "a new handle, not connected, into *out"
 args = [
   { type = "tuya_device_t **", name = "out", role = "out" },
-  { type = "enum tuya_protocol", name = "proto" },
+  { type = "const char *", name = "version" },
 ]
 joined = true
 
 [[item]]
 kind = "comment"
 text = '''
-tuya_new, tuya_set_credentials and tuya_connect_port (the default port)
+tuya_new, tuya_set_credentials and tuya_connect (the default port)
 in one call.  On failure *out is NULL and nothing is left allocated.'''
 
 [[item]]
@@ -365,7 +366,7 @@ args = [
   { type = "const char *", name = "device_id" },
   { type = "const char *", name = "host" },
   { type = "const char *", name = "local_key" },
-  { type = "enum tuya_protocol", name = "proto" },
+  { type = "const char *", name = "version" },
 ]
 joined = true
 
@@ -390,9 +391,9 @@ joined = true
 [[item]]
 kind = "comment"
 text = '''
-Change the protocol of a handle that is not connected: TUYA_OK, or
-TUYA_ERR_STATE while connected.  With tuya_protocol_parse, a config
-file's version string is applied in two calls.'''
+Change the protocol of a handle that is not connected to the one named
+by version: TUYA_OK, TUYA_ERR_INVAL for a version that is not one, or
+TUYA_ERR_STATE while connected.'''
 
 [[item]]
 kind = "call"
@@ -403,7 +404,7 @@ since = "0.2.0"
 summary = "change the protocol of a handle that is not connected"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "enum tuya_protocol", name = "proto" },
+  { type = "const char *", name = "version" },
 ]
 joined = true
 
@@ -541,12 +542,12 @@ kind = "comment"
 text = '''
 Resolve host, connect to port (TUYA_DEFAULT_PORT when 0) and, for 3.4
 and 3.5, negotiate the session.  The host is kept for
-tuya_reconnect_rc.  In non-blocking mode it may return TUYA_ERR_AGAIN:
+tuya_reconnect.  In non-blocking mode it may return TUYA_ERR_AGAIN:
 wait until tuya_fd() is writable, then call tuya_connect_resume().'''
 
 [[item]]
 kind = "call"
-name = "tuya_connect_port"
+name = "tuya_connect"
 returns = "int"
 result = "value"
 since = "0.2.0"
@@ -573,7 +574,7 @@ joined = true
 [[item]]
 kind = "comment"
 text = '''
-Close the connection; the handle keeps its host for tuya_reconnect_rc.'''
+Close the connection; the handle keeps its host for tuya_reconnect.'''
 
 [[item]]
 kind = "call"
@@ -590,12 +591,12 @@ joined = true
 [[item]]
 kind = "comment"
 text = '''
-Reconnect to the host kept by tuya_connect_port, negotiating again if
+Reconnect to the host kept by tuya_connect, negotiating again if
 the protocol needs it: TUYA_OK, or TUYA_ERR_STATE when there is no host.'''
 
 [[item]]
 kind = "call"
-name = "tuya_reconnect_rc"
+name = "tuya_reconnect"
 returns = "int"
 result = "value"
 since = "0.2.0"
@@ -1222,11 +1223,11 @@ kind = "comment"
 text = '''
 The socket, raw: the bytes moved, or a status code.  A short read is
 not an error; TUYA_ERR_AGAIN in non-blocking mode means nothing yet.
-tuya_recv_raw first gives back what an exchange read beyond its frame.'''
+tuya_recv first gives back what an exchange read beyond its frame.'''
 
 [[item]]
 kind = "call"
-name = "tuya_send_raw"
+name = "tuya_send"
 returns = "int"
 result = "value"
 since = "0.2.0"
@@ -1240,7 +1241,7 @@ joined = true
 
 [[item]]
 kind = "call"
-name = "tuya_recv_raw"
+name = "tuya_recv"
 returns = "int"
 result = "value"
 since = "0.2.0"
@@ -1313,7 +1314,7 @@ kind = "comment"
 text = '''
 A wire trace, for debugging: cb is called with every frame as it is
 sent (tx 1) or as a received one is used (tx 0), the bytes as on the
-wire (encrypted from 3.3 on).  The bytes of tuya_recv_raw are not
+wire (encrypted from 3.3 on).  The bytes of tuya_recv are not
 traced: they need not be frames.  cb is called inside the call on the
 handle and must not call the library on it.  NULL turns it off.'''
 
@@ -1352,7 +1353,7 @@ title = "The handshake, step by step"
 kind = "comment"
 text = '''
 For diagnosis (tuyaprobe), the 3.4 and 3.5 handshake that
-tuya_connect_port does in one call, a step at a time, so that a device
+tuya_connect does in one call, a step at a time, so that a device
 that does not answer, one that answers, and one whose answer shows the
 key is wrong can be told apart:
 

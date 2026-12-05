@@ -259,11 +259,11 @@ SEXP seatuya_ffi_tuya_protocol_name(SEXP s_p)
 /* ---- Handles ---- */
 
 /* a new handle, not connected, into *out */
-SEXP seatuya_ffi_tuya_new(SEXP s_proto)
+SEXP seatuya_ffi_tuya_new(SEXP s_version)
 {
 	tuya_device_t *c_out = NULL;
-	enum tuya_protocol c_proto = (enum tuya_protocol)int_of(s_proto, "proto");
-	int r = tuya_new(&c_out, c_proto);
+	const char *c_version = str_of(s_version, "version");
+	int r = tuya_new(&c_out, c_version);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
 	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
@@ -277,14 +277,14 @@ SEXP seatuya_ffi_tuya_new(SEXP s_proto)
 }
 
 /* a new handle into *out, its credentials set, connected and negotiated */
-SEXP seatuya_ffi_tuya_open(SEXP s_device_id, SEXP s_host, SEXP s_local_key, SEXP s_proto)
+SEXP seatuya_ffi_tuya_open(SEXP s_device_id, SEXP s_host, SEXP s_local_key, SEXP s_version)
 {
 	tuya_device_t *c_out = NULL;
 	const char *c_device_id = str_of(s_device_id, "device_id");
 	const char *c_host = str_of(s_host, "host");
 	const char *c_local_key = str_of(s_local_key, "local_key");
-	enum tuya_protocol c_proto = (enum tuya_protocol)int_of(s_proto, "proto");
-	int r = tuya_open(&c_out, c_device_id, c_host, c_local_key, c_proto);
+	const char *c_version = str_of(s_version, "version");
+	int r = tuya_open(&c_out, c_device_id, c_host, c_local_key, c_version);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
 	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
@@ -312,11 +312,11 @@ SEXP seatuya_ffi_tuya_free(SEXP s_dev)
 }
 
 /* change the protocol of a handle that is not connected */
-SEXP seatuya_ffi_tuya_set_protocol(SEXP s_dev, SEXP s_proto)
+SEXP seatuya_ffi_tuya_set_protocol(SEXP s_dev, SEXP s_version)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	enum tuya_protocol c_proto = (enum tuya_protocol)int_of(s_proto, "proto");
-	int r = tuya_set_protocol(c_dev, c_proto);
+	const char *c_version = str_of(s_version, "version");
+	int r = tuya_set_protocol(c_dev, c_version);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	UNPROTECT(1);
 	return v;
@@ -407,12 +407,12 @@ SEXP seatuya_ffi_tuya_errno(SEXP s_dev)
 /* ---- Connection ---- */
 
 /* connect to a host and port and negotiate the session */
-SEXP seatuya_ffi_tuya_connect_port(SEXP s_dev, SEXP s_host, SEXP s_port)
+SEXP seatuya_ffi_tuya_connect(SEXP s_dev, SEXP s_host, SEXP s_port)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
 	const char *c_host = str_of(s_host, "host");
 	int c_port = (int)int_of(s_port, "port");
-	int r = tuya_connect_port(c_dev, c_host, c_port);
+	int r = tuya_connect(c_dev, c_host, c_port);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	UNPROTECT(1);
 	return v;
@@ -439,10 +439,10 @@ SEXP seatuya_ffi_tuya_disconnect(SEXP s_dev)
 }
 
 /* reconnect to the same host, with a status code */
-SEXP seatuya_ffi_tuya_reconnect_rc(SEXP s_dev)
+SEXP seatuya_ffi_tuya_reconnect(SEXP s_dev)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	int r = tuya_reconnect_rc(c_dev);
+	int r = tuya_reconnect(c_dev);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	UNPROTECT(1);
 	return v;
@@ -820,24 +820,24 @@ SEXP seatuya_ffi_tuya_frame_decode(SEXP s_dev, SEXP s_in)
 }
 
 /* send bytes as they are */
-SEXP seatuya_ffi_tuya_send_raw(SEXP s_dev, SEXP s_buf)
+SEXP seatuya_ffi_tuya_send(SEXP s_dev, SEXP s_buf)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
 	int c_len = 0;
 	unsigned char *c_buf = bytes_of(s_buf, &c_len, "buf");
-	int r = tuya_send_raw(c_dev, c_buf, c_len);
+	int r = tuya_send(c_dev, c_buf, c_len);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	UNPROTECT(1);
 	return v;
 }
 
 /* receive what bytes there are */
-SEXP seatuya_ffi_tuya_recv_raw(SEXP s_dev, SEXP s_cap)
+SEXP seatuya_ffi_tuya_recv(SEXP s_dev, SEXP s_cap)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
 	int c_cap = int_of(s_cap, "cap");
 	unsigned char *c_buf = (unsigned char *)R_alloc((size_t)(c_cap > 1 ? c_cap : 1), 1);
-	int r = tuya_recv_raw(c_dev, c_buf, c_cap);
+	int r = tuya_recv(c_dev, c_buf, c_cap);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
 	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));

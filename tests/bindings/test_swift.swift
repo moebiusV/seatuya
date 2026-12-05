@@ -100,7 +100,7 @@ for v in ["3.3", "3.5"] {
 // the handshake a step at a time, through the raw layer
 do {
     let f = fake("3.5", "\(tmp)/fake-swift-hs.log")
-    let (rc, hh) = SeatuyaFFI.tuya_new(SeatuyaFFI.TUYA_PROTO_V35)
+    let (rc, hh) = SeatuyaFFI.tuya_new("3.5")
     check("hs new", rc, 0)
     let h = hh!
     _ = SeatuyaFFI.tuya_set_credentials(h, dev, key)

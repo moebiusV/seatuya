@@ -311,16 +311,16 @@ public enum SeatuyaFFI {
     // MARK: - Handles
 
     /// a new handle, not connected, into *out
-    public static func tuya_new(_ proto: Int32) -> (Int32, OpaquePointer?) {
+    public static func tuya_new(_ version: String?) -> (Int32, OpaquePointer?) {
         var _out: OpaquePointer? = nil
-        let r = CSeatuya.tuya_new(&_out, .init(rawValue: .init(truncatingIfNeeded: proto)))
+        let r = CSeatuya.tuya_new(&_out, version)
         return (r, _out)
     }
 
     /// a new handle into *out, its credentials set, connected and negotiated
-    public static func tuya_open(_ device_id: String?, _ host: String?, _ local_key: String?, _ proto: Int32) -> (Int32, OpaquePointer?) {
+    public static func tuya_open(_ device_id: String?, _ host: String?, _ local_key: String?, _ version: String?) -> (Int32, OpaquePointer?) {
         var _out: OpaquePointer? = nil
-        let r = CSeatuya.tuya_open(&_out, device_id, host, local_key, .init(rawValue: .init(truncatingIfNeeded: proto)))
+        let r = CSeatuya.tuya_open(&_out, device_id, host, local_key, version)
         return (r, _out)
     }
 
@@ -330,8 +330,8 @@ public enum SeatuyaFFI {
     }
 
     /// change the protocol of a handle that is not connected
-    public static func tuya_set_protocol(_ dev: OpaquePointer, _ proto: Int32) -> Int32 {
-        let r = CSeatuya.tuya_set_protocol(dev, .init(rawValue: .init(truncatingIfNeeded: proto)))
+    public static func tuya_set_protocol(_ dev: OpaquePointer, _ version: String?) -> Int32 {
+        let r = CSeatuya.tuya_set_protocol(dev, version)
         return r
     }
 
@@ -386,8 +386,8 @@ public enum SeatuyaFFI {
     // MARK: - Connection
 
     /// connect to a host and port and negotiate the session
-    public static func tuya_connect_port(_ dev: OpaquePointer, _ host: String?, _ port: Int32) -> Int32 {
-        let r = CSeatuya.tuya_connect_port(dev, host, port)
+    public static func tuya_connect(_ dev: OpaquePointer, _ host: String?, _ port: Int32) -> Int32 {
+        let r = CSeatuya.tuya_connect(dev, host, port)
         return r
     }
 
@@ -403,8 +403,8 @@ public enum SeatuyaFFI {
     }
 
     /// reconnect to the same host, with a status code
-    public static func tuya_reconnect_rc(_ dev: OpaquePointer) -> Int32 {
-        let r = CSeatuya.tuya_reconnect_rc(dev)
+    public static func tuya_reconnect(_ dev: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_reconnect(dev)
         return r
     }
 
@@ -617,19 +617,19 @@ public enum SeatuyaFFI {
     }
 
     /// send bytes as they are
-    public static func tuya_send_raw(_ dev: OpaquePointer, _ buf: [UInt8]) -> Int32 {
+    public static func tuya_send(_ dev: OpaquePointer, _ buf: [UInt8]) -> Int32 {
         let r = buf.withUnsafeBufferPointer { _buf_p in
-            CSeatuya.tuya_send_raw(dev, _buf_p.baseAddress, Int32(_buf_p.count))
+            CSeatuya.tuya_send(dev, _buf_p.baseAddress, Int32(_buf_p.count))
         }
         return r
     }
 
     /// receive what bytes there are
-    public static func tuya_recv_raw(_ dev: OpaquePointer, _ cap: Int32 = 4096) -> (Int32, [UInt8]) {
+    public static func tuya_recv(_ dev: OpaquePointer, _ cap: Int32 = 4096) -> (Int32, [UInt8]) {
         var _buf = [UInt8](repeating: 0, count: Int(max(cap, 1)))
         let _buf_size = Int32(_buf.count)
         let r = _buf.withUnsafeMutableBufferPointer { _buf_p in
-            CSeatuya.tuya_recv_raw(dev, _buf_p.baseAddress, _buf_size)
+            CSeatuya.tuya_recv(dev, _buf_p.baseAddress, _buf_size)
         }
         return (r, r > 0 ? Array(_buf[0..<Int(r)]) : [])
     }

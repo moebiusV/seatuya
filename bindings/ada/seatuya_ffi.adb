@@ -148,14 +148,16 @@ package body Seatuya_FFI is
 
    function Tuya_New
      (Out_Arg : out Tuya_Device_Ptr;
-      Proto : Integer)
+      Version : String)
       return Integer
    is
       O_Out : aliased Tuya_Device_Ptr;
+      S_Version : CS.chars_ptr := New_C (Version);
       R : constant C.int :=
-        C_tuya_new (O_Out'Access, C.int (Proto));
+        C_tuya_new (O_Out'Access, S_Version);
    begin
       Out_Arg := O_Out;
+      CS.Free (S_Version);
       return Integer (R);
    end Tuya_New;
 
@@ -164,20 +166,22 @@ package body Seatuya_FFI is
       Device_Id : String;
       Host : String;
       Local_Key : String;
-      Proto : Integer)
+      Version : String)
       return Integer
    is
       O_Out : aliased Tuya_Device_Ptr;
       S_Device_Id : CS.chars_ptr := New_C (Device_Id);
       S_Host : CS.chars_ptr := New_C (Host);
       S_Local_Key : CS.chars_ptr := New_C (Local_Key);
+      S_Version : CS.chars_ptr := New_C (Version);
       R : constant C.int :=
-        C_tuya_open (O_Out'Access, S_Device_Id, S_Host, S_Local_Key, C.int (Proto));
+        C_tuya_open (O_Out'Access, S_Device_Id, S_Host, S_Local_Key, S_Version);
    begin
       Out_Arg := O_Out;
       CS.Free (S_Device_Id);
       CS.Free (S_Host);
       CS.Free (S_Local_Key);
+      CS.Free (S_Version);
       return Integer (R);
    end Tuya_Open;
 
@@ -190,12 +194,14 @@ package body Seatuya_FFI is
 
    function Tuya_Set_Protocol
      (Dev : Tuya_Device_Ptr;
-      Proto : Integer)
+      Version : String)
       return Integer
    is
+      S_Version : CS.chars_ptr := New_C (Version);
       R : constant C.int :=
-        C_tuya_set_protocol (Dev, C.int (Proto));
+        C_tuya_set_protocol (Dev, S_Version);
    begin
+      CS.Free (S_Version);
       return Integer (R);
    end Tuya_Set_Protocol;
 
@@ -287,7 +293,7 @@ package body Seatuya_FFI is
 
    --  ---- Connection ----
 
-   function Tuya_Connect_Port
+   function Tuya_Connect
      (Dev : Tuya_Device_Ptr;
       Host : String;
       Port : Integer)
@@ -295,11 +301,11 @@ package body Seatuya_FFI is
    is
       S_Host : CS.chars_ptr := New_C (Host);
       R : constant C.int :=
-        C_tuya_connect_port (Dev, S_Host, C.int (Port));
+        C_tuya_connect (Dev, S_Host, C.int (Port));
    begin
       CS.Free (S_Host);
       return Integer (R);
-   end Tuya_Connect_Port;
+   end Tuya_Connect;
 
    function Tuya_Connect_Resume
      (Dev : Tuya_Device_Ptr)
@@ -318,15 +324,15 @@ package body Seatuya_FFI is
       C_tuya_disconnect (Dev);
    end Tuya_Disconnect;
 
-   function Tuya_Reconnect_Rc
+   function Tuya_Reconnect
      (Dev : Tuya_Device_Ptr)
       return Integer
    is
       R : constant C.int :=
-        C_tuya_reconnect_rc (Dev);
+        C_tuya_reconnect (Dev);
    begin
       return Integer (R);
-   end Tuya_Reconnect_Rc;
+   end Tuya_Reconnect;
 
    function Tuya_Fd
      (Dev : Tuya_Device_Ptr)
@@ -691,27 +697,27 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Frame_Decode;
 
-   function Tuya_Send_Raw
+   function Tuya_Send
      (Dev : Tuya_Device_Ptr;
       Buf : Byte_Array)
       return Integer
    is
       R : constant C.int :=
-        C_tuya_send_raw (Dev, (if Buf'Length = 0 then System.Null_Address else Buf (Buf'First)'Address), C.int (Buf'Length));
+        C_tuya_send (Dev, (if Buf'Length = 0 then System.Null_Address else Buf (Buf'First)'Address), C.int (Buf'Length));
    begin
       return Integer (R);
-   end Tuya_Send_Raw;
+   end Tuya_Send;
 
-   function Tuya_Recv_Raw
+   function Tuya_Recv
      (Dev : Tuya_Device_Ptr;
       Buf : out Byte_Array)
       return Integer
    is
       R : constant C.int :=
-        C_tuya_recv_raw (Dev, (if Buf'Length = 0 then System.Null_Address else Buf (Buf'First)'Address), C.int (Buf'Length));
+        C_tuya_recv (Dev, (if Buf'Length = 0 then System.Null_Address else Buf (Buf'First)'Address), C.int (Buf'Length));
    begin
       return Integer (R);
-   end Tuya_Recv_Raw;
+   end Tuya_Recv;
 
    function Tuya_Recv_Frame
      (Dev : Tuya_Device_Ptr;

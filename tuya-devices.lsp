@@ -137,7 +137,7 @@
   (= (tuya:ping handle) tuya:OK))
 
 (define (TuyaDevice:reconnect)
-  (= (tuya:reconnect-rc handle) tuya:OK))
+  (= (tuya:reconnect handle) tuya:OK))
 
 (define (TuyaDevice:destroy)
   (when handle

@@ -1,6 +1,6 @@
 // Package raw is the raw layer of seatuya's Go binding: every call of
 // libseatuya (seatuya(3)) through cgo, named after it in Go's exported
-// style (tuya_new is New, tuya_connect_port ConnectPort).  A handle is a
+// style (tuya_new is New, tuya_connect Connect).  A handle is a
 // Device or Conf (nil for NULL); a string is a string, and one the caller
 // must free is copied and freed here; bytes are a []byte; an array is a
 // []uint16; an out argument is returned after the result; a buffer the
@@ -408,14 +408,16 @@ func ProtocolName(p int) string {
 // ---- Handles ----
 
 // New is tuya_new: a new handle, not connected, into *out.
-func New(proto int) (int, Device) {
+func New(version string) (int, Device) {
 	var _out *C.tuya_device_t
-	r := C.tuya_new(&_out, C.enum_tuya_protocol(proto))
+	_version := C.CString(version)
+	defer C.free(unsafe.Pointer(_version))
+	r := C.tuya_new(&_out, _version)
 	return int(r), Device(unsafe.Pointer(_out))
 }
 
 // Open is tuya_open: a new handle into *out, its credentials set, connected and negotiated.
-func Open(deviceId string, host string, localKey string, proto int) (int, Device) {
+func Open(deviceId string, host string, localKey string, version string) (int, Device) {
 	var _out *C.tuya_device_t
 	_device_id := C.CString(deviceId)
 	defer C.free(unsafe.Pointer(_device_id))
@@ -423,7 +425,9 @@ func Open(deviceId string, host string, localKey string, proto int) (int, Device
 	defer C.free(unsafe.Pointer(_host))
 	_local_key := C.CString(localKey)
 	defer C.free(unsafe.Pointer(_local_key))
-	r := C.tuya_open(&_out, _device_id, _host, _local_key, C.enum_tuya_protocol(proto))
+	_version := C.CString(version)
+	defer C.free(unsafe.Pointer(_version))
+	r := C.tuya_open(&_out, _device_id, _host, _local_key, _version)
 	return int(r), Device(unsafe.Pointer(_out))
 }
 
@@ -433,8 +437,10 @@ func Free(dev Device) {
 }
 
 // SetProtocol is tuya_set_protocol: change the protocol of a handle that is not connected.
-func SetProtocol(dev Device, proto int) int {
-	r := C.tuya_set_protocol((*C.tuya_device_t)(dev), C.enum_tuya_protocol(proto))
+func SetProtocol(dev Device, version string) int {
+	_version := C.CString(version)
+	defer C.free(unsafe.Pointer(_version))
+	r := C.tuya_set_protocol((*C.tuya_device_t)(dev), _version)
 	return int(r)
 }
 
@@ -492,11 +498,11 @@ func Errno(dev Device) int {
 
 // ---- Connection ----
 
-// ConnectPort is tuya_connect_port: connect to a host and port and negotiate the session.
-func ConnectPort(dev Device, host string, port int) int {
+// Connect is tuya_connect: connect to a host and port and negotiate the session.
+func Connect(dev Device, host string, port int) int {
 	_host := C.CString(host)
 	defer C.free(unsafe.Pointer(_host))
-	r := C.tuya_connect_port((*C.tuya_device_t)(dev), _host, C.int(port))
+	r := C.tuya_connect((*C.tuya_device_t)(dev), _host, C.int(port))
 	return int(r)
 }
 
@@ -511,9 +517,9 @@ func Disconnect(dev Device) {
 	C.tuya_disconnect((*C.tuya_device_t)(dev))
 }
 
-// ReconnectRc is tuya_reconnect_rc: reconnect to the same host, with a status code.
-func ReconnectRc(dev Device) int {
-	r := C.tuya_reconnect_rc((*C.tuya_device_t)(dev))
+// Reconnect is tuya_reconnect: reconnect to the same host, with a status code.
+func Reconnect(dev Device) int {
+	r := C.tuya_reconnect((*C.tuya_device_t)(dev))
 	return int(r)
 }
 
@@ -725,15 +731,15 @@ func FrameDecode(dev Device, in_ []byte) int {
 	return int(r)
 }
 
-// SendRaw is tuya_send_raw: send bytes as they are.
-func SendRaw(dev Device, buf []byte) int {
-	r := C.tuya_send_raw((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)))
+// Send is tuya_send: send bytes as they are.
+func Send(dev Device, buf []byte) int {
+	r := C.tuya_send((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)))
 	return int(r)
 }
 
-// RecvRaw is tuya_recv_raw: receive what bytes there are.
-func RecvRaw(dev Device, buf []byte) int {
-	r := C.tuya_recv_raw((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)))
+// Recv is tuya_recv: receive what bytes there are.
+func Recv(dev Device, buf []byte) int {
+	r := C.tuya_recv((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)))
 	return int(r)
 }
 

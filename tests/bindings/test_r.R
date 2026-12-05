@@ -95,7 +95,7 @@ for (v in c("3.3", "3.5")) {
 # the handshake a step at a time, through the raw layer
 local({
   f <- fake("3.5", file.path(tmp, "fake-r-hs.log"))
-  r <- F$tuya_new(F$TUYA_PROTO_V35)
+  r <- F$tuya_new("3.5")
   check("hs new", r$value, 0L)
   h <- r$out
   F$tuya_set_credentials(h, DEV, KEY)

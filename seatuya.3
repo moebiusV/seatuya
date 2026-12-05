@@ -33,14 +33,14 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "const char *tuya_protocol_name(enum tuya_protocol " p ");"
 .PP
-.BI "int tuya_new(tuya_device_t **" out ", enum tuya_protocol " proto ");"
+.BI "int tuya_new(tuya_device_t **" out ", const char *" version ");"
 .br
 .BI "int tuya_open(tuya_device_t **" out ", const char *" device_id ","
-.BI "    const char *" host ", const char *" local_key ", enum tuya_protocol " proto ");"
+.BI "    const char *" host ", const char *" local_key ", const char *" version ");"
 .br
 .BI "void tuya_free(tuya_device_t *" dev ");"
 .br
-.BI "int tuya_set_protocol(tuya_device_t *" dev ", enum tuya_protocol " proto ");"
+.BI "int tuya_set_protocol(tuya_device_t *" dev ", const char *" version ");"
 .br
 .BI "const char *tuya_device_id(const tuya_device_t *" dev ");"
 .br
@@ -54,11 +54,11 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "enum tuya_socket_state tuya_socket(const tuya_device_t *" dev ");"
 .PP
-.BI "int tuya_connect_port(tuya_device_t *" dev ", const char *" host ", int " port ");"
+.BI "int tuya_connect(tuya_device_t *" dev ", const char *" host ", int " port ");"
 .br
 .BI "int tuya_connect_resume(tuya_device_t *" dev ");"
 .br
-.BI "int tuya_reconnect_rc(tuya_device_t *" dev ");"
+.BI "int tuya_reconnect(tuya_device_t *" dev ");"
 .br
 .BI "intptr_t tuya_fd(const tuya_device_t *" dev ");"
 .PP
@@ -125,9 +125,9 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int tuya_frame_decode(tuya_device_t *" dev ", const unsigned char *" in ", int " len ");"
 .br
-.BI "int tuya_send_raw(tuya_device_t *" dev ", const unsigned char *" buf ", int " len ");"
+.BI "int tuya_send(tuya_device_t *" dev ", const unsigned char *" buf ", int " len ");"
 .br
-.BI "int tuya_recv_raw(tuya_device_t *" dev ", unsigned char *" buf ", int " cap ");"
+.BI "int tuya_recv(tuya_device_t *" dev ", unsigned char *" buf ", int " cap ");"
 .br
 .BI "int tuya_recv_frame(tuya_device_t *" dev ", unsigned char *" buf ", int " cap ", int " minsize ");"
 .br
@@ -169,7 +169,7 @@ several in one frame;
 lets it go.
 Below them,
 .BR tuya_frame_build (),
-.BR tuya_send_raw (),
+.BR tuya_send (),
 .BR tuya_recv_frame ()
 and
 .BR tuya_frame_decode ()
@@ -240,20 +240,22 @@ the caller's buffer is too small.
 non-blocking, and nothing yet: try again later.
 .SS Handles
 .BR tuya_new ()
-puts a new handle for protocol
-.I proto
-in
+puts a new handle for the protocol named by
+.IR version ,
+"3.1", "3.3", "3.4" or "3.5", in
 .IR *out ,
 not connected;
 .BR tuya_open ()
 does that,
 .BR tuya_set_credentials ()
 and
-.BR tuya_connect_port ()
+.BR tuya_connect ()
 to the default port in one call.
 Both return
 .B TUYA_OK
-or a status code, and on failure leave
+or a status code
+.RB ( TUYA_ERR_INVAL
+for a version that is not one of those), and on failure leave
 .I *out
 NULL and nothing allocated.
 In 3.1 and 3.3 there is no handshake, so a wrong key is found only by
@@ -273,15 +275,21 @@ or
 when an argument is missing, the device id is 32 characters or more,
 or the key is not 16 characters; the credentials it had are kept.
 .BR tuya_protocol_parse ()
-reads "3.1" to "3.5" into an
+reads a version into an
 .BR "enum tuya_protocol" ,
-and
+the value
+.BR tuya_protocol ()
+gives, and
 .BR tuya_protocol_name ()
 gives the name back (NULL for a value that is not one);
 .BR tuya_set_protocol ()
-changes the protocol of a handle that is not connected
-.RB ( TUYA_ERR_STATE
-while it is).
+changes the protocol of a handle that is not connected to the one
+named by
+.I version
+.RB ( TUYA_ERR_INVAL
+for one that is not,
+.B TUYA_ERR_STATE
+while connected).
 .BR tuya_device_id (),
 .BR tuya_local_key ()
 and
@@ -293,14 +301,14 @@ and
 .BR tuya_socket ()
 its protocol and the states of its session and socket.
 .SS Connection
-.BR tuya_connect_port ()
+.BR tuya_connect ()
 resolves
 .IR host ,
 connects to
 .I port
 (6668 when 0) and, in 3.4 and 3.5, negotiates the session; the host is
 kept for
-.BR tuya_reconnect_rc (),
+.BR tuya_reconnect (),
 which connects to it again, or returns
 .B TUYA_ERR_STATE
 when there is none.
@@ -445,9 +453,9 @@ is too small); a NULL
 gives the command's usual one.
 .BR tuya_frame_decode ()
 decrypts a received frame and keeps its data points on the handle.
-.BR tuya_send_raw ()
+.BR tuya_send ()
 and
-.BR tuya_recv_raw ()
+.BR tuya_recv ()
 move bytes as they are;
 .BR tuya_recv_frame ()
 gives one whole frame, joined from as many reads as it takes, and passes
@@ -471,14 +479,14 @@ called with every frame sent
 1) and every received frame as it is used
 .RI ( tx
 0), the bytes as on the wire; the bytes of
-.BR tuya_recv_raw ()
+.BR tuya_recv ()
 are not traced.
 .I cb
 runs inside the call on the handle and must not call the library on it;
 NULL turns the trace off.
 .SS The handshake, step by step
 For diagnosis, the 3.4 and 3.5 handshake that
-.BR tuya_connect_port ()
+.BR tuya_connect ()
 does in one call, a step at a time, so that a device that does not
 answer, one that answers, and one whose answer shows the key is wrong
 can be told apart (this is what
@@ -591,12 +599,10 @@ Connect to a device, read its data points and turn on data point 1:
 .PP
 .RS
 .nf
-enum tuya_protocol proto;
 tuya_device_t *d;
 int rc;
 
-tuya_protocol_parse("3.4", &proto);
-rc = tuya_open(&d, device_id, "192.168.1.50", local_key, proto);
+rc = tuya_open(&d, device_id, "192.168.1.50", local_key, "3.4");
 if (rc != TUYA_OK) {
 	fprintf(stderr, "open: %s\en", tuya_errstr(rc));
 	return 1;
@@ -617,16 +623,16 @@ The same write, step by step:
 unsigned char buf[TUYA_MAX_FRAME];
 int n;
 
-tuya_new(&d, proto);
+tuya_new(&d, "3.4");
 tuya_set_credentials(d, device_id, local_key);
-tuya_connect_port(d, "192.168.1.50", 0);   /* negotiates in 3.4, 3.5 */
+tuya_connect(d, "192.168.1.50", 0);   /* negotiates in 3.4, 3.5 */
 tuya_write_begin(d);
 tuya_write_bool(d, 1, 1);
 n = tuya_frame_build(d, TUYA_CMD_CONTROL_NEW,
     "{\e"protocol\e":5,\e"t\e":1764800000,\e"data\e":{\e"dps\e":{\e"1\e":true}}}",
     buf, sizeof buf);
 tuya_write_abort(d);
-tuya_send_raw(d, buf, n);
+tuya_send(d, buf, n);
 n = tuya_recv_frame(d, buf, sizeof buf, 0);
 if (n > 0 && tuya_frame_decode(d, buf, n) == TUYA_OK)
 	printf("%s\en", tuya_status_json(d));

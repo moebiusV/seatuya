@@ -86,14 +86,14 @@ function valueAt(h, i) {
 /** one device, connected; freed by close(), or when it is collected */
 class Device {
   constructor(deviceId, host, localKey, ver = '3.3', { port = 0, timeoutMs, connect: conn = true } = {}) {
-    const [rc, h] = F.tuya_new(parseProtocol(ver));
+    const [rc, h] = F.tuya_new(F.tuya_protocol_name(parseProtocol(ver)));
     check(rc, 'tuya_new');
     this._h = h;
     reaper.register(this, h, this);
     try {
       check(F.tuya_set_credentials(h, deviceId, localKey), 'credentials');
       if (timeoutMs != null) check(F.tuya_set_timeout(h, timeoutMs), 'timeout');
-      if (conn) check(F.tuya_connect_port(h, host, port), `connect ${host}`);
+      if (conn) check(F.tuya_connect(h, host, port), `connect ${host}`);
     } catch (e) {
       this.close();
       throw e;
@@ -132,7 +132,7 @@ class Device {
   [Symbol.dispose || Symbol.for('nodejs.dispose')]() { this.close(); }
 
   // -- connection
-  reconnect() { check(F.tuya_reconnect_rc(this.handle), 'reconnect'); }
+  reconnect() { check(F.tuya_reconnect(this.handle), 'reconnect'); }
   disconnect() { F.tuya_disconnect(this.handle); }
   get deviceId() { return F.tuya_device_id(this.handle); }
   get localKey() { return F.tuya_local_key(this.handle); }
@@ -209,7 +209,7 @@ class Device {
   }
 
   frameDecode(frame) { check(F.tuya_frame_decode(this.handle, frame), 'frameDecode'); }
-  sendRaw(data) { return check(F.tuya_send_raw(this.handle, data), 'sendRaw'); }
+  sendRaw(data) { return check(F.tuya_send(this.handle, data), 'sendRaw'); }
 
   recvFrame(minsize = 0) {
     const [rc, frame] = F.tuya_recv_frame(this.handle, F.TUYA_MAX_FRAME, minsize);

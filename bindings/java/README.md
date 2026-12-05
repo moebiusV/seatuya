@@ -13,7 +13,7 @@ module's name).  The package is `org.seatuya`, in two layers:
   string is a `String`, and one the caller must free is copied and freed
   for you; bytes are a `byte[]`; an out argument is a one-element array
   the call fills (`MemorySegment[] out = new MemorySegment[1];
-  tuya_new(out, TUYA_PROTO_V35)`); a buffer the call fills is a `byte[]`
+  tuya_new(out, "3.5")`); a buffer the call fills is a `byte[]`
   whose length is its capacity; the trace callback is the functional
   interface `SeatuyaFFI.TraceFn`.  Each C enum is also a Java enum
   (`SeatuyaFFI.Err.ERR_TIMEOUT.value`, `SeatuyaFFI.Err.of(code)`).

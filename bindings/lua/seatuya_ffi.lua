@@ -29,10 +29,10 @@ enum { TUYA_DEFAULT_RETRY_LIMIT = 5 };
 enum { TUYA_DEFAULT_RETRY_DELAY_MS = 100 };
 int tuya_protocol_parse(const char *s, enum tuya_protocol *out);
 const char *tuya_protocol_name(enum tuya_protocol p);
-int tuya_new(tuya_device_t **out, enum tuya_protocol proto);
-int tuya_open(tuya_device_t **out, const char *device_id, const char *host, const char *local_key, enum tuya_protocol proto);
+int tuya_new(tuya_device_t **out, const char *version);
+int tuya_open(tuya_device_t **out, const char *device_id, const char *host, const char *local_key, const char *version);
 void tuya_free(tuya_device_t *dev);
-int tuya_set_protocol(tuya_device_t *dev, enum tuya_protocol proto);
+int tuya_set_protocol(tuya_device_t *dev, const char *version);
 int tuya_set_credentials(tuya_device_t *dev, const char *device_id, const char *local_key);
 const char *tuya_device_id(const tuya_device_t *dev);
 const char *tuya_local_key(const tuya_device_t *dev);
@@ -41,10 +41,10 @@ enum tuya_protocol tuya_protocol(const tuya_device_t *dev);
 enum tuya_session_state tuya_session(const tuya_device_t *dev);
 enum tuya_socket_state tuya_socket(const tuya_device_t *dev);
 int tuya_errno(const tuya_device_t *dev);
-int tuya_connect_port(tuya_device_t *dev, const char *host, int port);
+int tuya_connect(tuya_device_t *dev, const char *host, int port);
 int tuya_connect_resume(tuya_device_t *dev);
 void tuya_disconnect(tuya_device_t *dev);
-int tuya_reconnect_rc(tuya_device_t *dev);
+int tuya_reconnect(tuya_device_t *dev);
 intptr_t tuya_fd(const tuya_device_t *dev);
 enum { TUYA_DEFAULT_TIMEOUT_MS = 1000 };
 int tuya_set_timeout(tuya_device_t *dev, int ms);
@@ -80,8 +80,8 @@ int tuya_set_double(tuya_device_t *dev, uint16_t dp, double value);
 enum { TUYA_MAX_FRAME = 4096 };
 int tuya_frame_build(tuya_device_t *dev, enum tuya_command cmd, const char *payload, unsigned char *out, int cap);
 int tuya_frame_decode(tuya_device_t *dev, const unsigned char *in, int len);
-int tuya_send_raw(tuya_device_t *dev, const unsigned char *buf, int len);
-int tuya_recv_raw(tuya_device_t *dev, unsigned char *buf, int cap);
+int tuya_send(tuya_device_t *dev, const unsigned char *buf, int len);
+int tuya_recv(tuya_device_t *dev, unsigned char *buf, int cap);
 int tuya_recv_frame(tuya_device_t *dev, unsigned char *buf, int cap, int minsize);
 int tuya_readable(const tuya_device_t *dev);
 int tuya_writable(const tuya_device_t *dev);
@@ -367,16 +367,16 @@ end
 -- ---- Handles ----
 
 -- a new handle, not connected, into *out
-function F.tuya_new(proto)
+function F.tuya_new(version)
   local _out = ffi.new("tuya_device_t *[1]")
-  local r = C.tuya_new(_out, proto)
+  local r = C.tuya_new(_out, version)
   return r, (_out[0] ~= nil and _out[0] or nil)
 end
 
 -- a new handle into *out, its credentials set, connected and negotiated
-function F.tuya_open(device_id, host, local_key, proto)
+function F.tuya_open(device_id, host, local_key, version)
   local _out = ffi.new("tuya_device_t *[1]")
-  local r = C.tuya_open(_out, device_id, host, local_key, proto)
+  local r = C.tuya_open(_out, device_id, host, local_key, version)
   return r, (_out[0] ~= nil and _out[0] or nil)
 end
 
@@ -386,8 +386,8 @@ function F.tuya_free(dev)
 end
 
 -- change the protocol of a handle that is not connected
-function F.tuya_set_protocol(dev, proto)
-  local r = C.tuya_set_protocol(dev, proto)
+function F.tuya_set_protocol(dev, version)
+  local r = C.tuya_set_protocol(dev, version)
   return r
 end
 
@@ -448,8 +448,8 @@ end
 -- ---- Connection ----
 
 -- connect to a host and port and negotiate the session
-function F.tuya_connect_port(dev, host, port)
-  local r = C.tuya_connect_port(dev, host, port)
+function F.tuya_connect(dev, host, port)
+  local r = C.tuya_connect(dev, host, port)
   return r
 end
 
@@ -465,8 +465,8 @@ function F.tuya_disconnect(dev)
 end
 
 -- reconnect to the same host, with a status code
-function F.tuya_reconnect_rc(dev)
-  local r = C.tuya_reconnect_rc(dev)
+function F.tuya_reconnect(dev)
+  local r = C.tuya_reconnect(dev)
   return r
 end
 
@@ -683,20 +683,20 @@ function F.tuya_frame_decode(dev, in_)
 end
 
 -- send bytes as they are
-function F.tuya_send_raw(dev, buf)
+function F.tuya_send(dev, buf)
   local _buf_s = tostring(buf)
   local _buf = ffi.new("unsigned char[?]", math.max(#_buf_s, 1))
   ffi.copy(_buf, _buf_s, #_buf_s)
-  local r = C.tuya_send_raw(dev, _buf, #_buf_s)
+  local r = C.tuya_send(dev, _buf, #_buf_s)
   return r
 end
 
 -- receive what bytes there are
-function F.tuya_recv_raw(dev, cap)
+function F.tuya_recv(dev, cap)
   cap = cap or 4096
   local _buf_size = math.max(cap, 1)
   local _buf = ffi.new("unsigned char[?]", _buf_size)
-  local r = C.tuya_recv_raw(dev, _buf, _buf_size)
+  local r = C.tuya_recv(dev, _buf, _buf_size)
   return r, (r > 0 and ffi.string(_buf, r) or "")
 end
 

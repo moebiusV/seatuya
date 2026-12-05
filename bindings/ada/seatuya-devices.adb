@@ -145,7 +145,7 @@ package body Seatuya.Devices is
       H : FFI.Tuya_Device_Ptr;
    begin
       Close (D);
-      Check (FFI.Tuya_New (H, Parse_Protocol (Version)), "tuya_new");
+      Check (FFI.Tuya_New (H, FFI.Tuya_Protocol_Name (Parse_Protocol (Version))), "tuya_new");
       D.H := H;
       begin
          Check (FFI.Tuya_Set_Credentials (H, Device_Id, Local_Key), "credentials");
@@ -153,7 +153,7 @@ package body Seatuya.Devices is
             Check (FFI.Tuya_Set_Timeout (H, Timeout_Ms), "timeout");
          end if;
          if Connect then
-            Check (FFI.Tuya_Connect_Port (H, Host, Port), "connect " & Host);
+            Check (FFI.Tuya_Connect (H, Host, Port), "connect " & Host);
          end if;
       exception
          when others =>
@@ -204,7 +204,7 @@ package body Seatuya.Devices is
 
    procedure Reconnect (D : Device) is
    begin
-      Check (FFI.Tuya_Reconnect_Rc (Handle (D)), "reconnect");
+      Check (FFI.Tuya_Reconnect (Handle (D)), "reconnect");
    end Reconnect;
 
    function Device_Id (D : Device) return String is (FFI.Tuya_Device_Id (Handle (D)));
@@ -310,7 +310,7 @@ package body Seatuya.Devices is
    end Frame_Decode;
 
    function Send_Raw (D : Device; Bytes : Byte_Array) return Natural is
-     (Check (FFI.Tuya_Send_Raw (Handle (D), Bytes), "send_raw"));
+     (Check (FFI.Tuya_Send (Handle (D), Bytes), "send_raw"));
 
    function Recv_Frame (D : Device; Minsize : Natural := 0) return Byte_Array is
       B : Byte_Array (0 .. FFI.TUYA_MAX_FRAME - 1);

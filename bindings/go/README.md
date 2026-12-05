@@ -7,13 +7,13 @@ layers:
 
 - **`seatuya/raw`, the raw layer** (`raw/raw.go`, `raw/callbacks.go`):
   every call of the C library, named after it in Go's exported style
-  (`tuya_new` is `raw.New`, `tuya_connect_port` is `raw.ConnectPort`).
+  (`tuya_new` is `raw.New`, `tuya_connect` is `raw.Connect`).
   Both files are made by `tools/genapi` from `api/seatuya.api` (`make
   api`), and `make check` fails when they differ from what the description
   makes.  A handle is a `raw.Device` or `raw.Conf`; a string is a
   `string`, and one the caller must free is copied and freed for you;
   bytes are a `[]byte`; an out argument is returned after the result
-  (`rc, dev := raw.New(raw.TUYA_PROTO_V35)`); a buffer the call fills is
+  (`rc, dev := raw.New("3.5")`); a buffer the call fills is
   a `[]byte` whose length is its capacity; the trace callback is a Go
   function (`raw.TraceFn`), carried by an exported trampoline.  Each C
   enum is also a Go type (`raw.ErrTimeout`, `raw.ProtocolV35`).

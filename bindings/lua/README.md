@@ -10,7 +10,7 @@ LuaJIT 2.1 (its `ffi` library), and libseatuya installed; set
   `tools/genapi` from `api/seatuya.api` (`make api`), and `make check`
   fails when it differs from what the description makes.  An out argument
   is returned after the result, as Lua returns several values (`local rc,
-  dev = F.tuya_new(F.TUYA_PROTO_V35)`); bytes are a string; a buffer the
+  dev = F.tuya_new("3.5")`); bytes are a string; a buffer the
   call fills is given by its size and returned as a string; an array is a
   table; a string the caller must free is copied and freed for you; the
   trace callback is a Lua function, made into a C callback that is kept

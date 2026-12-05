@@ -109,7 +109,7 @@ public:
 	// a handle, not connected
 	explicit device(Protocol p)
 	{
-		detail::check(tuya_new(&h_, static_cast<enum tuya_protocol>(p)), "tuya_new");
+		detail::check(tuya_new(&h_, tuya_protocol_name(static_cast<enum tuya_protocol>(p))), "tuya_new");
 		trace_ = std::make_unique<trace_fn>();
 	}
 
@@ -159,9 +159,9 @@ public:
 	}
 	void connect(const std::string &host, int port = 0)
 	{
-		detail::check(tuya_connect_port(h_, host.c_str(), port), ("connect " + host).c_str());
+		detail::check(tuya_connect(h_, host.c_str(), port), ("connect " + host).c_str());
 	}
-	void reconnect() { detail::check(tuya_reconnect_rc(h_), "reconnect"); }
+	void reconnect() { detail::check(tuya_reconnect(h_), "reconnect"); }
 	void disconnect() { tuya_disconnect(h_); }
 
 	std::string device_id() const { return detail::str(tuya_device_id(h_)); }
@@ -234,7 +234,7 @@ public:
 	}
 	int send_raw(const std::vector<unsigned char> &b)
 	{
-		return detail::check(tuya_send_raw(h_, b.data(), static_cast<int>(b.size())), "send_raw");
+		return detail::check(tuya_send(h_, b.data(), static_cast<int>(b.size())), "send_raw");
 	}
 	std::vector<unsigned char> recv_frame(int minsize = 0)
 	{

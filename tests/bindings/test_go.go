@@ -133,7 +133,7 @@ func main() {
 	// the handshake a step at a time, through the raw layer
 	{
 		f := fake("3.5", filepath.Join(tmp, "fake-go-hs.log"))
-		rc, h := raw.New(raw.TUYA_PROTO_V35)
+		rc, h := raw.New("3.5")
 		check("hs new", rc, 0)
 		raw.SetCredentials(h, dev, key)
 		check("hs connect_tcp", raw.ConnectTcp(h, "127.0.0.1", 0), 0)

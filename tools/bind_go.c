@@ -5,7 +5,7 @@
  * exported trampolines that carry C's callbacks to Go functions (cgo
  * allows //export only in a file whose preamble defines nothing).  Each
  * call is a function named after it in Go's exported style (tuya_new is
- * New, tuya_connect_port ConnectPort) with Go types: a handle is a Device
+ * New, tuya_connect Connect) with Go types: a handle is a Device
  * or Conf, a string a string (one the caller frees copied, then freed
  * once with tuya_free_string), bytes a []byte, an array a []uint16; an
  * out argument is returned after the result, a buffer the call fills is a
@@ -436,7 +436,7 @@ bind_go(struct out *o, const struct api *a, char *err, size_t errlen)
 	putv(o,
 	    "// Package raw is the raw layer of seatuya's Go binding: every call of\n"
 	    "// libseatuya (seatuya(3)) through cgo, named after it in Go's exported\n"
-	    "// style (tuya_new is New, tuya_connect_port ConnectPort).  A handle is a\n"
+	    "// style (tuya_new is New, tuya_connect Connect).  A handle is a\n"
 	    "// Device or Conf (nil for NULL); a string is a string, and one the caller\n"
 	    "// must free is copied and freed here; bytes are a []byte; an array is a\n"
 	    "// []uint16; an out argument is returned after the result; a buffer the\n"

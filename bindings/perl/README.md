@@ -12,7 +12,7 @@ Debian's `libffi-platypus-perl`), and libseatuya installed; set
   `api/seatuya.api` (`make api`), and `make check` fails when it differs
   from what the description makes.  A wrapper returns an out argument
   after the result, in a list (`my ($rc, $dev) =
-  SeatuyaFFI::tuya_new(SeatuyaFFI::TUYA_PROTO_V35)`); bytes are a string;
+  SeatuyaFFI::tuya_new("3.5")`); bytes are a string;
   a buffer the call fills is given by its size and returned as a string;
   an array is an array reference; a string the caller must free is copied
   and freed for you; the trace callback is a code reference, kept while it

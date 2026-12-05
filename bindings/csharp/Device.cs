@@ -96,7 +96,7 @@ namespace Seatuya
         public Device(string deviceId, string host, string localKey, string version = "3.3",
                       int port = 0, int timeoutMs = -1, bool connect = true)
         {
-            SeatuyaException.Check(SeatuyaFFI.tuya_new(out nint raw, ParseProtocol(version)), "tuya_new");
+            SeatuyaException.Check(SeatuyaFFI.tuya_new(out nint raw, SeatuyaFFI.tuya_protocol_name(ParseProtocol(version))), "tuya_new");
             h = new Handle_(raw);
             try
             {
@@ -104,7 +104,7 @@ namespace Seatuya
                 if (timeoutMs >= 0)
                     SeatuyaException.Check(SeatuyaFFI.tuya_set_timeout(raw, timeoutMs), "timeout");
                 if (connect)
-                    SeatuyaException.Check(SeatuyaFFI.tuya_connect_port(raw, host, port), $"connect {host}");
+                    SeatuyaException.Check(SeatuyaFFI.tuya_connect(raw, host, port), $"connect {host}");
             }
             catch
             {
@@ -150,7 +150,7 @@ namespace Seatuya
         public void Dispose() => h?.Dispose();
 
         // -- connection
-        public void Reconnect() => SeatuyaException.Check(SeatuyaFFI.tuya_reconnect_rc(Handle), "reconnect");
+        public void Reconnect() => SeatuyaException.Check(SeatuyaFFI.tuya_reconnect(Handle), "reconnect");
         public void Disconnect() => SeatuyaFFI.tuya_disconnect(Handle);
         public string? DeviceId => SeatuyaFFI.tuya_device_id(Handle);
         public string? LocalKey => SeatuyaFFI.tuya_local_key(Handle);
@@ -251,7 +251,7 @@ namespace Seatuya
             => SeatuyaException.Check(SeatuyaFFI.tuya_frame_decode(Handle, frame), "FrameDecode");
 
         public int SendRaw(ReadOnlySpan<byte> data)
-            => SeatuyaException.Check(SeatuyaFFI.tuya_send_raw(Handle, data), "SendRaw");
+            => SeatuyaException.Check(SeatuyaFFI.tuya_send(Handle, data), "SendRaw");
 
         public byte[] RecvFrame(int minsize = 0)
         {

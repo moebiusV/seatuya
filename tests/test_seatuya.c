@@ -39,7 +39,7 @@ test_new_free(void)
 		check(what, tuya_protocol_parse(vs[i].name, &p) == TUYA_OK
 		    && p == vs[i].p);
 		snprintf(what, sizeof what, "new %s", vs[i].name);
-		check(what, tuya_new(&dev, p) == TUYA_OK && dev != NULL);
+		check(what, tuya_new(&dev, vs[i].name) == TUYA_OK && dev != NULL);
 		if (dev) {
 			check("its protocol", tuya_protocol(dev) == vs[i].p);
 			check("its name", strcmp(tuya_protocol_name(
@@ -51,12 +51,25 @@ test_new_free(void)
 	    tuya_protocol_parse("9.9", &p) == TUYA_ERR_INVAL);
 	check("protocol_parse NULL refused",
 	    tuya_protocol_parse(NULL, &p) == TUYA_ERR_INVAL);
+	dev = (tuya_device_t *)1;
+	check("new 9.9 refused, *out NULL",
+	    tuya_new(&dev, "9.9") == TUYA_ERR_INVAL && dev == NULL);
+	check("new NULL refused", tuya_new(&dev, NULL) == TUYA_ERR_INVAL);
+	if (tuya_new(&dev, "3.3") == TUYA_OK) {
+		check("set_protocol 3.5",
+		    tuya_set_protocol(dev, "3.5") == TUYA_OK
+		    && tuya_protocol(dev) == TUYA_PROTO_V35);
+		check("set_protocol 9.9 refused",
+		    tuya_set_protocol(dev, "9.9") == TUYA_ERR_INVAL
+		    && tuya_protocol(dev) == TUYA_PROTO_V35);
+		tuya_free(dev);
+	}
 
 	/* nothing listens on this machine's own 6668: refused at once */
 	dev = (tuya_device_t *)1;
 	check("open, nothing listening: ERR_CONNECT",
 	    tuya_open(&dev, "id", "127.0.0.1", "0123456789abcdef",
-	        TUYA_PROTO_V33) == TUYA_ERR_CONNECT);
+	        "3.3") == TUYA_ERR_CONNECT);
 	check("open, failed: *out NULL", dev == NULL);
 }
 
@@ -64,7 +77,7 @@ static void
 test_initial_state(void)
 {
 	tuya_device_t *dev;
-	if (tuya_new(&dev, TUYA_PROTO_V33) != TUYA_OK) {
+	if (tuya_new(&dev, "3.3") != TUYA_OK) {
 		printf("  SKIP: could not create device\n");
 		return;
 	}
@@ -86,7 +99,7 @@ static void
 test_credentials(void)
 {
 	tuya_device_t *dev;
-	if (tuya_new(&dev, TUYA_PROTO_V33) != TUYA_OK) {
+	if (tuya_new(&dev, "3.3") != TUYA_OK) {
 		printf("  SKIP: could not create device\n");
 		return;
 	}
@@ -130,7 +143,7 @@ static void
 test_not_connected(void)
 {
 	tuya_device_t *dev;
-	if (tuya_new(&dev, TUYA_PROTO_V33) != TUYA_OK) {
+	if (tuya_new(&dev, "3.3") != TUYA_OK) {
 		printf("  SKIP: could not create device\n");
 		return;
 	}
@@ -148,7 +161,7 @@ test_not_connected(void)
 	check("ping, not connected: ERR_STATE",
 	      tuya_ping(dev) == TUYA_ERR_STATE);
 	check("reconnect without a host: ERR_STATE",
-	      tuya_reconnect_rc(dev) == TUYA_ERR_STATE);
+	      tuya_reconnect(dev) == TUYA_ERR_STATE);
 	check("no data points", tuya_dp_count(dev) == 0);
 	tuya_free(dev);
 }
@@ -157,7 +170,7 @@ static void
 test_retry_settings(void)
 {
 	tuya_device_t *dev;
-	if (tuya_new(&dev, TUYA_PROTO_V33) != TUYA_OK) {
+	if (tuya_new(&dev, "3.3") != TUYA_OK) {
 		printf("  SKIP: could not create device\n");
 		return;
 	}
@@ -182,10 +195,10 @@ test_null_safety(void)
 	check("set_credentials(NULL): INVAL",
 	      tuya_set_credentials(NULL, "id", "key") == TUYA_ERR_INVAL);
 	check("connect_port(NULL): INVAL",
-	      tuya_connect_port(NULL, "localhost", 0) == TUYA_ERR_INVAL);
+	      tuya_connect(NULL, "localhost", 0) == TUYA_ERR_INVAL);
 	check("refresh(NULL): INVAL", tuya_refresh(NULL) == TUYA_ERR_INVAL);
 	check("reconnect_rc(NULL): INVAL",
-	      tuya_reconnect_rc(NULL) == TUYA_ERR_INVAL);
+	      tuya_reconnect(NULL) == TUYA_ERR_INVAL);
 	check("fd(NULL) is -1", tuya_fd(NULL) == -1);
 	check("device_id(NULL) is NULL", tuya_device_id(NULL) == NULL);
 	check("is_device22(NULL) is false", !tuya_is_device22(NULL));

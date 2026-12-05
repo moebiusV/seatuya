@@ -10,7 +10,7 @@ TypeScript declarations:
   Both are made by `tools/genapi` from `api/seatuya.api` (`make api`),
   and `make check` fails when they differ from what the description
   makes.  An out argument is returned
-  (`const [rc, dev] = ffi.tuya_new(ffi.TUYA_PROTO_V35)`), bytes go as one
+  (`const [rc, dev] = ffi.tuya_new("3.5")`), bytes go as one
   Buffer or string, a buffer the call fills is given by its size and
   returned as a Buffer, and a string the caller must free is copied and
   freed for you.

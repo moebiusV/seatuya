@@ -250,18 +250,19 @@ const char *tuya_protocol_name(enum tuya_protocol p);
 /* ------------------------------------------------------------------ */
 
 /*
- * A new handle into *out, not connected, for protocol proto.  TUYA_OK,
- * or TUYA_ERR_INVAL / TUYA_ERR_NOMEM with *out NULL.  Free it with
- * tuya_free().
+ * A new handle into *out, not connected, for the protocol named by
+ * version, "3.1", "3.3", "3.4" or "3.5".  TUYA_OK, or TUYA_ERR_INVAL (a
+ * version that is not one of them) / TUYA_ERR_NOMEM with *out NULL.  Free
+ * it with tuya_free().
  */
-int tuya_new(tuya_device_t **out, enum tuya_protocol proto);
+int tuya_new(tuya_device_t **out, const char *version);
 
 /*
- * tuya_new, tuya_set_credentials and tuya_connect_port (the default port)
+ * tuya_new, tuya_set_credentials and tuya_connect (the default port)
  * in one call.  On failure *out is NULL and nothing is left allocated.
  */
 int tuya_open(tuya_device_t **out, const char *device_id, const char *host,
-              const char *local_key, enum tuya_protocol proto);
+              const char *local_key, const char *version);
 
 /*
  * Disconnect if connected, then free the handle and every string it gave.
@@ -270,11 +271,11 @@ int tuya_open(tuya_device_t **out, const char *device_id, const char *host,
 void tuya_free(tuya_device_t *dev);
 
 /*
- * Change the protocol of a handle that is not connected: TUYA_OK, or
- * TUYA_ERR_STATE while connected.  With tuya_protocol_parse, a config
- * file's version string is applied in two calls.
+ * Change the protocol of a handle that is not connected to the one named
+ * by version: TUYA_OK, TUYA_ERR_INVAL for a version that is not one, or
+ * TUYA_ERR_STATE while connected.
  */
-int tuya_set_protocol(tuya_device_t *dev, enum tuya_protocol proto);
+int tuya_set_protocol(tuya_device_t *dev, const char *version);
 
 /*
  * Store device_id and local_key on the handle, before it connects:
@@ -313,22 +314,22 @@ int tuya_errno(const tuya_device_t *dev);
 /*
  * Resolve host, connect to port (TUYA_DEFAULT_PORT when 0) and, for 3.4
  * and 3.5, negotiate the session.  The host is kept for
- * tuya_reconnect_rc.  In non-blocking mode it may return TUYA_ERR_AGAIN:
+ * tuya_reconnect.  In non-blocking mode it may return TUYA_ERR_AGAIN:
  * wait until tuya_fd() is writable, then call tuya_connect_resume().
  */
-int tuya_connect_port(tuya_device_t *dev, const char *host, int port);
+int tuya_connect(tuya_device_t *dev, const char *host, int port);
 int tuya_connect_resume(tuya_device_t *dev);
 
 /*
- * Close the connection; the handle keeps its host for tuya_reconnect_rc.
+ * Close the connection; the handle keeps its host for tuya_reconnect.
  */
 void tuya_disconnect(tuya_device_t *dev);
 
 /*
- * Reconnect to the host kept by tuya_connect_port, negotiating again if
+ * Reconnect to the host kept by tuya_connect, negotiating again if
  * the protocol needs it: TUYA_OK, or TUYA_ERR_STATE when there is no host.
  */
-int tuya_reconnect_rc(tuya_device_t *dev);
+int tuya_reconnect(tuya_device_t *dev);
 
 /*
  * The socket, for select(), poll(), kqueue() or epoll(); -1 when not
@@ -533,10 +534,10 @@ int tuya_frame_decode(tuya_device_t *dev, const unsigned char *in, int len);
 /*
  * The socket, raw: the bytes moved, or a status code.  A short read is
  * not an error; TUYA_ERR_AGAIN in non-blocking mode means nothing yet.
- * tuya_recv_raw first gives back what an exchange read beyond its frame.
+ * tuya_recv first gives back what an exchange read beyond its frame.
  */
-int tuya_send_raw(tuya_device_t *dev, const unsigned char *buf, int len);
-int tuya_recv_raw(tuya_device_t *dev, unsigned char *buf, int cap);
+int tuya_send(tuya_device_t *dev, const unsigned char *buf, int len);
+int tuya_recv(tuya_device_t *dev, unsigned char *buf, int cap);
 
 /*
  * One whole frame into buf, joined from as many reads as it takes,
@@ -560,7 +561,7 @@ int tuya_writable(const tuya_device_t *dev);
 /*
  * A wire trace, for debugging: cb is called with every frame as it is
  * sent (tx 1) or as a received one is used (tx 0), the bytes as on the
- * wire (encrypted from 3.3 on).  The bytes of tuya_recv_raw are not
+ * wire (encrypted from 3.3 on).  The bytes of tuya_recv are not
  * traced: they need not be frames.  cb is called inside the call on the
  * handle and must not call the library on it.  NULL turns it off.
  */
@@ -575,7 +576,7 @@ void tuya_set_trace(tuya_device_t *dev, tuya_trace_fn cb, void *ctx);
 
 /*
  * For diagnosis (tuyaprobe), the 3.4 and 3.5 handshake that
- * tuya_connect_port does in one call, a step at a time, so that a device
+ * tuya_connect does in one call, a step at a time, so that a device
  * that does not answer, one that answers, and one whose answer shows the
  * key is wrong can be told apart:
  *

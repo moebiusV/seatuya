@@ -24,7 +24,7 @@ The layers:
   `seatuya_ffi.R` are made by `tools/genapi` from `api/seatuya.api`
   (`make api`), and `make check` fails when they differ from what the
   description makes.  A call with out arguments returns a named list,
-  its result as `value` (`r <- seatuya_ffi$tuya_new(3L); r$value;
+  its result as `value` (`r <- seatuya_ffi$tuya_new("3.5"); r$value;
   r$out`); bytes are a raw vector; a buffer the call fills is given by
   its size and comes back as a raw vector; an array is an integer
   vector; a string the caller must free is copied and freed for you.  A

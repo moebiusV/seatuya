@@ -178,7 +178,7 @@ impl Device {
     /// A handle, not connected.
     pub fn new(p: Protocol) -> Status<Device> {
         let mut h = ptr::null_mut();
-        check(unsafe { sys::tuya_new(&mut h, p as c_int) }, "tuya_new")?;
+        check(unsafe { sys::tuya_new(&mut h, sys::tuya_protocol_name(p as c_int)) }, "tuya_new")?;
         Ok(Device::wrap(h))
     }
 
@@ -186,7 +186,7 @@ impl Device {
     pub fn open(device_id: &str, host: &str, local_key: &str, p: Protocol) -> Status<Device> {
         let d = Device::new(p)?;
         d.credentials(device_id, local_key)?;
-        d.connect_port(host, 0)?;
+        d.connect(host, 0)?;
         Ok(d)
     }
 
@@ -205,16 +205,16 @@ impl Device {
         Ok(())
     }
 
-    pub fn connect_port(&self, host: &str, port: i32) -> Status<()> {
+    pub fn connect(&self, host: &str, port: i32) -> Status<()> {
         let h = CString::new(host)?;
-        check(unsafe { sys::tuya_connect_port(self.handle, h.as_ptr(), port) }, &format!("connect {}", host))?;
+        check(unsafe { sys::tuya_connect(self.handle, h.as_ptr(), port) }, &format!("connect {}", host))?;
         Ok(())
     }
 
     pub fn disconnect(&self) { unsafe { sys::tuya_disconnect(self.handle) } }
 
-    pub fn reconnect_rc(&self) -> Status<()> {
-        check(unsafe { sys::tuya_reconnect_rc(self.handle) }, "reconnect")?;
+    pub fn reconnect(&self) -> Status<()> {
+        check(unsafe { sys::tuya_reconnect(self.handle) }, "reconnect")?;
         Ok(())
     }
 
@@ -327,7 +327,7 @@ impl Device {
     }
 
     pub fn send_raw(&self, data: &[u8]) -> Status<usize> {
-        Ok(check(unsafe { sys::tuya_send_raw(self.handle, data.as_ptr(), data.len() as c_int) }, "send_raw")? as usize)
+        Ok(check(unsafe { sys::tuya_send(self.handle, data.as_ptr(), data.len() as c_int) }, "send_raw")? as usize)
     }
 
     pub fn recv_frame(&self, minsize: i32) -> Status<Vec<u8>> {

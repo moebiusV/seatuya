@@ -1,5 +1,17 @@
 0.2.0 (unreleased)
 ------------------
+- The single API takes back the Unix names (the author, 2026-12-04: "where
+  v1 had the unix type name, keep it, where v2 had the unix type function
+  signature, keep that"): tuya_connect_port is tuya_connect,
+  tuya_reconnect_rc tuya_reconnect, tuya_send_raw tuya_send and
+  tuya_recv_raw tuya_recv, with the signatures they had.  tuya_new,
+  tuya_open and tuya_set_protocol take the protocol as a string, "3.5"
+  (POLICIES 3.3), and refuse any other with TUYA_ERR_INVAL.  In newLISP:
+  tuya:connect, tuya:reconnect, tuya:send and tuya:recv.  The bindings
+  follow; Rust's Device::connect_port and reconnect_rc are connect and
+  reconnect, and Go's Device.ReconnectErr is Reconnect, the names they
+  could not have beside the original calls.  libseatuya.so.2 stays: the
+  ABI changed in this release already, and none of it has been released.
 - One API (the author, 2026-12-04: "drop the twins ... so, at the end, no
   duplicates"): the 38 original calls that had a newer form are removed,
   with their newLISP wrappers and every binding's helper for strings the

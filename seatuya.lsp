@@ -42,19 +42,19 @@
 (import LIB "tuya_errno" "int" "void*")
 (import LIB "tuya_protocol_parse" "int" "char*" "void*")
 (import LIB "tuya_protocol_name" "void*" "int")
-(import LIB "tuya_new" "int" "void*" "int")
-(import LIB "tuya_open" "int" "void*" "char*" "char*" "char*" "int")
+(import LIB "tuya_new" "int" "void*" "char*")
+(import LIB "tuya_open" "int" "void*" "char*" "char*" "char*" "char*")
 (import LIB "tuya_free" "void" "void*")
-(import LIB "tuya_set_protocol" "int" "void*" "int")
+(import LIB "tuya_set_protocol" "int" "void*" "char*")
 (import LIB "tuya_device_id" "void*" "void*")
 (import LIB "tuya_local_key" "void*" "void*")
 (import LIB "tuya_host" "void*" "void*")
 (import LIB "tuya_protocol" "int" "void*")
 (import LIB "tuya_session" "int" "void*")
 (import LIB "tuya_socket" "int" "void*")
-(import LIB "tuya_connect_port" "int" "void*" "char*" "int")
+(import LIB "tuya_connect" "int" "void*" "char*" "int")
 (import LIB "tuya_connect_resume" "int" "void*")
-(import LIB "tuya_reconnect_rc" "int" "void*")
+(import LIB "tuya_reconnect" "int" "void*")
 (import LIB "tuya_fd" "long" "void*")
 (import LIB "tuya_set_timeout" "int" "void*" "int")
 (import LIB "tuya_set_retry" "int" "void*" "int" "int")
@@ -85,8 +85,8 @@
 (import LIB "tuya_set_double" "int" "void*" "unsigned short int" "double")
 (import LIB "tuya_frame_build" "int" "void*" "int" "void*" "void*" "int")
 (import LIB "tuya_frame_decode" "int" "void*" "void*" "int")
-(import LIB "tuya_send_raw" "int" "void*" "void*" "int")
-(import LIB "tuya_recv_raw" "int" "void*" "void*" "int")
+(import LIB "tuya_send" "int" "void*" "void*" "int")
+(import LIB "tuya_recv" "int" "void*" "void*" "int")
 (import LIB "tuya_recv_frame" "int" "void*" "void*" "int" "int")
 (import LIB "tuya_readable" "int" "void*")
 (import LIB "tuya_writable" "int" "void*")
@@ -254,8 +254,9 @@
   "The name of a protocol, \"3.3\", or nil."
   (str-or-nil (tuya_protocol_name p)))
 
-(define (proto-of version)
-  (if (string? version) (protocol-parse version) version))
+(define (version-of version)
+  "VERSION as the library takes it, \"3.3\" (a PROTO_* value is named)."
+  (if (string? version) version (or (protocol-name version) "")))
 
 (define (handle-out f)
   "Call F with the address of a pointer cell; the handle it set, or nil.
@@ -265,19 +266,19 @@
 
 (define (tuya:new version)
   "A new handle, not connected, for VERSION (\"3.3\" or PROTO_V33); nil when refused."
-  (let (p (proto-of version))
-    (and p (handle-out (fn (cell) (tuya_new cell p))))))
+  (let (v (version-of version))
+    (handle-out (fn (cell) (tuya_new cell v)))))
 
 (define (tuya:open device-id host local-key version)
   "A new handle, its credentials set, connected and negotiated; nil on failure."
-  (let (p (proto-of version))
-    (and p (handle-out (fn (cell) (tuya_open cell device-id host local-key p))))))
+  (let (v (version-of version))
+    (handle-out (fn (cell) (tuya_open cell device-id host local-key v)))))
 
 (define (tuya:free dev)
   "Disconnect and free a handle."
   (tuya_free dev))
 
-(define (set-protocol dev version) (tuya_set_protocol dev (or (proto-of version) -1)))
+(define (set-protocol dev version) (tuya_set_protocol dev (version-of version)))
 (define (device-id dev) (str-or-nil (tuya_device_id dev)))
 (define (local-key dev) (str-or-nil (tuya_local_key dev)))
 (define (host dev) (str-or-nil (tuya_host dev)))
@@ -285,12 +286,12 @@
 (define (session dev) (tuya_session dev))
 (define (socket dev) (tuya_socket dev))
 
-(define (connect-port dev host (port 0))
+(define (tuya:connect dev host (port 0))
   "Connect to HOST and PORT (6668 when 0) and negotiate; a status code."
-  (tuya_connect_port dev host port))
+  (tuya_connect dev host port))
 
 (define (connect-resume dev) (tuya_connect_resume dev))
-(define (reconnect-rc dev) (tuya_reconnect_rc dev))
+(define (tuya:reconnect dev) (tuya_reconnect dev))
 (define (fd dev) (tuya_fd dev))
 (define (set-timeout dev ms) (tuya_set_timeout dev ms))
 (define (set-retry dev limit delay-ms) (tuya_set_retry dev limit delay-ms))
@@ -392,13 +393,13 @@
   "Decrypt a received frame and keep its data points; a status code."
   (tuya_frame_decode dev frame (length frame)))
 
-(define (send-raw dev bytes)
+(define (tuya:send dev bytes)
   "Send BYTES as they are; how many went, or a status code."
-  (tuya_send_raw dev bytes (length bytes)))
+  (tuya_send dev bytes (length bytes)))
 
-(define (recv-raw dev (cap MAX_FRAME))
+(define (tuya:recv dev (cap MAX_FRAME))
   "What bytes there are, up to CAP; nil when none or on failure."
-  (letn (buf (dup "\000" cap) n (tuya_recv_raw dev buf cap))
+  (letn (buf (dup "\000" cap) n (tuya_recv dev buf cap))
     (if (> n 0) (slice buf 0 n) nil)))
 
 (define (recv-frame dev (minsize 0))

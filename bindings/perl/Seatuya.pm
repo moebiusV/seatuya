@@ -114,13 +114,13 @@ sub parse_protocol {
 # unless connect => 0; timeout_ms => MS
 sub open {
     my ($class, $device_id, $host, $local_key, $version, %opt) = @_;
-    my ($rc, $h) = SeatuyaFFI::tuya_new($class->parse_protocol($version // '3.3'));
+    my ($rc, $h) = SeatuyaFFI::tuya_new(SeatuyaFFI::tuya_protocol_name($class->parse_protocol($version // '3.3')));
     $check->($rc, 'tuya_new');
     my $self = bless { h => $h }, $class;
     eval {
         $check->(SeatuyaFFI::tuya_set_credentials($h, $device_id, $local_key), 'credentials');
         $check->(SeatuyaFFI::tuya_set_timeout($h, $opt{timeout_ms}), 'timeout') if defined $opt{timeout_ms};
-        $check->(SeatuyaFFI::tuya_connect_port($h, $host, $opt{port} // 0), "connect $host")
+        $check->(SeatuyaFFI::tuya_connect($h, $host, $opt{port} // 0), "connect $host")
             if $opt{connect} // 1;
         1;
     } or do {
@@ -162,7 +162,7 @@ sub close {
 sub DESTROY { $_[0]->close }
 
 # connection
-sub reconnect { $check->(SeatuyaFFI::tuya_reconnect_rc($_[0]->handle), 'reconnect'); return }
+sub reconnect { $check->(SeatuyaFFI::tuya_reconnect($_[0]->handle), 'reconnect'); return }
 sub disconnect { SeatuyaFFI::tuya_disconnect($_[0]->handle); return }
 sub device_id { SeatuyaFFI::tuya_device_id($_[0]->handle) }
 sub local_key { SeatuyaFFI::tuya_local_key($_[0]->handle) }
@@ -277,7 +277,7 @@ sub frame_decode {
 }
 
 # send bytes as they are; how many were sent
-sub send_raw { $check->(SeatuyaFFI::tuya_send_raw($_[0]->handle, $_[1]), 'send_raw') }
+sub send_raw { $check->(SeatuyaFFI::tuya_send($_[0]->handle, $_[1]), 'send_raw') }
 
 # receive one whole frame
 sub recv_frame {

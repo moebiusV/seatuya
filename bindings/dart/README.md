@@ -12,7 +12,7 @@ get` fetches nothing.  A package, `seatuya`, with two libraries:
   made by `tools/genapi` from `api/seatuya.api` (`make api`), and `make
   check` fails when it differs from what the description makes.  A
   wrapper returns an out argument after the result, in a record
-  (`final (rc, dev) = tuya_new(TUYA_PROTO_V35);`); bytes are a
+  (`final (rc, dev) = tuya_new("3.5");`); bytes are a
   `Uint8List`; a buffer the call fills is given by its size (an optional
   last argument, 4096 by default) and returned as a `Uint8List`; an array
   is a `List<int>`; a string the caller must free is copied and freed for

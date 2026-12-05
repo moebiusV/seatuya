@@ -8,7 +8,7 @@ both in this directory:
   the C library under its C name (`c_NAME` is the bare C function).  It is
   made by `tools/genapi` from `api/seatuya.api` (`make api`), and `make
   check` fails when it differs from what the description makes.  An out
-  argument is returned (`rc, dev = SeatuyaFFI.tuya_new(SeatuyaFFI::TUYA_PROTO_V35)`),
+  argument is returned (`rc, dev = SeatuyaFFI.tuya_new("3.5")`),
   bytes go as one String, a buffer the call fills is given by its size and
   returned as a binary String, and a string the caller must free is copied
   and freed for you.

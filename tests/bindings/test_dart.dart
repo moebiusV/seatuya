@@ -101,7 +101,7 @@ Future<void> main() async {
   // the handshake a step at a time, through the raw layer
   {
     final f = await fake('3.5', '$tmp/fake-dart-hs.log');
-    final (rc, h) = tuya_new(TUYA_PROTO_V35);
+    final (rc, h) = tuya_new("3.5");
     check('hs new', rc, 0);
     tuya_set_credentials(h, dev, key);
     check('hs connect_tcp', tuya_connect_tcp(h, '127.0.0.1', 0), 0);

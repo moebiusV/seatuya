@@ -308,23 +308,23 @@ sub tuya_protocol_name {
 
 # ---- Handles ----
 
-$ffi->attach([tuya_new => 'c_tuya_new'] => ['opaque*', 'sint32'] => 'sint32');
+$ffi->attach([tuya_new => 'c_tuya_new'] => ['opaque*', 'string'] => 'sint32');
 
 # a new handle, not connected, into *out
 sub tuya_new {
-    my ($proto) = @_;
+    my ($version) = @_;
     my $_out;
-    my $r = c_tuya_new(\$_out, $proto);
+    my $r = c_tuya_new(\$_out, $version);
     return ($r, $_out);
 }
 
-$ffi->attach([tuya_open => 'c_tuya_open'] => ['opaque*', 'string', 'string', 'string', 'sint32'] => 'sint32');
+$ffi->attach([tuya_open => 'c_tuya_open'] => ['opaque*', 'string', 'string', 'string', 'string'] => 'sint32');
 
 # a new handle into *out, its credentials set, connected and negotiated
 sub tuya_open {
-    my ($device_id, $host, $local_key, $proto) = @_;
+    my ($device_id, $host, $local_key, $version) = @_;
     my $_out;
-    my $r = c_tuya_open(\$_out, $device_id, $host, $local_key, $proto);
+    my $r = c_tuya_open(\$_out, $device_id, $host, $local_key, $version);
     return ($r, $_out);
 }
 
@@ -337,12 +337,12 @@ sub tuya_free {
     return;
 }
 
-$ffi->attach([tuya_set_protocol => 'c_tuya_set_protocol'] => ['opaque', 'sint32'] => 'sint32');
+$ffi->attach([tuya_set_protocol => 'c_tuya_set_protocol'] => ['opaque', 'string'] => 'sint32');
 
 # change the protocol of a handle that is not connected
 sub tuya_set_protocol {
-    my ($dev, $proto) = @_;
-    my $r = c_tuya_set_protocol($dev, $proto);
+    my ($dev, $version) = @_;
+    my $r = c_tuya_set_protocol($dev, $version);
     return ($r);
 }
 
@@ -420,12 +420,12 @@ sub tuya_errno {
 
 # ---- Connection ----
 
-$ffi->attach([tuya_connect_port => 'c_tuya_connect_port'] => ['opaque', 'string', 'sint32'] => 'sint32');
+$ffi->attach([tuya_connect => 'c_tuya_connect'] => ['opaque', 'string', 'sint32'] => 'sint32');
 
 # connect to a host and port and negotiate the session
-sub tuya_connect_port {
+sub tuya_connect {
     my ($dev, $host, $port) = @_;
-    my $r = c_tuya_connect_port($dev, $host, $port);
+    my $r = c_tuya_connect($dev, $host, $port);
     return ($r);
 }
 
@@ -447,12 +447,12 @@ sub tuya_disconnect {
     return;
 }
 
-$ffi->attach([tuya_reconnect_rc => 'c_tuya_reconnect_rc'] => ['opaque'] => 'sint32');
+$ffi->attach([tuya_reconnect => 'c_tuya_reconnect'] => ['opaque'] => 'sint32');
 
 # reconnect to the same host, with a status code
-sub tuya_reconnect_rc {
+sub tuya_reconnect {
     my ($dev) = @_;
-    my $r = c_tuya_reconnect_rc($dev);
+    my $r = c_tuya_reconnect($dev);
     return ($r);
 }
 
@@ -763,27 +763,27 @@ sub tuya_frame_decode {
     return ($r);
 }
 
-$ffi->attach([tuya_send_raw => 'c_tuya_send_raw'] => ['opaque', 'opaque', 'sint32'] => 'sint32');
+$ffi->attach([tuya_send => 'c_tuya_send'] => ['opaque', 'opaque', 'sint32'] => 'sint32');
 
 # send bytes as they are
-sub tuya_send_raw {
+sub tuya_send {
     my ($dev, $buf) = @_;
     my $_buf_s = "" . ($buf // "");
     my ($_buf_p, $_buf_len) = scalar_to_buffer($_buf_s);
-    my $r = c_tuya_send_raw($dev, $_buf_p, $_buf_len);
+    my $r = c_tuya_send($dev, $_buf_p, $_buf_len);
     return ($r);
 }
 
-$ffi->attach([tuya_recv_raw => 'c_tuya_recv_raw'] => ['opaque', 'opaque', 'sint32'] => 'sint32');
+$ffi->attach([tuya_recv => 'c_tuya_recv'] => ['opaque', 'opaque', 'sint32'] => 'sint32');
 
 # receive what bytes there are
-sub tuya_recv_raw {
+sub tuya_recv {
     my ($dev, $cap) = @_;
     $cap //= 4096;
     my $_buf_size = $cap > 1 ? $cap : 1;
     my $_buf = "\0" x $_buf_size;
     my ($_buf_p) = scalar_to_buffer($_buf);
-    my $r = c_tuya_recv_raw($dev, $_buf_p, $_buf_size);
+    my $r = c_tuya_recv($dev, $_buf_p, $_buf_size);
     return ($r, $r > 0 ? substr($_buf, 0, $r) : '');
 }
 

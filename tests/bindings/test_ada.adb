@@ -188,7 +188,7 @@ begin
       N : Integer;
    begin
       Fake (Pd, "3.5", Tmp & "/fake-ada-hs.log");
-      Check ("hs new", Img (FFI.Tuya_New (H, FFI.TUYA_PROTO_V35)), "0");
+      Check ("hs new", Img (FFI.Tuya_New (H, "3.5")), "0");
       Check ("hs credentials", Img (FFI.Tuya_Set_Credentials (H, Dev, Key)), "0");
       Check ("hs connect_tcp", Img (FFI.Tuya_Connect_Tcp (H, "127.0.0.1", 0)), "0");
       Check ("hs session_begin", Img (FFI.Tuya_Session_Begin (H)), "0");

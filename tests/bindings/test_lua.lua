@@ -106,7 +106,7 @@ end
 -- the handshake a step at a time, through the raw layer
 do
   local f = fake("3.5", tmp .. "/fake-lua-hs.log")
-  local rc, h = F.tuya_new(F.TUYA_PROTO_V35)
+  local rc, h = F.tuya_new("3.5")
   check("hs new", rc, 0)
   F.tuya_set_credentials(h, DEV, KEY)
   check("hs connect_tcp", F.tuya_connect_tcp(h, "127.0.0.1", 0), 0)

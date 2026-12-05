@@ -111,7 +111,7 @@ public class TestJava {
         {
             Process f = fake("3.5", TMP + "/fake-java-hs.log");
             MemorySegment[] out = new MemorySegment[1];
-            check("hs new", SeatuyaFFI.tuya_new(out, SeatuyaFFI.TUYA_PROTO_V35), 0);
+            check("hs new", SeatuyaFFI.tuya_new(out, "3.5"), 0);
             MemorySegment h = out[0];
             SeatuyaFFI.tuya_set_credentials(h, DEV, KEY);
             check("hs connect_tcp", SeatuyaFFI.tuya_connect_tcp(h, "127.0.0.1", 0), 0);

@@ -425,16 +425,16 @@ extern "C" {
     // ---- Handles ----
 
     /// a new handle, not connected, into *out
-    pub fn tuya_new(out: *mut *mut tuya_device_t, proto: tuya_protocol) -> c_int;
+    pub fn tuya_new(out: *mut *mut tuya_device_t, version: *const c_char) -> c_int;
 
     /// a new handle into *out, its credentials set, connected and negotiated
-    pub fn tuya_open(out: *mut *mut tuya_device_t, device_id: *const c_char, host: *const c_char, local_key: *const c_char, proto: tuya_protocol) -> c_int;
+    pub fn tuya_open(out: *mut *mut tuya_device_t, device_id: *const c_char, host: *const c_char, local_key: *const c_char, version: *const c_char) -> c_int;
 
     /// disconnect and free a handle
     pub fn tuya_free(dev: *mut tuya_device_t);
 
     /// change the protocol of a handle that is not connected
-    pub fn tuya_set_protocol(dev: *mut tuya_device_t, proto: tuya_protocol) -> c_int;
+    pub fn tuya_set_protocol(dev: *mut tuya_device_t, version: *const c_char) -> c_int;
 
     /// set the device id and local key
     pub fn tuya_set_credentials(dev: *mut tuya_device_t, device_id: *const c_char, local_key: *const c_char) -> c_int;
@@ -463,7 +463,7 @@ extern "C" {
     // ---- Connection ----
 
     /// connect to a host and port and negotiate the session
-    pub fn tuya_connect_port(dev: *mut tuya_device_t, host: *const c_char, port: c_int) -> c_int;
+    pub fn tuya_connect(dev: *mut tuya_device_t, host: *const c_char, port: c_int) -> c_int;
 
     /// carry on a non-blocking connect
     pub fn tuya_connect_resume(dev: *mut tuya_device_t) -> c_int;
@@ -472,7 +472,7 @@ extern "C" {
     pub fn tuya_disconnect(dev: *mut tuya_device_t);
 
     /// reconnect to the same host, with a status code
-    pub fn tuya_reconnect_rc(dev: *mut tuya_device_t) -> c_int;
+    pub fn tuya_reconnect(dev: *mut tuya_device_t) -> c_int;
 
     /// the socket, for an event loop; -1 when not connected
     pub fn tuya_fd(dev: *const tuya_device_t) -> isize;
@@ -581,10 +581,10 @@ extern "C" {
     pub fn tuya_frame_decode(dev: *mut tuya_device_t, r#in: *const c_uchar, len: c_int) -> c_int;
 
     /// send bytes as they are
-    pub fn tuya_send_raw(dev: *mut tuya_device_t, buf: *const c_uchar, len: c_int) -> c_int;
+    pub fn tuya_send(dev: *mut tuya_device_t, buf: *const c_uchar, len: c_int) -> c_int;
 
     /// receive what bytes there are
-    pub fn tuya_recv_raw(dev: *mut tuya_device_t, buf: *mut c_uchar, cap: c_int) -> c_int;
+    pub fn tuya_recv(dev: *mut tuya_device_t, buf: *mut c_uchar, cap: c_int) -> c_int;
 
     /// receive one whole frame
     pub fn tuya_recv_frame(dev: *mut tuya_device_t, buf: *mut c_uchar, cap: c_int, minsize: c_int) -> c_int;

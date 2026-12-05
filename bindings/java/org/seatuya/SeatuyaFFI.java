@@ -515,13 +515,14 @@ public final class SeatuyaFFI {
 
     // ---- Handles ----
 
-    private static final MethodHandle tuya_new$ = down("tuya_new", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+    private static final MethodHandle tuya_new$ = down("tuya_new", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
     /** a new handle, not connected, into *out */
-    public static int tuya_new(MemorySegment[] out, int proto) {
+    public static int tuya_new(MemorySegment[] out, String version) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _out = ar.allocate(ADDRESS);
-            int r = (int) tuya_new$.invokeExact(_out, proto);
+            MemorySegment _version = str(ar, version);
+            int r = (int) tuya_new$.invokeExact(_out, _version);
             if (out != null && out.length > 0)
                 out[0] = ptr(_out.get(ADDRESS, 0));
             return r;
@@ -530,16 +531,17 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_open$ = down("tuya_open", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT));
+    private static final MethodHandle tuya_open$ = down("tuya_open", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /** a new handle into *out, its credentials set, connected and negotiated */
-    public static int tuya_open(MemorySegment[] out, String device_id, String host, String local_key, int proto) {
+    public static int tuya_open(MemorySegment[] out, String device_id, String host, String local_key, String version) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _out = ar.allocate(ADDRESS);
             MemorySegment _device_id = str(ar, device_id);
             MemorySegment _host = str(ar, host);
             MemorySegment _local_key = str(ar, local_key);
-            int r = (int) tuya_open$.invokeExact(_out, _device_id, _host, _local_key, proto);
+            MemorySegment _version = str(ar, version);
+            int r = (int) tuya_open$.invokeExact(_out, _device_id, _host, _local_key, _version);
             if (out != null && out.length > 0)
                 out[0] = ptr(_out.get(ADDRESS, 0));
             return r;
@@ -559,12 +561,13 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_set_protocol$ = down("tuya_set_protocol", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+    private static final MethodHandle tuya_set_protocol$ = down("tuya_set_protocol", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
     /** change the protocol of a handle that is not connected */
-    public static int tuya_set_protocol(MemorySegment dev, int proto) {
-        try {
-            int r = (int) tuya_set_protocol$.invokeExact(nn(dev), proto);
+    public static int tuya_set_protocol(MemorySegment dev, String version) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _version = str(ar, version);
+            int r = (int) tuya_set_protocol$.invokeExact(nn(dev), _version);
             return r;
         } catch (Throwable t) {
             throw rethrow(t);
@@ -671,13 +674,13 @@ public final class SeatuyaFFI {
 
     // ---- Connection ----
 
-    private static final MethodHandle tuya_connect_port$ = down("tuya_connect_port", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT));
+    private static final MethodHandle tuya_connect$ = down("tuya_connect", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT));
 
     /** connect to a host and port and negotiate the session */
-    public static int tuya_connect_port(MemorySegment dev, String host, int port) {
+    public static int tuya_connect(MemorySegment dev, String host, int port) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _host = str(ar, host);
-            int r = (int) tuya_connect_port$.invokeExact(nn(dev), _host, port);
+            int r = (int) tuya_connect$.invokeExact(nn(dev), _host, port);
             return r;
         } catch (Throwable t) {
             throw rethrow(t);
@@ -707,12 +710,12 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_reconnect_rc$ = down("tuya_reconnect_rc", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+    private static final MethodHandle tuya_reconnect$ = down("tuya_reconnect", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
     /** reconnect to the same host, with a status code */
-    public static int tuya_reconnect_rc(MemorySegment dev) {
+    public static int tuya_reconnect(MemorySegment dev) {
         try {
-            int r = (int) tuya_reconnect_rc$.invokeExact(nn(dev));
+            int r = (int) tuya_reconnect$.invokeExact(nn(dev));
             return r;
         } catch (Throwable t) {
             throw rethrow(t);
@@ -1119,26 +1122,26 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_send_raw$ = down("tuya_send_raw", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT));
+    private static final MethodHandle tuya_send$ = down("tuya_send", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT));
 
     /** send bytes as they are */
-    public static int tuya_send_raw(MemorySegment dev, byte[] buf) {
+    public static int tuya_send(MemorySegment dev, byte[] buf) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _buf = bytes(ar, buf);
-            int r = (int) tuya_send_raw$.invokeExact(nn(dev), _buf, (buf == null ? 0 : buf.length));
+            int r = (int) tuya_send$.invokeExact(nn(dev), _buf, (buf == null ? 0 : buf.length));
             return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
     }
 
-    private static final MethodHandle tuya_recv_raw$ = down("tuya_recv_raw", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT));
+    private static final MethodHandle tuya_recv$ = down("tuya_recv", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT));
 
     /** receive what bytes there are */
-    public static int tuya_recv_raw(MemorySegment dev, byte[] buf) {
+    public static int tuya_recv(MemorySegment dev, byte[] buf) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _buf = ar.allocate(Math.max(buf.length, 1));
-            int r = (int) tuya_recv_raw$.invokeExact(nn(dev), _buf, buf.length);
+            int r = (int) tuya_recv$.invokeExact(nn(dev), _buf, buf.length);
             MemorySegment.copy(_buf, JAVA_BYTE, 0, buf, 0, (int) Math.min(buf.length, _buf.byteSize()));
             return r;
         } catch (Throwable t) {

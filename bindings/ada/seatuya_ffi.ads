@@ -315,14 +315,14 @@ package Seatuya_FFI is
 
    function C_tuya_new
      (Out_Arg : access Tuya_Device_Ptr;
-      Proto : C.int)
+      Version : CS.chars_ptr)
       return C.int
      with Import, Convention => C, External_Name => "tuya_new";
 
    --  a new handle, not connected, into *out
    function Tuya_New
      (Out_Arg : out Tuya_Device_Ptr;
-      Proto : Integer)
+      Version : String)
       return Integer;
 
    function C_tuya_open
@@ -330,7 +330,7 @@ package Seatuya_FFI is
       Device_Id : CS.chars_ptr;
       Host : CS.chars_ptr;
       Local_Key : CS.chars_ptr;
-      Proto : C.int)
+      Version : CS.chars_ptr)
       return C.int
      with Import, Convention => C, External_Name => "tuya_open";
 
@@ -340,7 +340,7 @@ package Seatuya_FFI is
       Device_Id : String;
       Host : String;
       Local_Key : String;
-      Proto : Integer)
+      Version : String)
       return Integer;
 
    procedure C_tuya_free
@@ -353,14 +353,14 @@ package Seatuya_FFI is
 
    function C_tuya_set_protocol
      (Dev : Tuya_Device_Ptr;
-      Proto : C.int)
+      Version : CS.chars_ptr)
       return C.int
      with Import, Convention => C, External_Name => "tuya_set_protocol";
 
    --  change the protocol of a handle that is not connected
    function Tuya_Set_Protocol
      (Dev : Tuya_Device_Ptr;
-      Proto : Integer)
+      Version : String)
       return Integer;
 
    function C_tuya_set_credentials
@@ -449,15 +449,15 @@ package Seatuya_FFI is
 
    --  ---- Connection ----
 
-   function C_tuya_connect_port
+   function C_tuya_connect
      (Dev : Tuya_Device_Ptr;
       Host : CS.chars_ptr;
       Port : C.int)
       return C.int
-     with Import, Convention => C, External_Name => "tuya_connect_port";
+     with Import, Convention => C, External_Name => "tuya_connect";
 
    --  connect to a host and port and negotiate the session
-   function Tuya_Connect_Port
+   function Tuya_Connect
      (Dev : Tuya_Device_Ptr;
       Host : String;
       Port : Integer)
@@ -481,13 +481,13 @@ package Seatuya_FFI is
    procedure Tuya_Disconnect
      (Dev : Tuya_Device_Ptr);
 
-   function C_tuya_reconnect_rc
+   function C_tuya_reconnect
      (Dev : Tuya_Device_Ptr)
       return C.int
-     with Import, Convention => C, External_Name => "tuya_reconnect_rc";
+     with Import, Convention => C, External_Name => "tuya_reconnect";
 
    --  reconnect to the same host, with a status code
-   function Tuya_Reconnect_Rc
+   function Tuya_Reconnect
      (Dev : Tuya_Device_Ptr)
       return Integer;
 
@@ -882,28 +882,28 @@ package Seatuya_FFI is
       In_Arg : Byte_Array)
       return Integer;
 
-   function C_tuya_send_raw
+   function C_tuya_send
      (Dev : Tuya_Device_Ptr;
       Buf : System.Address;
       Len : C.int)
       return C.int
-     with Import, Convention => C, External_Name => "tuya_send_raw";
+     with Import, Convention => C, External_Name => "tuya_send";
 
    --  send bytes as they are
-   function Tuya_Send_Raw
+   function Tuya_Send
      (Dev : Tuya_Device_Ptr;
       Buf : Byte_Array)
       return Integer;
 
-   function C_tuya_recv_raw
+   function C_tuya_recv
      (Dev : Tuya_Device_Ptr;
       Buf : System.Address;
       Cap : C.int)
       return C.int
-     with Import, Convention => C, External_Name => "tuya_recv_raw";
+     with Import, Convention => C, External_Name => "tuya_recv";
 
    --  receive what bytes there are
-   function Tuya_Recv_Raw
+   function Tuya_Recv
      (Dev : Tuya_Device_Ptr;
       Buf : out Byte_Array)
       return Integer;

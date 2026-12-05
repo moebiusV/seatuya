@@ -362,29 +362,29 @@ def tuya_protocol_name(p):
 # ---- Handles ----
 
 
-lib.tuya_new.argtypes = [ctypes.POINTER(ctypes.c_void_p), ctypes.c_int]
+lib.tuya_new.argtypes = [ctypes.POINTER(ctypes.c_void_p), ctypes.c_char_p]
 lib.tuya_new.restype = ctypes.c_int
 
 
-def tuya_new(proto):
+def tuya_new(version):
     """a new handle, not connected, into *out.
 
     Returns (result, out)."""
     _out = ctypes.c_void_p()
-    r = lib.tuya_new(ctypes.byref(_out), proto)
+    r = lib.tuya_new(ctypes.byref(_out), _s(version))
     return r, _out.value
 
 
-lib.tuya_open.argtypes = [ctypes.POINTER(ctypes.c_void_p), ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int]
+lib.tuya_open.argtypes = [ctypes.POINTER(ctypes.c_void_p), ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
 lib.tuya_open.restype = ctypes.c_int
 
 
-def tuya_open(device_id, host, local_key, proto):
+def tuya_open(device_id, host, local_key, version):
     """a new handle into *out, its credentials set, connected and negotiated.
 
     Returns (result, out)."""
     _out = ctypes.c_void_p()
-    r = lib.tuya_open(ctypes.byref(_out), _s(device_id), _s(host), _s(local_key), proto)
+    r = lib.tuya_open(ctypes.byref(_out), _s(device_id), _s(host), _s(local_key), _s(version))
     return r, _out.value
 
 
@@ -397,13 +397,13 @@ def tuya_free(dev):
     r = lib.tuya_free(dev)
 
 
-lib.tuya_set_protocol.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_set_protocol.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
 lib.tuya_set_protocol.restype = ctypes.c_int
 
 
-def tuya_set_protocol(dev, proto):
+def tuya_set_protocol(dev, version):
     """change the protocol of a handle that is not connected."""
-    r = lib.tuya_set_protocol(dev, proto)
+    r = lib.tuya_set_protocol(dev, _s(version))
     return r
 
 
@@ -493,13 +493,13 @@ def tuya_errno(dev):
 # ---- Connection ----
 
 
-lib.tuya_connect_port.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
-lib.tuya_connect_port.restype = ctypes.c_int
+lib.tuya_connect.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+lib.tuya_connect.restype = ctypes.c_int
 
 
-def tuya_connect_port(dev, host, port):
+def tuya_connect(dev, host, port):
     """connect to a host and port and negotiate the session."""
-    r = lib.tuya_connect_port(dev, _s(host), port)
+    r = lib.tuya_connect(dev, _s(host), port)
     return r
 
 
@@ -522,13 +522,13 @@ def tuya_disconnect(dev):
     r = lib.tuya_disconnect(dev)
 
 
-lib.tuya_reconnect_rc.argtypes = [ctypes.c_void_p]
-lib.tuya_reconnect_rc.restype = ctypes.c_int
+lib.tuya_reconnect.argtypes = [ctypes.c_void_p]
+lib.tuya_reconnect.restype = ctypes.c_int
 
 
-def tuya_reconnect_rc(dev):
+def tuya_reconnect(dev):
     """reconnect to the same host, with a status code."""
-    r = lib.tuya_reconnect_rc(dev)
+    r = lib.tuya_reconnect(dev)
     return r
 
 
@@ -873,27 +873,27 @@ def tuya_frame_decode(dev, in_):
     return r
 
 
-lib.tuya_send_raw.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
-lib.tuya_send_raw.restype = ctypes.c_int
+lib.tuya_send.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+lib.tuya_send.restype = ctypes.c_int
 
 
-def tuya_send_raw(dev, buf):
+def tuya_send(dev, buf):
     """send bytes as they are."""
     _buf = bytes(buf)
-    r = lib.tuya_send_raw(dev, _buf, len(_buf))
+    r = lib.tuya_send(dev, _buf, len(_buf))
     return r
 
 
-lib.tuya_recv_raw.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
-lib.tuya_recv_raw.restype = ctypes.c_int
+lib.tuya_recv.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+lib.tuya_recv.restype = ctypes.c_int
 
 
-def tuya_recv_raw(dev, cap=4096):
+def tuya_recv(dev, cap=4096):
     """receive what bytes there are.
 
     Returns (result, buf as bytes)."""
     _buf = ctypes.create_string_buffer(max(int(cap), 1))
-    r = lib.tuya_recv_raw(dev, _buf, len(_buf))
+    r = lib.tuya_recv(dev, _buf, len(_buf))
     return r, _buf.raw[:r] if r > 0 else b""
 
 

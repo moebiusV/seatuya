@@ -186,7 +186,7 @@ one_version(const char *fake, const char *version, const char *logdir)
 	rc("protocol_parse", tuya_protocol_parse(version, &proto));
 	query = proto >= TUYA_PROTO_V34 ? TUYA_CMD_DP_QUERY_NEW
 	    : TUYA_CMD_DP_QUERY;
-	rc("new", tuya_new(&d, proto));
+	rc("new", tuya_new(&d, version));
 	if (!d) {
 		stop_fake(pid, log);
 		return;
@@ -202,7 +202,7 @@ one_version(const char *fake, const char *version, const char *logdir)
 	num("retry_delay", tuya_retry_delay(d));
 	yesno("is_device22", tuya_is_device22(d));
 
-	rc("connect_port", tuya_connect_port(d, "127.0.0.1", 0));
+	rc("connect", tuya_connect(d, "127.0.0.1", 0));
 	yesno("fd >= 0", tuya_fd(d) >= 0);
 	show("host", tuya_host(d));
 	num("socket", tuya_socket(d));
@@ -221,7 +221,7 @@ one_version(const char *fake, const char *version, const char *logdir)
 	/* the raw path: a frame, sent and received, decoded */
 	n = tuya_frame_build(d, query, NULL, buf, (int)sizeof buf);
 	yesno("frame_build gives a frame", n > 0);
-	num("send_raw sends it all", tuya_send_raw(d, buf, n) == n);
+	num("send sends it all", tuya_send(d, buf, n) == n);
 	usleep(200000);
 	n = tuya_recv_frame(d, buf, (int)sizeof buf, 30);
 	yesno("recv_frame gets a frame", n > 0);
@@ -235,7 +235,7 @@ one_version(const char *fake, const char *version, const char *logdir)
 
 	tuya_disconnect(d);
 	yesno("fd >= 0 after disconnect", tuya_fd(d) >= 0);
-	rc("reconnect_rc", tuya_reconnect_rc(d));
+	rc("reconnect", tuya_reconnect(d));
 	yesno("fd >= 0 after reconnect", tuya_fd(d) >= 0);
 	num("session after reconnect", tuya_session(d));
 	answer("refresh after reconnect", d, tuya_refresh(d));
@@ -248,7 +248,7 @@ one_version(const char *fake, const char *version, const char *logdir)
 	tuya_free(d);
 
 	/* all in one call */
-	rc("open", tuya_open(&d, DEV, "127.0.0.1", KEY, proto));
+	rc("open", tuya_open(&d, DEV, "127.0.0.1", KEY, version));
 	if (d) {
 		num("open: session", tuya_session(d));
 		answer("open: refresh", d, tuya_refresh(d));
@@ -257,7 +257,7 @@ one_version(const char *fake, const char *version, const char *logdir)
 
 	/* a wrong key: nothing readable comes back */
 	rc("open with a wrong key",
-	    tuya_open(&d, DEV, "127.0.0.1", "fedcba9876543210", proto));
+	    tuya_open(&d, DEV, "127.0.0.1", "fedcba9876543210", version));
 	if (d) {
 		answer("wrong key: refresh", d, tuya_refresh(d));
 		tuya_free(d);

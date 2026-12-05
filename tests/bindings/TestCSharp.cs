@@ -119,7 +119,7 @@ public static class TestCSharp
         // the handshake a step at a time, through the raw layer
         {
             var f = Fake("3.5", Path.Combine(TMP, "fake-cs-hs.log"));
-            Check("hs new", SeatuyaFFI.tuya_new(out nint h, SeatuyaFFI.TUYA_PROTO_V35), 0);
+            Check("hs new", SeatuyaFFI.tuya_new(out nint h, "3.5"), 0);
             SeatuyaFFI.tuya_set_credentials(h, DEV, KEY);
             Check("hs connect_tcp", SeatuyaFFI.tuya_connect_tcp(h, "127.0.0.1", 0), 0);
             Check("hs session_begin", SeatuyaFFI.tuya_session_begin(h), 0);

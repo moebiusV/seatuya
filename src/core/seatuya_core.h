@@ -281,7 +281,7 @@ const char *tuya_entity_error(tuya_device_t *dev);
 
 /* TUYA_DEFAULT_PORT: seatuya.h */
 
-/* tuya_connect_port, tuya_connect_resume, tuya_reconnect_rc,
+/* tuya_connect, tuya_connect_resume, tuya_reconnect,
    tuya_disconnect, tuya_fd, tuya_protocol, tuya_session, tuya_socket,
    tuya_errno: seatuya.h */
 
@@ -333,8 +333,8 @@ const char *tuya_entity_error(tuya_device_t *dev);
 /*  Raw frame access                                                  */
 /* ------------------------------------------------------------------ */
 
-/* TUYA_MAX_FRAME, tuya_frame_build, tuya_frame_decode, tuya_send_raw,
-   tuya_recv_raw, tuya_recv_frame, tuya_readable, tuya_writable,
+/* TUYA_MAX_FRAME, tuya_frame_build, tuya_frame_decode, tuya_send,
+   tuya_recv, tuya_recv_frame, tuya_readable, tuya_writable,
    tuya_trace_fn, tuya_set_trace: seatuya.h */
 
 

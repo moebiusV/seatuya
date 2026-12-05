@@ -124,7 +124,7 @@ final class Device implements \ArrayAccess
         ?int $timeoutMs = null,
         bool $connect = true
     ) {
-        [$rc, $h] = F::tuya_new(self::parseProtocol($version));
+        [$rc, $h] = F::tuya_new(F::tuya_protocol_name(self::parseProtocol($version)));
         SeatuyaException::check($rc, 'tuya_new');
         $this->h = $h;
         try {
@@ -133,7 +133,7 @@ final class Device implements \ArrayAccess
                 SeatuyaException::check(F::tuya_set_timeout($h, $timeoutMs), 'timeout');
             }
             if ($connect) {
-                SeatuyaException::check(F::tuya_connect_port($h, $host, $port), "connect $host");
+                SeatuyaException::check(F::tuya_connect($h, $host, $port), "connect $host");
             }
         } catch (\Throwable $e) {
             $this->close();
@@ -202,7 +202,7 @@ final class Device implements \ArrayAccess
 
     public function reconnect(): void
     {
-        SeatuyaException::check(F::tuya_reconnect_rc($this->handle()), 'reconnect');
+        SeatuyaException::check(F::tuya_reconnect($this->handle()), 'reconnect');
     }
 
     public function disconnect(): void
@@ -383,7 +383,7 @@ final class Device implements \ArrayAccess
     /** send bytes as they are; how many were sent */
     public function sendRaw(string $data): int
     {
-        return SeatuyaException::check(F::tuya_send_raw($this->handle(), $data), 'sendRaw');
+        return SeatuyaException::check(F::tuya_send($this->handle(), $data), 'sendRaw');
     }
 
     /** receive one whole frame */

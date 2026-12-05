@@ -10,7 +10,7 @@ Two layers, both in this directory:
   its C name.  It is made by `tools/genapi` from `api/seatuya.api` (`make
   api`) and must not be edited: `make check` fails when it differs from
   what the description makes.  An out argument is returned rather than
-  passed (`rc, dev = tuya_new(TUYA_PROTO_V35)`), bytes go as one `bytes`
+  passed (`rc, dev = tuya_new("3.5")`), bytes go as one `bytes`
   object, a buffer the call fills is given by its size and returned as
   `bytes`, and a string the caller must free is copied and freed for you.
 - **`seatuya.py`, the idiomatic layer**, written by hand over it.

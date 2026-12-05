@@ -104,14 +104,14 @@ int main(void)
 	enum tuya_protocol p;
 
 	printf("lifecycle\n");
-	ck_int("new", tuya_new(&d, TUYA_PROTO_V33), TUYA_OK);
+	ck_int("new", tuya_new(&d, "3.3"), TUYA_OK);
 	ck("handle non-null", d != NULL);
 	{
 		/* separate handle: a failed tuya_new nulls its out-param,
 		 * which would otherwise clobber the good one above */
 		tuya_device_t *bad = NULL;
 		ck_int("bad protocol refused",
-		       tuya_new(&bad, (enum tuya_protocol)99), TUYA_ERR_INVAL);
+		       tuya_new(&bad, "9.9"), TUYA_ERR_INVAL);
 		ck("failed new leaves out-param NULL", bad == NULL);
 	}
 	ck_int("short key refused",
@@ -231,14 +231,14 @@ int main(void)
 		int st = 0;
 
 		ck_int("v1's numbering", TUYA_SOCK_CONNECTED, 5);
-		tuya_new(&d, TUYA_PROTO_V33);
+		tuya_new(&d, "3.3");
 		tuya_set_credentials(d, DEV, KEY);
 		tuya_set_timeout(d, 1000);
 		tuya_set_retry(d, 0, 0);
 		ck_int("new: disconnected", tuya_socket(d), TUYA_SOCK_DISCONNECTED);
 		ck_int("not ready before a connect", tuya_sock_set_ready(d), 0);
 
-		ck_int("no such host", tuya_connect_port(d, "no-such-host.invalid", 6668),
+		ck_int("no such host", tuya_connect(d, "no-such-host.invalid", 6668),
 		       TUYA_ERR_RESOLVE);
 		ck_int("state: no such host", tuya_socket(d), TUYA_SOCK_NO_SUCH_HOST);
 
@@ -251,7 +251,7 @@ int main(void)
 		getsockname(lsock, (struct sockaddr *)&sa, &slen);
 		port = ntohs(sa.sin_port);
 		close(lsock);
-		ck("refused", tuya_connect_port(d, "127.0.0.1", port) != TUYA_OK);
+		ck("refused", tuya_connect(d, "127.0.0.1", port) != TUYA_OK);
 		ck_int("state: failed", tuya_socket(d), TUYA_SOCK_FAILED);
 
 		/* no descriptor left for a socket: in a child, whose exit
@@ -261,7 +261,7 @@ int main(void)
 			struct rlimit rl = { 0, 0 };
 			int rc;
 			setrlimit(RLIMIT_NOFILE, &rl);
-			rc = tuya_connect_port(d, "127.0.0.1", port);
+			rc = tuya_connect(d, "127.0.0.1", port);
 			_exit(rc == TUYA_ERR_NOMEM ? (int)tuya_socket(d) : 100);
 		}
 		waitpid(pid, &st, 0);
@@ -291,7 +291,7 @@ int main(void)
 		}
 		close(lsock);
 
-		ck_int("connect", tuya_connect_port(d, "127.0.0.1", port), TUYA_OK);
+		ck_int("connect", tuya_connect(d, "127.0.0.1", port), TUYA_OK);
 		ck_int("state: connected", tuya_socket(d), TUYA_SOCK_CONNECTED);
 		ck_int("set ready", tuya_sock_set_ready(d), 1);
 		ck_int("state: ready", tuya_socket(d), TUYA_SOCK_READY);
@@ -345,25 +345,25 @@ int main(void)
 		}
 		close(lsock);
 
-		tuya_new(&d, TUYA_PROTO_V33);
+		tuya_new(&d, "3.3");
 		tuya_set_credentials(d, DEV, KEY);
 		tuya_set_timeout(d, 2000);
 		ck_int("not readable when not connected", tuya_readable(d), 0);
 		ck_int("receive when not connected", tuya_recv_frame(d, fb, (int)sizeof fb, 30),
 		       TUYA_ERR_STATE);
-		ck_int("connect", tuya_connect_port(d, "127.0.0.1", port), TUYA_OK);
+		ck_int("connect", tuya_connect(d, "127.0.0.1", port), TUYA_OK);
 		ck_int("writable", tuya_writable(d), 1);
 		ck_int("not readable: nothing sent", tuya_readable(d), 0);
 
 		n = tuya_frame_build(d, TUYA_CMD_DP_QUERY, NULL, fb, (int)sizeof fb);
-		ck_int("send a query", tuya_send_raw(d, fb, n), n);
+		ck_int("send a query", tuya_send(d, fb, n), n);
 		n = tuya_recv_frame(d, fb, (int)sizeof fb, 30);
 		ck("the ack passed over, the status received", n > 30);
 		ck_int("decode it", tuya_frame_decode(d, fb, n), TUYA_OK);
 		ck_int("dp 7", tuya_dp_int_at(d, 0), 77);
 
 		n = tuya_frame_build(d, TUYA_CMD_DP_QUERY, NULL, fb, (int)sizeof fb);
-		tuya_send_raw(d, fb, n);
+		tuya_send(d, fb, n);
 		usleep(100000);
 		ck_int("readable: the status has come", tuya_readable(d), 1);
 		ck_int("too small a buffer", tuya_recv_frame(d, small, (int)sizeof small, 30),
@@ -474,12 +474,12 @@ int main(void)
 		}
 
 		close(lsock);
-		tuya_new(&d, TUYA_PROTO_V33);
+		tuya_new(&d, "3.3");
 		tuya_set_credentials(d, DEV, KEY);
 		tuya_set_timeout(d, 2000);
 		tuya_set_retry(d, 0, 0);
 
-		ck_int("connect", tuya_connect_port(d, "127.0.0.1", port), TUYA_OK);
+		ck_int("connect", tuya_connect(d, "127.0.0.1", port), TUYA_OK);
 		ck("fd exposed for event loops", tuya_fd(d) >= 0);
 		ck_int("socket state", tuya_socket(d), TUYA_SOCK_CONNECTED);
 
@@ -505,7 +505,7 @@ int main(void)
 		ck_int("dp 4", tuya_dp_int_at(d, 0), 44);
 		{
 			uint8_t rest[256];
-			int left = tuya_recv_raw(d, rest, (int)sizeof rest);
+			int left = tuya_recv(d, rest, (int)sizeof rest);
 			ck_int("the push waits, whole, for the next read",
 			       left, (long)dev_response("{\"dps\":{\"5\":55}}", 0, rest));
 		}

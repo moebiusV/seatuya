@@ -104,7 +104,7 @@ public final class Device {
     /// VERSION, unless connect is false
     public init(deviceId: String, host: String, localKey: String, version: String = "3.3",
                 port: Int32 = 0, timeoutMs: Int32? = nil, connect: Bool = true) throws {
-        let (rc, h) = SeatuyaFFI.tuya_new(try Device.parseProtocol(version))
+        let (rc, h) = SeatuyaFFI.tuya_new(SeatuyaFFI.tuya_protocol_name(try Device.parseProtocol(version)))
         try SeatuyaError.check(rc, "tuya_new")
         guard let h else { throw SeatuyaError(SeatuyaFFI.TUYA_ERR_NOMEM, "tuya_new") }
         self.h = h
@@ -114,7 +114,7 @@ public final class Device {
                 try SeatuyaError.check(SeatuyaFFI.tuya_set_timeout(h, timeoutMs), "timeout")
             }
             if connect {
-                try SeatuyaError.check(SeatuyaFFI.tuya_connect_port(h, host, port), "connect \(host)")
+                try SeatuyaError.check(SeatuyaFFI.tuya_connect(h, host, port), "connect \(host)")
             }
         } catch {
             close()
@@ -151,7 +151,7 @@ public final class Device {
 
     // MARK: - connection
 
-    public func reconnect() throws { try SeatuyaError.check(SeatuyaFFI.tuya_reconnect_rc(handle), "reconnect") }
+    public func reconnect() throws { try SeatuyaError.check(SeatuyaFFI.tuya_reconnect(handle), "reconnect") }
     public func disconnect() { SeatuyaFFI.tuya_disconnect(handle) }
     public var deviceId: String? { SeatuyaFFI.tuya_device_id(handle) }
     public var localKey: String? { SeatuyaFFI.tuya_local_key(handle) }
@@ -257,7 +257,7 @@ public final class Device {
     /// send bytes as they are; how many were sent
     @discardableResult
     public func sendRaw(_ data: [UInt8]) throws -> Int {
-        Int(try SeatuyaError.check(SeatuyaFFI.tuya_send_raw(handle, data), "sendRaw"))
+        Int(try SeatuyaError.check(SeatuyaFFI.tuya_send(handle, data), "sendRaw"))
     }
 
     /// receive one whole frame

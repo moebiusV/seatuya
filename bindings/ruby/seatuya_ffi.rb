@@ -296,21 +296,21 @@ module SeatuyaFFI
 
   # ---- Handles ----
 
-  attach_function :c_tuya_new, :tuya_new, [:pointer, :int], :int
+  attach_function :c_tuya_new, :tuya_new, [:pointer, :string], :int
 
   # a new handle, not connected, into *out
-  def self.tuya_new(proto)
+  def self.tuya_new(version)
     _out = FFI::MemoryPointer.new(:pointer)
-    r = c_tuya_new(_out, proto)
+    r = c_tuya_new(_out, version)
     [r, (_out.read_pointer.null? ? nil : _out.read_pointer)]
   end
 
-  attach_function :c_tuya_open, :tuya_open, [:pointer, :string, :string, :string, :int], :int
+  attach_function :c_tuya_open, :tuya_open, [:pointer, :string, :string, :string, :string], :int
 
   # a new handle into *out, its credentials set, connected and negotiated
-  def self.tuya_open(device_id, host, local_key, proto)
+  def self.tuya_open(device_id, host, local_key, version)
     _out = FFI::MemoryPointer.new(:pointer)
-    r = c_tuya_open(_out, device_id, host, local_key, proto)
+    r = c_tuya_open(_out, device_id, host, local_key, version)
     [r, (_out.read_pointer.null? ? nil : _out.read_pointer)]
   end
 
@@ -322,11 +322,11 @@ module SeatuyaFFI
     nil
   end
 
-  attach_function :c_tuya_set_protocol, :tuya_set_protocol, [:pointer, :int], :int
+  attach_function :c_tuya_set_protocol, :tuya_set_protocol, [:pointer, :string], :int
 
   # change the protocol of a handle that is not connected
-  def self.tuya_set_protocol(dev, proto)
-    r = c_tuya_set_protocol(dev, proto)
+  def self.tuya_set_protocol(dev, version)
+    r = c_tuya_set_protocol(dev, version)
     r
   end
 
@@ -399,11 +399,11 @@ module SeatuyaFFI
 
   # ---- Connection ----
 
-  attach_function :c_tuya_connect_port, :tuya_connect_port, [:pointer, :string, :int], :int
+  attach_function :c_tuya_connect, :tuya_connect, [:pointer, :string, :int], :int
 
   # connect to a host and port and negotiate the session
-  def self.tuya_connect_port(dev, host, port)
-    r = c_tuya_connect_port(dev, host, port)
+  def self.tuya_connect(dev, host, port)
+    r = c_tuya_connect(dev, host, port)
     r
   end
 
@@ -423,11 +423,11 @@ module SeatuyaFFI
     nil
   end
 
-  attach_function :c_tuya_reconnect_rc, :tuya_reconnect_rc, [:pointer], :int
+  attach_function :c_tuya_reconnect, :tuya_reconnect, [:pointer], :int
 
   # reconnect to the same host, with a status code
-  def self.tuya_reconnect_rc(dev)
-    r = c_tuya_reconnect_rc(dev)
+  def self.tuya_reconnect(dev)
+    r = c_tuya_reconnect(dev)
     r
   end
 
@@ -707,24 +707,24 @@ module SeatuyaFFI
     r
   end
 
-  attach_function :c_tuya_send_raw, :tuya_send_raw, [:pointer, :pointer, :int], :int
+  attach_function :c_tuya_send, :tuya_send, [:pointer, :pointer, :int], :int
 
   # send bytes as they are
-  def self.tuya_send_raw(dev, buf)
+  def self.tuya_send(dev, buf)
     _buf_s = String(buf).b
     _buf = FFI::MemoryPointer.new(:uchar, [_buf_s.bytesize, 1].max)
     _buf.put_bytes(0, _buf_s)
-    r = c_tuya_send_raw(dev, _buf, _buf_s.bytesize)
+    r = c_tuya_send(dev, _buf, _buf_s.bytesize)
     r
   end
 
-  attach_function :c_tuya_recv_raw, :tuya_recv_raw, [:pointer, :pointer, :int], :int
+  attach_function :c_tuya_recv, :tuya_recv, [:pointer, :pointer, :int], :int
 
   # receive what bytes there are
-  def self.tuya_recv_raw(dev, cap = 4096)
+  def self.tuya_recv(dev, cap = 4096)
     _buf_size = [Integer(cap), 1].max
     _buf = FFI::MemoryPointer.new(:uchar, _buf_size)
-    r = c_tuya_recv_raw(dev, _buf, _buf_size)
+    r = c_tuya_recv(dev, _buf, _buf_size)
     [r, (r > 0 ? _buf.read_bytes(r) : "".b)]
   end
 

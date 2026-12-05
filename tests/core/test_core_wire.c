@@ -97,8 +97,7 @@ static int dp_int(const tuya_device_t *d, uint16_t dp)
 }
 
 static void one_version(const char *fake, const char *v,
-                        enum tuya_protocol proto, const char *logdir,
-                        int one_at_a_time)
+                        const char *logdir, int one_at_a_time)
 {
 	char log[512];
 	tuya_device_t *d;
@@ -114,12 +113,12 @@ static void one_version(const char *fake, const char *v,
 	}
 	printf("\n%s%s\n", v, one_at_a_time ? ", one frame per write" : "");
 
-	tuya_new(&d, proto);
+	tuya_new(&d, v);
 	tuya_set_credentials(d, DEV, KEY);
 	tuya_set_timeout(d, 2000);
 	tuya_set_retry(d, 0, 0);
 
-	ck_int(v, "connect", tuya_connect_port(d, "127.0.0.1", 6668), TUYA_OK);
+	ck_int(v, "connect", tuya_connect(d, "127.0.0.1", 6668), TUYA_OK);
 	ck_int(v, "session established", tuya_session(d),
 	       TUYA_SESSION_ESTABLISHED);
 	ck_int(v, "refresh", tuya_refresh(d), TUYA_OK);
@@ -150,7 +149,7 @@ static void one_version(const char *fake, const char *v,
 	ck_int(v, "device22: dp 2", dp_int(d, 2), 7);
 	tuya_device22_enable(d, 0);
 
-	ck_int(v, "reconnect", tuya_reconnect_rc(d), TUYA_OK);
+	ck_int(v, "reconnect", tuya_reconnect(d), TUYA_OK);
 	ck_int(v, "refresh after reconnect", tuya_refresh(d), TUYA_OK);
 	ck_int(v, "dp 2 still 7", dp_int(d, 2), 7);
 
@@ -162,10 +161,7 @@ static void one_version(const char *fake, const char *v,
 
 int main(int argc, char **argv)
 {
-	static const struct { const char *v; enum tuya_protocol p; } vs[] = {
-		{ "3.1", TUYA_PROTO_V31 }, { "3.3", TUYA_PROTO_V33 },
-		{ "3.4", TUYA_PROTO_V34 }, { "3.5", TUYA_PROTO_V35 }
-	};
+	static const char *const vs[] = { "3.1", "3.3", "3.4", "3.5" };
 	size_t i;
 
 	if (argc != 3) {
@@ -175,8 +171,8 @@ int main(int argc, char **argv)
 	signal(SIGPIPE, SIG_IGN);
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	for (i = 0; i < sizeof vs / sizeof *vs; i++) {
-		one_version(argv[1], vs[i].v, vs[i].p, argv[2], 0);
-		one_version(argv[1], vs[i].v, vs[i].p, argv[2], 1);
+		one_version(argv[1], vs[i], argv[2], 0);
+		one_version(argv[1], vs[i], argv[2], 1);
 	}
 	printf("\n%d checks, %d failures\n", ran, fails);
 	return fails != 0;

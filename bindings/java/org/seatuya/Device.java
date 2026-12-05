@@ -67,7 +67,7 @@ public final class Device implements AutoCloseable {
     public Device(String deviceId, String host, String localKey, String version,
             int port, int timeoutMs, boolean connect) {
         MemorySegment[] out = new MemorySegment[1];
-        SeatuyaException.check(SeatuyaFFI.tuya_new(out, parseProtocol(version)), "tuya_new");
+        SeatuyaException.check(SeatuyaFFI.tuya_new(out, SeatuyaFFI.tuya_protocol_name(parseProtocol(version))), "tuya_new");
         cell = new Cell(out[0]);
         cleanable = CLEANER.register(this, cell);
         try {
@@ -76,7 +76,7 @@ public final class Device implements AutoCloseable {
             if (timeoutMs >= 0)
                 SeatuyaException.check(SeatuyaFFI.tuya_set_timeout(h, timeoutMs), "timeout");
             if (connect)
-                SeatuyaException.check(SeatuyaFFI.tuya_connect_port(h, host, port), "connect " + host);
+                SeatuyaException.check(SeatuyaFFI.tuya_connect(h, host, port), "connect " + host);
         } catch (RuntimeException e) {
             close();
             throw e;
@@ -125,7 +125,7 @@ public final class Device implements AutoCloseable {
     // -- connection
 
     public void reconnect() {
-        SeatuyaException.check(SeatuyaFFI.tuya_reconnect_rc(handle()), "reconnect");
+        SeatuyaException.check(SeatuyaFFI.tuya_reconnect(handle()), "reconnect");
     }
 
     public void disconnect() {
@@ -264,7 +264,7 @@ public final class Device implements AutoCloseable {
     }
 
     public int sendRaw(byte[] data) {
-        return SeatuyaException.check(SeatuyaFFI.tuya_send_raw(handle(), data), "sendRaw");
+        return SeatuyaException.check(SeatuyaFFI.tuya_send(handle(), data), "sendRaw");
     }
 
     public byte[] recvFrame(int minsize) {

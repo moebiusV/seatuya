@@ -117,14 +117,14 @@ module Seatuya
     end
 
     def initialize(device_id, host, local_key, version = '3.3', port: 0, timeout_ms: nil, connect: true)
-      rc, h = SeatuyaFFI.tuya_new(Seatuya.parse_protocol(version))
+      rc, h = SeatuyaFFI.tuya_new(SeatuyaFFI.tuya_protocol_name(Seatuya.parse_protocol(version)))
       Seatuya.check(rc, 'tuya_new')
       @cell = [h]
       ObjectSpace.define_finalizer(self, self.class.finalizer(@cell))
       begin
         Seatuya.check(SeatuyaFFI.tuya_set_credentials(h, device_id, local_key), 'credentials')
         Seatuya.check(SeatuyaFFI.tuya_set_timeout(h, timeout_ms), 'timeout') if timeout_ms
-        Seatuya.check(SeatuyaFFI.tuya_connect_port(h, host, port), "connect #{host}") if connect
+        Seatuya.check(SeatuyaFFI.tuya_connect(h, host, port), "connect #{host}") if connect
       rescue StandardError
         close
         raise
@@ -146,7 +146,7 @@ module Seatuya
     end
 
     # -- connection
-    def reconnect = Seatuya.check(SeatuyaFFI.tuya_reconnect_rc(handle), 'reconnect') && nil
+    def reconnect = Seatuya.check(SeatuyaFFI.tuya_reconnect(handle), 'reconnect') && nil
     def disconnect = SeatuyaFFI.tuya_disconnect(handle)
     def device_id = SeatuyaFFI.tuya_device_id(handle)
     def local_key = SeatuyaFFI.tuya_local_key(handle)
@@ -234,7 +234,7 @@ module Seatuya
       nil
     end
 
-    def send_raw(data) = Seatuya.check(SeatuyaFFI.tuya_send_raw(handle, data), 'send_raw')
+    def send_raw(data) = Seatuya.check(SeatuyaFFI.tuya_send(handle, data), 'send_raw')
 
     def recv_frame(minsize = 0)
       rc, frame = SeatuyaFFI.tuya_recv_frame(handle, MAX_FRAME, minsize)

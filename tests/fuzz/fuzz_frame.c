@@ -158,9 +158,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 		break;
 	case 2: {
 		tuya_device_t *d;
-		static const enum tuya_protocol p[] = {
-			TUYA_PROTO_V31, TUYA_PROTO_V33, TUYA_PROTO_V34, TUYA_PROTO_V35
-		};
+		static const char *const p[] = { "3.1", "3.3", "3.4", "3.5" };
 		if (tuya_new(&d, p[v]) != TUYA_OK) break;
 		tuya_set_credentials(d, DEV, KEY);
 		n = seal(v, flag, 8, data, len, frame);

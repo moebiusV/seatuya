@@ -11,7 +11,7 @@ d.write({ 1: true, 2: 450, 3: 'x' });
 d.trace((sent: boolean, frame: Buffer) => { void sent; void frame; });
 const f: Buffer = d.frameBuild(ffi.Command.DP_QUERY);
 d.frameDecode(f);
-const [rc, h] = ffi.tuya_new(ffi.TUYA_PROTO_V35);
+const [rc, h] = ffi.tuya_new("3.5");
 const n: number = rc;
 if (h) ffi.tuya_free(h);
 const s: string | null = d.statusJson();

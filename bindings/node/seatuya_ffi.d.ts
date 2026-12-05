@@ -250,16 +250,16 @@ export function tuya_protocol_name(p: number): string | null;
 // ---- Handles ----
 
 /** a new handle, not connected, into *out */
-export function tuya_new(proto: number): [number, Pointer | null];
+export function tuya_new(version: string | null): [number, Pointer | null];
 
 /** a new handle into *out, its credentials set, connected and negotiated */
-export function tuya_open(device_id: string | null, host: string | null, local_key: string | null, proto: number): [number, Pointer | null];
+export function tuya_open(device_id: string | null, host: string | null, local_key: string | null, version: string | null): [number, Pointer | null];
 
 /** disconnect and free a handle */
 export function tuya_free(dev: Pointer | null): void;
 
 /** change the protocol of a handle that is not connected */
-export function tuya_set_protocol(dev: Pointer | null, proto: number): number;
+export function tuya_set_protocol(dev: Pointer | null, version: string | null): number;
 
 /** set the device id and local key */
 export function tuya_set_credentials(dev: Pointer | null, device_id: string | null, local_key: string | null): number;
@@ -288,7 +288,7 @@ export function tuya_errno(dev: Pointer | null): number;
 // ---- Connection ----
 
 /** connect to a host and port and negotiate the session */
-export function tuya_connect_port(dev: Pointer | null, host: string | null, port: number): number;
+export function tuya_connect(dev: Pointer | null, host: string | null, port: number): number;
 
 /** carry on a non-blocking connect */
 export function tuya_connect_resume(dev: Pointer | null): number;
@@ -297,7 +297,7 @@ export function tuya_connect_resume(dev: Pointer | null): number;
 export function tuya_disconnect(dev: Pointer | null): void;
 
 /** reconnect to the same host, with a status code */
-export function tuya_reconnect_rc(dev: Pointer | null): number;
+export function tuya_reconnect(dev: Pointer | null): number;
 
 /** the socket, for an event loop; -1 when not connected */
 export function tuya_fd(dev: Pointer | null): number;
@@ -406,10 +406,10 @@ export function tuya_frame_build(dev: Pointer | null, cmd: number, payload: stri
 export function tuya_frame_decode(dev: Pointer | null, in_: Buffer | Uint8Array | string): number;
 
 /** send bytes as they are */
-export function tuya_send_raw(dev: Pointer | null, buf: Buffer | Uint8Array | string): number;
+export function tuya_send(dev: Pointer | null, buf: Buffer | Uint8Array | string): number;
 
 /** receive what bytes there are */
-export function tuya_recv_raw(dev: Pointer | null, cap?: number): [number, Buffer];
+export function tuya_recv(dev: Pointer | null, cap?: number): [number, Buffer];
 
 /** receive one whole frame */
 export function tuya_recv_frame(dev: Pointer | null, cap: number, minsize: number): [number, Buffer];

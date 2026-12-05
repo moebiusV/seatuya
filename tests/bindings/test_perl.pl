@@ -106,7 +106,7 @@ for my $v ('3.3', '3.5') {
 # the handshake a step at a time, through the raw layer
 {
     my $f = fake('3.5', "$tmp/fake-perl-hs.log");
-    my ($rc, $h) = SeatuyaFFI::tuya_new(SeatuyaFFI::TUYA_PROTO_V35);
+    my ($rc, $h) = SeatuyaFFI::tuya_new("3.5");
     check('hs new', $rc, 0);
     SeatuyaFFI::tuya_set_credentials($h, $DEV, $KEY);
     check('hs connect_tcp', SeatuyaFFI::tuya_connect_tcp($h, '127.0.0.1', 0), 0);

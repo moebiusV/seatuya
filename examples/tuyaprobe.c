@@ -283,11 +283,8 @@ send_frame(const char *label, const char *version,
 {
 	printf("\n  --- %s ---\n", label);
 
-	enum tuya_protocol proto;
 	tuya_device_t *dev = NULL;
-	int rc = tuya_protocol_parse(version, &proto);
-	if (rc == TUYA_OK)
-		rc = tuya_new(&dev, proto);
+	int rc = tuya_new(&dev, version);
 	if (rc != TUYA_OK) {
 		printf("    tuya_new(%s) failed: %s\n", version, tuya_errstr(rc));
 		return;
@@ -359,10 +356,7 @@ probe_negotiation(const char *version)
 	printf("\n  --- %s session negotiation ---\n", version);
 
 	tuya_device_t *dev = NULL;
-	enum tuya_protocol proto;
-	int rc = tuya_protocol_parse(version, &proto);
-	if (rc == TUYA_OK)
-		rc = tuya_new(&dev, proto);
+	int rc = tuya_new(&dev, version);
 	if (rc != TUYA_OK) {
 		printf("    tuya_new(%s): %s\n", version, tuya_errstr(rc));
 		return;

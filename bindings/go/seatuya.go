@@ -90,7 +90,7 @@ func Open(deviceID, host, localKey, version string, opts ...Options) (*Device, e
 	if err != nil {
 		return nil, err
 	}
-	rc, h := raw.New(p)
+	rc, h := raw.New(raw.ProtocolName(p))
 	if err := check(rc, "tuya_new"); err != nil {
 		return nil, err
 	}
@@ -107,7 +107,7 @@ func Open(deviceID, host, localKey, version string, opts ...Options) (*Device, e
 		}
 	}
 	if !o.NoConnect {
-		if err := check(raw.ConnectPort(h, host, o.Port), "connect "+host); err != nil {
+		if err := check(raw.Connect(h, host, o.Port), "connect "+host); err != nil {
 			d.Close()
 			return nil, err
 		}
@@ -171,11 +171,11 @@ func (d *Device) Fd() int { return raw.Fd(d.raw()) }
 // IsConnected says whether the socket is open.
 func (d *Device) IsConnected() bool { return d.Fd() >= 0 }
 
-// Disconnect closes the socket; ReconnectErr opens it again.
+// Disconnect closes the socket; Reconnect opens it again.
 func (d *Device) Disconnect() { raw.Disconnect(d.raw()) }
 
-// ReconnectErr reconnects, with the reason when it cannot.
-func (d *Device) ReconnectErr() error { return check(raw.ReconnectRc(d.raw()), "reconnect") }
+// Reconnect reconnects, with the reason when it cannot.
+func (d *Device) Reconnect() error { return check(raw.Reconnect(d.raw()), "reconnect") }
 
 // SetTimeout sets the time any one exchange may take.
 func (d *Device) SetTimeout(ms int) error { return check(raw.SetTimeout(d.raw(), ms), "timeout") }
@@ -294,7 +294,7 @@ func (d *Device) FrameDecode(frame []byte) error {
 
 // SendRaw sends bytes as they are.
 func (d *Device) SendRaw(data []byte) (int, error) {
-	n := raw.SendRaw(d.raw(), data)
+	n := raw.Send(d.raw(), data)
 	return n, check(n, "SendRaw")
 }
 

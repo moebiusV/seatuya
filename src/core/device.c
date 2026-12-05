@@ -157,11 +157,15 @@ int tuya_protocol_parse(const char *s, enum tuya_protocol *out)
 	return TUYA_ERR_INVAL;
 }
 
-int tuya_set_protocol(tuya_device_t *d, enum tuya_protocol proto)
+int tuya_set_protocol(tuya_device_t *d, const char *version)
 {
+	enum tuya_protocol proto;
+
 	if (!d) return TUYA_ERR_INVAL;
 	if (d->connected) return fail(d, TUYA_ERR_STATE);
-	if (!tuya_proto_for(proto)) return fail(d, TUYA_ERR_INVAL);
+	if (tuya_protocol_parse(version, &proto) != TUYA_OK ||
+	    !tuya_proto_for(proto))
+		return fail(d, TUYA_ERR_INVAL);
 
 	d->proto = proto;
 	if (d->local_key[0] &&
@@ -180,13 +184,16 @@ const char *tuya_protocol_name(enum tuya_protocol p)
 /*  Lifecycle                                                         */
 /* ------------------------------------------------------------------ */
 
-int tuya_new(tuya_device_t **out, enum tuya_protocol proto)
+int tuya_new(tuya_device_t **out, const char *version)
 {
 	tuya_device_t *d;
+	enum tuya_protocol proto;
 
 	if (!out) return TUYA_ERR_INVAL;
 	*out = NULL;
-	if (!tuya_proto_for(proto)) return TUYA_ERR_INVAL;
+	if (tuya_protocol_parse(version, &proto) != TUYA_OK ||
+	    !tuya_proto_for(proto))
+		return TUYA_ERR_INVAL;
 
 	d = (tuya_device_t *)calloc(1, sizeof *d);
 	if (!d) return TUYA_ERR_NOMEM;
@@ -420,7 +427,7 @@ static int negotiate(tuya_device_t *d)
 	return TUYA_OK;
 }
 
-int tuya_connect_port(tuya_device_t *d, const char *host, int port)
+int tuya_connect(tuya_device_t *d, const char *host, int port)
 {
 	int rc = tuya_connect_tcp(d, host, port);
 
@@ -482,7 +489,7 @@ int tuya_connect_tcp(tuya_device_t *d, const char *host, int port)
 	if (!d->device_id[0] || !d->local_key[0]) return fail(d, TUYA_ERR_STATE);
 	if (d->connected) tuya_disconnect(d);
 
-	if (host != d->host)            /* tuya_reconnect_rc passes d->host */
+	if (host != d->host)            /* tuya_reconnect passes d->host */
 		snprintf(d->host, sizeof d->host, "%s", host);
 	d->port = port ? port : TUYA_DEFAULT_PORT;
 
@@ -518,11 +525,11 @@ int tuya_connect_resume(tuya_device_t *d)
 	return ok(d);
 }
 
-int tuya_reconnect_rc(tuya_device_t *d)
+int tuya_reconnect(tuya_device_t *d)
 {
 	if (!d) return TUYA_ERR_INVAL;
 	if (!d->host[0]) return fail(d, TUYA_ERR_STATE);
-	return tuya_connect_port(d, d->host, d->port);
+	return tuya_connect(d, d->host, d->port);
 }
 
 void tuya_disconnect(tuya_device_t *d)
@@ -816,7 +823,7 @@ static int exchange(tuya_device_t *d, enum tuya_command cmd, const char *dps)
 
 		tuya_disconnect(d);
 		tuya_sleep_ms(d->retry_delay_ms);
-		if (tuya_reconnect_rc(d) != TUYA_OK) return fail(d, rc);
+		if (tuya_reconnect(d) != TUYA_OK) return fail(d, rc);
 	}
 }
 
@@ -1132,14 +1139,14 @@ void tuya_set_trace(tuya_device_t *d, tuya_trace_fn cb,
 	d->trace_ctx = ctx;
 }
 
-int tuya_send_raw(tuya_device_t *d, const unsigned char *buf, int len)
+int tuya_send(tuya_device_t *d, const unsigned char *buf, int len)
 {
 	if (!d || !buf) return TUYA_ERR_INVAL;
 	if (!d->connected) return fail(d, TUYA_ERR_STATE);
 	return sock_send_traced(d, buf, len);
 }
 
-int tuya_recv_raw(tuya_device_t *d, unsigned char *buf, int cap)
+int tuya_recv(tuya_device_t *d, unsigned char *buf, int cap)
 {
 	if (!d || !buf) return TUYA_ERR_INVAL;
 	if (!d->connected) return fail(d, TUYA_ERR_STATE);
@@ -1201,7 +1208,7 @@ int tuya_writable(const tuya_device_t *d)
 }
 
 int tuya_open(tuya_device_t **out, const char *device_id, const char *host,
-              const char *local_key, enum tuya_protocol proto)
+              const char *local_key, const char *version)
 {
 	tuya_device_t *d;
 	int rc;
@@ -1209,13 +1216,13 @@ int tuya_open(tuya_device_t **out, const char *device_id, const char *host,
 	if (!out) return TUYA_ERR_INVAL;
 	*out = NULL;
 
-	rc = tuya_new(&d, proto);
+	rc = tuya_new(&d, version);
 	if (rc != TUYA_OK) return rc;
 
 	rc = tuya_set_credentials(d, device_id, local_key);
 	if (rc != TUYA_OK) { tuya_free(d); return rc; }
 
-	rc = tuya_connect_port(d, host, 0);
+	rc = tuya_connect(d, host, 0);
 	if (rc != TUYA_OK) { tuya_free(d); return rc; }
 
 	*out = d;

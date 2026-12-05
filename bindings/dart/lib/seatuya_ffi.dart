@@ -376,35 +376,39 @@ String? tuya_protocol_name(int p) {
 
 // ---- Handles ----
 
-final int Function(Pointer<Pointer<TuyaDevice>>, int) c_tuya_new = seatuyaLib.lookupFunction<Int32 Function(Pointer<Pointer<TuyaDevice>>, Int32), int Function(Pointer<Pointer<TuyaDevice>>, int)>('tuya_new');
+final int Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>) c_tuya_new = seatuyaLib.lookupFunction<Int32 Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>), int Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>)>('tuya_new');
 
 /// a new handle, not connected, into *out
-(int value, Pointer<TuyaDevice> out) tuya_new(int proto) {
+(int value, Pointer<TuyaDevice> out) tuya_new(String? version) {
   final _out = _alloc<Pointer<TuyaDevice>>(sizeOf<Pointer<Void>>());
+  final _version = _cstr(version);
   try {
-    final r = c_tuya_new(_out, proto);
+    final r = c_tuya_new(_out, _version);
     return (r, _out.value);
   } finally {
     _free(_out);
+    _free(_version);
   }
 }
 
-final int Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, int) c_tuya_open = seatuyaLib.lookupFunction<Int32 Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Int32), int Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, int)>('tuya_open');
+final int Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_open = seatuyaLib.lookupFunction<Int32 Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<Pointer<TuyaDevice>>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_open');
 
 /// a new handle into *out, its credentials set, connected and negotiated
-(int value, Pointer<TuyaDevice> out) tuya_open(String? device_id, String? host, String? local_key, int proto) {
+(int value, Pointer<TuyaDevice> out) tuya_open(String? device_id, String? host, String? local_key, String? version) {
   final _out = _alloc<Pointer<TuyaDevice>>(sizeOf<Pointer<Void>>());
   final _device_id = _cstr(device_id);
   final _host = _cstr(host);
   final _local_key = _cstr(local_key);
+  final _version = _cstr(version);
   try {
-    final r = c_tuya_open(_out, _device_id, _host, _local_key, proto);
+    final r = c_tuya_open(_out, _device_id, _host, _local_key, _version);
     return (r, _out.value);
   } finally {
     _free(_out);
     _free(_device_id);
     _free(_host);
     _free(_local_key);
+    _free(_version);
   }
 }
 
@@ -415,12 +419,17 @@ void tuya_free(Pointer<TuyaDevice> dev) {
   c_tuya_free(dev);
 }
 
-final int Function(Pointer<TuyaDevice>, int) c_tuya_set_protocol = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Int32), int Function(Pointer<TuyaDevice>, int)>('tuya_set_protocol');
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>) c_tuya_set_protocol = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>)>('tuya_set_protocol');
 
 /// change the protocol of a handle that is not connected
-int tuya_set_protocol(Pointer<TuyaDevice> dev, int proto) {
-  final r = c_tuya_set_protocol(dev, proto);
-  return r;
+int tuya_set_protocol(Pointer<TuyaDevice> dev, String? version) {
+  final _version = _cstr(version);
+  try {
+    final r = c_tuya_set_protocol(dev, _version);
+    return r;
+  } finally {
+    _free(_version);
+  }
 }
 
 final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_set_credentials = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_set_credentials');
@@ -496,13 +505,13 @@ int tuya_errno(Pointer<TuyaDevice> dev) {
 
 // ---- Connection ----
 
-final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int) c_tuya_connect_port = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int)>('tuya_connect_port');
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int) c_tuya_connect = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int)>('tuya_connect');
 
 /// connect to a host and port and negotiate the session
-int tuya_connect_port(Pointer<TuyaDevice> dev, String? host, int port) {
+int tuya_connect(Pointer<TuyaDevice> dev, String? host, int port) {
   final _host = _cstr(host);
   try {
-    final r = c_tuya_connect_port(dev, _host, port);
+    final r = c_tuya_connect(dev, _host, port);
     return r;
   } finally {
     _free(_host);
@@ -524,11 +533,11 @@ void tuya_disconnect(Pointer<TuyaDevice> dev) {
   c_tuya_disconnect(dev);
 }
 
-final int Function(Pointer<TuyaDevice>) c_tuya_reconnect_rc = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_reconnect_rc');
+final int Function(Pointer<TuyaDevice>) c_tuya_reconnect = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_reconnect');
 
 /// reconnect to the same host, with a status code
-int tuya_reconnect_rc(Pointer<TuyaDevice> dev) {
-  final r = c_tuya_reconnect_rc(dev);
+int tuya_reconnect(Pointer<TuyaDevice> dev) {
+  final r = c_tuya_reconnect(dev);
   return r;
 }
 
@@ -829,27 +838,27 @@ int tuya_frame_decode(Pointer<TuyaDevice> dev, Uint8List? in_) {
   }
 }
 
-final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int) c_tuya_send_raw = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int)>('tuya_send_raw');
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int) c_tuya_send = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int)>('tuya_send');
 
 /// send bytes as they are
-int tuya_send_raw(Pointer<TuyaDevice> dev, Uint8List? buf) {
+int tuya_send(Pointer<TuyaDevice> dev, Uint8List? buf) {
   final _buf = _bytes(buf);
   try {
-    final r = c_tuya_send_raw(dev, _buf.$1, _buf.$2);
+    final r = c_tuya_send(dev, _buf.$1, _buf.$2);
     return r;
   } finally {
     _free(_buf.$1);
   }
 }
 
-final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int) c_tuya_recv_raw = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int)>('tuya_recv_raw');
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int) c_tuya_recv = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int)>('tuya_recv');
 
 /// receive what bytes there are
-(int value, Uint8List buf) tuya_recv_raw(Pointer<TuyaDevice> dev, [int cap = 4096]) {
+(int value, Uint8List buf) tuya_recv(Pointer<TuyaDevice> dev, [int cap = 4096]) {
   final _buf_size = cap > 1 ? cap : 1;
   final _buf = _alloc<Uint8>(_buf_size);
   try {
-    final r = c_tuya_recv_raw(dev, _buf, _buf_size);
+    final r = c_tuya_recv(dev, _buf, _buf_size);
     return (r, Uint8List.fromList(_buf.asTypedList(r > 0 ? r : 0)));
   } finally {
     _free(_buf);

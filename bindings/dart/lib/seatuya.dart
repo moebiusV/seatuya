@@ -98,12 +98,12 @@ class Device implements Finalizable {
   /// [version], unless [connect] is false.
   factory Device.open(String deviceId, String host, String localKey,
       [String version = '3.3', int port = 0, int? timeoutMs, bool connect = true]) {
-    final (rc, h) = tuya_new(parseProtocol(version));
+    final (rc, h) = tuya_new(tuya_protocol_name(parseProtocol(version)));
     _check(rc, 'tuya_new');
     try {
       _check(tuya_set_credentials(h, deviceId, localKey), 'credentials');
       if (timeoutMs != null) _check(tuya_set_timeout(h, timeoutMs), 'timeout');
-      if (connect) _check(tuya_connect_port(h, host, port), 'connect $host');
+      if (connect) _check(tuya_connect(h, host, port), 'connect $host');
     } catch (_) {
       tuya_free(h);
       rethrow;
@@ -146,7 +146,7 @@ class Device implements Finalizable {
   }
 
   // connection
-  void reconnect() => _check(tuya_reconnect_rc(handle), 'reconnect');
+  void reconnect() => _check(tuya_reconnect(handle), 'reconnect');
   void disconnect() => tuya_disconnect(handle);
   String? get deviceId => tuya_device_id(handle);
   String? get localKey => tuya_local_key(handle);
@@ -245,7 +245,7 @@ class Device implements Finalizable {
   void frameDecode(Uint8List frame) => _check(tuya_frame_decode(handle, frame), 'frame_decode');
 
   /// Sends bytes as they are; how many were sent.
-  int sendRaw(Uint8List bytes) => _check(tuya_send_raw(handle, bytes), 'send_raw');
+  int sendRaw(Uint8List bytes) => _check(tuya_send(handle, bytes), 'send_raw');
 
   /// Receives one whole frame.
   Uint8List recvFrame([int minsize = 0]) {

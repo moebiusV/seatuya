@@ -12,7 +12,7 @@ in two layers:
   differs from what the description makes.  A handle is an `nint`; a
   string is a `string?` (UTF-8), and one the caller must free is copied
   and freed for you; an out argument is an `out` parameter
-  (`SeatuyaFFI.tuya_new(out nint dev, SeatuyaFFI.TUYA_PROTO_V35)`); bytes
+  (`SeatuyaFFI.tuya_new(out nint dev, "3.5")`); bytes
   are a `ReadOnlySpan<byte>`; a buffer the call fills is a `Span<byte>`
   whose length is its capacity; the trace callback is the delegate
   `SeatuyaFFI.TraceFn`.  Each C enum is also a C# enum inside SeatuyaFFI

@@ -258,20 +258,20 @@ local({
   # ---- Handles ----
 
   # a new handle, not connected, into *out
-  F$tuya_new <- function(proto)
-    .Call("seatuya_ffi_tuya_new", proto)
+  F$tuya_new <- function(version)
+    .Call("seatuya_ffi_tuya_new", version)
 
   # a new handle into *out, its credentials set, connected and negotiated
-  F$tuya_open <- function(device_id, host, local_key, proto)
-    .Call("seatuya_ffi_tuya_open", device_id, host, local_key, proto)
+  F$tuya_open <- function(device_id, host, local_key, version)
+    .Call("seatuya_ffi_tuya_open", device_id, host, local_key, version)
 
   # disconnect and free a handle
   F$tuya_free <- function(dev)
     .Call("seatuya_ffi_tuya_free", dev)
 
   # change the protocol of a handle that is not connected
-  F$tuya_set_protocol <- function(dev, proto)
-    .Call("seatuya_ffi_tuya_set_protocol", dev, proto)
+  F$tuya_set_protocol <- function(dev, version)
+    .Call("seatuya_ffi_tuya_set_protocol", dev, version)
 
   # set the device id and local key
   F$tuya_set_credentials <- function(dev, device_id, local_key)
@@ -308,8 +308,8 @@ local({
   # ---- Connection ----
 
   # connect to a host and port and negotiate the session
-  F$tuya_connect_port <- function(dev, host, port)
-    .Call("seatuya_ffi_tuya_connect_port", dev, host, port)
+  F$tuya_connect <- function(dev, host, port)
+    .Call("seatuya_ffi_tuya_connect", dev, host, port)
 
   # carry on a non-blocking connect
   F$tuya_connect_resume <- function(dev)
@@ -320,8 +320,8 @@ local({
     .Call("seatuya_ffi_tuya_disconnect", dev)
 
   # reconnect to the same host, with a status code
-  F$tuya_reconnect_rc <- function(dev)
-    .Call("seatuya_ffi_tuya_reconnect_rc", dev)
+  F$tuya_reconnect <- function(dev)
+    .Call("seatuya_ffi_tuya_reconnect", dev)
 
   # the socket, for an event loop; -1 when not connected
   F$tuya_fd <- function(dev)
@@ -462,12 +462,12 @@ local({
     .Call("seatuya_ffi_tuya_frame_decode", dev, in_)
 
   # send bytes as they are
-  F$tuya_send_raw <- function(dev, buf)
-    .Call("seatuya_ffi_tuya_send_raw", dev, buf)
+  F$tuya_send <- function(dev, buf)
+    .Call("seatuya_ffi_tuya_send", dev, buf)
 
   # receive what bytes there are
-  F$tuya_recv_raw <- function(dev, cap = 4096L)
-    .Call("seatuya_ffi_tuya_recv_raw", dev, cap)
+  F$tuya_recv <- function(dev, cap = 4096L)
+    .Call("seatuya_ffi_tuya_recv", dev, cap)
 
   # receive one whole frame
   F$tuya_recv_frame <- function(dev, cap = 4096L, minsize)

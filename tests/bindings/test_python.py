@@ -89,7 +89,7 @@ for v in ("3.3", "3.5"):
 
 # the handshake a step at a time, through the raw layer
 p = fake("3.5", os.path.join(tmp, "fake-hs.log"))
-rc, h = ffi.tuya_new(ffi.TUYA_PROTO_V35)
+rc, h = ffi.tuya_new("3.5")
 ffi.tuya_set_credentials(h, DEV, KEY)
 check("hs connect_tcp", ffi.tuya_connect_tcp(h, "127.0.0.1", 0), 0)
 check("hs session_begin", ffi.tuya_session_begin(h), 0)

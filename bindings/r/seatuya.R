@@ -122,7 +122,7 @@ seatuya_config <- function(path = NULL, tinytuya = FALSE) {
   self$handle <- function() h
   # free the device (and its trace function); it may be called more than once
   self$close <- function() invisible(F$tuya_free(h))
-  self$reconnect <- function() invisible(.seatuya_check(F$tuya_reconnect_rc(h), "reconnect"))
+  self$reconnect <- function() invisible(.seatuya_check(F$tuya_reconnect(h), "reconnect"))
   self$disconnect <- function() invisible(F$tuya_disconnect(h))
   self$device_id <- function() F$tuya_device_id(h)
   self$local_key <- function() F$tuya_local_key(h)
@@ -196,7 +196,7 @@ seatuya_config <- function(path = NULL, tinytuya = FALSE) {
   # decrypt a received frame and keep its data points
   self$frame_decode <- function(frame) invisible(.seatuya_check(F$tuya_frame_decode(h, frame), "frame_decode"))
   # send bytes as they are; how many were sent
-  self$send_raw <- function(bytes) .seatuya_check(F$tuya_send_raw(h, bytes), "send_raw")
+  self$send_raw <- function(bytes) .seatuya_check(F$tuya_send(h, bytes), "send_raw")
   # receive one whole frame
   self$recv_frame <- function(minsize = 0L) {
     r <- F$tuya_recv_frame(h, F$TUYA_MAX_FRAME, minsize)
@@ -218,14 +218,14 @@ seatuya_config <- function(path = NULL, tinytuya = FALSE) {
 seatuya_open <- function(device_id, host, local_key, version = "3.3",
                          port = 0L, timeout_ms = NULL, connect = TRUE) {
   F <- seatuya_ffi
-  r <- F$tuya_new(seatuya_protocol(version))
+  r <- F$tuya_new(F$tuya_protocol_name(seatuya_protocol(version)))
   .seatuya_check(r$value, "tuya_new")
   h <- r$out
   ok <- FALSE
   on.exit(if (!ok) F$tuya_free(h))
   .seatuya_check(F$tuya_set_credentials(h, device_id, local_key), "credentials")
   if (!is.null(timeout_ms)) .seatuya_check(F$tuya_set_timeout(h, timeout_ms), "timeout")
-  if (connect) .seatuya_check(F$tuya_connect_port(h, host, port), paste("connect", host))
+  if (connect) .seatuya_check(F$tuya_connect(h, host, port), paste("connect", host))
   ok <- TRUE
   .seatuya_device(h)
 }
