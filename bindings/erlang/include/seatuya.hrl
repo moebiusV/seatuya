@@ -1,0 +1,95 @@
+%% seatuya.hrl -- the constants of libseatuya (seatuya(3)) as macros,
+%% ?TUYA_ERR_TIMEOUT, for patterns and guards.
+%% Made by tools/genapi from api/seatuya.api (make api): do not edit.
+%% Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+-ifndef(SEATUYA_HRL).
+-define(SEATUYA_HRL, true).
+
+-define(TUYA_OK, 0).
+-define(TUYA_ERR_INVAL, -1).
+-define(TUYA_ERR_NOMEM, -2).
+-define(TUYA_ERR_STATE, -3).
+-define(TUYA_ERR_RESOLVE, -4).
+-define(TUYA_ERR_CONNECT, -5).
+-define(TUYA_ERR_TIMEOUT, -6).
+-define(TUYA_ERR_IO, -7).
+-define(TUYA_ERR_PROTOCOL, -8).
+-define(TUYA_ERR_CRYPTO, -9).
+-define(TUYA_ERR_SESSION, -10).
+-define(TUYA_ERR_DEVICE, -11).
+-define(TUYA_ERR_NOSPACE, -12).
+-define(TUYA_ERR_AGAIN, -13).
+-define(TUYA_CMD_UDP, 0).
+-define(TUYA_CMD_AP_CONFIG, 1).
+-define(TUYA_CMD_ACTIVE, 2).
+-define(TUYA_CMD_BIND, 3).
+-define(TUYA_CMD_RENAME_GW, 4).
+-define(TUYA_CMD_RENAME_DEVICE, 5).
+-define(TUYA_CMD_UNBIND, 6).
+-define(TUYA_CMD_CONTROL, 7).
+-define(TUYA_CMD_STATUS, 8).
+-define(TUYA_CMD_HEART_BEAT, 9).
+-define(TUYA_CMD_DP_QUERY, 10).
+-define(TUYA_CMD_QUERY_WIFI, 11).
+-define(TUYA_CMD_TOKEN_BIND, 12).
+-define(TUYA_CMD_CONTROL_NEW, 13).
+-define(TUYA_CMD_ENABLE_WIFI, 14).
+-define(TUYA_CMD_DP_QUERY_NEW, 16).
+-define(TUYA_CMD_SCENE_EXECUTE, 17).
+-define(TUYA_CMD_UPDATEDPS, 18).
+-define(TUYA_CMD_UDP_NEW, 19).
+-define(TUYA_CMD_AP_CONFIG_NEW, 20).
+-define(TUYA_CMD_GET_LOCAL_TIME, 28).
+-define(TUYA_CMD_WEATHER_OPEN, 32).
+-define(TUYA_CMD_WEATHER_DATA, 33).
+-define(TUYA_CMD_STATE_UPLOAD_SYN, 34).
+-define(TUYA_CMD_STATE_UPLOAD_SYN_RECV, 35).
+-define(TUYA_CMD_HEART_BEAT_STOP, 37).
+-define(TUYA_CMD_STREAM_TRANS, 38).
+-define(TUYA_CMD_GET_WIFI_STATUS, 43).
+-define(TUYA_CMD_WIFI_CONNECT_TEST, 44).
+-define(TUYA_CMD_GET_MAC, 45).
+-define(TUYA_CMD_GET_IR_STATUS, 46).
+-define(TUYA_CMD_IR_TX_RX_TEST, 47).
+-define(TUYA_CMD_LAN_GW_ACTIVE, 240).
+-define(TUYA_CMD_LAN_SUB_DEV_REQUEST, 241).
+-define(TUYA_CMD_LAN_DELETE_SUB_DEV, 242).
+-define(TUYA_CMD_LAN_REPORT_SUB_DEV, 243).
+-define(TUYA_CMD_LAN_SCENE, 244).
+-define(TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG, 245).
+-define(TUYA_CMD_LAN_PUBLISH_APP_CONFIG, 246).
+-define(TUYA_CMD_LAN_EXPORT_APP_CONFIG, 247).
+-define(TUYA_CMD_LAN_PUBLISH_SCENE_PANEL, 248).
+-define(TUYA_CMD_LAN_REMOVE_GW, 249).
+-define(TUYA_CMD_LAN_CHECK_GW_UPDATE, 250).
+-define(TUYA_CMD_LAN_GW_UPDATE, 251).
+-define(TUYA_CMD_LAN_SET_GW_CHANNEL, 252).
+-define(TUYA_PROTO_V31, 0).
+-define(TUYA_PROTO_V33, 1).
+-define(TUYA_PROTO_V34, 2).
+-define(TUYA_PROTO_V35, 3).
+-define(TUYA_SESSION_INVALID, 0).
+-define(TUYA_SESSION_STARTING, 1).
+-define(TUYA_SESSION_FINALIZING, 2).
+-define(TUYA_SESSION_ESTABLISHED, 3).
+-define(TUYA_SOCK_NO_SUCH_HOST, 0).
+-define(TUYA_SOCK_NO_SOCK_AVAIL, 1).
+-define(TUYA_SOCK_FAILED, 2).
+-define(TUYA_SOCK_DISCONNECTED, 3).
+-define(TUYA_SOCK_CONNECTING, 4).
+-define(TUYA_SOCK_CONNECTED, 5).
+-define(TUYA_SOCK_READY, 6).
+-define(TUYA_SOCK_RECEIVING, 7).
+-define(TUYA_DEFAULT_PORT, 6668).
+-define(TUYA_DEFAULT_RETRY_LIMIT, 5).
+-define(TUYA_DEFAULT_RETRY_DELAY_MS, 100).
+-define(TUYA_DEFAULT_TIMEOUT_MS, 1000).
+-define(TUYA_VAL_NONE, 0).
+-define(TUYA_VAL_BOOL, 1).
+-define(TUYA_VAL_INT, 2).
+-define(TUYA_VAL_STR, 3).
+-define(TUYA_VAL_JSON, 4).
+-define(TUYA_VAL_NUMBER, 5).
+-define(TUYA_MAX_FRAME, 4096).
+
+-endif.

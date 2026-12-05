@@ -1,0 +1,11 @@
+%% seatuya.app.src -- the application seatuya: local control of Tuya
+%% devices, libseatuya through a NIF.
+%% Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+{application, seatuya,
+ [{description, "Local control of Tuya devices: libseatuya through a NIF"},
+  {vsn, "0.2.0"},
+  {modules, []},
+  {registered, []},
+  {applications, [kernel, stdlib]},
+  {env, []},
+  {licenses, ["ISC"]}]}.

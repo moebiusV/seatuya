@@ -164,6 +164,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/d/Makefile
                  bindings/objc/Makefile
                  bindings/common-lisp/Makefile
+                 bindings/erlang/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

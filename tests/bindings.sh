@@ -419,6 +419,24 @@ else
 	lang common-lisp sbcl cl_
 fi
 
+# Erlang: the NIF with -Wall -Wextra -Werror, the modules with -Werror
+# +warn_missing_spec, the example and the test
+erlang_() {
+	ed=$TMPDIR_BIND/erlang
+	rm -rf "$ed" && mkdir -p "$ed/ebin" "$ed/priv" || return 1
+	erts=$(erl -noshell -eval 'io:format("~s/erts-~s/include", [code:root_dir(), erlang:system_info(version)])' \
+	    -s init stop) || return 1
+	${CC:-cc} -std=c17 -Wall -Wextra -Werror -fPIC -shared -I"$erts" -I"$TMPDIR_BIND/inc" \
+	    "$BINDINGS/erlang/c_src/seatuya_nif.c" -o "$ed/priv/seatuya_nif.so" \
+	    "$SEATUYA_LIB" -Wl,-rpath,"$LIBDIR" || return 1
+	erlc -Werror +warn_missing_spec -I "$BINDINGS/erlang/include" -o "$ed/ebin" \
+	    "$BINDINGS"/erlang/src/*.erl || return 1
+	erlc -Werror -I "$BINDINGS/erlang/include" -o "$ed/ebin" "$BINDINGS/erlang/example.erl" \
+	    "$srcdir/bindings/test_erlang.erl" || return 1
+	SEATUYA_NIF="$ed/priv/seatuya_nif.so" erl -noshell -pa "$ed/ebin" -s test_erlang main
+}
+lang erlang erlc erlang_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

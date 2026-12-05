@@ -31,7 +31,8 @@ for b in python=bindings/python/seatuya_ffi.py cpp=bindings/cpp/seatuya_gen.hpp 
     ocaml=bindings/ocaml/seatuya_ffi.ml ocamlc=bindings/ocaml/seatuya_ffi_stubs.c \
     tcl=bindings/tcl/seatuya_ffi.c guile=bindings/guile/seatuya/ffi.scm \
     fortran=bindings/fortran/seatuya_ffi.f90 d=bindings/d/seatuya/ffi.d \
-    cl=bindings/common-lisp/seatuya-ffi.lisp; do
+    cl=bindings/common-lisp/seatuya-ffi.lisp erlnif=bindings/erlang/c_src/seatuya_nif.c \
+    erlang=bindings/erlang/src/seatuya_nif.erl erlhrl=bindings/erlang/include/seatuya.hrl; do
 	file=${b#*=}
 	"$GENAPI" -b "${b%%=*}=$tmp.bind" "$srcdir/api/seatuya.api" > /dev/null || exit 1
 	if cmp -s "$tmp.bind" "$srcdir/$file"; then

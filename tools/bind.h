@@ -42,6 +42,9 @@ int bind_guile(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_fortran(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_d(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_cl(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_erlnif(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_erlang(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_erlhrl(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_gocb(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ts(struct out *o, const struct api *a, char *err, size_t errlen);
 

@@ -1,0 +1,736 @@
+%% seatuya_nif.erl -- the raw layer of seatuya's Erlang binding (and so
+%% of its Elixir binding): the module of the NIF library seatuya_nif.
+%% Made by tools/genapi from api/seatuya.api (make api): do not edit.
+%% Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+%%
+%% Every call of libseatuya (seatuya(3)) as a function of the same name,
+%% and every constant and enum member as a function in lower case,
+%% tuya_err_timeout() (seatuya.hrl has them as macros).  Strings are
+%% binaries (undefined or <<>> passes NULL; undefined for a NULL result
+%% where the call may return one); out arguments come back after the
+%% result in a tuple; bytes and a filled buffer are binaries, the buffer
+%% given by its size.  A handle is a resource, freed by its free call (or,
+%% forgotten, by the garbage collector); a freed one raises error:closed.
+%% A callback is a pid, or undefined.  The NIF library is $SEATUYA_NIF,
+%% or priv/seatuya_nif.so of the application seatuya.
+-module(seatuya_nif).
+-on_load(init/0).
+
+-export([tuya_version/0,
+         tuya_abi_version/0,
+         tuya_errstr/1,
+         tuya_protocol_parse/1,
+         tuya_protocol_name/1,
+         tuya_new/1,
+         tuya_open/4,
+         tuya_free/1,
+         tuya_set_protocol/2,
+         tuya_set_credentials/3,
+         tuya_device_id/1,
+         tuya_local_key/1,
+         tuya_host/1,
+         tuya_protocol/1,
+         tuya_session/1,
+         tuya_socket/1,
+         tuya_errno/1,
+         tuya_connect/3,
+         tuya_connect_resume/1,
+         tuya_disconnect/1,
+         tuya_reconnect/1,
+         tuya_fd/1,
+         tuya_set_timeout/2,
+         tuya_set_retry/3,
+         tuya_timeout/1,
+         tuya_retry_limit/1,
+         tuya_retry_delay/1,
+         tuya_set_nonblocking/2,
+         tuya_set_poll_dps/2,
+         tuya_set_device22/2,
+         tuya_is_device22/1,
+         tuya_refresh/1,
+         tuya_ping/1,
+         tuya_dp_count/1,
+         tuya_dp_index/2,
+         tuya_dp_id_at/2,
+         tuya_dp_type_at/2,
+         tuya_dp_int_at/2,
+         tuya_dp_str_at/2,
+         tuya_status_json/1,
+         tuya_write_begin/1,
+         tuya_write_bool/3,
+         tuya_write_int/3,
+         tuya_write_str/3,
+         tuya_write_double/3,
+         tuya_write_commit/1,
+         tuya_write_abort/1,
+         tuya_set_bool/3,
+         tuya_set_int/3,
+         tuya_set_str/3,
+         tuya_set_double/3,
+         tuya_frame_build/4,
+         tuya_frame_decode/2,
+         tuya_send/2,
+         tuya_recv/2,
+         tuya_recv_frame/3,
+         tuya_readable/1,
+         tuya_writable/1,
+         tuya_set_trace/2,
+         tuya_connect_tcp/3,
+         tuya_session_begin/1,
+         tuya_session_end/2,
+         tuya_conf_load/1,
+         tuya_conf_load_tinytuya/1,
+         tuya_conf_error/1,
+         tuya_conf_get/3,
+         tuya_conf_free/1]).
+-export([init/0,
+         tuya_ok/0,
+         tuya_err_inval/0,
+         tuya_err_nomem/0,
+         tuya_err_state/0,
+         tuya_err_resolve/0,
+         tuya_err_connect/0,
+         tuya_err_timeout/0,
+         tuya_err_io/0,
+         tuya_err_protocol/0,
+         tuya_err_crypto/0,
+         tuya_err_session/0,
+         tuya_err_device/0,
+         tuya_err_nospace/0,
+         tuya_err_again/0,
+         tuya_cmd_udp/0,
+         tuya_cmd_ap_config/0,
+         tuya_cmd_active/0,
+         tuya_cmd_bind/0,
+         tuya_cmd_rename_gw/0,
+         tuya_cmd_rename_device/0,
+         tuya_cmd_unbind/0,
+         tuya_cmd_control/0,
+         tuya_cmd_status/0,
+         tuya_cmd_heart_beat/0,
+         tuya_cmd_dp_query/0,
+         tuya_cmd_query_wifi/0,
+         tuya_cmd_token_bind/0,
+         tuya_cmd_control_new/0,
+         tuya_cmd_enable_wifi/0,
+         tuya_cmd_dp_query_new/0,
+         tuya_cmd_scene_execute/0,
+         tuya_cmd_updatedps/0,
+         tuya_cmd_udp_new/0,
+         tuya_cmd_ap_config_new/0,
+         tuya_cmd_get_local_time/0,
+         tuya_cmd_weather_open/0,
+         tuya_cmd_weather_data/0,
+         tuya_cmd_state_upload_syn/0,
+         tuya_cmd_state_upload_syn_recv/0,
+         tuya_cmd_heart_beat_stop/0,
+         tuya_cmd_stream_trans/0,
+         tuya_cmd_get_wifi_status/0,
+         tuya_cmd_wifi_connect_test/0,
+         tuya_cmd_get_mac/0,
+         tuya_cmd_get_ir_status/0,
+         tuya_cmd_ir_tx_rx_test/0,
+         tuya_cmd_lan_gw_active/0,
+         tuya_cmd_lan_sub_dev_request/0,
+         tuya_cmd_lan_delete_sub_dev/0,
+         tuya_cmd_lan_report_sub_dev/0,
+         tuya_cmd_lan_scene/0,
+         tuya_cmd_lan_publish_cloud_config/0,
+         tuya_cmd_lan_publish_app_config/0,
+         tuya_cmd_lan_export_app_config/0,
+         tuya_cmd_lan_publish_scene_panel/0,
+         tuya_cmd_lan_remove_gw/0,
+         tuya_cmd_lan_check_gw_update/0,
+         tuya_cmd_lan_gw_update/0,
+         tuya_cmd_lan_set_gw_channel/0,
+         tuya_proto_v31/0,
+         tuya_proto_v33/0,
+         tuya_proto_v34/0,
+         tuya_proto_v35/0,
+         tuya_session_invalid/0,
+         tuya_session_starting/0,
+         tuya_session_finalizing/0,
+         tuya_session_established/0,
+         tuya_sock_no_such_host/0,
+         tuya_sock_no_sock_avail/0,
+         tuya_sock_failed/0,
+         tuya_sock_disconnected/0,
+         tuya_sock_connecting/0,
+         tuya_sock_connected/0,
+         tuya_sock_ready/0,
+         tuya_sock_receiving/0,
+         tuya_default_port/0,
+         tuya_default_retry_limit/0,
+         tuya_default_retry_delay_ms/0,
+         tuya_default_timeout_ms/0,
+         tuya_val_none/0,
+         tuya_val_bool/0,
+         tuya_val_int/0,
+         tuya_val_str/0,
+         tuya_val_json/0,
+         tuya_val_number/0,
+         tuya_max_frame/0]).
+
+%% loads the NIF library: $SEATUYA_NIF, or the application's priv/
+-spec init() -> ok | {error, {atom(), string()}}.
+init() ->
+    Lib = case os:getenv("SEATUYA_NIF") of
+              Path when is_list(Path), Path =/= "" -> filename:rootname(Path);
+              _ -> filename:join(priv_dir(), "seatuya_nif")
+          end,
+    erlang:load_nif(Lib, 0).
+
+-spec priv_dir() -> file:filename().
+priv_dir() ->
+    case code:priv_dir(seatuya) of
+        {error, _} -> filename:join(filename:dirname(filename:dirname(code:which(?MODULE))), "priv");
+        Dir -> Dir
+    end.
+
+%%% ---- Version ----
+
+%% the library's version, "0.2.0"
+-spec tuya_version() -> binary().
+tuya_version() ->
+    erlang:nif_error(not_loaded).
+
+%% the ABI generation, raised only when a symbol changes meaning or goes
+-spec tuya_abi_version() -> integer().
+tuya_abi_version() ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Status codes ----
+
+%% the words for a status code
+-spec tuya_errstr(integer()) -> binary().
+tuya_errstr(_Err) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Rules ----
+
+%%% ---- Tuya command types ----
+
+%%% ---- Protocol versions ----
+
+%%% ---- Session state ----
+
+%%% ---- Socket state ----
+
+%%% ---- Opaque device handle ----
+
+%%% ---- Constants ----
+
+%%% ---- Protocol names ----
+
+%% a protocol version from its name, "3.1" to "3.5"
+-spec tuya_protocol_parse(iodata() | undefined) -> {integer(), integer()}.
+tuya_protocol_parse(_S) ->
+    erlang:nif_error(not_loaded).
+
+%% the name of a protocol version, "3.3"
+-spec tuya_protocol_name(integer()) -> binary() | undefined.
+tuya_protocol_name(_P) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Handles ----
+
+%% a new handle, not connected, into *out
+-spec tuya_new(iodata() | undefined) -> {integer(), reference() | undefined}.
+tuya_new(_Version) ->
+    erlang:nif_error(not_loaded).
+
+%% a new handle into *out, its credentials set, connected and negotiated
+-spec tuya_open(iodata() | undefined, iodata() | undefined, iodata() | undefined, iodata() | undefined) -> {integer(), reference() | undefined}.
+tuya_open(_DeviceId, _Host, _LocalKey, _Version) ->
+    erlang:nif_error(not_loaded).
+
+%% disconnect and free a handle
+-spec tuya_free(reference()) -> ok.
+tuya_free(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% change the protocol of a handle that is not connected
+-spec tuya_set_protocol(reference(), iodata() | undefined) -> integer().
+tuya_set_protocol(_Dev, _Version) ->
+    erlang:nif_error(not_loaded).
+
+%% set the device id and local key
+-spec tuya_set_credentials(reference(), iodata() | undefined, iodata() | undefined) -> integer().
+tuya_set_credentials(_Dev, _DeviceId, _LocalKey) ->
+    erlang:nif_error(not_loaded).
+
+%% the device id
+-spec tuya_device_id(reference()) -> binary() | undefined.
+tuya_device_id(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the local key
+-spec tuya_local_key(reference()) -> binary() | undefined.
+tuya_local_key(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the host it connects to
+-spec tuya_host(reference()) -> binary() | undefined.
+tuya_host(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the protocol version
+-spec tuya_protocol(reference()) -> integer().
+tuya_protocol(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the state of the session
+-spec tuya_session(reference()) -> integer().
+tuya_session(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the state of the socket
+-spec tuya_socket(reference()) -> integer().
+tuya_socket(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the status code of the handle's last failing call, TUYA_OK when it succeeded
+-spec tuya_errno(reference()) -> integer().
+tuya_errno(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Connection ----
+
+%% connect to a host and port and negotiate the session
+-spec tuya_connect(reference(), iodata() | undefined, integer()) -> integer().
+tuya_connect(_Dev, _Host, _Port) ->
+    erlang:nif_error(not_loaded).
+
+%% carry on a non-blocking connect
+-spec tuya_connect_resume(reference()) -> integer().
+tuya_connect_resume(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% close the connection
+-spec tuya_disconnect(reference()) -> ok.
+tuya_disconnect(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% reconnect to the same host, with a status code
+-spec tuya_reconnect(reference()) -> integer().
+tuya_reconnect(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the socket, for an event loop; -1 when not connected
+-spec tuya_fd(reference()) -> integer().
+tuya_fd(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Timing and retry ----
+
+%% the deadline of a round trip, in milliseconds
+-spec tuya_set_timeout(reference(), integer()) -> integer().
+tuya_set_timeout(_Dev, _Ms) ->
+    erlang:nif_error(not_loaded).
+
+%% how often, and how far apart, a failed exchange is retried
+-spec tuya_set_retry(reference(), integer(), integer()) -> integer().
+tuya_set_retry(_Dev, _Limit, _DelayMs) ->
+    erlang:nif_error(not_loaded).
+
+%% the deadline of a round trip, in milliseconds
+-spec tuya_timeout(reference()) -> integer().
+tuya_timeout(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% how often a failed exchange is retried
+-spec tuya_retry_limit(reference()) -> integer().
+tuya_retry_limit(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the milliseconds between retries
+-spec tuya_retry_delay(reference()) -> integer().
+tuya_retry_delay(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% non-blocking mode on (1) or off (0)
+-spec tuya_set_nonblocking(reference(), integer()) -> integer().
+tuya_set_nonblocking(_Dev, _Enable) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- device22 ----
+
+%% the data points a device22 status query asks for
+-spec tuya_set_poll_dps(reference(), [0..65535]) -> integer().
+tuya_set_poll_dps(_Dev, _Dps) ->
+    erlang:nif_error(not_loaded).
+
+%% poll the data points named (device22 mode), or stop with NULL
+-spec tuya_set_device22(reference(), iodata() | undefined) -> ok.
+tuya_set_device22(_Dev, _NullDpsJson) ->
+    erlang:nif_error(not_loaded).
+
+%% whether device22 mode is on
+-spec tuya_is_device22(reference()) -> boolean().
+tuya_is_device22(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Data points ----
+
+%% ask the device for its data points and keep them on the handle
+-spec tuya_refresh(reference()) -> integer().
+tuya_refresh(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% a heartbeat: whether the device answers
+-spec tuya_ping(reference()) -> integer().
+tuya_ping(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% how many data points the handle holds
+-spec tuya_dp_count(reference()) -> integer().
+tuya_dp_count(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the position of data point dp, or -1
+-spec tuya_dp_index(reference(), 0..65535) -> integer().
+tuya_dp_index(_Dev, _Dp) ->
+    erlang:nif_error(not_loaded).
+
+%% the id of the data point at position i
+-spec tuya_dp_id_at(reference(), integer()) -> integer().
+tuya_dp_id_at(_Dev, _I) ->
+    erlang:nif_error(not_loaded).
+
+%% the kind of the value at position i, enum tuya_value_type
+-spec tuya_dp_type_at(reference(), integer()) -> integer().
+tuya_dp_type_at(_Dev, _I) ->
+    erlang:nif_error(not_loaded).
+
+%% the value at position i, a bool or int
+-spec tuya_dp_int_at(reference(), integer()) -> integer().
+tuya_dp_int_at(_Dev, _I) ->
+    erlang:nif_error(not_loaded).
+
+%% the value at position i as text
+-spec tuya_dp_str_at(reference(), integer()) -> binary() | undefined.
+tuya_dp_str_at(_Dev, _I) ->
+    erlang:nif_error(not_loaded).
+
+%% the data points as the device sent them, JSON
+-spec tuya_status_json(reference()) -> binary() | undefined.
+tuya_status_json(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Writing data points ----
+
+%% open a batch of writes
+-spec tuya_write_begin(reference()) -> integer().
+tuya_write_begin(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% add a bool (0 or 1) to the batch
+-spec tuya_write_bool(reference(), 0..65535, integer()) -> integer().
+tuya_write_bool(_Dev, _Dp, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% add an integer to the batch
+-spec tuya_write_int(reference(), 0..65535, integer()) -> integer().
+tuya_write_int(_Dev, _Dp, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% add a string to the batch
+-spec tuya_write_str(reference(), 0..65535, iodata() | undefined) -> integer().
+tuya_write_str(_Dev, _Dp, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% add a number with a fraction to the batch
+-spec tuya_write_double(reference(), 0..65535, number()) -> integer().
+tuya_write_double(_Dev, _Dp, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% send the batch in one frame and keep the answer
+-spec tuya_write_commit(reference()) -> integer().
+tuya_write_commit(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% drop the batch
+-spec tuya_write_abort(reference()) -> ok.
+tuya_write_abort(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% write one bool (0 or 1)
+-spec tuya_set_bool(reference(), 0..65535, integer()) -> integer().
+tuya_set_bool(_Dev, _Dp, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% write one integer
+-spec tuya_set_int(reference(), 0..65535, integer()) -> integer().
+tuya_set_int(_Dev, _Dp, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% write one string
+-spec tuya_set_str(reference(), 0..65535, iodata() | undefined) -> integer().
+tuya_set_str(_Dev, _Dp, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% write one number with a fraction
+-spec tuya_set_double(reference(), 0..65535, number()) -> integer().
+tuya_set_double(_Dev, _Dp, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Raw frames ----
+
+%% an encrypted frame for a command, into the caller's buffer
+-spec tuya_frame_build(reference(), integer(), iodata() | undefined, non_neg_integer()) -> {integer(), binary()}.
+tuya_frame_build(_Dev, _Cmd, _Payload, _Cap) ->
+    erlang:nif_error(not_loaded).
+
+%% decrypt a received frame and keep its data points
+-spec tuya_frame_decode(reference(), iodata()) -> integer().
+tuya_frame_decode(_Dev, _In) ->
+    erlang:nif_error(not_loaded).
+
+%% send bytes as they are
+-spec tuya_send(reference(), iodata()) -> integer().
+tuya_send(_Dev, _Buf) ->
+    erlang:nif_error(not_loaded).
+
+%% receive what bytes there are
+-spec tuya_recv(reference(), non_neg_integer()) -> {integer(), binary()}.
+tuya_recv(_Dev, _Cap) ->
+    erlang:nif_error(not_loaded).
+
+%% receive one whole frame
+-spec tuya_recv_frame(reference(), non_neg_integer(), integer()) -> {integer(), binary()}.
+tuya_recv_frame(_Dev, _Cap, _Minsize) ->
+    erlang:nif_error(not_loaded).
+
+%% 1 when a receive would not wait
+-spec tuya_readable(reference()) -> integer().
+tuya_readable(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% 1 when a send would not wait
+-spec tuya_writable(reference()) -> integer().
+tuya_writable(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% a function told of every frame, for debugging
+-spec tuya_set_trace(reference(), pid() | undefined) -> ok.
+tuya_set_trace(_Dev, _Cb) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- The handshake, step by step ----
+
+%% connect to a host and port without the handshake
+-spec tuya_connect_tcp(reference(), iodata() | undefined, integer()) -> integer().
+tuya_connect_tcp(_Dev, _Host, _Port) ->
+    erlang:nif_error(not_loaded).
+
+%% send the handshake's opening frame
+-spec tuya_session_begin(reference()) -> integer().
+tuya_session_begin(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% check the device's answer and send the closing frame
+-spec tuya_session_end(reference(), iodata()) -> integer().
+tuya_session_end(_Dev, _In) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Configuration files ----
+
+%% read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+-spec tuya_conf_load(iodata() | undefined) -> reference() | undefined.
+tuya_conf_load(_Path) ->
+    erlang:nif_error(not_loaded).
+
+%% read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+-spec tuya_conf_load_tinytuya(iodata() | undefined) -> reference() | undefined.
+tuya_conf_load_tinytuya(_Path) ->
+    erlang:nif_error(not_loaded).
+
+%% why the file was not read, or NULL
+-spec tuya_conf_error(reference()) -> binary() | undefined.
+tuya_conf_error(_Conf) ->
+    erlang:nif_error(not_loaded).
+
+%% the value of KEY in [TABLE]
+-spec tuya_conf_get(reference(), iodata() | undefined, iodata() | undefined) -> binary() | undefined.
+tuya_conf_get(_Conf, _Table, _Key) ->
+    erlang:nif_error(not_loaded).
+
+%% free the handle
+-spec tuya_conf_free(reference()) -> ok.
+tuya_conf_free(_Conf) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- the constants ----
+
+-spec tuya_ok() -> integer().
+tuya_ok() -> 0.
+-spec tuya_err_inval() -> integer().
+tuya_err_inval() -> -1.
+-spec tuya_err_nomem() -> integer().
+tuya_err_nomem() -> -2.
+-spec tuya_err_state() -> integer().
+tuya_err_state() -> -3.
+-spec tuya_err_resolve() -> integer().
+tuya_err_resolve() -> -4.
+-spec tuya_err_connect() -> integer().
+tuya_err_connect() -> -5.
+-spec tuya_err_timeout() -> integer().
+tuya_err_timeout() -> -6.
+-spec tuya_err_io() -> integer().
+tuya_err_io() -> -7.
+-spec tuya_err_protocol() -> integer().
+tuya_err_protocol() -> -8.
+-spec tuya_err_crypto() -> integer().
+tuya_err_crypto() -> -9.
+-spec tuya_err_session() -> integer().
+tuya_err_session() -> -10.
+-spec tuya_err_device() -> integer().
+tuya_err_device() -> -11.
+-spec tuya_err_nospace() -> integer().
+tuya_err_nospace() -> -12.
+-spec tuya_err_again() -> integer().
+tuya_err_again() -> -13.
+-spec tuya_cmd_udp() -> integer().
+tuya_cmd_udp() -> 0.
+-spec tuya_cmd_ap_config() -> integer().
+tuya_cmd_ap_config() -> 1.
+-spec tuya_cmd_active() -> integer().
+tuya_cmd_active() -> 2.
+-spec tuya_cmd_bind() -> integer().
+tuya_cmd_bind() -> 3.
+-spec tuya_cmd_rename_gw() -> integer().
+tuya_cmd_rename_gw() -> 4.
+-spec tuya_cmd_rename_device() -> integer().
+tuya_cmd_rename_device() -> 5.
+-spec tuya_cmd_unbind() -> integer().
+tuya_cmd_unbind() -> 6.
+-spec tuya_cmd_control() -> integer().
+tuya_cmd_control() -> 7.
+-spec tuya_cmd_status() -> integer().
+tuya_cmd_status() -> 8.
+-spec tuya_cmd_heart_beat() -> integer().
+tuya_cmd_heart_beat() -> 9.
+-spec tuya_cmd_dp_query() -> integer().
+tuya_cmd_dp_query() -> 10.
+-spec tuya_cmd_query_wifi() -> integer().
+tuya_cmd_query_wifi() -> 11.
+-spec tuya_cmd_token_bind() -> integer().
+tuya_cmd_token_bind() -> 12.
+-spec tuya_cmd_control_new() -> integer().
+tuya_cmd_control_new() -> 13.
+-spec tuya_cmd_enable_wifi() -> integer().
+tuya_cmd_enable_wifi() -> 14.
+-spec tuya_cmd_dp_query_new() -> integer().
+tuya_cmd_dp_query_new() -> 16.
+-spec tuya_cmd_scene_execute() -> integer().
+tuya_cmd_scene_execute() -> 17.
+-spec tuya_cmd_updatedps() -> integer().
+tuya_cmd_updatedps() -> 18.
+-spec tuya_cmd_udp_new() -> integer().
+tuya_cmd_udp_new() -> 19.
+-spec tuya_cmd_ap_config_new() -> integer().
+tuya_cmd_ap_config_new() -> 20.
+-spec tuya_cmd_get_local_time() -> integer().
+tuya_cmd_get_local_time() -> 28.
+-spec tuya_cmd_weather_open() -> integer().
+tuya_cmd_weather_open() -> 32.
+-spec tuya_cmd_weather_data() -> integer().
+tuya_cmd_weather_data() -> 33.
+-spec tuya_cmd_state_upload_syn() -> integer().
+tuya_cmd_state_upload_syn() -> 34.
+-spec tuya_cmd_state_upload_syn_recv() -> integer().
+tuya_cmd_state_upload_syn_recv() -> 35.
+-spec tuya_cmd_heart_beat_stop() -> integer().
+tuya_cmd_heart_beat_stop() -> 37.
+-spec tuya_cmd_stream_trans() -> integer().
+tuya_cmd_stream_trans() -> 38.
+-spec tuya_cmd_get_wifi_status() -> integer().
+tuya_cmd_get_wifi_status() -> 43.
+-spec tuya_cmd_wifi_connect_test() -> integer().
+tuya_cmd_wifi_connect_test() -> 44.
+-spec tuya_cmd_get_mac() -> integer().
+tuya_cmd_get_mac() -> 45.
+-spec tuya_cmd_get_ir_status() -> integer().
+tuya_cmd_get_ir_status() -> 46.
+-spec tuya_cmd_ir_tx_rx_test() -> integer().
+tuya_cmd_ir_tx_rx_test() -> 47.
+-spec tuya_cmd_lan_gw_active() -> integer().
+tuya_cmd_lan_gw_active() -> 240.
+-spec tuya_cmd_lan_sub_dev_request() -> integer().
+tuya_cmd_lan_sub_dev_request() -> 241.
+-spec tuya_cmd_lan_delete_sub_dev() -> integer().
+tuya_cmd_lan_delete_sub_dev() -> 242.
+-spec tuya_cmd_lan_report_sub_dev() -> integer().
+tuya_cmd_lan_report_sub_dev() -> 243.
+-spec tuya_cmd_lan_scene() -> integer().
+tuya_cmd_lan_scene() -> 244.
+-spec tuya_cmd_lan_publish_cloud_config() -> integer().
+tuya_cmd_lan_publish_cloud_config() -> 245.
+-spec tuya_cmd_lan_publish_app_config() -> integer().
+tuya_cmd_lan_publish_app_config() -> 246.
+-spec tuya_cmd_lan_export_app_config() -> integer().
+tuya_cmd_lan_export_app_config() -> 247.
+-spec tuya_cmd_lan_publish_scene_panel() -> integer().
+tuya_cmd_lan_publish_scene_panel() -> 248.
+-spec tuya_cmd_lan_remove_gw() -> integer().
+tuya_cmd_lan_remove_gw() -> 249.
+-spec tuya_cmd_lan_check_gw_update() -> integer().
+tuya_cmd_lan_check_gw_update() -> 250.
+-spec tuya_cmd_lan_gw_update() -> integer().
+tuya_cmd_lan_gw_update() -> 251.
+-spec tuya_cmd_lan_set_gw_channel() -> integer().
+tuya_cmd_lan_set_gw_channel() -> 252.
+-spec tuya_proto_v31() -> integer().
+tuya_proto_v31() -> 0.
+-spec tuya_proto_v33() -> integer().
+tuya_proto_v33() -> 1.
+-spec tuya_proto_v34() -> integer().
+tuya_proto_v34() -> 2.
+-spec tuya_proto_v35() -> integer().
+tuya_proto_v35() -> 3.
+-spec tuya_session_invalid() -> integer().
+tuya_session_invalid() -> 0.
+-spec tuya_session_starting() -> integer().
+tuya_session_starting() -> 1.
+-spec tuya_session_finalizing() -> integer().
+tuya_session_finalizing() -> 2.
+-spec tuya_session_established() -> integer().
+tuya_session_established() -> 3.
+-spec tuya_sock_no_such_host() -> integer().
+tuya_sock_no_such_host() -> 0.
+-spec tuya_sock_no_sock_avail() -> integer().
+tuya_sock_no_sock_avail() -> 1.
+-spec tuya_sock_failed() -> integer().
+tuya_sock_failed() -> 2.
+-spec tuya_sock_disconnected() -> integer().
+tuya_sock_disconnected() -> 3.
+-spec tuya_sock_connecting() -> integer().
+tuya_sock_connecting() -> 4.
+-spec tuya_sock_connected() -> integer().
+tuya_sock_connected() -> 5.
+-spec tuya_sock_ready() -> integer().
+tuya_sock_ready() -> 6.
+-spec tuya_sock_receiving() -> integer().
+tuya_sock_receiving() -> 7.
+-spec tuya_default_port() -> integer().
+tuya_default_port() -> 6668.
+-spec tuya_default_retry_limit() -> integer().
+tuya_default_retry_limit() -> 5.
+-spec tuya_default_retry_delay_ms() -> integer().
+tuya_default_retry_delay_ms() -> 100.
+-spec tuya_default_timeout_ms() -> integer().
+tuya_default_timeout_ms() -> 1000.
+-spec tuya_val_none() -> integer().
+tuya_val_none() -> 0.
+-spec tuya_val_bool() -> integer().
+tuya_val_bool() -> 1.
+-spec tuya_val_int() -> integer().
+tuya_val_int() -> 2.
+-spec tuya_val_str() -> integer().
+tuya_val_str() -> 3.
+-spec tuya_val_json() -> integer().
+tuya_val_json() -> 4.
+-spec tuya_val_number() -> integer().
+tuya_val_number() -> 5.
+-spec tuya_max_frame() -> integer().
+tuya_max_frame() -> 4096.

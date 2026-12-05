@@ -1,6 +1,6 @@
 0.2.0 (unreleased)
 ------------------
-seatuya is now C alone, with one API and bindings generated for twenty-four
+seatuya is now C alone, with one API and bindings generated for twenty-five
 languages.  The library's ABI changed: it is libseatuya.so.2, and
 tuya_abi_version() is 2.  ChangeLog has the steps.
 
@@ -61,11 +61,15 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
   (tests/bindings.sh); F# has an idiomatic layer and a test over the C#
   binding's raw layer, and Objective-C a Foundation class over
   seatuya.h, the raw layer it needs being C's own.  Common Lisp's raw
-  layer is a package over CFFI. Haskell needs GHC alone (foreign import
-  ccall), OCaml ocamlopt alone (C stubs genapi writes), Tcl a stubs-
-  built extension genapi writes, Guile nothing but (system foreign),
-  Fortran nothing but iso_c_binding.  The 53 old bindings, never built
-  or tested, are gone; the other languages come back generated.
+  layer is a package over CFFI. Erlang's is a NIF library, generated
+  with its module and a header of macros: handles are resources with a
+  mutex, freed by the garbage collector when forgotten, every call on a
+  dirty I/O scheduler, the trace a message to a process.  Haskell needs
+  GHC alone (foreign import ccall), OCaml ocamlopt alone (C stubs genapi
+  writes), Tcl a stubs- built extension genapi writes, Guile nothing but
+  (system foreign), Fortran nothing but iso_c_binding.  The 53 old
+  bindings, never built or tested, are gone; the other languages come
+  back generated.
 - newLISP: seatuya.lsp wraps the single API; tuya-devices.lsp's classes
   keep their methods and still return the device's answer as JSON.
 - Tests: make check needs no network: a fake device in 3.1 to 3.5
