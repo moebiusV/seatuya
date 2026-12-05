@@ -14,9 +14,7 @@
 #          packages.microsoft.com (on Debian; Ubuntu packages .NET)
 #   Dart   Google's repository, storage.googleapis.com/download.dartlang.org
 #
-# then installs from them and from the distribution.  Kotlin has no apt
-# repository: the distribution's kotlin package is installed as it is.
-# Running it again does no harm.  Copyright (c) 2026 David Walther.  ISC
+# then installs from them and from the distribution.  Running it again does no harm.  Copyright (c) 2026 David Walther.  ISC
 # licence: see COPYING.
 set -eu
 
@@ -81,7 +79,6 @@ apt-get install -y \
     golang-go \
     php-cli \
     swiftlang \
-    kotlin \
     luajit \
     perl libffi-platypus-perl \
     r-base-core \

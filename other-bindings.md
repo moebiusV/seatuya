@@ -2,7 +2,8 @@ bindings in bindings/ one subdir per language (or language family)
 For some languages, verify that FFI bindings are even possible.
 
 Node
-Kotlin
+Kotlin  (dropped, the author, 2026-12-05: Debian's kotlinc is 1.3 and cannot
+        build against Java 22's FFM, which the Java binding needs)
 Swift
 Go
 Dart
