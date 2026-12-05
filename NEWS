@@ -18,6 +18,10 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- The 53 bindings that were never built or tested (Algol 68 to Zig,
+  Kotlin among them) are removed (the author, 2026-12-04).  They wrapped
+  only the original calls, which the coming single API replaces; each
+  language comes back generated, with its test, when its turn comes.
 - Ada (the second tier begins): genapi makes the package Seatuya_FFI,
   bindings/ada/seatuya_ffi.ads and .adb: every C function imported as
   C_NAME with its exact C types, and Tuya_Name, its wrapper, in Ada's

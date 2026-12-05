@@ -141,13 +141,9 @@ AC_TYPE_UINT32_T
 AC_CONFIG_FILES([Makefile
                  bindings/Makefile
                  bindings/node/Makefile
-                 bindings/picolisp/Makefile
                  bindings/ada/Makefile
                  bindings/csharp/Makefile
-                 bindings/tcl/Makefile
                  bindings/lua/Makefile
-                 bindings/julia/Makefile
-                 bindings/janet/Makefile
                  bindings/perl/Makefile
                  bindings/python/Makefile
                  bindings/cpp/Makefile
@@ -155,59 +151,10 @@ AC_CONFIG_FILES([Makefile
                  bindings/go/Makefile
                  bindings/ruby/Makefile
                  bindings/dart/Makefile
-                 bindings/kotlin/Makefile
-                 bindings/commonlisp/Makefile
-                 bindings/guile/Makefile
-                 bindings/racket/Makefile
                  bindings/rust/Makefile
                  bindings/swift/Makefile
-                 bindings/zig/Makefile
-                 bindings/odin/Makefile
-                 bindings/haskell/Makefile
-                 bindings/ocaml/Makefile
-                 bindings/sml/Makefile
-                 bindings/gauche/Makefile
-                 bindings/chicken/Makefile
-                 bindings/gerbil/Makefile
-                 bindings/clojure/Makefile
-                 bindings/nim/Makefile
-                 bindings/crystal/Makefile
-                 bindings/d/Makefile
-                 bindings/erlang/Makefile
-                 bindings/elixir/Makefile
-                 bindings/fsharp/Makefile
                  bindings/r/Makefile
-                 bindings/freepascal/Makefile
-                 bindings/carp/Makefile
-                 bindings/shen/Makefile
-                 bindings/pony/Makefile
-                 bindings/prolog/Makefile
-                 bindings/red/Makefile
-                 bindings/forth/Makefile
-                 bindings/apl/Makefile
-                 bindings/objc/Makefile
-                 bindings/fortran/Makefile\
-                 bindings/cobol/Makefile\
-                 bindings/algol68/Makefile
-                 bindings/squeak/Makefile
-                 bindings/scala/Makefile\
-                 bindings/haxe/Makefile\
-                 bindings/vala/Makefile\
-                 bindings/idris/Makefile\
-                 bindings/fennel/Makefile\
-                 bindings/v/Makefile\
-                 bindings/factor/Makefile\
-                 bindings/jlang/Makefile\
-                 bindings/gleam/Makefile\
-                 bindings/wren/Makefile
-                 bindings/emacs/Makefile\
-                 bindings/hy/Makefile\
-                 bindings/terra/Makefile\
-                 bindings/eiffel/Makefile\
-                 bindings/mercury/Makefile\
-                 bindings/euphoria/Makefile
                  bindings/php/Makefile
-                 bindings/bqn/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile
