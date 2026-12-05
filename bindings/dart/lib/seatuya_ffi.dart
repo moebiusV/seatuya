@@ -952,7 +952,7 @@ int tuya_session_end(Pointer<TuyaDevice> dev, Uint8List? in_) {
 
 final Pointer<TuyaConf> Function(Pointer<Uint8>) c_tuya_conf_load = seatuyaLib.lookupFunction<Pointer<TuyaConf> Function(Pointer<Uint8>), Pointer<TuyaConf> Function(Pointer<Uint8>)>('tuya_conf_load');
 
-/// read seatuya.conf at PATH
+/// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
 Pointer<TuyaConf> tuya_conf_load(String? path) {
   final _path = _cstr(path);
   try {
@@ -965,7 +965,7 @@ Pointer<TuyaConf> tuya_conf_load(String? path) {
 
 final Pointer<TuyaConf> Function(Pointer<Uint8>) c_tuya_conf_load_tinytuya = seatuyaLib.lookupFunction<Pointer<TuyaConf> Function(Pointer<Uint8>), Pointer<TuyaConf> Function(Pointer<Uint8>)>('tuya_conf_load_tinytuya');
 
-/// read tinytuya.json at PATH
+/// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
 Pointer<TuyaConf> tuya_conf_load_tinytuya(String? path) {
   final _path = _cstr(path);
   try {

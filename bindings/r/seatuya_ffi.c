@@ -941,7 +941,7 @@ SEXP seatuya_ffi_tuya_session_end(SEXP s_dev, SEXP s_in)
 
 /* ---- Configuration files ---- */
 
-/* read seatuya.conf at PATH */
+/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
 SEXP seatuya_ffi_tuya_conf_load(SEXP s_path)
 {
 	const char *c_path = str_of(s_path, "path");
@@ -951,7 +951,7 @@ SEXP seatuya_ffi_tuya_conf_load(SEXP s_path)
 	return v;
 }
 
-/* read tinytuya.json at PATH */
+/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
 SEXP seatuya_ffi_tuya_conf_load_tinytuya(SEXP s_path)
 {
 	const char *c_path = str_of(s_path, "path");

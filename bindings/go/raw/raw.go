@@ -791,7 +791,7 @@ func SessionEnd(dev Device, in_ []byte) int {
 
 // ---- Configuration files ----
 
-// ConfLoad is tuya_conf_load: read seatuya.conf at PATH.
+// ConfLoad is tuya_conf_load: read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf).
 func ConfLoad(path string) Conf {
 	_path := C.CString(path)
 	defer C.free(unsafe.Pointer(_path))
@@ -799,7 +799,7 @@ func ConfLoad(path string) Conf {
 	return Conf(unsafe.Pointer(r))
 }
 
-// ConfLoadTinytuya is tuya_conf_load_tinytuya: read tinytuya.json at PATH.
+// ConfLoadTinytuya is tuya_conf_load_tinytuya: read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory).
 func ConfLoadTinytuya(path string) Conf {
 	_path := C.CString(path)
 	defer C.free(unsafe.Pointer(_path))

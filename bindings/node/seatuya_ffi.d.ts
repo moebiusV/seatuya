@@ -436,10 +436,10 @@ export function tuya_session_end(dev: Pointer | null, in_: Buffer | Uint8Array |
 
 // ---- Configuration files ----
 
-/** read seatuya.conf at PATH */
+/** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
 export function tuya_conf_load(path: string | null): Pointer | null;
 
-/** read tinytuya.json at PATH */
+/** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
 export function tuya_conf_load_tinytuya(path: string | null): Pointer | null;
 
 /** why the file was not read, or NULL */

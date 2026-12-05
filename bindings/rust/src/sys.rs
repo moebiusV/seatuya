@@ -611,10 +611,10 @@ extern "C" {
 
     // ---- Configuration files ----
 
-    /// read seatuya.conf at PATH
+    /// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
     pub fn tuya_conf_load(path: *const c_char) -> *mut tuya_conf_t;
 
-    /// read tinytuya.json at PATH
+    /// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
     pub fn tuya_conf_load_tinytuya(path: *const c_char) -> *mut tuya_conf_t;
 
     /// why the file was not read, or NULL

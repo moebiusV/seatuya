@@ -983,7 +983,7 @@ lib.tuya_conf_load.restype = ctypes.c_void_p
 
 
 def tuya_conf_load(path):
-    """read seatuya.conf at PATH."""
+    """read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)."""
     r = lib.tuya_conf_load(_s(path))
     return r
 
@@ -993,7 +993,7 @@ lib.tuya_conf_load_tinytuya.restype = ctypes.c_void_p
 
 
 def tuya_conf_load_tinytuya(path):
-    """read tinytuya.json at PATH."""
+    """read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)."""
     r = lib.tuya_conf_load_tinytuya(_s(path))
     return r
 

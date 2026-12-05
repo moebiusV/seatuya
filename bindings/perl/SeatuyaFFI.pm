@@ -872,7 +872,7 @@ sub tuya_session_end {
 
 $ffi->attach([tuya_conf_load => 'c_tuya_conf_load'] => ['string'] => 'opaque');
 
-# read seatuya.conf at PATH
+# read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
 sub tuya_conf_load {
     my ($path) = @_;
     my $r = c_tuya_conf_load($path);
@@ -881,7 +881,7 @@ sub tuya_conf_load {
 
 $ffi->attach([tuya_conf_load_tinytuya => 'c_tuya_conf_load_tinytuya'] => ['string'] => 'opaque');
 
-# read tinytuya.json at PATH
+# read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
 sub tuya_conf_load_tinytuya {
     my ($path) = @_;
     my $r = c_tuya_conf_load_tinytuya($path);

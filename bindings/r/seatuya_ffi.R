@@ -501,11 +501,11 @@ local({
 
   # ---- Configuration files ----
 
-  # read seatuya.conf at PATH
+  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
   F$tuya_conf_load <- function(path)
     .Call("seatuya_ffi_tuya_conf_load", path)
 
-  # read tinytuya.json at PATH
+  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
   F$tuya_conf_load_tinytuya <- function(path)
     .Call("seatuya_ffi_tuya_conf_load_tinytuya", path)
 

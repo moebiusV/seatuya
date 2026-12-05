@@ -797,7 +797,7 @@ module SeatuyaFFI
 
   attach_function :c_tuya_conf_load, :tuya_conf_load, [:string], :pointer
 
-  # read seatuya.conf at PATH
+  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
   def self.tuya_conf_load(path)
     r = c_tuya_conf_load(path)
     r = nil if r.null?
@@ -806,7 +806,7 @@ module SeatuyaFFI
 
   attach_function :c_tuya_conf_load_tinytuya, :tuya_conf_load_tinytuya, [:string], :pointer
 
-  # read tinytuya.json at PATH
+  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
   def self.tuya_conf_load_tinytuya(path)
     r = c_tuya_conf_load_tinytuya(path)
     r = nil if r.null?

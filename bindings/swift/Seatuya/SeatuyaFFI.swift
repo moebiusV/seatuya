@@ -687,13 +687,13 @@ public enum SeatuyaFFI {
 
     // MARK: - Configuration files
 
-    /// read seatuya.conf at PATH
+    /// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
     public static func tuya_conf_load(_ path: String?) -> OpaquePointer? {
         let r = CSeatuya.tuya_conf_load(path)
         return r
     }
 
-    /// read tinytuya.json at PATH
+    /// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
     public static func tuya_conf_load_tinytuya(_ path: String?) -> OpaquePointer? {
         let r = CSeatuya.tuya_conf_load_tinytuya(path)
         return r

@@ -411,11 +411,11 @@ external tuya_session_end : device -> string -> int
 
 (* ---- Configuration files ---- *)
 
-(** read seatuya.conf at PATH *)
+(** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) *)
 external tuya_conf_load : string -> conf
   = "seatuya_ffi_tuya_conf_load"
 
-(** read tinytuya.json at PATH *)
+(** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) *)
 external tuya_conf_load_tinytuya : string -> conf
   = "seatuya_ffi_tuya_conf_load_tinytuya"
 

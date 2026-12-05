@@ -1081,7 +1081,7 @@ seatuya_ffi_tuya_session_end(value v_dev, value v_in)
 
 /* ---- Configuration files ---- */
 
-/* read seatuya.conf at PATH */
+/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
 CAMLprim value
 seatuya_ffi_tuya_conf_load(value v_path)
 {
@@ -1095,7 +1095,7 @@ seatuya_ffi_tuya_conf_load(value v_path)
 	CAMLreturn(res);
 }
 
-/* read tinytuya.json at PATH */
+/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
 CAMLprim value
 seatuya_ffi_tuya_conf_load_tinytuya(value v_path)
 {

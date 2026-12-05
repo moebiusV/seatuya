@@ -1466,7 +1466,7 @@ cmd_tuya_session_end(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const
 
 /* ---- Configuration files ---- */
 
-/* tuya_conf_load -- read seatuya.conf at PATH */
+/* tuya_conf_load -- read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
 static int
 cmd_tuya_conf_load(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -1481,7 +1481,7 @@ cmd_tuya_conf_load(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const o
 	return TCL_OK;
 }
 
-/* tuya_conf_load_tinytuya -- read tinytuya.json at PATH */
+/* tuya_conf_load_tinytuya -- read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
 static int
 cmd_tuya_conf_load_tinytuya(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {

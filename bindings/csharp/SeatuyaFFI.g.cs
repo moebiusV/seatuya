@@ -1027,7 +1027,7 @@ public static unsafe partial class SeatuyaFFI
     [LibraryImport(Lib, EntryPoint = "tuya_conf_load")]
     private static partial nint c_tuya_conf_load(byte* path);
 
-    /// <summary>read seatuya.conf at PATH</summary>
+    /// <summary>read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)</summary>
     public static nint tuya_conf_load(string? path)
     {
         fixed (byte* _path = Utf8(path))
@@ -1040,7 +1040,7 @@ public static unsafe partial class SeatuyaFFI
     [LibraryImport(Lib, EntryPoint = "tuya_conf_load_tinytuya")]
     private static partial nint c_tuya_conf_load_tinytuya(byte* path);
 
-    /// <summary>read tinytuya.json at PATH</summary>
+    /// <summary>read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)</summary>
     public static nint tuya_conf_load_tinytuya(string? path)
     {
         fixed (byte* _path = Utf8(path))

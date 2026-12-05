@@ -1245,7 +1245,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_conf_load$ = down("tuya_conf_load", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
 
-    /** read seatuya.conf at PATH */
+    /** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
     public static MemorySegment tuya_conf_load(String path) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _path = str(ar, path);
@@ -1258,7 +1258,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_conf_load_tinytuya$ = down("tuya_conf_load_tinytuya", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
 
-    /** read tinytuya.json at PATH */
+    /** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
     public static MemorySegment tuya_conf_load_tinytuya(String path) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _path = str(ar, path);

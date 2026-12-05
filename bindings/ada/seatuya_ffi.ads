@@ -1000,7 +1000,7 @@ package Seatuya_FFI is
       return Tuya_Conf_Ptr
      with Import, Convention => C, External_Name => "tuya_conf_load";
 
-   --  read seatuya.conf at PATH
+   --  read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
    function Tuya_Conf_Load
      (Path : String)
       return Tuya_Conf_Ptr;
@@ -1010,7 +1010,7 @@ package Seatuya_FFI is
       return Tuya_Conf_Ptr
      with Import, Convention => C, External_Name => "tuya_conf_load_tinytuya";
 
-   --  read tinytuya.json at PATH
+   --  read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
    function Tuya_Conf_Load_Tinytuya
      (Path : String)
       return Tuya_Conf_Ptr;

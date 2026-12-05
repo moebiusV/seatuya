@@ -1443,7 +1443,7 @@ result = "new"
 free = "tuya_conf_free"
 null = true
 since = "0.1.0"
-summary = "read seatuya.conf at PATH"
+summary = "read seatuya.conf at PATH (NULL or \"\": $XDG_CONFIG_HOME/seatuya/seatuya.conf)"
 args = [
   { type = "const char *", name = "path" },
 ]
@@ -1456,7 +1456,7 @@ result = "new"
 free = "tuya_conf_free"
 null = true
 since = "0.1.0"
-summary = "read tinytuya.json at PATH"
+summary = "read tinytuya.json at PATH (NULL or \"\": tinytuya.json in the current directory)"
 args = [
   { type = "const char *", name = "path" },
 ]

@@ -921,7 +921,7 @@ C;
     // ---- Configuration files ----
 
     /**
-     * read seatuya.conf at PATH
+     * read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
      */
     public static function tuya_conf_load(?string $path): ?\FFI\CData
     {
@@ -932,7 +932,7 @@ C;
     }
 
     /**
-     * read tinytuya.json at PATH
+     * read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
      */
     public static function tuya_conf_load_tinytuya(?string $path): ?\FFI\CData
     {

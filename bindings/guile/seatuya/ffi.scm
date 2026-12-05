@@ -647,14 +647,14 @@
 
 ;; ---- Configuration files ----
 
-;; read seatuya.conf at PATH
+;; read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
 (define %tuya_conf_load (fn "tuya_conf_load" '* (list '*)))
 (define (tuya_conf_load path)
   (let* ((s-path (str->ptr path))
          (rv (%tuya_conf_load s-path)))
     rv))
 
-;; read tinytuya.json at PATH
+;; read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
 (define %tuya_conf_load_tinytuya (fn "tuya_conf_load_tinytuya" '* (list '*)))
 (define (tuya_conf_load_tinytuya path)
   (let* ((s-path (str->ptr path))

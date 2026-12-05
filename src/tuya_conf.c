@@ -6,6 +6,7 @@
  */
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -162,33 +163,75 @@ read_file(tuya_conf_t *conf, const char *path)
 	return text;
 }
 
+/*
+ * where seatuya.conf usually is (seatuya.conf(5)), allocated:
+ * $XDG_CONFIG_HOME/seatuya/seatuya.conf, or ~/.config/seatuya/seatuya.conf
+ * when XDG_CONFIG_HOME is unset, empty or not an absolute path; NULL when
+ * HOME is needed and unset, or on no memory
+ */
+static char *
+usual_conf(void)
+{
+	const char *xdg = getenv("XDG_CONFIG_HOME"), *home = getenv("HOME");
+	const char *base, *tail;
+	size_t nb, nt;
+	char *p;
+
+	if (xdg != NULL && xdg[0] == '/') {
+		base = xdg;
+		tail = "/seatuya/seatuya.conf";
+	} else if (home != NULL && home[0] != '\0') {
+		base = home;
+		tail = "/.config/seatuya/seatuya.conf";
+	} else
+		return NULL;
+	nb = strlen(base);
+	nt = strlen(tail);
+	if (nb > SIZE_MAX - nt - 1 || (p = malloc(nb + nt + 1)) == NULL)
+		return NULL;
+	memcpy(p, base, nb);
+	memcpy(p + nb, tail, nt + 1);
+	return p;
+}
+
+/* the file at PATH read by WALK; PATH NULL or "": the usual seatuya.conf
+   when USUAL is NULL, else USUAL */
 static tuya_conf_t *
-load(const char *path,
+load(const char *path, const char *usual,
     int (*walk)(tuya_conf_t *, const char *, const char *))
 {
 	tuya_conf_t *conf = calloc(1, sizeof(*conf));
-	char *text;
+	char *text, *found = NULL;
 
 	if (conf == NULL)
 		return NULL;
 	conf->tail = &conf->values;
+	if (path == NULL || path[0] == '\0') {
+		if (usual != NULL)
+			path = usual;
+		else if ((path = found = usual_conf()) == NULL) {
+			set_error(conf, "seatuya.conf: neither XDG_CONFIG_HOME (absolute) nor HOME is set");
+			return conf;
+		}
+	}
 	if ((text = read_file(conf, path)) != NULL) {
 		walk(conf, path, text);
 		free(text);
 	}
+	free(found);
 	return conf;
 }
 
 tuya_conf_t *
 tuya_conf_load(const char *path)
 {
-	return load(path, tuya_conf_walk_toml);
+	return load(path, NULL, tuya_conf_walk_toml);
 }
 
 tuya_conf_t *
 tuya_conf_load_tinytuya(const char *path)
 {
-	return load(path, tuya_conf_walk_json);
+	return load(path, "tinytuya.json", tuya_conf_walk_json);
 }
 
 const char *

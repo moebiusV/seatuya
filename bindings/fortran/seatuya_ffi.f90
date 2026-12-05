@@ -1278,7 +1278,7 @@ contains
 
   ! ---- Configuration files ----
 
-  !> read seatuya.conf at PATH
+  !> read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
   function tuya_conf_load(path) result(res)
     character(len=*), intent(in) :: path
     type(c_ptr) :: res
@@ -1287,7 +1287,7 @@ contains
     res = c_tuya_conf_load(cptr(path, s_path))
   end function tuya_conf_load
 
-  !> read tinytuya.json at PATH
+  !> read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
   function tuya_conf_load_tinytuya(path) result(res)
     character(len=*), intent(in) :: path
     type(c_ptr) :: res

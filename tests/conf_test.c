@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <seatuya.h>
@@ -51,6 +52,20 @@ show(const char *path, FILE *fp)
 	if (tuya_conf_get(conf, json ? "sousvide" : NULL, json ? "apiKey" : "ip") != NULL)
 		fprintf(fp, "wrong: a value outside its place\n");
 	tuya_conf_free(conf);
+}
+
+/* PATH gives [sousvide] ip = IP (NULL: an error); OK is the setup's */
+static int
+usual(const char *name, int ok, const char *path, const char *ip)
+{
+	tuya_conf_t *conf = tuya_conf_load(path);
+	const char *got = tuya_conf_get(conf, "sousvide", "ip");
+
+	ok = ok && (ip != NULL ? got != NULL && strcmp(got, ip) == 0
+	    : got == NULL && tuya_conf_error(conf) != NULL);
+	printf("%s: the usual place: %s\n", ok ? "PASS" : "FAIL", name);
+	tuya_conf_free(conf);
+	return ok;
 }
 
 static char *
@@ -138,6 +153,51 @@ main(int argc, char **argv)
 		failed++;
 	}
 	tuya_conf_free(conf);
+
+	/* NULL and "" for the path: the usual place */
+	{
+		char dir[] = "/tmp/conf_test.XXXXXX", p[256];
+		const char *rel = "[sousvide]\nip = \"10.0.0.2\"\n", *abs = "[sousvide]\nip = \"10.0.0.1\"\n";
+		FILE *fp;
+		int ok = mkdtemp(dir) != NULL;
+
+		/* DIR/seatuya/seatuya.conf, by XDG_CONFIG_HOME; DIR/.config/..., by HOME */
+		snprintf(p, sizeof p, "%s/seatuya", dir);
+		ok = ok && mkdir(p, 0700) == 0;
+		snprintf(p, sizeof p, "%s/seatuya/seatuya.conf", dir);
+		ok = ok && (fp = fopen(p, "w")) != NULL && fputs(abs, fp) >= 0 && fclose(fp) == 0;
+		snprintf(p, sizeof p, "%s/.config", dir);
+		ok = ok && mkdir(p, 0700) == 0;
+		snprintf(p, sizeof p, "%s/.config/seatuya", dir);
+		ok = ok && mkdir(p, 0700) == 0;
+		snprintf(p, sizeof p, "%s/.config/seatuya/seatuya.conf", dir);
+		ok = ok && (fp = fopen(p, "w")) != NULL && fputs(rel, fp) >= 0 && fclose(fp) == 0;
+		ok = ok && setenv("XDG_CONFIG_HOME", dir, 1) == 0 && setenv("HOME", dir, 1) == 0;
+		n++;
+		failed += !usual("XDG_CONFIG_HOME, NULL", ok, NULL, "10.0.0.1");
+		n++;
+		failed += !usual("XDG_CONFIG_HOME, \"\"", ok, "", "10.0.0.1");
+		ok = ok && setenv("XDG_CONFIG_HOME", "relative", 1) == 0;
+		n++;
+		failed += !usual("a relative XDG_CONFIG_HOME: HOME", ok, NULL, "10.0.0.2");
+		ok = ok && unsetenv("XDG_CONFIG_HOME") == 0;
+		n++;
+		failed += !usual("no XDG_CONFIG_HOME: HOME", ok, NULL, "10.0.0.2");
+		ok = ok && unsetenv("HOME") == 0;
+		n++;
+		failed += !usual("neither", ok, NULL, NULL);
+		snprintf(p, sizeof p, "%s/.config/seatuya/seatuya.conf", dir);
+		unlink(p);
+		snprintf(p, sizeof p, "%s/.config/seatuya", dir);
+		rmdir(p);
+		snprintf(p, sizeof p, "%s/.config", dir);
+		rmdir(p);
+		snprintf(p, sizeof p, "%s/seatuya/seatuya.conf", dir);
+		unlink(p);
+		snprintf(p, sizeof p, "%s/seatuya", dir);
+		rmdir(p);
+		rmdir(dir);
+	}
 
 	/* NULL is safe */
 	n++;

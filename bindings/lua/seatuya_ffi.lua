@@ -759,14 +759,14 @@ end
 
 -- ---- Configuration files ----
 
--- read seatuya.conf at PATH
+-- read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
 function F.tuya_conf_load(path)
   local r = C.tuya_conf_load(path)
   if r == nil then r = nil end
   return r
 end
 
--- read tinytuya.json at PATH
+-- read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
 function F.tuya_conf_load_tinytuya(path)
   local r = C.tuya_conf_load_tinytuya(path)
   if r == nil then r = nil end

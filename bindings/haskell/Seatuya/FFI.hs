@@ -812,7 +812,7 @@ tuya_session_end dev in_ =
 
 -- ---- Configuration files ----
 
--- | read seatuya.conf at PATH
+-- | read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
 foreign import ccall "tuya_conf_load" c_tuya_conf_load :: CString -> IO (Ptr Conf)
 tuya_conf_load :: String -> IO (Ptr Conf)
 tuya_conf_load path =
@@ -821,7 +821,7 @@ tuya_conf_load path =
     rv <- c_tuya_conf_load c_path
     return rv
 
--- | read tinytuya.json at PATH
+-- | read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
 foreign import ccall "tuya_conf_load_tinytuya" c_tuya_conf_load_tinytuya :: CString -> IO (Ptr Conf)
 tuya_conf_load_tinytuya :: String -> IO (Ptr Conf)
 tuya_conf_load_tinytuya path =

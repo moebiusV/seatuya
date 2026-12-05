@@ -792,7 +792,7 @@ function tuya_session_end(dev, in_) {
 
 c.tuya_conf_load = lib.func('tuya_conf_t *tuya_conf_load(const char *)');
 
-/** read seatuya.conf at PATH */
+/** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
 function tuya_conf_load(path) {
   let r = c.tuya_conf_load(path);
   if (r === null) return null;
@@ -801,7 +801,7 @@ function tuya_conf_load(path) {
 
 c.tuya_conf_load_tinytuya = lib.func('tuya_conf_t *tuya_conf_load_tinytuya(const char *)');
 
-/** read tinytuya.json at PATH */
+/** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
 function tuya_conf_load_tinytuya(path) {
   let r = c.tuya_conf_load_tinytuya(path);
   if (r === null) return null;
