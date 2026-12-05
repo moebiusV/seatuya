@@ -18,6 +18,17 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- sousctl lives in its own project only (the author, 2026-12-04): seatuya's
+  copy (examples/sousctl.c, sousctl.1, UNBOXING.md), which had drifted
+  from it, is removed, and the README points to it.
+- The users of the original calls move to the single API's: tuyaprobe
+  builds its frames with tuya_new and tuya_frame_build; the newLISP device
+  classes (tuya-devices.lsp) open with tuya:open, query with tuya:refresh,
+  write with tuya:set-bool and tuya:set-dp, and free with tuya:free.  Their
+  methods keep their names and still return the device's answer as JSON
+  (status, turn-on, turn-off, set-value); heartbeat and reconnect return
+  true or nil.  tests/devices.lsp drives TuyaDevice against tests/fakedev
+  in 3.3 and 3.5 and checks what the device received.
 - The first-tier bindings and Ada lose their layer of the original calls
   (the author, 2026-12-04: one API, no duplicates): Python's create,
   status, turn_on..., Go's Create/Status/TurnOn..., C#'s SeatuyaApi,

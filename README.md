@@ -120,7 +120,6 @@ ABI that any language can call.
 
 | File | Description |
 |------|-------------|
-| `sousctl` | local Tuya controller for Inkbird sous vide (multi-phase ramp, status, verbose mode, atexit safety) |
 | `seatuya-wizard` | cloud wizard (libtls backend) |
 | `seatuya-wizard-openssl` | cloud wizard (OpenSSL backend) |
 | `tuyaprobe` | transport-level diagnostic: determines whether anything reads port 6668 |
@@ -133,24 +132,12 @@ ABI that any language can call.
 | `sousvide-ramp.lsp` | ramp controller, pure newLISP via FFI |
 | `seatuya-wizard.lsp` | full tinytuya wizard clone in newLISP |
 
-### sousctl — Local sous vide controller
+### sousctl
 
-`sousctl` controls an Inkbird sous vide directly over TCP with no cloud
-dependency.  Commands chain SoX-style:
-
-```
-sousctl status                           # all data points
-sousctl read                             # current temperature
-sousctl temp 55C                         # set target
-sousctl ramp 25C 50C 30:00 hold 50C 30:00  # ramp + hold
-sousctl -v ramp 25C 50C 30:00 hold 50C 30:00  # verbose with timestamps
-sousctl -n ramp 20C 85C 60:00            # dry run
-sousctl off                              # power off
-```
-
-Power-off is implicit at the end of every chain and on crash/interrupt.
-Temperatures accept `C` or `F` suffix (default Celsius).  Times accept
-`M:SS`, `HH:MM:SS`, or bare minutes.  See `sousctl(1)`.
+sousctl, the local controller for Inkbird sous vide cookers (ramps,
+holds, a dry run, power off at the end of every chain and on a crash),
+is a project of its own, built on libseatuya; its README and its guide
+from sealed box to local control (UNBOXING.md) are there.
 
 **Distribution packaging:**
 
@@ -162,7 +149,7 @@ See `README.distributions` for details.
 
 Device credentials live in `$XDG_CONFIG_HOME/seatuya/seatuya.conf`
 (`~/.config/seatuya/seatuya.conf` by default), TOML, one table per device;
-`sousctl` and `sousvide-ramp.lsp` read `[sousvide]`.  The wizards keep the
+sousctl and `examples/sousvide-ramp.lsp` read `[sousvide]`.  The wizards keep the
 Tuya cloud credentials in tinytuya's `tinytuya.json`.  See `seatuya.conf(5)`
 and `tinytuya.json(5)`.
 
@@ -238,8 +225,9 @@ like in practice.  Controlling a device reads like this:
 
 No buffer management, no byte counting, no pointer arithmetic.
 The high-level methods (`turn-on`, `turn-off`, `set-value`,
-`status`, `heartbeat`) each perform a complete round-trip internally
-and return the decoded JSON response.
+`status`) each perform a complete round-trip internally and return the
+device's answer as JSON text, or nil on failure; `heartbeat` and
+`reconnect` return true or nil.
 
 For comparison, the same thing in C:
 

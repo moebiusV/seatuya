@@ -1,10 +1,6 @@
 AM_LDFLAGS = -Wl,-rpath,$(abs_top_builddir)/src/.libs
 
-noinst_PROGRAMS = sousctl tuyaprobe
-
-sousctl_SOURCES = sousctl.c
-sousctl_CFLAGS = -I$(top_srcdir)/include
-sousctl_LDADD = $(top_builddir)/src/libseatuya.la -lm
+noinst_PROGRAMS = tuyaprobe
 
 tuyaprobe_SOURCES = tuyaprobe.c
 tuyaprobe_CFLAGS = -I$(top_srcdir)/include

@@ -103,40 +103,45 @@
       (TuyaDevice:cloud-token)
       (println (string "TuyaDevice: cloud mode " cloud-region " for device " id)))
     (begin
-      (setq handle (tuya:create id host local-key version))
+      (setq handle (tuya:open id host local-key version))
       (unless handle (throw (string "TuyaDevice: connect failed to " host))))))
+
+(define (TuyaDevice:answer rc)
+  "The device's answer to the last exchange, as it sent it (JSON), when RC
+   is OK; else nil (tuya:errno and tuya:errstr say why)."
+  (if (= rc tuya:OK) (tuya:status-json handle) nil))
 
 (define (TuyaDevice:turn-on (dp 1))
   (if cloud?
     (TuyaDevice:cloud-cmd id (list (list (string dp) true)))
-    (tuya:turn-on handle dp)))
+    (answer (tuya:set-bool handle dp true))))
 
 (define (TuyaDevice:turn-off (dp 1))
   (if cloud?
     (TuyaDevice:cloud-cmd id (list (list (string dp) false)))
-    (tuya:turn-off handle dp)))
+    (answer (tuya:set-bool handle dp nil))))
 
 (define (TuyaDevice:set-value dp val)
   (if cloud?
     (TuyaDevice:cloud-cmd id (list (list (string dp) val)))
-    (tuya:set-value handle dp val)))
+    (answer (tuya:set-dp handle dp val))))
 
 (define (TuyaDevice:status)
   (if cloud?
     (let (resp (TuyaDevice:cloud-cmd id nil))
       (and resp resp))
-    (tuya:status handle)))
+    (answer (tuya:refresh handle))))
 
 (define (TuyaDevice:heartbeat)
-  (tuya:heartbeat handle))
+  "true when the device answered the heartbeat, else nil."
+  (= (tuya:ping handle) tuya:OK))
 
 (define (TuyaDevice:reconnect)
-  (tuya:reconnect handle))
+  (= (tuya:reconnect-rc handle) tuya:OK))
 
 (define (TuyaDevice:destroy)
   (when handle
-    (when (and (not cloud?) (tuya:is-connected handle)) (tuya:disconnect handle))
-    (when (not cloud?) (tuya:destroy handle))
+    (when (not cloud?) (tuya:free handle))
     (setq handle nil)))
 
 (define (TuyaDevice:detect-dps (start 1) (end 130) (step 1))
@@ -198,7 +203,7 @@
 (define (OutletDevice:OutletDevice _version _host _id _local-key)
   "Constructor: connect to an outlet device."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "OutletDevice: connect failed to " host))))
 
 (define (OutletDevice:set-dimmer pct)
@@ -226,7 +231,7 @@
    Type B:  DP 20=switch, 21=mode, 22=brightness(10-1000), 23=colourtemp(0-1000), 24=colour, 25=scene
    Type C:  DP 1=switch, 2=brightness(10-1000), 3=colourtemp(0-1000).  White-only, no colour/scene/music."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "BulbDevice: connect failed to " host)))
   (if (= bulb-type "auto")
     (BulbDevice:auto-detect-type)
@@ -343,7 +348,7 @@
 (define (CoverDevice:CoverDevice _version _host _id _local-key)
   "Constructor: connect to a cover device."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "CoverDevice: connect failed to " host)))
   (setq cover-type 1))
 
@@ -403,7 +408,7 @@
    (divisor for raw values, e.g. 10 means device sends 720 for 72.0)
    are overridable."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "ThermostatDevice: connect failed to " host)))
   (setq dp-switch _dp-switch)
   (setq dp-target _dp-target)
@@ -452,7 +457,7 @@
 (define (SocketDevice:SocketDevice _version _host _id _local-key)
   "Constructor: connect to an energy-monitoring socket device."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "SocketDevice: connect failed to " host))))
 
 (define (SocketDevice:get-energy)
@@ -487,7 +492,7 @@
 (define (ClimateDevice:ClimateDevice _version _host _id _local-key)
   "Constructor: connect to a portable AC / climate device."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "ClimateDevice: connect failed to " host))))
 
 (define (ClimateDevice:set-temperature temp)
@@ -534,7 +539,7 @@
 (define (DoorbellDevice:DoorbellDevice _version _host _id _local-key)
   "Constructor: connect to a video doorbell device."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "DoorbellDevice: connect failed to " host))))
 
 (define (DoorbellDevice:set-volume vol)
@@ -572,7 +577,7 @@
   "Constructor: connect to an IR remote control device.
    control-type: 1 (older, DP 201/202) or 2 (newer, DP 1-13)."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "IRRemoteControlDevice: connect failed to " host)))
   (setq control-type _control-type))
 
@@ -625,7 +630,7 @@
 (define (InverterHeatPumpDevice:InverterHeatPumpDevice _version _host _id _local-key)
   "Constructor: connect to an inverter heat pump device."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "InverterHeatPumpDevice: connect failed to " host))))
 
 (define (InverterHeatPumpDevice:set-target-temp temp)
@@ -669,7 +674,7 @@
 (define (PresenceDetectorDevice:PresenceDetectorDevice _version _host _id _local-key)
   "Constructor: connect to a presence detector device."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "PresenceDetectorDevice: connect failed to " host))))
 
 (define (PresenceDetectorDevice:set-sensitivity val)
@@ -750,7 +755,7 @@
 (define (BlanketDevice:BlanketDevice _version _host _id _local-key)
   "Constructor: connect to a dual-zone electric blanket."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "BlanketDevice: connect failed to " host))))
 
 (define (BlanketDevice:set-body-level n)
@@ -828,7 +833,7 @@
 (define (FloorFanDevice:FloorFanDevice _version _host _id _local-key)
   "Constructor: connect to a floor fan device."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "FloorFanDevice: connect failed to " host))))
 
 (define (FloorFanDevice:set-speed n)
@@ -876,7 +881,7 @@
   "Constructor: connect to an RF remote control device.
    control-type: 1 (older, DP 201) or 2 (newer, DP 1-13)."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "RFRemoteControlDevice: connect failed to " host)))
   (setq control-type _control-type))
 
@@ -945,7 +950,7 @@
 (define (WiFiDualMeterDevice:WiFiDualMeterDevice _version _host _id _local-key)
   "Constructor: connect to a dual-channel WiFi energy meter."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "WiFiDualMeterDevice: connect failed to " host))))
 
 (define (WiFiDualMeterDevice:get-all)
@@ -1006,7 +1011,7 @@
 (define (TowelRailHeaterDevice:TowelRailHeaterDevice _version _host _id _local-key)
   "Constructor: connect to a towel rail heater."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "TowelRailHeaterDevice: connect failed to " host))))
 
 (define (TowelRailHeaterDevice:set-temp temp-c)
@@ -1054,7 +1059,7 @@
 (define (AtorchTemperatureControllerDevice:AtorchTemperatureControllerDevice _version _host _id _local-key)
   "Constructor: connect to an ATORCH S1TW temperature controller."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "AtorchTemperatureControllerDevice: connect failed to " host))))
 
 (define (AtorchTemperatureControllerDevice:set-temp temp-c)
@@ -1118,7 +1123,7 @@
 (define (ColorfulX7Device:ColorfulX7Device _version _host _id _local-key)
   "Constructor: connect to a Colorful-X7 LED music controller."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "ColorfulX7Device: connect failed to " host))))
 
 (define (ColorfulX7Device:set-scene n)
@@ -1180,17 +1185,17 @@
 ;; Protocol: v3.3 with persistent async mode.  This device is unusual:
 ;; it does NOT respond to status queries — it pushes Base64-encoded
 ;; TLV (Type-Length-Value) binary frames every ~2 seconds (realtime)
-;; and ~60 seconds (full report).  You must poll via receive() in
-;; async mode to get data.
+;; and ~60 seconds (full report).  You must poll for frames, the socket
+;; non-blocking, to get data.
 ;;
-;; Designed for use with persistent async mode:
-;;   1. Enable async mode: (tuya:set-async-mode handle true)
-;;   2. Poll: (tuya:receive handle 1024)
+;; Designed for use with a persistent non-blocking socket:
+;;   1. Enable non-blocking mode: (tuya:set-nonblocking handle true)
+;;   2. Poll: (tuya:recv-frame handle)
 ;;   3. Decode: (SoriaInverterDevice:decode-frame raw-bytes)
 ;;
 ;; NOTE: Base64/TLV frame decoding is application-level and left to
 ;; the caller.  This class manages the device connection and provides
-;; the async-mode setup.  Raw frame content includes:
+;; the non-blocking setup.  Raw frame content includes:
 ;;   - DC voltage (V), DC current (A)
 ;;   - AC voltage (V), AC current (A), AC frequency (Hz)
 ;;   - Device temperature (°C)
@@ -1202,19 +1207,19 @@
   "Constructor: connect to a Soria solar micro-inverter and enable
    persistent async mode for TLV frame reception."
   (setq id _id  host _host  local-key _local-key  version _version)
-  (setq handle (tuya:create id host local-key version))
+  (setq handle (tuya:open id host local-key version))
   (unless handle (throw (string "SoriaInverterDevice: connect failed to " host)))
-  (tuya:set-async-mode handle true))
+  (tuya:set-nonblocking handle true))
 
 (define (SoriaInverterDevice:poll-frame)
   "Poll for the next async TLV frame.  Returns raw bytes or nil.
    Call this in a loop (the device pushes every ~2s)."
-  (tuya:receive handle 1024))
+  (tuya:recv-frame handle))
 
 (define (SoriaInverterDevice:is-data-available)
   "Check if async data is available without blocking."
-  (tuya:is-socket-readable handle))
+  (tuya:readable handle))
 
 (define (SoriaInverterDevice:set-async flag)
   "Toggle async mode on/off."
-  (tuya:set-async-mode handle (if flag 1 0)))
+  (tuya:set-nonblocking handle flag))

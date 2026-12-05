@@ -49,6 +49,7 @@
 #include <sys/select.h>
 #include <sys/socket.h>
 #include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 
 enum {
@@ -282,39 +283,51 @@ send_frame(const char *label, const char *version,
 {
 	printf("\n  --- %s ---\n", label);
 
-	tuya_device_t *dev = tuya_alloc(version);
-	if (!dev) {
-		printf("    tuya_alloc(%s) failed\n", version);
+	enum tuya_protocol proto;
+	tuya_device_t *dev = NULL;
+	int rc = tuya_protocol_parse(version, &proto);
+	if (rc == TUYA_OK)
+		rc = tuya_new(&dev, proto);
+	if (rc != TUYA_OK) {
+		printf("    tuya_new(%s) failed: %s\n", version, tuya_errstr(rc));
 		return;
 	}
 	tuya_set_credentials(dev, arg_devid, arg_key);
 
-	char *payload = tuya_generate_payload(dev, cmd, arg_devid, dps);
-	if (!payload) {
-		printf("    payload generation failed\n");
-		tuya_destroy(dev);
-		return;
+	/* the command's usual payload, or CONTROL_NEW's with these data
+	 * points (the template the library uses: t unquoted) */
+	char payload[512];
+	const char *p = NULL;
+	if (dps) {
+		int pn = snprintf(payload, sizeof payload,
+		    "{\"protocol\":5,\"t\":%ld,\"data\":{\"dps\":%s}}",
+		    (long)time(NULL), dps);
+		if (pn < 0 || (size_t)pn >= sizeof payload) {
+			printf("    payload too long\n");
+			tuya_free(dev);
+			return;
+		}
+		p = payload;
 	}
 
-	unsigned char frame[1024];
-	int len = tuya_build_message(dev, frame, cmd, payload, arg_key);
-	tuya_free_string(payload);
+	unsigned char frame[TUYA_MAX_FRAME];
+	int len = tuya_frame_build(dev, cmd, p, frame, (int)sizeof frame);
 	if (len < 0) {
-		printf("    frame build failed\n");
-		tuya_destroy(dev);
+		printf("    frame build failed: %s\n", tuya_errstr(len));
+		tuya_free(dev);
 		return;
 	}
 
 	int s = tcp_connect(arg_ip, arg_port);
 	if (s < 0) {
-		tuya_destroy(dev);
+		tuya_free(dev);
 		return;
 	}
 
 	if (send(s, frame, (size_t)len, MSG_NOSIGNAL) != len) {
 		printf("    send failed: %s\n", strerror(errno));
 		close(s);
-		tuya_destroy(dev);
+		tuya_free(dev);
 		return;
 	}
 	printf("    sent %d bytes (v%s cmd %d), waiting %ds...\n",
@@ -325,7 +338,7 @@ send_frame(const char *label, const char *version,
 		printf("    silence\n");
 
 	close(s);
-	tuya_destroy(dev);
+	tuya_free(dev);
 }
 
 /*

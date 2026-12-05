@@ -50,7 +50,7 @@ AM_TESTS_ENVIRONMENT = SEATUYA_LIB=$(abs_top_builddir)/src/.libs/libseatuya.so \
 
 # the same through newLISP's FFI (seatuya.lsp: tuya:conf-*), when newlisp is installed
 if HAVE_NEWLISP
-TESTS += conf.lsp calls.lsp
+TESTS += conf.lsp calls.lsp devices.lsp
 LSP_LOG_COMPILER = $(NEWLISP)
 endif
 
@@ -77,7 +77,7 @@ fuzz: fuzz_frame
 	./fuzz_frame -max_total_time=$(FUZZ_TIME) fuzz-corpus/frame $(srcdir)/fuzz/frame
 .PHONY: fuzz
 
-EXTRA_DIST = bindings.sh bindings/test_python.py bindings/test_cpp.cpp bindings/test_rust.rs bindings/test_ruby.rb bindings/test_node.js bindings/test_node_types.ts bindings/TestJava.java bindings/TestCSharp.cs bindings/test_go.go bindings/test_php.php bindings/test_swift.swift bindings/test_lua.lua bindings/test_perl.pl bindings/test_r.R bindings/test_dart.dart bindings/test_ada.adb conf.lsp calls.lsp conf core_wire.sh wire.sh wire.conf wire.expected abi.sh abi.decls \
+EXTRA_DIST = bindings.sh bindings/test_python.py bindings/test_cpp.cpp bindings/test_rust.rs bindings/test_ruby.rb bindings/test_node.js bindings/test_node_types.ts bindings/TestJava.java bindings/TestCSharp.cs bindings/test_go.go bindings/test_php.php bindings/test_swift.swift bindings/test_lua.lua bindings/test_perl.pl bindings/test_r.R bindings/test_dart.dart bindings/test_ada.adb conf.lsp calls.lsp devices.lsp conf core_wire.sh wire.sh wire.conf wire.expected abi.sh abi.decls \
 	abi.symbols fuzz/fuzz_frame.c fuzz/frame
 
 CLEANFILES = wire.out fuzz_frame
