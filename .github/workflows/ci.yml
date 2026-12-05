@@ -76,10 +76,11 @@ jobs:
             LDFLAGS="-fsanitize=address,undefined"
       - name: make
         run: make -j"$(nproc)"
-      # the C tests only: an interpreter that loads the instrumented library
-      # (newLISP, Python ...) is not itself instrumented
+      # the C tests only, in tests/ (TESTS= would reach the other directories
+      # too): an interpreter that loads the instrumented library (newLISP,
+      # Python ...) is not itself instrumented
       - name: make check (C)
-        run: make check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
+        run: make -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
       - name: logs
         if: failure()
         run: cat tests/test-suite.log || true
@@ -117,7 +118,7 @@ jobs:
           file examples/tuyaprobe
           file examples/tuyaprobe | grep -q 'static-pie linked'
       - name: make check (C)
-        run: make check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
+        run: make -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
       - name: logs
         if: failure()
         run: cat tests/test-suite.log || true
@@ -136,4 +137,4 @@ jobs:
             autoreconf -fi
             ./configure MAKE=gmake
             gmake -j2
-            gmake check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh" || { cat tests/test-suite.log; exit 1; }
+            gmake -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh" || { cat tests/test-suite.log; exit 1; }
