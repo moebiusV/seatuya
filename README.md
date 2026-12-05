@@ -605,20 +605,20 @@ C ABI that makes the protocol accessible from any language with FFI, plus a devi
 ## Where seatuya is going
 
 The plan, one step at a time, with everything that works kept working
-at every step (POLICIES has the rules): a test suite that pins what the
-library does on the wire (done: a pretend device in protocols 3.1 to
-3.5, and every call checked against it); a pure-C protocol core in
-place of tuyapp, under the same 48 calls (done, NEWS lists what changed
-on the wire); then new calls beside them (done in 0.2.0: status codes,
-handle-owned strings, typed data points, batched writes, raw frames and
-the handshake a step at a time); bindings for every language
-generated from one description of the API (`api/seatuya.api`, which
-also makes `seatuya.h`), with a hand-written idiomatic layer over each
-(done for the first fifteen languages); then one API, without the
-twins the original calls and the new ones had made (in progress: the
-original calls with a newer form are gone, and the newer forms took
-back the Unix names: `tuya_connect`, `tuya_reconnect`, `tuya_send`,
-`tuya_recv`, and the protocol given as a string, "3.5").
+at every step (POLICIES has the rules):
+
+- done: a test suite that pins what the library does on the wire (a
+  pretend device in protocols 3.1 to 3.5, and every call checked against
+  it); a pure-C protocol core in place of tuyapp (NEWS lists what changed
+  on the wire); status codes, handle-owned strings, typed data points,
+  batched writes, raw frames and the handshake a step at a time; one API,
+  with v1's Unix names and the new calls' signatures, and no twins
+  (0.2.0); bindings for fifteen languages generated from one description
+  of the API (`api/seatuya.api`, which also makes `seatuya.h`), each with
+  a hand-written idiomatic layer and a test;
+- next: the other languages, generated the same way; CI on every push
+  (glibc, musl static, OpenBSD, the sanitizers and the fuzzers); a
+  pkg-config file and packages for the distributions.
 
 ## License
 

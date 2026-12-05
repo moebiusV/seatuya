@@ -88,8 +88,8 @@ What the result is, and who owns it.  Required; one of:
 .B handle
 (a string belonging to the handle, valid until the next call on it),
 .B caller
-(a string the caller frees with
-.BR tuya_free_string ()),
+(a string the caller frees; no call has one since 0.2.0, and the
+bindings then leave out their helper for it),
 .B new
 (a new handle).
 .TP

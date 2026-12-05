@@ -149,16 +149,20 @@ earlier one only where it says so; both are kept here, the old one marked
      tuya_destroy, tuya_status ...); v2's good parts are merged in tastefully
      (typed dp store, batched writes, error codes, timeouts, the fd for
      poll loops).  v1 is a base to improve, not a frozen API; there is no
-     compatibility layer (2026-12-03; REPLACED the same day, in part, by
-     3.9: the original calls are kept, as part of the API).  The API is stable once released:
+     compatibility layer (2026-12-03).  Where the names stand now is
+     3.9 (2026-12-04): v1's Unix names, v2's signatures, one call for each
+     thing (tuya_open, tuya_free, tuya_refresh, tuya_connect ...).  The API
+     is stable once released:
      bindings and generated classes depend on it (2026-12-03); versioning
      details tbd (filsys's VERSIONING.md is the model: semver on the
      installed header).  The merge, call by call: seatuya2's docs/api-merge.md
      (accepted 2026-12-03, with tuya_create always returning a handle and
-     the error read with tuya_get_last_error).
+     the error read with tuya_get_last_error; both calls went on 2026-12-04
+     under 3.9, for tuya_open and tuya_errno).
 3.5  tuya_create() connects and is ready ("have tuya_create() do what one
      would expect, let tuya_alloc() do what create is doing now",
-     2026-03-07).
+     2026-03-07).  Since 2026-12-04 (3.9) the call that connects and is
+     ready is tuya_open, and the one that only allocates is tuya_new.
 3.6  Retry as tinytuya does, built into the base call ("can't the retry be
      built into the base call", 2026-03-07).
 3.7  Layers: "we do things in layers, raw protocol, wrapped protocol with
@@ -181,18 +185,18 @@ earlier one only where it says so; both are kept here, the old one marked
      the ABI generation becomes 2 (libseatuya.so.2); the newer forms then
      took back v1's names where v1's were the Unix ones (tuya_connect,
      tuya_reconnect, tuya_send, tuya_recv), and tuya_new, tuya_open and
-     tuya_set_protocol take the protocol as a string (3.3), the same day.  This REPLACES the same day's "un-deprecate them
-     all" (under which the original calls were kept beside the new ones)
+     tuya_set_protocol take the protocol as a string (3.3), the same day.
+     This REPLACES the same day's "un-deprecate them all" (under which the original calls were kept beside the new ones)
      and 2026-12-03's "Keep, then retire on my word".  The library became
      all C underneath first ("get seatuya where I want it; completely in
      C", 2026-12-03).
 3.10 Where a new call's name clashed with one of v1's, the new one got a
      descriptive name of its own (2026-12-03; REPLACED 2026-12-04 by 3.9,
-     under which the twins go and the names come back): tuya_connect_port(d, host,
-     port); tuya_reconnect_rc(d), which returns an int code; v1's
-     tuya_set_credentials returns int (a caller that expects void ignores
-     it); v2's int form of tuya_set_device22 becomes tuya_set_poll_dps,
-     beside v1's call.
+     under which the twins go and the names come back):
+     tuya_connect_port(d, host, port), now tuya_connect; tuya_reconnect_rc(d),
+     which returns an int code, now tuya_reconnect.  Two parts stand:
+     tuya_set_credentials returns int; v2's int form of tuya_set_device22 is
+     tuya_set_poll_dps, beside tuya_set_device22, which takes JSON.
 3.11 One description of the API makes the header and every binding
      (2026-12-03): "if using hbnf grammar to generate the ffi shims, then
      should also use it to generate the .h file that they will be reading

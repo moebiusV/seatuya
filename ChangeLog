@@ -1,1 +1,426 @@
-See git log for detailed change history.
+seatuya ChangeLog.  Each change in detail is in the git log; this file
+keeps the notes written as the work went, newest first.
+
+2026-12-03 to 2026-12-04  David Walther
+
+	The steps from seatuya 0.1.0 (C over tuyapp) to 0.2.0 (C alone, one
+	API, generated bindings), as NEWS recorded them while the work went
+	on.  Some describe states later undone: the original calls were
+	marked deprecated (D6), un-deprecated, then removed (G2b).
+
+	- The single API takes back the Unix names (the author, 2026-12-04: "where
+	  v1 had the unix type name, keep it, where v2 had the unix type function
+	  signature, keep that"): tuya_connect_port is tuya_connect,
+	  tuya_reconnect_rc tuya_reconnect, tuya_send_raw tuya_send and
+	  tuya_recv_raw tuya_recv, with the signatures they had.  tuya_new,
+	  tuya_open and tuya_set_protocol take the protocol as a string, "3.5"
+	  (POLICIES 3.3), and refuse any other with TUYA_ERR_INVAL.  In newLISP:
+	  tuya:connect, tuya:reconnect, tuya:send and tuya:recv.  The bindings
+	  follow; Rust's Device::connect_port and reconnect_rc are connect and
+	  reconnect, and Go's Device.ReconnectErr is Reconnect, the names they
+	  could not have beside the original calls.  libseatuya.so.2 stays: the
+	  ABI changed in this release already, and none of it has been released.
+	- One API (the author, 2026-12-04: "drop the twins ... so, at the end, no
+	  duplicates"): the 38 original calls that had a newer form are removed,
+	  with their newLISP wrappers and every binding's helper for strings the
+	  caller frees, since no call returns one now: tuya_create, tuya_alloc,
+	  tuya_destroy, tuya_get_device_id, tuya_get_local_key, tuya_get_ip,
+	  tuya_connect, tuya_is_connected, tuya_reconnect, tuya_set_retry_limit,
+	  tuya_set_retry_delay, tuya_get_retry_limit, tuya_get_retry_delay,
+	  tuya_negotiate_session, _start and _finalize, tuya_get_protocol,
+	  tuya_get_session_state, tuya_get_socket_state, tuya_get_last_error,
+	  tuya_set_async_mode, tuya_is_socket_readable, tuya_is_socket_writable,
+	  tuya_set_session_ready, tuya_build_message, tuya_decode_message,
+	  tuya_generate_payload, tuya_send, tuya_receive, tuya_set_value_bool,
+	  _int, _string and _float, tuya_turn_on, tuya_turn_off, tuya_status,
+	  tuya_heartbeat and tuya_free_string, and the constant
+	  TUYA_RECOMMENDED_BUFSIZE.  The newer forms stand for them (tuya_open,
+	  tuya_refresh with tuya_status_json, tuya_set_bool ...; README's API
+	  mapping).  src/compat.c goes; tuya_set_device22 and tuya_is_device22
+	  move into the core.  tuya_abi_version() is 2 and the library
+	  libseatuya.so.2 (libtool 2:0:0).  test_seatuya and test_wire test the
+	  same things through the single API; wire.expected shows the same frames
+	  received by the fake device.
+	- Bindings generated from api/seatuya.api (plan step E): make api now
+	  also writes each language's raw layer (genapi -b LANG=FILE), and
+	  make check fails when one differs from what the description makes.
+	  Python first: bindings/python/seatuya_ffi.py (every call, ctypes, out
+	  arguments returned, caller strings freed exactly once), and under it
+	  seatuya.py, by hand: a Device class over the 0.2.0 calls (refresh,
+	  d[dp], write, ping, frames, trace, from_config) and every v1 function
+	  as before, without the double frees and leaks of the old binding.
+	  tests/bindings.sh runs each binding's test against tests/fakedev
+	  where its toolchain is installed.
+	- Rust: bindings/rust/src/sys.rs (seatuya::sys) is made by genapi: every
+	  call with its exact C types.  lib.rs keeps every v1 item and name, now
+	  over sys: a C bool is read as bool (the old declarations read it as an
+	  int, whose upper bits are not set), and the crate links libseatuya
+	  itself (#[link], and build.rs for SEATUYA_LIB_DIR).  Device gains the
+	  0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
+	  from_config) with StatusError; Config is new.  Tested against
+	  tests/fakedev.
+	- sousctl lives in its own project only (the author, 2026-12-04): seatuya's
+	  copy (examples/sousctl.c, sousctl.1, UNBOXING.md), which had drifted
+	  from it, is removed, and the README points to it.
+	- The users of the original calls move to the single API's: tuyaprobe
+	  builds its frames with tuya_new and tuya_frame_build; the newLISP device
+	  classes (tuya-devices.lsp) open with tuya:open, query with tuya:refresh,
+	  write with tuya:set-bool and tuya:set-dp, and free with tuya:free.  Their
+	  methods keep their names and still return the device's answer as JSON
+	  (status, turn-on, turn-off, set-value); heartbeat and reconnect return
+	  true or nil.  tests/devices.lsp drives TuyaDevice against tests/fakedev
+	  in 3.3 and 3.5 and checks what the device received.
+	- The first-tier bindings and Ada lose their layer of the original calls
+	  (the author, 2026-12-04: one API, no duplicates): Python's create,
+	  status, turn_on..., Go's Create/Status/TurnOn..., C#'s SeatuyaApi,
+	  PHP's Seatuya class, Swift's Seatuya.swift, R's seatuya_r.c, Dart's
+	  v1 section and import shim, Ada's package Seatuya (now an empty parent
+	  of Seatuya.Devices), and the like in Lua, Node, Perl, Ruby and Rust.
+	  Each keeps its generated raw layer and its idiomatic layer; the
+	  examples use the idiomatic layer (Ada gains example.adb).  Rust's
+	  device_id, local_key and protocol no longer call the original getters.
+	  Every test now makes all four writes through the idiomatic layer.  The
+	  BSD package lists name exactly the files make install puts in place.
+	- The 53 bindings that were never built or tested (Algol 68 to Zig,
+	  Kotlin among them) are removed (the author, 2026-12-04).  They wrapped
+	  only the original calls, which the coming single API replaces; each
+	  language comes back generated, with its test, when its turn comes.
+	- Ada (the second tier begins): genapi makes the package Seatuya_FFI,
+	  bindings/ada/seatuya_ffi.ads and .adb: every C function imported as
+	  C_NAME with its exact C types, and Tuya_Name, its wrapper, in Ada's
+	  terms (out parameters, an out Byte_Array for a filled buffer, String
+	  with the empty string as NULL, caller strings copied and freed once,
+	  handles as access types to limited private types, the trace callback
+	  an access to an Ada procedure kept while set; named numbers, and each
+	  enum as a package of them).  Seatuya.Devices is new: Device and Config,
+	  controlled types freed by Close or when they go out of scope, Value and
+	  Value_Map, Seatuya_Error.  The package Seatuya keeps the original
+	  calls' names and profiles; its body, which did not compile, sent
+	  Tuya_Command by position instead of value and leaked every string it
+	  passed, now runs over Seatuya_FFI.  Tested against tests/fakedev, built
+	  with every warning an error.
+	- Dart: bindings/dart/lib/seatuya_ffi.dart is made by genapi, through
+	  dart:ffi alone (nothing to fetch): every C function as c_NAME with its
+	  native types, and NAME, its wrapper: out arguments returned in a
+	  record, bytes and buffers as Uint8List, arrays as List<int>, caller
+	  strings copied and freed once, handles typed (Pointer<TuyaDevice>), the
+	  trace callback a NativeCallable kept while set; constants, and each
+	  enum as a class of constants.  lib/seatuya.dart keeps v1's functions
+	  and constants (v1's file did not compile: it used package:ffi without
+	  importing it, and setDevice22 called a three-argument function with
+	  two) and adds Device (open, fromConfig, refresh, dps, d[dp], set,
+	  write in one frame, ping, frames, trace, close, or freed when
+	  collected), Config and SeatuyaException.  seatuya.dart where v1 had it
+	  exports the library.  Tested against tests/fakedev, after dart analyze
+	  --fatal-infos.
+	- R: genapi makes two files, bindings/r/seatuya_ffi.c (the .Call glue,
+	  warning-free under -Wall -Wextra) and seatuya_ffi.R (the environment
+	  seatuya_ffi: every call under its C name, out arguments returned in a
+	  named list, bytes and buffers as raw vectors, caller strings copied
+	  and freed once, handles as external pointers freed by their own free
+	  call or by a finalizer, never twice, the trace function kept in its
+	  handle while set; constants, and each enum as a named vector).
+	  seatuya.R keeps v1's functions and constants, and adds seatuya_open,
+	  seatuya_from_config and seatuya_config (devices and configurations as
+	  objects, $refresh, $get, $set, $write in one frame, $ping, frames,
+	  $trace) and the condition class seatuya_error.  v1's seatuya_r.c did
+	  not compile (it lacked <Rdefines.h>), and neither it nor seatuya.R was
+	  in the tarball; both are now, with DESCRIPTION, NAMESPACE, Makevars
+	  and mkpkg.sh, which lays out an installable package.  Tested against
+	  tests/fakedev, sourced as v1 was and installed as a package.
+	- Perl: bindings/perl/SeatuyaFFI.pm is made by genapi: every C
+	  function attached as c_NAME with its exact types, and NAME, its
+	  wrapper: out arguments returned in a list, bytes and buffers as
+	  strings, arrays as array references, caller strings copied and freed
+	  once, the trace callback a code reference kept while set; constants,
+	  and each enum as a hash.  Seatuya.pm keeps v1's functions, constants
+	  and Seatuya::tuya_* C functions (now freeing the strings they leaked;
+	  tuya_free_string does nothing, and build_message, receive_frame and
+	  decode_message, which handed C a Perl string for a pointer, work),
+	  and adds Seatuya::Device (open, from_config, refresh, dps, get, set,
+	  write in one frame, ping, frames, trace; closed by close or when it
+	  goes), Seatuya::Config and Seatuya::Error, with POD.  Tested against
+	  tests/fakedev, after perl -cw.
+	- Lua (LuaJIT): bindings/lua/seatuya_ffi.lua is made by genapi: its
+	  ffi.cdef declarations and every call under its C name, out arguments
+	  returned as further values, bytes and buffers as strings, caller
+	  strings copied and freed once, the trace callback a Lua function made
+	  into a C callback, freed when it is replaced; none of the wrappers is
+	  compiled by the JIT, so a callback is never entered from compiled
+	  code.  seatuya.lua keeps v1's functions and tables, now over the raw
+	  layer (its own cdef went, as two would clash), and adds open,
+	  from_config, Device (refresh, dps, get, set, write in one frame,
+	  ping, frames, trace; collected or closed), Config and Error.  Tested
+	  against tests/fakedev.
+	- Swift: a Swift package (Package.swift) over the C module CSeatuya, a
+	  module map of the installed header.  Seatuya/SeatuyaFFI.swift is made
+	  by genapi: every call a static function under its C name, out
+	  arguments returned in a tuple, bytes and buffers as [UInt8], enums as
+	  Int32 and as Swift enums, caller strings copied and freed once, the
+	  trace callback a closure carried through ctx by a trampoline.
+	  CSeatuya/shim.h is made by genapi too: it renames tuya_protocol() for
+	  Swift (tuya_protocol_of), since the enum's type of the same name hid
+	  it.  v1's file moves to Seatuya/Seatuya.swift with its names kept, now
+	  over the module rather than dlopen; setValue sends an Int as a number.
+	  New in Device.swift: Device (refresh, dps, subscript by dp, set, write
+	  in one frame, ping, frames, trace), DPValue, Config, SeatuyaError.
+	  Builds clean in Swift 5 and 6 modes; tested against tests/fakedev,
+	  and the package by swift build.
+	- PHP: bindings/php/SeatuyaFFI.php is made by genapi: every call as a
+	  static method of SeatuyaFFI over PHP's FFI, its cdef declarations
+	  written from the description too (enums as int, caller strings as
+	  void * so that they can be freed), out arguments returned, caller
+	  strings copied and freed once, each enum also a backed enum
+	  (SeatuyaFFI\Protocol), the trace callback any callable.  Seatuya.php
+	  keeps v1's static class, names and constants, now over SeatuyaFFI:
+	  its char * results came back as pointers and were "freed" by copy,
+	  so they leaked or broke.  New in Device.php: Seatuya\Device (open,
+	  fromConfig, refresh, dps, $d[dp] read and write, write in one frame,
+	  ping, frames, trace), Seatuya\Config, Seatuya\SeatuyaException.
+	  composer.json.  Tested against tests/fakedev, with php -l.
+	- Go: the package seatuya/raw (raw/raw.go, raw/callbacks.go) is made
+	  by genapi: every call through cgo, named in Go's exported style, out
+	  arguments returned, caller strings freed once, each enum also a Go
+	  type, the trace callback a Go function carried by an exported
+	  trampoline; gofmt-clean as written.  seatuya.go keeps v1's names and
+	  methods, now over seatuya/raw, and its strings no longer leak.  New:
+	  Open, FromConfig, and on Device Close, Refresh, Dps, Get, Set, Write in
+	  one frame, Ping, frames, Trace; Error; Config.  example.go is marked
+	  go:build ignore, since a package main beside package seatuya kept the
+	  directory from building.  Tested against tests/fakedev, with gofmt and
+	  go vet.
+	- C#: bindings/csharp/SeatuyaFFI.g.cs is made by genapi: every call
+	  through [LibraryImport] over blittable types only (v1's [DllImport]
+	  read the library's one-byte bools as 4-byte Win32 BOOLs), out
+	  parameters, Span<byte> buffers, caller strings freed once, each enum
+	  also a C# enum, the trace callback a delegate.  Seatuya.cs keeps v1's
+	  SeatuyaApi, TuyaDevice and enums by name, now over SeatuyaFFI; its
+	  example moves to Example.cs.  New: Device (IDisposable, a SafeHandle;
+	  Refresh, the indexer, Write in one frame, Ping, frames, Trace,
+	  FromConfig), Config, SeatuyaException.  Tested against tests/fakedev.
+	- Java (new): bindings/java, package org.seatuya, over the Foreign
+	  Function and Memory API (Java 22 or later; no JNI).  SeatuyaFFI is
+	  made by genapi: every call as a static method under its C name, the
+	  roles applied (out arguments as one-element arrays, buffers as byte[]),
+	  caller strings freed once, each enum also a Java enum, the trace
+	  callback a functional interface.  By hand: Device (AutoCloseable, a
+	  Cleaner for the forgotten), Config, SeatuyaException; pom.xml.  Tested
+	  against tests/fakedev, compiled with -Xlint:all -Werror.
+	- JavaScript and TypeScript: bindings/node/seatuya_ffi.js and its
+	  seatuya_ffi.d.ts are made by genapi, over koffi: every call, the roles
+	  applied, caller strings freed once.  seatuya.js keeps every v1 export
+	  and name, now on koffi (ffi-napi no longer builds on current Node), and
+	  its strings no longer leak; package.json depends on koffi.  New: Device
+	  (refresh, get, set, write in one frame, ping, frames, trace,
+	  fromConfig), SeatuyaError, Config, and seatuya.d.ts.  Tested against
+	  tests/fakedev, and the declarations with tsc --strict.
+	- Ruby: bindings/ruby/seatuya_ffi.rb (module SeatuyaFFI) is made by
+	  genapi: every call, the roles applied, caller strings freed once.
+	  seatuya.rb keeps v1's module, names and attached functions; its
+	  set_value, turn_on, turn_off, status, heartbeat and decode_message no
+	  longer leak their strings.  New: Seatuya::Device (open with a block,
+	  refresh, [], []=, write, ping, frames, trace, from_config),
+	  Seatuya::Error, Seatuya::Config.  Tested against tests/fakedev.
+	- C++ binding (new): bindings/cpp, header-only C++17.  seatuya_gen.hpp
+	  (made by genapi) has the enums as enum classes and the constants as
+	  constexpr; seatuya.hpp is RAII by hand: a move-only device, a config,
+	  seatuya::error, data points as std::map of std::variant, writes in one
+	  frame, frames and the trace.  Tested against tests/fakedev, also under
+	  ASan and UBSan.
+	- seatuya.api: an argument may give its role (out, bytes and len,
+	  buffer and cap, array and count, ctx, frame), so that the bindings
+	  generated from the description know what the C type does not say.
+	- New calls (0.2.0): the handshake a step at a time, for diagnosis
+	  (tuyaprobe): tuya_connect_tcp, tuya_session_begin, tuya_session_end.
+	  With them nothing v1's calls could do is lost to the 0.2.0 interface.
+	- The original calls are part of the API, not deprecated (the author,
+	  2026-12-04; for a day 38 of them were marked deprecated).  seatuya.3
+	  gives the 0.2.0 form beside each.  seatuya.api keeps its deprecated
+	  key, which no call uses now.  libtool's version is 1:0:1 (interfaces added; the soname
+	  is still libseatuya.so.0).
+	- New calls (0.2.0), beside v1's: raw frames and the wire trace.
+	  TUYA_MAX_FRAME, tuya_frame_build, tuya_frame_decode, tuya_send_raw,
+	  tuya_recv_raw, tuya_recv_frame, tuya_readable, tuya_writable, and
+	  tuya_set_trace with its type tuya_trace_fn.  In seatuya.lsp the same,
+	  frames as strings of bytes, and set-trace taking (fn (tx bytes) ...).
+	- New calls (0.2.0), beside v1's: writing data points.  tuya_write_begin,
+	  tuya_write_bool, _int, _str, _double, tuya_write_commit (one CONTROL
+	  frame, the answer kept), tuya_write_abort; tuya_set_bool, _int, _str,
+	  _double for one.  In seatuya.lsp also tuya:write, ((dp value) ...) in
+	  one frame with each value written by its type, and set-dp.
+	- New calls (0.2.0), beside v1's: data points.  tuya_refresh, tuya_ping,
+	  enum tuya_value_type, tuya_dp_count, tuya_dp_index, tuya_dp_id_at,
+	  tuya_dp_type_at, tuya_dp_int_at, tuya_dp_str_at, tuya_status_json.  A
+	  number that is not a whole int32 (2.5, 1e3, 3000000000) is
+	  TUYA_VAL_NUMBER and keeps its text; the core's store had cut it to an
+	  int.  In seatuya.lsp also tuya:dps, ((id value) ...) in newLISP types,
+	  and tuya:dp, one by id.
+	- New calls (0.2.0), beside v1's: handles and connections.
+	  tuya_new, tuya_open, tuya_free; tuya_protocol_parse, tuya_protocol_name,
+	  tuya_set_protocol; the accessors tuya_device_id, tuya_local_key,
+	  tuya_host, tuya_protocol, tuya_session, tuya_socket, tuya_fd;
+	  tuya_connect_port, tuya_connect_resume, tuya_reconnect_rc;
+	  tuya_set_timeout, tuya_set_retry, tuya_timeout, tuya_retry_limit,
+	  tuya_retry_delay, tuya_set_nonblocking, TUYA_DEFAULT_TIMEOUT_MS; and
+	  tuya_set_poll_dps (device22's poll set as ids, not JSON).  The rules
+	  every 0.2.0 call keeps are at the head of their part of seatuya.h.  In
+	  seatuya.lsp under the same names (tuya:new, tuya:open, connect-port ...).
+	- New calls (0.2.0), beside v1's: status codes.  enum tuya_err (TUYA_OK,
+	  and TUYA_ERR_INVAL -1 to TUYA_ERR_AGAIN -13), tuya_errstr (their
+	  words), tuya_errno (a handle's last failure), tuya_abi_version (1).  In
+	  seatuya.lsp: tuya:OK, tuya:ERR_*, abi-version, errstr, errno.
+	- seatuya.lsp read a C bool's whole register, so a false could come back
+	  true (the bits above the bool's byte are the callee's); it reads the
+	  low byte now.  tuya_set_credentials, tuya_build_message, tuya_send and
+	  tuya_receive are imported with their C types, so their -1 is -1 and not
+	  4294967295.  tests/calls.lsp checks both.
+	- seatuya.api takes negative integers and a callback kind.
+	- The export list (src/seatuya.sym) is written by make api from
+	  api/seatuya.api, like the header: the library exports the 48 calls the
+	  header declares and nothing else.  Nine internal helpers of the config
+	  reader (tuya_conf_put, _fail, _fail_parse, _parse_json, _parse_toml,
+	  _strndup, _unquote, _walk_json, _walk_toml) were exported by accident,
+	  never declared in seatuya.h, and are no longer exported.
+	- The build needs a C compiler and nothing else: no C++ compiler, no
+	  tuyapp, jsoncpp, pthreads or OpenSSL, and no fetch-deps.sh.  libseatuya
+	  links libc alone and exports only its tuya_* calls.  OpenSSL is now
+	  optional, used by seatuya-wizard-openssl alone, which is built when it is
+	  there.  make distcheck passes (it could not while tuyapp was fetched).
+	- seatuya is C: v1's calls (seatuya.h) stand on the C core (src/compat.c),
+	  and seatuya.cpp and tuyapp are gone from the library.  The calls keep
+	  their names, arguments and meaning, and the library exports the same 57
+	  names (an export list, src/seatuya.sym, now says which).  One
+	  declaration changed, as decided (POLICIES 3.10): tuya_set_credentials
+	  returns int, 0 or -1, and refuses a local key that is not 16 characters
+	  (an AES-128 key; no device has another), keeping the old credentials.
+	  What changed on the wire, where v1 departed from what devices do
+	  (tests/wire.expected):
+	  - 3.1 answers no longer carry the first byte of the frame's CRC after
+	    the JSON; 3.1 frames are signed with 16 characters of the MD5 digest,
+	    as devices sign, not 24.
+	  - tuya_heartbeat answers: "" (the device's answer is empty).  v1 hung
+	    for ever in 3.1 and 3.3 and returned NULL in 3.4 and 3.5, after three
+	    needless reconnects.
+	  - 3.4 controls carry their "3.4" header.
+	  - A new 3.5 handle has session state 0, as the others do, not 1.
+	  - After tuya_reconnect a 3.1 or 3.3 handle's session is ESTABLISHED (3),
+	    as after tuya_create; v1 said 3 after create and 0 after reconnect for
+	    the same connection.
+	  Every call that returns a JSON string returns NULL when the exchange
+	  failed, and "" when the device answered with nothing: a heartbeat, or a
+	  write that changed nothing, which a device acknowledges and does not
+	  report (v1 retried such a write and then returned NULL).
+	  tuya_get_last_error gives the core's code (0, or a negative TUYA_ERR_*)
+	  where tuyapp gave errno.  The key given to tuya_build_message,
+	  tuya_decode_message and the negotiation calls must be the handle's: the
+	  core keeps one key per handle and refuses another (v1 used it for that
+	  one message).
+	- make fuzz: a libFuzzer target (clang, ASan, UBSan) for everything the
+	  core reads off the network: frame sizes, the four versions' decoders,
+	  the 3.4 and 3.5 negotiation replies and the dps walker, with frames
+	  sealed by the harness so that random bytes get past the CRC, HMAC and
+	  GCM checks.  Two minutes, about 175,000 runs, no fault.
+	- The core is tested against the fake device in every version
+	  (tests/core_wire.sh), which found and fixed four faults: a ping never
+	  succeeded (a heartbeat's empty answer was taken for an ack before the
+	  real answer); a 3.3 empty ack (28 bytes, no ciphertext, as devices send
+	  it) was refused, so every 3.3 write failed; tuya_reconnect_rc lost the
+	  host (copied onto itself); and a frame left over from an earlier request
+	  could be taken for the answer to the next one.
+	- 3.4: once the session is set up, frames are signed with the session key,
+	  as devices expect (tinytuya does the same); the core signed with the local
+	  key, which a device rejects.  Where the wire and any implementation
+	  disagree, the wire wins.
+	- The core receives one whole frame at a time, tuya_recv_frame(d, buf,
+	  cap, minsize), passing over frames shorter than minsize (empty acks), as
+	  v1's tuya_receive meant to; and says without waiting whether a receive
+	  or a send would go at once, tuya_readable and tuya_writable.
+	- The core's socket states are v1's, with v1's values, and change as
+	  tuyapp's did: NO_SUCH_HOST, NO_SOCK_AVAIL or FAILED after a failed
+	  connect, CONNECTED, READY (v1's tuya_set_session_ready), RECEIVING from a
+	  send until its frame comes back, FAILED when the line is lost.  Before,
+	  the core knew only connected or not, and numbered them otherwise.
+	- The core reads back its settings: tuya_timeout, tuya_retry_limit and
+	  tuya_retry_delay (for v1's tuya_get_retry_limit and _delay), and,
+	  internally, whether device22 is on (for v1's tuya_is_device22).
+	- The core writes numbers with fractions: tuya_write_double and
+	  tuya_set_double, as v1's tuya_set_value_float writes them ("%g"), but
+	  always with a decimal point, whatever the program's locale, and refusing
+	  inf and nan, which JSON cannot carry (v1 sends "2,5" under a German
+	  locale, and "inf").
+	- The core reads a byte stream as a stream: a reply split over several
+	  reads is joined, and when one read brings several frames (an empty ack,
+	  the status, a push) each is used in turn, the rest waiting for the next
+	  call (tuya_recv_raw gives those bytes first).  Before, a split reply
+	  failed and every frame after the first in a read was lost.  v1's status
+	  needs this (plan step C3).
+	- The core is linked into libseatuya, unused so far and hidden: the library
+	  exports what it did.  Its calls that clashed with v1's take the
+	  descriptive names decided for them: tuya_connect_port(d, host, port),
+	  tuya_reconnect_rc(d), returning an int code; its int form of
+	  tuya_set_device22 is internal, v1's tuya_set_device22(d, json) with
+	  tuya_set_poll_dps being the public way.  tuya_set_credentials,
+	  tuya_disconnect and tuya_version, which mean the same in both, become
+	  one function each when v1's calls go over the core.
+	- The C core comes in from seatuya2, in src/core: crypto (AES, GCM, HMAC,
+	  SHA-256, MD5, CRC32, vendored or written for it), the frames of protocols
+	  3.1 to 3.5, the device, and the platform layer chosen by configure for the
+	  host.  It is a library of its own for now, tested by its own tests
+	  (test_crypto, test_frame, test_device in make check) and used by the fake
+	  device; it goes under v1's calls step by step.  Its files are ISC.
+	  Vendored md5.c shifted a byte into the sign bit (undefined behaviour,
+	  found by UBSan); fixed as seatuya2 had fixed sha256.c.
+	- include/seatuya.h is generated, from api/seatuya.api, the one description
+	  of the API (seatuya.api(5)), by tools/genapi, whose parser hbnf makes from
+	  grammars/seatuya.api.hbnf.  The description says of each call what its
+	  result is and who owns it, whether it may be NULL, the version it came in
+	  and what it does in a line, for the bindings that are to be generated from
+	  it too.  Change the API there and run make api; make check fails while
+	  the header differs.  The header declares exactly what it did, laid out by
+	  fixed rules.
+	- tuya_version returns configure's version, 0.1.0, which it said was 0.2.0
+	  (as did seatuya.3).  README.md's claims are made true: the library
+	  exports tuyapp's C++ symbols too, it and the wizard need shared
+	  libraries (libstdc++, libcrypto, zlib, libtls), and with tuyapp in it
+	  the library is GPL-3.0-or-later as a whole, though seatuya's own files
+	  are BSD-2-Clause.
+	- make check no longer touches the network, and tests the library on the
+	  wire: tests/fake/fakedev.c is a pretend device in protocols 3.1, 3.3, 3.4
+	  and 3.5 (session negotiation included), and test_wire drives every call
+	  against it, pinning what each returns in tests/wire.expected.
+	  tests/abi.sh pins the header's declarations and the exported symbols.
+	  Known faults of the library, found this way and pinned as they are until
+	  the C core replaces tuyapp: tuya_heartbeat hangs in 3.1 and 3.3 and
+	  always returns NULL in 3.4 and 3.5; 3.1 answers end with a stray byte
+	  (and an answer of two frames carries one between them); 3.4 controls
+	  are sent without their "3.4" header; a write to a closed connection
+	  kills the program with SIGPIPE.
+	- sousctl and sousvide-ramp.lsp read $XDG_CONFIG_HOME/seatuya/seatuya.conf,
+	  TOML (seatuya.conf(5)), instead of the INI file config, which is no longer
+	  read: quote its values and rename it.  A relative XDG_CONFIG_HOME is
+	  ignored.
+	- The wizards read tinytuya.json (tinytuya.json(5)) with a real JSON parser;
+	  a malformed file is now an error with its line and column.
+	- sousctl reads every new target back from the cooker and re-sends it until
+	  the cooker reports it; if it never does, it powers the cooker off and
+	  exits.  Before, a dropped command left the cooker heating to its old
+	  target, which is how restarting at a lower temperature could still see
+	  the water rise.
+	- sousctl takes a lock per device, so a second sousctl (which the cooker
+	  would obey too, fighting over the target) refuses to start; off warns and
+	  is sent anyway.
+	- sousctl guards against controller windup, the likely cause of the runaway
+	  seen with big loads: the target sent to the cooker is never more than
+	  2.0 C above the water, and in a hold, water more than 0.5 C over the
+	  target switches the heater off until it is back.
+	- sousctl peek: status without the lock, for use while a ramp or hold runs.
+	- sousctl powers the cooker off on SIGHUP (terminal or ssh session closed)
+	  as it does on SIGINT and SIGTERM.
+	- sousvide-ramp.lsp and seatuya-wizard.lsp run again: an unbalanced
+	  parenthesis, the protected names args, address and now, parallel let
+	  where letn was needed (also in seatuya.lsp and tuya-devices.lsp), and the
+	  script name read as an option.  TuyaDevice's d:address is now d:host.
+	- libseatuya: tuya_conf_load, tuya_conf_load_tinytuya, tuya_conf_error,
+	  tuya_conf_get, tuya_conf_free; seatuya.lsp: tuya:conf-*.  The parsers are
+	  generated by hbnf from grammars/ (make regen-parsers); hbnf is not needed
+	  to build.
