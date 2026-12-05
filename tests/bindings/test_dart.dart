@@ -59,8 +59,8 @@ Object code(void Function() fn) {
 }
 
 Future<void> main() async {
-  check('version', version(), '0.2.0');
-  check('enum', [TUYA_ERR_TIMEOUT, TuyaProtocol.V35, Proto.v35], [-6, 3, 3]);
+  check('version', tuya_version(), '0.2.0');
+  check('enum', [TUYA_ERR_TIMEOUT, TuyaProtocol.V35], [-6, 3]);
   check('errstr', SeatuyaException(-6).message, tuya_errstr(-6));
   check('a bad version', code(() => Device.open(dev, '127.0.0.1', key, '9.9')), TUYA_ERR_INVAL);
 
@@ -89,17 +89,10 @@ Future<void> main() async {
     d.frameDecode(d.recvFrame(30));
     check('$v frames by hand', d.get(3), 'world');
     check('$v statusJson', d.statusJson?.contains('"world"'), true);
+    d.set(1, false);
+    d.set(2, 7);
     d.close();
     d.close();
-
-    // v1's functions on the same fake
-    final old = create(dev, '127.0.0.1', key, v);
-    check('$v v1 isConnected', isConnected(old), true);
-    check('$v v1 status', status(old)?.contains('"world"'), true);
-    turnOff(old, 1);
-    setValue(old, 2, 7);
-    check('$v v1 getProtocol', getProtocol(old), v == '3.3' ? Proto.v33 : Proto.v35);
-    destroy(old);
     await stop(f);
     check('$v the device received', controls(log),
         ['CONTROL 1=true', 'CONTROL 2=450 3="world"', 'CONTROL 1=false', 'CONTROL 2=7']);

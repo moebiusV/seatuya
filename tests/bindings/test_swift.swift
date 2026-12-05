@@ -54,7 +54,7 @@ func code(_ fn: () throws -> Void) -> Int32 {
     return 0
 }
 
-check("version", Seatuya.version(), "0.2.0")
+check("version", SeatuyaFFI.tuya_version(), "0.2.0")
 check("enum", [SeatuyaFFI.Err.errTimeout.rawValue, SeatuyaFFI.ProtocolEnum.v35.rawValue, SeatuyaFFI.TUYA_PROTO_V35],
       [-6, 3, 3])
 check("errstr", SeatuyaError(SeatuyaFFI.TUYA_ERR_TIMEOUT).err, .errTimeout)
@@ -87,17 +87,11 @@ for v in ["3.3", "3.5"] {
     try! d.frameDecode(try! d.recvFrame(minsize: 30))
     check("\(v) frames by hand", d[3], "world")
     check("\(v) statusJSON", d.statusJSON?.contains("\"world\"") ?? false, true)
+    check("\(v) isConnected", d.isConnected, true)
+    try! d.set(1, false)
+    try! d.set(2, 7)
     d.close()
     d.close()
-
-    // v1's functions, on the same fake
-    let old = Seatuya.create(dev, "127.0.0.1", key, v)!
-    check("\(v) v1 isConnected", Seatuya.isConnected(old), true)
-    check("\(v) v1 status", Seatuya.status(old)?.contains("\"world\"") ?? false, true)
-    _ = Seatuya.turnOff(old, dp: 1)
-    _ = Seatuya.setValue(old, dp: 2, value: 7)
-    check("\(v) v1 getProtocol", Int(Seatuya.getProtocol(old)), v == "3.3" ? Protocol_.v33 : Protocol_.v35)
-    Seatuya.destroy(old)
     stop(f)
     check("\(v) the device received", controls(log),
           ["CONTROL 1=true", #"CONTROL 2=450 3="world""#, "CONTROL 1=false", "CONTROL 2=7"])

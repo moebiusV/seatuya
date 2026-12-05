@@ -2,8 +2,6 @@
 // devices.  It is the idiomatic layer, over seatuya/raw (every C call,
 // made by tools/genapi from api/seatuya.api).
 //
-// The 0.2.0 way:
-//
 //	d, err := seatuya.Open(deviceID, "192.168.1.50", localKey, "3.5")
 //	if err != nil { ... }
 //	defer d.Close()
@@ -13,10 +11,6 @@
 //	k, err := seatuya.FromConfig("sousvide", "") // from seatuya.conf
 //
 // A failed call returns an *Error, whose Code is the TUYA_ERR_* status.
-// v1's functions and methods (Create, Status, TurnOn, SetValue, Destroy
-// and the rest) keep their names and work as before; seatuya(3) gives
-// the newer form of each.
-// The strings they return are now freed (they leaked before).
 //
 // Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 package seatuya
@@ -38,215 +32,15 @@ import (
 	"seatuya/raw"
 )
 
-// ── Enums ──
-type Command int
-
-const (
-	CmdUDP Command = iota
-	CmdAPConfig
-	CmdActive
-	CmdBind
-	CmdRenameGW
-	CmdRenameDevice
-	CmdUnbind
-	CmdControl
-	CmdStatus
-	CmdHeartBeat
-	CmdDPQuery
-	CmdQueryWiFi
-	CmdTokenBind
-	CmdControlNew
-	CmdEnableWiFi
-	_               // 15 gap
-	CmdDPQueryNew   = 16
-	CmdSceneExecute = 17
-	CmdUpdateDPS    = 18
-	CmdUDPNew       = 19
-	CmdAPConfigNew  = 20
-	// ... gaps ...
-	CmdGetLocalTime       = 28
-	CmdWeatherOpen        = 32
-	CmdWeatherData        = 33
-	CmdStateUploadSyn     = 34
-	CmdStateUploadSynRecv = 35
-	CmdHeartBeatStop      = 37
-	CmdStreamTrans        = 38
-	CmdGetWiFiStatus      = 43
-	CmdWiFiConnectTest    = 44
-	CmdGetMAC             = 45
-	CmdGetIRStatus        = 46
-	CmdIRTXTest           = 47
-	CmdLanGWActive        = 240
-	CmdLanSubDevRequest   = 241
-	CmdLanDeleteSubDev    = 242
-	CmdLanReportSubDev    = 243
-	CmdLanScene           = 244
-	CmdLanPubCloudCfg     = 245
-	CmdLanPubAppCfg       = 246
-	CmdLanExportAppCfg    = 247
-	CmdLanPubScenePanel   = 248
-	CmdLanRemoveGW        = 249
-	CmdLanCheckGWUpdate   = 250
-	CmdLanGWUpdate        = 251
-	CmdLanSetGWChannel    = 252
-)
-
-type Protocol int
-
-const (
-	ProtoV31 Protocol = iota
-	ProtoV33
-	ProtoV34
-	ProtoV35
-)
-
-type SessionState int
-
-const (
-	SessionInvalid SessionState = iota
-	SessionStarting
-	SessionFinalizing
-	SessionEstablished
-)
-
-type SocketState int
-
-const (
-	SockNoSuchHost SocketState = iota
-	SockNoSockAvail
-	SockFailed
-	SockDisconnected
-	SockConnecting
-	SockConnected
-	SockReady
-	SockReceiving
-)
-
-// ── Constants ──
-const (
-	DefaultPort       = 6668
-	Bufsize           = 1024
-	DefaultRetryLimit = 5
-	DefaultRetryDelay = 100
-)
-
-// ── Device handle ──
-
-// Device is one device: v1's handle, and the 0.2.0 one.
+// Device is one device, freed by Close (or by the collector).
 type Device struct {
 	handle *C.tuya_device_t
 }
 
 func (d *Device) raw() raw.Device { return raw.Device(unsafe.Pointer(d.handle)) }
 
-// Version returns the library version string.
-func Version() string {
-	return raw.Version()
-}
-
-// Create allocates, connects, and negotiates a session in one call.
-// Open is the newer form.
-func Create(deviceID, address, localKey, version string) (*Device, error) {
-	h := raw.Create(deviceID, address, localKey, version)
-	if h == nil {
-		return nil, fmt.Errorf("tuya_create failed")
-	}
-	return &Device{handle: (*C.tuya_device_t)(unsafe.Pointer(h))}, nil
-}
-
-// Destroy frees the device handle and all resources (as Close does).
-func (d *Device) Destroy() {
-	d.Close()
-}
-
-// ── Credentials ──
-
-func (d *Device) SetCredentials(deviceID, localKey string) {
-	raw.SetCredentials(d.raw(), deviceID, localKey)
-}
-
-func (d *Device) DeviceID() string { return raw.GetDeviceId(d.raw()) }
-func (d *Device) LocalKey() string { return raw.GetLocalKey(d.raw()) }
-func (d *Device) IP() string       { return raw.GetIp(d.raw()) }
-
-// ── Connection ──
-
-func (d *Device) Connect(hostname string) bool { return raw.Connect(d.raw(), hostname) }
-func (d *Device) Disconnect()                  { raw.Disconnect(d.raw()) }
-func (d *Device) IsConnected() bool            { return raw.IsConnected(d.raw()) }
-func (d *Device) Reconnect() bool              { return raw.Reconnect(d.raw()) }
-
-// ── Retry ──
-
-func (d *Device) SetRetryLimit(limit int) { raw.SetRetryLimit(d.raw(), limit) }
-func (d *Device) SetRetryDelay(ms int)    { raw.SetRetryDelay(d.raw(), ms) }
-func (d *Device) RetryLimit() int         { return raw.RetryLimit(d.raw()) }
-func (d *Device) RetryDelay() int         { return raw.RetryDelay(d.raw()) }
-
-// ── Session ──
-
-func (d *Device) NegotiateSession(key string) bool { return raw.NegotiateSession(d.raw(), key) }
-
-// ── State queries ──
-
-func (d *Device) Protocol() Protocol         { return Protocol(raw.GetProtocol(d.raw())) }
-func (d *Device) SessionState() SessionState { return SessionState(raw.GetSessionState(d.raw())) }
-func (d *Device) SocketState() SocketState   { return SocketState(raw.GetSocketState(d.raw())) }
-func (d *Device) LastError() int             { return raw.GetLastError(d.raw()) }
-
-// ── Async ──
-
-func (d *Device) SetAsyncMode(flag bool) { raw.SetAsyncMode(d.raw(), flag) }
-
-// ── High-level round-trip ──
-
-func (d *Device) SetValueBool(dp int, value bool) string {
-	return raw.SetValueBool(d.raw(), dp, value)
-}
-
-func (d *Device) SetValueInt(dp, value int) string {
-	return raw.SetValueInt(d.raw(), dp, value)
-}
-
-func (d *Device) SetValueString(dp int, value string) string {
-	return raw.SetValueString(d.raw(), dp, value)
-}
-
-func (d *Device) SetValueFloat(dp int, value float64) string {
-	return raw.SetValueFloat(d.raw(), dp, value)
-}
-
-func (d *Device) SetValue(dp int, value interface{}) string {
-	switch v := value.(type) {
-	case bool:
-		return d.SetValueBool(dp, v)
-	case int:
-		return d.SetValueInt(dp, v)
-	case float64:
-		return d.SetValueFloat(dp, v)
-	case string:
-		return d.SetValueString(dp, v)
-	default:
-		return d.SetValueString(dp, fmt.Sprint(v))
-	}
-}
-
-func (d *Device) TurnOn(switchDp int) string  { return raw.TurnOn(d.raw(), switchDp) }
-func (d *Device) TurnOff(switchDp int) string { return raw.TurnOff(d.raw(), switchDp) }
-func (d *Device) Status() string              { return raw.Status(d.raw()) }
-func (d *Device) Heartbeat() string           { return raw.Heartbeat(d.raw()) }
-
-// ── device22 ──
-
-func (d *Device) SetDevice22(nullDPSJson string) {
-	cJSON := C.CString(nullDPSJson)
-	defer C.free(unsafe.Pointer(cJSON))
-	C.tuya_set_device22(d.handle, cJSON)
-}
-
-func (d *Device) IsDevice22() bool { return raw.IsDevice22(d.raw()) }
-
-// ── 0.2.0 ──
+// Version is the library's version, "0.2.0".
+func Version() string { return raw.Version() }
 
 // Error is a failed call: Code is its status, a negative TUYA_ERR_*.
 type Error struct {
@@ -353,6 +147,12 @@ func (d *Device) Close() {
 // Handle is the raw handle, for seatuya/raw's calls: the layers stay open.
 func (d *Device) Handle() raw.Device { return d.raw() }
 
+// DeviceID is the device's id.
+func (d *Device) DeviceID() string { return raw.DeviceId(d.raw()) }
+
+// LocalKey is the device's local key.
+func (d *Device) LocalKey() string { return raw.LocalKey(d.raw()) }
+
 // Host is the host it connects to.
 func (d *Device) Host() string { return raw.Host(d.raw()) }
 
@@ -367,6 +167,12 @@ func (d *Device) IsEstablished() bool { return d.Session() == raw.TUYA_SESSION_E
 
 // Fd is the socket, or -1.
 func (d *Device) Fd() int { return raw.Fd(d.raw()) }
+
+// IsConnected says whether the socket is open.
+func (d *Device) IsConnected() bool { return d.Fd() >= 0 }
+
+// Disconnect closes the socket; ReconnectErr opens it again.
+func (d *Device) Disconnect() { raw.Disconnect(d.raw()) }
 
 // ReconnectErr reconnects, with the reason when it cannot.
 func (d *Device) ReconnectErr() error { return check(raw.ReconnectRc(d.raw()), "reconnect") }

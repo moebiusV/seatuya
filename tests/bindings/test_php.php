@@ -8,7 +8,6 @@
 
 declare(strict_types=1);
 
-require_once getenv('BINDINGS') . '/php/Seatuya.php';
 require_once getenv('BINDINGS') . '/php/Device.php';
 
 use Seatuya\Device;
@@ -76,7 +75,6 @@ check('enum', [F\Err::ERR_TIMEOUT->value, F\Protocol::V35->value, F::TUYA_PROTO_
 check('errstr', is_string(F::tuya_errstr(F::TUYA_ERR_TIMEOUT)), true);
 check('a bad version', code(fn () => Device::open(DEV, '127.0.0.1', KEY, '9.9')), F::TUYA_ERR_INVAL);
 
-$frees = 0;
 foreach (['3.3', '3.5'] as $v) {
     $log = "$tmp/fake-php-$v.log";
     check("$v refused", code(fn () => Device::open(DEV, '127.0.0.1', KEY, $v)), F::TUYA_ERR_CONNECT);
@@ -104,18 +102,10 @@ foreach (['3.3', '3.5'] as $v) {
     $d->frameDecode($d->recvFrame(30));
     check("$v frames by hand", $d[3], 'world');
     check("$v statusJson", str_contains((string) $d->statusJson(), '"world"'), true);
+    $d[1] = false;
+    $d[2] = 7;
     $d->close();
     $d->close();
-
-    // v1's static class, on the same fake
-    $old = Seatuya::create(DEV, '127.0.0.1', KEY, $v);
-    check("$v v1 isConnected", Seatuya::isConnected($old), true);
-    $st = Seatuya::status($old);
-    check("$v v1 status is a string", is_string($st) && str_contains($st, '"world"'), true);
-    Seatuya::turnOff($old, 1);
-    Seatuya::setValue($old, 2, 7);
-    check("$v v1 getProtocol", Seatuya::getProtocol($old), $v === '3.3' ? Seatuya::PROTO_V33 : Seatuya::PROTO_V35);
-    Seatuya::destroy($old);
     stop($f);
     check("$v the device received", controls($log),
         ['CONTROL 1=true', 'CONTROL 2=450 3="world"', 'CONTROL 1=false', 'CONTROL 2=7']);

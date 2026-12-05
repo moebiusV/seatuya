@@ -131,10 +131,12 @@ int main()
 			moved.frame_decode(moved.recv_frame(30));
 			check(V + " frames by hand", std::get<std::string>(moved[3]), std::string("world"));
 			check(V + " moved from", d.handle() == nullptr, true);
+			moved.set(1, false);
+			moved.set(2, 7);
 		}
 		stop(pid);
 		check(V + " the device received", controls(log),
-		    std::string("CONTROL 1=true|CONTROL 2=450 3=\"world\"|"));
+		    std::string("CONTROL 1=true|CONTROL 2=450 3=\"world\"|CONTROL 1=false|CONTROL 2=7|"));
 	}
 
 	// the handshake a step at a time, through the C calls under handle()

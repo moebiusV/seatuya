@@ -11,8 +11,7 @@ seatuya_bindings_srcdir = $(seatuya_bindingsdir)/Seatuya
 
 dist_seatuya_bindings_src_DATA = \
 	Seatuya/SeatuyaFFI.swift \
-	Seatuya/Device.swift \
-	Seatuya/Seatuya.swift
+	Seatuya/Device.swift
 
 seatuya_bindings_cdir = $(seatuya_bindingsdir)/CSeatuya
 

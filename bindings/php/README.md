@@ -4,7 +4,7 @@ PHP 8.1 or later with the FFI extension (`php -m | grep FFI`), and
 libseatuya installed; set `SEATUYA_LIB` to use another copy.  FFI must be
 enabled: on the command line `ffi.enable` is `preload` by default, which
 allows it; on a server set `ffi.enable=1`, or preload the binding.
-Composer: `composer.json` here (`seatuya/seatuya`).  Three files:
+Composer: `composer.json` here (`seatuya/seatuya`).  Two files:
 
 - **`SeatuyaFFI.php`, the raw layer**: every call of the C library as a
   static method of `SeatuyaFFI` under its C name, its C declarations for
@@ -19,7 +19,6 @@ Composer: `composer.json` here (`seatuya/seatuya`).  Three files:
   the trace callback is any PHP callable.
 - **`Device.php`, the idiomatic layer**, by hand: `Seatuya\Device`,
   `Seatuya\Config`, `Seatuya\SeatuyaException`.
-- **`Seatuya.php`**: v1's static class `Seatuya`, kept.
 
 ## Usage
 
@@ -41,16 +40,12 @@ the `TUYA_ERR_*` status.  The lower layers stay open: `frameBuild`,
 $frame) => ...)` on the same device, and `handle()` for any call of
 `SeatuyaFFI`.
 
-v1's static class (`Seatuya::create`, `status`, `turnOn`, `setValue`,
-`destroy` and the rest) keeps its names and constants and works as it
-did; seatuya(3) gives
-the newer form of each.  The strings it returns are now freed (a
-`char *` result came back as a pointer before, and `tuya_free_string` was
-given a copy).  `example.php` is a read-only session.
+The constants are the raw layer's (`SeatuyaFFI::TUYA_CMD_DP_QUERY`,
+`SeatuyaFFI\Protocol::V35`).  `example.php` is a read-only session.
 
 ## Tests
 
 `tests/bindings/test_php.php`, run by `make check` when PHP and its FFI
 extension are installed: every file must pass `php -l`, then the test
-drives both layers and v1's class against the pretend device
+drives both layers against the pretend device
 `tests/fakedev` in protocols 3.3 and 3.5.

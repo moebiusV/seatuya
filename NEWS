@@ -18,6 +18,17 @@
   0.2.0 methods (open, refresh, dp, set, write, ping, frames, trace,
   from_config) with StatusError; Config is new.  Tested against
   tests/fakedev.
+- The first-tier bindings and Ada lose their layer of the original calls
+  (the author, 2026-12-04: one API, no duplicates): Python's create,
+  status, turn_on..., Go's Create/Status/TurnOn..., C#'s SeatuyaApi,
+  PHP's Seatuya class, Swift's Seatuya.swift, R's seatuya_r.c, Dart's
+  v1 section and import shim, Ada's package Seatuya (now an empty parent
+  of Seatuya.Devices), and the like in Lua, Node, Perl, Ruby and Rust.
+  Each keeps its generated raw layer and its idiomatic layer; the
+  examples use the idiomatic layer (Ada gains example.adb).  Rust's
+  device_id, local_key and protocol no longer call the original getters.
+  Every test now makes all four writes through the idiomatic layer.  The
+  BSD package lists name exactly the files make install puts in place.
 - The 53 bindings that were never built or tested (Algol 68 to Zig,
   Kotlin among them) are removed (the author, 2026-12-04).  They wrapped
   only the original calls, which the coming single API replaces; each

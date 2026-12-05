@@ -6,7 +6,6 @@
  * (npm install koffi).  Copyright (c) 2026 David Walther.  ISC licence:
  * see COPYING.
  *
- * The 0.2.0 way:
  *   const { Device } = require('./seatuya.js');
  *   const d = new Device(deviceId, '192.168.1.50', localKey, '3.5');
  *   console.log(d.refresh());          // Map { 1 => true, 2 => 450, ... }
@@ -16,102 +15,16 @@
  *   const k = Device.fromConfig('sousvide');   // from seatuya.conf
  *
  * A failed call throws SeatuyaError, whose .code is the TUYA_ERR_* status.
- * v1's functions (create, status, turnOn, setValue, destroy and the rest)
- * keep their names and work as before; seatuya(3) gives the
- * newer form of each.  The strings
- * they return are now freed (they leaked before), and they run on koffi,
- * since ffi-napi no longer builds on current Node.
+ * The raw layer is exported as .ffi; its enums (ffi.Command, ffi.Protocol
+ * and the rest) are the constants.
  */
 
 'use strict';
 
 const F = require('./seatuya_ffi.js');
 
-/* ------------------------------------------------------------------ */
-/*  v1: constants                                                      */
-/* ------------------------------------------------------------------ */
-
-const Command = F.Command;
-const Protocol = F.Protocol;
-const SessionState = F.SessionState;
-const SocketState = F.SocketState;
-
-const DEFAULT_PORT = F.TUYA_DEFAULT_PORT;
-const BUFSIZE = F.TUYA_RECOMMENDED_BUFSIZE;
-const DEFAULT_RETRY_LIMIT = F.TUYA_DEFAULT_RETRY_LIMIT;
-const DEFAULT_RETRY_DELAY_MS = F.TUYA_DEFAULT_RETRY_DELAY_MS;
-
-/* ------------------------------------------------------------------ */
-/*  v1: functions, kept by name                                        */
-/* ------------------------------------------------------------------ */
-
+/** the library's version, "0.2.0" */
 function version() { return F.tuya_version(); }
-function create(deviceId, address, localKey, ver) { return F.tuya_create(deviceId, address, localKey, ver); }
-function alloc(ver) { return F.tuya_alloc(ver); }
-function destroy(dev) { F.tuya_destroy(dev); }
-function connect(dev, hostname) { return Boolean(F.tuya_connect(dev, hostname)); }
-function disconnect(dev) { F.tuya_disconnect(dev); }
-function reconnect(dev) { return Boolean(F.tuya_reconnect(dev)); }
-function setCredentials(dev, deviceId, localKey) { F.tuya_set_credentials(dev, deviceId, localKey); }
-function getDeviceId(dev) { return F.tuya_get_device_id(dev); }
-function getLocalKey(dev) { return F.tuya_get_local_key(dev); }
-function getIp(dev) { return F.tuya_get_ip(dev); }
-function setRetryLimit(dev, limit) { F.tuya_set_retry_limit(dev, limit); }
-function setRetryDelay(dev, delayMs) { F.tuya_set_retry_delay(dev, delayMs); }
-function getRetryLimit(dev) { return F.tuya_get_retry_limit(dev); }
-function getRetryDelay(dev) { return F.tuya_get_retry_delay(dev); }
-function negotiateSession(dev, key) { return Boolean(F.tuya_negotiate_session(dev, key)); }
-function negotiateSessionStart(dev, key) { return Boolean(F.tuya_negotiate_session_start(dev, key)); }
-function negotiateSessionFinalize(dev, buf, key) { return Boolean(F.tuya_negotiate_session_finalize(dev, buf, key)); }
-function getProtocol(dev) { return F.tuya_get_protocol(dev); }
-function getSessionState(dev) { return F.tuya_get_session_state(dev); }
-function getSocketState(dev) { return F.tuya_get_socket_state(dev); }
-function getLastError(dev) { return F.tuya_get_last_error(dev); }
-function setAsyncMode(dev, flag) { F.tuya_set_async_mode(dev, Boolean(flag)); }
-function isSocketReadable(dev) { return Boolean(F.tuya_is_socket_readable(dev)); }
-function isSocketWritable(dev) { return Boolean(F.tuya_is_socket_writable(dev)); }
-function setSessionReady(dev) { return Boolean(F.tuya_set_session_ready(dev)); }
-
-function buildMessage(dev, cmd, payload, key) {
-  const [n, frame] = F.tuya_build_message(dev, cmd, payload, key);
-  return n > 0 ? frame : null;
-}
-
-function decodeMessage(dev, buf, key) { return F.tuya_decode_message(dev, buf, key); }
-function generatePayload(dev, cmd, deviceId, datapoints) {
-  return F.tuya_generate_payload(dev, cmd, deviceId, datapoints || '');
-}
-function send(dev, buf) { return F.tuya_send(dev, buf); }
-
-function receive(dev, maxsize, minsize) {
-  const [n, buf] = F.tuya_receive(dev, maxsize || BUFSIZE, minsize || 0);
-  return n > 0 ? buf : null;
-}
-
-function setValue(dev, dp, value) {
-  switch (typeof value) {
-    case 'boolean':
-      return F.tuya_set_value_bool(dev, dp, value);
-    case 'number':
-      if (Number.isInteger(value))
-        return F.tuya_set_value_int(dev, dp, value);
-      return F.tuya_set_value_float(dev, dp, value);
-    default:
-      return F.tuya_set_value_string(dev, dp, String(value));
-  }
-}
-
-function turnOn(dev, switchDp) { return F.tuya_turn_on(dev, switchDp || 1); }
-function turnOff(dev, switchDp) { return F.tuya_turn_off(dev, switchDp || 1); }
-function status(dev) { return F.tuya_status(dev); }
-function heartbeat(dev) { return F.tuya_heartbeat(dev); }
-function setDevice22(dev, nullDpsJson) { F.tuya_set_device22(dev, nullDpsJson || null); }
-function isDevice22(dev) { return Boolean(F.tuya_is_device22(dev)); }
-function isConnected(dev) { return Boolean(F.tuya_is_connected(dev)); }
-
-/* ------------------------------------------------------------------ */
-/*  0.2.0                                                              */
-/* ------------------------------------------------------------------ */
 
 /** a call failed: .code is its status, a negative TUYA_ERR_* */
 class SeatuyaError extends Error {
@@ -315,66 +228,7 @@ class Device {
 /* ------------------------------------------------------------------ */
 
 module.exports = {
-  // v1: constants
-  Command,
-  Protocol,
-  SessionState,
-  SocketState,
-  DEFAULT_PORT,
-  BUFSIZE,
-  DEFAULT_RETRY_LIMIT,
-  DEFAULT_RETRY_DELAY_MS,
-  // v1: lifecycle
   version,
-  create,
-  alloc,
-  destroy,
-  // v1: credentials
-  setCredentials,
-  getDeviceId,
-  getLocalKey,
-  getIp,
-  // v1: connection
-  connect,
-  disconnect,
-  isConnected,
-  reconnect,
-  setRetryLimit,
-  setRetryDelay,
-  getRetryLimit,
-  getRetryDelay,
-  // v1: session negotiation
-  negotiateSession,
-  negotiateSessionStart,
-  negotiateSessionFinalize,
-  // v1: state queries
-  getProtocol,
-  getSessionState,
-  getSocketState,
-  getLastError,
-  // v1: async mode
-  setAsyncMode,
-  isSocketReadable,
-  isSocketWritable,
-  setSessionReady,
-  // v1: low-level
-  buildMessage,
-  decodeMessage,
-  generatePayload,
-  send,
-  receive,
-  // v1: high-level
-  setValue,
-  turnOn,
-  turnOff,
-  status,
-  heartbeat,
-  // v1: device22
-  setDevice22,
-  isDevice22,
-  // v1: the raw library (now koffi's)
-  _lib: F.lib,
-  // 0.2.0
   ffi: F,
   Err: F.Err,
   ValueType: F.ValueType,

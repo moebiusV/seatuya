@@ -104,7 +104,6 @@ csharp_() {
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$bnd/csharp/SeatuyaFFI.g.cs" />
-    <Compile Include="$bnd/csharp/Seatuya.cs" />
     <Compile Include="$bnd/csharp/Device.cs" />
     <Compile Include="$src/bindings/TestCSharp.cs" />
   </ItemGroup>
@@ -138,7 +137,7 @@ lang go go go_
 
 # PHP: the FFI extension, enabled for this run; every file must lint clean
 php_() {
-	for f in SeatuyaFFI.php Seatuya.php Device.php example.php; do
+	for f in SeatuyaFFI.php Device.php example.php; do
 		php -l "$BINDINGS/php/$f" >/dev/null || { echo "php -l: $f"; return 1; }
 	done
 	php -d ffi.enable=1 "$srcdir/bindings/test_php.php"
@@ -189,17 +188,17 @@ else
 	lang perl perl perl_
 fi
 
-# R: the glue (v1's and the generated) built with R CMD SHLIB, warnings
-# as errors, then the test sourcing seatuya.R as v1 did
+# R: the generated glue built with R CMD SHLIB, warnings as errors, then
+# the test sourcing seatuya.R, then the package
 r_() {
 	rd="$TMPDIR_BIND/r"
-	mkdir -p "$rd" && cp "$BINDINGS/r/seatuya_ffi.c" "$BINDINGS/r/seatuya_r.c" "$rd/" || return 1
+	mkdir -p "$rd" && cp "$BINDINGS/r/seatuya_ffi.c" "$rd/" || return 1
 	(cd "$rd" && PKG_CPPFLAGS="-I$TMPDIR_BIND/inc -I$TMPDIR_BIND/inc/seatuya" \
 	    PKG_CFLAGS="-Wall -Wextra -Werror -Wno-unused-parameter" \
 	    PKG_LIBS="$SEATUYA_LIB -Wl,-rpath,$LIBDIR" \
-	    R CMD SHLIB -o seatuya_r.so seatuya_ffi.c seatuya_r.c) > "$rd/build.log" 2>&1 ||
+	    R CMD SHLIB -o seatuya.so seatuya_ffi.c) > "$rd/build.log" 2>&1 ||
 	    { cat "$rd/build.log"; return 1; }
-	Rscript "$srcdir/bindings/test_r.R" "$BINDINGS" "$rd/seatuya_r.so" || return 1
+	Rscript "$srcdir/bindings/test_r.R" "$BINDINGS" "$rd/seatuya.so" || return 1
 	# and as a package: mkpkg.sh, R CMD INSTALL, library(seatuya)
 	sh "$BINDINGS/r/mkpkg.sh" -m 'seatuya test <test@localhost>' "$rd/pkg" &&
 	    mkdir -p "$rd/lib" || return 1
@@ -208,7 +207,7 @@ r_() {
 	    R CMD INSTALL --no-test-load -l "$rd/lib" "$rd/pkg" > "$rd/install.log" 2>&1 ||
 	    { cat "$rd/install.log"; return 1; }
 	Rscript -e "library(seatuya, lib.loc = '$rd/lib')" \
-	    -e 'stopifnot(tuya_version() == "0.2.0", seatuya_ffi$tuya_version() == "0.2.0",
+	    -e 'stopifnot(seatuya_ffi$tuya_version() == "0.2.0",
 	                 seatuya_protocol("3.5") == seatuya_ffi$TUYA_PROTO_V35)' \
 	    -e 'cat("PASS: the package\n")'
 }
@@ -227,14 +226,14 @@ dart_() {
 }
 lang dart dart dart_
 
-# Ada: GNAT, every warning an error; the Seatuya package of the original calls, the
-# generated Seatuya_FFI and Seatuya.Devices, built with the test
+# Ada: GNAT, every warning an error; the generated Seatuya_FFI and
+# Seatuya.Devices, built with the test and with example.adb
 ada_() {
 	ad="$TMPDIR_BIND/ada"
 	mkdir -p "$ad" && cp "$BINDINGS/ada/"*.ad[sb] "$srcdir/bindings/test_ada.adb" "$ad/" || return 1
 	(cd "$ad" && gnatmake -q -gnat2012 -gnatwa -gnatwe test_ada.adb \
 	    -largs "$SEATUYA_LIB" -Wl,-rpath,"$LIBDIR" &&
-	    gnatmake -q -gnat2012 seatuya_test.adb \
+	    gnatmake -q -gnat2012 -gnatwa -gnatwe example.adb \
 	    -largs "$SEATUYA_LIB" -Wl,-rpath,"$LIBDIR") || return 1
 	"$ad/test_ada"
 }

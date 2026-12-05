@@ -64,7 +64,7 @@ local function code(fn, ...)
 end
 
 check("version", seatuya.version(), "0.2.0")
-check("enum", { F.Err.ERR_TIMEOUT, F.Protocol.V35, F.TUYA_PROTO_V35, seatuya.Protocol.V35 }, { -6, 3, 3, 3 })
+check("enum", { F.Err.ERR_TIMEOUT, F.Protocol.V35, F.TUYA_PROTO_V35 }, { -6, 3, 3 })
 check("errstr", tostring(setmetatable({ code = -6 }, seatuya.Error)), F.tuya_errstr(-6))
 check("a bad version", code(seatuya.open, DEV, "127.0.0.1", KEY, "9.9"), F.TUYA_ERR_INVAL)
 
@@ -94,17 +94,10 @@ for _, v in ipairs({ "3.3", "3.5" }) do
   d:frame_decode(d:recv_frame(30))
   check(v .. " frames by hand", d:get(3), "world")
   check(v .. " status_json", (d:status_json() or ""):find('"world"', 1, true) ~= nil, true)
+  d:set(1, false)
+  d:set(2, 7)
   d:close()
   d:close()
-
-  -- v1's functions, on the same fake
-  local old = seatuya.create(DEV, "127.0.0.1", KEY, v)
-  check(v .. " v1 is_connected", seatuya.is_connected(old), true)
-  check(v .. " v1 status", (seatuya.status(old) or ""):find('"world"', 1, true) ~= nil, true)
-  seatuya.turn_off(old, 1)
-  seatuya.set_value(old, 2, 7)
-  check(v .. " v1 get_protocol", seatuya.get_protocol(old), v == "3.3" and seatuya.Protocol.V33 or seatuya.Protocol.V35)
-  seatuya.destroy(old)
   stop(f)
   check(v .. " the device received", controls(log),
     { "CONTROL 1=true", 'CONTROL 2=450 3="world"', "CONTROL 1=false", "CONTROL 2=7" })

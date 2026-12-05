@@ -1,6 +1,6 @@
 #!/bin/sh
 # mkpkg.sh -m 'NAME <ADDRESS>' DIR -- lay out the R package seatuya in
-# DIR from the files beside this script (they stay where v1 had them), for
+# DIR from the files beside this script, for
 #   R CMD INSTALL DIR      or      R CMD build DIR
 # R will not install a package whose maintainer has no mail address, and
 # none is kept in the source: -m gives the one to write into DESCRIPTION.
@@ -25,7 +25,7 @@ mkdir -p "$1/R" "$1/src"
 sed "s|^Maintainer: .*|Maintainer: $maint|" "$here/DESCRIPTION" > "$1/DESCRIPTION"
 cp "$here/NAMESPACE" "$1/"
 cp "$here/seatuya_ffi.R" "$here/seatuya.R" "$1/R/"
-cp "$here/seatuya_ffi.c" "$here/seatuya_r.c" "$here/Makevars" "$1/src/"
+cp "$here/seatuya_ffi.c" "$here/Makevars" "$1/src/"
 # the licence (ISC), from the source tree, or as it is written there
 if [ -f "$here/../../COPYING" ]; then
 	cp "$here/../../COPYING" "$1/"

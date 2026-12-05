@@ -36,18 +36,18 @@ status.  The lower layers stay open: `frameBuild`, `sendRaw`, `recvFrame`,
 `handle` for any call of `ffi` (the raw layer, exported as
 `require('./seatuya.js').ffi`).
 
-v1's functions (`create`, `status`, `turnOn`, `setValue`, `destroy` and
-the rest) keep their names and work as they did; they now run on koffi
-(ffi-napi no longer builds on current Node), and the strings they return
-are freed.  seatuya(3) gives the newer form of
-each.
+The constants are the raw layer's enums and `TUYA_*` values
+(`ffi.Command.DP_QUERY`, `ffi.TUYA_PROTO_V35`); `Err`, `ValueType` and
+`MAX_FRAME` are exported here too.  `example.js` is a read-only session:
+it opens the device named in `TUYA_CONF_NAME` from seatuya.conf (or the
+one `TUYA_DEVICE_ID`, `TUYA_IP`, `TUYA_LOCAL_KEY` and `TUYA_VERSION`
+name), prints its data points and closes it.
 
 ## Tests
 
 `tests/bindings/test_node.js`, run by `make check` when Node and koffi are
 installed (`npm install` here, or koffi on `NODE_PATH`), drives both
 layers against the pretend device `tests/fakedev` in protocols 3.3 and
-3.5, and counts that every string the library hands over is freed exactly
-once.  When `typescript` and `@types/node` are installed here too, `make
+3.5.  When `typescript` and `@types/node` are installed here too, `make
 check` also type-checks `tests/bindings/test_node_types.ts` against both
 declaration files with `tsc --strict`.

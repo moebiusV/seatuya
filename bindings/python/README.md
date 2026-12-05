@@ -35,12 +35,8 @@ status (`seatuya.Err`).  The lower layers stay open: `d.frame_build`,
 `d.send_raw`, `d.recv_frame`, `d.frame_decode` and `d.trace(fn)` on the
 same device, and `d.handle` for any call of `seatuya_ffi`.
 
-v1's functions (`create`, `status`, `turn_on`, `set_value`, `destroy` and
-the rest) still work as they did; seatuya(3) gives the newer form of each.
-
 ## Tests
 
 `tests/bindings/test_python.py`, run by `make check` when `python3` is
 installed, drives both layers against the pretend device `tests/fakedev`
-in protocols 3.3 and 3.5, and checks that every string the library hands
-over is freed exactly once.
+in protocols 3.3 and 3.5.

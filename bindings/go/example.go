@@ -1,34 +1,51 @@
 //go:build ignore
 
-// example.go -- the Go binding, read-only: go run example.go.
+// example.go -- the Go binding, read-only: go run example.go.  It opens
+// the device [sousvide] of seatuya.conf (or the device TUYA_DEVICE_ID at
+// TUYA_IP, with TUYA_LOCAL_KEY and TUYA_VERSION, when TUYA_IP is set),
+// prints its data points and closes it.
+// Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 package main
 
 import (
 	"fmt"
 	"os"
-	seatuya "seatuya"
+	"sort"
+
+	"seatuya"
 )
 
 func main() {
-	deviceID := envOr("TUYA_DEVICE_ID", "0123456789abcdef01234567")
-	localKey := envOr("TUYA_LOCAL_KEY", "0123456789abcdef")
-	ip := envOr("TUYA_IP", "192.168.1.100")
-	ver := envOr("TUYA_VERSION", "3.4")
-
 	fmt.Println("seatuya version:", seatuya.Version())
 
-	dev, err := seatuya.Create(deviceID, ip, localKey, ver)
+	var d *seatuya.Device
+	var err error
+	if ip, ok := os.LookupEnv("TUYA_IP"); ok {
+		d, err = seatuya.Open(os.Getenv("TUYA_DEVICE_ID"), ip, os.Getenv("TUYA_LOCAL_KEY"),
+			envOr("TUYA_VERSION", "3.3"))
+	} else {
+		d, err = seatuya.FromConfig(envOr("TUYA_CONF_NAME", "sousvide"), "")
+	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ERROR:", err)
+		fmt.Fprintln(os.Stderr, "example:", err)
 		os.Exit(1)
 	}
-	defer dev.Destroy()
+	defer d.Close()
 
-	fmt.Println("Connected:", dev.IsConnected())
-	fmt.Println("turn_on:", dev.TurnOn(1))
-	fmt.Println("status:", dev.Status())
-	fmt.Println("turn_off:", dev.TurnOff(1))
-	fmt.Println("Done.")
+	fmt.Printf("device %s at %s, protocol %s\n", d.DeviceID(), d.Host(), d.ProtocolName())
+	dps, err := d.Refresh()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "example:", err)
+		return
+	}
+	ids := make([]int, 0, len(dps))
+	for dp := range dps {
+		ids = append(ids, dp)
+	}
+	sort.Ints(ids)
+	for _, dp := range ids {
+		fmt.Printf("dp %d: %v\n", dp, dps[dp])
+	}
 }
 
 func envOr(key, fallback string) string {

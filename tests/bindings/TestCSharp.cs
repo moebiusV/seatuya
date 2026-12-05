@@ -108,20 +108,9 @@ public static class TestCSharp
                 d.SendRaw(d.FrameBuild(SeatuyaFFI.TUYA_CMD_DP_QUERY));
                 d.FrameDecode(d.RecvFrame(30));
                 Check($"{v} frames by hand", d[3], "world");
+                d[1] = false;
+                d[2] = 7;
             }
-
-            // v1's SeatuyaApi, on the same fake
-#pragma warning disable CS0618
-            using (var dev = SeatuyaApi.Create(DEV, "127.0.0.1", KEY, v)!)
-            {
-                Check($"{v} v1 IsConnected", SeatuyaApi.IsConnected(dev), true);
-                Check($"{v} v1 IsDevice22", SeatuyaApi.IsDevice22(dev), false);
-                Check($"{v} v1 status", SeatuyaApi.Status(dev)?.Contains("\"world\""), true);
-                SeatuyaApi.TurnOff(dev, 1);
-                SeatuyaApi.SetValueInt(dev, 2, 7);
-                Check($"{v} v1 protocol", SeatuyaApi.GetProtocol(dev), v == "3.3" ? TuyaProtocol.V33 : TuyaProtocol.V35);
-            }
-#pragma warning restore CS0618
             Stop(f);
             Check($"{v} the device received", Controls(log),
                   new[] { "CONTROL 1=true", "CONTROL 2=450 3=\"world\"", "CONTROL 1=false", "CONTROL 2=7" });

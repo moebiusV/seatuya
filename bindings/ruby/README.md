@@ -33,14 +33,8 @@ status.  The lower layers stay open: `frame_build`, `send_raw`,
 `recv_frame`, `frame_decode` and `trace { |sent, frame| ... }` on the same
 device, and `handle` for any call of `SeatuyaFFI`.
 
-v1's module functions (`Seatuya.create`, `status`, `turn_on`, `set_value`,
-`destroy` and the rest) work as they did, and the strings they return are
-now freed; seatuya(3) gives
-the newer form of each.
-
 ## Tests
 
 `tests/bindings/test_ruby.rb`, run by `make check` when Ruby and the ffi
 gem are installed, drives both layers against the pretend device
-`tests/fakedev` in protocols 3.3 and 3.5, and counts that every string the
-library hands over is freed exactly once.
+`tests/fakedev` in protocols 3.3 and 3.5.

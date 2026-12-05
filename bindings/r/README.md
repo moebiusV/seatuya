@@ -4,10 +4,10 @@ R 4.0 or later with its development headers (`r-base-dev` / `R-devel`), a
 C compiler, and libseatuya installed.  The binding is C glue called with
 `.Call`, built either way:
 
-- **Sourced, as v1 was:**
-  `R CMD SHLIB -o seatuya_r.so seatuya_r.c seatuya_ffi.c -lseatuya`
+- **Sourced:**
+  `R CMD SHLIB -o seatuya.so seatuya_ffi.c -lseatuya`
   (add `-I` for where `seatuya/seatuya.h` is), then in R
-  `source("seatuya.R"); seatuya.init("seatuya_r.so")`, which also
+  `source("seatuya.R"); seatuya.init("seatuya.so")`, which also
   sources `seatuya_ffi.R` from beside `seatuya.R`.
 - **As a package:** `sh mkpkg.sh -m 'NAME <ADDRESS>' DIR` lays it out in
   DIR (R will not install a package without a maintainer's mail address,
@@ -32,8 +32,7 @@ The layers:
   once, and a handle never freed is freed when R collects it.  The trace
   callback is an R function, kept with its handle while it is set; an
   error in it is reported and goes no further.
-- **`seatuya.R`**: v1's functions and constants, kept, and the
-  idiomatic layer.
+- **`seatuya.R`, the idiomatic layer**, written by hand over it.
 
 ## Usage
 
@@ -60,16 +59,12 @@ frame) ...)` on the same device, and `d$handle()` for any call of
 `seatuya_ffi`.  `seatuya_config(path)` reads seatuya.conf(5):
 `$get(table, key)`, `$close()`.
 
-v1's functions (`tuya_create`, `tuya_status`, `tuya_turn_on`,
-`tuya_set_value`, `tuya_destroy` and the rest), its constants
-(`TUYA_CMD`, `TUYA_PROTO`, `TUYA_SESSION`, `TUYA_SOCKET`, `TUYA_CONST`)
-and `seatuya.init` keep their names and work as they did; seatuya(3) gives the newer form of each.  `example.R` is
-a read-only session.
+`seatuya.init` loads the glue when the files are sourced rather than
+installed.  `example.R` is a read-only session.
 
 ## Tests
 
 `tests/bindings/test_r.R`, run by `make check` when R is installed: the
 glue is built with `-Wall -Wextra -Werror`, the test drives both layers
-and v1's functions against the pretend device `tests/fakedev`, in
-protocols 3.3 and 3.5, then the package is laid out, installed and
+against the pretend device `tests/fakedev`, in protocols 3.3 and 3.5, then the package is laid out, installed and
 loaded.

@@ -8,7 +8,6 @@ dist_seatuya_bindings_DATA = \
 	NAMESPACE \
 	Makevars \
 	seatuya.R \
-	seatuya_r.c \
 	seatuya_ffi.R \
 	seatuya_ffi.c \
 	example.R

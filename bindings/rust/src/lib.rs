@@ -5,17 +5,14 @@
 // handle and frees it when dropped.  Copyright (c) 2026 David Walther.
 // ISC licence: see COPYING.
 //
-// The 0.2.0 way:
 //   use seatuya::{Device, Protocol, Value};
 //   let d = Device::open(device_id, "192.168.1.50", local_key, Protocol::V35)?;
 //   let dps = d.refresh()?;                          // BTreeMap<u16, Value>
 //   d.set(1, true)?;                                 // one data point
 //   d.write(&[(1, Value::from(true)), (2, Value::from(500))])?;  // one frame
 //
-// A failed 0.2.0 call gives a StatusError, whose code() is the TUYA_ERR_*
-// status; it converts into Error, so ? works in either.  v1's methods
-// (create, status, turn_on, set_value_int and the rest) work as before;
-// seatuya(3) gives the newer form of each.
+// A failed call gives a StatusError, whose code() is the TUYA_ERR_*
+// status; it converts into Error, so ? works in either.
 
 pub mod sys;
 
@@ -26,7 +23,7 @@ use std::os::raw::{c_char, c_int, c_uchar, c_void};
 use std::ptr;
 
 // sys::Err is not brought in: it would hide Result's Err
-pub use sys::ValueType;
+pub use sys::{Command, Protocol, SessionState, SocketState, ValueType};
 
 // ── Error types ──
 #[derive(Debug)]
@@ -52,7 +49,7 @@ impl std::error::Error for Error {}
 
 type Result<T> = std::result::Result<T, Error>;
 
-/// A 0.2.0 call failed: code() is its status, a negative TUYA_ERR_*.
+/// A call failed: code() is its status, a negative TUYA_ERR_*.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StatusError {
     code: i32,
@@ -89,54 +86,13 @@ fn check(rc: c_int, what: &str) -> Status<c_int> {
 }
 
 // ── Helpers ──
-unsafe fn consume_str(ptr: *mut c_char) -> Option<String> {
-    if ptr.is_null() { return None; }
-    let s = CStr::from_ptr(ptr).to_string_lossy().into_owned();
-    sys::tuya_free_string(ptr);
-    Some(s)
-}
-
 unsafe fn to_str(ptr: *const c_char) -> Option<String> {
     if ptr.is_null() { return None; }
     Some(CStr::from_ptr(ptr).to_string_lossy().into_owned())
 }
 
 // ── Constants ──
-pub const DEFAULT_PORT: i32 = sys::TUYA_DEFAULT_PORT;
-pub const BUFSIZE: usize = sys::TUYA_RECOMMENDED_BUFSIZE as usize;
-pub const DEFAULT_RETRY_LIMIT: i32 = sys::TUYA_DEFAULT_RETRY_LIMIT;
-pub const DEFAULT_RETRY_DELAY: i32 = sys::TUYA_DEFAULT_RETRY_DELAY_MS;
 pub const MAX_FRAME: usize = sys::TUYA_MAX_FRAME as usize;
-
-// v1's enums, with v1's names
-#[repr(i32)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Command { Udp = 0, ApConfig = 1, Active = 2, Bind = 3, RenameGw = 4,
-    RenameDevice = 5, Unbind = 6, Control = 7, Status = 8, HeartBeat = 9,
-    DpQuery = 10, QueryWifi = 11, TokenBind = 12, ControlNew = 13,
-    EnableWifi = 14, DpQueryNew = 16, SceneExecute = 17, UpdateDps = 18,
-    UdpNew = 19, ApConfigNew = 20, GetLocalTime = 28, WeatherOpen = 32,
-    WeatherData = 33, StateUploadSyn = 34, StateUploadSynRecv = 35,
-    HeartBeatStop = 37, StreamTrans = 38, GetWifiStatus = 43,
-    WifiConnectTest = 44, GetMac = 45, GetIrStatus = 46, IrTxRxTest = 47,
-    LanGwActive = 240, LanSubDevRequest = 241, LanDeleteSubDev = 242,
-    LanReportSubDev = 243, LanScene = 244, LanPubCloudCfg = 245,
-    LanPubAppCfg = 246, LanExportAppCfg = 247, LanPubScenePanel = 248,
-    LanRemoveGw = 249, LanCheckGwUpdate = 250, LanGwUpdate = 251,
-    LanSetGwChannel = 252 }
-
-#[repr(i32)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Protocol { V31 = 0, V33 = 1, V34 = 2, V35 = 3 }
-
-#[repr(i32)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SessionState { Invalid = 0, Starting = 1, Finalizing = 2, Established = 3 }
-
-#[repr(i32)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SocketState { NoSuchHost = 0, NoSockAvail = 1, Failed = 2, Disconnected = 3,
-    Connecting = 4, Connected = 5, Ready = 6, Receiving = 7 }
 
 impl Protocol {
     /// "3.1", "3.3", "3.4" or "3.5"
@@ -144,19 +100,8 @@ impl Protocol {
         let c = CString::new(s)?;
         let mut p: sys::tuya_protocol = 0;
         check(unsafe { sys::tuya_protocol_parse(c.as_ptr(), &mut p) }, &format!("protocol {:?}", s))?;
-        Ok(match p { 0 => Protocol::V31, 1 => Protocol::V33, 2 => Protocol::V34, _ => Protocol::V35 })
+        Ok(Protocol::from_i32(p).unwrap_or(Protocol::V35))
     }
-}
-
-fn session_state(v: c_int) -> SessionState {
-    match v { 1 => SessionState::Starting, 2 => SessionState::Finalizing,
-              3 => SessionState::Established, _ => SessionState::Invalid }
-}
-
-fn socket_state(v: c_int) -> SocketState {
-    match v { 0 => SocketState::NoSuchHost, 1 => SocketState::NoSockAvail, 2 => SocketState::Failed,
-              4 => SocketState::Connecting, 5 => SocketState::Connected, 6 => SocketState::Ready,
-              7 => SocketState::Receiving, _ => SocketState::Disconnected }
 }
 
 /// A data point's value.  Json is the JSON text of a list or object;
@@ -230,8 +175,6 @@ unsafe extern "C" fn trampoline(ctx: *mut c_void, tx: c_int, buf: *const c_uchar
 impl Device {
     fn wrap(handle: *mut sys::tuya_device_t) -> Device { Device { handle, trace: None } }
 
-    // ---- 0.2.0 ----
-
     /// A handle, not connected.
     pub fn new(p: Protocol) -> Status<Device> {
         let mut h = ptr::null_mut();
@@ -268,14 +211,26 @@ impl Device {
         Ok(())
     }
 
+    pub fn disconnect(&self) { unsafe { sys::tuya_disconnect(self.handle) } }
+
     pub fn reconnect_rc(&self) -> Status<()> {
         check(unsafe { sys::tuya_reconnect_rc(self.handle) }, "reconnect")?;
         Ok(())
     }
 
     pub fn host(&self) -> Option<String> { unsafe { to_str(sys::tuya_host(self.handle)) } }
-    pub fn session(&self) -> SessionState { session_state(unsafe { sys::tuya_session(self.handle) }) }
-    pub fn socket(&self) -> SocketState { socket_state(unsafe { sys::tuya_socket(self.handle) }) }
+    pub fn device_id(&self) -> Option<String> { unsafe { to_str(sys::tuya_device_id(self.handle)) } }
+    pub fn local_key(&self) -> Option<String> { unsafe { to_str(sys::tuya_local_key(self.handle)) } }
+    pub fn protocol(&self) -> Protocol {
+        Protocol::from_i32(unsafe { sys::tuya_protocol(self.handle) }).unwrap_or(Protocol::V35)
+    }
+    pub fn session(&self) -> SessionState {
+        SessionState::from_i32(unsafe { sys::tuya_session(self.handle) }).unwrap_or(SessionState::Invalid)
+    }
+    pub fn socket(&self) -> SocketState {
+        SocketState::from_i32(unsafe { sys::tuya_socket(self.handle) }).unwrap_or(SocketState::Disconnected)
+    }
+    pub fn is_connected(&self) -> bool { self.fd() >= 0 }
     pub fn fd(&self) -> isize { unsafe { sys::tuya_fd(self.handle) } }
     pub fn errno(&self) -> i32 { unsafe { sys::tuya_errno(self.handle) } }
     pub fn timeout(&self) -> i32 { unsafe { sys::tuya_timeout(self.handle) } }
@@ -401,120 +356,10 @@ impl Device {
     /// The raw handle, for seatuya::sys's calls: the layers stay open.
     pub fn handle(&self) -> *mut sys::tuya_device_t { self.handle }
 
-    // ---- v1 (seatuya(3) gives the newer form of each) ----
-
+    /// The library's version, "0.2.0".
     pub fn version() -> String {
-        unsafe { CStr::from_ptr(sys::tuya_version()).to_string_lossy().into_owned() }
+        unsafe { to_str(sys::tuya_version()) }.unwrap_or_default()
     }
-
-    pub fn create(device_id: &str, address: &str, local_key: &str, version: &str) -> Result<Self> {
-        let c_id = CString::new(device_id)?;
-        let c_addr = CString::new(address)?;
-        let c_key = CString::new(local_key)?;
-        let c_ver = CString::new(version)?;
-        let handle = unsafe {
-            sys::tuya_create(c_id.as_ptr(), c_addr.as_ptr(), c_key.as_ptr(), c_ver.as_ptr())
-        };
-        if handle.is_null() {
-            return Err(Error::Lib("tuya_create failed".into()));
-        }
-        Ok(Device::wrap(handle))
-    }
-
-    pub fn alloc(version: &str) -> Result<Self> {
-        let c_ver = CString::new(version)?;
-        let handle = unsafe { sys::tuya_alloc(c_ver.as_ptr()) };
-        if handle.is_null() {
-            return Err(Error::Lib("tuya_alloc failed".into()));
-        }
-        Ok(Device::wrap(handle))
-    }
-
-    pub fn set_credentials(&self, device_id: &str, local_key: &str) -> Result<()> {
-        let c_id = CString::new(device_id)?;
-        let c_key = CString::new(local_key)?;
-        unsafe { sys::tuya_set_credentials(self.handle, c_id.as_ptr(), c_key.as_ptr()); }
-        Ok(())
-    }
-
-    pub fn device_id(&self) -> Option<String> { unsafe { to_str(sys::tuya_get_device_id(self.handle)) } }
-    pub fn local_key(&self) -> Option<String> { unsafe { to_str(sys::tuya_get_local_key(self.handle)) } }
-    pub fn ip(&self) -> Option<String> { unsafe { to_str(sys::tuya_get_ip(self.handle)) } }
-
-    pub fn connect(&self, hostname: &str) -> Result<bool> {
-        let c_host = CString::new(hostname)?;
-        Ok(unsafe { sys::tuya_connect(self.handle, c_host.as_ptr()) })
-    }
-
-    pub fn disconnect(&self) { unsafe { sys::tuya_disconnect(self.handle); } }
-    pub fn is_connected(&self) -> bool { unsafe { sys::tuya_is_connected(self.handle) } }
-    pub fn reconnect(&self) -> bool { unsafe { sys::tuya_reconnect(self.handle) } }
-
-    pub fn set_retry_limit(&self, limit: i32) { unsafe { sys::tuya_set_retry_limit(self.handle, limit); } }
-    pub fn set_retry_delay(&self, ms: i32) { unsafe { sys::tuya_set_retry_delay(self.handle, ms); } }
-    pub fn retry_limit(&self) -> i32 { unsafe { sys::tuya_get_retry_limit(self.handle) } }
-    pub fn retry_delay(&self) -> i32 { unsafe { sys::tuya_get_retry_delay(self.handle) } }
-
-    pub fn negotiate_session(&self, key: &str) -> Result<bool> {
-        let c_key = CString::new(key)?;
-        Ok(unsafe { sys::tuya_negotiate_session(self.handle, c_key.as_ptr()) })
-    }
-
-    pub fn protocol(&self) -> Protocol {
-        match unsafe { sys::tuya_get_protocol(self.handle) } {
-            0 => Protocol::V31, 1 => Protocol::V33, 2 => Protocol::V34, _ => Protocol::V35,
-        }
-    }
-    pub fn session_state(&self) -> SessionState { session_state(unsafe { sys::tuya_get_session_state(self.handle) }) }
-    pub fn socket_state(&self) -> SocketState { socket_state(unsafe { sys::tuya_get_socket_state(self.handle) }) }
-    pub fn last_error(&self) -> i32 { unsafe { sys::tuya_get_last_error(self.handle) } }
-    pub fn set_async_mode(&self, flag: bool) { unsafe { sys::tuya_set_async_mode(self.handle, flag); } }
-
-    // High-level round-trip
-    pub fn set_value_bool(&self, dp: i32, value: bool) -> Option<String> {
-        unsafe { consume_str(sys::tuya_set_value_bool(self.handle, dp, value)) }
-    }
-
-    pub fn set_value_int(&self, dp: i32, value: i32) -> Option<String> {
-        unsafe { consume_str(sys::tuya_set_value_int(self.handle, dp, value)) }
-    }
-
-    pub fn set_value_string(&self, dp: i32, value: &str) -> Option<String> {
-        let c_val = CString::new(value).ok()?;
-        unsafe { consume_str(sys::tuya_set_value_string(self.handle, dp, c_val.as_ptr())) }
-    }
-
-    pub fn set_value_float(&self, dp: i32, value: f64) -> Option<String> {
-        unsafe { consume_str(sys::tuya_set_value_float(self.handle, dp, value)) }
-    }
-
-    pub fn turn_on(&self, switch_dp: i32) -> Option<String> {
-        unsafe { consume_str(sys::tuya_turn_on(self.handle, switch_dp)) }
-    }
-
-    pub fn turn_off(&self, switch_dp: i32) -> Option<String> {
-        unsafe { consume_str(sys::tuya_turn_off(self.handle, switch_dp)) }
-    }
-
-    pub fn status(&self) -> Option<String> {
-        unsafe { consume_str(sys::tuya_status(self.handle)) }
-    }
-
-    pub fn heartbeat(&self) -> Option<String> {
-        unsafe { consume_str(sys::tuya_heartbeat(self.handle)) }
-    }
-
-    pub fn set_device22(&self, null_dps_json: &str) -> Result<()> {
-        let c_json = CString::new(null_dps_json)?;
-        unsafe { sys::tuya_set_device22(self.handle, c_json.as_ptr()); }
-        Ok(())
-    }
-
-    pub fn is_device22(&self) -> bool {
-        unsafe { sys::tuya_is_device22(self.handle) }
-    }
-
-    pub fn as_ptr(&self) -> *mut c_void { self.handle as *mut c_void }
 }
 
 impl Drop for Device {

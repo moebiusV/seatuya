@@ -6,8 +6,8 @@ Author: David Walther [aut, cre, cph]
 Maintainer: David Walther <given to mkpkg.sh -m>
 Description: R binding of libseatuya, which speaks the Tuya local protocol
     (3.1 to 3.5) to Tuya devices on the local network: a generated raw
-    layer of every call (seatuya_ffi), v1's functions, and devices as
-    objects (seatuya_open, seatuya_from_config).
+    layer of every call (seatuya_ffi), and devices as objects
+    (seatuya_open, seatuya_from_config).
 License: ISC + file COPYING
 SystemRequirements: libseatuya 0.2.0 or later
 Encoding: UTF-8

@@ -14,7 +14,7 @@ void main() {
   final ip = env['TUYA_IP'] ?? '192.168.1.50';
   final ver = env['TUYA_VERSION'] ?? '3.4';
 
-  stdout.writeln('seatuya version: ${version()}');
+  stdout.writeln('seatuya version: ${tuya_version()}');
   final d = Device.open(deviceId, ip, localKey, ver);
   try {
     final dps = d.refresh();

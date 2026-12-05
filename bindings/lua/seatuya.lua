@@ -12,9 +12,7 @@
 --
 -- A failed call raises a seatuya.Error, a table whose code is the
 -- TUYA_ERR_* status (tostring gives the message); pcall catches it.
--- v1's functions (create, status, turn_on, set_value, destroy and the
--- rest) and its tables keep their names and work as they did; seatuya(3)
--- gives the newer form of each.  The raw layer is seatuya.ffi.
+-- The raw layer, every call under its C name, is seatuya.ffi.
 --
 -- Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 
@@ -24,80 +22,8 @@ local F = require("seatuya_ffi")
 local M = {}
 M.ffi = F
 
--- ---- v1 ----
-
+-- the library's version, "0.2.0"
 function M.version() return F.tuya_version() end
-function M.create(device_id, address, local_key, ver)
-  return F.tuya_create(device_id, address, local_key, ver)
-end
-function M.alloc(ver) return F.tuya_alloc(ver) end
-function M.destroy(dev) F.tuya_destroy(dev) end
-function M.set_credentials(dev, device_id, local_key) F.tuya_set_credentials(dev, device_id, local_key) end
-function M.get_device_id(dev) return F.tuya_get_device_id(dev) end
-function M.get_local_key(dev) return F.tuya_get_local_key(dev) end
-function M.get_ip(dev) return F.tuya_get_ip(dev) end
-function M.connect(dev, hostname) return F.tuya_connect(dev, hostname) end
-function M.disconnect(dev) F.tuya_disconnect(dev) end
-function M.is_connected(dev) return F.tuya_is_connected(dev) end
-function M.reconnect(dev) return F.tuya_reconnect(dev) end
-function M.set_retry_limit(dev, limit) F.tuya_set_retry_limit(dev, limit) end
-function M.set_retry_delay(dev, ms) F.tuya_set_retry_delay(dev, ms) end
-function M.get_retry_limit(dev) return F.tuya_get_retry_limit(dev) end
-function M.get_retry_delay(dev) return F.tuya_get_retry_delay(dev) end
-function M.negotiate_session(dev, key) return F.tuya_negotiate_session(dev, key) end
-function M.get_protocol(dev) return F.tuya_get_protocol(dev) end
-function M.get_session_state(dev) return F.tuya_get_session_state(dev) end
-function M.get_socket_state(dev) return F.tuya_get_socket_state(dev) end
-function M.get_last_error(dev) return F.tuya_get_last_error(dev) end
-function M.set_async_mode(dev, flag) F.tuya_set_async_mode(dev, flag) end
-
-function M.build_message(dev, cmd, payload, key)
-  local n, frame = F.tuya_build_message(dev, cmd, payload, key)
-  if n > 0 then return frame end
-  return nil
-end
-
-function M.decode_message(dev, buf, key) return F.tuya_decode_message(dev, buf, key) end
-
-function M.generate_payload(dev, cmd, device_id, datapoints)
-  return F.tuya_generate_payload(dev, cmd, device_id, datapoints or "")
-end
-
-function M.send_frame(dev, buf) return F.tuya_send(dev, buf) end
-
-function M.receive_frame(dev, maxsize, minsize)
-  local n, frame = F.tuya_receive(dev, maxsize or 1024, minsize or 0)
-  if n > 0 then return frame end
-  return nil
-end
-
-function M.set_value(dev, dp, value)
-  if type(value) == "boolean" then
-    return F.tuya_set_value_bool(dev, dp, value)
-  elseif type(value) == "number" then
-    if value == math.floor(value) then
-      return F.tuya_set_value_int(dev, dp, value)
-    end
-    return F.tuya_set_value_float(dev, dp, value)
-  end
-  return F.tuya_set_value_string(dev, dp, tostring(value))
-end
-
-function M.turn_on(dev, switch_dp) return F.tuya_turn_on(dev, switch_dp or 1) end
-function M.turn_off(dev, switch_dp) return F.tuya_turn_off(dev, switch_dp or 1) end
-function M.status(dev) return F.tuya_status(dev) end
-function M.heartbeat(dev) return F.tuya_heartbeat(dev) end
-function M.set_device22(dev, null_dps_json) F.tuya_set_device22(dev, null_dps_json) end
-function M.is_device22(dev) return F.tuya_is_device22(dev) end
-
-M.Command = F.Command
-M.Protocol = F.Protocol
-M.SessionState = F.SessionState
-M.SocketState = F.SocketState
-M.DEFAULT_PORT = F.TUYA_DEFAULT_PORT
-M.BUFSIZE = F.TUYA_RECOMMENDED_BUFSIZE
-
--- ---- 0.2.0 ----
 
 -- a failed call: code is its status, a negative TUYA_ERR_*
 local Error = {}

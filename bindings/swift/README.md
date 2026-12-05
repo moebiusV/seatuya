@@ -26,8 +26,6 @@ The package (`Package.swift`) has two targets:
     for itself, as the Go binding does).
   - `Seatuya/Device.swift`, the idiomatic layer, by hand: `Device`,
     `Config`, `SeatuyaError`, `DPValue`.
-  - `Seatuya/Seatuya.swift`: v1's `Seatuya` functions, `Command`,
-    `Protocol_`, `DEFAULT_PORT` and `BUFSIZE`, kept.
 
 ## Usage
 
@@ -49,16 +47,9 @@ status (`err` gives it as `SeatuyaFFI.Err`).  The lower layers stay open:
 frame in ... }` on the same device, and `handle` for any call of
 `SeatuyaFFI`.
 
-v1's functions (`Seatuya.create`, `status`, `turnOn`, `setValue`,
-`destroy` and the rest) keep their names and work as they did; seatuya(3) gives the newer form of each.  Two things changed:
-- they no longer `dlopen` the library at run time (and `SEATUYA_LIB` is
-  not read): the module links it, as any Swift package links a C library;
-- `setValue` sends an `Int` as a number (v1 matched only `Int32`, so a
-  plain integer went as a string).
-
-v1's file moved from `seatuya.swift` to `Seatuya/Seatuya.swift`, where
-the package needs it.  `example.swift` is a read-only session, built with
-the package's sources.
+The module links the library, as any Swift package links a C library
+(`SEATUYA_LIB` is not read).  `example.swift` is a read-only session,
+built with the package's sources.
 
 ## Tests
 
@@ -66,5 +57,5 @@ the package's sources.
 installed:
 - the library must build with no warning in language modes 5 and 6;
 - `swift build` must build the package;
-- then the test drives both layers and v1's functions against the
-  pretend device `tests/fakedev`, in protocols 3.3 and 3.5.
+- then the test drives both layers against the pretend device
+  `tests/fakedev`, in protocols 3.3 and 3.5.

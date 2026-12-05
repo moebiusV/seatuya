@@ -8,7 +8,7 @@
  * pointer tagged with its type, freed by its finalizer unless its free
  * call has cleared it; a string the caller must free is copied and
  * freed here; bytes and buffers are raw vectors.  R CMD SHLIB, with
- * -lseatuya, builds it (with seatuya_r.c, v1's glue, beside it).
+ * -lseatuya, builds it.
  */
 #include <stdbool.h>
 #include <stdint.h>

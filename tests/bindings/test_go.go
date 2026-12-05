@@ -121,18 +121,10 @@ func main() {
 		must(d.FrameDecode(in))
 		got, _ = d.Get(3)
 		check(v+" frames by hand", got, "world")
+		must(d.Set(1, false))
+		must(d.Set(2, 7))
 		d.Close()
 		d.Close()
-
-		// v1's functions, on the same fake
-		old, err := seatuya.Create(dev, "127.0.0.1", key, v)
-		must(err)
-		check(v+" v1 IsConnected", old.IsConnected(), true)
-		check(v+" v1 status", strings.Contains(old.Status(), `"world"`), true)
-		old.TurnOff(1)
-		old.SetValue(2, 7)
-		check(v+" v1 Protocol", old.Protocol() == seatuya.Protocol(map[string]int{"3.3": 1, "3.5": 3}[v]), true)
-		old.Destroy()
 		stop(f)
 		check(v+" the device received", controls(log),
 			[]string{"CONTROL 1=true", `CONTROL 2=450 3="world"`, "CONTROL 1=false", "CONTROL 2=7"})

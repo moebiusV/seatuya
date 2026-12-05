@@ -40,15 +40,15 @@ A failed call returns a `*seatuya.Error`, whose `Code` is the
 []byte))` on the same device, and `Handle()` for any call of
 `seatuya/raw`.
 
-v1's functions and methods (`Create`, `Status`, `TurnOn`, `SetValue`,
-`Destroy` and the rest) keep their names and work as they did; seatuya(3)
-gives the newer form of each.  The strings they return are now freed (they leaked
-before).  `example.go` is a read-only session: `go run example.go`.
+`example.go` is a read-only session: `go run example.go` opens the
+device `[sousvide]` of seatuya.conf (or the one `TUYA_DEVICE_ID`,
+`TUYA_IP`, `TUYA_LOCAL_KEY` and `TUYA_VERSION` name), prints its data
+points and closes it.
 
 ## Tests
 
 `tests/bindings/test_go.go`, run by `make check` when Go is installed, is
 built in a module of its own that points `seatuya` at this directory;
 `gofmt` and `go vet` must find nothing in the binding, and the test drives
-both layers and v1's methods against the pretend device `tests/fakedev`
+both layers against the pretend device `tests/fakedev`
 in protocols 3.3 and 3.5.

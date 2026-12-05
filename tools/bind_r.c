@@ -341,7 +341,7 @@ bind_rc(struct out *o, const struct api *a, char *err, size_t errlen)
 	    " * pointer tagged with its type, freed by its finalizer unless its free\n"
 	    " * call has cleared it; a string the caller must free is copied and\n"
 	    " * freed here; bytes and buffers are raw vectors.  R CMD SHLIB, with\n"
-	    " * -lseatuya, builds it (with seatuya_r.c, v1's glue, beside it).\n"
+	    " * -lseatuya, builds it.\n"
 	    " */\n"
 	    "#include <stdbool.h>\n"
 	    "#include <stdint.h>\n"

@@ -26,19 +26,6 @@ def check(name, got, want):
         failed += 1
 
 
-# every string the library gives the caller to free is freed once: count
-frees = []
-_free = ffi.lib.tuya_free_string
-
-
-def counting_free(p):
-    frees.append(p)
-    _free(p)
-
-
-ffi.lib.tuya_free_string = counting_free
-
-
 def fake(version, log):
     p = subprocess.Popen([os.environ["FAKEDEV"], "-v", version, "-k", KEY, "-i", DEV,
                           "-l", log, "-t", "60", "-s", '{"1":false,"2":-5,"3":"hello","4":2.5}'],
@@ -90,19 +77,10 @@ for v in ("3.3", "3.5"):
         d.send_raw(frame)
         d.frame_decode(d.recv_frame(30))
         check(f"{v} frames by hand", d[3], "world")
+        check(f"{v} status_json", '"world"' in (d.status_json or ""), True)
+        d[1] = False
+        d[2] = 7
     check(f"{v} closed", d.handle, None)
-
-    # v1's functions, on the same fake
-    dev = seatuya.create(DEV, "127.0.0.1", KEY, v)
-    check(f"{v} v1 create", bool(dev), True)
-    before = len(frees)
-    s = seatuya.status(dev)
-    check(f"{v} v1 status", '"world"' in (s or ""), True)
-    seatuya.turn_off(dev, 1)
-    seatuya.set_value(dev, 2, 7)
-    check(f"{v} v1 strings freed once each", len(frees) - before, 3)
-    check(f"{v} v1 freed no pointer twice", len(set(frees)) <= len(frees), True)
-    seatuya.destroy(dev)
     stop(p)
     with open(log) as f:
         lines = [x.split(None, 1)[1].strip() for x in f if " CONTROL " in x]

@@ -10,63 +10,9 @@ export type Pointer = ffi.Pointer;
 /** a data point's value as the device gave it */
 export type Value = boolean | number | string | object | null;
 
-// ---- v1: constants
-export const Command: typeof ffi.Command;
-export const Protocol: typeof ffi.Protocol;
-export const SessionState: typeof ffi.SessionState;
-export const SocketState: typeof ffi.SocketState;
-export const DEFAULT_PORT: number;
-export const BUFSIZE: number;
-export const DEFAULT_RETRY_LIMIT: number;
-export const DEFAULT_RETRY_DELAY_MS: number;
-
-// ---- v1: functions (seatuya(3) gives the newer form of each)
+/** the library's version, "0.2.0" */
 export function version(): string;
-/** the newer form: new Device() */
-export function create(deviceId: string, address: string, localKey: string, version: string): Pointer | null;
-/** the newer form: new Device(..., { connect: false }) */
-export function alloc(version: string): Pointer | null;
-/** the newer form: Device.close() */
-export function destroy(dev: Pointer | null): void;
-export function setCredentials(dev: Pointer, deviceId: string, localKey: string): void;
-export function getDeviceId(dev: Pointer): string | null;
-export function getLocalKey(dev: Pointer): string | null;
-export function getIp(dev: Pointer): string | null;
-export function connect(dev: Pointer, hostname: string): boolean;
-export function disconnect(dev: Pointer): void;
-export function isConnected(dev: Pointer): boolean;
-export function reconnect(dev: Pointer): boolean;
-export function setRetryLimit(dev: Pointer, limit: number): void;
-export function setRetryDelay(dev: Pointer, delayMs: number): void;
-export function getRetryLimit(dev: Pointer): number;
-export function getRetryDelay(dev: Pointer): number;
-export function negotiateSession(dev: Pointer, key: string): boolean;
-export function negotiateSessionStart(dev: Pointer, key: string): boolean;
-export function negotiateSessionFinalize(dev: Pointer, buf: Buffer | Uint8Array, key: string): boolean;
-export function getProtocol(dev: Pointer): number;
-export function getSessionState(dev: Pointer): number;
-export function getSocketState(dev: Pointer): number;
-export function getLastError(dev: Pointer): number;
-export function setAsyncMode(dev: Pointer, flag: boolean): void;
-export function isSocketReadable(dev: Pointer): boolean;
-export function isSocketWritable(dev: Pointer): boolean;
-export function setSessionReady(dev: Pointer): boolean;
-export function buildMessage(dev: Pointer, cmd: number, payload: string | null, key: string | null): Buffer | null;
-export function decodeMessage(dev: Pointer, buf: Buffer | Uint8Array, key: string | null): string | null;
-export function generatePayload(dev: Pointer, cmd: number, deviceId: string, datapoints?: string): string | null;
-export function send(dev: Pointer, buf: Buffer | Uint8Array): number;
-export function receive(dev: Pointer, maxsize?: number, minsize?: number): Buffer | null;
-export function setValue(dev: Pointer, dp: number, value: boolean | number | string): string | null;
-export function turnOn(dev: Pointer, switchDp?: number): string | null;
-export function turnOff(dev: Pointer, switchDp?: number): string | null;
-export function status(dev: Pointer): string | null;
-export function heartbeat(dev: Pointer): string | null;
-export function setDevice22(dev: Pointer, nullDpsJson?: string | null): void;
-export function isDevice22(dev: Pointer): boolean;
-/** the library, as koffi loaded it */
-export const _lib: unknown;
 
-// ---- 0.2.0
 /** the raw layer: every C call under its C name */
 export { ffi };
 export const Err: typeof ffi.Err;

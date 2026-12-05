@@ -28,11 +28,6 @@ function check(name, got, want) {
   }
 }
 
-// every string the library gives the caller to free is freed once: count
-const frees = [];
-const realFree = F.c.tuya_free_string;
-F.c.tuya_free_string = (p) => { frees.push(F.koffi.address(p)); realFree(p); };
-
 function fake(version, log) {
   const p = spawn(process.env.FAKEDEV, ['-v', version, '-k', KEY, '-i', DEV, '-l', log, '-t', '60',
     '-s', '{"1":false,"2":-5,"3":"hello","4":2.5}'], { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -54,7 +49,7 @@ function code(fn) {
 
 async function main() {
   check('version', seatuya.version(), '0.2.0');
-  check('enum', [seatuya.Err.ERR_TIMEOUT, seatuya.Protocol.V35], [-6, 3]);
+  check('enum', [seatuya.Err.ERR_TIMEOUT, F.Protocol.V35], [-6, 3]);
   check('a bad version throws', code(() => new seatuya.Device(DEV, '127.0.0.1', KEY, '9.9')), F.TUYA_ERR_INVAL);
 
   for (const v of ['3.3', '3.5']) {
@@ -78,18 +73,10 @@ async function main() {
     d.sendRaw(d.frameBuild(F.TUYA_CMD_DP_QUERY));
     d.frameDecode(d.recvFrame(30));
     check(`${v} frames by hand`, d.get(3), 'world');
+    d.set(1, false);
+    d.set(2, 7);
     d.close();
     d.close();
-
-    // v1's functions, on the same fake
-    const dev = seatuya.create(DEV, '127.0.0.1', KEY, v);
-    check(`${v} v1 isConnected`, seatuya.isConnected(dev), true);
-    const before = frees.length;
-    check(`${v} v1 status`, String(seatuya.status(dev)).includes('"world"'), true);
-    seatuya.turnOff(dev, 1);
-    seatuya.setValue(dev, 2, 7);
-    check(`${v} v1 strings freed once each`, frees.length - before, 3);
-    seatuya.destroy(dev);
     await stop(f);
     check(`${v} the device received`, controls(log),
       ['CONTROL 1=true', 'CONTROL 2=450 3="world"', 'CONTROL 1=false', 'CONTROL 2=7']);

@@ -18,14 +18,6 @@ def check(name, got, want)
   end
 end
 
-# every string the library gives the caller to free is freed once: count
-FREES = []
-orig = SeatuyaFFI.method(:c_tuya_free_string)
-SeatuyaFFI.define_singleton_method(:c_tuya_free_string) do |p|
-  FREES << p.address
-  orig.call(p)
-end
-
 def fake(version, log)
   io = IO.popen([ENV.fetch('FAKEDEV'), '-v', version, '-k', KEY, '-i', DEV, '-l', log, '-t', '60',
                  '-s', '{"1":false,"2":-5,"3":"hello","4":2.5}'])
@@ -77,17 +69,10 @@ end
     d.send_raw(d.frame_build(SeatuyaFFI::TUYA_CMD_DP_QUERY))
     d.frame_decode(d.recv_frame(30))
     check("#{v} frames by hand", d[3], 'world')
+    check("#{v} status_json", d.status_json.to_s.include?('"world"'), true)
+    d[1] = false
+    d[2] = 7
   end
-
-  # v1's module functions, on the same fake
-  dev = Seatuya.create(DEV, '127.0.0.1', KEY, v)
-  check("#{v} v1 create", dev.nil?, false)
-  before = FREES.size
-  check("#{v} v1 status", Seatuya.status(dev).to_s.include?('"world"'), true)
-  Seatuya.turn_off(dev, 1)
-  Seatuya.set_value(dev, 2, 7)
-  check("#{v} v1 strings freed once each", FREES.size - before, 3)
-  Seatuya.destroy(dev)
   stop(f)
   check("#{v} the device received", controls(log),
         ['CONTROL 1=true', 'CONTROL 2=450 3="world"', 'CONTROL 1=false', 'CONTROL 2=7'])

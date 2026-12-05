@@ -17,9 +17,8 @@ get` fetches nothing.  A package, `seatuya`, with two libraries:
   last argument, 4096 by default) and returned as a `Uint8List`; an array
   is a `List<int>`; a string the caller must free is copied and freed for
   you; the trace callback is a Dart function, kept while it is set.
-- **`lib/seatuya.dart`**: v1's functions and constants, kept, and the
-  idiomatic layer, `Device`, `Config` and `SeatuyaException`; it exports
-  the raw layer too.
+- **`lib/seatuya.dart`, the idiomatic layer**: `Device`, `Config` and
+  `SeatuyaException`; it exports the raw layer too.
 
 ## Usage
 
@@ -44,17 +43,12 @@ back decoded.  A `Device` not closed is freed when it is collected (a
 `recvFrame`, `frameDecode` and `trace((sent, frame) { ... })` on the same
 device, and `d.handle` for any call of `seatuya_ffi.dart`.
 
-v1's functions (`create`, `status`, `turnOn`, `setValue`, `destroy` and
-the rest) and constants (`Command`, `Proto`, `defaultPort` and the rest)
-keep their names; seatuya(3) gives the newer form
-of each.  v1's file did not compile (it used `package:ffi` without
-importing it); it now does, and `seatuya.dart` where v1 had it exports the
-library, so `import 'seatuya.dart'` still works.  `example.dart` is a
-read-only session.
+`example.dart` is a read-only session: it opens the device, prints its
+data points and closes it.
 
 ## Tests
 
 `tests/bindings/test_dart.dart`, run by `make check` when Dart is
 installed: the package is analysed with `dart analyze --fatal-infos`,
-then the test drives both layers and v1's functions against the pretend
+then the test drives both layers against the pretend
 device `tests/fakedev`, in protocols 3.3 and 3.5.

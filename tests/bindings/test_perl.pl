@@ -63,7 +63,7 @@ sub code {
 }
 
 check('version', Seatuya::version(), '0.2.0');
-check('enum', [SeatuyaFFI::TUYA_ERR_TIMEOUT, $SeatuyaFFI::Protocol{V35}, Seatuya::PROTO_V35], [-6, 3, 3]);
+check('enum', [SeatuyaFFI::TUYA_ERR_TIMEOUT, $SeatuyaFFI::Protocol{V35}, SeatuyaFFI::TUYA_PROTO_V35], [-6, 3, 3]);
 check('errstr', "" . Seatuya::Error->new(-6), SeatuyaFFI::tuya_errstr(-6));
 check('a bad version', code(sub { Seatuya::Device->open($DEV, '127.0.0.1', $KEY, '9.9') }),
     SeatuyaFFI::TUYA_ERR_INVAL);
@@ -94,19 +94,10 @@ for my $v ('3.3', '3.5') {
     $d->frame_decode($d->recv_frame(30));
     check("$v frames by hand", $d->get(3), 'world');
     check("$v status_json", (($d->status_json // '') =~ /"world"/) ? 1 : 0, 1);
+    $d->set(1 => Seatuya::false);
+    $d->set(2 => 7);
     $d->close;
     $d->close;
-
-    # v1's functions, and its C functions, on the same fake
-    my $old = Seatuya::create($DEV, '127.0.0.1', $KEY, $v);
-    check("$v v1 is_connected", Seatuya::is_connected($old) ? 1 : 0, 1);
-    check("$v v1 status", ((Seatuya::status($old) // '') =~ /"world"/) ? 1 : 0, 1);
-    Seatuya::turn_off($old, 1);
-    Seatuya::set_value($old, 2, 7);
-    check("$v v1 Seatuya::tuya_get_protocol", Seatuya::tuya_get_protocol($old),
-        $v eq '3.3' ? Seatuya::PROTO_V33 : Seatuya::PROTO_V35);
-    check("$v v1 Seatuya::tuya_status is a string", ((Seatuya::tuya_status($old) // '') =~ /"7"|: ?7/) ? 1 : 0, 1);
-    Seatuya::destroy($old);
     stop($f);
     check("$v the device received", controls($log),
         ['CONTROL 1=true', 'CONTROL 2=450 3="world"', 'CONTROL 1=false', 'CONTROL 2=7']);

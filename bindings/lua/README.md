@@ -17,9 +17,10 @@ LuaJIT 2.1 (its `ffi` library), and libseatuya installed; set
   while it is set and freed when it is replaced.  None of these wrappers
   is compiled by the JIT, since a C call that calls back into Lua must not
   be made from compiled code.
-- **`seatuya.lua`, the module**: v1's functions and tables, kept, and the
-  idiomatic layer, `seatuya.open`, `seatuya.from_config`, `seatuya.Device`,
-  `seatuya.Config` and `seatuya.Error`.  `seatuya.ffi` is the raw layer.
+- **`seatuya.lua`, the idiomatic layer**: `seatuya.open`,
+  `seatuya.from_config`, `seatuya.Device`, `seatuya.Config`,
+  `seatuya.Error` and `seatuya.version()`.  `seatuya.ffi` is the raw
+  layer.
 
 ## Usage
 
@@ -43,15 +44,12 @@ its text.  The lower layers stay open: `frame_build`, `send_raw`,
 `recv_frame`, `frame_decode` and `trace(function(sent, frame) ... end)`
 on the same device, and `d:handle()` for any call of `seatuya.ffi`.
 
-v1's functions (`seatuya.create`, `status`, `turn_on`, `set_value`,
-`destroy` and the rest) and its tables (`Command`, `Protocol`,
-`SessionState`, `SocketState`, `DEFAULT_PORT`, `BUFSIZE`) keep their
-names and work as they did; seatuya(3) gives the newer form of each.  The C declarations moved from
-seatuya.lua to seatuya_ffi.lua, so the two cannot clash.  `example.lua`
-is a read-only session.
+The constants and enums (`Err`, `Command`, `Protocol`, `SessionState`,
+`SocketState`) are the raw layer's: `seatuya.ffi.TUYA_CMD_DP_QUERY`,
+`seatuya.ffi.Protocol.V35`.  `example.lua` is a read-only session.
 
 ## Tests
 
 `tests/bindings/test_lua.lua`, run by `make check` when LuaJIT is
-installed: both layers and v1's functions against the pretend device
-`tests/fakedev`, in protocols 3.3 and 3.5.
+installed: both layers against the pretend device `tests/fakedev`, in
+protocols 3.3 and 3.5.

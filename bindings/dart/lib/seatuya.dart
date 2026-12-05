@@ -12,10 +12,7 @@
 //   final k = Device.fromConfig('sousvide');   // from seatuya.conf
 //
 // A failed call throws a SeatuyaException, whose code is the TUYA_ERR_*
-// status.  v1's functions and constants keep their names and work as
-// they were written to (v1's file did not compile: it used package:ffi
-// without importing it); seatuya(3) gives the newer form of each.
-//
+// status.
 //
 // Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 
@@ -29,69 +26,6 @@ import 'dart:typed_data';
 import 'seatuya_ffi.dart';
 
 export 'seatuya_ffi.dart';
-
-// ---- v1 ----
-
-// ── Constants ──
-class Command { static const control = 7, dpQuery = 10, heartBeat = 9, controlNew = 13, dpQueryNew = 16, status = 8; }
-const defaultPort = 6668, bufsize = 1024, defaultRetryLimit = 5, defaultRetryDelay = 100;
-class Proto { static const v31 = 0, v33 = 1, v34 = 2, v35 = 3; }
-
-// v1's handles are Pointer<Void>
-Pointer<TuyaDevice> _d(Pointer<Void> dev) => dev.cast<TuyaDevice>();
-
-String version() => tuya_version() ?? '';
-
-Pointer<Void> create(String deviceId, String address, String localKey, String ver) =>
-    tuya_create(deviceId, address, localKey, ver).cast<Void>();
-
-Pointer<Void> alloc(String ver) => tuya_alloc(ver).cast<Void>();
-void destroy(Pointer<Void> dev) => tuya_destroy(_d(dev));
-
-void setCredentials(Pointer<Void> dev, String id, String key) => tuya_set_credentials(_d(dev), id, key);
-
-String getDeviceId(Pointer<Void> dev) => tuya_get_device_id(_d(dev)) ?? '';
-String getLocalKey(Pointer<Void> dev) => tuya_get_local_key(_d(dev)) ?? '';
-String getIp(Pointer<Void> dev) => tuya_get_ip(_d(dev)) ?? '';
-
-bool doConnect(Pointer<Void> dev, String host) => tuya_connect(_d(dev), host);
-void doDisconnect(Pointer<Void> dev) => tuya_disconnect(_d(dev));
-bool isConnected(Pointer<Void> dev) => tuya_is_connected(_d(dev));
-bool reconnect(Pointer<Void> dev) => tuya_reconnect(_d(dev));
-bool negotiateSession(Pointer<Void> dev, String key) => tuya_negotiate_session(_d(dev), key);
-
-int getProtocol(Pointer<Void> dev) => tuya_get_protocol(_d(dev));
-int getSessionState(Pointer<Void> dev) => tuya_get_session_state(_d(dev));
-int getSocketState(Pointer<Void> dev) => tuya_get_socket_state(_d(dev));
-int getLastError(Pointer<Void> dev) => tuya_get_last_error(_d(dev));
-void setAsyncMode(Pointer<Void> dev, bool flag) => tuya_set_async_mode(_d(dev), flag);
-
-String? setValue(Pointer<Void> dev, int dp, Object value) {
-  if (value is bool) return tuya_set_value_bool(_d(dev), dp, value);
-  if (value is int) return tuya_set_value_int(_d(dev), dp, value);
-  if (value is double) return tuya_set_value_float(_d(dev), dp, value);
-  return tuya_set_value_string(_d(dev), dp, value.toString());
-}
-
-String? turnOn(Pointer<Void> dev, [int dp = 1]) => tuya_turn_on(_d(dev), dp);
-String? turnOff(Pointer<Void> dev, [int dp = 1]) => tuya_turn_off(_d(dev), dp);
-String? status(Pointer<Void> dev) => tuya_status(_d(dev));
-String? heartbeat(Pointer<Void> dev) => tuya_heartbeat(_d(dev));
-
-void setDevice22(Pointer<Void> dev, String json) => tuya_set_device22(_d(dev), json);
-bool isDevice22(Pointer<Void> dev) => tuya_is_device22(_d(dev));
-
-Uint8List? sendFrame(Pointer<Void> dev, Uint8List data) {
-  final n = tuya_send(_d(dev), data);
-  return n > 0 ? Uint8List.sublistView(data, 0, n) : null;
-}
-
-Uint8List? receiveFrame(Pointer<Void> dev, [int maxsize = bufsize, int minsize = 0]) {
-  final (n, buf) = tuya_receive(_d(dev), minsize, maxsize);
-  return n > 0 ? buf : null;
-}
-
-// ---- 0.2.0 ----
 
 /// A failed call: [code] is its status, a negative TUYA_ERR_*.
 class SeatuyaException implements Exception {

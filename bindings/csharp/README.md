@@ -18,9 +18,7 @@ in two layers:
   `SeatuyaFFI.TraceFn`.  Each C enum is also a C# enum inside SeatuyaFFI
   (`SeatuyaFFI.Err.ErrTimeout`).
 - **`Device`, `Config` and `SeatuyaException` (`Device.cs`), the idiomatic
-  layer**, by hand; and **v1's names (`Seatuya.cs`)**: `SeatuyaApi`,
-  `TuyaDevice`, `TuyaCommand`, `TuyaProtocol`, `SessionState`,
-  `SocketState`, as they were.
+  layer**, by hand.
 
 ## Usage
 
@@ -41,12 +39,6 @@ status.  The lower layers stay open: `FrameBuild`, `SendRaw`, `RecvFrame`,
 `FrameDecode` and `Trace((sent, frame) => ...)` on the same device, and
 `Handle` for any call of `SeatuyaFFI`.
 
-v1's `SeatuyaApi` (`Create`, `Status`, `TurnOn`, `SetValueInt`, ...) works
-as it did, over SeatuyaFFI; seatuya(3)
-gives the newer form of each.  Under v1's `[DllImport]`, its
-bools were read as 4-byte Win32 BOOLs where the library gives one byte;
-that is fixed.
-
 ## Build and run
 
 `dotnet run` runs `Example.cs`, a read-only session (set `TUYA_DEVICE_ID`,
@@ -58,5 +50,5 @@ that is fixed.
 
 `tests/bindings/TestCSharp.cs`, run by `make check` when the .NET SDK is
 installed, is built with the binding (warnings are errors) and drives the
-raw layer, `Device` and v1's `SeatuyaApi` against the pretend device
+raw layer and `Device` against the pretend device
 `tests/fakedev` in protocols 3.3 and 3.5.

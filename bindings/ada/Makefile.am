@@ -8,6 +8,5 @@ dist_seatuya_bindings_DATA = \
 	seatuya-devices.ads \
 	seatuya-devices.adb \
 	seatuya.ads \
-	seatuya.adb \
-	seatuya_test.adb \
+	example.adb \
 	README.md

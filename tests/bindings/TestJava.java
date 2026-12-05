@@ -98,17 +98,10 @@ public class TestJava {
                 d.sendRaw(d.frameBuild(SeatuyaFFI.TUYA_CMD_DP_QUERY, null));
                 d.frameDecode(d.recvFrame(30));
                 check(v + " frames by hand", d.get(3), "world");
+                d.set(1, false);
+                d.set(2, 7);
             }
 
-            // the original calls of the raw layer, on the same fake
-            MemorySegment dev = SeatuyaFFI.tuya_create(DEV, "127.0.0.1", KEY, v);
-            check(v + " v1 create", dev != null, true);
-            String st = SeatuyaFFI.tuya_status(dev);
-            check(v + " v1 status", st != null && st.contains("\"world\""), true);
-            String off = SeatuyaFFI.tuya_turn_off(dev, 1);
-            String seven = SeatuyaFFI.tuya_set_value_int(dev, 2, 7);
-            check(v + " v1 answers", off != null && seven != null, true);
-            v1destroy(dev);
             stop(f);
             check(v + " the device received", controls(log),
                 List.of("CONTROL 1=true", "CONTROL 2=450 3=\"world\"", "CONTROL 1=false", "CONTROL 2=7"));
@@ -153,8 +146,5 @@ public class TestJava {
 
         System.out.println(failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
-    }
-    static void v1destroy(MemorySegment dev) {
-        SeatuyaFFI.tuya_destroy(dev);
     }
 }

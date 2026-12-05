@@ -17,9 +17,9 @@ Debian's `libffi-platypus-perl`), and libseatuya installed; set
   an array is an array reference; a string the caller must free is copied
   and freed for you; the trace callback is a code reference, kept while it
   is set.
-- **`Seatuya.pm`**: v1's functions and constants, kept, and the
-  idiomatic layer, `Seatuya::Device`, `Seatuya::Config` and
-  `Seatuya::Error` (POD in the module).
+- **`Seatuya.pm`, the idiomatic layer**: `Seatuya::Device`,
+  `Seatuya::Config`, `Seatuya::Error` and `Seatuya::version` (POD in the
+  module).
 
 ## Usage
 
@@ -46,19 +46,12 @@ The lower layers stay open: `frame_build`, `send_raw`, `recv_frame`,
 `frame_decode` and `trace(sub { my ($sent, $frame) = @_; ... })` on the
 same device, and `$d->handle` for any call of `SeatuyaFFI`.
 
-v1's functions (`Seatuya::create`, `status`, `turn_on`, `set_value`,
-`destroy` and the rest), its constants and its C functions
-`Seatuya::tuya_*` (with C's arguments) keep their names and work as they
-did; seatuya(3) gives the newer form of each.  Two things changed: the strings they return are now freed (they
-leaked), so `Seatuya::tuya_free_string` does nothing; and
-`build_message`, `receive_frame` and `decode_message`, which passed a
-Perl string where C wanted a pointer, now work.  `example.pl` is a
-read-only session.
+The constants are the raw layer's (`SeatuyaFFI::TUYA_CMD_DP_QUERY`,
+`$SeatuyaFFI::Protocol{V35}`).  `example.pl` is a read-only session.
 
 ## Tests
 
 `tests/bindings/test_perl.pl`, run by `make check` when Perl and
 FFI::Platypus 2 are installed: every file must compile with `perl -cw`
-cleanly, then the test drives both layers, v1's functions and its C
-functions against the pretend device `tests/fakedev`, in protocols 3.3
-and 3.5.
+cleanly, then the test drives both layers against the pretend device
+`tests/fakedev`, in protocols 3.3 and 3.5.

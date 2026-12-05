@@ -12,6 +12,6 @@
         "ext-ffi": "*"
     },
     "autoload": {
-        "files": ["SeatuyaFFI.php", "Seatuya.php", "Device.php"]
+        "files": ["SeatuyaFFI.php", "Device.php"]
     }
 }

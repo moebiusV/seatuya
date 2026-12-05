@@ -52,8 +52,8 @@ code <- function(expr) {
   tryCatch({ force(expr); 0L }, seatuya_error = function(e) e$code)
 }
 
-check("version", tuya_version(), "0.2.0")
-check("enum", c(F$TUYA_ERR_TIMEOUT, F$Protocol[["V35"]], TUYA_PROTO$V35), c(-6L, 3L, 3L))
+check("version", F$tuya_version(), "0.2.0")
+check("enum", c(F$TUYA_ERR_TIMEOUT, F$Protocol[["V35"]], F$TUYA_PROTO_V35), c(-6L, 3L, 3L))
 check("errstr", conditionMessage(seatuya_error(-6L)), F$tuya_errstr(-6L))
 check("a bad version", code(seatuya_open(DEV, "127.0.0.1", KEY, "9.9")), F$TUYA_ERR_INVAL)
 
@@ -83,18 +83,10 @@ for (v in c("3.3", "3.5")) {
   d$frame_decode(d$recv_frame(30L))
   check(paste(v, "frames by hand"), d$get(3), "world")
   check(paste(v, "status_json"), grepl('"world"', d$status_json()), TRUE)
+  d$set(1, FALSE)
+  d$set(2, 7)
   d$close()
   d$close()
-
-  # v1's functions on the same fake
-  old <- tuya_create(DEV, "127.0.0.1", KEY, v)
-  check(paste(v, "v1 is_connected"), tuya_is_connected(old), TRUE)
-  check(paste(v, "v1 status"), grepl('"world"', tuya_status(old)), TRUE)
-  tuya_turn_off(old, 1L)
-  tuya_set_value(old, 2L, 7L)
-  check(paste(v, "v1 get_protocol"), tuya_get_protocol(old),
-        if (v == "3.3") TUYA_PROTO$V33 else TUYA_PROTO$V35)
-  tuya_destroy(old)
   stop_fake(f)
   check(paste(v, "the device received"), controls(log),
         c("CONTROL 1=true", 'CONTROL 2=450 3="world"', "CONTROL 1=false", "CONTROL 2=7"))

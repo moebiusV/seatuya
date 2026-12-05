@@ -5,7 +5,8 @@ or later, edition 2021.  Two layers, in one crate:
 
 - **`seatuya::sys`** (`src/sys.rs`), the raw layer: every C call with its
   exact C types, the opaque handle types, the callback type, and the C
-  enums as their C type, their constants, and Rust enums with `from_i32`.
+  enums as their C type, their constants, and Rust enums with `from_i32`
+  (the safe layer uses these: `seatuya::Protocol` is `sys::Protocol`).
   It is made by `tools/genapi` from `api/seatuya.api` (`make api`), and
   `make check` fails when it differs from what the description makes.
 - **`seatuya`** (`src/lib.rs`), the safe layer, written by hand over it.
@@ -32,19 +33,15 @@ d.write(&[(1, Value::from(true)), (2, Value::from(500))])?;   // several, one fr
 let k = Device::from_config("sousvide", None)?;               // from seatuya.conf
 ```
 
-A `Device` owns its handle and frees it when dropped.  A failed 0.2.0
-call gives a `StatusError`, whose `code()` is the `TUYA_ERR_*` status
+A `Device` owns its handle and frees it when dropped.  A failed call
+gives a `StatusError`, whose `code()` is the `TUYA_ERR_*` status
 (`err()` the same as a `sys::Err`); it converts into `seatuya::Error`, so
 `?` works in either.  The lower layers stay open: `frame_build`,
 `send_raw`, `recv_frame`, `frame_decode` and `trace` on the same device,
 and `handle()` for any call of `seatuya::sys`.
 
-v1's methods (`Device::create`, `status`, `turn_on`, `set_value_int` and
-the rest) work as they did; seatuya(3) gives the newer form of each.
-
 ## Tests
 
 `tests/bindings/test_rust.rs`, built with `rustc` and run by `make check`
 when Rust is installed, drives both layers against the pretend device
-`tests/fakedev` in protocols 3.3 and 3.5, and counts that every string the
-library hands over is freed exactly once.
+`tests/fakedev` in protocols 3.3 and 3.5.

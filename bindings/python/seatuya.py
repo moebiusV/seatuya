@@ -5,7 +5,7 @@ raw layer, every C call under its C name, is seatuya_ffi.py, which
 tools/genapi makes from api/seatuya.api.  Copyright (c) 2026 David
 Walther.  ISC licence: see COPYING.
 
-The 0.2.0 way, a Device:
+A Device:
 
     import seatuya
     with seatuya.Device(device_id, "192.168.1.50", local_key, "3.5") as d:
@@ -18,9 +18,6 @@ or with the credentials from seatuya.conf (seatuya.conf(5)):
     d = seatuya.Device.from_config("sousvide")
 
 A failed call raises seatuya.Error, whose .code is the TUYA_ERR_* code.
-
-v1's functions (create, status, turn_on, set_value and the rest, taking
-and returning a raw handle) still work as before; seatuya(3) gives the newer form of each.
 """
 
 import json
@@ -33,12 +30,6 @@ __all__ = [
     "Command", "Protocol", "SessionState", "SocketState", "Err", "ValueType",
 ]
 
-_lib = _ffi.lib     # as before: v1 programs may have reached for it
-
-DEFAULT_PORT = _ffi.TUYA_DEFAULT_PORT
-BUFSIZE = _ffi.TUYA_RECOMMENDED_BUFSIZE
-DEFAULT_RETRY_LIMIT = _ffi.TUYA_DEFAULT_RETRY_LIMIT
-DEFAULT_RETRY_DELAY_MS = _ffi.TUYA_DEFAULT_RETRY_DELAY_MS
 MAX_FRAME = _ffi.TUYA_MAX_FRAME
 
 
@@ -121,7 +112,7 @@ def _value(dev, i):
 
 
 class Device:
-    """One device, connected (0.2.0).  Closed by close(), by a with block,
+    """One device, connected.  Closed by close(), by a with block,
     or when it is collected."""
 
     def __init__(self, device_id, host, local_key, version="3.3", port=0,
@@ -271,85 +262,3 @@ class Device:
                             None if fn is None else
                             (lambda ctx, tx, data: fn(bool(tx), data)), None)
 
-
-# ---------------------------------------------------------------------
-# v1's functions (seatuya(3) gives the newer form of each); they behave as
-# they did, and the strings the library gives are freed exactly once
-# (seatuya_ffi does it).
-# ---------------------------------------------------------------------
-
-def create(device_id, address, local_key, ver):
-    return _ffi.tuya_create(device_id, address, local_key, ver)
-
-
-def alloc(ver):
-    return _ffi.tuya_alloc(ver)
-
-
-def destroy(dev): _ffi.tuya_destroy(dev)
-
-
-def set_credentials(dev, device_id, local_key):
-    _ffi.tuya_set_credentials(dev, device_id, local_key)
-
-
-def get_device_id(dev): return _ffi.tuya_get_device_id(dev)
-def get_local_key(dev): return _ffi.tuya_get_local_key(dev)
-def get_ip(dev): return _ffi.tuya_get_ip(dev)
-def connect(dev, hostname): return _ffi.tuya_connect(dev, hostname)
-def disconnect(dev): _ffi.tuya_disconnect(dev)
-def is_connected(dev): return _ffi.tuya_is_connected(dev)
-def reconnect(dev): return _ffi.tuya_reconnect(dev)
-def set_retry_limit(dev, limit): _ffi.tuya_set_retry_limit(dev, limit)
-def set_retry_delay(dev, ms): _ffi.tuya_set_retry_delay(dev, ms)
-def get_retry_limit(dev): return _ffi.tuya_get_retry_limit(dev)
-def get_retry_delay(dev): return _ffi.tuya_get_retry_delay(dev)
-def negotiate_session(dev, key): return _ffi.tuya_negotiate_session(dev, key)
-def get_protocol(dev): return Protocol(_ffi.tuya_get_protocol(dev))
-def get_session_state(dev): return SessionState(_ffi.tuya_get_session_state(dev))
-def get_socket_state(dev): return SocketState(_ffi.tuya_get_socket_state(dev))
-def get_last_error(dev): return _ffi.tuya_get_last_error(dev)
-def set_async_mode(dev, flag): _ffi.tuya_set_async_mode(dev, flag)
-def is_socket_readable(dev): return _ffi.tuya_is_socket_readable(dev)
-def is_socket_writable(dev): return _ffi.tuya_is_socket_writable(dev)
-def set_session_ready(dev): return _ffi.tuya_set_session_ready(dev)
-
-
-def set_value(dev, dp, value):
-    if isinstance(value, bool):
-        return _ffi.tuya_set_value_bool(dev, dp, value)
-    if isinstance(value, int):
-        return _ffi.tuya_set_value_int(dev, dp, value)
-    if isinstance(value, float):
-        return _ffi.tuya_set_value_float(dev, dp, value)
-    return _ffi.tuya_set_value_string(dev, dp, str(value))
-
-
-def turn_on(dev, switch_dp=1): return _ffi.tuya_turn_on(dev, switch_dp)
-def turn_off(dev, switch_dp=1): return _ffi.tuya_turn_off(dev, switch_dp)
-def status(dev): return _ffi.tuya_status(dev)
-def heartbeat(dev): return _ffi.tuya_heartbeat(dev)
-def set_device22(dev, null_dps_json): _ffi.tuya_set_device22(dev, null_dps_json or None)
-def is_device22(dev): return _ffi.tuya_is_device22(dev)
-
-
-def build_message(dev, cmd, payload, key):
-    n, frame = _ffi.tuya_build_message(dev, cmd, payload, key)
-    return frame if n > 0 else None
-
-
-def decode_message(dev, buf, key):
-    return _ffi.tuya_decode_message(dev, buf, key)
-
-
-def generate_payload(dev, cmd, device_id, datapoints=""):
-    return _ffi.tuya_generate_payload(dev, cmd, device_id, datapoints)
-
-
-def send_frame(dev, buf):
-    return _ffi.tuya_send(dev, buf)
-
-
-def receive_frame(dev, maxsize=BUFSIZE, minsize=0):
-    n, frame = _ffi.tuya_receive(dev, maxsize, minsize)
-    return frame if n > 0 else None

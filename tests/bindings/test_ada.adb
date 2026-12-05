@@ -10,7 +10,6 @@ with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with GNAT.Expect;
 with GNAT.OS_Lib;
-with Seatuya;
 with Seatuya.Devices;
 with Seatuya_FFI;
 
@@ -106,9 +105,6 @@ procedure Test_Ada is
    type Version_List is array (Positive range <>) of Version_Text;
    Versions : constant Version_List := ("3.3", "3.5");
 
-   --  a reply not looked at
-   procedure Ignore (S : String) is null;
-
    --  the frames the trace saw
    Seen : Unbounded_String;
    procedure Saw (Tx : Integer; Buf : FFI.Byte_Array) is
@@ -130,9 +126,8 @@ procedure Test_Ada is
    end Open_Code;
 
 begin
-   Check ("version", Seatuya.Version, "0.2.0");
-   Check ("enum", Img (FFI.TUYA_ERR_TIMEOUT) & Img (FFI.Protocol.V35)
-          & Img (Seatuya.Tuya_Protocol'Pos (Seatuya.Proto_V35)), "-633");
+   Check ("version", FFI.Tuya_Version, "0.2.0");
+   Check ("enum", Img (FFI.TUYA_ERR_TIMEOUT) & Img (FFI.Protocol.V35), "-63");
    Check ("errstr", Boolean'Image (FFI.Tuya_Errstr (-6)'Length > 0), "TRUE");
    Check ("a bad version", Img (Open_Code ("9.9")), Img (FFI.TUYA_ERR_INVAL));
 
@@ -174,22 +169,11 @@ begin
          end;
          Check (V & " frames by hand", Image (Get (D, 3)), "world");
          Check (V & " status_json", Boolean'Image (Ada.Strings.Fixed.Index (Status_Json (D), """world""") > 0), "TRUE");
+         --  the last two writes the device is to receive
+         Set (D, 1, Bool_Value (False));
+         Set (D, 2, Int_Value (7));
          Close (D);
          Close (D);
-
-         --  the original calls (Seatuya's own names), on the same fake
-         declare
-            Old : Seatuya.Tuya_Device_Access := Seatuya.Create (Dev, "127.0.0.1", Key, V);
-         begin
-            Check (V & " original Is_Connected", Boolean'Image (Seatuya.Is_Connected (Old)), "TRUE");
-            Check (V & " original Status", Boolean'Image (Ada.Strings.Fixed.Index (Seatuya.Status (Old), """world""") > 0), "TRUE");
-            Ignore (Seatuya.Turn_Off (Old, 1));
-            Ignore (Seatuya.Set_Value_Int (Old, 2, 7));
-            Check (V & " original Get_Protocol", Seatuya.Tuya_Protocol'Image (Seatuya.Get_Protocol (Old)),
-                   (if V = "3.3" then "PROTO_V33" else "PROTO_V35"));
-            Seatuya.Destroy (Old);
-            Check (V & " original Destroy", Boolean'Image (Seatuya."=" (Old, null)), "TRUE");
-         end;
          Stop (Pd);
          Check (V & " the device received", Controls (Log),
                 "CONTROL 1=true|CONTROL 2=450 3=""world""|CONTROL 1=false|CONTROL 2=7");

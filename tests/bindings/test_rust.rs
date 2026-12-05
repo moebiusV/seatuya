@@ -7,7 +7,6 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
 use std::process::{Child, Command as Proc, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Mutex;
 
 const KEY: &str = "0123456789abcdef";
 const DEV: &str = "bfa1b2c3d4e5f60718293a";
@@ -21,21 +20,6 @@ fn check<T: PartialEq + std::fmt::Debug>(name: &str, got: T, want: T) {
         println!("FAIL: {}: got {:?}, want {:?}", name, got, want);
         FAILED.fetch_add(1, Ordering::SeqCst);
     }
-}
-
-// every string the library gives the caller to free is freed once: this
-// tuya_free_string, in the program, is the one the binding's calls reach;
-// it counts, then frees with libc's free as the library's does
-static FREES: Mutex<Vec<usize>> = Mutex::new(Vec::new());
-extern "C" {
-    fn free(p: *mut std::os::raw::c_void);
-}
-#[no_mangle]
-pub unsafe extern "C" fn tuya_free_string(p: *mut std::os::raw::c_char) {
-    if !p.is_null() {
-        FREES.lock().unwrap().push(p as usize);
-    }
-    free(p as *mut _);
 }
 
 fn fake(version: &str, log: &str) -> Child {
@@ -102,18 +86,12 @@ fn main() {
             d.send_raw(&fr).unwrap();
             d.frame_decode(&d.recv_frame(30).unwrap()).unwrap();
             check(&format!("{} frames by hand", v), d.dp(3), Some(Value::Str("world".into())));
-        }
-
-        // v1's methods, on the same fake
-        {
-            let d = Device::create(DEV, "127.0.0.1", KEY, v).expect("create");
-            check(&format!("{} v1 is_connected", v), d.is_connected(), true);
-            let before = FREES.lock().unwrap().len();
-            check(&format!("{} v1 status", v), d.status().map(|s| s.contains("\"world\"")), Some(true));
-            d.turn_off(1);
-            d.set_value_int(2, 7);
-            let frees = FREES.lock().unwrap();
-            check(&format!("{} v1 strings freed once each", v), frees.len() - before, 3);
+            check(&format!("{} is_connected", v), d.is_connected(), true);
+            check(&format!("{} protocol", v), d.protocol(), p);
+            check(&format!("{} device_id", v), d.device_id(), Some(DEV.into()));
+            check(&format!("{} status_json", v), d.status_json().map(|s| s.contains("\"world\"")), Some(true));
+            d.set(1, false).unwrap();
+            d.set(2, 7).unwrap();
         }
         stop(f);
         check(&format!("{} the device received", v), controls(&log),
