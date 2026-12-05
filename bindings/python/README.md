@@ -36,8 +36,7 @@ status (`seatuya.Err`).  The lower layers stay open: `d.frame_build`,
 same device, and `d.handle` for any call of `seatuya_ffi`.
 
 v1's functions (`create`, `status`, `turn_on`, `set_value`, `destroy` and
-the rest) still work as they did; they are deprecated with the C calls
-under them, and seatuya(3) says what replaces each.
+the rest) still work as they did; seatuya(3) gives the newer form of each.
 
 ## Tests
 

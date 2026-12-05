@@ -43,8 +43,8 @@ $frame) => ...)` on the same device, and `handle()` for any call of
 
 v1's static class (`Seatuya::create`, `status`, `turnOn`, `setValue`,
 `destroy` and the rest) keeps its names and constants and works as it
-did; its calls are deprecated with the C calls under them, and seatuya(3)
-says what replaces each.  The strings it returns are now freed (a
+did; seatuya(3) gives
+the newer form of each.  The strings it returns are now freed (a
 `char *` result came back as a pointer before, and `tuya_free_string` was
 given a copy).  `example.php` is a read-only session.
 

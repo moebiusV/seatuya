@@ -39,8 +39,8 @@ status.  The lower layers stay open: `frameBuild`, `sendRaw`, `recvFrame`,
 v1's functions (`create`, `status`, `turnOn`, `setValue`, `destroy` and
 the rest) keep their names and work as they did; they now run on koffi
 (ffi-napi no longer builds on current Node), and the strings they return
-are freed.  They are deprecated with the C calls under them, and
-seatuya(3) says what replaces each.
+are freed.  seatuya(3) gives the newer form of
+each.
 
 ## Tests
 

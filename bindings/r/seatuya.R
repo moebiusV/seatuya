@@ -4,7 +4,7 @@
 # v1's functions (the .Call wrappers of seatuya_r.c), kept, and from 0.2.0
 # the idiomatic layer, seatuya_open() and the rest, at the end of this
 # file, over the raw layer seatuya_ffi (seatuya_ffi.R and seatuya_ffi.c).
-# v1's C calls are deprecated; seatuya(3) says what replaces each.
+# seatuya(3) gives the newer form of each of v1's C calls.
 #
 # Build:
 #   R CMD SHLIB -o seatuya_r.so seatuya_r.c seatuya_ffi.c -lseatuya

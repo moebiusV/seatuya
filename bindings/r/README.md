@@ -63,8 +63,7 @@ frame) ...)` on the same device, and `d$handle()` for any call of
 v1's functions (`tuya_create`, `tuya_status`, `tuya_turn_on`,
 `tuya_set_value`, `tuya_destroy` and the rest), its constants
 (`TUYA_CMD`, `TUYA_PROTO`, `TUYA_SESSION`, `TUYA_SOCKET`, `TUYA_CONST`)
-and `seatuya.init` keep their names and work as they did; their C calls
-are deprecated, and seatuya(3) says what replaces each.  `example.R` is
+and `seatuya.init` keep their names and work as they did; seatuya(3) gives the newer form of each.  `example.R` is
 a read-only session.
 
 ## Tests

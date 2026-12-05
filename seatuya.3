@@ -770,14 +770,22 @@ offers the same as
 .B tuya:conf-get
 (nil for no table or no value) and
 .BR tuya:conf-free .
-.SH DEPRECATED
-v1's calls are kept, as they were, until the author retires them; new
-code uses the 0.2.0 calls.
-In
-.I seatuya.h
-each is marked by a comment above its declaration that names what to use
-instead.
-Still current:
+.SH THE ORIGINAL CALLS AND THE 0.2.0 FORMS
+The original calls are part of the API, as they always were.
+For most of them 0.2.0 adds a second form, which returns a status code
+and keeps its strings in the handle; the table gives it.
+Two differences matter: the buffer
+.BR tuya_build_message ()
+fills is at most 1024 bytes, too small for some 3.5 frames
+.RB ( tuya_frame_build ()
+takes
+.BR TUYA_MAX_FRAME ),
+and
+.BR tuya_connect_port ()
+does the session negotiation the
+.BR tuya_negotiate_session* ()
+calls do by hand.
+With no second form:
 .BR tuya_version (),
 .BR tuya_set_credentials (),
 .BR tuya_disconnect (),
@@ -790,7 +798,7 @@ by
 and the
 .BR tuya_conf_* ()
 calls.
-Deprecated, with what to use instead:
+Each original call and its 0.2.0 form:
 .TS
 l l.
 tuya_create	tuya_open

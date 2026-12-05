@@ -42,8 +42,8 @@ status.  The lower layers stay open: `FrameBuild`, `SendRaw`, `RecvFrame`,
 `Handle` for any call of `SeatuyaFFI`.
 
 v1's `SeatuyaApi` (`Create`, `Status`, `TurnOn`, `SetValueInt`, ...) works
-as it did, over SeatuyaFFI; it is deprecated with the C calls under it,
-and seatuya(3) says what replaces each.  Under v1's `[DllImport]`, its
+as it did, over SeatuyaFFI; seatuya(3)
+gives the newer form of each.  Under v1's `[DllImport]`, its
 bools were read as 4-byte Win32 BOOLs where the library gives one byte;
 that is fixed.
 

@@ -395,7 +395,6 @@ end
 -- ---- Lifecycle ----
 
 -- a handle for a device, connected and its session negotiated
--- Deprecated: use tuya_open.
 function F.tuya_create(device_id, address, local_key, version)
   local r = C.tuya_create(device_id, address, local_key, version)
   if r == nil then r = nil end
@@ -403,7 +402,6 @@ function F.tuya_create(device_id, address, local_key, version)
 end
 
 -- a handle for a device that speaks VERSION, not connected
--- Deprecated: use tuya_new.
 function F.tuya_alloc(version)
   local r = C.tuya_alloc(version)
   if r == nil then r = nil end
@@ -411,7 +409,6 @@ function F.tuya_alloc(version)
 end
 
 -- disconnect and free the handle
--- Deprecated: use tuya_free.
 function F.tuya_destroy(dev)
   C.tuya_destroy(dev)
 end
@@ -425,7 +422,6 @@ function F.tuya_set_credentials(dev, device_id, local_key)
 end
 
 -- the device id set
--- Deprecated: use tuya_device_id.
 function F.tuya_get_device_id(dev)
   local r = C.tuya_get_device_id(dev)
   r = r ~= nil and ffi.string(r) or nil
@@ -433,7 +429,6 @@ function F.tuya_get_device_id(dev)
 end
 
 -- the local key set
--- Deprecated: use tuya_local_key.
 function F.tuya_get_local_key(dev)
   local r = C.tuya_get_local_key(dev)
   r = r ~= nil and ffi.string(r) or nil
@@ -441,7 +436,6 @@ function F.tuya_get_local_key(dev)
 end
 
 -- the address connected to
--- Deprecated: use tuya_host.
 function F.tuya_get_ip(dev)
   local r = C.tuya_get_ip(dev)
   r = r ~= nil and ffi.string(r) or nil
@@ -451,7 +445,6 @@ end
 -- ---- Connection ----
 
 -- connect to the device at HOSTNAME, port 6668
--- Deprecated: use tuya_connect_port.
 function F.tuya_connect(dev, hostname)
   local r = C.tuya_connect(dev, hostname)
   return r
@@ -463,40 +456,34 @@ function F.tuya_disconnect(dev)
 end
 
 -- whether it is connected
--- Deprecated: use tuya_fd, -1 when not connected.
 function F.tuya_is_connected(dev)
   local r = C.tuya_is_connected(dev)
   return r
 end
 
 -- connect again, and negotiate the session again in 3.4 and 3.5
--- Deprecated: use tuya_reconnect_rc.
 function F.tuya_reconnect(dev)
   local r = C.tuya_reconnect(dev)
   return r
 end
 
 -- how many times a round trip retries
--- Deprecated: use tuya_set_retry.
 function F.tuya_set_retry_limit(dev, limit)
   C.tuya_set_retry_limit(dev, limit)
 end
 
 -- the milliseconds between retries
--- Deprecated: use tuya_set_retry.
 function F.tuya_set_retry_delay(dev, delay_ms)
   C.tuya_set_retry_delay(dev, delay_ms)
 end
 
 -- how many times a round trip retries
--- Deprecated: use tuya_retry_limit.
 function F.tuya_get_retry_limit(dev)
   local r = C.tuya_get_retry_limit(dev)
   return r
 end
 
 -- the milliseconds between retries
--- Deprecated: use tuya_retry_delay.
 function F.tuya_get_retry_delay(dev)
   local r = C.tuya_get_retry_delay(dev)
   return r
@@ -505,21 +492,18 @@ end
 -- ---- Session negotiation (required for protocol 3.4+) ----
 
 -- negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
--- Deprecated: tuya_connect_port negotiates.
 function F.tuya_negotiate_session(dev, local_key)
   local r = C.tuya_negotiate_session(dev, local_key)
   return r
 end
 
 -- send the first message of the negotiation
--- Deprecated: tuya_connect_port negotiates.
 function F.tuya_negotiate_session_start(dev, local_key)
   local r = C.tuya_negotiate_session_start(dev, local_key)
   return r
 end
 
 -- finish the negotiation with the device's answer
--- Deprecated: tuya_connect_port negotiates.
 function F.tuya_negotiate_session_finalize(dev, buf, local_key)
   local _buf_s = tostring(buf)
   local _buf = ffi.new("unsigned char[?]", math.max(#_buf_s, 1))
@@ -531,7 +515,6 @@ end
 -- ---- State queries ----
 
 -- the protocol version
--- Deprecated: use tuya_protocol.
 function F.tuya_get_protocol(dev)
   local r = C.tuya_get_protocol(dev)
   r = tonumber(r)
@@ -539,7 +522,6 @@ function F.tuya_get_protocol(dev)
 end
 
 -- the state of the session
--- Deprecated: use tuya_session.
 function F.tuya_get_session_state(dev)
   local r = C.tuya_get_session_state(dev)
   r = tonumber(r)
@@ -547,7 +529,6 @@ function F.tuya_get_session_state(dev)
 end
 
 -- the state of the connection
--- Deprecated: use tuya_socket.
 function F.tuya_get_socket_state(dev)
   local r = C.tuya_get_socket_state(dev)
   r = tonumber(r)
@@ -555,7 +536,6 @@ function F.tuya_get_socket_state(dev)
 end
 
 -- the last error of the connection, an errno value
--- Deprecated: use tuya_errno.
 function F.tuya_get_last_error(dev)
   local r = C.tuya_get_last_error(dev)
   return r
@@ -570,27 +550,23 @@ end
 -- ---- Async mode ----
 
 -- make receives return at once when nothing is waiting
--- Deprecated: use tuya_set_nonblocking.
 function F.tuya_set_async_mode(dev, async)
   C.tuya_set_async_mode(dev, async)
 end
 
 -- whether something is waiting to be read
--- Deprecated: use tuya_readable.
 function F.tuya_is_socket_readable(dev)
   local r = C.tuya_is_socket_readable(dev)
   return r
 end
 
 -- whether the connection can be written
--- Deprecated: use tuya_writable.
 function F.tuya_is_socket_writable(dev)
   local r = C.tuya_is_socket_writable(dev)
   return r
 end
 
 -- mark the session ready (async use, 3.4 and 3.5)
--- Deprecated: tuya_connect_port makes the session ready.
 function F.tuya_set_session_ready(dev)
   local r = C.tuya_set_session_ready(dev)
   return r
@@ -599,7 +575,6 @@ end
 -- ---- Message building and decoding ----
 
 -- a frame for CMD carrying PAYLOAD, into BUF
--- Deprecated: use tuya_frame_build.
 function F.tuya_build_message(dev, cmd, payload, key)
   local _buf = ffi.new("unsigned char[?]", 1024)
   local r = C.tuya_build_message(dev, _buf, cmd, payload, key)
@@ -607,7 +582,6 @@ function F.tuya_build_message(dev, cmd, payload, key)
 end
 
 -- the payload of the frames in BUF
--- Deprecated: use tuya_frame_decode.
 function F.tuya_decode_message(dev, buf, key)
   local _buf_s = tostring(buf)
   local _buf = ffi.new("unsigned char[?]", math.max(#_buf_s, 1))
@@ -618,7 +592,6 @@ function F.tuya_decode_message(dev, buf, key)
 end
 
 -- the JSON payload of CMD for a device
--- Deprecated: use tuya_frame_build with a NULL payload.
 function F.tuya_generate_payload(dev, cmd, device_id, datapoints)
   local r = C.tuya_generate_payload(dev, cmd, device_id, datapoints)
   r = _take(r)
@@ -628,7 +601,6 @@ end
 -- ---- Raw send/receive ----
 
 -- send bytes as they are
--- Deprecated: use tuya_send_raw.
 function F.tuya_send(dev, buf)
   local _buf_s = tostring(buf)
   local _buf = ffi.new("unsigned char[?]", math.max(#_buf_s, 1))
@@ -638,7 +610,6 @@ function F.tuya_send(dev, buf)
 end
 
 -- receive bytes as they come
--- Deprecated: use tuya_recv_frame.
 function F.tuya_receive(dev, maxsize, minsize)
   maxsize = maxsize or 4096
   local _buf_size = math.max(maxsize, 1)
@@ -661,7 +632,6 @@ function F.tuya_is_device22(dev)
 end
 
 -- set data point DP to a boolean
--- Deprecated: use tuya_set_bool.
 function F.tuya_set_value_bool(dev, dp, value)
   local r = C.tuya_set_value_bool(dev, dp, value)
   r = _take(r)
@@ -669,7 +639,6 @@ function F.tuya_set_value_bool(dev, dp, value)
 end
 
 -- set data point DP to an integer
--- Deprecated: use tuya_set_int.
 function F.tuya_set_value_int(dev, dp, value)
   local r = C.tuya_set_value_int(dev, dp, value)
   r = _take(r)
@@ -677,7 +646,6 @@ function F.tuya_set_value_int(dev, dp, value)
 end
 
 -- set data point DP to a string
--- Deprecated: use tuya_set_str.
 function F.tuya_set_value_string(dev, dp, value)
   local r = C.tuya_set_value_string(dev, dp, value)
   r = _take(r)
@@ -685,7 +653,6 @@ function F.tuya_set_value_string(dev, dp, value)
 end
 
 -- set data point DP to a number
--- Deprecated: use tuya_set_double.
 function F.tuya_set_value_float(dev, dp, value)
   local r = C.tuya_set_value_float(dev, dp, value)
   r = _take(r)
@@ -693,7 +660,6 @@ function F.tuya_set_value_float(dev, dp, value)
 end
 
 -- set the switch data point to true
--- Deprecated: use tuya_set_bool.
 function F.tuya_turn_on(dev, switch_dp)
   local r = C.tuya_turn_on(dev, switch_dp)
   r = _take(r)
@@ -701,7 +667,6 @@ function F.tuya_turn_on(dev, switch_dp)
 end
 
 -- set the switch data point to false
--- Deprecated: use tuya_set_bool.
 function F.tuya_turn_off(dev, switch_dp)
   local r = C.tuya_turn_off(dev, switch_dp)
   r = _take(r)
@@ -709,7 +674,6 @@ function F.tuya_turn_off(dev, switch_dp)
 end
 
 -- the device's data points
--- Deprecated: use tuya_refresh and the tuya_dp_* accessors.
 function F.tuya_status(dev)
   local r = C.tuya_status(dev)
   r = _take(r)
@@ -717,7 +681,6 @@ function F.tuya_status(dev)
 end
 
 -- send a heartbeat
--- Deprecated: use tuya_ping.
 function F.tuya_heartbeat(dev)
   local r = C.tuya_heartbeat(dev)
   r = _take(r)
@@ -727,7 +690,6 @@ end
 -- ---- Memory management ----
 
 -- free a string the library returned to the caller
--- Deprecated: only for v1's strings; the 0.2.0 calls' strings are the handle's.
 function F.tuya_free_string(str)
   C.tuya_free_string(str)
 end

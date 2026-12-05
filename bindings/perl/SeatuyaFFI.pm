@@ -307,7 +307,6 @@ sub tuya_errstr {
 $ffi->attach([tuya_create => 'c_tuya_create'] => ['string', 'string', 'string', 'string'] => 'opaque');
 
 # a handle for a device, connected and its session negotiated
-# Deprecated: use tuya_open.
 sub tuya_create {
     my ($device_id, $address, $local_key, $version) = @_;
     my $r = c_tuya_create($device_id, $address, $local_key, $version);
@@ -317,7 +316,6 @@ sub tuya_create {
 $ffi->attach([tuya_alloc => 'c_tuya_alloc'] => ['string'] => 'opaque');
 
 # a handle for a device that speaks VERSION, not connected
-# Deprecated: use tuya_new.
 sub tuya_alloc {
     my ($version) = @_;
     my $r = c_tuya_alloc($version);
@@ -327,7 +325,6 @@ sub tuya_alloc {
 $ffi->attach([tuya_destroy => 'c_tuya_destroy'] => ['opaque'] => 'void');
 
 # disconnect and free the handle
-# Deprecated: use tuya_free.
 sub tuya_destroy {
     my ($dev) = @_;
     c_tuya_destroy($dev);
@@ -348,7 +345,6 @@ sub tuya_set_credentials {
 $ffi->attach([tuya_get_device_id => 'c_tuya_get_device_id'] => ['opaque'] => 'string');
 
 # the device id set
-# Deprecated: use tuya_device_id.
 sub tuya_get_device_id {
     my ($dev) = @_;
     my $r = c_tuya_get_device_id($dev);
@@ -358,7 +354,6 @@ sub tuya_get_device_id {
 $ffi->attach([tuya_get_local_key => 'c_tuya_get_local_key'] => ['opaque'] => 'string');
 
 # the local key set
-# Deprecated: use tuya_local_key.
 sub tuya_get_local_key {
     my ($dev) = @_;
     my $r = c_tuya_get_local_key($dev);
@@ -368,7 +363,6 @@ sub tuya_get_local_key {
 $ffi->attach([tuya_get_ip => 'c_tuya_get_ip'] => ['opaque'] => 'string');
 
 # the address connected to
-# Deprecated: use tuya_host.
 sub tuya_get_ip {
     my ($dev) = @_;
     my $r = c_tuya_get_ip($dev);
@@ -380,7 +374,6 @@ sub tuya_get_ip {
 $ffi->attach([tuya_connect => 'c_tuya_connect'] => ['opaque', 'string'] => 'bool');
 
 # connect to the device at HOSTNAME, port 6668
-# Deprecated: use tuya_connect_port.
 sub tuya_connect {
     my ($dev, $hostname) = @_;
     my $r = c_tuya_connect($dev, $hostname);
@@ -399,7 +392,6 @@ sub tuya_disconnect {
 $ffi->attach([tuya_is_connected => 'c_tuya_is_connected'] => ['opaque'] => 'bool');
 
 # whether it is connected
-# Deprecated: use tuya_fd, -1 when not connected.
 sub tuya_is_connected {
     my ($dev) = @_;
     my $r = c_tuya_is_connected($dev);
@@ -409,7 +401,6 @@ sub tuya_is_connected {
 $ffi->attach([tuya_reconnect => 'c_tuya_reconnect'] => ['opaque'] => 'bool');
 
 # connect again, and negotiate the session again in 3.4 and 3.5
-# Deprecated: use tuya_reconnect_rc.
 sub tuya_reconnect {
     my ($dev) = @_;
     my $r = c_tuya_reconnect($dev);
@@ -419,7 +410,6 @@ sub tuya_reconnect {
 $ffi->attach([tuya_set_retry_limit => 'c_tuya_set_retry_limit'] => ['opaque', 'sint32'] => 'void');
 
 # how many times a round trip retries
-# Deprecated: use tuya_set_retry.
 sub tuya_set_retry_limit {
     my ($dev, $limit) = @_;
     c_tuya_set_retry_limit($dev, $limit);
@@ -429,7 +419,6 @@ sub tuya_set_retry_limit {
 $ffi->attach([tuya_set_retry_delay => 'c_tuya_set_retry_delay'] => ['opaque', 'sint32'] => 'void');
 
 # the milliseconds between retries
-# Deprecated: use tuya_set_retry.
 sub tuya_set_retry_delay {
     my ($dev, $delay_ms) = @_;
     c_tuya_set_retry_delay($dev, $delay_ms);
@@ -439,7 +428,6 @@ sub tuya_set_retry_delay {
 $ffi->attach([tuya_get_retry_limit => 'c_tuya_get_retry_limit'] => ['opaque'] => 'sint32');
 
 # how many times a round trip retries
-# Deprecated: use tuya_retry_limit.
 sub tuya_get_retry_limit {
     my ($dev) = @_;
     my $r = c_tuya_get_retry_limit($dev);
@@ -449,7 +437,6 @@ sub tuya_get_retry_limit {
 $ffi->attach([tuya_get_retry_delay => 'c_tuya_get_retry_delay'] => ['opaque'] => 'sint32');
 
 # the milliseconds between retries
-# Deprecated: use tuya_retry_delay.
 sub tuya_get_retry_delay {
     my ($dev) = @_;
     my $r = c_tuya_get_retry_delay($dev);
@@ -461,7 +448,6 @@ sub tuya_get_retry_delay {
 $ffi->attach([tuya_negotiate_session => 'c_tuya_negotiate_session'] => ['opaque', 'string'] => 'bool');
 
 # negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-# Deprecated: tuya_connect_port negotiates.
 sub tuya_negotiate_session {
     my ($dev, $local_key) = @_;
     my $r = c_tuya_negotiate_session($dev, $local_key);
@@ -471,7 +457,6 @@ sub tuya_negotiate_session {
 $ffi->attach([tuya_negotiate_session_start => 'c_tuya_negotiate_session_start'] => ['opaque', 'string'] => 'bool');
 
 # send the first message of the negotiation
-# Deprecated: tuya_connect_port negotiates.
 sub tuya_negotiate_session_start {
     my ($dev, $local_key) = @_;
     my $r = c_tuya_negotiate_session_start($dev, $local_key);
@@ -481,7 +466,6 @@ sub tuya_negotiate_session_start {
 $ffi->attach([tuya_negotiate_session_finalize => 'c_tuya_negotiate_session_finalize'] => ['opaque', 'opaque', 'sint32', 'string'] => 'bool');
 
 # finish the negotiation with the device's answer
-# Deprecated: tuya_connect_port negotiates.
 sub tuya_negotiate_session_finalize {
     my ($dev, $buf, $local_key) = @_;
     my $_buf_s = "" . ($buf // "");
@@ -495,7 +479,6 @@ sub tuya_negotiate_session_finalize {
 $ffi->attach([tuya_get_protocol => 'c_tuya_get_protocol'] => ['opaque'] => 'sint32');
 
 # the protocol version
-# Deprecated: use tuya_protocol.
 sub tuya_get_protocol {
     my ($dev) = @_;
     my $r = c_tuya_get_protocol($dev);
@@ -505,7 +488,6 @@ sub tuya_get_protocol {
 $ffi->attach([tuya_get_session_state => 'c_tuya_get_session_state'] => ['opaque'] => 'sint32');
 
 # the state of the session
-# Deprecated: use tuya_session.
 sub tuya_get_session_state {
     my ($dev) = @_;
     my $r = c_tuya_get_session_state($dev);
@@ -515,7 +497,6 @@ sub tuya_get_session_state {
 $ffi->attach([tuya_get_socket_state => 'c_tuya_get_socket_state'] => ['opaque'] => 'sint32');
 
 # the state of the connection
-# Deprecated: use tuya_socket.
 sub tuya_get_socket_state {
     my ($dev) = @_;
     my $r = c_tuya_get_socket_state($dev);
@@ -525,7 +506,6 @@ sub tuya_get_socket_state {
 $ffi->attach([tuya_get_last_error => 'c_tuya_get_last_error'] => ['opaque'] => 'sint32');
 
 # the last error of the connection, an errno value
-# Deprecated: use tuya_errno.
 sub tuya_get_last_error {
     my ($dev) = @_;
     my $r = c_tuya_get_last_error($dev);
@@ -546,7 +526,6 @@ sub tuya_errno {
 $ffi->attach([tuya_set_async_mode => 'c_tuya_set_async_mode'] => ['opaque', 'bool'] => 'void');
 
 # make receives return at once when nothing is waiting
-# Deprecated: use tuya_set_nonblocking.
 sub tuya_set_async_mode {
     my ($dev, $async) = @_;
     c_tuya_set_async_mode($dev, $async);
@@ -556,7 +535,6 @@ sub tuya_set_async_mode {
 $ffi->attach([tuya_is_socket_readable => 'c_tuya_is_socket_readable'] => ['opaque'] => 'bool');
 
 # whether something is waiting to be read
-# Deprecated: use tuya_readable.
 sub tuya_is_socket_readable {
     my ($dev) = @_;
     my $r = c_tuya_is_socket_readable($dev);
@@ -566,7 +544,6 @@ sub tuya_is_socket_readable {
 $ffi->attach([tuya_is_socket_writable => 'c_tuya_is_socket_writable'] => ['opaque'] => 'bool');
 
 # whether the connection can be written
-# Deprecated: use tuya_writable.
 sub tuya_is_socket_writable {
     my ($dev) = @_;
     my $r = c_tuya_is_socket_writable($dev);
@@ -576,7 +553,6 @@ sub tuya_is_socket_writable {
 $ffi->attach([tuya_set_session_ready => 'c_tuya_set_session_ready'] => ['opaque'] => 'bool');
 
 # mark the session ready (async use, 3.4 and 3.5)
-# Deprecated: tuya_connect_port makes the session ready.
 sub tuya_set_session_ready {
     my ($dev) = @_;
     my $r = c_tuya_set_session_ready($dev);
@@ -588,7 +564,6 @@ sub tuya_set_session_ready {
 $ffi->attach([tuya_build_message => 'c_tuya_build_message'] => ['opaque', 'opaque', 'sint32', 'string', 'string'] => 'sint32');
 
 # a frame for CMD carrying PAYLOAD, into BUF
-# Deprecated: use tuya_frame_build.
 sub tuya_build_message {
     my ($dev, $cmd, $payload, $key) = @_;
     my $_buf = "\0" x 1024;
@@ -600,7 +575,6 @@ sub tuya_build_message {
 $ffi->attach([tuya_decode_message => 'c_tuya_decode_message'] => ['opaque', 'opaque', 'sint32', 'string'] => 'opaque');
 
 # the payload of the frames in BUF
-# Deprecated: use tuya_frame_decode.
 sub tuya_decode_message {
     my ($dev, $buf, $key) = @_;
     my $_buf_s = "" . ($buf // "");
@@ -613,7 +587,6 @@ sub tuya_decode_message {
 $ffi->attach([tuya_generate_payload => 'c_tuya_generate_payload'] => ['opaque', 'sint32', 'string', 'string'] => 'opaque');
 
 # the JSON payload of CMD for a device
-# Deprecated: use tuya_frame_build with a NULL payload.
 sub tuya_generate_payload {
     my ($dev, $cmd, $device_id, $datapoints) = @_;
     my $r = c_tuya_generate_payload($dev, $cmd, $device_id, $datapoints);
@@ -626,7 +599,6 @@ sub tuya_generate_payload {
 $ffi->attach([tuya_send => 'c_tuya_send'] => ['opaque', 'opaque', 'sint32'] => 'sint32');
 
 # send bytes as they are
-# Deprecated: use tuya_send_raw.
 sub tuya_send {
     my ($dev, $buf) = @_;
     my $_buf_s = "" . ($buf // "");
@@ -638,7 +610,6 @@ sub tuya_send {
 $ffi->attach([tuya_receive => 'c_tuya_receive'] => ['opaque', 'opaque', 'sint32', 'sint32'] => 'sint32');
 
 # receive bytes as they come
-# Deprecated: use tuya_recv_frame.
 sub tuya_receive {
     my ($dev, $maxsize, $minsize) = @_;
     $maxsize //= 4096;
@@ -672,7 +643,6 @@ sub tuya_is_device22 {
 $ffi->attach([tuya_set_value_bool => 'c_tuya_set_value_bool'] => ['opaque', 'sint32', 'bool'] => 'opaque');
 
 # set data point DP to a boolean
-# Deprecated: use tuya_set_bool.
 sub tuya_set_value_bool {
     my ($dev, $dp, $value) = @_;
     my $r = c_tuya_set_value_bool($dev, $dp, $value);
@@ -683,7 +653,6 @@ sub tuya_set_value_bool {
 $ffi->attach([tuya_set_value_int => 'c_tuya_set_value_int'] => ['opaque', 'sint32', 'sint32'] => 'opaque');
 
 # set data point DP to an integer
-# Deprecated: use tuya_set_int.
 sub tuya_set_value_int {
     my ($dev, $dp, $value) = @_;
     my $r = c_tuya_set_value_int($dev, $dp, $value);
@@ -694,7 +663,6 @@ sub tuya_set_value_int {
 $ffi->attach([tuya_set_value_string => 'c_tuya_set_value_string'] => ['opaque', 'sint32', 'string'] => 'opaque');
 
 # set data point DP to a string
-# Deprecated: use tuya_set_str.
 sub tuya_set_value_string {
     my ($dev, $dp, $value) = @_;
     my $r = c_tuya_set_value_string($dev, $dp, $value);
@@ -705,7 +673,6 @@ sub tuya_set_value_string {
 $ffi->attach([tuya_set_value_float => 'c_tuya_set_value_float'] => ['opaque', 'sint32', 'double'] => 'opaque');
 
 # set data point DP to a number
-# Deprecated: use tuya_set_double.
 sub tuya_set_value_float {
     my ($dev, $dp, $value) = @_;
     my $r = c_tuya_set_value_float($dev, $dp, $value);
@@ -716,7 +683,6 @@ sub tuya_set_value_float {
 $ffi->attach([tuya_turn_on => 'c_tuya_turn_on'] => ['opaque', 'sint32'] => 'opaque');
 
 # set the switch data point to true
-# Deprecated: use tuya_set_bool.
 sub tuya_turn_on {
     my ($dev, $switch_dp) = @_;
     my $r = c_tuya_turn_on($dev, $switch_dp);
@@ -727,7 +693,6 @@ sub tuya_turn_on {
 $ffi->attach([tuya_turn_off => 'c_tuya_turn_off'] => ['opaque', 'sint32'] => 'opaque');
 
 # set the switch data point to false
-# Deprecated: use tuya_set_bool.
 sub tuya_turn_off {
     my ($dev, $switch_dp) = @_;
     my $r = c_tuya_turn_off($dev, $switch_dp);
@@ -738,7 +703,6 @@ sub tuya_turn_off {
 $ffi->attach([tuya_status => 'c_tuya_status'] => ['opaque'] => 'opaque');
 
 # the device's data points
-# Deprecated: use tuya_refresh and the tuya_dp_* accessors.
 sub tuya_status {
     my ($dev) = @_;
     my $r = c_tuya_status($dev);
@@ -749,7 +713,6 @@ sub tuya_status {
 $ffi->attach([tuya_heartbeat => 'c_tuya_heartbeat'] => ['opaque'] => 'opaque');
 
 # send a heartbeat
-# Deprecated: use tuya_ping.
 sub tuya_heartbeat {
     my ($dev) = @_;
     my $r = c_tuya_heartbeat($dev);
@@ -762,7 +725,6 @@ sub tuya_heartbeat {
 $ffi->attach([tuya_free_string => 'c_tuya_free_string'] => ['opaque'] => 'void');
 
 # free a string the library returned to the caller
-# Deprecated: only for v1's strings; the 0.2.0 calls' strings are the handle's.
 sub tuya_free_string {
     my ($str) = @_;
     c_tuya_free_string($str);

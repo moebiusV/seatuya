@@ -145,7 +145,7 @@ php_() {
 }
 # Swift: the library's sources with no warning in language modes 5 and 6,
 # the package by swift build, then the test as main.swift with them (where
-# only its own calls of v1's deprecated functions may warn)
+# no warnings at all)
 swift_() {
 	d=$TMPDIR_BIND/swift
 	mkdir -p "$d"
@@ -162,7 +162,7 @@ swift_() {
 	swiftc -swift-version 6 -module-name SeatuyaTest $inc -L"$LIBDIR" \
 	    "$bnd"/swift/Seatuya/*.swift "$d/main.swift" -o "$d/test_swift" 2>"$d/compile.log" ||
 	    { cat "$d/compile.log"; return 1; }
-	if grep -E '^[^ ]+: warning:' "$d/compile.log" | grep -v '^[^ ]*main\.swift:.*is deprecated' | grep .; then
+	if grep -E '^[^ ]+: warning:' "$d/compile.log"; then
 		return 1
 	fi
 	LD_LIBRARY_PATH=$LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} "$d/test_swift"
@@ -227,7 +227,7 @@ dart_() {
 }
 lang dart dart dart_
 
-# Ada: GNAT, every warning an error; the deprecated Seatuya package, the
+# Ada: GNAT, every warning an error; the Seatuya package of the original calls, the
 # generated Seatuya_FFI and Seatuya.Devices, built with the test
 ada_() {
 	ad="$TMPDIR_BIND/ada"

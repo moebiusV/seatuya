@@ -14,12 +14,11 @@
 // A failed call throws a SeatuyaException, whose code is the TUYA_ERR_*
 // status.  v1's functions and constants keep their names and work as
 // they were written to (v1's file did not compile: it used package:ffi
-// without importing it); their C calls are deprecated, and seatuya(3)
-// says what replaces each.
+// without importing it); seatuya(3) gives the newer form of each.
+//
 //
 // Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 
-// ignore_for_file: deprecated_member_use_from_same_package
 
 library;
 

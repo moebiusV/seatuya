@@ -12,8 +12,8 @@
 #
 # A failed call dies with a Seatuya::Error, whose code is the TUYA_ERR_*
 # status.  v1's functions, its constants and its Seatuya::tuya_* C
-# functions keep their names and work as they did; their C calls are
-# deprecated, and seatuya(3) says what replaces each.  The strings they
+# functions keep their names and work as they did; seatuya(3) gives
+# the newer form of each.  The strings they
 # return are now freed.
 #
 # Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
@@ -412,8 +412,7 @@ Seatuya::Error, whose C<code> is the TUYA_ERR_* status.
 
 v1's functions (C<create>, C<status>, C<turn_on>, C<set_value>,
 C<destroy> and the rest), its constants and its C<Seatuya::tuya_*> C
-functions keep their names; their C calls are deprecated, and
-seatuya(3) says what replaces each.
+functions keep their names; seatuya(3) gives the newer form of each.
 
 =head1 SEE ALSO
 

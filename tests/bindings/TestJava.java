@@ -100,16 +100,12 @@ public class TestJava {
                 check(v + " frames by hand", d.get(3), "world");
             }
 
-            // the deprecated calls of the raw layer, on the same fake
-            @SuppressWarnings("deprecation")
+            // the original calls of the raw layer, on the same fake
             MemorySegment dev = SeatuyaFFI.tuya_create(DEV, "127.0.0.1", KEY, v);
             check(v + " v1 create", dev != null, true);
-            @SuppressWarnings("deprecation")
             String st = SeatuyaFFI.tuya_status(dev);
             check(v + " v1 status", st != null && st.contains("\"world\""), true);
-            @SuppressWarnings("deprecation")
             String off = SeatuyaFFI.tuya_turn_off(dev, 1);
-            @SuppressWarnings("deprecation")
             String seven = SeatuyaFFI.tuya_set_value_int(dev, 2, 7);
             check(v + " v1 answers", off != null && seven != null, true);
             v1destroy(dev);
@@ -158,8 +154,6 @@ public class TestJava {
         System.out.println(failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }
-
-    @SuppressWarnings("deprecation")
     static void v1destroy(MemorySegment dev) {
         SeatuyaFFI.tuya_destroy(dev);
     }

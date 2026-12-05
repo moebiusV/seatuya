@@ -20,13 +20,13 @@ export const BUFSIZE: number;
 export const DEFAULT_RETRY_LIMIT: number;
 export const DEFAULT_RETRY_DELAY_MS: number;
 
-// ---- v1: functions (deprecated with the C calls under them; seatuya(3))
+// ---- v1: functions (seatuya(3) gives the newer form of each)
 export function version(): string;
-/** @deprecated use new Device() */
+/** the newer form: new Device() */
 export function create(deviceId: string, address: string, localKey: string, version: string): Pointer | null;
-/** @deprecated use new Device(..., { connect: false }) */
+/** the newer form: new Device(..., { connect: false }) */
 export function alloc(version: string): Pointer | null;
-/** @deprecated use Device.close() */
+/** the newer form: Device.close() */
 export function destroy(dev: Pointer | null): void;
 export function setCredentials(dev: Pointer, deviceId: string, localKey: string): void;
 export function getDeviceId(dev: Pointer): string | null;

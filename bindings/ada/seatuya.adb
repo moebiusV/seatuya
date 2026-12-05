@@ -2,8 +2,8 @@
 --  now over the generated raw layer Seatuya_FFI.  The spec is v1's, as it
 --  was; v1's body did not compile, passed Tuya_Command'Pos (the position,
 --  not the value: Cmd_DP_Query_New was sent as 15, not 16) and leaked
---  every string it passed.  v1's C calls are deprecated; seatuya(3) says
---  what replaces each, and Seatuya.Devices is the 0.2.0 layer.
+--  every string it passed.  seatuya(3) gives the newer
+--  form of each C call, and Seatuya.Devices is the 0.2.0 layer.
 --
 --  Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 

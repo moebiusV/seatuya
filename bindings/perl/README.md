@@ -49,8 +49,7 @@ same device, and `$d->handle` for any call of `SeatuyaFFI`.
 v1's functions (`Seatuya::create`, `status`, `turn_on`, `set_value`,
 `destroy` and the rest), its constants and its C functions
 `Seatuya::tuya_*` (with C's arguments) keep their names and work as they
-did; their C calls are deprecated, and seatuya(3) says what replaces
-each.  Two things changed: the strings they return are now freed (they
+did; seatuya(3) gives the newer form of each.  Two things changed: the strings they return are now freed (they
 leaked), so `Seatuya::tuya_free_string` does nothing; and
 `build_message`, `receive_frame` and `decode_message`, which passed a
 Perl string where C wanted a pointer, now work.  `example.pl` is a

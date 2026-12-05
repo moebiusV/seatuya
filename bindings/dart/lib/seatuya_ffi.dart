@@ -360,7 +360,6 @@ String? tuya_errstr(int err) {
 final Pointer<TuyaDevice> Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_create = seatuyaLib.lookupFunction<Pointer<TuyaDevice> Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>), Pointer<TuyaDevice> Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_create');
 
 /// a handle for a device, connected and its session negotiated
-@Deprecated('use tuya_open')
 Pointer<TuyaDevice> tuya_create(String? device_id, String? address, String? local_key, String? version) {
   final _device_id = _cstr(device_id);
   final _address = _cstr(address);
@@ -380,7 +379,6 @@ Pointer<TuyaDevice> tuya_create(String? device_id, String? address, String? loca
 final Pointer<TuyaDevice> Function(Pointer<Uint8>) c_tuya_alloc = seatuyaLib.lookupFunction<Pointer<TuyaDevice> Function(Pointer<Uint8>), Pointer<TuyaDevice> Function(Pointer<Uint8>)>('tuya_alloc');
 
 /// a handle for a device that speaks VERSION, not connected
-@Deprecated('use tuya_new')
 Pointer<TuyaDevice> tuya_alloc(String? version) {
   final _version = _cstr(version);
   try {
@@ -394,7 +392,6 @@ Pointer<TuyaDevice> tuya_alloc(String? version) {
 final void Function(Pointer<TuyaDevice>) c_tuya_destroy = seatuyaLib.lookupFunction<Void Function(Pointer<TuyaDevice>), void Function(Pointer<TuyaDevice>)>('tuya_destroy');
 
 /// disconnect and free the handle
-@Deprecated('use tuya_free')
 void tuya_destroy(Pointer<TuyaDevice> dev) {
   c_tuya_destroy(dev);
 }
@@ -419,7 +416,6 @@ int tuya_set_credentials(Pointer<TuyaDevice> dev, String? device_id, String? loc
 final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_get_device_id = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_get_device_id');
 
 /// the device id set
-@Deprecated('use tuya_device_id')
 String? tuya_get_device_id(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_device_id(dev);
   return _str(r);
@@ -428,7 +424,6 @@ String? tuya_get_device_id(Pointer<TuyaDevice> dev) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_get_local_key = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_get_local_key');
 
 /// the local key set
-@Deprecated('use tuya_local_key')
 String? tuya_get_local_key(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_local_key(dev);
   return _str(r);
@@ -437,7 +432,6 @@ String? tuya_get_local_key(Pointer<TuyaDevice> dev) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_get_ip = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_get_ip');
 
 /// the address connected to
-@Deprecated('use tuya_host')
 String? tuya_get_ip(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_ip(dev);
   return _str(r);
@@ -448,7 +442,6 @@ String? tuya_get_ip(Pointer<TuyaDevice> dev) {
 final bool Function(Pointer<TuyaDevice>, Pointer<Uint8>) c_tuya_connect = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>, Pointer<Uint8>), bool Function(Pointer<TuyaDevice>, Pointer<Uint8>)>('tuya_connect');
 
 /// connect to the device at HOSTNAME, port 6668
-@Deprecated('use tuya_connect_port')
 bool tuya_connect(Pointer<TuyaDevice> dev, String? hostname) {
   final _hostname = _cstr(hostname);
   try {
@@ -469,7 +462,6 @@ void tuya_disconnect(Pointer<TuyaDevice> dev) {
 final bool Function(Pointer<TuyaDevice>) c_tuya_is_connected = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>), bool Function(Pointer<TuyaDevice>)>('tuya_is_connected');
 
 /// whether it is connected
-@Deprecated('use tuya_fd, -1 when not connected')
 bool tuya_is_connected(Pointer<TuyaDevice> dev) {
   final r = c_tuya_is_connected(dev);
   return r;
@@ -478,7 +470,6 @@ bool tuya_is_connected(Pointer<TuyaDevice> dev) {
 final bool Function(Pointer<TuyaDevice>) c_tuya_reconnect = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>), bool Function(Pointer<TuyaDevice>)>('tuya_reconnect');
 
 /// connect again, and negotiate the session again in 3.4 and 3.5
-@Deprecated('use tuya_reconnect_rc')
 bool tuya_reconnect(Pointer<TuyaDevice> dev) {
   final r = c_tuya_reconnect(dev);
   return r;
@@ -487,7 +478,6 @@ bool tuya_reconnect(Pointer<TuyaDevice> dev) {
 final void Function(Pointer<TuyaDevice>, int) c_tuya_set_retry_limit = seatuyaLib.lookupFunction<Void Function(Pointer<TuyaDevice>, Int32), void Function(Pointer<TuyaDevice>, int)>('tuya_set_retry_limit');
 
 /// how many times a round trip retries
-@Deprecated('use tuya_set_retry')
 void tuya_set_retry_limit(Pointer<TuyaDevice> dev, int limit) {
   c_tuya_set_retry_limit(dev, limit);
 }
@@ -495,7 +485,6 @@ void tuya_set_retry_limit(Pointer<TuyaDevice> dev, int limit) {
 final void Function(Pointer<TuyaDevice>, int) c_tuya_set_retry_delay = seatuyaLib.lookupFunction<Void Function(Pointer<TuyaDevice>, Int32), void Function(Pointer<TuyaDevice>, int)>('tuya_set_retry_delay');
 
 /// the milliseconds between retries
-@Deprecated('use tuya_set_retry')
 void tuya_set_retry_delay(Pointer<TuyaDevice> dev, int delay_ms) {
   c_tuya_set_retry_delay(dev, delay_ms);
 }
@@ -503,7 +492,6 @@ void tuya_set_retry_delay(Pointer<TuyaDevice> dev, int delay_ms) {
 final int Function(Pointer<TuyaDevice>) c_tuya_get_retry_limit = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_get_retry_limit');
 
 /// how many times a round trip retries
-@Deprecated('use tuya_retry_limit')
 int tuya_get_retry_limit(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_retry_limit(dev);
   return r;
@@ -512,7 +500,6 @@ int tuya_get_retry_limit(Pointer<TuyaDevice> dev) {
 final int Function(Pointer<TuyaDevice>) c_tuya_get_retry_delay = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_get_retry_delay');
 
 /// the milliseconds between retries
-@Deprecated('use tuya_retry_delay')
 int tuya_get_retry_delay(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_retry_delay(dev);
   return r;
@@ -523,7 +510,6 @@ int tuya_get_retry_delay(Pointer<TuyaDevice> dev) {
 final bool Function(Pointer<TuyaDevice>, Pointer<Uint8>) c_tuya_negotiate_session = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>, Pointer<Uint8>), bool Function(Pointer<TuyaDevice>, Pointer<Uint8>)>('tuya_negotiate_session');
 
 /// negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-@Deprecated('tuya_connect_port negotiates')
 bool tuya_negotiate_session(Pointer<TuyaDevice> dev, String? local_key) {
   final _local_key = _cstr(local_key);
   try {
@@ -537,7 +523,6 @@ bool tuya_negotiate_session(Pointer<TuyaDevice> dev, String? local_key) {
 final bool Function(Pointer<TuyaDevice>, Pointer<Uint8>) c_tuya_negotiate_session_start = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>, Pointer<Uint8>), bool Function(Pointer<TuyaDevice>, Pointer<Uint8>)>('tuya_negotiate_session_start');
 
 /// send the first message of the negotiation
-@Deprecated('tuya_connect_port negotiates')
 bool tuya_negotiate_session_start(Pointer<TuyaDevice> dev, String? local_key) {
   final _local_key = _cstr(local_key);
   try {
@@ -551,7 +536,6 @@ bool tuya_negotiate_session_start(Pointer<TuyaDevice> dev, String? local_key) {
 final bool Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Uint8>) c_tuya_negotiate_session_finalize = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32, Pointer<Uint8>), bool Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Uint8>)>('tuya_negotiate_session_finalize');
 
 /// finish the negotiation with the device's answer
-@Deprecated('tuya_connect_port negotiates')
 bool tuya_negotiate_session_finalize(Pointer<TuyaDevice> dev, Uint8List? buf, String? local_key) {
   final _buf = _bytes(buf);
   final _local_key = _cstr(local_key);
@@ -569,7 +553,6 @@ bool tuya_negotiate_session_finalize(Pointer<TuyaDevice> dev, Uint8List? buf, St
 final int Function(Pointer<TuyaDevice>) c_tuya_get_protocol = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_get_protocol');
 
 /// the protocol version
-@Deprecated('use tuya_protocol')
 int tuya_get_protocol(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_protocol(dev);
   return r;
@@ -578,7 +561,6 @@ int tuya_get_protocol(Pointer<TuyaDevice> dev) {
 final int Function(Pointer<TuyaDevice>) c_tuya_get_session_state = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_get_session_state');
 
 /// the state of the session
-@Deprecated('use tuya_session')
 int tuya_get_session_state(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_session_state(dev);
   return r;
@@ -587,7 +569,6 @@ int tuya_get_session_state(Pointer<TuyaDevice> dev) {
 final int Function(Pointer<TuyaDevice>) c_tuya_get_socket_state = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_get_socket_state');
 
 /// the state of the connection
-@Deprecated('use tuya_socket')
 int tuya_get_socket_state(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_socket_state(dev);
   return r;
@@ -596,7 +577,6 @@ int tuya_get_socket_state(Pointer<TuyaDevice> dev) {
 final int Function(Pointer<TuyaDevice>) c_tuya_get_last_error = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_get_last_error');
 
 /// the last error of the connection, an errno value
-@Deprecated('use tuya_errno')
 int tuya_get_last_error(Pointer<TuyaDevice> dev) {
   final r = c_tuya_get_last_error(dev);
   return r;
@@ -615,7 +595,6 @@ int tuya_errno(Pointer<TuyaDevice> dev) {
 final void Function(Pointer<TuyaDevice>, bool) c_tuya_set_async_mode = seatuyaLib.lookupFunction<Void Function(Pointer<TuyaDevice>, Bool), void Function(Pointer<TuyaDevice>, bool)>('tuya_set_async_mode');
 
 /// make receives return at once when nothing is waiting
-@Deprecated('use tuya_set_nonblocking')
 void tuya_set_async_mode(Pointer<TuyaDevice> dev, bool async) {
   c_tuya_set_async_mode(dev, async);
 }
@@ -623,7 +602,6 @@ void tuya_set_async_mode(Pointer<TuyaDevice> dev, bool async) {
 final bool Function(Pointer<TuyaDevice>) c_tuya_is_socket_readable = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>), bool Function(Pointer<TuyaDevice>)>('tuya_is_socket_readable');
 
 /// whether something is waiting to be read
-@Deprecated('use tuya_readable')
 bool tuya_is_socket_readable(Pointer<TuyaDevice> dev) {
   final r = c_tuya_is_socket_readable(dev);
   return r;
@@ -632,7 +610,6 @@ bool tuya_is_socket_readable(Pointer<TuyaDevice> dev) {
 final bool Function(Pointer<TuyaDevice>) c_tuya_is_socket_writable = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>), bool Function(Pointer<TuyaDevice>)>('tuya_is_socket_writable');
 
 /// whether the connection can be written
-@Deprecated('use tuya_writable')
 bool tuya_is_socket_writable(Pointer<TuyaDevice> dev) {
   final r = c_tuya_is_socket_writable(dev);
   return r;
@@ -641,7 +618,6 @@ bool tuya_is_socket_writable(Pointer<TuyaDevice> dev) {
 final bool Function(Pointer<TuyaDevice>) c_tuya_set_session_ready = seatuyaLib.lookupFunction<Bool Function(Pointer<TuyaDevice>), bool Function(Pointer<TuyaDevice>)>('tuya_set_session_ready');
 
 /// mark the session ready (async use, 3.4 and 3.5)
-@Deprecated('tuya_connect_port makes the session ready')
 bool tuya_set_session_ready(Pointer<TuyaDevice> dev) {
   final r = c_tuya_set_session_ready(dev);
   return r;
@@ -652,7 +628,6 @@ bool tuya_set_session_ready(Pointer<TuyaDevice> dev) {
 final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Uint8>, Pointer<Uint8>) c_tuya_build_message = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Uint8>, Pointer<Uint8>)>('tuya_build_message');
 
 /// a frame for CMD carrying PAYLOAD, into BUF
-@Deprecated('use tuya_frame_build')
 (int value, Uint8List buf) tuya_build_message(Pointer<TuyaDevice> dev, int cmd, String? payload, String? key) {
   final _buf = _alloc<Uint8>(1024);
   final _payload = _cstr(payload);
@@ -670,7 +645,6 @@ final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Uint8>, Poi
 final Pointer<Uint8> Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Uint8>) c_tuya_decode_message = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32, Pointer<Uint8>), Pointer<Uint8> Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Uint8>)>('tuya_decode_message');
 
 /// the payload of the frames in BUF
-@Deprecated('use tuya_frame_decode')
 String? tuya_decode_message(Pointer<TuyaDevice> dev, Uint8List? buf, String? key) {
   final _buf = _bytes(buf);
   final _key = _cstr(key);
@@ -686,7 +660,6 @@ String? tuya_decode_message(Pointer<TuyaDevice> dev, Uint8List? buf, String? key
 final Pointer<Uint8> Function(Pointer<TuyaDevice>, int, Pointer<Uint8>, Pointer<Uint8>) c_tuya_generate_payload = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Int32, Pointer<Uint8>, Pointer<Uint8>), Pointer<Uint8> Function(Pointer<TuyaDevice>, int, Pointer<Uint8>, Pointer<Uint8>)>('tuya_generate_payload');
 
 /// the JSON payload of CMD for a device
-@Deprecated('use tuya_frame_build with a NULL payload')
 String? tuya_generate_payload(Pointer<TuyaDevice> dev, int cmd, String? device_id, String? datapoints) {
   final _device_id = _cstr(device_id);
   final _datapoints = _cstr(datapoints);
@@ -704,7 +677,6 @@ String? tuya_generate_payload(Pointer<TuyaDevice> dev, int cmd, String? device_i
 final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int) c_tuya_send = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int)>('tuya_send');
 
 /// send bytes as they are
-@Deprecated('use tuya_send_raw')
 int tuya_send(Pointer<TuyaDevice> dev, Uint8List? buf) {
   final _buf = _bytes(buf);
   try {
@@ -718,7 +690,6 @@ int tuya_send(Pointer<TuyaDevice> dev, Uint8List? buf) {
 final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, int) c_tuya_receive = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, int)>('tuya_receive');
 
 /// receive bytes as they come
-@Deprecated('use tuya_recv_frame')
 (int value, Uint8List buf) tuya_receive(Pointer<TuyaDevice> dev, int minsize, [int maxsize = 4096]) {
   final _buf_size = maxsize > 1 ? maxsize : 1;
   final _buf = _alloc<Uint8>(_buf_size);
@@ -755,7 +726,6 @@ bool tuya_is_device22(Pointer<TuyaDevice> dev) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>, int, bool) c_tuya_set_value_bool = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Int32, Bool), Pointer<Uint8> Function(Pointer<TuyaDevice>, int, bool)>('tuya_set_value_bool');
 
 /// set data point DP to a boolean
-@Deprecated('use tuya_set_bool')
 String? tuya_set_value_bool(Pointer<TuyaDevice> dev, int dp, bool value) {
   final r = c_tuya_set_value_bool(dev, dp, value);
   return _take(r);
@@ -764,7 +734,6 @@ String? tuya_set_value_bool(Pointer<TuyaDevice> dev, int dp, bool value) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>, int, int) c_tuya_set_value_int = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Int32, Int32), Pointer<Uint8> Function(Pointer<TuyaDevice>, int, int)>('tuya_set_value_int');
 
 /// set data point DP to an integer
-@Deprecated('use tuya_set_int')
 String? tuya_set_value_int(Pointer<TuyaDevice> dev, int dp, int value) {
   final r = c_tuya_set_value_int(dev, dp, value);
   return _take(r);
@@ -773,7 +742,6 @@ String? tuya_set_value_int(Pointer<TuyaDevice> dev, int dp, int value) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>, int, Pointer<Uint8>) c_tuya_set_value_string = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Int32, Pointer<Uint8>), Pointer<Uint8> Function(Pointer<TuyaDevice>, int, Pointer<Uint8>)>('tuya_set_value_string');
 
 /// set data point DP to a string
-@Deprecated('use tuya_set_str')
 String? tuya_set_value_string(Pointer<TuyaDevice> dev, int dp, String? value) {
   final _value = _cstr(value);
   try {
@@ -787,7 +755,6 @@ String? tuya_set_value_string(Pointer<TuyaDevice> dev, int dp, String? value) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>, int, double) c_tuya_set_value_float = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Int32, Double), Pointer<Uint8> Function(Pointer<TuyaDevice>, int, double)>('tuya_set_value_float');
 
 /// set data point DP to a number
-@Deprecated('use tuya_set_double')
 String? tuya_set_value_float(Pointer<TuyaDevice> dev, int dp, double value) {
   final r = c_tuya_set_value_float(dev, dp, value);
   return _take(r);
@@ -796,7 +763,6 @@ String? tuya_set_value_float(Pointer<TuyaDevice> dev, int dp, double value) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>, int) c_tuya_turn_on = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Int32), Pointer<Uint8> Function(Pointer<TuyaDevice>, int)>('tuya_turn_on');
 
 /// set the switch data point to true
-@Deprecated('use tuya_set_bool')
 String? tuya_turn_on(Pointer<TuyaDevice> dev, int switch_dp) {
   final r = c_tuya_turn_on(dev, switch_dp);
   return _take(r);
@@ -805,7 +771,6 @@ String? tuya_turn_on(Pointer<TuyaDevice> dev, int switch_dp) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>, int) c_tuya_turn_off = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Int32), Pointer<Uint8> Function(Pointer<TuyaDevice>, int)>('tuya_turn_off');
 
 /// set the switch data point to false
-@Deprecated('use tuya_set_bool')
 String? tuya_turn_off(Pointer<TuyaDevice> dev, int switch_dp) {
   final r = c_tuya_turn_off(dev, switch_dp);
   return _take(r);
@@ -814,7 +779,6 @@ String? tuya_turn_off(Pointer<TuyaDevice> dev, int switch_dp) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_status = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_status');
 
 /// the device's data points
-@Deprecated('use tuya_refresh and the tuya_dp_* accessors')
 String? tuya_status(Pointer<TuyaDevice> dev) {
   final r = c_tuya_status(dev);
   return _take(r);
@@ -823,7 +787,6 @@ String? tuya_status(Pointer<TuyaDevice> dev) {
 final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_heartbeat = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_heartbeat');
 
 /// send a heartbeat
-@Deprecated('use tuya_ping')
 String? tuya_heartbeat(Pointer<TuyaDevice> dev) {
   final r = c_tuya_heartbeat(dev);
   return _take(r);
@@ -834,7 +797,6 @@ String? tuya_heartbeat(Pointer<TuyaDevice> dev) {
 final void Function(Pointer<Uint8>) c_tuya_free_string = seatuyaLib.lookupFunction<Void Function(Pointer<Uint8>), void Function(Pointer<Uint8>)>('tuya_free_string');
 
 /// free a string the library returned to the caller
-@Deprecated('only for v1\'s strings; the 0.2.0 calls\' strings are the handle\'s')
 void tuya_free_string(Pointer<Uint8> str) {
   c_tuya_free_string(str);
 }

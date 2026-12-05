@@ -46,8 +46,8 @@ device, and `d.handle` for any call of `seatuya_ffi.dart`.
 
 v1's functions (`create`, `status`, `turnOn`, `setValue`, `destroy` and
 the rest) and constants (`Command`, `Proto`, `defaultPort` and the rest)
-keep their names; their C calls are deprecated, and seatuya(3) says what
-replaces each.  v1's file did not compile (it used `package:ffi` without
+keep their names; seatuya(3) gives the newer form
+of each.  v1's file did not compile (it used `package:ffi` without
 importing it); it now does, and `seatuya.dart` where v1 had it exports the
 library, so `import 'seatuya.dart'` still works.  `example.dart` is a
 read-only session.

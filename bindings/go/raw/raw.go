@@ -400,8 +400,6 @@ func Errstr(err int) string {
 // ---- Lifecycle ----
 
 // Create is tuya_create: a handle for a device, connected and its session negotiated.
-//
-// Deprecated: use tuya_open.
 func Create(deviceId string, address string, localKey string, version string) Device {
 	_device_id := C.CString(deviceId)
 	defer C.free(unsafe.Pointer(_device_id))
@@ -416,8 +414,6 @@ func Create(deviceId string, address string, localKey string, version string) De
 }
 
 // Alloc is tuya_alloc: a handle for a device that speaks VERSION, not connected.
-//
-// Deprecated: use tuya_new.
 func Alloc(version string) Device {
 	_version := C.CString(version)
 	defer C.free(unsafe.Pointer(_version))
@@ -426,8 +422,6 @@ func Alloc(version string) Device {
 }
 
 // Destroy is tuya_destroy: disconnect and free the handle.
-//
-// Deprecated: use tuya_free.
 func Destroy(dev Device) {
 	C.tuya_destroy((*C.tuya_device_t)(dev))
 }
@@ -445,24 +439,18 @@ func SetCredentials(dev Device, deviceId string, localKey string) int {
 }
 
 // GetDeviceId is tuya_get_device_id: the device id set.
-//
-// Deprecated: use tuya_device_id.
 func GetDeviceId(dev Device) string {
 	r := C.tuya_get_device_id((*C.tuya_device_t)(dev))
 	return C.GoString(r)
 }
 
 // GetLocalKey is tuya_get_local_key: the local key set.
-//
-// Deprecated: use tuya_local_key.
 func GetLocalKey(dev Device) string {
 	r := C.tuya_get_local_key((*C.tuya_device_t)(dev))
 	return C.GoString(r)
 }
 
 // GetIp is tuya_get_ip: the address connected to.
-//
-// Deprecated: use tuya_host.
 func GetIp(dev Device) string {
 	r := C.tuya_get_ip((*C.tuya_device_t)(dev))
 	return C.GoString(r)
@@ -471,8 +459,6 @@ func GetIp(dev Device) string {
 // ---- Connection ----
 
 // Connect is tuya_connect: connect to the device at HOSTNAME, port 6668.
-//
-// Deprecated: use tuya_connect_port.
 func Connect(dev Device, hostname string) bool {
 	_hostname := C.CString(hostname)
 	defer C.free(unsafe.Pointer(_hostname))
@@ -486,46 +472,34 @@ func Disconnect(dev Device) {
 }
 
 // IsConnected is tuya_is_connected: whether it is connected.
-//
-// Deprecated: use tuya_fd, -1 when not connected.
 func IsConnected(dev Device) bool {
 	r := C.tuya_is_connected((*C.tuya_device_t)(dev))
 	return bool(r)
 }
 
 // Reconnect is tuya_reconnect: connect again, and negotiate the session again in 3.4 and 3.5.
-//
-// Deprecated: use tuya_reconnect_rc.
 func Reconnect(dev Device) bool {
 	r := C.tuya_reconnect((*C.tuya_device_t)(dev))
 	return bool(r)
 }
 
 // SetRetryLimit is tuya_set_retry_limit: how many times a round trip retries.
-//
-// Deprecated: use tuya_set_retry.
 func SetRetryLimit(dev Device, limit int) {
 	C.tuya_set_retry_limit((*C.tuya_device_t)(dev), C.int(limit))
 }
 
 // SetRetryDelay is tuya_set_retry_delay: the milliseconds between retries.
-//
-// Deprecated: use tuya_set_retry.
 func SetRetryDelay(dev Device, delayMs int) {
 	C.tuya_set_retry_delay((*C.tuya_device_t)(dev), C.int(delayMs))
 }
 
 // GetRetryLimit is tuya_get_retry_limit: how many times a round trip retries.
-//
-// Deprecated: use tuya_retry_limit.
 func GetRetryLimit(dev Device) int {
 	r := C.tuya_get_retry_limit((*C.tuya_device_t)(dev))
 	return int(r)
 }
 
 // GetRetryDelay is tuya_get_retry_delay: the milliseconds between retries.
-//
-// Deprecated: use tuya_retry_delay.
 func GetRetryDelay(dev Device) int {
 	r := C.tuya_get_retry_delay((*C.tuya_device_t)(dev))
 	return int(r)
@@ -534,8 +508,6 @@ func GetRetryDelay(dev Device) int {
 // ---- Session negotiation (required for protocol 3.4+) ----
 
 // NegotiateSession is tuya_negotiate_session: negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3).
-//
-// Deprecated: tuya_connect_port negotiates.
 func NegotiateSession(dev Device, localKey string) bool {
 	_local_key := C.CString(localKey)
 	defer C.free(unsafe.Pointer(_local_key))
@@ -544,8 +516,6 @@ func NegotiateSession(dev Device, localKey string) bool {
 }
 
 // NegotiateSessionStart is tuya_negotiate_session_start: send the first message of the negotiation.
-//
-// Deprecated: tuya_connect_port negotiates.
 func NegotiateSessionStart(dev Device, localKey string) bool {
 	_local_key := C.CString(localKey)
 	defer C.free(unsafe.Pointer(_local_key))
@@ -554,8 +524,6 @@ func NegotiateSessionStart(dev Device, localKey string) bool {
 }
 
 // NegotiateSessionFinalize is tuya_negotiate_session_finalize: finish the negotiation with the device's answer.
-//
-// Deprecated: tuya_connect_port negotiates.
 func NegotiateSessionFinalize(dev Device, buf []byte, localKey string) bool {
 	_local_key := C.CString(localKey)
 	defer C.free(unsafe.Pointer(_local_key))
@@ -566,32 +534,24 @@ func NegotiateSessionFinalize(dev Device, buf []byte, localKey string) bool {
 // ---- State queries ----
 
 // GetProtocol is tuya_get_protocol: the protocol version.
-//
-// Deprecated: use tuya_protocol.
 func GetProtocol(dev Device) int {
 	r := C.tuya_get_protocol((*C.tuya_device_t)(dev))
 	return int(r)
 }
 
 // GetSessionState is tuya_get_session_state: the state of the session.
-//
-// Deprecated: use tuya_session.
 func GetSessionState(dev Device) int {
 	r := C.tuya_get_session_state((*C.tuya_device_t)(dev))
 	return int(r)
 }
 
 // GetSocketState is tuya_get_socket_state: the state of the connection.
-//
-// Deprecated: use tuya_socket.
 func GetSocketState(dev Device) int {
 	r := C.tuya_get_socket_state((*C.tuya_device_t)(dev))
 	return int(r)
 }
 
 // GetLastError is tuya_get_last_error: the last error of the connection, an errno value.
-//
-// Deprecated: use tuya_errno.
 func GetLastError(dev Device) int {
 	r := C.tuya_get_last_error((*C.tuya_device_t)(dev))
 	return int(r)
@@ -606,31 +566,23 @@ func Errno(dev Device) int {
 // ---- Async mode ----
 
 // SetAsyncMode is tuya_set_async_mode: make receives return at once when nothing is waiting.
-//
-// Deprecated: use tuya_set_nonblocking.
 func SetAsyncMode(dev Device, async bool) {
 	C.tuya_set_async_mode((*C.tuya_device_t)(dev), C.bool(async))
 }
 
 // IsSocketReadable is tuya_is_socket_readable: whether something is waiting to be read.
-//
-// Deprecated: use tuya_readable.
 func IsSocketReadable(dev Device) bool {
 	r := C.tuya_is_socket_readable((*C.tuya_device_t)(dev))
 	return bool(r)
 }
 
 // IsSocketWritable is tuya_is_socket_writable: whether the connection can be written.
-//
-// Deprecated: use tuya_writable.
 func IsSocketWritable(dev Device) bool {
 	r := C.tuya_is_socket_writable((*C.tuya_device_t)(dev))
 	return bool(r)
 }
 
 // SetSessionReady is tuya_set_session_ready: mark the session ready (async use, 3.4 and 3.5).
-//
-// Deprecated: tuya_connect_port makes the session ready.
 func SetSessionReady(dev Device) bool {
 	r := C.tuya_set_session_ready((*C.tuya_device_t)(dev))
 	return bool(r)
@@ -639,8 +591,6 @@ func SetSessionReady(dev Device) bool {
 // ---- Message building and decoding ----
 
 // BuildMessage is tuya_build_message: a frame for CMD carrying PAYLOAD, into BUF.
-//
-// Deprecated: use tuya_frame_build.
 func BuildMessage(dev Device, buf []byte, cmd int, payload string, key string) int {
 	if len(buf) < 1024 {
 		panic("seatuya/raw: buf: fewer than 1024 bytes")
@@ -654,8 +604,6 @@ func BuildMessage(dev Device, buf []byte, cmd int, payload string, key string) i
 }
 
 // DecodeMessage is tuya_decode_message: the payload of the frames in BUF.
-//
-// Deprecated: use tuya_frame_decode.
 func DecodeMessage(dev Device, buf []byte, key string) string {
 	_key := C.CString(key)
 	defer C.free(unsafe.Pointer(_key))
@@ -664,8 +612,6 @@ func DecodeMessage(dev Device, buf []byte, key string) string {
 }
 
 // GeneratePayload is tuya_generate_payload: the JSON payload of CMD for a device.
-//
-// Deprecated: use tuya_frame_build with a NULL payload.
 func GeneratePayload(dev Device, cmd int, deviceId string, datapoints string) string {
 	_device_id := C.CString(deviceId)
 	defer C.free(unsafe.Pointer(_device_id))
@@ -678,16 +624,12 @@ func GeneratePayload(dev Device, cmd int, deviceId string, datapoints string) st
 // ---- Raw send/receive ----
 
 // Send is tuya_send: send bytes as they are.
-//
-// Deprecated: use tuya_send_raw.
 func Send(dev Device, buf []byte) int {
 	r := C.tuya_send((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)))
 	return int(r)
 }
 
 // Receive is tuya_receive: receive bytes as they come.
-//
-// Deprecated: use tuya_recv_frame.
 func Receive(dev Device, buf []byte, minsize int) int {
 	r := C.tuya_receive((*C.tuya_device_t)(dev), bytesPtr(buf), C.int(len(buf)), C.int(minsize))
 	return int(r)
@@ -709,24 +651,18 @@ func IsDevice22(dev Device) bool {
 }
 
 // SetValueBool is tuya_set_value_bool: set data point DP to a boolean.
-//
-// Deprecated: use tuya_set_bool.
 func SetValueBool(dev Device, dp int, value bool) string {
 	r := C.tuya_set_value_bool((*C.tuya_device_t)(dev), C.int(dp), C.bool(value))
 	return take(r)
 }
 
 // SetValueInt is tuya_set_value_int: set data point DP to an integer.
-//
-// Deprecated: use tuya_set_int.
 func SetValueInt(dev Device, dp int, value int) string {
 	r := C.tuya_set_value_int((*C.tuya_device_t)(dev), C.int(dp), C.int(value))
 	return take(r)
 }
 
 // SetValueString is tuya_set_value_string: set data point DP to a string.
-//
-// Deprecated: use tuya_set_str.
 func SetValueString(dev Device, dp int, value string) string {
 	_value := C.CString(value)
 	defer C.free(unsafe.Pointer(_value))
@@ -735,40 +671,30 @@ func SetValueString(dev Device, dp int, value string) string {
 }
 
 // SetValueFloat is tuya_set_value_float: set data point DP to a number.
-//
-// Deprecated: use tuya_set_double.
 func SetValueFloat(dev Device, dp int, value float64) string {
 	r := C.tuya_set_value_float((*C.tuya_device_t)(dev), C.int(dp), C.double(value))
 	return take(r)
 }
 
 // TurnOn is tuya_turn_on: set the switch data point to true.
-//
-// Deprecated: use tuya_set_bool.
 func TurnOn(dev Device, switchDp int) string {
 	r := C.tuya_turn_on((*C.tuya_device_t)(dev), C.int(switchDp))
 	return take(r)
 }
 
 // TurnOff is tuya_turn_off: set the switch data point to false.
-//
-// Deprecated: use tuya_set_bool.
 func TurnOff(dev Device, switchDp int) string {
 	r := C.tuya_turn_off((*C.tuya_device_t)(dev), C.int(switchDp))
 	return take(r)
 }
 
 // Status is tuya_status: the device's data points.
-//
-// Deprecated: use tuya_refresh and the tuya_dp_* accessors.
 func Status(dev Device) string {
 	r := C.tuya_status((*C.tuya_device_t)(dev))
 	return take(r)
 }
 
 // Heartbeat is tuya_heartbeat: send a heartbeat.
-//
-// Deprecated: use tuya_ping.
 func Heartbeat(dev Device) string {
 	r := C.tuya_heartbeat((*C.tuya_device_t)(dev))
 	return take(r)

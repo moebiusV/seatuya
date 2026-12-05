@@ -27,7 +27,7 @@ gnatmake -I/path/to/bindings/ada main.adb -largs -lseatuya
   `.adb`): `Device` and `Config`, controlled types freed by `Close` or
   when they go out of scope, `Value` (a data point's value, by kind) and
   `Value_Map`, and the exception `Seatuya_Error`.
-- **`Seatuya`** (`seatuya.ads`, `seatuya.adb`): the deprecated calls, with
+- **`Seatuya`** (`seatuya.ads`, `seatuya.adb`): the original calls, with
   their names and profiles as they were, now over `Seatuya_FFI`.
 
 ## Usage
@@ -56,9 +56,9 @@ numbers.  A data point that is an object or array comes back as a
 `Frame_Build`, `Send_Raw`, `Recv_Frame`, `Frame_Decode` and `Trace` on
 the same device, and `Handle (D)` for any call of `Seatuya_FFI`.
 
-The deprecated calls (`Create`, `Status`, `Turn_On`, `Set_Value_Int`,
-`Destroy` and the rest) keep their names and profiles; seatuya(3) says
-what replaces each.  Their body did not compile before 0.2.0; it now
+The original calls (`Create`, `Status`, `Turn_On`, `Set_Value_Int`,
+`Destroy` and the rest) keep their names and profiles; seatuya(3) gives
+the newer form of each.  Their body did not compile before 0.2.0; it now
 does, sends `Tuya_Command` by its value (it sent its position, so
 `Cmd_DP_Query_New` went out as 15, not 16), and frees the strings it
 passes.  `seatuya_test.adb` is their example program.

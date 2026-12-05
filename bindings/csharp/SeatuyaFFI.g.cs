@@ -371,7 +371,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_create(byte* device_id, byte* address, byte* local_key, byte* version);
 
     /// <summary>a handle for a device, connected and its session negotiated</summary>
-    [Obsolete("use tuya_open")]
     public static nint tuya_create(string? device_id, string? address, string? local_key, string? version)
     {
         fixed (byte* _device_id = Utf8(device_id))
@@ -388,7 +387,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_alloc(byte* version);
 
     /// <summary>a handle for a device that speaks VERSION, not connected</summary>
-    [Obsolete("use tuya_new")]
     public static nint tuya_alloc(string? version)
     {
         fixed (byte* _version = Utf8(version))
@@ -402,7 +400,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial void c_tuya_destroy(nint dev);
 
     /// <summary>disconnect and free the handle</summary>
-    [Obsolete("use tuya_free")]
     public static void tuya_destroy(nint dev)
     {
         c_tuya_destroy(dev);
@@ -428,7 +425,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte* c_tuya_get_device_id(nint dev);
 
     /// <summary>the device id set</summary>
-    [Obsolete("use tuya_device_id")]
     public static string? tuya_get_device_id(nint dev)
     {
         var r = c_tuya_get_device_id(dev);
@@ -439,7 +435,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte* c_tuya_get_local_key(nint dev);
 
     /// <summary>the local key set</summary>
-    [Obsolete("use tuya_local_key")]
     public static string? tuya_get_local_key(nint dev)
     {
         var r = c_tuya_get_local_key(dev);
@@ -450,7 +445,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte* c_tuya_get_ip(nint dev);
 
     /// <summary>the address connected to</summary>
-    [Obsolete("use tuya_host")]
     public static string? tuya_get_ip(nint dev)
     {
         var r = c_tuya_get_ip(dev);
@@ -463,7 +457,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_connect(nint dev, byte* hostname);
 
     /// <summary>connect to the device at HOSTNAME, port 6668</summary>
-    [Obsolete("use tuya_connect_port")]
     public static bool tuya_connect(nint dev, string? hostname)
     {
         fixed (byte* _hostname = Utf8(hostname))
@@ -486,7 +479,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_is_connected(nint dev);
 
     /// <summary>whether it is connected</summary>
-    [Obsolete("use tuya_fd, -1 when not connected")]
     public static bool tuya_is_connected(nint dev)
     {
         var r = c_tuya_is_connected(dev);
@@ -497,7 +489,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_reconnect(nint dev);
 
     /// <summary>connect again, and negotiate the session again in 3.4 and 3.5</summary>
-    [Obsolete("use tuya_reconnect_rc")]
     public static bool tuya_reconnect(nint dev)
     {
         var r = c_tuya_reconnect(dev);
@@ -508,7 +499,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial void c_tuya_set_retry_limit(nint dev, int limit);
 
     /// <summary>how many times a round trip retries</summary>
-    [Obsolete("use tuya_set_retry")]
     public static void tuya_set_retry_limit(nint dev, int limit)
     {
         c_tuya_set_retry_limit(dev, limit);
@@ -518,7 +508,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial void c_tuya_set_retry_delay(nint dev, int delay_ms);
 
     /// <summary>the milliseconds between retries</summary>
-    [Obsolete("use tuya_set_retry")]
     public static void tuya_set_retry_delay(nint dev, int delay_ms)
     {
         c_tuya_set_retry_delay(dev, delay_ms);
@@ -528,7 +517,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_get_retry_limit(nint dev);
 
     /// <summary>how many times a round trip retries</summary>
-    [Obsolete("use tuya_retry_limit")]
     public static int tuya_get_retry_limit(nint dev)
     {
         var r = c_tuya_get_retry_limit(dev);
@@ -539,7 +527,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_get_retry_delay(nint dev);
 
     /// <summary>the milliseconds between retries</summary>
-    [Obsolete("use tuya_retry_delay")]
     public static int tuya_get_retry_delay(nint dev)
     {
         var r = c_tuya_get_retry_delay(dev);
@@ -552,7 +539,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_negotiate_session(nint dev, byte* local_key);
 
     /// <summary>negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)</summary>
-    [Obsolete("tuya_connect_port negotiates")]
     public static bool tuya_negotiate_session(nint dev, string? local_key)
     {
         fixed (byte* _local_key = Utf8(local_key))
@@ -566,7 +552,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_negotiate_session_start(nint dev, byte* local_key);
 
     /// <summary>send the first message of the negotiation</summary>
-    [Obsolete("tuya_connect_port negotiates")]
     public static bool tuya_negotiate_session_start(nint dev, string? local_key)
     {
         fixed (byte* _local_key = Utf8(local_key))
@@ -580,7 +565,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_negotiate_session_finalize(nint dev, byte* buf, int size, byte* local_key);
 
     /// <summary>finish the negotiation with the device's answer</summary>
-    [Obsolete("tuya_connect_port negotiates")]
     public static bool tuya_negotiate_session_finalize(nint dev, ReadOnlySpan<byte> buf, string? local_key)
     {
         fixed (byte* _buf = buf)
@@ -597,7 +581,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_get_protocol(nint dev);
 
     /// <summary>the protocol version</summary>
-    [Obsolete("use tuya_protocol")]
     public static int tuya_get_protocol(nint dev)
     {
         var r = c_tuya_get_protocol(dev);
@@ -608,7 +591,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_get_session_state(nint dev);
 
     /// <summary>the state of the session</summary>
-    [Obsolete("use tuya_session")]
     public static int tuya_get_session_state(nint dev)
     {
         var r = c_tuya_get_session_state(dev);
@@ -619,7 +601,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_get_socket_state(nint dev);
 
     /// <summary>the state of the connection</summary>
-    [Obsolete("use tuya_socket")]
     public static int tuya_get_socket_state(nint dev)
     {
         var r = c_tuya_get_socket_state(dev);
@@ -630,7 +611,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_get_last_error(nint dev);
 
     /// <summary>the last error of the connection, an errno value</summary>
-    [Obsolete("use tuya_errno")]
     public static int tuya_get_last_error(nint dev)
     {
         var r = c_tuya_get_last_error(dev);
@@ -653,7 +633,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial void c_tuya_set_async_mode(nint dev, byte async);
 
     /// <summary>make receives return at once when nothing is waiting</summary>
-    [Obsolete("use tuya_set_nonblocking")]
     public static void tuya_set_async_mode(nint dev, bool async)
     {
         c_tuya_set_async_mode(dev, (byte)(async ? 1 : 0));
@@ -663,7 +642,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_is_socket_readable(nint dev);
 
     /// <summary>whether something is waiting to be read</summary>
-    [Obsolete("use tuya_readable")]
     public static bool tuya_is_socket_readable(nint dev)
     {
         var r = c_tuya_is_socket_readable(dev);
@@ -674,7 +652,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_is_socket_writable(nint dev);
 
     /// <summary>whether the connection can be written</summary>
-    [Obsolete("use tuya_writable")]
     public static bool tuya_is_socket_writable(nint dev)
     {
         var r = c_tuya_is_socket_writable(dev);
@@ -685,7 +662,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial byte c_tuya_set_session_ready(nint dev);
 
     /// <summary>mark the session ready (async use, 3.4 and 3.5)</summary>
-    [Obsolete("tuya_connect_port makes the session ready")]
     public static bool tuya_set_session_ready(nint dev)
     {
         var r = c_tuya_set_session_ready(dev);
@@ -698,7 +674,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_build_message(nint dev, byte* buf, int cmd, byte* payload, byte* key);
 
     /// <summary>a frame for CMD carrying PAYLOAD, into BUF</summary>
-    [Obsolete("use tuya_frame_build")]
     public static int tuya_build_message(nint dev, Span<byte> buf, int cmd, string? payload, string? key)
     {
         if (buf.Length < 1024)
@@ -716,7 +691,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_decode_message(nint dev, byte* buf, int size, byte* key);
 
     /// <summary>the payload of the frames in BUF</summary>
-    [Obsolete("use tuya_frame_decode")]
     public static string? tuya_decode_message(nint dev, ReadOnlySpan<byte> buf, string? key)
     {
         fixed (byte* _buf = buf)
@@ -731,7 +705,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_generate_payload(nint dev, int cmd, byte* device_id, byte* datapoints);
 
     /// <summary>the JSON payload of CMD for a device</summary>
-    [Obsolete("use tuya_frame_build with a NULL payload")]
     public static string? tuya_generate_payload(nint dev, int cmd, string? device_id, string? datapoints)
     {
         fixed (byte* _device_id = Utf8(device_id))
@@ -748,7 +721,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_send(nint dev, byte* buf, int size);
 
     /// <summary>send bytes as they are</summary>
-    [Obsolete("use tuya_send_raw")]
     public static int tuya_send(nint dev, ReadOnlySpan<byte> buf)
     {
         fixed (byte* _buf = buf)
@@ -762,7 +734,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial int c_tuya_receive(nint dev, byte* buf, int maxsize, int minsize);
 
     /// <summary>receive bytes as they come</summary>
-    [Obsolete("use tuya_recv_frame")]
     public static int tuya_receive(nint dev, Span<byte> buf, int minsize)
     {
         fixed (byte* _buf = buf)
@@ -800,7 +771,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_set_value_bool(nint dev, int dp, byte value);
 
     /// <summary>set data point DP to a boolean</summary>
-    [Obsolete("use tuya_set_bool")]
     public static string? tuya_set_value_bool(nint dev, int dp, bool value)
     {
         var r = c_tuya_set_value_bool(dev, dp, (byte)(value ? 1 : 0));
@@ -811,7 +781,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_set_value_int(nint dev, int dp, int value);
 
     /// <summary>set data point DP to an integer</summary>
-    [Obsolete("use tuya_set_int")]
     public static string? tuya_set_value_int(nint dev, int dp, int value)
     {
         var r = c_tuya_set_value_int(dev, dp, value);
@@ -822,7 +791,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_set_value_string(nint dev, int dp, byte* value);
 
     /// <summary>set data point DP to a string</summary>
-    [Obsolete("use tuya_set_str")]
     public static string? tuya_set_value_string(nint dev, int dp, string? value)
     {
         fixed (byte* _value = Utf8(value))
@@ -836,7 +804,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_set_value_float(nint dev, int dp, double value);
 
     /// <summary>set data point DP to a number</summary>
-    [Obsolete("use tuya_set_double")]
     public static string? tuya_set_value_float(nint dev, int dp, double value)
     {
         var r = c_tuya_set_value_float(dev, dp, value);
@@ -847,7 +814,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_turn_on(nint dev, int switch_dp);
 
     /// <summary>set the switch data point to true</summary>
-    [Obsolete("use tuya_set_bool")]
     public static string? tuya_turn_on(nint dev, int switch_dp)
     {
         var r = c_tuya_turn_on(dev, switch_dp);
@@ -858,7 +824,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_turn_off(nint dev, int switch_dp);
 
     /// <summary>set the switch data point to false</summary>
-    [Obsolete("use tuya_set_bool")]
     public static string? tuya_turn_off(nint dev, int switch_dp)
     {
         var r = c_tuya_turn_off(dev, switch_dp);
@@ -869,7 +834,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_status(nint dev);
 
     /// <summary>the device's data points</summary>
-    [Obsolete("use tuya_refresh and the tuya_dp_* accessors")]
     public static string? tuya_status(nint dev)
     {
         var r = c_tuya_status(dev);
@@ -880,7 +844,6 @@ public static unsafe partial class SeatuyaFFI
     private static partial nint c_tuya_heartbeat(nint dev);
 
     /// <summary>send a heartbeat</summary>
-    [Obsolete("use tuya_ping")]
     public static string? tuya_heartbeat(nint dev)
     {
         var r = c_tuya_heartbeat(dev);

@@ -40,8 +40,7 @@ call gives a `StatusError`, whose `code()` is the `TUYA_ERR_*` status
 and `handle()` for any call of `seatuya::sys`.
 
 v1's methods (`Device::create`, `status`, `turn_on`, `set_value_int` and
-the rest) work as they did; they are deprecated with the C calls under
-them, and seatuya(3) says what replaces each.
+the rest) work as they did; seatuya(3) gives the newer form of each.
 
 ## Tests
 

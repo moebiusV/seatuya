@@ -299,7 +299,7 @@ stays open: a program can use the high one for most things and drop to
 a lower one for the case the high one does not model, on the same
 handle.  Each layer hides one kind of detail.
 
-| Layer | What it hides | 0.2.0 calls | v1's calls (deprecated, kept) |
+| Layer | What it hides | 0.2.0 calls | the original calls |
 |---|---|---|---|
 | 1. Bytes | nothing: the socket, the handshake a step at a time, every frame seen | `tuya_connect_tcp`, `tuya_session_begin`, `tuya_session_end`, `tuya_send_raw`, `tuya_recv_raw`, `tuya_set_trace` | `tuya_negotiate_session_start`, `_finalize` |
 | 2. Frames | encryption and framing | `tuya_frame_build`, `tuya_recv_frame`, `tuya_frame_decode`, `tuya_status_json` | `tuya_generate_payload`, `tuya_build_message`, `tuya_send`, `tuya_receive`, `tuya_decode_message` |
@@ -352,8 +352,8 @@ caller to free.
 
 v1's calls for the same layers (`tuya_turn_on`, `tuya_set_value_int`,
 `tuya_status` and the rest, which return a `malloc`'d JSON string freed
-with `tuya_free_string`) still work unchanged; they are deprecated, and
-`seatuya.3` lists what replaces each.
+with `tuya_free_string`) work as they always have; `seatuya.3` gives
+the 0.2.0 form beside each.
 
 ### From data points to named methods
 
@@ -419,9 +419,8 @@ There is no generic `SensorDevice` yet.
 ### API mapping
 
 The API mirrors tinytuya's `Device` class closely enough that the
-mapping is mechanical.  (The C column gives v1's calls, which the
-newLISP classes still use; they are deprecated in 0.2.0, and the
-DEPRECATED section of `seatuya.3` gives the call that replaces each.)  If you know tinytuya, you already know
+mapping is mechanical.  (The C column gives the original calls, which the
+newLISP classes use; seatuya.3 gives the 0.2.0 form beside each.)  If you know tinytuya, you already know
 seatuya -- just change the syntax.
 
 **Base TuyaDevice (lifecycle and connection):**
@@ -630,7 +629,7 @@ handle-owned strings, typed data points, batched writes, raw frames and
 the handshake a step at a time); next, bindings for every language
 generated from one description of the API (`api/seatuya.api`, which
 already makes `seatuya.h`), with a hand-written idiomatic layer over
-each.  v1's 48 calls are kept until the author retires them.
+each.  The original 48 calls stay part of the API.
 
 ## License
 

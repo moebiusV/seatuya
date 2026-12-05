@@ -239,16 +239,13 @@ export function tuya_errstr(err: number): string | null;
 
 // ---- Lifecycle ----
 
-/** a handle for a device, connected and its session negotiated
- * @deprecated use tuya_open. */
+/** a handle for a device, connected and its session negotiated */
 export function tuya_create(device_id: string | null, address: string | null, local_key: string | null, version: string | null): Pointer | null;
 
-/** a handle for a device that speaks VERSION, not connected
- * @deprecated use tuya_new. */
+/** a handle for a device that speaks VERSION, not connected */
 export function tuya_alloc(version: string | null): Pointer | null;
 
-/** disconnect and free the handle
- * @deprecated use tuya_free. */
+/** disconnect and free the handle */
 export function tuya_destroy(dev: Pointer | null): void;
 
 // ---- Credentials ----
@@ -256,81 +253,64 @@ export function tuya_destroy(dev: Pointer | null): void;
 /** set the device id and local key */
 export function tuya_set_credentials(dev: Pointer | null, device_id: string | null, local_key: string | null): number;
 
-/** the device id set
- * @deprecated use tuya_device_id. */
+/** the device id set */
 export function tuya_get_device_id(dev: Pointer | null): string | null;
 
-/** the local key set
- * @deprecated use tuya_local_key. */
+/** the local key set */
 export function tuya_get_local_key(dev: Pointer | null): string | null;
 
-/** the address connected to
- * @deprecated use tuya_host. */
+/** the address connected to */
 export function tuya_get_ip(dev: Pointer | null): string | null;
 
 // ---- Connection ----
 
-/** connect to the device at HOSTNAME, port 6668
- * @deprecated use tuya_connect_port. */
+/** connect to the device at HOSTNAME, port 6668 */
 export function tuya_connect(dev: Pointer | null, hostname: string | null): boolean;
 
 /** close the connection */
 export function tuya_disconnect(dev: Pointer | null): void;
 
-/** whether it is connected
- * @deprecated use tuya_fd, -1 when not connected. */
+/** whether it is connected */
 export function tuya_is_connected(dev: Pointer | null): boolean;
 
-/** connect again, and negotiate the session again in 3.4 and 3.5
- * @deprecated use tuya_reconnect_rc. */
+/** connect again, and negotiate the session again in 3.4 and 3.5 */
 export function tuya_reconnect(dev: Pointer | null): boolean;
 
-/** how many times a round trip retries
- * @deprecated use tuya_set_retry. */
+/** how many times a round trip retries */
 export function tuya_set_retry_limit(dev: Pointer | null, limit: number): void;
 
-/** the milliseconds between retries
- * @deprecated use tuya_set_retry. */
+/** the milliseconds between retries */
 export function tuya_set_retry_delay(dev: Pointer | null, delay_ms: number): void;
 
-/** how many times a round trip retries
- * @deprecated use tuya_retry_limit. */
+/** how many times a round trip retries */
 export function tuya_get_retry_limit(dev: Pointer | null): number;
 
-/** the milliseconds between retries
- * @deprecated use tuya_retry_delay. */
+/** the milliseconds between retries */
 export function tuya_get_retry_delay(dev: Pointer | null): number;
 
 // ---- Session negotiation (required for protocol 3.4+) ----
 
-/** negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
- * @deprecated tuya_connect_port negotiates. */
+/** negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3) */
 export function tuya_negotiate_session(dev: Pointer | null, local_key: string | null): boolean;
 
-/** send the first message of the negotiation
- * @deprecated tuya_connect_port negotiates. */
+/** send the first message of the negotiation */
 export function tuya_negotiate_session_start(dev: Pointer | null, local_key: string | null): boolean;
 
-/** finish the negotiation with the device's answer
- * @deprecated tuya_connect_port negotiates. */
+/** finish the negotiation with the device's answer */
 export function tuya_negotiate_session_finalize(dev: Pointer | null, buf: Buffer | Uint8Array | string, local_key: string | null): boolean;
 
 // ---- State queries ----
 
-/** the protocol version
- * @deprecated use tuya_protocol. */
+/** the protocol version */
 export function tuya_get_protocol(dev: Pointer | null): number;
 
-/** the state of the session
- * @deprecated use tuya_session. */
+/** the state of the session */
 export function tuya_get_session_state(dev: Pointer | null): number;
 
-/** the state of the connection
- * @deprecated use tuya_socket. */
+/** the state of the connection */
 export function tuya_get_socket_state(dev: Pointer | null): number;
 
-/** the last error of the connection, an errno value
- * @deprecated use tuya_errno. */
+/** the last error of the connection, an errno value */
 export function tuya_get_last_error(dev: Pointer | null): number;
 
 /** the status code of the handle's last failing call, TUYA_OK when it succeeded */
@@ -338,44 +318,35 @@ export function tuya_errno(dev: Pointer | null): number;
 
 // ---- Async mode ----
 
-/** make receives return at once when nothing is waiting
- * @deprecated use tuya_set_nonblocking. */
+/** make receives return at once when nothing is waiting */
 export function tuya_set_async_mode(dev: Pointer | null, async: boolean): void;
 
-/** whether something is waiting to be read
- * @deprecated use tuya_readable. */
+/** whether something is waiting to be read */
 export function tuya_is_socket_readable(dev: Pointer | null): boolean;
 
-/** whether the connection can be written
- * @deprecated use tuya_writable. */
+/** whether the connection can be written */
 export function tuya_is_socket_writable(dev: Pointer | null): boolean;
 
-/** mark the session ready (async use, 3.4 and 3.5)
- * @deprecated tuya_connect_port makes the session ready. */
+/** mark the session ready (async use, 3.4 and 3.5) */
 export function tuya_set_session_ready(dev: Pointer | null): boolean;
 
 // ---- Message building and decoding ----
 
-/** a frame for CMD carrying PAYLOAD, into BUF
- * @deprecated use tuya_frame_build. */
+/** a frame for CMD carrying PAYLOAD, into BUF */
 export function tuya_build_message(dev: Pointer | null, cmd: number, payload: string | null, key: string | null): [number, Buffer];
 
-/** the payload of the frames in BUF
- * @deprecated use tuya_frame_decode. */
+/** the payload of the frames in BUF */
 export function tuya_decode_message(dev: Pointer | null, buf: Buffer | Uint8Array | string, key: string | null): string | null;
 
-/** the JSON payload of CMD for a device
- * @deprecated use tuya_frame_build with a NULL payload. */
+/** the JSON payload of CMD for a device */
 export function tuya_generate_payload(dev: Pointer | null, cmd: number, device_id: string | null, datapoints: string | null): string | null;
 
 // ---- Raw send/receive ----
 
-/** send bytes as they are
- * @deprecated use tuya_send_raw. */
+/** send bytes as they are */
 export function tuya_send(dev: Pointer | null, buf: Buffer | Uint8Array | string): number;
 
-/** receive bytes as they come
- * @deprecated use tuya_recv_frame. */
+/** receive bytes as they come */
 export function tuya_receive(dev: Pointer | null, maxsize: number, minsize: number): [number, Buffer];
 
 // ---- High-level round-trip operations ----
@@ -386,36 +357,28 @@ export function tuya_set_device22(dev: Pointer | null, null_dps_json: string | n
 /** whether device22 mode is on */
 export function tuya_is_device22(dev: Pointer | null): boolean;
 
-/** set data point DP to a boolean
- * @deprecated use tuya_set_bool. */
+/** set data point DP to a boolean */
 export function tuya_set_value_bool(dev: Pointer | null, dp: number, value: boolean): string | null;
 
-/** set data point DP to an integer
- * @deprecated use tuya_set_int. */
+/** set data point DP to an integer */
 export function tuya_set_value_int(dev: Pointer | null, dp: number, value: number): string | null;
 
-/** set data point DP to a string
- * @deprecated use tuya_set_str. */
+/** set data point DP to a string */
 export function tuya_set_value_string(dev: Pointer | null, dp: number, value: string | null): string | null;
 
-/** set data point DP to a number
- * @deprecated use tuya_set_double. */
+/** set data point DP to a number */
 export function tuya_set_value_float(dev: Pointer | null, dp: number, value: number): string | null;
 
-/** set the switch data point to true
- * @deprecated use tuya_set_bool. */
+/** set the switch data point to true */
 export function tuya_turn_on(dev: Pointer | null, switch_dp: number): string | null;
 
-/** set the switch data point to false
- * @deprecated use tuya_set_bool. */
+/** set the switch data point to false */
 export function tuya_turn_off(dev: Pointer | null, switch_dp: number): string | null;
 
-/** the device's data points
- * @deprecated use tuya_refresh and the tuya_dp_* accessors. */
+/** the device's data points */
 export function tuya_status(dev: Pointer | null): string | null;
 
-/** send a heartbeat
- * @deprecated use tuya_ping. */
+/** send a heartbeat */
 export function tuya_heartbeat(dev: Pointer | null): string | null;
 
 // ---- Memory management ----

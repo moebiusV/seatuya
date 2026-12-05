@@ -177,18 +177,18 @@ begin
          Close (D);
          Close (D);
 
-         --  the deprecated calls (Seatuya's own names), on the same fake
+         --  the original calls (Seatuya's own names), on the same fake
          declare
             Old : Seatuya.Tuya_Device_Access := Seatuya.Create (Dev, "127.0.0.1", Key, V);
          begin
-            Check (V & " deprecated Is_Connected", Boolean'Image (Seatuya.Is_Connected (Old)), "TRUE");
-            Check (V & " deprecated Status", Boolean'Image (Ada.Strings.Fixed.Index (Seatuya.Status (Old), """world""") > 0), "TRUE");
+            Check (V & " original Is_Connected", Boolean'Image (Seatuya.Is_Connected (Old)), "TRUE");
+            Check (V & " original Status", Boolean'Image (Ada.Strings.Fixed.Index (Seatuya.Status (Old), """world""") > 0), "TRUE");
             Ignore (Seatuya.Turn_Off (Old, 1));
             Ignore (Seatuya.Set_Value_Int (Old, 2, 7));
-            Check (V & " deprecated Get_Protocol", Seatuya.Tuya_Protocol'Image (Seatuya.Get_Protocol (Old)),
+            Check (V & " original Get_Protocol", Seatuya.Tuya_Protocol'Image (Seatuya.Get_Protocol (Old)),
                    (if V = "3.3" then "PROTO_V33" else "PROTO_V35"));
             Seatuya.Destroy (Old);
-            Check (V & " deprecated Destroy", Boolean'Image (Seatuya."=" (Old, null)), "TRUE");
+            Check (V & " original Destroy", Boolean'Image (Seatuya."=" (Old, null)), "TRUE");
          end;
          Stop (Pd);
          Check (V & " the device received", Controls (Log),

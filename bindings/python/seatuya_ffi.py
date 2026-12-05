@@ -345,9 +345,7 @@ lib.tuya_create.restype = ctypes.c_void_p
 
 
 def tuya_create(device_id, address, local_key, version):
-    """a handle for a device, connected and its session negotiated.
-
-    Deprecated: use tuya_open."""
+    """a handle for a device, connected and its session negotiated."""
     r = lib.tuya_create(_s(device_id), _s(address), _s(local_key), _s(version))
     return r
 
@@ -357,9 +355,7 @@ lib.tuya_alloc.restype = ctypes.c_void_p
 
 
 def tuya_alloc(version):
-    """a handle for a device that speaks VERSION, not connected.
-
-    Deprecated: use tuya_new."""
+    """a handle for a device that speaks VERSION, not connected."""
     r = lib.tuya_alloc(_s(version))
     return r
 
@@ -369,9 +365,7 @@ lib.tuya_destroy.restype = None
 
 
 def tuya_destroy(dev):
-    """disconnect and free the handle.
-
-    Deprecated: use tuya_free."""
+    """disconnect and free the handle."""
     r = lib.tuya_destroy(dev)
 
 
@@ -393,9 +387,7 @@ lib.tuya_get_device_id.restype = ctypes.c_char_p
 
 
 def tuya_get_device_id(dev):
-    """the device id set.
-
-    Deprecated: use tuya_device_id."""
+    """the device id set."""
     r = lib.tuya_get_device_id(dev)
     r = _str(r)
     return r
@@ -406,9 +398,7 @@ lib.tuya_get_local_key.restype = ctypes.c_char_p
 
 
 def tuya_get_local_key(dev):
-    """the local key set.
-
-    Deprecated: use tuya_local_key."""
+    """the local key set."""
     r = lib.tuya_get_local_key(dev)
     r = _str(r)
     return r
@@ -419,9 +409,7 @@ lib.tuya_get_ip.restype = ctypes.c_char_p
 
 
 def tuya_get_ip(dev):
-    """the address connected to.
-
-    Deprecated: use tuya_host."""
+    """the address connected to."""
     r = lib.tuya_get_ip(dev)
     r = _str(r)
     return r
@@ -435,9 +423,7 @@ lib.tuya_connect.restype = ctypes.c_bool
 
 
 def tuya_connect(dev, hostname):
-    """connect to the device at HOSTNAME, port 6668.
-
-    Deprecated: use tuya_connect_port."""
+    """connect to the device at HOSTNAME, port 6668."""
     r = lib.tuya_connect(dev, _s(hostname))
     return r
 
@@ -456,9 +442,7 @@ lib.tuya_is_connected.restype = ctypes.c_bool
 
 
 def tuya_is_connected(dev):
-    """whether it is connected.
-
-    Deprecated: use tuya_fd, -1 when not connected."""
+    """whether it is connected."""
     r = lib.tuya_is_connected(dev)
     return r
 
@@ -468,9 +452,7 @@ lib.tuya_reconnect.restype = ctypes.c_bool
 
 
 def tuya_reconnect(dev):
-    """connect again, and negotiate the session again in 3.4 and 3.5.
-
-    Deprecated: use tuya_reconnect_rc."""
+    """connect again, and negotiate the session again in 3.4 and 3.5."""
     r = lib.tuya_reconnect(dev)
     return r
 
@@ -480,9 +462,7 @@ lib.tuya_set_retry_limit.restype = None
 
 
 def tuya_set_retry_limit(dev, limit):
-    """how many times a round trip retries.
-
-    Deprecated: use tuya_set_retry."""
+    """how many times a round trip retries."""
     r = lib.tuya_set_retry_limit(dev, limit)
 
 
@@ -491,9 +471,7 @@ lib.tuya_set_retry_delay.restype = None
 
 
 def tuya_set_retry_delay(dev, delay_ms):
-    """the milliseconds between retries.
-
-    Deprecated: use tuya_set_retry."""
+    """the milliseconds between retries."""
     r = lib.tuya_set_retry_delay(dev, delay_ms)
 
 
@@ -502,9 +480,7 @@ lib.tuya_get_retry_limit.restype = ctypes.c_int
 
 
 def tuya_get_retry_limit(dev):
-    """how many times a round trip retries.
-
-    Deprecated: use tuya_retry_limit."""
+    """how many times a round trip retries."""
     r = lib.tuya_get_retry_limit(dev)
     return r
 
@@ -514,9 +490,7 @@ lib.tuya_get_retry_delay.restype = ctypes.c_int
 
 
 def tuya_get_retry_delay(dev):
-    """the milliseconds between retries.
-
-    Deprecated: use tuya_retry_delay."""
+    """the milliseconds between retries."""
     r = lib.tuya_get_retry_delay(dev)
     return r
 
@@ -529,9 +503,7 @@ lib.tuya_negotiate_session.restype = ctypes.c_bool
 
 
 def tuya_negotiate_session(dev, local_key):
-    """negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3).
-
-    Deprecated: tuya_connect_port negotiates."""
+    """negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)."""
     r = lib.tuya_negotiate_session(dev, _s(local_key))
     return r
 
@@ -541,9 +513,7 @@ lib.tuya_negotiate_session_start.restype = ctypes.c_bool
 
 
 def tuya_negotiate_session_start(dev, local_key):
-    """send the first message of the negotiation.
-
-    Deprecated: tuya_connect_port negotiates."""
+    """send the first message of the negotiation."""
     r = lib.tuya_negotiate_session_start(dev, _s(local_key))
     return r
 
@@ -553,9 +523,7 @@ lib.tuya_negotiate_session_finalize.restype = ctypes.c_bool
 
 
 def tuya_negotiate_session_finalize(dev, buf, local_key):
-    """finish the negotiation with the device's answer.
-
-    Deprecated: tuya_connect_port negotiates."""
+    """finish the negotiation with the device's answer."""
     _buf = bytes(buf)
     r = lib.tuya_negotiate_session_finalize(dev, _buf, len(_buf), _s(local_key))
     return r
@@ -569,9 +537,7 @@ lib.tuya_get_protocol.restype = ctypes.c_int
 
 
 def tuya_get_protocol(dev):
-    """the protocol version.
-
-    Deprecated: use tuya_protocol."""
+    """the protocol version."""
     r = lib.tuya_get_protocol(dev)
     return r
 
@@ -581,9 +547,7 @@ lib.tuya_get_session_state.restype = ctypes.c_int
 
 
 def tuya_get_session_state(dev):
-    """the state of the session.
-
-    Deprecated: use tuya_session."""
+    """the state of the session."""
     r = lib.tuya_get_session_state(dev)
     return r
 
@@ -593,9 +557,7 @@ lib.tuya_get_socket_state.restype = ctypes.c_int
 
 
 def tuya_get_socket_state(dev):
-    """the state of the connection.
-
-    Deprecated: use tuya_socket."""
+    """the state of the connection."""
     r = lib.tuya_get_socket_state(dev)
     return r
 
@@ -605,9 +567,7 @@ lib.tuya_get_last_error.restype = ctypes.c_int
 
 
 def tuya_get_last_error(dev):
-    """the last error of the connection, an errno value.
-
-    Deprecated: use tuya_errno."""
+    """the last error of the connection, an errno value."""
     r = lib.tuya_get_last_error(dev)
     return r
 
@@ -630,9 +590,7 @@ lib.tuya_set_async_mode.restype = None
 
 
 def tuya_set_async_mode(dev, async_):
-    """make receives return at once when nothing is waiting.
-
-    Deprecated: use tuya_set_nonblocking."""
+    """make receives return at once when nothing is waiting."""
     r = lib.tuya_set_async_mode(dev, async_)
 
 
@@ -641,9 +599,7 @@ lib.tuya_is_socket_readable.restype = ctypes.c_bool
 
 
 def tuya_is_socket_readable(dev):
-    """whether something is waiting to be read.
-
-    Deprecated: use tuya_readable."""
+    """whether something is waiting to be read."""
     r = lib.tuya_is_socket_readable(dev)
     return r
 
@@ -653,9 +609,7 @@ lib.tuya_is_socket_writable.restype = ctypes.c_bool
 
 
 def tuya_is_socket_writable(dev):
-    """whether the connection can be written.
-
-    Deprecated: use tuya_writable."""
+    """whether the connection can be written."""
     r = lib.tuya_is_socket_writable(dev)
     return r
 
@@ -665,9 +619,7 @@ lib.tuya_set_session_ready.restype = ctypes.c_bool
 
 
 def tuya_set_session_ready(dev):
-    """mark the session ready (async use, 3.4 and 3.5).
-
-    Deprecated: tuya_connect_port makes the session ready."""
+    """mark the session ready (async use, 3.4 and 3.5)."""
     r = lib.tuya_set_session_ready(dev)
     return r
 
@@ -682,8 +634,6 @@ lib.tuya_build_message.restype = ctypes.c_int
 def tuya_build_message(dev, cmd, payload, key):
     """a frame for CMD carrying PAYLOAD, into BUF.
 
-    Deprecated: use tuya_frame_build.
-
     Returns (result, buf as bytes)."""
     _buf = ctypes.create_string_buffer(1024)
     r = lib.tuya_build_message(dev, _buf, cmd, _s(payload), _s(key))
@@ -695,9 +645,7 @@ lib.tuya_decode_message.restype = ctypes.c_void_p
 
 
 def tuya_decode_message(dev, buf, key):
-    """the payload of the frames in BUF.
-
-    Deprecated: use tuya_frame_decode."""
+    """the payload of the frames in BUF."""
     _buf = bytes(buf)
     r = lib.tuya_decode_message(dev, _buf, len(_buf), _s(key))
     r = _take(r)
@@ -709,9 +657,7 @@ lib.tuya_generate_payload.restype = ctypes.c_void_p
 
 
 def tuya_generate_payload(dev, cmd, device_id, datapoints):
-    """the JSON payload of CMD for a device.
-
-    Deprecated: use tuya_frame_build with a NULL payload."""
+    """the JSON payload of CMD for a device."""
     r = lib.tuya_generate_payload(dev, cmd, _s(device_id), _s(datapoints))
     r = _take(r)
     return r
@@ -725,9 +671,7 @@ lib.tuya_send.restype = ctypes.c_int
 
 
 def tuya_send(dev, buf):
-    """send bytes as they are.
-
-    Deprecated: use tuya_send_raw."""
+    """send bytes as they are."""
     _buf = bytes(buf)
     r = lib.tuya_send(dev, _buf, len(_buf))
     return r
@@ -739,8 +683,6 @@ lib.tuya_receive.restype = ctypes.c_int
 
 def tuya_receive(dev, maxsize, minsize):
     """receive bytes as they come.
-
-    Deprecated: use tuya_recv_frame.
 
     Returns (result, buf as bytes)."""
     _buf = ctypes.create_string_buffer(max(int(maxsize), 1))
@@ -775,9 +717,7 @@ lib.tuya_set_value_bool.restype = ctypes.c_void_p
 
 
 def tuya_set_value_bool(dev, dp, value):
-    """set data point DP to a boolean.
-
-    Deprecated: use tuya_set_bool."""
+    """set data point DP to a boolean."""
     r = lib.tuya_set_value_bool(dev, dp, value)
     r = _take(r)
     return r
@@ -788,9 +728,7 @@ lib.tuya_set_value_int.restype = ctypes.c_void_p
 
 
 def tuya_set_value_int(dev, dp, value):
-    """set data point DP to an integer.
-
-    Deprecated: use tuya_set_int."""
+    """set data point DP to an integer."""
     r = lib.tuya_set_value_int(dev, dp, value)
     r = _take(r)
     return r
@@ -801,9 +739,7 @@ lib.tuya_set_value_string.restype = ctypes.c_void_p
 
 
 def tuya_set_value_string(dev, dp, value):
-    """set data point DP to a string.
-
-    Deprecated: use tuya_set_str."""
+    """set data point DP to a string."""
     r = lib.tuya_set_value_string(dev, dp, _s(value))
     r = _take(r)
     return r
@@ -814,9 +750,7 @@ lib.tuya_set_value_float.restype = ctypes.c_void_p
 
 
 def tuya_set_value_float(dev, dp, value):
-    """set data point DP to a number.
-
-    Deprecated: use tuya_set_double."""
+    """set data point DP to a number."""
     r = lib.tuya_set_value_float(dev, dp, value)
     r = _take(r)
     return r
@@ -827,9 +761,7 @@ lib.tuya_turn_on.restype = ctypes.c_void_p
 
 
 def tuya_turn_on(dev, switch_dp):
-    """set the switch data point to true.
-
-    Deprecated: use tuya_set_bool."""
+    """set the switch data point to true."""
     r = lib.tuya_turn_on(dev, switch_dp)
     r = _take(r)
     return r
@@ -840,9 +772,7 @@ lib.tuya_turn_off.restype = ctypes.c_void_p
 
 
 def tuya_turn_off(dev, switch_dp):
-    """set the switch data point to false.
-
-    Deprecated: use tuya_set_bool."""
+    """set the switch data point to false."""
     r = lib.tuya_turn_off(dev, switch_dp)
     r = _take(r)
     return r
@@ -853,9 +783,7 @@ lib.tuya_status.restype = ctypes.c_void_p
 
 
 def tuya_status(dev):
-    """the device's data points.
-
-    Deprecated: use tuya_refresh and the tuya_dp_* accessors."""
+    """the device's data points."""
     r = lib.tuya_status(dev)
     r = _take(r)
     return r
@@ -866,9 +794,7 @@ lib.tuya_heartbeat.restype = ctypes.c_void_p
 
 
 def tuya_heartbeat(dev):
-    """send a heartbeat.
-
-    Deprecated: use tuya_ping."""
+    """send a heartbeat."""
     r = lib.tuya_heartbeat(dev)
     r = _take(r)
     return r
@@ -882,9 +808,7 @@ lib.tuya_free_string.restype = None
 
 
 def tuya_free_string(str_):
-    """free a string the library returned to the caller.
-
-    Deprecated: only for v1's strings; the 0.2.0 calls' strings are the handle's."""
+    """free a string the library returned to the caller."""
     r = lib.tuya_free_string(str_)
 
 

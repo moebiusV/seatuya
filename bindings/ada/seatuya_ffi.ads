@@ -296,7 +296,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_create";
 
    --  a handle for a device, connected and its session negotiated
-   --  Deprecated: use tuya_open.
    function Tuya_Create
      (Device_Id : String;
       Address : String;
@@ -310,7 +309,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_alloc";
 
    --  a handle for a device that speaks VERSION, not connected
-   --  Deprecated: use tuya_new.
    function Tuya_Alloc
      (Version : String)
       return Tuya_Device_Ptr;
@@ -320,7 +318,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_destroy";
 
    --  disconnect and free the handle
-   --  Deprecated: use tuya_free.
    procedure Tuya_Destroy
      (Dev : Tuya_Device_Ptr);
 
@@ -346,7 +343,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_device_id";
 
    --  the device id set
-   --  Deprecated: use tuya_device_id.
    function Tuya_Get_Device_Id
      (Dev : Tuya_Device_Ptr)
       return String;
@@ -357,7 +353,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_local_key";
 
    --  the local key set
-   --  Deprecated: use tuya_local_key.
    function Tuya_Get_Local_Key
      (Dev : Tuya_Device_Ptr)
       return String;
@@ -368,7 +363,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_ip";
 
    --  the address connected to
-   --  Deprecated: use tuya_host.
    function Tuya_Get_Ip
      (Dev : Tuya_Device_Ptr)
       return String;
@@ -382,7 +376,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_connect";
 
    --  connect to the device at HOSTNAME, port 6668
-   --  Deprecated: use tuya_connect_port.
    function Tuya_Connect
      (Dev : Tuya_Device_Ptr;
       Hostname : String)
@@ -402,7 +395,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_is_connected";
 
    --  whether it is connected
-   --  Deprecated: use tuya_fd, -1 when not connected.
    function Tuya_Is_Connected
      (Dev : Tuya_Device_Ptr)
       return Boolean;
@@ -413,7 +405,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_reconnect";
 
    --  connect again, and negotiate the session again in 3.4 and 3.5
-   --  Deprecated: use tuya_reconnect_rc.
    function Tuya_Reconnect
      (Dev : Tuya_Device_Ptr)
       return Boolean;
@@ -424,7 +415,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_set_retry_limit";
 
    --  how many times a round trip retries
-   --  Deprecated: use tuya_set_retry.
    procedure Tuya_Set_Retry_Limit
      (Dev : Tuya_Device_Ptr;
       Limit : Integer);
@@ -435,7 +425,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_set_retry_delay";
 
    --  the milliseconds between retries
-   --  Deprecated: use tuya_set_retry.
    procedure Tuya_Set_Retry_Delay
      (Dev : Tuya_Device_Ptr;
       Delay_Ms : Integer);
@@ -446,7 +435,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_retry_limit";
 
    --  how many times a round trip retries
-   --  Deprecated: use tuya_retry_limit.
    function Tuya_Get_Retry_Limit
      (Dev : Tuya_Device_Ptr)
       return Integer;
@@ -457,7 +445,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_retry_delay";
 
    --  the milliseconds between retries
-   --  Deprecated: use tuya_retry_delay.
    function Tuya_Get_Retry_Delay
      (Dev : Tuya_Device_Ptr)
       return Integer;
@@ -471,7 +458,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_negotiate_session";
 
    --  negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-   --  Deprecated: tuya_connect_port negotiates.
    function Tuya_Negotiate_Session
      (Dev : Tuya_Device_Ptr;
       Local_Key : String)
@@ -484,7 +470,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_negotiate_session_start";
 
    --  send the first message of the negotiation
-   --  Deprecated: tuya_connect_port negotiates.
    function Tuya_Negotiate_Session_Start
      (Dev : Tuya_Device_Ptr;
       Local_Key : String)
@@ -499,7 +484,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_negotiate_session_finalize";
 
    --  finish the negotiation with the device's answer
-   --  Deprecated: tuya_connect_port negotiates.
    function Tuya_Negotiate_Session_Finalize
      (Dev : Tuya_Device_Ptr;
       Buf : Byte_Array;
@@ -514,7 +498,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_protocol";
 
    --  the protocol version
-   --  Deprecated: use tuya_protocol.
    function Tuya_Get_Protocol
      (Dev : Tuya_Device_Ptr)
       return Integer;
@@ -525,7 +508,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_session_state";
 
    --  the state of the session
-   --  Deprecated: use tuya_session.
    function Tuya_Get_Session_State
      (Dev : Tuya_Device_Ptr)
       return Integer;
@@ -536,7 +518,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_socket_state";
 
    --  the state of the connection
-   --  Deprecated: use tuya_socket.
    function Tuya_Get_Socket_State
      (Dev : Tuya_Device_Ptr)
       return Integer;
@@ -547,7 +528,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_get_last_error";
 
    --  the last error of the connection, an errno value
-   --  Deprecated: use tuya_errno.
    function Tuya_Get_Last_Error
      (Dev : Tuya_Device_Ptr)
       return Integer;
@@ -570,7 +550,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_set_async_mode";
 
    --  make receives return at once when nothing is waiting
-   --  Deprecated: use tuya_set_nonblocking.
    procedure Tuya_Set_Async_Mode
      (Dev : Tuya_Device_Ptr;
       Async : Boolean);
@@ -581,7 +560,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_is_socket_readable";
 
    --  whether something is waiting to be read
-   --  Deprecated: use tuya_readable.
    function Tuya_Is_Socket_Readable
      (Dev : Tuya_Device_Ptr)
       return Boolean;
@@ -592,7 +570,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_is_socket_writable";
 
    --  whether the connection can be written
-   --  Deprecated: use tuya_writable.
    function Tuya_Is_Socket_Writable
      (Dev : Tuya_Device_Ptr)
       return Boolean;
@@ -603,7 +580,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_set_session_ready";
 
    --  mark the session ready (async use, 3.4 and 3.5)
-   --  Deprecated: tuya_connect_port makes the session ready.
    function Tuya_Set_Session_Ready
      (Dev : Tuya_Device_Ptr)
       return Boolean;
@@ -620,7 +596,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_build_message";
 
    --  a frame for CMD carrying PAYLOAD, into BUF
-   --  Deprecated: use tuya_frame_build.
    function Tuya_Build_Message
      (Dev : Tuya_Device_Ptr;
       Buf : out Byte_Array;
@@ -638,7 +613,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_decode_message";
 
    --  the payload of the frames in BUF
-   --  Deprecated: use tuya_frame_decode.
    function Tuya_Decode_Message
      (Dev : Tuya_Device_Ptr;
       Buf : Byte_Array;
@@ -654,7 +628,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_generate_payload";
 
    --  the JSON payload of CMD for a device
-   --  Deprecated: use tuya_frame_build with a NULL payload.
    function Tuya_Generate_Payload
      (Dev : Tuya_Device_Ptr;
       Cmd : Integer;
@@ -672,7 +645,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_send";
 
    --  send bytes as they are
-   --  Deprecated: use tuya_send_raw.
    function Tuya_Send
      (Dev : Tuya_Device_Ptr;
       Buf : Byte_Array)
@@ -687,7 +659,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_receive";
 
    --  receive bytes as they come
-   --  Deprecated: use tuya_recv_frame.
    function Tuya_Receive
      (Dev : Tuya_Device_Ptr;
       Buf : out Byte_Array;
@@ -724,7 +695,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_set_value_bool";
 
    --  set data point DP to a boolean
-   --  Deprecated: use tuya_set_bool.
    function Tuya_Set_Value_Bool
      (Dev : Tuya_Device_Ptr;
       Dp : Integer;
@@ -739,7 +709,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_set_value_int";
 
    --  set data point DP to an integer
-   --  Deprecated: use tuya_set_int.
    function Tuya_Set_Value_Int
      (Dev : Tuya_Device_Ptr;
       Dp : Integer;
@@ -754,7 +723,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_set_value_string";
 
    --  set data point DP to a string
-   --  Deprecated: use tuya_set_str.
    function Tuya_Set_Value_String
      (Dev : Tuya_Device_Ptr;
       Dp : Integer;
@@ -769,7 +737,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_set_value_float";
 
    --  set data point DP to a number
-   --  Deprecated: use tuya_set_double.
    function Tuya_Set_Value_Float
      (Dev : Tuya_Device_Ptr;
       Dp : Integer;
@@ -783,7 +750,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_turn_on";
 
    --  set the switch data point to true
-   --  Deprecated: use tuya_set_bool.
    function Tuya_Turn_On
      (Dev : Tuya_Device_Ptr;
       Switch_Dp : Integer)
@@ -796,7 +762,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_turn_off";
 
    --  set the switch data point to false
-   --  Deprecated: use tuya_set_bool.
    function Tuya_Turn_Off
      (Dev : Tuya_Device_Ptr;
       Switch_Dp : Integer)
@@ -808,7 +773,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_status";
 
    --  the device's data points
-   --  Deprecated: use tuya_refresh and the tuya_dp_* accessors.
    function Tuya_Status
      (Dev : Tuya_Device_Ptr)
       return String;
@@ -819,7 +783,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_heartbeat";
 
    --  send a heartbeat
-   --  Deprecated: use tuya_ping.
    function Tuya_Heartbeat
      (Dev : Tuya_Device_Ptr)
       return String;
@@ -831,7 +794,6 @@ package Seatuya_FFI is
      with Import, Convention => C, External_Name => "tuya_free_string";
 
    --  free a string the library returned to the caller
-   --  Deprecated: only for v1's strings; the 0.2.0 calls' strings are the handle's.
    procedure Tuya_Free_String
      (Str : String);
 

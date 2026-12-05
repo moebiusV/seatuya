@@ -50,9 +50,7 @@ frame in ... }` on the same device, and `handle` for any call of
 `SeatuyaFFI`.
 
 v1's functions (`Seatuya.create`, `status`, `turnOn`, `setValue`,
-`destroy` and the rest) keep their names and work as they did; they are
-marked deprecated with the C calls under them, and seatuya(3) says what
-replaces each.  Two things changed:
+`destroy` and the rest) keep their names and work as they did; seatuya(3) gives the newer form of each.  Two things changed:
 - they no longer `dlopen` the library at run time (and `SEATUYA_LIB` is
   not read): the module links it, as any Swift package links a C library;
 - `setValue` sends an `Int` as a number (v1 matched only `Int32`, so a

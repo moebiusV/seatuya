@@ -336,8 +336,6 @@ C;
 
     /**
      * a handle for a device, connected and its session negotiated
-     *
-     * @deprecated use tuya_open
      */
     public static function tuya_create(?string $device_id, ?string $address, ?string $local_key, ?string $version): ?\FFI\CData
     {
@@ -349,8 +347,6 @@ C;
 
     /**
      * a handle for a device that speaks VERSION, not connected
-     *
-     * @deprecated use tuya_new
      */
     public static function tuya_alloc(?string $version): ?\FFI\CData
     {
@@ -362,8 +358,6 @@ C;
 
     /**
      * disconnect and free the handle
-     *
-     * @deprecated use tuya_free
      */
     public static function tuya_destroy(\FFI\CData $dev): void
     {
@@ -385,8 +379,6 @@ C;
 
     /**
      * the device id set
-     *
-     * @deprecated use tuya_device_id
      */
     public static function tuya_get_device_id(\FFI\CData $dev): ?string
     {
@@ -397,8 +389,6 @@ C;
 
     /**
      * the local key set
-     *
-     * @deprecated use tuya_local_key
      */
     public static function tuya_get_local_key(\FFI\CData $dev): ?string
     {
@@ -409,8 +399,6 @@ C;
 
     /**
      * the address connected to
-     *
-     * @deprecated use tuya_host
      */
     public static function tuya_get_ip(\FFI\CData $dev): ?string
     {
@@ -423,8 +411,6 @@ C;
 
     /**
      * connect to the device at HOSTNAME, port 6668
-     *
-     * @deprecated use tuya_connect_port
      */
     public static function tuya_connect(\FFI\CData $dev, ?string $hostname): bool
     {
@@ -444,8 +430,6 @@ C;
 
     /**
      * whether it is connected
-     *
-     * @deprecated use tuya_fd, -1 when not connected
      */
     public static function tuya_is_connected(\FFI\CData $dev): bool
     {
@@ -456,8 +440,6 @@ C;
 
     /**
      * connect again, and negotiate the session again in 3.4 and 3.5
-     *
-     * @deprecated use tuya_reconnect_rc
      */
     public static function tuya_reconnect(\FFI\CData $dev): bool
     {
@@ -468,8 +450,6 @@ C;
 
     /**
      * how many times a round trip retries
-     *
-     * @deprecated use tuya_set_retry
      */
     public static function tuya_set_retry_limit(\FFI\CData $dev, int $limit): void
     {
@@ -479,8 +459,6 @@ C;
 
     /**
      * the milliseconds between retries
-     *
-     * @deprecated use tuya_set_retry
      */
     public static function tuya_set_retry_delay(\FFI\CData $dev, int $delay_ms): void
     {
@@ -490,8 +468,6 @@ C;
 
     /**
      * how many times a round trip retries
-     *
-     * @deprecated use tuya_retry_limit
      */
     public static function tuya_get_retry_limit(\FFI\CData $dev): int
     {
@@ -502,8 +478,6 @@ C;
 
     /**
      * the milliseconds between retries
-     *
-     * @deprecated use tuya_retry_delay
      */
     public static function tuya_get_retry_delay(\FFI\CData $dev): int
     {
@@ -516,8 +490,6 @@ C;
 
     /**
      * negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-     *
-     * @deprecated tuya_connect_port negotiates
      */
     public static function tuya_negotiate_session(\FFI\CData $dev, ?string $local_key): bool
     {
@@ -528,8 +500,6 @@ C;
 
     /**
      * send the first message of the negotiation
-     *
-     * @deprecated tuya_connect_port negotiates
      */
     public static function tuya_negotiate_session_start(\FFI\CData $dev, ?string $local_key): bool
     {
@@ -540,8 +510,6 @@ C;
 
     /**
      * finish the negotiation with the device's answer
-     *
-     * @deprecated tuya_connect_port negotiates
      */
     public static function tuya_negotiate_session_finalize(\FFI\CData $dev, string $buf, ?string $local_key): bool
     {
@@ -557,8 +525,6 @@ C;
 
     /**
      * the protocol version
-     *
-     * @deprecated use tuya_protocol
      */
     public static function tuya_get_protocol(\FFI\CData $dev): int
     {
@@ -569,8 +535,6 @@ C;
 
     /**
      * the state of the session
-     *
-     * @deprecated use tuya_session
      */
     public static function tuya_get_session_state(\FFI\CData $dev): int
     {
@@ -581,8 +545,6 @@ C;
 
     /**
      * the state of the connection
-     *
-     * @deprecated use tuya_socket
      */
     public static function tuya_get_socket_state(\FFI\CData $dev): int
     {
@@ -593,8 +555,6 @@ C;
 
     /**
      * the last error of the connection, an errno value
-     *
-     * @deprecated use tuya_errno
      */
     public static function tuya_get_last_error(\FFI\CData $dev): int
     {
@@ -617,8 +577,6 @@ C;
 
     /**
      * make receives return at once when nothing is waiting
-     *
-     * @deprecated use tuya_set_nonblocking
      */
     public static function tuya_set_async_mode(\FFI\CData $dev, bool $async): void
     {
@@ -628,8 +586,6 @@ C;
 
     /**
      * whether something is waiting to be read
-     *
-     * @deprecated use tuya_readable
      */
     public static function tuya_is_socket_readable(\FFI\CData $dev): bool
     {
@@ -640,8 +596,6 @@ C;
 
     /**
      * whether the connection can be written
-     *
-     * @deprecated use tuya_writable
      */
     public static function tuya_is_socket_writable(\FFI\CData $dev): bool
     {
@@ -652,8 +606,6 @@ C;
 
     /**
      * mark the session ready (async use, 3.4 and 3.5)
-     *
-     * @deprecated tuya_connect_port makes the session ready
      */
     public static function tuya_set_session_ready(\FFI\CData $dev): bool
     {
@@ -666,8 +618,6 @@ C;
 
     /**
      * a frame for CMD carrying PAYLOAD, into BUF
-     *
-     * @deprecated use tuya_frame_build
      */
     public static function tuya_build_message(\FFI\CData $dev, int $cmd, ?string $payload, ?string $key): array
     {
@@ -680,8 +630,6 @@ C;
 
     /**
      * the payload of the frames in BUF
-     *
-     * @deprecated use tuya_frame_decode
      */
     public static function tuya_decode_message(\FFI\CData $dev, string $buf, ?string $key): ?string
     {
@@ -696,8 +644,6 @@ C;
 
     /**
      * the JSON payload of CMD for a device
-     *
-     * @deprecated use tuya_frame_build with a NULL payload
      */
     public static function tuya_generate_payload(\FFI\CData $dev, int $cmd, ?string $device_id, ?string $datapoints): ?string
     {
@@ -711,8 +657,6 @@ C;
 
     /**
      * send bytes as they are
-     *
-     * @deprecated use tuya_send_raw
      */
     public static function tuya_send(\FFI\CData $dev, string $buf): int
     {
@@ -726,8 +670,6 @@ C;
 
     /**
      * receive bytes as they come
-     *
-     * @deprecated use tuya_recv_frame
      */
     public static function tuya_receive(\FFI\CData $dev, int $maxsize, int $minsize): array
     {
@@ -761,8 +703,6 @@ C;
 
     /**
      * set data point DP to a boolean
-     *
-     * @deprecated use tuya_set_bool
      */
     public static function tuya_set_value_bool(\FFI\CData $dev, int $dp, bool $value): ?string
     {
@@ -774,8 +714,6 @@ C;
 
     /**
      * set data point DP to an integer
-     *
-     * @deprecated use tuya_set_int
      */
     public static function tuya_set_value_int(\FFI\CData $dev, int $dp, int $value): ?string
     {
@@ -787,8 +725,6 @@ C;
 
     /**
      * set data point DP to a string
-     *
-     * @deprecated use tuya_set_str
      */
     public static function tuya_set_value_string(\FFI\CData $dev, int $dp, ?string $value): ?string
     {
@@ -800,8 +736,6 @@ C;
 
     /**
      * set data point DP to a number
-     *
-     * @deprecated use tuya_set_double
      */
     public static function tuya_set_value_float(\FFI\CData $dev, int $dp, float $value): ?string
     {
@@ -813,8 +747,6 @@ C;
 
     /**
      * set the switch data point to true
-     *
-     * @deprecated use tuya_set_bool
      */
     public static function tuya_turn_on(\FFI\CData $dev, int $switch_dp): ?string
     {
@@ -826,8 +758,6 @@ C;
 
     /**
      * set the switch data point to false
-     *
-     * @deprecated use tuya_set_bool
      */
     public static function tuya_turn_off(\FFI\CData $dev, int $switch_dp): ?string
     {
@@ -839,8 +769,6 @@ C;
 
     /**
      * the device's data points
-     *
-     * @deprecated use tuya_refresh and the tuya_dp_* accessors
      */
     public static function tuya_status(\FFI\CData $dev): ?string
     {
@@ -852,8 +780,6 @@ C;
 
     /**
      * send a heartbeat
-     *
-     * @deprecated use tuya_ping
      */
     public static function tuya_heartbeat(\FFI\CData $dev): ?string
     {
@@ -867,8 +793,6 @@ C;
 
     /**
      * free a string the library returned to the caller
-     *
-     * @deprecated only for v1's strings; the 0.2.0 calls' strings are the handle's
      */
     public static function tuya_free_string(?string $str): void
     {

@@ -20,8 +20,7 @@ or with the credentials from seatuya.conf (seatuya.conf(5)):
 A failed call raises seatuya.Error, whose .code is the TUYA_ERR_* code.
 
 v1's functions (create, status, turn_on, set_value and the rest, taking
-and returning a raw handle) still work as before; they are deprecated
-with the C calls under them, and seatuya(3) says what replaces each.
+and returning a raw handle) still work as before; seatuya(3) gives the newer form of each.
 """
 
 import json
@@ -274,7 +273,7 @@ class Device:
 
 
 # ---------------------------------------------------------------------
-# v1's functions, deprecated with the calls under them; they behave as
+# v1's functions (seatuya(3) gives the newer form of each); they behave as
 # they did, and the strings the library gives are freed exactly once
 # (seatuya_ffi does it).
 # ---------------------------------------------------------------------

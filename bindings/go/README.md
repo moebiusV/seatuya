@@ -41,9 +41,8 @@ A failed call returns a `*seatuya.Error`, whose `Code` is the
 `seatuya/raw`.
 
 v1's functions and methods (`Create`, `Status`, `TurnOn`, `SetValue`,
-`Destroy` and the rest) keep their names and work as they did; they are
-deprecated with the C calls under them, and seatuya(3) says what
-replaces each.  The strings they return are now freed (they leaked
+`Destroy` and the rest) keep their names and work as they did; seatuya(3)
+gives the newer form of each.  The strings they return are now freed (they leaked
 before).  `example.go` is a read-only session: `go run example.go`.
 
 ## Tests

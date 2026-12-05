@@ -17,8 +17,8 @@
  *
  * A failed call throws SeatuyaError, whose .code is the TUYA_ERR_* status.
  * v1's functions (create, status, turnOn, setValue, destroy and the rest)
- * keep their names and work as before; they are deprecated with the C
- * calls under them, and seatuya(3) says what replaces each.  The strings
+ * keep their names and work as before; seatuya(3) gives the
+ * newer form of each.  The strings
  * they return are now freed (they leaked before), and they run on koffi,
  * since ffi-napi no longer builds on current Node.
  */

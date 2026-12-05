@@ -13,9 +13,8 @@
 -- A failed call raises a seatuya.Error, a table whose code is the
 -- TUYA_ERR_* status (tostring gives the message); pcall catches it.
 -- v1's functions (create, status, turn_on, set_value, destroy and the
--- rest) and its tables keep their names and work as they did; they are
--- deprecated with the C calls under them, and seatuya(3) says what
--- replaces each.  The raw layer is seatuya.ffi.
+-- rest) and its tables keep their names and work as they did; seatuya(3)
+-- gives the newer form of each.  The raw layer is seatuya.ffi.
 --
 -- Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 

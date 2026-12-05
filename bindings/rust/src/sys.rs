@@ -415,15 +415,12 @@ extern "C" {
     // ---- Lifecycle ----
 
     /// a handle for a device, connected and its session negotiated
-    #[deprecated(note = "use tuya_open")]
     pub fn tuya_create(device_id: *const c_char, address: *const c_char, local_key: *const c_char, version: *const c_char) -> *mut tuya_device_t;
 
     /// a handle for a device that speaks VERSION, not connected
-    #[deprecated(note = "use tuya_new")]
     pub fn tuya_alloc(version: *const c_char) -> *mut tuya_device_t;
 
     /// disconnect and free the handle
-    #[deprecated(note = "use tuya_free")]
     pub fn tuya_destroy(dev: *mut tuya_device_t);
 
     // ---- Credentials ----
@@ -432,80 +429,63 @@ extern "C" {
     pub fn tuya_set_credentials(dev: *mut tuya_device_t, device_id: *const c_char, local_key: *const c_char) -> c_int;
 
     /// the device id set
-    #[deprecated(note = "use tuya_device_id")]
     pub fn tuya_get_device_id(dev: *mut tuya_device_t) -> *const c_char;
 
     /// the local key set
-    #[deprecated(note = "use tuya_local_key")]
     pub fn tuya_get_local_key(dev: *mut tuya_device_t) -> *const c_char;
 
     /// the address connected to
-    #[deprecated(note = "use tuya_host")]
     pub fn tuya_get_ip(dev: *mut tuya_device_t) -> *const c_char;
 
     // ---- Connection ----
 
     /// connect to the device at HOSTNAME, port 6668
-    #[deprecated(note = "use tuya_connect_port")]
     pub fn tuya_connect(dev: *mut tuya_device_t, hostname: *const c_char) -> bool;
 
     /// close the connection
     pub fn tuya_disconnect(dev: *mut tuya_device_t);
 
     /// whether it is connected
-    #[deprecated(note = "use tuya_fd, -1 when not connected")]
     pub fn tuya_is_connected(dev: *mut tuya_device_t) -> bool;
 
     /// connect again, and negotiate the session again in 3.4 and 3.5
-    #[deprecated(note = "use tuya_reconnect_rc")]
     pub fn tuya_reconnect(dev: *mut tuya_device_t) -> bool;
 
     /// how many times a round trip retries
-    #[deprecated(note = "use tuya_set_retry")]
     pub fn tuya_set_retry_limit(dev: *mut tuya_device_t, limit: c_int);
 
     /// the milliseconds between retries
-    #[deprecated(note = "use tuya_set_retry")]
     pub fn tuya_set_retry_delay(dev: *mut tuya_device_t, delay_ms: c_int);
 
     /// how many times a round trip retries
-    #[deprecated(note = "use tuya_retry_limit")]
     pub fn tuya_get_retry_limit(dev: *mut tuya_device_t) -> c_int;
 
     /// the milliseconds between retries
-    #[deprecated(note = "use tuya_retry_delay")]
     pub fn tuya_get_retry_delay(dev: *mut tuya_device_t) -> c_int;
 
     // ---- Session negotiation (required for protocol 3.4+) ----
 
     /// negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-    #[deprecated(note = "tuya_connect_port negotiates")]
     pub fn tuya_negotiate_session(dev: *mut tuya_device_t, local_key: *const c_char) -> bool;
 
     /// send the first message of the negotiation
-    #[deprecated(note = "tuya_connect_port negotiates")]
     pub fn tuya_negotiate_session_start(dev: *mut tuya_device_t, local_key: *const c_char) -> bool;
 
     /// finish the negotiation with the device's answer
-    #[deprecated(note = "tuya_connect_port negotiates")]
     pub fn tuya_negotiate_session_finalize(dev: *mut tuya_device_t, buf: *mut c_uchar, size: c_int, local_key: *const c_char) -> bool;
 
     // ---- State queries ----
 
     /// the protocol version
-    #[deprecated(note = "use tuya_protocol")]
     pub fn tuya_get_protocol(dev: *mut tuya_device_t) -> tuya_protocol;
 
     /// the state of the session
-    #[deprecated(note = "use tuya_session")]
     pub fn tuya_get_session_state(dev: *mut tuya_device_t) -> tuya_session_state;
 
     /// the state of the connection
-    #[deprecated(note = "use tuya_socket")]
     pub fn tuya_get_socket_state(dev: *mut tuya_device_t) -> tuya_socket_state;
 
     /// the last error of the connection, an errno value
-    #[deprecated(note = "use tuya_errno")]
     pub fn tuya_get_last_error(dev: *mut tuya_device_t) -> c_int;
 
     /// the status code of the handle's last failing call, TUYA_OK when it succeeded
@@ -514,43 +494,34 @@ extern "C" {
     // ---- Async mode ----
 
     /// make receives return at once when nothing is waiting
-    #[deprecated(note = "use tuya_set_nonblocking")]
     pub fn tuya_set_async_mode(dev: *mut tuya_device_t, r#async: bool);
 
     /// whether something is waiting to be read
-    #[deprecated(note = "use tuya_readable")]
     pub fn tuya_is_socket_readable(dev: *mut tuya_device_t) -> bool;
 
     /// whether the connection can be written
-    #[deprecated(note = "use tuya_writable")]
     pub fn tuya_is_socket_writable(dev: *mut tuya_device_t) -> bool;
 
     /// mark the session ready (async use, 3.4 and 3.5)
-    #[deprecated(note = "tuya_connect_port makes the session ready")]
     pub fn tuya_set_session_ready(dev: *mut tuya_device_t) -> bool;
 
     // ---- Message building and decoding ----
 
     /// a frame for CMD carrying PAYLOAD, into BUF
-    #[deprecated(note = "use tuya_frame_build")]
     pub fn tuya_build_message(dev: *mut tuya_device_t, buf: *mut c_uchar, cmd: tuya_command, payload: *const c_char, key: *const c_char) -> c_int;
 
     /// the payload of the frames in BUF
-    #[deprecated(note = "use tuya_frame_decode")]
     pub fn tuya_decode_message(dev: *mut tuya_device_t, buf: *mut c_uchar, size: c_int, key: *const c_char) -> *mut c_char;
 
     /// the JSON payload of CMD for a device
-    #[deprecated(note = "use tuya_frame_build with a NULL payload")]
     pub fn tuya_generate_payload(dev: *mut tuya_device_t, cmd: tuya_command, device_id: *const c_char, datapoints: *const c_char) -> *mut c_char;
 
     // ---- Raw send/receive ----
 
     /// send bytes as they are
-    #[deprecated(note = "use tuya_send_raw")]
     pub fn tuya_send(dev: *mut tuya_device_t, buf: *mut c_uchar, size: c_int) -> c_int;
 
     /// receive bytes as they come
-    #[deprecated(note = "use tuya_recv_frame")]
     pub fn tuya_receive(dev: *mut tuya_device_t, buf: *mut c_uchar, maxsize: c_int, minsize: c_int) -> c_int;
 
     // ---- High-level round-trip operations ----
@@ -562,41 +533,32 @@ extern "C" {
     pub fn tuya_is_device22(dev: *const tuya_device_t) -> bool;
 
     /// set data point DP to a boolean
-    #[deprecated(note = "use tuya_set_bool")]
     pub fn tuya_set_value_bool(dev: *mut tuya_device_t, dp: c_int, value: bool) -> *mut c_char;
 
     /// set data point DP to an integer
-    #[deprecated(note = "use tuya_set_int")]
     pub fn tuya_set_value_int(dev: *mut tuya_device_t, dp: c_int, value: c_int) -> *mut c_char;
 
     /// set data point DP to a string
-    #[deprecated(note = "use tuya_set_str")]
     pub fn tuya_set_value_string(dev: *mut tuya_device_t, dp: c_int, value: *const c_char) -> *mut c_char;
 
     /// set data point DP to a number
-    #[deprecated(note = "use tuya_set_double")]
     pub fn tuya_set_value_float(dev: *mut tuya_device_t, dp: c_int, value: f64) -> *mut c_char;
 
     /// set the switch data point to true
-    #[deprecated(note = "use tuya_set_bool")]
     pub fn tuya_turn_on(dev: *mut tuya_device_t, switch_dp: c_int) -> *mut c_char;
 
     /// set the switch data point to false
-    #[deprecated(note = "use tuya_set_bool")]
     pub fn tuya_turn_off(dev: *mut tuya_device_t, switch_dp: c_int) -> *mut c_char;
 
     /// the device's data points
-    #[deprecated(note = "use tuya_refresh and the tuya_dp_* accessors")]
     pub fn tuya_status(dev: *mut tuya_device_t) -> *mut c_char;
 
     /// send a heartbeat
-    #[deprecated(note = "use tuya_ping")]
     pub fn tuya_heartbeat(dev: *mut tuya_device_t) -> *mut c_char;
 
     // ---- Memory management ----
 
     /// free a string the library returned to the caller
-    #[deprecated(note = "only for v1's strings; the 0.2.0 calls' strings are the handle's")]
     pub fn tuya_free_string(str: *mut c_char);
 
     // ---- Configuration files ----

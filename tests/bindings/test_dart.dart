@@ -4,7 +4,7 @@
 // TMPDIR_BIND and SEATUYA_LIB set.  Copyright (c) 2026 David Walther.
 // ISC licence: see COPYING.
 
-// ignore_for_file: deprecated_member_use, avoid_print
+// ignore_for_file: avoid_print
 
 import 'dart:convert';
 import 'dart:io';

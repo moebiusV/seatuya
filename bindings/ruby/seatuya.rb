@@ -15,8 +15,8 @@
 #
 # A failed call raises Seatuya::Error, whose #code is the TUYA_ERR_*
 # status.  v1's module functions (Seatuya.create, .status, .turn_on and
-# the rest) work as before; they are deprecated with the C calls under
-# them, and seatuya(3) says what replaces each.  The strings they return
+# the rest) work as before; seatuya(3) gives the newer form
+# of each.  The strings they return
 # are now freed (they leaked before).
 
 require 'ffi'

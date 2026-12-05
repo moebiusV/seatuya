@@ -14,8 +14,8 @@
 //
 // A failed call returns an *Error, whose Code is the TUYA_ERR_* status.
 // v1's functions and methods (Create, Status, TurnOn, SetValue, Destroy
-// and the rest) keep their names and work as before; they are deprecated
-// with the C calls under them, and seatuya(3) says what replaces each.
+// and the rest) keep their names and work as before; seatuya(3) gives
+// the newer form of each.
 // The strings they return are now freed (they leaked before).
 //
 // Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
@@ -145,8 +145,7 @@ func Version() string {
 }
 
 // Create allocates, connects, and negotiates a session in one call.
-//
-// Deprecated: use Open.
+// Open is the newer form.
 func Create(deviceID, address, localKey, version string) (*Device, error) {
 	h := raw.Create(deviceID, address, localKey, version)
 	if h == nil {

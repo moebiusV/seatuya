@@ -246,17 +246,14 @@ local({
   # ---- Lifecycle ----
 
   # a handle for a device, connected and its session negotiated
-  # Deprecated: use tuya_open.
   F$tuya_create <- function(device_id, address, local_key, version)
     .Call("seatuya_ffi_tuya_create", device_id, address, local_key, version)
 
   # a handle for a device that speaks VERSION, not connected
-  # Deprecated: use tuya_new.
   F$tuya_alloc <- function(version)
     .Call("seatuya_ffi_tuya_alloc", version)
 
   # disconnect and free the handle
-  # Deprecated: use tuya_free.
   F$tuya_destroy <- function(dev)
     .Call("seatuya_ffi_tuya_destroy", dev)
 
@@ -267,24 +264,20 @@ local({
     .Call("seatuya_ffi_tuya_set_credentials", dev, device_id, local_key)
 
   # the device id set
-  # Deprecated: use tuya_device_id.
   F$tuya_get_device_id <- function(dev)
     .Call("seatuya_ffi_tuya_get_device_id", dev)
 
   # the local key set
-  # Deprecated: use tuya_local_key.
   F$tuya_get_local_key <- function(dev)
     .Call("seatuya_ffi_tuya_get_local_key", dev)
 
   # the address connected to
-  # Deprecated: use tuya_host.
   F$tuya_get_ip <- function(dev)
     .Call("seatuya_ffi_tuya_get_ip", dev)
 
   # ---- Connection ----
 
   # connect to the device at HOSTNAME, port 6668
-  # Deprecated: use tuya_connect_port.
   F$tuya_connect <- function(dev, hostname)
     .Call("seatuya_ffi_tuya_connect", dev, hostname)
 
@@ -293,71 +286,58 @@ local({
     .Call("seatuya_ffi_tuya_disconnect", dev)
 
   # whether it is connected
-  # Deprecated: use tuya_fd, -1 when not connected.
   F$tuya_is_connected <- function(dev)
     .Call("seatuya_ffi_tuya_is_connected", dev)
 
   # connect again, and negotiate the session again in 3.4 and 3.5
-  # Deprecated: use tuya_reconnect_rc.
   F$tuya_reconnect <- function(dev)
     .Call("seatuya_ffi_tuya_reconnect", dev)
 
   # how many times a round trip retries
-  # Deprecated: use tuya_set_retry.
   F$tuya_set_retry_limit <- function(dev, limit)
     .Call("seatuya_ffi_tuya_set_retry_limit", dev, limit)
 
   # the milliseconds between retries
-  # Deprecated: use tuya_set_retry.
   F$tuya_set_retry_delay <- function(dev, delay_ms)
     .Call("seatuya_ffi_tuya_set_retry_delay", dev, delay_ms)
 
   # how many times a round trip retries
-  # Deprecated: use tuya_retry_limit.
   F$tuya_get_retry_limit <- function(dev)
     .Call("seatuya_ffi_tuya_get_retry_limit", dev)
 
   # the milliseconds between retries
-  # Deprecated: use tuya_retry_delay.
   F$tuya_get_retry_delay <- function(dev)
     .Call("seatuya_ffi_tuya_get_retry_delay", dev)
 
   # ---- Session negotiation (required for protocol 3.4+) ----
 
   # negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-  # Deprecated: tuya_connect_port negotiates.
   F$tuya_negotiate_session <- function(dev, local_key)
     .Call("seatuya_ffi_tuya_negotiate_session", dev, local_key)
 
   # send the first message of the negotiation
-  # Deprecated: tuya_connect_port negotiates.
   F$tuya_negotiate_session_start <- function(dev, local_key)
     .Call("seatuya_ffi_tuya_negotiate_session_start", dev, local_key)
 
   # finish the negotiation with the device's answer
-  # Deprecated: tuya_connect_port negotiates.
   F$tuya_negotiate_session_finalize <- function(dev, buf, local_key)
     .Call("seatuya_ffi_tuya_negotiate_session_finalize", dev, buf, local_key)
 
   # ---- State queries ----
 
   # the protocol version
-  # Deprecated: use tuya_protocol.
   F$tuya_get_protocol <- function(dev)
     .Call("seatuya_ffi_tuya_get_protocol", dev)
 
   # the state of the session
-  # Deprecated: use tuya_session.
   F$tuya_get_session_state <- function(dev)
     .Call("seatuya_ffi_tuya_get_session_state", dev)
 
   # the state of the connection
-  # Deprecated: use tuya_socket.
   F$tuya_get_socket_state <- function(dev)
     .Call("seatuya_ffi_tuya_get_socket_state", dev)
 
   # the last error of the connection, an errno value
-  # Deprecated: use tuya_errno.
   F$tuya_get_last_error <- function(dev)
     .Call("seatuya_ffi_tuya_get_last_error", dev)
 
@@ -368,51 +348,42 @@ local({
   # ---- Async mode ----
 
   # make receives return at once when nothing is waiting
-  # Deprecated: use tuya_set_nonblocking.
   F$tuya_set_async_mode <- function(dev, async)
     .Call("seatuya_ffi_tuya_set_async_mode", dev, async)
 
   # whether something is waiting to be read
-  # Deprecated: use tuya_readable.
   F$tuya_is_socket_readable <- function(dev)
     .Call("seatuya_ffi_tuya_is_socket_readable", dev)
 
   # whether the connection can be written
-  # Deprecated: use tuya_writable.
   F$tuya_is_socket_writable <- function(dev)
     .Call("seatuya_ffi_tuya_is_socket_writable", dev)
 
   # mark the session ready (async use, 3.4 and 3.5)
-  # Deprecated: tuya_connect_port makes the session ready.
   F$tuya_set_session_ready <- function(dev)
     .Call("seatuya_ffi_tuya_set_session_ready", dev)
 
   # ---- Message building and decoding ----
 
   # a frame for CMD carrying PAYLOAD, into BUF
-  # Deprecated: use tuya_frame_build.
   F$tuya_build_message <- function(dev, cmd, payload, key)
     .Call("seatuya_ffi_tuya_build_message", dev, cmd, payload, key)
 
   # the payload of the frames in BUF
-  # Deprecated: use tuya_frame_decode.
   F$tuya_decode_message <- function(dev, buf, key)
     .Call("seatuya_ffi_tuya_decode_message", dev, buf, key)
 
   # the JSON payload of CMD for a device
-  # Deprecated: use tuya_frame_build with a NULL payload.
   F$tuya_generate_payload <- function(dev, cmd, device_id, datapoints)
     .Call("seatuya_ffi_tuya_generate_payload", dev, cmd, device_id, datapoints)
 
   # ---- Raw send/receive ----
 
   # send bytes as they are
-  # Deprecated: use tuya_send_raw.
   F$tuya_send <- function(dev, buf)
     .Call("seatuya_ffi_tuya_send", dev, buf)
 
   # receive bytes as they come
-  # Deprecated: use tuya_recv_frame.
   F$tuya_receive <- function(dev, maxsize = 4096L, minsize)
     .Call("seatuya_ffi_tuya_receive", dev, maxsize, minsize)
 
@@ -427,49 +398,40 @@ local({
     .Call("seatuya_ffi_tuya_is_device22", dev)
 
   # set data point DP to a boolean
-  # Deprecated: use tuya_set_bool.
   F$tuya_set_value_bool <- function(dev, dp, value)
     .Call("seatuya_ffi_tuya_set_value_bool", dev, dp, value)
 
   # set data point DP to an integer
-  # Deprecated: use tuya_set_int.
   F$tuya_set_value_int <- function(dev, dp, value)
     .Call("seatuya_ffi_tuya_set_value_int", dev, dp, value)
 
   # set data point DP to a string
-  # Deprecated: use tuya_set_str.
   F$tuya_set_value_string <- function(dev, dp, value)
     .Call("seatuya_ffi_tuya_set_value_string", dev, dp, value)
 
   # set data point DP to a number
-  # Deprecated: use tuya_set_double.
   F$tuya_set_value_float <- function(dev, dp, value)
     .Call("seatuya_ffi_tuya_set_value_float", dev, dp, value)
 
   # set the switch data point to true
-  # Deprecated: use tuya_set_bool.
   F$tuya_turn_on <- function(dev, switch_dp)
     .Call("seatuya_ffi_tuya_turn_on", dev, switch_dp)
 
   # set the switch data point to false
-  # Deprecated: use tuya_set_bool.
   F$tuya_turn_off <- function(dev, switch_dp)
     .Call("seatuya_ffi_tuya_turn_off", dev, switch_dp)
 
   # the device's data points
-  # Deprecated: use tuya_refresh and the tuya_dp_* accessors.
   F$tuya_status <- function(dev)
     .Call("seatuya_ffi_tuya_status", dev)
 
   # send a heartbeat
-  # Deprecated: use tuya_ping.
   F$tuya_heartbeat <- function(dev)
     .Call("seatuya_ffi_tuya_heartbeat", dev)
 
   # ---- Memory management ----
 
   # free a string the library returned to the caller
-  # Deprecated: only for v1's strings; the 0.2.0 calls' strings are the handle's.
   F$tuya_free_string <- function(str)
     .Call("seatuya_ffi_tuya_free_string", str)
 

@@ -285,7 +285,6 @@ module SeatuyaFFI
   attach_function :c_tuya_create, :tuya_create, [:string, :string, :string, :string], :pointer
 
   # a handle for a device, connected and its session negotiated
-  # Deprecated: use tuya_open.
   def self.tuya_create(device_id, address, local_key, version)
     r = c_tuya_create(device_id, address, local_key, version)
     r = nil if r.null?
@@ -295,7 +294,6 @@ module SeatuyaFFI
   attach_function :c_tuya_alloc, :tuya_alloc, [:string], :pointer
 
   # a handle for a device that speaks VERSION, not connected
-  # Deprecated: use tuya_new.
   def self.tuya_alloc(version)
     r = c_tuya_alloc(version)
     r = nil if r.null?
@@ -305,7 +303,6 @@ module SeatuyaFFI
   attach_function :c_tuya_destroy, :tuya_destroy, [:pointer], :void
 
   # disconnect and free the handle
-  # Deprecated: use tuya_free.
   def self.tuya_destroy(dev)
     r = c_tuya_destroy(dev)
     nil
@@ -324,7 +321,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_device_id, :tuya_get_device_id, [:pointer], :string
 
   # the device id set
-  # Deprecated: use tuya_device_id.
   def self.tuya_get_device_id(dev)
     r = c_tuya_get_device_id(dev)
     r = r&.dup&.force_encoding(Encoding::UTF_8)
@@ -334,7 +330,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_local_key, :tuya_get_local_key, [:pointer], :string
 
   # the local key set
-  # Deprecated: use tuya_local_key.
   def self.tuya_get_local_key(dev)
     r = c_tuya_get_local_key(dev)
     r = r&.dup&.force_encoding(Encoding::UTF_8)
@@ -344,7 +339,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_ip, :tuya_get_ip, [:pointer], :string
 
   # the address connected to
-  # Deprecated: use tuya_host.
   def self.tuya_get_ip(dev)
     r = c_tuya_get_ip(dev)
     r = r&.dup&.force_encoding(Encoding::UTF_8)
@@ -356,7 +350,6 @@ module SeatuyaFFI
   attach_function :c_tuya_connect, :tuya_connect, [:pointer, :string], :bool
 
   # connect to the device at HOSTNAME, port 6668
-  # Deprecated: use tuya_connect_port.
   def self.tuya_connect(dev, hostname)
     r = c_tuya_connect(dev, hostname)
     r
@@ -373,7 +366,6 @@ module SeatuyaFFI
   attach_function :c_tuya_is_connected, :tuya_is_connected, [:pointer], :bool
 
   # whether it is connected
-  # Deprecated: use tuya_fd, -1 when not connected.
   def self.tuya_is_connected(dev)
     r = c_tuya_is_connected(dev)
     r
@@ -382,7 +374,6 @@ module SeatuyaFFI
   attach_function :c_tuya_reconnect, :tuya_reconnect, [:pointer], :bool
 
   # connect again, and negotiate the session again in 3.4 and 3.5
-  # Deprecated: use tuya_reconnect_rc.
   def self.tuya_reconnect(dev)
     r = c_tuya_reconnect(dev)
     r
@@ -391,7 +382,6 @@ module SeatuyaFFI
   attach_function :c_tuya_set_retry_limit, :tuya_set_retry_limit, [:pointer, :int], :void
 
   # how many times a round trip retries
-  # Deprecated: use tuya_set_retry.
   def self.tuya_set_retry_limit(dev, limit)
     r = c_tuya_set_retry_limit(dev, limit)
     nil
@@ -400,7 +390,6 @@ module SeatuyaFFI
   attach_function :c_tuya_set_retry_delay, :tuya_set_retry_delay, [:pointer, :int], :void
 
   # the milliseconds between retries
-  # Deprecated: use tuya_set_retry.
   def self.tuya_set_retry_delay(dev, delay_ms)
     r = c_tuya_set_retry_delay(dev, delay_ms)
     nil
@@ -409,7 +398,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_retry_limit, :tuya_get_retry_limit, [:pointer], :int
 
   # how many times a round trip retries
-  # Deprecated: use tuya_retry_limit.
   def self.tuya_get_retry_limit(dev)
     r = c_tuya_get_retry_limit(dev)
     r
@@ -418,7 +406,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_retry_delay, :tuya_get_retry_delay, [:pointer], :int
 
   # the milliseconds between retries
-  # Deprecated: use tuya_retry_delay.
   def self.tuya_get_retry_delay(dev)
     r = c_tuya_get_retry_delay(dev)
     r
@@ -429,7 +416,6 @@ module SeatuyaFFI
   attach_function :c_tuya_negotiate_session, :tuya_negotiate_session, [:pointer, :string], :bool
 
   # negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-  # Deprecated: tuya_connect_port negotiates.
   def self.tuya_negotiate_session(dev, local_key)
     r = c_tuya_negotiate_session(dev, local_key)
     r
@@ -438,7 +424,6 @@ module SeatuyaFFI
   attach_function :c_tuya_negotiate_session_start, :tuya_negotiate_session_start, [:pointer, :string], :bool
 
   # send the first message of the negotiation
-  # Deprecated: tuya_connect_port negotiates.
   def self.tuya_negotiate_session_start(dev, local_key)
     r = c_tuya_negotiate_session_start(dev, local_key)
     r
@@ -447,7 +432,6 @@ module SeatuyaFFI
   attach_function :c_tuya_negotiate_session_finalize, :tuya_negotiate_session_finalize, [:pointer, :pointer, :int, :string], :bool
 
   # finish the negotiation with the device's answer
-  # Deprecated: tuya_connect_port negotiates.
   def self.tuya_negotiate_session_finalize(dev, buf, local_key)
     _buf_s = String(buf).b
     _buf = FFI::MemoryPointer.new(:uchar, [_buf_s.bytesize, 1].max)
@@ -461,7 +445,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_protocol, :tuya_get_protocol, [:pointer], :int
 
   # the protocol version
-  # Deprecated: use tuya_protocol.
   def self.tuya_get_protocol(dev)
     r = c_tuya_get_protocol(dev)
     r
@@ -470,7 +453,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_session_state, :tuya_get_session_state, [:pointer], :int
 
   # the state of the session
-  # Deprecated: use tuya_session.
   def self.tuya_get_session_state(dev)
     r = c_tuya_get_session_state(dev)
     r
@@ -479,7 +461,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_socket_state, :tuya_get_socket_state, [:pointer], :int
 
   # the state of the connection
-  # Deprecated: use tuya_socket.
   def self.tuya_get_socket_state(dev)
     r = c_tuya_get_socket_state(dev)
     r
@@ -488,7 +469,6 @@ module SeatuyaFFI
   attach_function :c_tuya_get_last_error, :tuya_get_last_error, [:pointer], :int
 
   # the last error of the connection, an errno value
-  # Deprecated: use tuya_errno.
   def self.tuya_get_last_error(dev)
     r = c_tuya_get_last_error(dev)
     r
@@ -507,7 +487,6 @@ module SeatuyaFFI
   attach_function :c_tuya_set_async_mode, :tuya_set_async_mode, [:pointer, :bool], :void
 
   # make receives return at once when nothing is waiting
-  # Deprecated: use tuya_set_nonblocking.
   def self.tuya_set_async_mode(dev, async)
     r = c_tuya_set_async_mode(dev, async)
     nil
@@ -516,7 +495,6 @@ module SeatuyaFFI
   attach_function :c_tuya_is_socket_readable, :tuya_is_socket_readable, [:pointer], :bool
 
   # whether something is waiting to be read
-  # Deprecated: use tuya_readable.
   def self.tuya_is_socket_readable(dev)
     r = c_tuya_is_socket_readable(dev)
     r
@@ -525,7 +503,6 @@ module SeatuyaFFI
   attach_function :c_tuya_is_socket_writable, :tuya_is_socket_writable, [:pointer], :bool
 
   # whether the connection can be written
-  # Deprecated: use tuya_writable.
   def self.tuya_is_socket_writable(dev)
     r = c_tuya_is_socket_writable(dev)
     r
@@ -534,7 +511,6 @@ module SeatuyaFFI
   attach_function :c_tuya_set_session_ready, :tuya_set_session_ready, [:pointer], :bool
 
   # mark the session ready (async use, 3.4 and 3.5)
-  # Deprecated: tuya_connect_port makes the session ready.
   def self.tuya_set_session_ready(dev)
     r = c_tuya_set_session_ready(dev)
     r
@@ -545,7 +521,6 @@ module SeatuyaFFI
   attach_function :c_tuya_build_message, :tuya_build_message, [:pointer, :pointer, :int, :string, :string], :int
 
   # a frame for CMD carrying PAYLOAD, into BUF
-  # Deprecated: use tuya_frame_build.
   def self.tuya_build_message(dev, cmd, payload, key)
     _buf_size = 1024
     _buf = FFI::MemoryPointer.new(:uchar, _buf_size)
@@ -556,7 +531,6 @@ module SeatuyaFFI
   attach_function :c_tuya_decode_message, :tuya_decode_message, [:pointer, :pointer, :int, :string], :pointer
 
   # the payload of the frames in BUF
-  # Deprecated: use tuya_frame_decode.
   def self.tuya_decode_message(dev, buf, key)
     _buf_s = String(buf).b
     _buf = FFI::MemoryPointer.new(:uchar, [_buf_s.bytesize, 1].max)
@@ -569,7 +543,6 @@ module SeatuyaFFI
   attach_function :c_tuya_generate_payload, :tuya_generate_payload, [:pointer, :int, :string, :string], :pointer
 
   # the JSON payload of CMD for a device
-  # Deprecated: use tuya_frame_build with a NULL payload.
   def self.tuya_generate_payload(dev, cmd, device_id, datapoints)
     r = c_tuya_generate_payload(dev, cmd, device_id, datapoints)
     r = _take(r)
@@ -581,7 +554,6 @@ module SeatuyaFFI
   attach_function :c_tuya_send, :tuya_send, [:pointer, :pointer, :int], :int
 
   # send bytes as they are
-  # Deprecated: use tuya_send_raw.
   def self.tuya_send(dev, buf)
     _buf_s = String(buf).b
     _buf = FFI::MemoryPointer.new(:uchar, [_buf_s.bytesize, 1].max)
@@ -593,7 +565,6 @@ module SeatuyaFFI
   attach_function :c_tuya_receive, :tuya_receive, [:pointer, :pointer, :int, :int], :int
 
   # receive bytes as they come
-  # Deprecated: use tuya_recv_frame.
   def self.tuya_receive(dev, maxsize, minsize)
     _buf_size = [Integer(maxsize), 1].max
     _buf = FFI::MemoryPointer.new(:uchar, _buf_size)
@@ -622,7 +593,6 @@ module SeatuyaFFI
   attach_function :c_tuya_set_value_bool, :tuya_set_value_bool, [:pointer, :int, :bool], :pointer
 
   # set data point DP to a boolean
-  # Deprecated: use tuya_set_bool.
   def self.tuya_set_value_bool(dev, dp, value)
     r = c_tuya_set_value_bool(dev, dp, value)
     r = _take(r)
@@ -632,7 +602,6 @@ module SeatuyaFFI
   attach_function :c_tuya_set_value_int, :tuya_set_value_int, [:pointer, :int, :int], :pointer
 
   # set data point DP to an integer
-  # Deprecated: use tuya_set_int.
   def self.tuya_set_value_int(dev, dp, value)
     r = c_tuya_set_value_int(dev, dp, value)
     r = _take(r)
@@ -642,7 +611,6 @@ module SeatuyaFFI
   attach_function :c_tuya_set_value_string, :tuya_set_value_string, [:pointer, :int, :string], :pointer
 
   # set data point DP to a string
-  # Deprecated: use tuya_set_str.
   def self.tuya_set_value_string(dev, dp, value)
     r = c_tuya_set_value_string(dev, dp, value)
     r = _take(r)
@@ -652,7 +620,6 @@ module SeatuyaFFI
   attach_function :c_tuya_set_value_float, :tuya_set_value_float, [:pointer, :int, :double], :pointer
 
   # set data point DP to a number
-  # Deprecated: use tuya_set_double.
   def self.tuya_set_value_float(dev, dp, value)
     r = c_tuya_set_value_float(dev, dp, value)
     r = _take(r)
@@ -662,7 +629,6 @@ module SeatuyaFFI
   attach_function :c_tuya_turn_on, :tuya_turn_on, [:pointer, :int], :pointer
 
   # set the switch data point to true
-  # Deprecated: use tuya_set_bool.
   def self.tuya_turn_on(dev, switch_dp)
     r = c_tuya_turn_on(dev, switch_dp)
     r = _take(r)
@@ -672,7 +638,6 @@ module SeatuyaFFI
   attach_function :c_tuya_turn_off, :tuya_turn_off, [:pointer, :int], :pointer
 
   # set the switch data point to false
-  # Deprecated: use tuya_set_bool.
   def self.tuya_turn_off(dev, switch_dp)
     r = c_tuya_turn_off(dev, switch_dp)
     r = _take(r)
@@ -682,7 +647,6 @@ module SeatuyaFFI
   attach_function :c_tuya_status, :tuya_status, [:pointer], :pointer
 
   # the device's data points
-  # Deprecated: use tuya_refresh and the tuya_dp_* accessors.
   def self.tuya_status(dev)
     r = c_tuya_status(dev)
     r = _take(r)
@@ -692,7 +656,6 @@ module SeatuyaFFI
   attach_function :c_tuya_heartbeat, :tuya_heartbeat, [:pointer], :pointer
 
   # send a heartbeat
-  # Deprecated: use tuya_ping.
   def self.tuya_heartbeat(dev)
     r = c_tuya_heartbeat(dev)
     r = _take(r)
@@ -704,7 +667,6 @@ module SeatuyaFFI
   attach_function :c_tuya_free_string, :tuya_free_string, [:pointer], :void
 
   # free a string the library returned to the caller
-  # Deprecated: only for v1's strings; the 0.2.0 calls' strings are the handle's.
   def self.tuya_free_string(str)
     r = c_tuya_free_string(str)
     nil

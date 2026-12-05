@@ -497,9 +497,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_create$ = down("tuya_create", false, FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
-    /** a handle for a device, connected and its session negotiated
-     * @deprecated use tuya_open. */
-    @Deprecated
+    /** a handle for a device, connected and its session negotiated */
     public static MemorySegment tuya_create(String device_id, String address, String local_key, String version) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _device_id = str(ar, device_id);
@@ -515,9 +513,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_alloc$ = down("tuya_alloc", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
 
-    /** a handle for a device that speaks VERSION, not connected
-     * @deprecated use tuya_new. */
-    @Deprecated
+    /** a handle for a device that speaks VERSION, not connected */
     public static MemorySegment tuya_alloc(String version) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _version = str(ar, version);
@@ -530,9 +526,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_destroy$ = down("tuya_destroy", false, FunctionDescriptor.ofVoid(ADDRESS));
 
-    /** disconnect and free the handle
-     * @deprecated use tuya_free. */
-    @Deprecated
+    /** disconnect and free the handle */
     public static void tuya_destroy(MemorySegment dev) {
         try {
             tuya_destroy$.invokeExact(nn(dev));
@@ -559,9 +553,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_device_id$ = down("tuya_get_device_id", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
 
-    /** the device id set
-     * @deprecated use tuya_device_id. */
-    @Deprecated
+    /** the device id set */
     public static String tuya_get_device_id(MemorySegment dev) {
         try {
             MemorySegment r = (MemorySegment) tuya_get_device_id$.invokeExact(nn(dev));
@@ -573,9 +565,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_local_key$ = down("tuya_get_local_key", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
 
-    /** the local key set
-     * @deprecated use tuya_local_key. */
-    @Deprecated
+    /** the local key set */
     public static String tuya_get_local_key(MemorySegment dev) {
         try {
             MemorySegment r = (MemorySegment) tuya_get_local_key$.invokeExact(nn(dev));
@@ -587,9 +577,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_ip$ = down("tuya_get_ip", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
 
-    /** the address connected to
-     * @deprecated use tuya_host. */
-    @Deprecated
+    /** the address connected to */
     public static String tuya_get_ip(MemorySegment dev) {
         try {
             MemorySegment r = (MemorySegment) tuya_get_ip$.invokeExact(nn(dev));
@@ -603,9 +591,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_connect$ = down("tuya_connect", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS));
 
-    /** connect to the device at HOSTNAME, port 6668
-     * @deprecated use tuya_connect_port. */
-    @Deprecated
+    /** connect to the device at HOSTNAME, port 6668 */
     public static boolean tuya_connect(MemorySegment dev, String hostname) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _hostname = str(ar, hostname);
@@ -629,9 +615,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_is_connected$ = down("tuya_is_connected", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
-    /** whether it is connected
-     * @deprecated use tuya_fd, -1 when not connected. */
-    @Deprecated
+    /** whether it is connected */
     public static boolean tuya_is_connected(MemorySegment dev) {
         try {
             boolean r = (boolean) tuya_is_connected$.invokeExact(nn(dev));
@@ -643,9 +627,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_reconnect$ = down("tuya_reconnect", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
-    /** connect again, and negotiate the session again in 3.4 and 3.5
-     * @deprecated use tuya_reconnect_rc. */
-    @Deprecated
+    /** connect again, and negotiate the session again in 3.4 and 3.5 */
     public static boolean tuya_reconnect(MemorySegment dev) {
         try {
             boolean r = (boolean) tuya_reconnect$.invokeExact(nn(dev));
@@ -657,9 +639,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_set_retry_limit$ = down("tuya_set_retry_limit", false, FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT));
 
-    /** how many times a round trip retries
-     * @deprecated use tuya_set_retry. */
-    @Deprecated
+    /** how many times a round trip retries */
     public static void tuya_set_retry_limit(MemorySegment dev, int limit) {
         try {
             tuya_set_retry_limit$.invokeExact(nn(dev), limit);
@@ -670,9 +650,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_set_retry_delay$ = down("tuya_set_retry_delay", false, FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT));
 
-    /** the milliseconds between retries
-     * @deprecated use tuya_set_retry. */
-    @Deprecated
+    /** the milliseconds between retries */
     public static void tuya_set_retry_delay(MemorySegment dev, int delay_ms) {
         try {
             tuya_set_retry_delay$.invokeExact(nn(dev), delay_ms);
@@ -683,9 +661,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_retry_limit$ = down("tuya_get_retry_limit", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
-    /** how many times a round trip retries
-     * @deprecated use tuya_retry_limit. */
-    @Deprecated
+    /** how many times a round trip retries */
     public static int tuya_get_retry_limit(MemorySegment dev) {
         try {
             int r = (int) tuya_get_retry_limit$.invokeExact(nn(dev));
@@ -697,9 +673,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_retry_delay$ = down("tuya_get_retry_delay", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
-    /** the milliseconds between retries
-     * @deprecated use tuya_retry_delay. */
-    @Deprecated
+    /** the milliseconds between retries */
     public static int tuya_get_retry_delay(MemorySegment dev) {
         try {
             int r = (int) tuya_get_retry_delay$.invokeExact(nn(dev));
@@ -713,9 +687,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_negotiate_session$ = down("tuya_negotiate_session", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS));
 
-    /** negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
-     * @deprecated tuya_connect_port negotiates. */
-    @Deprecated
+    /** negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3) */
     public static boolean tuya_negotiate_session(MemorySegment dev, String local_key) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _local_key = str(ar, local_key);
@@ -728,9 +700,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_negotiate_session_start$ = down("tuya_negotiate_session_start", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS));
 
-    /** send the first message of the negotiation
-     * @deprecated tuya_connect_port negotiates. */
-    @Deprecated
+    /** send the first message of the negotiation */
     public static boolean tuya_negotiate_session_start(MemorySegment dev, String local_key) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _local_key = str(ar, local_key);
@@ -743,9 +713,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_negotiate_session_finalize$ = down("tuya_negotiate_session_finalize", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS, JAVA_INT, ADDRESS));
 
-    /** finish the negotiation with the device's answer
-     * @deprecated tuya_connect_port negotiates. */
-    @Deprecated
+    /** finish the negotiation with the device's answer */
     public static boolean tuya_negotiate_session_finalize(MemorySegment dev, byte[] buf, String local_key) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _buf = bytes(ar, buf);
@@ -761,9 +729,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_protocol$ = down("tuya_get_protocol", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
-    /** the protocol version
-     * @deprecated use tuya_protocol. */
-    @Deprecated
+    /** the protocol version */
     public static int tuya_get_protocol(MemorySegment dev) {
         try {
             int r = (int) tuya_get_protocol$.invokeExact(nn(dev));
@@ -775,9 +741,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_session_state$ = down("tuya_get_session_state", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
-    /** the state of the session
-     * @deprecated use tuya_session. */
-    @Deprecated
+    /** the state of the session */
     public static int tuya_get_session_state(MemorySegment dev) {
         try {
             int r = (int) tuya_get_session_state$.invokeExact(nn(dev));
@@ -789,9 +753,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_socket_state$ = down("tuya_get_socket_state", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
-    /** the state of the connection
-     * @deprecated use tuya_socket. */
-    @Deprecated
+    /** the state of the connection */
     public static int tuya_get_socket_state(MemorySegment dev) {
         try {
             int r = (int) tuya_get_socket_state$.invokeExact(nn(dev));
@@ -803,9 +765,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_get_last_error$ = down("tuya_get_last_error", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
-    /** the last error of the connection, an errno value
-     * @deprecated use tuya_errno. */
-    @Deprecated
+    /** the last error of the connection, an errno value */
     public static int tuya_get_last_error(MemorySegment dev) {
         try {
             int r = (int) tuya_get_last_error$.invokeExact(nn(dev));
@@ -831,9 +791,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_set_async_mode$ = down("tuya_set_async_mode", false, FunctionDescriptor.ofVoid(ADDRESS, JAVA_BOOLEAN));
 
-    /** make receives return at once when nothing is waiting
-     * @deprecated use tuya_set_nonblocking. */
-    @Deprecated
+    /** make receives return at once when nothing is waiting */
     public static void tuya_set_async_mode(MemorySegment dev, boolean async) {
         try {
             tuya_set_async_mode$.invokeExact(nn(dev), async);
@@ -844,9 +802,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_is_socket_readable$ = down("tuya_is_socket_readable", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
-    /** whether something is waiting to be read
-     * @deprecated use tuya_readable. */
-    @Deprecated
+    /** whether something is waiting to be read */
     public static boolean tuya_is_socket_readable(MemorySegment dev) {
         try {
             boolean r = (boolean) tuya_is_socket_readable$.invokeExact(nn(dev));
@@ -858,9 +814,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_is_socket_writable$ = down("tuya_is_socket_writable", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
-    /** whether the connection can be written
-     * @deprecated use tuya_writable. */
-    @Deprecated
+    /** whether the connection can be written */
     public static boolean tuya_is_socket_writable(MemorySegment dev) {
         try {
             boolean r = (boolean) tuya_is_socket_writable$.invokeExact(nn(dev));
@@ -872,9 +826,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_set_session_ready$ = down("tuya_set_session_ready", false, FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
-    /** mark the session ready (async use, 3.4 and 3.5)
-     * @deprecated tuya_connect_port makes the session ready. */
-    @Deprecated
+    /** mark the session ready (async use, 3.4 and 3.5) */
     public static boolean tuya_set_session_ready(MemorySegment dev) {
         try {
             boolean r = (boolean) tuya_set_session_ready$.invokeExact(nn(dev));
@@ -888,9 +840,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_build_message$ = down("tuya_build_message", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
 
-    /** a frame for CMD carrying PAYLOAD, into BUF
-     * @deprecated use tuya_frame_build. */
-    @Deprecated
+    /** a frame for CMD carrying PAYLOAD, into BUF */
     public static int tuya_build_message(MemorySegment dev, byte[] buf, int cmd, String payload, String key) {
         try (Arena ar = Arena.ofConfined()) {
             if (buf.length < 1024)
@@ -908,9 +858,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_decode_message$ = down("tuya_decode_message", false, FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS));
 
-    /** the payload of the frames in BUF
-     * @deprecated use tuya_frame_decode. */
-    @Deprecated
+    /** the payload of the frames in BUF */
     public static String tuya_decode_message(MemorySegment dev, byte[] buf, String key) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _buf = bytes(ar, buf);
@@ -924,9 +872,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_generate_payload$ = down("tuya_generate_payload", false, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
 
-    /** the JSON payload of CMD for a device
-     * @deprecated use tuya_frame_build with a NULL payload. */
-    @Deprecated
+    /** the JSON payload of CMD for a device */
     public static String tuya_generate_payload(MemorySegment dev, int cmd, String device_id, String datapoints) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _device_id = str(ar, device_id);
@@ -942,9 +888,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_send$ = down("tuya_send", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT));
 
-    /** send bytes as they are
-     * @deprecated use tuya_send_raw. */
-    @Deprecated
+    /** send bytes as they are */
     public static int tuya_send(MemorySegment dev, byte[] buf) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _buf = bytes(ar, buf);
@@ -957,9 +901,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_receive$ = down("tuya_receive", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT));
 
-    /** receive bytes as they come
-     * @deprecated use tuya_recv_frame. */
-    @Deprecated
+    /** receive bytes as they come */
     public static int tuya_receive(MemorySegment dev, byte[] buf, int minsize) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _buf = ar.allocate(Math.max(buf.length, 1));
@@ -999,9 +941,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_set_value_bool$ = down("tuya_set_value_bool", false, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT, JAVA_BOOLEAN));
 
-    /** set data point DP to a boolean
-     * @deprecated use tuya_set_bool. */
-    @Deprecated
+    /** set data point DP to a boolean */
     public static String tuya_set_value_bool(MemorySegment dev, int dp, boolean value) {
         try {
             MemorySegment r = (MemorySegment) tuya_set_value_bool$.invokeExact(nn(dev), dp, value);
@@ -1013,9 +953,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_set_value_int$ = down("tuya_set_value_int", false, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT, JAVA_INT));
 
-    /** set data point DP to an integer
-     * @deprecated use tuya_set_int. */
-    @Deprecated
+    /** set data point DP to an integer */
     public static String tuya_set_value_int(MemorySegment dev, int dp, int value) {
         try {
             MemorySegment r = (MemorySegment) tuya_set_value_int$.invokeExact(nn(dev), dp, value);
@@ -1027,9 +965,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_set_value_string$ = down("tuya_set_value_string", false, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT, ADDRESS));
 
-    /** set data point DP to a string
-     * @deprecated use tuya_set_str. */
-    @Deprecated
+    /** set data point DP to a string */
     public static String tuya_set_value_string(MemorySegment dev, int dp, String value) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _value = str(ar, value);
@@ -1042,9 +978,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_set_value_float$ = down("tuya_set_value_float", false, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT, JAVA_DOUBLE));
 
-    /** set data point DP to a number
-     * @deprecated use tuya_set_double. */
-    @Deprecated
+    /** set data point DP to a number */
     public static String tuya_set_value_float(MemorySegment dev, int dp, double value) {
         try {
             MemorySegment r = (MemorySegment) tuya_set_value_float$.invokeExact(nn(dev), dp, value);
@@ -1056,9 +990,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_turn_on$ = down("tuya_turn_on", false, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT));
 
-    /** set the switch data point to true
-     * @deprecated use tuya_set_bool. */
-    @Deprecated
+    /** set the switch data point to true */
     public static String tuya_turn_on(MemorySegment dev, int switch_dp) {
         try {
             MemorySegment r = (MemorySegment) tuya_turn_on$.invokeExact(nn(dev), switch_dp);
@@ -1070,9 +1002,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_turn_off$ = down("tuya_turn_off", false, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT));
 
-    /** set the switch data point to false
-     * @deprecated use tuya_set_bool. */
-    @Deprecated
+    /** set the switch data point to false */
     public static String tuya_turn_off(MemorySegment dev, int switch_dp) {
         try {
             MemorySegment r = (MemorySegment) tuya_turn_off$.invokeExact(nn(dev), switch_dp);
@@ -1084,9 +1014,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_status$ = down("tuya_status", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
 
-    /** the device's data points
-     * @deprecated use tuya_refresh and the tuya_dp_* accessors. */
-    @Deprecated
+    /** the device's data points */
     public static String tuya_status(MemorySegment dev) {
         try {
             MemorySegment r = (MemorySegment) tuya_status$.invokeExact(nn(dev));
@@ -1098,9 +1026,7 @@ public final class SeatuyaFFI {
 
     private static final MethodHandle tuya_heartbeat$ = down("tuya_heartbeat", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
 
-    /** send a heartbeat
-     * @deprecated use tuya_ping. */
-    @Deprecated
+    /** send a heartbeat */
     public static String tuya_heartbeat(MemorySegment dev) {
         try {
             MemorySegment r = (MemorySegment) tuya_heartbeat$.invokeExact(nn(dev));

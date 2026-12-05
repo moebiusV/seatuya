@@ -35,8 +35,8 @@ device, and `handle` for any call of `SeatuyaFFI`.
 
 v1's module functions (`Seatuya.create`, `status`, `turn_on`, `set_value`,
 `destroy` and the rest) work as they did, and the strings they return are
-now freed; they are deprecated with the C calls under them, and seatuya(3)
-says what replaces each.
+now freed; seatuya(3) gives
+the newer form of each.
 
 ## Tests
 

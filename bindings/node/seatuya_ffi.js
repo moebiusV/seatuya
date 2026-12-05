@@ -303,8 +303,7 @@ function tuya_errstr(err) {
 
 c.tuya_create = lib.func('tuya_device_t *tuya_create(const char *, const char *, const char *, const char *)');
 
-/** a handle for a device, connected and its session negotiated
- * @deprecated use tuya_open. */
+/** a handle for a device, connected and its session negotiated */
 function tuya_create(device_id, address, local_key, version) {
   let r = c.tuya_create(device_id, address, local_key, version);
   if (r === null) return null;
@@ -313,8 +312,7 @@ function tuya_create(device_id, address, local_key, version) {
 
 c.tuya_alloc = lib.func('tuya_device_t *tuya_alloc(const char *)');
 
-/** a handle for a device that speaks VERSION, not connected
- * @deprecated use tuya_new. */
+/** a handle for a device that speaks VERSION, not connected */
 function tuya_alloc(version) {
   let r = c.tuya_alloc(version);
   if (r === null) return null;
@@ -323,8 +321,7 @@ function tuya_alloc(version) {
 
 c.tuya_destroy = lib.func('void tuya_destroy(tuya_device_t *)');
 
-/** disconnect and free the handle
- * @deprecated use tuya_free. */
+/** disconnect and free the handle */
 function tuya_destroy(dev) {
   c.tuya_destroy(dev);
 }
@@ -341,8 +338,7 @@ function tuya_set_credentials(dev, device_id, local_key) {
 
 c.tuya_get_device_id = lib.func('const char *tuya_get_device_id(tuya_device_t *)');
 
-/** the device id set
- * @deprecated use tuya_device_id. */
+/** the device id set */
 function tuya_get_device_id(dev) {
   let r = c.tuya_get_device_id(dev);
   return r;
@@ -350,8 +346,7 @@ function tuya_get_device_id(dev) {
 
 c.tuya_get_local_key = lib.func('const char *tuya_get_local_key(tuya_device_t *)');
 
-/** the local key set
- * @deprecated use tuya_local_key. */
+/** the local key set */
 function tuya_get_local_key(dev) {
   let r = c.tuya_get_local_key(dev);
   return r;
@@ -359,8 +354,7 @@ function tuya_get_local_key(dev) {
 
 c.tuya_get_ip = lib.func('const char *tuya_get_ip(tuya_device_t *)');
 
-/** the address connected to
- * @deprecated use tuya_host. */
+/** the address connected to */
 function tuya_get_ip(dev) {
   let r = c.tuya_get_ip(dev);
   return r;
@@ -370,8 +364,7 @@ function tuya_get_ip(dev) {
 
 c.tuya_connect = lib.func('bool tuya_connect(tuya_device_t *, const char *)');
 
-/** connect to the device at HOSTNAME, port 6668
- * @deprecated use tuya_connect_port. */
+/** connect to the device at HOSTNAME, port 6668 */
 function tuya_connect(dev, hostname) {
   let r = c.tuya_connect(dev, hostname);
   return r;
@@ -386,8 +379,7 @@ function tuya_disconnect(dev) {
 
 c.tuya_is_connected = lib.func('bool tuya_is_connected(tuya_device_t *)');
 
-/** whether it is connected
- * @deprecated use tuya_fd, -1 when not connected. */
+/** whether it is connected */
 function tuya_is_connected(dev) {
   let r = c.tuya_is_connected(dev);
   return r;
@@ -395,8 +387,7 @@ function tuya_is_connected(dev) {
 
 c.tuya_reconnect = lib.func('bool tuya_reconnect(tuya_device_t *)');
 
-/** connect again, and negotiate the session again in 3.4 and 3.5
- * @deprecated use tuya_reconnect_rc. */
+/** connect again, and negotiate the session again in 3.4 and 3.5 */
 function tuya_reconnect(dev) {
   let r = c.tuya_reconnect(dev);
   return r;
@@ -404,24 +395,21 @@ function tuya_reconnect(dev) {
 
 c.tuya_set_retry_limit = lib.func('void tuya_set_retry_limit(tuya_device_t *, int)');
 
-/** how many times a round trip retries
- * @deprecated use tuya_set_retry. */
+/** how many times a round trip retries */
 function tuya_set_retry_limit(dev, limit) {
   c.tuya_set_retry_limit(dev, limit);
 }
 
 c.tuya_set_retry_delay = lib.func('void tuya_set_retry_delay(tuya_device_t *, int)');
 
-/** the milliseconds between retries
- * @deprecated use tuya_set_retry. */
+/** the milliseconds between retries */
 function tuya_set_retry_delay(dev, delay_ms) {
   c.tuya_set_retry_delay(dev, delay_ms);
 }
 
 c.tuya_get_retry_limit = lib.func('int tuya_get_retry_limit(tuya_device_t *)');
 
-/** how many times a round trip retries
- * @deprecated use tuya_retry_limit. */
+/** how many times a round trip retries */
 function tuya_get_retry_limit(dev) {
   let r = c.tuya_get_retry_limit(dev);
   return r;
@@ -429,8 +417,7 @@ function tuya_get_retry_limit(dev) {
 
 c.tuya_get_retry_delay = lib.func('int tuya_get_retry_delay(tuya_device_t *)');
 
-/** the milliseconds between retries
- * @deprecated use tuya_retry_delay. */
+/** the milliseconds between retries */
 function tuya_get_retry_delay(dev) {
   let r = c.tuya_get_retry_delay(dev);
   return r;
@@ -440,8 +427,7 @@ function tuya_get_retry_delay(dev) {
 
 c.tuya_negotiate_session = lib.func('bool tuya_negotiate_session(tuya_device_t *, const char *)');
 
-/** negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3)
- * @deprecated tuya_connect_port negotiates. */
+/** negotiate the session key (3.4 and 3.5; nothing to do in 3.1 and 3.3) */
 function tuya_negotiate_session(dev, local_key) {
   let r = c.tuya_negotiate_session(dev, local_key);
   return r;
@@ -449,8 +435,7 @@ function tuya_negotiate_session(dev, local_key) {
 
 c.tuya_negotiate_session_start = lib.func('bool tuya_negotiate_session_start(tuya_device_t *, const char *)');
 
-/** send the first message of the negotiation
- * @deprecated tuya_connect_port negotiates. */
+/** send the first message of the negotiation */
 function tuya_negotiate_session_start(dev, local_key) {
   let r = c.tuya_negotiate_session_start(dev, local_key);
   return r;
@@ -458,8 +443,7 @@ function tuya_negotiate_session_start(dev, local_key) {
 
 c.tuya_negotiate_session_finalize = lib.func('bool tuya_negotiate_session_finalize(tuya_device_t *, uint8_t *, int, const char *)');
 
-/** finish the negotiation with the device's answer
- * @deprecated tuya_connect_port negotiates. */
+/** finish the negotiation with the device's answer */
 function tuya_negotiate_session_finalize(dev, buf, local_key) {
   const _buf = _bytes(buf);
   let r = c.tuya_negotiate_session_finalize(dev, _buf, _buf.length, local_key);
@@ -470,8 +454,7 @@ function tuya_negotiate_session_finalize(dev, buf, local_key) {
 
 c.tuya_get_protocol = lib.func('int tuya_get_protocol(tuya_device_t *)');
 
-/** the protocol version
- * @deprecated use tuya_protocol. */
+/** the protocol version */
 function tuya_get_protocol(dev) {
   let r = c.tuya_get_protocol(dev);
   return r;
@@ -479,8 +462,7 @@ function tuya_get_protocol(dev) {
 
 c.tuya_get_session_state = lib.func('int tuya_get_session_state(tuya_device_t *)');
 
-/** the state of the session
- * @deprecated use tuya_session. */
+/** the state of the session */
 function tuya_get_session_state(dev) {
   let r = c.tuya_get_session_state(dev);
   return r;
@@ -488,8 +470,7 @@ function tuya_get_session_state(dev) {
 
 c.tuya_get_socket_state = lib.func('int tuya_get_socket_state(tuya_device_t *)');
 
-/** the state of the connection
- * @deprecated use tuya_socket. */
+/** the state of the connection */
 function tuya_get_socket_state(dev) {
   let r = c.tuya_get_socket_state(dev);
   return r;
@@ -497,8 +478,7 @@ function tuya_get_socket_state(dev) {
 
 c.tuya_get_last_error = lib.func('int tuya_get_last_error(tuya_device_t *)');
 
-/** the last error of the connection, an errno value
- * @deprecated use tuya_errno. */
+/** the last error of the connection, an errno value */
 function tuya_get_last_error(dev) {
   let r = c.tuya_get_last_error(dev);
   return r;
@@ -516,16 +496,14 @@ function tuya_errno(dev) {
 
 c.tuya_set_async_mode = lib.func('void tuya_set_async_mode(tuya_device_t *, bool)');
 
-/** make receives return at once when nothing is waiting
- * @deprecated use tuya_set_nonblocking. */
+/** make receives return at once when nothing is waiting */
 function tuya_set_async_mode(dev, async) {
   c.tuya_set_async_mode(dev, async);
 }
 
 c.tuya_is_socket_readable = lib.func('bool tuya_is_socket_readable(tuya_device_t *)');
 
-/** whether something is waiting to be read
- * @deprecated use tuya_readable. */
+/** whether something is waiting to be read */
 function tuya_is_socket_readable(dev) {
   let r = c.tuya_is_socket_readable(dev);
   return r;
@@ -533,8 +511,7 @@ function tuya_is_socket_readable(dev) {
 
 c.tuya_is_socket_writable = lib.func('bool tuya_is_socket_writable(tuya_device_t *)');
 
-/** whether the connection can be written
- * @deprecated use tuya_writable. */
+/** whether the connection can be written */
 function tuya_is_socket_writable(dev) {
   let r = c.tuya_is_socket_writable(dev);
   return r;
@@ -542,8 +519,7 @@ function tuya_is_socket_writable(dev) {
 
 c.tuya_set_session_ready = lib.func('bool tuya_set_session_ready(tuya_device_t *)');
 
-/** mark the session ready (async use, 3.4 and 3.5)
- * @deprecated tuya_connect_port makes the session ready. */
+/** mark the session ready (async use, 3.4 and 3.5) */
 function tuya_set_session_ready(dev) {
   let r = c.tuya_set_session_ready(dev);
   return r;
@@ -553,8 +529,7 @@ function tuya_set_session_ready(dev) {
 
 c.tuya_build_message = lib.func('int tuya_build_message(tuya_device_t *, uint8_t *, int, const char *, const char *)');
 
-/** a frame for CMD carrying PAYLOAD, into BUF
- * @deprecated use tuya_frame_build. */
+/** a frame for CMD carrying PAYLOAD, into BUF */
 function tuya_build_message(dev, cmd, payload, key) {
   const _buf = Buffer.alloc(1024);
   let r = c.tuya_build_message(dev, _buf, cmd, payload, key);
@@ -563,8 +538,7 @@ function tuya_build_message(dev, cmd, payload, key) {
 
 c.tuya_decode_message = lib.func('void *tuya_decode_message(tuya_device_t *, uint8_t *, int, const char *)');
 
-/** the payload of the frames in BUF
- * @deprecated use tuya_frame_decode. */
+/** the payload of the frames in BUF */
 function tuya_decode_message(dev, buf, key) {
   const _buf = _bytes(buf);
   let r = c.tuya_decode_message(dev, _buf, _buf.length, key);
@@ -574,8 +548,7 @@ function tuya_decode_message(dev, buf, key) {
 
 c.tuya_generate_payload = lib.func('void *tuya_generate_payload(tuya_device_t *, int, const char *, const char *)');
 
-/** the JSON payload of CMD for a device
- * @deprecated use tuya_frame_build with a NULL payload. */
+/** the JSON payload of CMD for a device */
 function tuya_generate_payload(dev, cmd, device_id, datapoints) {
   let r = c.tuya_generate_payload(dev, cmd, device_id, datapoints);
   r = _take(r);
@@ -586,8 +559,7 @@ function tuya_generate_payload(dev, cmd, device_id, datapoints) {
 
 c.tuya_send = lib.func('int tuya_send(tuya_device_t *, uint8_t *, int)');
 
-/** send bytes as they are
- * @deprecated use tuya_send_raw. */
+/** send bytes as they are */
 function tuya_send(dev, buf) {
   const _buf = _bytes(buf);
   let r = c.tuya_send(dev, _buf, _buf.length);
@@ -596,8 +568,7 @@ function tuya_send(dev, buf) {
 
 c.tuya_receive = lib.func('int tuya_receive(tuya_device_t *, uint8_t *, int, int)');
 
-/** receive bytes as they come
- * @deprecated use tuya_recv_frame. */
+/** receive bytes as they come */
 function tuya_receive(dev, maxsize, minsize) {
   const _buf = Buffer.alloc(Math.max(Number(maxsize), 1));
   let r = c.tuya_receive(dev, _buf, _buf.length, minsize);
@@ -623,8 +594,7 @@ function tuya_is_device22(dev) {
 
 c.tuya_set_value_bool = lib.func('void *tuya_set_value_bool(tuya_device_t *, int, bool)');
 
-/** set data point DP to a boolean
- * @deprecated use tuya_set_bool. */
+/** set data point DP to a boolean */
 function tuya_set_value_bool(dev, dp, value) {
   let r = c.tuya_set_value_bool(dev, dp, value);
   r = _take(r);
@@ -633,8 +603,7 @@ function tuya_set_value_bool(dev, dp, value) {
 
 c.tuya_set_value_int = lib.func('void *tuya_set_value_int(tuya_device_t *, int, int)');
 
-/** set data point DP to an integer
- * @deprecated use tuya_set_int. */
+/** set data point DP to an integer */
 function tuya_set_value_int(dev, dp, value) {
   let r = c.tuya_set_value_int(dev, dp, value);
   r = _take(r);
@@ -643,8 +612,7 @@ function tuya_set_value_int(dev, dp, value) {
 
 c.tuya_set_value_string = lib.func('void *tuya_set_value_string(tuya_device_t *, int, const char *)');
 
-/** set data point DP to a string
- * @deprecated use tuya_set_str. */
+/** set data point DP to a string */
 function tuya_set_value_string(dev, dp, value) {
   let r = c.tuya_set_value_string(dev, dp, value);
   r = _take(r);
@@ -653,8 +621,7 @@ function tuya_set_value_string(dev, dp, value) {
 
 c.tuya_set_value_float = lib.func('void *tuya_set_value_float(tuya_device_t *, int, double)');
 
-/** set data point DP to a number
- * @deprecated use tuya_set_double. */
+/** set data point DP to a number */
 function tuya_set_value_float(dev, dp, value) {
   let r = c.tuya_set_value_float(dev, dp, value);
   r = _take(r);
@@ -663,8 +630,7 @@ function tuya_set_value_float(dev, dp, value) {
 
 c.tuya_turn_on = lib.func('void *tuya_turn_on(tuya_device_t *, int)');
 
-/** set the switch data point to true
- * @deprecated use tuya_set_bool. */
+/** set the switch data point to true */
 function tuya_turn_on(dev, switch_dp) {
   let r = c.tuya_turn_on(dev, switch_dp);
   r = _take(r);
@@ -673,8 +639,7 @@ function tuya_turn_on(dev, switch_dp) {
 
 c.tuya_turn_off = lib.func('void *tuya_turn_off(tuya_device_t *, int)');
 
-/** set the switch data point to false
- * @deprecated use tuya_set_bool. */
+/** set the switch data point to false */
 function tuya_turn_off(dev, switch_dp) {
   let r = c.tuya_turn_off(dev, switch_dp);
   r = _take(r);
@@ -683,8 +648,7 @@ function tuya_turn_off(dev, switch_dp) {
 
 c.tuya_status = lib.func('void *tuya_status(tuya_device_t *)');
 
-/** the device's data points
- * @deprecated use tuya_refresh and the tuya_dp_* accessors. */
+/** the device's data points */
 function tuya_status(dev) {
   let r = c.tuya_status(dev);
   r = _take(r);
@@ -693,8 +657,7 @@ function tuya_status(dev) {
 
 c.tuya_heartbeat = lib.func('void *tuya_heartbeat(tuya_device_t *)');
 
-/** send a heartbeat
- * @deprecated use tuya_ping. */
+/** send a heartbeat */
 function tuya_heartbeat(dev) {
   let r = c.tuya_heartbeat(dev);
   r = _take(r);

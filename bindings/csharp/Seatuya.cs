@@ -2,8 +2,8 @@
 //
 // v1's enums, TuyaDevice and SeatuyaApi, as they were, now over
 // SeatuyaFFI (SeatuyaFFI.g.cs, made by tools/genapi from
-// api/seatuya.api).  They are deprecated with the C calls under them;
-// seatuya(3) says what replaces each, and Device.cs has the 0.2.0 way.
+// api/seatuya.api).  seatuya(3) gives the newer form
+// of each, and Device.cs has the 0.2.0 way.
 // Under [DllImport], v1's bools were read as 4-byte Win32 BOOLs where
 // the library returns one byte; SeatuyaFFI reads one byte.
 // Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
@@ -15,7 +15,6 @@
 //   SeatuyaApi.TurnOff(dev, 1);
 
 #nullable enable
-#pragma warning disable CS0618    // v1 is built over v1's (deprecated) calls
 
 using System;
 using System.Runtime.InteropServices;

@@ -15,9 +15,7 @@
 // A failed 0.2.0 call gives a StatusError, whose code() is the TUYA_ERR_*
 // status; it converts into Error, so ? works in either.  v1's methods
 // (create, status, turn_on, set_value_int and the rest) work as before;
-// they are deprecated with the C calls under them, and seatuya(3) says
-// what replaces each.
-#![allow(deprecated)]
+// seatuya(3) gives the newer form of each.
 
 pub mod sys;
 
@@ -403,7 +401,7 @@ impl Device {
     /// The raw handle, for seatuya::sys's calls: the layers stay open.
     pub fn handle(&self) -> *mut sys::tuya_device_t { self.handle }
 
-    // ---- v1, deprecated with the calls under them ----
+    // ---- v1 (seatuya(3) gives the newer form of each) ----
 
     pub fn version() -> String {
         unsafe { CStr::from_ptr(sys::tuya_version()).to_string_lossy().into_owned() }

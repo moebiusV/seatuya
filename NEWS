@@ -27,7 +27,7 @@
   an access to an Ada procedure kept while set; named numbers, and each
   enum as a package of them).  Seatuya.Devices is new: Device and Config,
   controlled types freed by Close or when they go out of scope, Value and
-  Value_Map, Seatuya_Error.  The package Seatuya keeps the deprecated
+  Value_Map, Seatuya_Error.  The package Seatuya keeps the original
   calls' names and profiles; its body, which did not compile, sent
   Tuya_Command by position instead of value and leaked every string it
   passed, now runs over Seatuya_FFI.  Tested against tests/fakedev, built
@@ -166,12 +166,10 @@
 - New calls (0.2.0): the handshake a step at a time, for diagnosis
   (tuyaprobe): tuya_connect_tcp, tuya_session_begin, tuya_session_end.
   With them nothing v1's calls could do is lost to the 0.2.0 interface.
-- v1's calls are deprecated, not removed: 38 of the 48 are marked in
-  seatuya.h ("/* deprecated: use tuya_open */") and in seatuya.3 with what
-  to use instead, and stay until the author retires them.  Still current:
-  tuya_version, tuya_set_credentials, tuya_disconnect, tuya_set_device22,
-  tuya_is_device22, the tuya_conf_* calls.  seatuya.api has a deprecated
-  key for it.  libtool's version is 1:0:1 (interfaces added; the soname
+- The original calls are part of the API, not deprecated (the author,
+  2026-12-04; for a day 38 of them were marked deprecated).  seatuya.3
+  gives the 0.2.0 form beside each.  seatuya.api keeps its deprecated
+  key, which no call uses now.  libtool's version is 1:0:1 (interfaces added; the soname
   is still libseatuya.so.0).
 - New calls (0.2.0), beside v1's: raw frames and the wire trace.
   TUYA_MAX_FRAME, tuya_frame_build, tuya_frame_decode, tuya_send_raw,

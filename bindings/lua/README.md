@@ -46,8 +46,7 @@ on the same device, and `d:handle()` for any call of `seatuya.ffi`.
 v1's functions (`seatuya.create`, `status`, `turn_on`, `set_value`,
 `destroy` and the rest) and its tables (`Command`, `Protocol`,
 `SessionState`, `SocketState`, `DEFAULT_PORT`, `BUFSIZE`) keep their
-names and work as they did; their C calls are deprecated, and
-seatuya(3) says what replaces each.  The C declarations moved from
+names and work as they did; seatuya(3) gives the newer form of each.  The C declarations moved from
 seatuya.lua to seatuya_ffi.lua, so the two cannot clash.  `example.lua`
 is a read-only session.
 
