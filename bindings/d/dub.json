@@ -1,0 +1,11 @@
+{
+	"name": "seatuya",
+	"description": "Local control of Tuya devices: libseatuya for D (seatuya.ffi generated, seatuya by hand)",
+	"version": "0.2.0",
+	"authors": ["David Walther"],
+	"license": "ISC",
+	"targetType": "sourceLibrary",
+	"sourcePaths": ["seatuya"],
+	"importPaths": ["."],
+	"libs": ["seatuya"]
+}

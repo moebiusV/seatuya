@@ -161,6 +161,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/guile/Makefile
                  bindings/fsharp/Makefile
                  bindings/fortran/Makefile
+                 bindings/d/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

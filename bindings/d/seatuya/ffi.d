@@ -1,0 +1,365 @@
+/**
+ * ffi.d -- the raw layer of seatuya's D binding: the module seatuya.ffi.
+ * Made by tools/genapi from api/seatuya.api (make api): do not edit.
+ * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+ *
+ * Every call of libseatuya (seatuya(3)), extern(C), with the C types as D
+ * spells them: a string is const(char)* (toStringz), a handle a pointer
+ * to an opaque struct, an enum an int with its members as constants.
+ * Nothing is converted or freed for you: the idiomatic layer is the
+ * module seatuya.  Link with -lseatuya.
+ */
+module seatuya.ffi;
+
+/// told of each frame sent or received
+alias tuya_trace_fn = extern (C) void function(void* ctx, int tx, const(ubyte)* buf, int len);
+
+extern (C) nothrow @nogc:
+
+// ---- Version ----
+
+/// the library's version, "0.2.0"
+const(char)* tuya_version();
+
+/// the ABI generation, raised only when a symbol changes meaning or goes
+int tuya_abi_version();
+
+// ---- Status codes ----
+
+// enum tuya_err
+enum int TUYA_OK = 0;
+enum int TUYA_ERR_INVAL = -1;
+enum int TUYA_ERR_NOMEM = -2;
+enum int TUYA_ERR_STATE = -3;
+enum int TUYA_ERR_RESOLVE = -4;
+enum int TUYA_ERR_CONNECT = -5;
+enum int TUYA_ERR_TIMEOUT = -6;
+enum int TUYA_ERR_IO = -7;
+enum int TUYA_ERR_PROTOCOL = -8;
+enum int TUYA_ERR_CRYPTO = -9;
+enum int TUYA_ERR_SESSION = -10;
+enum int TUYA_ERR_DEVICE = -11;
+enum int TUYA_ERR_NOSPACE = -12;
+enum int TUYA_ERR_AGAIN = -13;
+
+/// the words for a status code
+const(char)* tuya_errstr(int err);
+
+// ---- Rules ----
+
+// ---- Tuya command types ----
+
+// enum tuya_command
+enum int TUYA_CMD_UDP = 0;
+enum int TUYA_CMD_AP_CONFIG = 1;
+enum int TUYA_CMD_ACTIVE = 2;
+enum int TUYA_CMD_BIND = 3;
+enum int TUYA_CMD_RENAME_GW = 4;
+enum int TUYA_CMD_RENAME_DEVICE = 5;
+enum int TUYA_CMD_UNBIND = 6;
+enum int TUYA_CMD_CONTROL = 7;
+enum int TUYA_CMD_STATUS = 8;
+enum int TUYA_CMD_HEART_BEAT = 9;
+enum int TUYA_CMD_DP_QUERY = 10;
+enum int TUYA_CMD_QUERY_WIFI = 11;
+enum int TUYA_CMD_TOKEN_BIND = 12;
+enum int TUYA_CMD_CONTROL_NEW = 13;
+enum int TUYA_CMD_ENABLE_WIFI = 14;
+enum int TUYA_CMD_DP_QUERY_NEW = 16;
+enum int TUYA_CMD_SCENE_EXECUTE = 17;
+enum int TUYA_CMD_UPDATEDPS = 18;
+enum int TUYA_CMD_UDP_NEW = 19;
+enum int TUYA_CMD_AP_CONFIG_NEW = 20;
+enum int TUYA_CMD_GET_LOCAL_TIME = 28;
+enum int TUYA_CMD_WEATHER_OPEN = 32;
+enum int TUYA_CMD_WEATHER_DATA = 33;
+enum int TUYA_CMD_STATE_UPLOAD_SYN = 34;
+enum int TUYA_CMD_STATE_UPLOAD_SYN_RECV = 35;
+enum int TUYA_CMD_HEART_BEAT_STOP = 37;
+enum int TUYA_CMD_STREAM_TRANS = 38;
+enum int TUYA_CMD_GET_WIFI_STATUS = 43;
+enum int TUYA_CMD_WIFI_CONNECT_TEST = 44;
+enum int TUYA_CMD_GET_MAC = 45;
+enum int TUYA_CMD_GET_IR_STATUS = 46;
+enum int TUYA_CMD_IR_TX_RX_TEST = 47;
+enum int TUYA_CMD_LAN_GW_ACTIVE = 240;
+enum int TUYA_CMD_LAN_SUB_DEV_REQUEST = 241;
+enum int TUYA_CMD_LAN_DELETE_SUB_DEV = 242;
+enum int TUYA_CMD_LAN_REPORT_SUB_DEV = 243;
+enum int TUYA_CMD_LAN_SCENE = 244;
+enum int TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG = 245;
+enum int TUYA_CMD_LAN_PUBLISH_APP_CONFIG = 246;
+enum int TUYA_CMD_LAN_EXPORT_APP_CONFIG = 247;
+enum int TUYA_CMD_LAN_PUBLISH_SCENE_PANEL = 248;
+enum int TUYA_CMD_LAN_REMOVE_GW = 249;
+enum int TUYA_CMD_LAN_CHECK_GW_UPDATE = 250;
+enum int TUYA_CMD_LAN_GW_UPDATE = 251;
+enum int TUYA_CMD_LAN_SET_GW_CHANNEL = 252;
+
+// ---- Protocol versions ----
+
+// enum tuya_protocol
+enum int TUYA_PROTO_V31 = 0;
+enum int TUYA_PROTO_V33 = 1;
+enum int TUYA_PROTO_V34 = 2;
+enum int TUYA_PROTO_V35 = 3;
+
+// ---- Session state ----
+
+// enum tuya_session_state
+enum int TUYA_SESSION_INVALID = 0;
+enum int TUYA_SESSION_STARTING = 1;
+enum int TUYA_SESSION_FINALIZING = 2;
+enum int TUYA_SESSION_ESTABLISHED = 3;
+
+// ---- Socket state ----
+
+// enum tuya_socket_state
+enum int TUYA_SOCK_NO_SUCH_HOST = 0;
+enum int TUYA_SOCK_NO_SOCK_AVAIL = 1;
+enum int TUYA_SOCK_FAILED = 2;
+enum int TUYA_SOCK_DISCONNECTED = 3;
+enum int TUYA_SOCK_CONNECTING = 4;
+enum int TUYA_SOCK_CONNECTED = 5;
+enum int TUYA_SOCK_READY = 6;
+enum int TUYA_SOCK_RECEIVING = 7;
+
+// ---- Opaque device handle ----
+
+/// an opaque handle
+struct tuya_device_t;
+
+// ---- Constants ----
+
+enum int TUYA_DEFAULT_PORT = 6668;
+
+enum int TUYA_DEFAULT_RETRY_LIMIT = 5;
+
+enum int TUYA_DEFAULT_RETRY_DELAY_MS = 100;
+
+// ---- Protocol names ----
+
+/// a protocol version from its name, "3.1" to "3.5"
+int tuya_protocol_parse(const(char)* s, int* out_);
+
+/// the name of a protocol version, "3.3"
+const(char)* tuya_protocol_name(int p);
+
+// ---- Handles ----
+
+/// a new handle, not connected, into *out
+int tuya_new(tuya_device_t** out_, const(char)* version_);
+
+/// a new handle into *out, its credentials set, connected and negotiated
+int tuya_open(tuya_device_t** out_, const(char)* device_id, const(char)* host, const(char)* local_key, const(char)* version_);
+
+/// disconnect and free a handle
+void tuya_free(tuya_device_t* dev);
+
+/// change the protocol of a handle that is not connected
+int tuya_set_protocol(tuya_device_t* dev, const(char)* version_);
+
+/// set the device id and local key
+int tuya_set_credentials(tuya_device_t* dev, const(char)* device_id, const(char)* local_key);
+
+/// the device id
+const(char)* tuya_device_id(const(tuya_device_t)* dev);
+
+/// the local key
+const(char)* tuya_local_key(const(tuya_device_t)* dev);
+
+/// the host it connects to
+const(char)* tuya_host(const(tuya_device_t)* dev);
+
+/// the protocol version
+int tuya_protocol(const(tuya_device_t)* dev);
+
+/// the state of the session
+int tuya_session(const(tuya_device_t)* dev);
+
+/// the state of the socket
+int tuya_socket(const(tuya_device_t)* dev);
+
+/// the status code of the handle's last failing call, TUYA_OK when it succeeded
+int tuya_errno(const(tuya_device_t)* dev);
+
+// ---- Connection ----
+
+/// connect to a host and port and negotiate the session
+int tuya_connect(tuya_device_t* dev, const(char)* host, int port);
+
+/// carry on a non-blocking connect
+int tuya_connect_resume(tuya_device_t* dev);
+
+/// close the connection
+void tuya_disconnect(tuya_device_t* dev);
+
+/// reconnect to the same host, with a status code
+int tuya_reconnect(tuya_device_t* dev);
+
+/// the socket, for an event loop; -1 when not connected
+ptrdiff_t tuya_fd(const(tuya_device_t)* dev);
+
+// ---- Timing and retry ----
+
+enum int TUYA_DEFAULT_TIMEOUT_MS = 1000;
+
+/// the deadline of a round trip, in milliseconds
+int tuya_set_timeout(tuya_device_t* dev, int ms);
+
+/// how often, and how far apart, a failed exchange is retried
+int tuya_set_retry(tuya_device_t* dev, int limit, int delay_ms);
+
+/// the deadline of a round trip, in milliseconds
+int tuya_timeout(const(tuya_device_t)* dev);
+
+/// how often a failed exchange is retried
+int tuya_retry_limit(const(tuya_device_t)* dev);
+
+/// the milliseconds between retries
+int tuya_retry_delay(const(tuya_device_t)* dev);
+
+/// non-blocking mode on (1) or off (0)
+int tuya_set_nonblocking(tuya_device_t* dev, int enable);
+
+// ---- device22 ----
+
+/// the data points a device22 status query asks for
+int tuya_set_poll_dps(tuya_device_t* dev, const(ushort)* dps, int n);
+
+/// poll the data points named (device22 mode), or stop with NULL
+void tuya_set_device22(tuya_device_t* dev, const(char)* null_dps_json);
+
+/// whether device22 mode is on
+bool tuya_is_device22(const(tuya_device_t)* dev);
+
+// ---- Data points ----
+
+// enum tuya_value_type
+enum int TUYA_VAL_NONE = 0;
+enum int TUYA_VAL_BOOL = 1;
+enum int TUYA_VAL_INT = 2;
+enum int TUYA_VAL_STR = 3;
+enum int TUYA_VAL_JSON = 4;
+enum int TUYA_VAL_NUMBER = 5;
+
+/// ask the device for its data points and keep them on the handle
+int tuya_refresh(tuya_device_t* dev);
+
+/// a heartbeat: whether the device answers
+int tuya_ping(tuya_device_t* dev);
+
+/// how many data points the handle holds
+int tuya_dp_count(const(tuya_device_t)* dev);
+
+/// the position of data point dp, or -1
+int tuya_dp_index(const(tuya_device_t)* dev, ushort dp);
+
+/// the id of the data point at position i
+ushort tuya_dp_id_at(const(tuya_device_t)* dev, int i);
+
+/// the kind of the value at position i, enum tuya_value_type
+int tuya_dp_type_at(const(tuya_device_t)* dev, int i);
+
+/// the value at position i, a bool or int
+int tuya_dp_int_at(const(tuya_device_t)* dev, int i);
+
+/// the value at position i as text
+const(char)* tuya_dp_str_at(const(tuya_device_t)* dev, int i);
+
+/// the data points as the device sent them, JSON
+const(char)* tuya_status_json(const(tuya_device_t)* dev);
+
+// ---- Writing data points ----
+
+/// open a batch of writes
+int tuya_write_begin(tuya_device_t* dev);
+
+/// add a bool (0 or 1) to the batch
+int tuya_write_bool(tuya_device_t* dev, ushort dp, int value);
+
+/// add an integer to the batch
+int tuya_write_int(tuya_device_t* dev, ushort dp, int value);
+
+/// add a string to the batch
+int tuya_write_str(tuya_device_t* dev, ushort dp, const(char)* value);
+
+/// add a number with a fraction to the batch
+int tuya_write_double(tuya_device_t* dev, ushort dp, double value);
+
+/// send the batch in one frame and keep the answer
+int tuya_write_commit(tuya_device_t* dev);
+
+/// drop the batch
+void tuya_write_abort(tuya_device_t* dev);
+
+/// write one bool (0 or 1)
+int tuya_set_bool(tuya_device_t* dev, ushort dp, int value);
+
+/// write one integer
+int tuya_set_int(tuya_device_t* dev, ushort dp, int value);
+
+/// write one string
+int tuya_set_str(tuya_device_t* dev, ushort dp, const(char)* value);
+
+/// write one number with a fraction
+int tuya_set_double(tuya_device_t* dev, ushort dp, double value);
+
+// ---- Raw frames ----
+
+enum int TUYA_MAX_FRAME = 4096;
+
+/// an encrypted frame for a command, into the caller's buffer
+int tuya_frame_build(tuya_device_t* dev, int cmd, const(char)* payload, ubyte* out_, int cap);
+
+/// decrypt a received frame and keep its data points
+int tuya_frame_decode(tuya_device_t* dev, const(ubyte)* in_, int len);
+
+/// send bytes as they are
+int tuya_send(tuya_device_t* dev, const(ubyte)* buf, int len);
+
+/// receive what bytes there are
+int tuya_recv(tuya_device_t* dev, ubyte* buf, int cap);
+
+/// receive one whole frame
+int tuya_recv_frame(tuya_device_t* dev, ubyte* buf, int cap, int minsize);
+
+/// 1 when a receive would not wait
+int tuya_readable(const(tuya_device_t)* dev);
+
+/// 1 when a send would not wait
+int tuya_writable(const(tuya_device_t)* dev);
+
+/// a function told of every frame, for debugging
+void tuya_set_trace(tuya_device_t* dev, tuya_trace_fn cb, void* ctx);
+
+// ---- The handshake, step by step ----
+
+/// connect to a host and port without the handshake
+int tuya_connect_tcp(tuya_device_t* dev, const(char)* host, int port);
+
+/// send the handshake's opening frame
+int tuya_session_begin(tuya_device_t* dev);
+
+/// check the device's answer and send the closing frame
+int tuya_session_end(tuya_device_t* dev, const(ubyte)* in_, int len);
+
+// ---- Configuration files ----
+
+/// an opaque handle
+struct tuya_conf_t;
+
+/// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+tuya_conf_t* tuya_conf_load(const(char)* path);
+
+/// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+tuya_conf_t* tuya_conf_load_tinytuya(const(char)* path);
+
+/// why the file was not read, or NULL
+const(char)* tuya_conf_error(const(tuya_conf_t)* conf);
+
+/// the value of KEY in [TABLE]
+const(char)* tuya_conf_get(const(tuya_conf_t)* conf, const(char)* table, const(char)* key);
+
+/// free the handle
+void tuya_conf_free(tuya_conf_t* conf);

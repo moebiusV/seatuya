@@ -367,6 +367,21 @@ fortran_() {
 }
 lang fortran gfortran fortran_
 
+# D: LDC, warnings and deprecations as errors; seatuya.ffi and seatuya
+# built with the test and with example.d
+d_() {
+	dd="$TMPDIR_BIND/d"
+	mkdir -p "$dd" || return 1
+	for m in test example; do
+		if [ $m = test ]; then main=$srcdir/bindings/test_d.d; else main=$BINDINGS/d/example.d; fi
+		ldc2 -w -de -I"$BINDINGS/d" -od="$dd/$m.o" -of="$dd/$m" "$main" \
+		    "$BINDINGS/d/seatuya/ffi.d" "$BINDINGS/d/seatuya/package.d" \
+		    -L-L"$LIBDIR" -L-lseatuya -L-rpath="$LIBDIR" || return 1
+	done
+	"$dd/test"
+}
+lang d ldc2 d_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else
