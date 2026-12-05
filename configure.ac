@@ -163,6 +163,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/fortran/Makefile
                  bindings/d/Makefile
                  bindings/objc/Makefile
+                 bindings/common-lisp/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

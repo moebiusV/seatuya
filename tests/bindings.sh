@@ -397,6 +397,26 @@ objc_() {
 }
 lang objective-c gnustep-config objc_
 
+# Common Lisp: SBCL and CFFI; the system compiled with every warning a
+# failure (but SBCL's notice that loading redefines what compiling
+# defined), its fasls under $TMPDIR_BIND
+cl_() {
+	cd_=$TMPDIR_BIND/common-lisp
+	rm -rf "$cd_" && mkdir -p "$cd_" && cp "$BINDINGS"/common-lisp/*.asd "$BINDINGS"/common-lisp/*.lisp "$cd_"/ || return 1
+	XDG_CACHE_HOME=$TMPDIR_BIND/cache sbcl --noinform --non-interactive \
+	    --eval '(require :asdf)' \
+	    --eval "(push #p\"$cd_/\" asdf:*central-registry*)" \
+	    --eval '(handler-bind ((warning (lambda (w) (unless (typep w (quote sb-kernel:redefinition-warning)) (format t "WARNING: ~a~%" w) (uiop:quit 2))))) (asdf:load-system "seatuya"))' \
+	    --load "$srcdir/bindings/test_cl.lisp"
+}
+if command -v sbcl >/dev/null 2>&1 &&
+    ! sbcl --noinform --non-interactive --eval '(require :asdf)' \
+	--eval '(uiop:quit (if (asdf:find-system "cffi" nil) 0 1))' >/dev/null 2>&1; then
+	echo "SKIP: common-lisp (CFFI is not installed)"
+else
+	lang common-lisp sbcl cl_
+fi
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

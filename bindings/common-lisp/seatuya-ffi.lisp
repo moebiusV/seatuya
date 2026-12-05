@@ -1,0 +1,1003 @@
+;;;; seatuya-ffi.lisp -- the raw layer of seatuya's Common Lisp binding:
+;;;; the package SEATUYA-FFI, over CFFI.
+;;;; Made by tools/genapi from api/seatuya.api (make api): do not edit.
+;;;; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+;;;;
+;;;; Every call of libseatuya (seatuya(3)) as a Lisp function, tuya_new as
+;;;; TUYA-NEW (the foreign function itself is %TUYA-NEW), and every
+;;;; constant and enum member as +TUYA-PROTO-V35+.  Strings are Lisp
+;;;; strings (NIL or "" passed as NULL; NIL for a NULL result where the
+;;;; call may return one); out arguments come back after the result as
+;;;; multiple values; bytes and a buffer the call fills are (unsigned-byte
+;;;; 8) vectors, the buffer given by its size; an array is a list.
+;;;; Handles are foreign pointers, freed by their free call alone.  A
+;;;; callback is a Lisp function, or NIL for none.  The library is
+;;;; $SEATUYA_LIB, or libseatuya.so.2.  The idiomatic layer is SEATUYA.
+
+(defpackage #:seatuya-ffi
+  (:use #:cl)
+  (:export
+   #:tuya-version
+   #:tuya-abi-version
+   #:+tuya-ok+
+   #:+tuya-err-inval+
+   #:+tuya-err-nomem+
+   #:+tuya-err-state+
+   #:+tuya-err-resolve+
+   #:+tuya-err-connect+
+   #:+tuya-err-timeout+
+   #:+tuya-err-io+
+   #:+tuya-err-protocol+
+   #:+tuya-err-crypto+
+   #:+tuya-err-session+
+   #:+tuya-err-device+
+   #:+tuya-err-nospace+
+   #:+tuya-err-again+
+   #:tuya-errstr
+   #:+tuya-cmd-udp+
+   #:+tuya-cmd-ap-config+
+   #:+tuya-cmd-active+
+   #:+tuya-cmd-bind+
+   #:+tuya-cmd-rename-gw+
+   #:+tuya-cmd-rename-device+
+   #:+tuya-cmd-unbind+
+   #:+tuya-cmd-control+
+   #:+tuya-cmd-status+
+   #:+tuya-cmd-heart-beat+
+   #:+tuya-cmd-dp-query+
+   #:+tuya-cmd-query-wifi+
+   #:+tuya-cmd-token-bind+
+   #:+tuya-cmd-control-new+
+   #:+tuya-cmd-enable-wifi+
+   #:+tuya-cmd-dp-query-new+
+   #:+tuya-cmd-scene-execute+
+   #:+tuya-cmd-updatedps+
+   #:+tuya-cmd-udp-new+
+   #:+tuya-cmd-ap-config-new+
+   #:+tuya-cmd-get-local-time+
+   #:+tuya-cmd-weather-open+
+   #:+tuya-cmd-weather-data+
+   #:+tuya-cmd-state-upload-syn+
+   #:+tuya-cmd-state-upload-syn-recv+
+   #:+tuya-cmd-heart-beat-stop+
+   #:+tuya-cmd-stream-trans+
+   #:+tuya-cmd-get-wifi-status+
+   #:+tuya-cmd-wifi-connect-test+
+   #:+tuya-cmd-get-mac+
+   #:+tuya-cmd-get-ir-status+
+   #:+tuya-cmd-ir-tx-rx-test+
+   #:+tuya-cmd-lan-gw-active+
+   #:+tuya-cmd-lan-sub-dev-request+
+   #:+tuya-cmd-lan-delete-sub-dev+
+   #:+tuya-cmd-lan-report-sub-dev+
+   #:+tuya-cmd-lan-scene+
+   #:+tuya-cmd-lan-publish-cloud-config+
+   #:+tuya-cmd-lan-publish-app-config+
+   #:+tuya-cmd-lan-export-app-config+
+   #:+tuya-cmd-lan-publish-scene-panel+
+   #:+tuya-cmd-lan-remove-gw+
+   #:+tuya-cmd-lan-check-gw-update+
+   #:+tuya-cmd-lan-gw-update+
+   #:+tuya-cmd-lan-set-gw-channel+
+   #:+tuya-proto-v31+
+   #:+tuya-proto-v33+
+   #:+tuya-proto-v34+
+   #:+tuya-proto-v35+
+   #:+tuya-session-invalid+
+   #:+tuya-session-starting+
+   #:+tuya-session-finalizing+
+   #:+tuya-session-established+
+   #:+tuya-sock-no-such-host+
+   #:+tuya-sock-no-sock-avail+
+   #:+tuya-sock-failed+
+   #:+tuya-sock-disconnected+
+   #:+tuya-sock-connecting+
+   #:+tuya-sock-connected+
+   #:+tuya-sock-ready+
+   #:+tuya-sock-receiving+
+   #:+tuya-default-port+
+   #:+tuya-default-retry-limit+
+   #:+tuya-default-retry-delay-ms+
+   #:tuya-protocol-parse
+   #:tuya-protocol-name
+   #:tuya-new
+   #:tuya-open
+   #:tuya-free
+   #:tuya-set-protocol
+   #:tuya-set-credentials
+   #:tuya-device-id
+   #:tuya-local-key
+   #:tuya-host
+   #:tuya-protocol
+   #:tuya-session
+   #:tuya-socket
+   #:tuya-errno
+   #:tuya-connect
+   #:tuya-connect-resume
+   #:tuya-disconnect
+   #:tuya-reconnect
+   #:tuya-fd
+   #:+tuya-default-timeout-ms+
+   #:tuya-set-timeout
+   #:tuya-set-retry
+   #:tuya-timeout
+   #:tuya-retry-limit
+   #:tuya-retry-delay
+   #:tuya-set-nonblocking
+   #:tuya-set-poll-dps
+   #:tuya-set-device22
+   #:tuya-is-device22
+   #:+tuya-val-none+
+   #:+tuya-val-bool+
+   #:+tuya-val-int+
+   #:+tuya-val-str+
+   #:+tuya-val-json+
+   #:+tuya-val-number+
+   #:tuya-refresh
+   #:tuya-ping
+   #:tuya-dp-count
+   #:tuya-dp-index
+   #:tuya-dp-id-at
+   #:tuya-dp-type-at
+   #:tuya-dp-int-at
+   #:tuya-dp-str-at
+   #:tuya-status-json
+   #:tuya-write-begin
+   #:tuya-write-bool
+   #:tuya-write-int
+   #:tuya-write-str
+   #:tuya-write-double
+   #:tuya-write-commit
+   #:tuya-write-abort
+   #:tuya-set-bool
+   #:tuya-set-int
+   #:tuya-set-str
+   #:tuya-set-double
+   #:+tuya-max-frame+
+   #:tuya-frame-build
+   #:tuya-frame-decode
+   #:tuya-send
+   #:tuya-recv
+   #:tuya-recv-frame
+   #:tuya-readable
+   #:tuya-writable
+   #:tuya-set-trace
+   #:tuya-connect-tcp
+   #:tuya-session-begin
+   #:tuya-session-end
+   #:tuya-conf-load
+   #:tuya-conf-load-tinytuya
+   #:tuya-conf-error
+   #:tuya-conf-get
+   #:tuya-conf-free))
+
+(in-package #:seatuya-ffi)
+
+(cffi:load-foreign-library
+ (let ((lib (uiop:getenv "SEATUYA_LIB")))
+   (if (and lib (plusp (length lib))) lib "libseatuya.so.2")))
+
+;; a string argument: NULL for NIL or ""
+(defmacro with-cstr ((p s) &body body)
+  (let ((g (gensym)))
+    `(let ((,g ,s))
+       (if (or (null ,g) (zerop (length ,g)))
+           (let ((,p (cffi:null-pointer))) ,@body)
+           (cffi:with-foreign-string (,p ,g :encoding :utf-8) ,@body)))))
+
+;; a string the library returned, copied; NIL for NULL
+(defun ptr-string (p)
+  (if (cffi:null-pointer-p p) nil (cffi:foreign-string-to-lisp p :encoding :utf-8)))
+
+;; N bytes at P as a vector (none for NULL or N < 1)
+(defun ptr-bytes (p n)
+  (let ((v (make-array (max 0 n) :element-type '(unsigned-byte 8))))
+    (unless (cffi:null-pointer-p p)
+      (dotimes (i (length v)) (setf (aref v i) (cffi:mem-aref p :uint8 i))))
+    v))
+
+;; a vector of bytes (or a string, as UTF-8) in foreign memory
+(defmacro with-bytes ((p v) &body body)
+  (let ((g (gensym)) (n (gensym)))
+    `(let* ((,g (let ((x ,v)) (if (stringp x) (babel:string-to-octets x :encoding :utf-8) x)))
+            (,n (length ,g)))
+       (cffi:with-foreign-pointer (,p (max 1 ,n))
+         (dotimes (i ,n) (setf (cffi:mem-aref ,p :uint8 i) (aref ,g i)))
+         ,@body))))
+
+;; a list of numbers from 0 to 65535 as uint16_t values
+(defmacro with-u16-array ((p l) &body body)
+  (let ((g (gensym)))
+    `(let ((,g ,l))
+       (cffi:with-foreign-object (,p :uint16 (max 1 (length ,g)))
+         (loop for x in ,g for i from 0 do (setf (cffi:mem-aref ,p :uint16 i) x))
+         ,@body))))
+
+;; the callbacks set, by the address of the handle they were set on
+(defvar *callbacks* (make-hash-table))
+
+;; FN kept for HANDLE (NIL forgets it): the ctx to pass, or NIL
+(defun keep-callback (handle fn)
+  (let ((k (cffi:pointer-address handle)))
+    (if fn
+        (progn (setf (gethash k *callbacks*) fn) handle)
+        (progn (remhash k *callbacks*) nil))))
+
+;; enum tuya_err
+(defconstant +tuya-ok+ 0)
+(defconstant +tuya-err-inval+ -1)
+(defconstant +tuya-err-nomem+ -2)
+(defconstant +tuya-err-state+ -3)
+(defconstant +tuya-err-resolve+ -4)
+(defconstant +tuya-err-connect+ -5)
+(defconstant +tuya-err-timeout+ -6)
+(defconstant +tuya-err-io+ -7)
+(defconstant +tuya-err-protocol+ -8)
+(defconstant +tuya-err-crypto+ -9)
+(defconstant +tuya-err-session+ -10)
+(defconstant +tuya-err-device+ -11)
+(defconstant +tuya-err-nospace+ -12)
+(defconstant +tuya-err-again+ -13)
+
+;; enum tuya_command
+(defconstant +tuya-cmd-udp+ 0)
+(defconstant +tuya-cmd-ap-config+ 1)
+(defconstant +tuya-cmd-active+ 2)
+(defconstant +tuya-cmd-bind+ 3)
+(defconstant +tuya-cmd-rename-gw+ 4)
+(defconstant +tuya-cmd-rename-device+ 5)
+(defconstant +tuya-cmd-unbind+ 6)
+(defconstant +tuya-cmd-control+ 7)
+(defconstant +tuya-cmd-status+ 8)
+(defconstant +tuya-cmd-heart-beat+ 9)
+(defconstant +tuya-cmd-dp-query+ 10)
+(defconstant +tuya-cmd-query-wifi+ 11)
+(defconstant +tuya-cmd-token-bind+ 12)
+(defconstant +tuya-cmd-control-new+ 13)
+(defconstant +tuya-cmd-enable-wifi+ 14)
+(defconstant +tuya-cmd-dp-query-new+ 16)
+(defconstant +tuya-cmd-scene-execute+ 17)
+(defconstant +tuya-cmd-updatedps+ 18)
+(defconstant +tuya-cmd-udp-new+ 19)
+(defconstant +tuya-cmd-ap-config-new+ 20)
+(defconstant +tuya-cmd-get-local-time+ 28)
+(defconstant +tuya-cmd-weather-open+ 32)
+(defconstant +tuya-cmd-weather-data+ 33)
+(defconstant +tuya-cmd-state-upload-syn+ 34)
+(defconstant +tuya-cmd-state-upload-syn-recv+ 35)
+(defconstant +tuya-cmd-heart-beat-stop+ 37)
+(defconstant +tuya-cmd-stream-trans+ 38)
+(defconstant +tuya-cmd-get-wifi-status+ 43)
+(defconstant +tuya-cmd-wifi-connect-test+ 44)
+(defconstant +tuya-cmd-get-mac+ 45)
+(defconstant +tuya-cmd-get-ir-status+ 46)
+(defconstant +tuya-cmd-ir-tx-rx-test+ 47)
+(defconstant +tuya-cmd-lan-gw-active+ 240)
+(defconstant +tuya-cmd-lan-sub-dev-request+ 241)
+(defconstant +tuya-cmd-lan-delete-sub-dev+ 242)
+(defconstant +tuya-cmd-lan-report-sub-dev+ 243)
+(defconstant +tuya-cmd-lan-scene+ 244)
+(defconstant +tuya-cmd-lan-publish-cloud-config+ 245)
+(defconstant +tuya-cmd-lan-publish-app-config+ 246)
+(defconstant +tuya-cmd-lan-export-app-config+ 247)
+(defconstant +tuya-cmd-lan-publish-scene-panel+ 248)
+(defconstant +tuya-cmd-lan-remove-gw+ 249)
+(defconstant +tuya-cmd-lan-check-gw-update+ 250)
+(defconstant +tuya-cmd-lan-gw-update+ 251)
+(defconstant +tuya-cmd-lan-set-gw-channel+ 252)
+
+;; enum tuya_protocol
+(defconstant +tuya-proto-v31+ 0)
+(defconstant +tuya-proto-v33+ 1)
+(defconstant +tuya-proto-v34+ 2)
+(defconstant +tuya-proto-v35+ 3)
+
+;; enum tuya_session_state
+(defconstant +tuya-session-invalid+ 0)
+(defconstant +tuya-session-starting+ 1)
+(defconstant +tuya-session-finalizing+ 2)
+(defconstant +tuya-session-established+ 3)
+
+;; enum tuya_socket_state
+(defconstant +tuya-sock-no-such-host+ 0)
+(defconstant +tuya-sock-no-sock-avail+ 1)
+(defconstant +tuya-sock-failed+ 2)
+(defconstant +tuya-sock-disconnected+ 3)
+(defconstant +tuya-sock-connecting+ 4)
+(defconstant +tuya-sock-connected+ 5)
+(defconstant +tuya-sock-ready+ 6)
+(defconstant +tuya-sock-receiving+ 7)
+
+(defconstant +tuya-default-port+ 6668)
+
+(defconstant +tuya-default-retry-limit+ 5)
+
+(defconstant +tuya-default-retry-delay-ms+ 100)
+
+(defconstant +tuya-default-timeout-ms+ 1000)
+
+;; enum tuya_value_type
+(defconstant +tuya-val-none+ 0)
+(defconstant +tuya-val-bool+ 1)
+(defconstant +tuya-val-int+ 2)
+(defconstant +tuya-val-str+ 3)
+(defconstant +tuya-val-json+ 4)
+(defconstant +tuya-val-number+ 5)
+
+(defconstant +tuya-max-frame+ 4096)
+
+;; told of each frame sent or received: the Lisp function kept
+;; under the ctx's address; an error in it goes no further
+(cffi:defcallback %trampoline-tuya-trace-fn :void ((ctx :pointer) (tx :int) (buf :pointer) (len :int))
+  (let ((fn (gethash (cffi:pointer-address ctx) *callbacks*)))
+    (when fn
+      (ignore-errors (funcall fn tx (ptr-bytes buf len)))))
+  (values))
+
+;;; ---- Version ----
+
+(cffi:defcfun ("tuya_version" %tuya-version) :pointer)
+
+(defun tuya-version ()
+  "the library's version, \"0.2.0\""
+  (let ((rv (%tuya-version)))
+    (or (ptr-string rv) "")))
+
+(cffi:defcfun ("tuya_abi_version" %tuya-abi-version) :int)
+
+(defun tuya-abi-version ()
+  "the ABI generation, raised only when a symbol changes meaning or goes"
+  (let ((rv (%tuya-abi-version)))
+    rv))
+
+;;; ---- Status codes ----
+
+(cffi:defcfun ("tuya_errstr" %tuya-errstr) :pointer
+  (err :int))
+
+(defun tuya-errstr (err)
+  "the words for a status code"
+  (let ((rv (%tuya-errstr err)))
+    (or (ptr-string rv) "")))
+
+;;; ---- Rules ----
+
+;;; ---- Tuya command types ----
+
+;;; ---- Protocol versions ----
+
+;;; ---- Session state ----
+
+;;; ---- Socket state ----
+
+;;; ---- Opaque device handle ----
+
+;;; ---- Constants ----
+
+;;; ---- Protocol names ----
+
+(cffi:defcfun ("tuya_protocol_parse" %tuya-protocol-parse) :int
+  (s :pointer)
+  (out :pointer))
+
+(defun tuya-protocol-parse (s)
+  "a protocol version from its name, \"3.1\" to \"3.5\""
+  (with-cstr (s-s s)
+    (cffi:with-foreign-object (o-out :int)
+      (let ((rv (%tuya-protocol-parse s-s o-out)))
+        (values rv (cffi:mem-ref o-out :int))))))
+
+(cffi:defcfun ("tuya_protocol_name" %tuya-protocol-name) :pointer
+  (p :int))
+
+(defun tuya-protocol-name (p)
+  "the name of a protocol version, \"3.3\""
+  (let ((rv (%tuya-protocol-name p)))
+    (ptr-string rv)))
+
+;;; ---- Handles ----
+
+(cffi:defcfun ("tuya_new" %tuya-new) :int
+  (out :pointer)
+  (version :pointer))
+
+(defun tuya-new (version)
+  "a new handle, not connected, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (with-cstr (s-version version)
+      (let ((rv (%tuya-new o-out s-version)))
+        (values rv (cffi:mem-ref o-out :pointer))))))
+
+(cffi:defcfun ("tuya_open" %tuya-open) :int
+  (out :pointer)
+  (device-id :pointer)
+  (host :pointer)
+  (local-key :pointer)
+  (version :pointer))
+
+(defun tuya-open (device-id host local-key version)
+  "a new handle into *out, its credentials set, connected and negotiated"
+  (cffi:with-foreign-object (o-out :pointer)
+    (with-cstr (s-device-id device-id)
+      (with-cstr (s-host host)
+        (with-cstr (s-local-key local-key)
+          (with-cstr (s-version version)
+            (let ((rv (%tuya-open o-out s-device-id s-host s-local-key s-version)))
+              (values rv (cffi:mem-ref o-out :pointer)))))))))
+
+(cffi:defcfun ("tuya_free" %tuya-free) :void
+  (dev :pointer))
+
+(defun tuya-free (dev)
+  "disconnect and free a handle"
+  (let ((rv (%tuya-free dev)))
+    (declare (ignore rv))
+    (values)))
+
+(cffi:defcfun ("tuya_set_protocol" %tuya-set-protocol) :int
+  (dev :pointer)
+  (version :pointer))
+
+(defun tuya-set-protocol (dev version)
+  "change the protocol of a handle that is not connected"
+  (with-cstr (s-version version)
+    (let ((rv (%tuya-set-protocol dev s-version)))
+      rv)))
+
+(cffi:defcfun ("tuya_set_credentials" %tuya-set-credentials) :int
+  (dev :pointer)
+  (device-id :pointer)
+  (local-key :pointer))
+
+(defun tuya-set-credentials (dev device-id local-key)
+  "set the device id and local key"
+  (with-cstr (s-device-id device-id)
+    (with-cstr (s-local-key local-key)
+      (let ((rv (%tuya-set-credentials dev s-device-id s-local-key)))
+        rv))))
+
+(cffi:defcfun ("tuya_device_id" %tuya-device-id) :pointer
+  (dev :pointer))
+
+(defun tuya-device-id (dev)
+  "the device id"
+  (let ((rv (%tuya-device-id dev)))
+    (ptr-string rv)))
+
+(cffi:defcfun ("tuya_local_key" %tuya-local-key) :pointer
+  (dev :pointer))
+
+(defun tuya-local-key (dev)
+  "the local key"
+  (let ((rv (%tuya-local-key dev)))
+    (ptr-string rv)))
+
+(cffi:defcfun ("tuya_host" %tuya-host) :pointer
+  (dev :pointer))
+
+(defun tuya-host (dev)
+  "the host it connects to"
+  (let ((rv (%tuya-host dev)))
+    (ptr-string rv)))
+
+(cffi:defcfun ("tuya_protocol" %tuya-protocol) :int
+  (dev :pointer))
+
+(defun tuya-protocol (dev)
+  "the protocol version"
+  (let ((rv (%tuya-protocol dev)))
+    rv))
+
+(cffi:defcfun ("tuya_session" %tuya-session) :int
+  (dev :pointer))
+
+(defun tuya-session (dev)
+  "the state of the session"
+  (let ((rv (%tuya-session dev)))
+    rv))
+
+(cffi:defcfun ("tuya_socket" %tuya-socket) :int
+  (dev :pointer))
+
+(defun tuya-socket (dev)
+  "the state of the socket"
+  (let ((rv (%tuya-socket dev)))
+    rv))
+
+(cffi:defcfun ("tuya_errno" %tuya-errno) :int
+  (dev :pointer))
+
+(defun tuya-errno (dev)
+  "the status code of the handle's last failing call, TUYA_OK when it succeeded"
+  (let ((rv (%tuya-errno dev)))
+    rv))
+
+;;; ---- Connection ----
+
+(cffi:defcfun ("tuya_connect" %tuya-connect) :int
+  (dev :pointer)
+  (host :pointer)
+  (port :int))
+
+(defun tuya-connect (dev host port)
+  "connect to a host and port and negotiate the session"
+  (with-cstr (s-host host)
+    (let ((rv (%tuya-connect dev s-host port)))
+      rv)))
+
+(cffi:defcfun ("tuya_connect_resume" %tuya-connect-resume) :int
+  (dev :pointer))
+
+(defun tuya-connect-resume (dev)
+  "carry on a non-blocking connect"
+  (let ((rv (%tuya-connect-resume dev)))
+    rv))
+
+(cffi:defcfun ("tuya_disconnect" %tuya-disconnect) :void
+  (dev :pointer))
+
+(defun tuya-disconnect (dev)
+  "close the connection"
+  (let ((rv (%tuya-disconnect dev)))
+    (declare (ignore rv))
+    (values)))
+
+(cffi:defcfun ("tuya_reconnect" %tuya-reconnect) :int
+  (dev :pointer))
+
+(defun tuya-reconnect (dev)
+  "reconnect to the same host, with a status code"
+  (let ((rv (%tuya-reconnect dev)))
+    rv))
+
+(cffi:defcfun ("tuya_fd" %tuya-fd) :intptr
+  (dev :pointer))
+
+(defun tuya-fd (dev)
+  "the socket, for an event loop; -1 when not connected"
+  (let ((rv (%tuya-fd dev)))
+    rv))
+
+;;; ---- Timing and retry ----
+
+(cffi:defcfun ("tuya_set_timeout" %tuya-set-timeout) :int
+  (dev :pointer)
+  (ms :int))
+
+(defun tuya-set-timeout (dev ms)
+  "the deadline of a round trip, in milliseconds"
+  (let ((rv (%tuya-set-timeout dev ms)))
+    rv))
+
+(cffi:defcfun ("tuya_set_retry" %tuya-set-retry) :int
+  (dev :pointer)
+  (limit :int)
+  (delay-ms :int))
+
+(defun tuya-set-retry (dev limit delay-ms)
+  "how often, and how far apart, a failed exchange is retried"
+  (let ((rv (%tuya-set-retry dev limit delay-ms)))
+    rv))
+
+(cffi:defcfun ("tuya_timeout" %tuya-timeout) :int
+  (dev :pointer))
+
+(defun tuya-timeout (dev)
+  "the deadline of a round trip, in milliseconds"
+  (let ((rv (%tuya-timeout dev)))
+    rv))
+
+(cffi:defcfun ("tuya_retry_limit" %tuya-retry-limit) :int
+  (dev :pointer))
+
+(defun tuya-retry-limit (dev)
+  "how often a failed exchange is retried"
+  (let ((rv (%tuya-retry-limit dev)))
+    rv))
+
+(cffi:defcfun ("tuya_retry_delay" %tuya-retry-delay) :int
+  (dev :pointer))
+
+(defun tuya-retry-delay (dev)
+  "the milliseconds between retries"
+  (let ((rv (%tuya-retry-delay dev)))
+    rv))
+
+(cffi:defcfun ("tuya_set_nonblocking" %tuya-set-nonblocking) :int
+  (dev :pointer)
+  (enable :int))
+
+(defun tuya-set-nonblocking (dev enable)
+  "non-blocking mode on (1) or off (0)"
+  (let ((rv (%tuya-set-nonblocking dev enable)))
+    rv))
+
+;;; ---- device22 ----
+
+(cffi:defcfun ("tuya_set_poll_dps" %tuya-set-poll-dps) :int
+  (dev :pointer)
+  (dps :pointer)
+  (n :int))
+
+(defun tuya-set-poll-dps (dev dps)
+  "the data points a device22 status query asks for"
+  (with-u16-array (a-dps dps)
+    (let ((rv (%tuya-set-poll-dps dev a-dps (length dps))))
+      rv)))
+
+(cffi:defcfun ("tuya_set_device22" %tuya-set-device22) :void
+  (dev :pointer)
+  (null-dps-json :pointer))
+
+(defun tuya-set-device22 (dev null-dps-json)
+  "poll the data points named (device22 mode), or stop with NULL"
+  (with-cstr (s-null-dps-json null-dps-json)
+    (let ((rv (%tuya-set-device22 dev s-null-dps-json)))
+      (declare (ignore rv))
+      (values))))
+
+(cffi:defcfun ("tuya_is_device22" %tuya-is-device22) :uint8
+  (dev :pointer))
+
+(defun tuya-is-device22 (dev)
+  "whether device22 mode is on"
+  (let ((rv (%tuya-is-device22 dev)))
+    (/= rv 0)))
+
+;;; ---- Data points ----
+
+(cffi:defcfun ("tuya_refresh" %tuya-refresh) :int
+  (dev :pointer))
+
+(defun tuya-refresh (dev)
+  "ask the device for its data points and keep them on the handle"
+  (let ((rv (%tuya-refresh dev)))
+    rv))
+
+(cffi:defcfun ("tuya_ping" %tuya-ping) :int
+  (dev :pointer))
+
+(defun tuya-ping (dev)
+  "a heartbeat: whether the device answers"
+  (let ((rv (%tuya-ping dev)))
+    rv))
+
+(cffi:defcfun ("tuya_dp_count" %tuya-dp-count) :int
+  (dev :pointer))
+
+(defun tuya-dp-count (dev)
+  "how many data points the handle holds"
+  (let ((rv (%tuya-dp-count dev)))
+    rv))
+
+(cffi:defcfun ("tuya_dp_index" %tuya-dp-index) :int
+  (dev :pointer)
+  (dp :uint16))
+
+(defun tuya-dp-index (dev dp)
+  "the position of data point dp, or -1"
+  (let ((rv (%tuya-dp-index dev dp)))
+    rv))
+
+(cffi:defcfun ("tuya_dp_id_at" %tuya-dp-id-at) :uint16
+  (dev :pointer)
+  (i :int))
+
+(defun tuya-dp-id-at (dev i)
+  "the id of the data point at position i"
+  (let ((rv (%tuya-dp-id-at dev i)))
+    rv))
+
+(cffi:defcfun ("tuya_dp_type_at" %tuya-dp-type-at) :int
+  (dev :pointer)
+  (i :int))
+
+(defun tuya-dp-type-at (dev i)
+  "the kind of the value at position i, enum tuya_value_type"
+  (let ((rv (%tuya-dp-type-at dev i)))
+    rv))
+
+(cffi:defcfun ("tuya_dp_int_at" %tuya-dp-int-at) :int32
+  (dev :pointer)
+  (i :int))
+
+(defun tuya-dp-int-at (dev i)
+  "the value at position i, a bool or int"
+  (let ((rv (%tuya-dp-int-at dev i)))
+    rv))
+
+(cffi:defcfun ("tuya_dp_str_at" %tuya-dp-str-at) :pointer
+  (dev :pointer)
+  (i :int))
+
+(defun tuya-dp-str-at (dev i)
+  "the value at position i as text"
+  (let ((rv (%tuya-dp-str-at dev i)))
+    (ptr-string rv)))
+
+(cffi:defcfun ("tuya_status_json" %tuya-status-json) :pointer
+  (dev :pointer))
+
+(defun tuya-status-json (dev)
+  "the data points as the device sent them, JSON"
+  (let ((rv (%tuya-status-json dev)))
+    (ptr-string rv)))
+
+;;; ---- Writing data points ----
+
+(cffi:defcfun ("tuya_write_begin" %tuya-write-begin) :int
+  (dev :pointer))
+
+(defun tuya-write-begin (dev)
+  "open a batch of writes"
+  (let ((rv (%tuya-write-begin dev)))
+    rv))
+
+(cffi:defcfun ("tuya_write_bool" %tuya-write-bool) :int
+  (dev :pointer)
+  (dp :uint16)
+  (value :int))
+
+(defun tuya-write-bool (dev dp value)
+  "add a bool (0 or 1) to the batch"
+  (let ((rv (%tuya-write-bool dev dp value)))
+    rv))
+
+(cffi:defcfun ("tuya_write_int" %tuya-write-int) :int
+  (dev :pointer)
+  (dp :uint16)
+  (value :int32))
+
+(defun tuya-write-int (dev dp value)
+  "add an integer to the batch"
+  (let ((rv (%tuya-write-int dev dp value)))
+    rv))
+
+(cffi:defcfun ("tuya_write_str" %tuya-write-str) :int
+  (dev :pointer)
+  (dp :uint16)
+  (value :pointer))
+
+(defun tuya-write-str (dev dp value)
+  "add a string to the batch"
+  (with-cstr (s-value value)
+    (let ((rv (%tuya-write-str dev dp s-value)))
+      rv)))
+
+(cffi:defcfun ("tuya_write_double" %tuya-write-double) :int
+  (dev :pointer)
+  (dp :uint16)
+  (value :double))
+
+(defun tuya-write-double (dev dp value)
+  "add a number with a fraction to the batch"
+  (let ((rv (%tuya-write-double dev dp value)))
+    rv))
+
+(cffi:defcfun ("tuya_write_commit" %tuya-write-commit) :int
+  (dev :pointer))
+
+(defun tuya-write-commit (dev)
+  "send the batch in one frame and keep the answer"
+  (let ((rv (%tuya-write-commit dev)))
+    rv))
+
+(cffi:defcfun ("tuya_write_abort" %tuya-write-abort) :void
+  (dev :pointer))
+
+(defun tuya-write-abort (dev)
+  "drop the batch"
+  (let ((rv (%tuya-write-abort dev)))
+    (declare (ignore rv))
+    (values)))
+
+(cffi:defcfun ("tuya_set_bool" %tuya-set-bool) :int
+  (dev :pointer)
+  (dp :uint16)
+  (value :int))
+
+(defun tuya-set-bool (dev dp value)
+  "write one bool (0 or 1)"
+  (let ((rv (%tuya-set-bool dev dp value)))
+    rv))
+
+(cffi:defcfun ("tuya_set_int" %tuya-set-int) :int
+  (dev :pointer)
+  (dp :uint16)
+  (value :int32))
+
+(defun tuya-set-int (dev dp value)
+  "write one integer"
+  (let ((rv (%tuya-set-int dev dp value)))
+    rv))
+
+(cffi:defcfun ("tuya_set_str" %tuya-set-str) :int
+  (dev :pointer)
+  (dp :uint16)
+  (value :pointer))
+
+(defun tuya-set-str (dev dp value)
+  "write one string"
+  (with-cstr (s-value value)
+    (let ((rv (%tuya-set-str dev dp s-value)))
+      rv)))
+
+(cffi:defcfun ("tuya_set_double" %tuya-set-double) :int
+  (dev :pointer)
+  (dp :uint16)
+  (value :double))
+
+(defun tuya-set-double (dev dp value)
+  "write one number with a fraction"
+  (let ((rv (%tuya-set-double dev dp value)))
+    rv))
+
+;;; ---- Raw frames ----
+
+(cffi:defcfun ("tuya_frame_build" %tuya-frame-build) :int
+  (dev :pointer)
+  (cmd :int)
+  (payload :pointer)
+  (out :pointer)
+  (cap :int))
+
+(defun tuya-frame-build (dev cmd payload cap)
+  "an encrypted frame for a command, into the caller's buffer"
+  (with-cstr (s-payload payload)
+    (cffi:with-foreign-pointer (b-out (max 1 cap))
+      (let ((rv (%tuya-frame-build dev cmd s-payload b-out (max 1 cap))))
+        (values rv (ptr-bytes b-out rv))))))
+
+(cffi:defcfun ("tuya_frame_decode" %tuya-frame-decode) :int
+  (dev :pointer)
+  (in :pointer)
+  (len :int))
+
+(defun tuya-frame-decode (dev in)
+  "decrypt a received frame and keep its data points"
+  (with-bytes (p-in in)
+    (let ((rv (%tuya-frame-decode dev p-in (length in))))
+      rv)))
+
+(cffi:defcfun ("tuya_send" %tuya-send) :int
+  (dev :pointer)
+  (buf :pointer)
+  (len :int))
+
+(defun tuya-send (dev buf)
+  "send bytes as they are"
+  (with-bytes (p-buf buf)
+    (let ((rv (%tuya-send dev p-buf (length buf))))
+      rv)))
+
+(cffi:defcfun ("tuya_recv" %tuya-recv) :int
+  (dev :pointer)
+  (buf :pointer)
+  (cap :int))
+
+(defun tuya-recv (dev cap)
+  "receive what bytes there are"
+  (cffi:with-foreign-pointer (b-buf (max 1 cap))
+    (let ((rv (%tuya-recv dev b-buf (max 1 cap))))
+      (values rv (ptr-bytes b-buf rv)))))
+
+(cffi:defcfun ("tuya_recv_frame" %tuya-recv-frame) :int
+  (dev :pointer)
+  (buf :pointer)
+  (cap :int)
+  (minsize :int))
+
+(defun tuya-recv-frame (dev cap minsize)
+  "receive one whole frame"
+  (cffi:with-foreign-pointer (b-buf (max 1 cap))
+    (let ((rv (%tuya-recv-frame dev b-buf (max 1 cap) minsize)))
+      (values rv (ptr-bytes b-buf rv)))))
+
+(cffi:defcfun ("tuya_readable" %tuya-readable) :int
+  (dev :pointer))
+
+(defun tuya-readable (dev)
+  "1 when a receive would not wait"
+  (let ((rv (%tuya-readable dev)))
+    rv))
+
+(cffi:defcfun ("tuya_writable" %tuya-writable) :int
+  (dev :pointer))
+
+(defun tuya-writable (dev)
+  "1 when a send would not wait"
+  (let ((rv (%tuya-writable dev)))
+    rv))
+
+(cffi:defcfun ("tuya_set_trace" %tuya-set-trace) :void
+  (dev :pointer)
+  (cb :pointer)
+  (ctx :pointer))
+
+(defun tuya-set-trace (dev cb)
+  "a function told of every frame, for debugging"
+  (let ((ctx (keep-callback dev cb)))
+    (let ((rv (%tuya-set-trace dev (if ctx (cffi:callback %trampoline-tuya-trace-fn) (cffi:null-pointer)) (or ctx (cffi:null-pointer)))))
+      (declare (ignore rv))
+      (values))))
+
+;;; ---- The handshake, step by step ----
+
+(cffi:defcfun ("tuya_connect_tcp" %tuya-connect-tcp) :int
+  (dev :pointer)
+  (host :pointer)
+  (port :int))
+
+(defun tuya-connect-tcp (dev host port)
+  "connect to a host and port without the handshake"
+  (with-cstr (s-host host)
+    (let ((rv (%tuya-connect-tcp dev s-host port)))
+      rv)))
+
+(cffi:defcfun ("tuya_session_begin" %tuya-session-begin) :int
+  (dev :pointer))
+
+(defun tuya-session-begin (dev)
+  "send the handshake's opening frame"
+  (let ((rv (%tuya-session-begin dev)))
+    rv))
+
+(cffi:defcfun ("tuya_session_end" %tuya-session-end) :int
+  (dev :pointer)
+  (in :pointer)
+  (len :int))
+
+(defun tuya-session-end (dev in)
+  "check the device's answer and send the closing frame"
+  (with-bytes (p-in in)
+    (let ((rv (%tuya-session-end dev p-in (length in))))
+      rv)))
+
+;;; ---- Configuration files ----
+
+(cffi:defcfun ("tuya_conf_load" %tuya-conf-load) :pointer
+  (path :pointer))
+
+(defun tuya-conf-load (path)
+  "read seatuya.conf at PATH (NULL or \"\": $XDG_CONFIG_HOME/seatuya/seatuya.conf)"
+  (with-cstr (s-path path)
+    (let ((rv (%tuya-conf-load s-path)))
+      rv)))
+
+(cffi:defcfun ("tuya_conf_load_tinytuya" %tuya-conf-load-tinytuya) :pointer
+  (path :pointer))
+
+(defun tuya-conf-load-tinytuya (path)
+  "read tinytuya.json at PATH (NULL or \"\": tinytuya.json in the current directory)"
+  (with-cstr (s-path path)
+    (let ((rv (%tuya-conf-load-tinytuya s-path)))
+      rv)))
+
+(cffi:defcfun ("tuya_conf_error" %tuya-conf-error) :pointer
+  (conf :pointer))
+
+(defun tuya-conf-error (conf)
+  "why the file was not read, or NULL"
+  (let ((rv (%tuya-conf-error conf)))
+    (ptr-string rv)))
+
+(cffi:defcfun ("tuya_conf_get" %tuya-conf-get) :pointer
+  (conf :pointer)
+  (table :pointer)
+  (key :pointer))
+
+(defun tuya-conf-get (conf table key)
+  "the value of KEY in [TABLE]"
+  (with-cstr (s-table table)
+    (with-cstr (s-key key)
+      (let ((rv (%tuya-conf-get conf s-table s-key)))
+        (ptr-string rv)))))
+
+(cffi:defcfun ("tuya_conf_free" %tuya-conf-free) :void
+  (conf :pointer))
+
+(defun tuya-conf-free (conf)
+  "free the handle"
+  (let ((rv (%tuya-conf-free conf)))
+    (declare (ignore rv))
+    (values)))

@@ -39,6 +39,7 @@ static const struct {
 	{ "guile", bind_guile },
 	{ "fortran", bind_fortran },
 	{ "d", bind_d },
+	{ "cl", bind_cl },
 };
 
 bind_fn
@@ -54,7 +55,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody, haskell, ocaml, ocamlc, tcl, guile, fortran, d";
+	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody, haskell, ocaml, ocamlc, tcl, guile, fortran, d, cl";
 }
 
 const char *
