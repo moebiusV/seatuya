@@ -30,6 +30,8 @@ static const struct {
 	{ "r", bind_r },
 	{ "rc", bind_rc },
 	{ "dart", bind_dart },
+	{ "ada", bind_ada },
+	{ "adabody", bind_adabody },
 };
 
 bind_fn
@@ -45,7 +47,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart";
+	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody";
 }
 
 const char *

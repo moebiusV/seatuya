@@ -1,455 +1,273 @@
--- seatuya.adb -- Ada convenience wrappers for libseatuya
+--  seatuya.adb -- v1's Ada binding, kept: the body of the package Seatuya,
+--  now over the generated raw layer Seatuya_FFI.  The spec is v1's, as it
+--  was; v1's body did not compile, passed Tuya_Command'Pos (the position,
+--  not the value: Cmd_DP_Query_New was sent as 15, not 16) and leaked
+--  every string it passed.  v1's C calls are deprecated; seatuya(3) says
+--  what replaces each, and Seatuya.Devices is the 0.2.0 layer.
 --
--- Thin wrappers around the C imports that handle string ownership
--- (malloc'd C strings → Ada strings, with automatic free).
+--  Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 
-with Ada.Text_IO;
-with Interfaces.C.Strings;
+with Ada.Unchecked_Conversion;
+with System;
+with Seatuya_FFI;
 
 package body Seatuya is
 
    package CS renames Interfaces.C.Strings;
+   package F renames Seatuya_FFI;
 
-   -- Helper: consume a malloc'd C string into an Ada String, freeing it
-   function Consume_C_String (Ptr : CS.chars_ptr) return String is
+   use type CS.chars_ptr;
+
+   function To_FFI is new Ada.Unchecked_Conversion
+     (Tuya_Device_Access, F.Tuya_Device_Ptr);
+   function To_V1 is new Ada.Unchecked_Conversion
+     (F.Tuya_Device_Ptr, Tuya_Device_Access);
+   function To_Address is new Ada.Unchecked_Conversion
+     (CS.chars_ptr, System.Address);
+
+   --  P's bytes, SIZE of them, as a Byte_Array
+   function Bytes (P : CS.chars_ptr; Size : Integer) return F.Byte_Array is
    begin
-      if Ptr = CS.Null_Ptr then
-         return "";
+      if P = CS.Null_Ptr or else Size <= 0 then
+         return F.Byte_Array'(1 .. 0 => 0);
       end if;
       declare
-         Result : constant String := CS.Value (Ptr);
+         B : F.Byte_Array (0 .. Size - 1)
+           with Import, Address => To_Address (P);
       begin
-         CS.Free (Ptr);
-         return Result;
+         return B;
       end;
-   end Consume_C_String;
+   end Bytes;
 
-   -- Low-level C imports
-   function C_tuya_version return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_version";
-
-   function C_tuya_create (Device_Id, Address, Local_Key, Ver : CS.chars_ptr)
-                           return Tuya_Device_Access
-      with Import, Convention => C, External_Name => "tuya_create";
-
-   function C_tuya_alloc (Ver : CS.chars_ptr) return Tuya_Device_Access
-      with Import, Convention => C, External_Name => "tuya_alloc";
-
-   procedure C_tuya_destroy (Dev : Tuya_Device_Access)
-      with Import, Convention => C, External_Name => "tuya_destroy";
-
-   procedure C_tuya_set_credentials (Dev : Tuya_Device_Access;
-                                     Device_Id, Local_Key : CS.chars_ptr)
-      with Import, Convention => C, External_Name => "tuya_set_credentials";
-
-   function C_tuya_get_device_id (Dev : Tuya_Device_Access) return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_get_device_id";
-
-   function C_tuya_get_local_key (Dev : Tuya_Device_Access) return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_get_local_key";
-
-   function C_tuya_get_ip (Dev : Tuya_Device_Access) return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_get_ip";
-
-   function C_tuya_connect (Dev : Tuya_Device_Access; Hostname : CS.chars_ptr)
-                            return C.int
-      with Import, Convention => C, External_Name => "tuya_connect";
-
-   procedure C_tuya_disconnect (Dev : Tuya_Device_Access)
-      with Import, Convention => C, External_Name => "tuya_disconnect";
-
-   function C_tuya_is_connected (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_is_connected";
-
-   function C_tuya_reconnect (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_reconnect";
-
-   procedure C_tuya_set_retry_limit (Dev : Tuya_Device_Access; Limit : C.int)
-      with Import, Convention => C, External_Name => "tuya_set_retry_limit";
-
-   procedure C_tuya_set_retry_delay (Dev : Tuya_Device_Access; Delay_Ms : C.int)
-      with Import, Convention => C, External_Name => "tuya_set_retry_delay";
-
-   function C_tuya_get_retry_limit (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_get_retry_limit";
-
-   function C_tuya_get_retry_delay (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_get_retry_delay";
-
-   function C_tuya_negotiate_session (Dev : Tuya_Device_Access; Key : CS.chars_ptr)
-                                      return C.int
-      with Import, Convention => C, External_Name => "tuya_negotiate_session";
-
-   function C_tuya_negotiate_session_start (Dev : Tuya_Device_Access;
-                                            Key : CS.chars_ptr) return C.int
-      with Import, Convention => C, External_Name => "tuya_negotiate_session_start";
-
-   function C_tuya_negotiate_session_finalize (Dev : Tuya_Device_Access;
-                                               Buf : CS.chars_ptr;
-                                               Size : C.int;
-                                               Key : CS.chars_ptr) return C.int
-      with Import, Convention => C, External_Name => "tuya_negotiate_session_finalize";
-
-   function C_tuya_get_protocol (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_get_protocol";
-
-   function C_tuya_get_session_state (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_get_session_state";
-
-   function C_tuya_get_socket_state (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_get_socket_state";
-
-   function C_tuya_get_last_error (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_get_last_error";
-
-   procedure C_tuya_set_async_mode (Dev : Tuya_Device_Access; Flag : C.int)
-      with Import, Convention => C, External_Name => "tuya_set_async_mode";
-
-   function C_tuya_is_socket_readable (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_is_socket_readable";
-
-   function C_tuya_is_socket_writable (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_is_socket_writable";
-
-   function C_tuya_set_session_ready (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_set_session_ready";
-
-   function C_tuya_build_message (Dev : Tuya_Device_Access;
-                                  Buf : CS.chars_ptr;
-                                  Cmd : C.int;
-                                  Payload, Key : CS.chars_ptr) return C.int
-      with Import, Convention => C, External_Name => "tuya_build_message";
-
-   function C_tuya_decode_message (Dev : Tuya_Device_Access;
-                                   Buf : CS.chars_ptr;
-                                   Size : C.int;
-                                   Key : CS.chars_ptr) return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_decode_message";
-
-   function C_tuya_generate_payload (Dev : Tuya_Device_Access;
-                                     Cmd : C.int;
-                                     Device_Id, Datapoints : CS.chars_ptr)
-                                     return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_generate_payload";
-
-   function C_tuya_send (Dev : Tuya_Device_Access; Buf : CS.chars_ptr;
-                         Size : C.int) return C.int
-      with Import, Convention => C, External_Name => "tuya_send";
-
-   function C_tuya_receive (Dev : Tuya_Device_Access;
-                            Buf : CS.chars_ptr;
-                            Maxsize, Minsize : C.int) return C.int
-      with Import, Convention => C, External_Name => "tuya_receive";
-
-   function C_tuya_set_value_bool (Dev : Tuya_Device_Access;
-                                   Dp : C.int; Value : C.int)
-                                   return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_set_value_bool";
-
-   function C_tuya_set_value_int (Dev : Tuya_Device_Access;
-                                  Dp, Value : C.int) return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_set_value_int";
-
-   function C_tuya_set_value_string (Dev : Tuya_Device_Access;
-                                     Dp : C.int; Value : CS.chars_ptr)
-                                     return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_set_value_string";
-
-   function C_tuya_set_value_float (Dev : Tuya_Device_Access;
-                                    Dp : C.int; Value : C.double)
-                                    return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_set_value_float";
-
-   function C_tuya_turn_on (Dev : Tuya_Device_Access; Switch_Dp : C.int)
-                            return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_turn_on";
-
-   function C_tuya_turn_off (Dev : Tuya_Device_Access; Switch_Dp : C.int)
-                             return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_turn_off";
-
-   function C_tuya_status (Dev : Tuya_Device_Access) return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_status";
-
-   function C_tuya_heartbeat (Dev : Tuya_Device_Access) return CS.chars_ptr
-      with Import, Convention => C, External_Name => "tuya_heartbeat";
-
-   procedure C_tuya_free_string (Str : CS.chars_ptr)
-      with Import, Convention => C, External_Name => "tuya_free_string";
-
-   procedure C_tuya_set_device22 (Dev : Tuya_Device_Access;
-                                  Null_Dps_Json : CS.chars_ptr)
-      with Import, Convention => C, External_Name => "tuya_set_device22";
-
-   function C_tuya_is_device22 (Dev : Tuya_Device_Access) return C.int
-      with Import, Convention => C, External_Name => "tuya_is_device22";
-
-   -- Public implementations
-
-   function Version return String is
+   --  B as a new block of C memory, the caller's to free (CS.Free)
+   function New_Block (B : F.Byte_Array) return CS.chars_ptr is
+      P : constant CS.chars_ptr :=
+        CS.New_Char_Array ((1 .. C.size_t (Natural'Max (1, B'Length)) => C.nul));
+      Dest : F.Byte_Array (B'Range)
+        with Import, Address => To_Address (P);
    begin
-      return CS.Value (C_tuya_version);
-   end Version;
+      Dest := B;
+      return P;
+   end New_Block;
+
+   --  Lifecycle
+
+   function Version return String is (F.Tuya_Version);
 
    function Create (Device_Id, Address, Local_Key, Ver : String)
                     return Tuya_Device_Access is
-   begin
-      return C_tuya_create
-        (CS.New_String (Device_Id),
-         CS.New_String (Address),
-         CS.New_String (Local_Key),
-         CS.New_String (Ver));
-   end Create;
+     (To_V1 (F.Tuya_Create (Device_Id, Address, Local_Key, Ver)));
 
    function Alloc (Ver : String) return Tuya_Device_Access is
-   begin
-      return C_tuya_alloc (CS.New_String (Ver));
-   end Alloc;
+     (To_V1 (F.Tuya_Alloc (Ver)));
 
    procedure Destroy (Dev : in out Tuya_Device_Access) is
    begin
-      C_tuya_destroy (Dev);
+      if Dev /= null then
+         F.Tuya_Destroy (To_FFI (Dev));
+      end if;
       Dev := null;
    end Destroy;
 
+   --  Credentials
+
    procedure Set_Credentials (Dev : Tuya_Device_Access;
                               Device_Id, Local_Key : String) is
+      Rc : constant Integer :=
+        F.Tuya_Set_Credentials (To_FFI (Dev), Device_Id, Local_Key);
+      pragma Unreferenced (Rc);  --  v1's was a procedure
    begin
-      C_tuya_set_credentials (Dev,
-         CS.New_String (Device_Id), CS.New_String (Local_Key));
+      null;
    end Set_Credentials;
 
    function Get_Device_Id (Dev : Tuya_Device_Access) return String is
-   begin
-      return CS.Value (C_tuya_get_device_id (Dev));
-   end Get_Device_Id;
+     (F.Tuya_Get_Device_Id (To_FFI (Dev)));
 
    function Get_Local_Key (Dev : Tuya_Device_Access) return String is
-   begin
-      return CS.Value (C_tuya_get_local_key (Dev));
-   end Get_Local_Key;
+     (F.Tuya_Get_Local_Key (To_FFI (Dev)));
 
    function Get_IP (Dev : Tuya_Device_Access) return String is
-   begin
-      return CS.Value (C_tuya_get_ip (Dev));
-   end Get_IP;
+     (F.Tuya_Get_Ip (To_FFI (Dev)));
+
+   --  Connection
 
    function Connect (Dev : Tuya_Device_Access; Hostname : String)
                      return Boolean is
-   begin
-      return C_tuya_connect (Dev, CS.New_String (Hostname)) /= 0;
-   end Connect;
+     (F.Tuya_Connect (To_FFI (Dev), Hostname));
 
    procedure Disconnect (Dev : Tuya_Device_Access) is
    begin
-      C_tuya_disconnect (Dev);
+      F.Tuya_Disconnect (To_FFI (Dev));
    end Disconnect;
 
    function Is_Connected (Dev : Tuya_Device_Access) return Boolean is
-   begin
-      return C_tuya_is_connected (Dev) /= 0;
-   end Is_Connected;
+     (F.Tuya_Is_Connected (To_FFI (Dev)));
 
    function Reconnect (Dev : Tuya_Device_Access) return Boolean is
-   begin
-      return C_tuya_reconnect (Dev) /= 0;
-   end Reconnect;
+     (F.Tuya_Reconnect (To_FFI (Dev)));
+
+   --  Retry settings
 
    procedure Set_Retry_Limit (Dev : Tuya_Device_Access; Limit : Integer) is
    begin
-      C_tuya_set_retry_limit (Dev, C.int (Limit));
+      F.Tuya_Set_Retry_Limit (To_FFI (Dev), Limit);
    end Set_Retry_Limit;
 
    procedure Set_Retry_Delay (Dev : Tuya_Device_Access; Delay_Ms : Integer) is
    begin
-      C_tuya_set_retry_delay (Dev, C.int (Delay_Ms));
+      F.Tuya_Set_Retry_Delay (To_FFI (Dev), Delay_Ms);
    end Set_Retry_Delay;
 
    function Get_Retry_Limit (Dev : Tuya_Device_Access) return Integer is
-   begin
-      return Integer (C_tuya_get_retry_limit (Dev));
-   end Get_Retry_Limit;
+     (F.Tuya_Get_Retry_Limit (To_FFI (Dev)));
 
    function Get_Retry_Delay (Dev : Tuya_Device_Access) return Integer is
-   begin
-      return Integer (C_tuya_get_retry_delay (Dev));
-   end Get_Retry_Delay;
+     (F.Tuya_Get_Retry_Delay (To_FFI (Dev)));
+
+   --  Session negotiation
 
    function Negotiate_Session (Dev : Tuya_Device_Access; Key : String)
                                return Boolean is
-   begin
-      return C_tuya_negotiate_session (Dev, CS.New_String (Key)) /= 0;
-   end Negotiate_Session;
+     (F.Tuya_Negotiate_Session (To_FFI (Dev), Key));
 
    function Negotiate_Session_Start (Dev : Tuya_Device_Access; Key : String)
                                      return Boolean is
-   begin
-      return C_tuya_negotiate_session_start (Dev, CS.New_String (Key)) /= 0;
-   end Negotiate_Session_Start;
+     (F.Tuya_Negotiate_Session_Start (To_FFI (Dev), Key));
 
    function Negotiate_Session_Finalize (Dev : Tuya_Device_Access;
-                                        Buf : CS.chars_ptr;
+                                        Buf : C.Strings.chars_ptr;
                                         Size : Integer; Key : String)
                                         return Boolean is
-   begin
-      return C_tuya_negotiate_session_finalize
-               (Dev, Buf, C.int (Size), CS.New_String (Key)) /= 0;
-   end Negotiate_Session_Finalize;
+     (F.Tuya_Negotiate_Session_Finalize (To_FFI (Dev), Bytes (Buf, Size), Key));
+
+   --  State queries
 
    function Get_Protocol (Dev : Tuya_Device_Access) return Tuya_Protocol is
-   begin
-      return Tuya_Protocol'Val (C_tuya_get_protocol (Dev));
-   end Get_Protocol;
+     (Tuya_Protocol'Val (F.Tuya_Get_Protocol (To_FFI (Dev))));
 
    function Get_Session_State (Dev : Tuya_Device_Access)
                                return Tuya_Session_State is
-   begin
-      return Tuya_Session_State'Val (C_tuya_get_session_state (Dev));
-   end Get_Session_State;
+     (Tuya_Session_State'Val (F.Tuya_Get_Session_State (To_FFI (Dev))));
 
    function Get_Socket_State (Dev : Tuya_Device_Access)
                               return Tuya_Socket_State is
-   begin
-      return Tuya_Socket_State'Val (C_tuya_get_socket_state (Dev));
-   end Get_Socket_State;
+     (Tuya_Socket_State'Val (F.Tuya_Get_Socket_State (To_FFI (Dev))));
 
    function Get_Last_Error (Dev : Tuya_Device_Access) return Integer is
-   begin
-      return Integer (C_tuya_get_last_error (Dev));
-   end Get_Last_Error;
+     (F.Tuya_Get_Last_Error (To_FFI (Dev)));
+
+   --  Async mode
 
    procedure Set_Async_Mode (Dev : Tuya_Device_Access; Flag : Boolean) is
    begin
-      C_tuya_set_async_mode (Dev, Boolean'Pos (Flag));
+      F.Tuya_Set_Async_Mode (To_FFI (Dev), Flag);
    end Set_Async_Mode;
 
    function Is_Socket_Readable (Dev : Tuya_Device_Access) return Boolean is
-   begin
-      return C_tuya_is_socket_readable (Dev) /= 0;
-   end Is_Socket_Readable;
+     (F.Tuya_Is_Socket_Readable (To_FFI (Dev)));
 
    function Is_Socket_Writable (Dev : Tuya_Device_Access) return Boolean is
-   begin
-      return C_tuya_is_socket_writable (Dev) /= 0;
-   end Is_Socket_Writable;
+     (F.Tuya_Is_Socket_Writable (To_FFI (Dev)));
 
    function Set_Session_Ready (Dev : Tuya_Device_Access) return Boolean is
-   begin
-      return C_tuya_set_session_ready (Dev) /= 0;
-   end Set_Session_Ready;
+     (F.Tuya_Set_Session_Ready (To_FFI (Dev)));
+
+   --  Message building / decoding: BUF comes back as a new block of
+   --  Recommended_Bufsize bytes, the caller's to free (Free_String)
 
    function Build_Message (Dev : Tuya_Device_Access;
-                           Buf : out CS.chars_ptr;
+                           Buf : out C.Strings.chars_ptr;
                            Cmd : Tuya_Command;
                            Payload, Key : String) return Integer is
-      B : constant CS.chars_ptr := CS.New_Char_Array
-            ((1 .. Recommended_Bufsize => C.nul));
+      B : F.Byte_Array (0 .. Recommended_Bufsize - 1);
+      N : constant Integer :=
+        F.Tuya_Build_Message (To_FFI (Dev), B, Tuya_Command'Enum_Rep (Cmd),
+                              Payload, Key);
    begin
-      Buf := B;
-      return Integer (C_tuya_build_message (Dev, B, C.int (Tuya_Command'Pos (Cmd)),
-                      CS.New_String (Payload), CS.New_String (Key)));
+      Buf := New_Block (B);
+      return N;
    end Build_Message;
 
    function Decode_Message (Dev : Tuya_Device_Access;
-                            Buf : CS.chars_ptr;
+                            Buf : C.Strings.chars_ptr;
                             Size : Integer; Key : String) return String is
-   begin
-      return Consume_C_String
-        (C_tuya_decode_message (Dev, Buf, C.int (Size), CS.New_String (Key)));
-   end Decode_Message;
+     (F.Tuya_Decode_Message (To_FFI (Dev), Bytes (Buf, Size), Key));
 
    function Generate_Payload (Dev : Tuya_Device_Access;
                               Cmd : Tuya_Command;
                               Device_Id, Datapoints : String)
                               return String is
-   begin
-      return Consume_C_String
-        (C_tuya_generate_payload (Dev, C.int (Tuya_Command'Pos (Cmd)),
-         CS.New_String (Device_Id), CS.New_String (Datapoints)));
-   end Generate_Payload;
+     (F.Tuya_Generate_Payload (To_FFI (Dev), Tuya_Command'Enum_Rep (Cmd),
+                               Device_Id, Datapoints));
+
+   --  Raw send / receive
 
    function Send_Frame (Dev : Tuya_Device_Access;
-                        Buf : CS.chars_ptr;
+                        Buf : C.Strings.chars_ptr;
                         Size : Integer) return Integer is
-   begin
-      return Integer (C_tuya_send (Dev, Buf, C.int (Size)));
-   end Send_Frame;
+     (F.Tuya_Send (To_FFI (Dev), Bytes (Buf, Size)));
 
+   --  BUF comes back as a new block of MAXSIZE bytes, the caller's to free
+   --  (Free_String)
    function Receive_Frame (Dev : Tuya_Device_Access;
-                           Buf : out CS.chars_ptr;
+                           Buf : out C.Strings.chars_ptr;
                            Maxsize, Minsize : Integer) return Integer is
-      B : constant CS.chars_ptr := CS.New_Char_Array
-            ((1 .. Maxsize => C.nul));
+      B : F.Byte_Array (0 .. Natural'Max (1, Maxsize) - 1);
+      N : constant Integer := F.Tuya_Receive (To_FFI (Dev), B, Minsize);
    begin
-      Buf := B;
-      return Integer (C_tuya_receive (Dev, B, C.int (Maxsize), C.int (Minsize)));
+      Buf := New_Block (B);
+      return N;
    end Receive_Frame;
+
+   --  High-level round-trip
 
    function Set_Value_Bool (Dev : Tuya_Device_Access; Dp : Integer;
                             Value : Boolean) return String is
-   begin
-      return Consume_C_String
-        (C_tuya_set_value_bool (Dev, C.int (Dp), Boolean'Pos (Value)));
-   end Set_Value_Bool;
+     (F.Tuya_Set_Value_Bool (To_FFI (Dev), Dp, Value));
 
    function Set_Value_Int (Dev : Tuya_Device_Access; Dp, Value : Integer)
                            return String is
-   begin
-      return Consume_C_String
-        (C_tuya_set_value_int (Dev, C.int (Dp), C.int (Value)));
-   end Set_Value_Int;
+     (F.Tuya_Set_Value_Int (To_FFI (Dev), Dp, Value));
 
    function Set_Value_String (Dev : Tuya_Device_Access; Dp : Integer;
                               Value : String) return String is
-   begin
-      return Consume_C_String
-        (C_tuya_set_value_string (Dev, C.int (Dp), CS.New_String (Value)));
-   end Set_Value_String;
+     (F.Tuya_Set_Value_String (To_FFI (Dev), Dp, Value));
 
    function Set_Value_Float (Dev : Tuya_Device_Access; Dp : Integer;
                              Value : Long_Float) return String is
-   begin
-      return Consume_C_String
-        (C_tuya_set_value_float (Dev, C.int (Dp), C.double (Value)));
-   end Set_Value_Float;
+     (F.Tuya_Set_Value_Float (To_FFI (Dev), Dp, Value));
 
    function Turn_On (Dev : Tuya_Device_Access; Switch_Dp : Integer)
                      return String is
-   begin
-      return Consume_C_String (C_tuya_turn_on (Dev, C.int (Switch_Dp)));
-   end Turn_On;
+     (F.Tuya_Turn_On (To_FFI (Dev), Switch_Dp));
 
    function Turn_Off (Dev : Tuya_Device_Access; Switch_Dp : Integer)
                       return String is
-   begin
-      return Consume_C_String (C_tuya_turn_off (Dev, C.int (Switch_Dp)));
-   end Turn_Off;
+     (F.Tuya_Turn_Off (To_FFI (Dev), Switch_Dp));
 
    function Status (Dev : Tuya_Device_Access) return String is
-   begin
-      return Consume_C_String (C_tuya_status (Dev));
-   end Status;
+     (F.Tuya_Status (To_FFI (Dev)));
 
    function Heartbeat (Dev : Tuya_Device_Access) return String is
-   begin
-      return Consume_C_String (C_tuya_heartbeat (Dev));
-   end Heartbeat;
+     (F.Tuya_Heartbeat (To_FFI (Dev)));
 
-   procedure Free_String (Str : in out CS.chars_ptr) is
+   --  Memory management: the strings above are copies, freed already; this
+   --  frees a block Build_Message or Receive_Frame made
+
+   procedure Free_String (Str : in out C.Strings.chars_ptr) is
    begin
-      C_tuya_free_string (Str);
-      Str := CS.Null_Ptr;
+      CS.Free (Str);
    end Free_String;
+
+   --  device22 mode
 
    procedure Set_Device22 (Dev : Tuya_Device_Access;
                            Null_Dps_Json : String) is
    begin
-      C_tuya_set_device22 (Dev, CS.New_String (Null_Dps_Json));
+      F.Tuya_Set_Device22 (To_FFI (Dev), Null_Dps_Json);
    end Set_Device22;
 
    function Is_Device22 (Dev : Tuya_Device_Access) return Boolean is
-   begin
-      return C_tuya_is_device22 (Dev) /= 0;
-   end Is_Device22;
+     (F.Tuya_Is_Device22 (To_FFI (Dev)));
 
 end Seatuya;

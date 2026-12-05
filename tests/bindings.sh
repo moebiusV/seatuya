@@ -227,6 +227,19 @@ dart_() {
 }
 lang dart dart dart_
 
+# Ada: GNAT, every warning an error; the deprecated Seatuya package, the
+# generated Seatuya_FFI and Seatuya.Devices, built with the test
+ada_() {
+	ad="$TMPDIR_BIND/ada"
+	mkdir -p "$ad" && cp "$BINDINGS/ada/"*.ad[sb] "$srcdir/bindings/test_ada.adb" "$ad/" || return 1
+	(cd "$ad" && gnatmake -q -gnat2012 -gnatwa -gnatwe test_ada.adb \
+	    -largs "$SEATUYA_LIB" -Wl,-rpath,"$LIBDIR" &&
+	    gnatmake -q -gnat2012 seatuya_test.adb \
+	    -largs "$SEATUYA_LIB" -Wl,-rpath,"$LIBDIR") || return 1
+	"$ad/test_ada"
+}
+lang ada gnatmake ada_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

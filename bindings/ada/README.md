@@ -1,46 +1,71 @@
-# Ada/SPARK Bindings for libseatuya
+# Ada binding for libseatuya
 
-Pure Ada binding using `pragma Import(C, ...)` for every function
-in libseatuya.  The package spec (`seatuya.ads`) declares all types,
-enums, and subprograms; the body (`seatuya.adb`) provides convenience
-wrappers that handle string ownership (malloc'd C strings are consumed
-into Ada strings).
-
-## Prerequisites
-
-- GNAT (GNU Ada compiler) 2020 or later
-- libseatuya installed (`make install`)
-
-## Building the test
+GNAT (Ada 2012 or later) and libseatuya installed.  Three packages, built
+together with the program that uses them:
 
 ```sh
-gnatmake -I. seatuya_test.adb -largs -lseatuya
+gnatmake -I/path/to/bindings/ada main.adb -largs -lseatuya
 ```
+
+- **`Seatuya_FFI`, the raw layer** (`seatuya_ffi.ads`, `seatuya_ffi.adb`):
+  every call of the C library.  `C_tuya_new` is the C function, imported
+  with its exact C types; `Tuya_New` is its wrapper, which takes Ada's.
+  Every constant is a named number (`TUYA_PROTO_V35`), and each enum is
+  also a package of them (`Protocol.V35`); handles are access types to
+  limited private types (`Tuya_Device_Ptr`).  It is made by
+  `tools/genapi` from `api/seatuya.api` (`make api`), and `make check`
+  fails when it differs from what the description makes.  In the
+  wrappers an out argument is an `out` parameter; a buffer the call
+  fills is an `out Byte_Array` whose length is its size, as
+  `Ada.Streams.Read` has it (the result says how much was filled); bytes
+  are a `Byte_Array`, an array a `Uint16_Array`.  A string is a `String`:
+  the empty string is passed as NULL, and NULL comes back as the empty
+  string; a string the caller must free is copied and freed for you.
+  The trace callback is an access to a library-level procedure, kept
+  while it is set.
+- **`Seatuya.Devices`, the idiomatic layer** (`seatuya-devices.ads`,
+  `.adb`): `Device` and `Config`, controlled types freed by `Close` or
+  when they go out of scope, `Value` (a data point's value, by kind) and
+  `Value_Map`, and the exception `Seatuya_Error`.
+- **`Seatuya`** (`seatuya.ads`, `seatuya.adb`): the deprecated calls, with
+  their names and profiles as they were, now over `Seatuya_FFI`.
 
 ## Usage
 
 ```ada
-with Seatuya; use Seatuya;
+with Seatuya.Devices; use Seatuya.Devices;
 
-Dev : Tuya_Device_Access := Create(Device_Id, Ip, Local_Key, "3.4");
+D : Device;
+...
+Open (D, Device_Id, "192.168.1.50", Local_Key, "3.5");
+declare
+   Dps : constant Value_Map := Refresh (D);   --  1 => true, 2 => 450 ...
+begin
+   Set (D, 1, Bool_Value (True));           --  one data point
+end;
+Close (D);                                  --  or let D go out of scope
 
--- Typed setters
-Ada.Text_IO.Put_Line (Set_Value_Bool (Dev, 1, True));
-Ada.Text_IO.Put_Line (Set_Value_Int (Dev, 2, 25));
-Ada.Text_IO.Put_Line (Set_Value_String (Dev, 3, "hello"));
-Ada.Text_IO.Put_Line (Set_Value_Float (Dev, 4, 23.5));
-
--- Convenience wrappers
-Ada.Text_IO.Put_Line (Turn_On (Dev, 1));
-Ada.Text_IO.Put_Line (Status (Dev));
-Ada.Text_IO.Put_Line (Turn_Off (Dev, 1));
-
-Destroy (Dev);
+Open_From_Config (K, "sousvide");           --  from seatuya.conf
 ```
 
-## API
+A failed call raises `Seatuya_Error`; its message begins with the
+`TUYA_ERR_*` status, and `Error_Code (E)` gives it.  `Write (D, Values)`
+sends a `Value_Map` in one frame, in the order of the data points'
+numbers.  A data point that is an object or array comes back as a
+`Value` of kind `JSON` holding its text.  The lower layers stay open:
+`Frame_Build`, `Send_Raw`, `Recv_Frame`, `Frame_Decode` and `Trace` on
+the same device, and `Handle (D)` for any call of `Seatuya_FFI`.
 
-See the [seatuya(3)](../../seatuya.3) manpage for the full C API reference.
-Every C function is declared in the Ada spec with corresponding types.
-String ownership is managed: functions returning `String` are safe Ada
-strings (the underlying malloc'd C string is automatically freed).
+The deprecated calls (`Create`, `Status`, `Turn_On`, `Set_Value_Int`,
+`Destroy` and the rest) keep their names and profiles; seatuya(3) says
+what replaces each.  Their body did not compile before 0.2.0; it now
+does, sends `Tuya_Command` by its value (it sent its position, so
+`Cmd_DP_Query_New` went out as 15, not 16), and frees the strings it
+passes.  `seatuya_test.adb` is their example program.
+
+## Tests
+
+`tests/bindings/test_ada.adb`, run by `make check` when GNAT is
+installed: built with every warning an error (`-gnatwa -gnatwe`), it
+drives all three packages against the pretend device `tests/fakedev`, in
+protocols 3.3 and 3.5; `seatuya_test.adb` must compile too.

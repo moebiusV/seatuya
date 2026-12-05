@@ -12,7 +12,6 @@
 
 with Interfaces.C;
 with Interfaces.C.Strings;
-with System;
 
 package Seatuya is
 
