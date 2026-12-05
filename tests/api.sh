@@ -29,7 +29,8 @@ for b in python=bindings/python/seatuya_ffi.py cpp=bindings/cpp/seatuya_gen.hpp 
     dart=bindings/dart/lib/seatuya_ffi.dart ada=bindings/ada/seatuya_ffi.ads \
     adabody=bindings/ada/seatuya_ffi.adb haskell=bindings/haskell/Seatuya/FFI.hs \
     ocaml=bindings/ocaml/seatuya_ffi.ml ocamlc=bindings/ocaml/seatuya_ffi_stubs.c \
-    tcl=bindings/tcl/seatuya_ffi.c guile=bindings/guile/seatuya/ffi.scm; do
+    tcl=bindings/tcl/seatuya_ffi.c guile=bindings/guile/seatuya/ffi.scm \
+    fortran=bindings/fortran/seatuya_ffi.f90; do
 	file=${b#*=}
 	"$GENAPI" -b "${b%%=*}=$tmp.bind" "$srcdir/api/seatuya.api" > /dev/null || exit 1
 	if cmp -s "$tmp.bind" "$srcdir/$file"; then

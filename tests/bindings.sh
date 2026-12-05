@@ -351,6 +351,22 @@ guile_() {
 }
 lang guile guile guile_
 
+# Fortran: the modules, the test and the example with -std=f2018 -pedantic,
+# every warning an error, the link's too
+fortran_() {
+	fd="$TMPDIR_BIND/fortran"
+	mkdir -p "$fd" || return 1
+	for m in test example; do
+		if [ $m = test ]; then main=$srcdir/bindings/test_fortran.f90; else main=$BINDINGS/fortran/example.f90; fi
+		gfortran -std=f2018 -Wall -Wextra -Wimplicit-interface -pedantic -Werror \
+		    -Wl,--fatal-warnings -J "$fd" "$BINDINGS/fortran/seatuya_ffi.f90" \
+		    "$BINDINGS/fortran/seatuya.f90" "$main" -o "$fd/$m" \
+		    -L"$LIBDIR" -lseatuya -Wl,-rpath,"$LIBDIR" || return 1
+	done
+	"$fd/test"
+}
+lang fortran gfortran fortran_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

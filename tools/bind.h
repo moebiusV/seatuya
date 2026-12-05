@@ -39,6 +39,7 @@ int bind_ocaml(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ocamlc(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_tcl(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_guile(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_fortran(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_gocb(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ts(struct out *o, const struct api *a, char *err, size_t errlen);
 
