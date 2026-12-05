@@ -179,6 +179,36 @@ int main(void)
 	       fc.ops->decode(&fc, resp, n, out, sizeof out, &rc, &used),
 	       TUYA_ERR_PROTOCOL);
 
+	/* a length field near 2^31 or 2^32 is refused, by every decoder and
+	 * by tuya_frame_size: once it overflowed an int (found by make fuzz) */
+	printf("\nlength fields that would overflow\n");
+	{
+		static const enum tuya_protocol pv[] = {
+			TUYA_PROTO_V31, TUYA_PROTO_V33, TUYA_PROTO_V34, TUYA_PROTO_V35 };
+		static const uint32_t lens[] = { 0x7fffffffu, 0x7ffffff0u, 0xffffffffu, 0x80000000u };
+		struct tuya_frame_ctx t;
+		size_t i, j;
+		char name[96];
+
+		for (i = 0; i < sizeof pv / sizeof pv[0]; i++)
+			for (j = 0; j < sizeof lens / sizeof lens[0]; j++) {
+				uint8_t f[128];
+				int v35 = pv[i] == TUYA_PROTO_V35;
+
+				memset(f, 0, sizeof f);
+				put32(f, v35 ? 0x00006699u : 0x000055aau);
+				put32(f + (v35 ? 14 : 12), lens[j]);
+				tuya_frame_ctx_init(&t, pv[i], key);
+				snprintf(name, sizeof name, "protocol %d, length 0x%08lx: refused",
+				         (int)pv[i], (unsigned long)lens[j]);
+				ck(name, t.ops->decode(&t, f, (int)sizeof f, out, sizeof out,
+				                       &rc, &used) < 0);
+				snprintf(name, sizeof name, "frame size, length 0x%08lx: refused",
+				         (unsigned long)lens[j]);
+				ck_int(name, tuya_frame_size(f, (int)sizeof f), TUYA_ERR_PROTOCOL);
+			}
+	}
+
 	printf("\nmulti-frame read\n");
 	{
 		int a = make_response(key, 11, TUYA_CMD_DP_QUERY, 0, "{\"x\":1}", 0, resp);

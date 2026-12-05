@@ -53,6 +53,20 @@ static uint32_t get_be32(const uint8_t *p)
 	       ((uint32_t)p[2] << 8)  | (uint32_t)p[3];
 }
 
+/*
+ * The 32-bit length field at P plus EXTRA, or -1 when that is more than
+ * LIMIT.  The field comes off the network: it is compared before it is
+ * added, so no value of it can overflow an int (on 32-bit hosts too).
+ */
+static int field_len(const uint8_t *p, int extra, int limit)
+{
+	uint32_t v = get_be32(p);
+
+	if (extra < 0 || limit < extra || v > (uint32_t)(limit - extra))
+		return -1;
+	return (int)v + extra;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Payload generation                                                */
 /* ------------------------------------------------------------------ */
@@ -179,7 +193,7 @@ static int v33_decode(struct tuya_frame_ctx *fc, const uint8_t *in, int len,
 		return TUYA_ERR_PROTOCOL;
 	if (get_be32(in) != FRAME_PREFIX) return TUYA_ERR_PROTOCOL;
 
-	msgsize = (int)get_be32(in + 12) + FRAME_HDR;
+	msgsize = field_len(in + 12, FRAME_HDR, len);
 	if (msgsize > len || msgsize < FRAME_HDR + FRAME_TRAILER)
 		return TUYA_ERR_PROTOCOL;
 	if (consumed) *consumed = msgsize;
@@ -372,7 +386,7 @@ static int v31_decode(struct tuya_frame_ctx *fc, const uint8_t *in, int len,
 		return TUYA_ERR_PROTOCOL;
 	if (get_be32(in) != FRAME_PREFIX) return TUYA_ERR_PROTOCOL;
 
-	msgsize = (int)get_be32(in + 12) + FRAME_HDR;
+	msgsize = field_len(in + 12, FRAME_HDR, len);
 	if (msgsize > len || msgsize < FRAME_HDR + FRAME_TRAILER)
 		return TUYA_ERR_PROTOCOL;
 	if (consumed) *consumed = msgsize;
@@ -487,7 +501,7 @@ static int v34_decode(struct tuya_frame_ctx *fc, const uint8_t *in, int len,
 		return TUYA_ERR_PROTOCOL;
 	if (get_be32(in) != FRAME_PREFIX) return TUYA_ERR_PROTOCOL;
 
-	msgsize = (int)get_be32(in + 12) + FRAME_HDR;
+	msgsize = field_len(in + 12, FRAME_HDR, len);
 	if (msgsize > len || msgsize < FRAME_HDR + V34_TRAILER)
 		return TUYA_ERR_PROTOCOL;
 	if (consumed) *consumed = msgsize;
@@ -683,7 +697,7 @@ static int v35_decode(struct tuya_frame_ctx *fc, const uint8_t *in, int len,
 	if (len < V35_HDR + V35_TRAILER) return TUYA_ERR_PROTOCOL;
 	if (get_be32(in) != V35_PREFIX) return TUYA_ERR_PROTOCOL;
 
-	paylen  = (int)get_be32(in + 14);
+	paylen  = field_len(in + 14, 0, len - V35_HDR - V35_TRAILER);
 	msgsize = paylen + V35_HDR + V35_TRAILER;
 	if (paylen < V35_IV + V35_TAG || msgsize > len) return TUYA_ERR_PROTOCOL;
 	if (consumed) *consumed = msgsize;
@@ -794,22 +808,24 @@ static const struct tuya_proto_ops OPS_V35 = {
 int tuya_frame_size(const uint8_t *in, int len)
 {
 	uint32_t prefix;
-	long size;
+	int size;
 
 	if (!in || len < 4) return 0;
 	prefix = get_be32(in);
 	if (prefix == FRAME_PREFIX) {
 		if (len < FRAME_HDR) return 0;
-		size = (long)get_be32(in + 12) + FRAME_HDR;
+		size = field_len(in + 12, FRAME_HDR, TUYA_MAX_FRAME);
+		if (size < 0) return TUYA_ERR_PROTOCOL;
 		if (size < FRAME_HDR + FRAME_TRAILER) return TUYA_ERR_PROTOCOL;
 	} else if (prefix == V35_PREFIX) {
 		if (len < V35_HDR) return 0;
-		size = (long)get_be32(in + 14) + V35_HDR + V35_TRAILER;
+		size = field_len(in + 14, V35_HDR + V35_TRAILER, TUYA_MAX_FRAME);
+		if (size < 0) return TUYA_ERR_PROTOCOL;
 		if (size < V35_HDR + V35_IV + V35_TAG + V35_TRAILER)
 			return TUYA_ERR_PROTOCOL;
 	} else {
 		return TUYA_ERR_PROTOCOL;
 	}
 	if (size > TUYA_MAX_FRAME) return TUYA_ERR_PROTOCOL;
-	return (int)size;
+	return size;
 }

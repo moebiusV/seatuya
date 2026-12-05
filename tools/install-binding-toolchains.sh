@@ -87,33 +87,56 @@ apt-get install -y \
     r-base-core \
     $dart
 
-# the second tier: every language the distribution packages (the bindings
-# whose toolchain it does not package are kept as they are, not tested)
-apt-get install -y \
+# the second tier: every language the distribution packages.  A release
+# that lacks one of these (Ubuntu 26.04 has no ocaml-nox) skips it, named,
+# and its binding is not tested there.
+second=
+for p in \
     gnat \
     algol68g \
-    chicken-bin libchicken-dev \
-    clojure libjna-java \
+    chicken-bin \
+    libchicken-dev \
+    clojure \
+    libjna-java \
     gnucobol \
-    sbcl cl-cffi \
+    sbcl \
+    cl-cffi \
     crystal \
-    ldc gdc \
-    elixir erlang erlang-dev \
+    ldc \
+    gdc \
+    elixir \
+    erlang \
+    erlang-dev \
     emacs-nox \
     fennel \
     gfortran \
     fp-compiler \
-    gauche gauche-dev \
+    gauche \
+    gauche-dev \
     ghc \
-    guile-3.0 guile-3.0-dev \
+    guile-3.0 \
+    guile-3.0-dev \
     haxe \
     hy \
-    gobjc gnustep-devel \
-    ocaml-nox ocaml-findlib libctypes-ocaml-dev \
+    gobjc \
+    gnustep-devel \
+    ocaml-nox \
+    ocaml-findlib \
+    libctypes-ocaml-dev \
     picolisp \
     swi-prolog-nox \
     racket \
-    tcl tcl-dev \
-    valac
+    tcl \
+    tcl-dev \
+    valac \
+    ; do
+	if apt-cache policy "$p" 2>/dev/null | grep -q 'Candidate: [^(]'; then
+		second="$second $p"
+	else
+		echo "== $p: not in this release; skipped"
+	fi
+done
+# shellcheck disable=SC2086
+apt-get install -y $second
 
 echo "== installed; make check now tests every binding whose toolchain is here"
