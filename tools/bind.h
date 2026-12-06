@@ -48,6 +48,7 @@ int bind_erlhrl(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_crystal(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_pascal(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_vala(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_racket(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_gocb(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ts(struct out *o, const struct api *a, char *err, size_t errlen);
 

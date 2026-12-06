@@ -171,6 +171,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/crystal/Makefile
                  bindings/pascal/Makefile
                  bindings/vala/Makefile
+                 bindings/racket/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

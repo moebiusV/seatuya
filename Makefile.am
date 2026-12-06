@@ -96,7 +96,7 @@ tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
 	tools/out.c tools/out.h tools/bind.c tools/bind.h tools/bind_python.c tools/bind_cpp.c tools/bind_rust.c \
 	tools/bind_ruby.c tools/bind_js.c \
 	tools/bind_java.c tools/bind_csharp.c tools/bind_go.c tools/bind_php.c tools/bind_swift.c tools/bind_lua.c tools/bind_perl.c tools/bind_r.c tools/bind_dart.c tools/bind_ada.c \
-	tools/bind_haskell.c tools/bind_ocaml.c tools/bind_tcl.c tools/bind_guile.c tools/bind_fortran.c tools/bind_d.c tools/bind_cl.c tools/bind_erlang.c tools/bind_crystal.c tools/bind_pascal.c tools/bind_vala.c \
+	tools/bind_haskell.c tools/bind_ocaml.c tools/bind_tcl.c tools/bind_guile.c tools/bind_fortran.c tools/bind_d.c tools/bind_cl.c tools/bind_erlang.c tools/bind_crystal.c tools/bind_pascal.c tools/bind_vala.c tools/bind_racket.c \
 	src/tuya_unquote.c src/tuya_unquote.h
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
@@ -143,6 +143,7 @@ api: tools/genapi
 	    -b crystal=$(srcdir)/bindings/crystal/src/seatuya/lib.cr \
 	    -b pascal=$(srcdir)/bindings/pascal/seatuya_ffi.pas \
 	    -b vala=$(srcdir)/bindings/vala/seatuya-raw.vapi \
+	    -b racket=$(srcdir)/bindings/racket/seatuya/ffi.rkt \
 	    $(srcdir)/api/seatuya.api
 	@echo "wrote include/seatuya.h, src/seatuya.sym and the bindings from api/seatuya.api"
 .PHONY: api

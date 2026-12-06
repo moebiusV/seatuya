@@ -1,0 +1,421 @@
+;; ffi.rkt -- the raw layer of seatuya's Racket binding: the module seatuya/ffi.
+;; Made by tools/genapi from api/seatuya.api (make api): do not edit.
+;; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+;;
+;; Every call of libseatuya (seatuya(3)) under its C name, with the C
+;; types as Racket's FFI spells them: a string is _string/utf-8 (#f is
+;; NULL), a buffer _bytes, a handle a _cpointer/null, an enum an _int with
+;; its members as constants, a callback a _fun type (#f is NULL).  A call
+;; with an output (an argument named out) returns the result and then
+;; the outputs, as values.  Nothing is converted or freed for you: the
+;; idiomatic layer is seatuya.
+
+#lang racket/base
+
+(require ffi/unsafe ffi/unsafe/define)
+
+(provide (except-out (all-defined-out) seatuya-lib define-seatuya))
+
+(define seatuya-lib
+  (ffi-lib (or (getenv "SEATUYA_LIB") "libseatuya") '("2" #f)))
+(define-ffi-definer define-seatuya seatuya-lib)
+
+;; the constants and enum members of seatuya.h
+(define TUYA_OK 0)
+(define TUYA_ERR_INVAL -1)
+(define TUYA_ERR_NOMEM -2)
+(define TUYA_ERR_STATE -3)
+(define TUYA_ERR_RESOLVE -4)
+(define TUYA_ERR_CONNECT -5)
+(define TUYA_ERR_TIMEOUT -6)
+(define TUYA_ERR_IO -7)
+(define TUYA_ERR_PROTOCOL -8)
+(define TUYA_ERR_CRYPTO -9)
+(define TUYA_ERR_SESSION -10)
+(define TUYA_ERR_DEVICE -11)
+(define TUYA_ERR_NOSPACE -12)
+(define TUYA_ERR_AGAIN -13)
+(define TUYA_CMD_UDP 0)
+(define TUYA_CMD_AP_CONFIG 1)
+(define TUYA_CMD_ACTIVE 2)
+(define TUYA_CMD_BIND 3)
+(define TUYA_CMD_RENAME_GW 4)
+(define TUYA_CMD_RENAME_DEVICE 5)
+(define TUYA_CMD_UNBIND 6)
+(define TUYA_CMD_CONTROL 7)
+(define TUYA_CMD_STATUS 8)
+(define TUYA_CMD_HEART_BEAT 9)
+(define TUYA_CMD_DP_QUERY 10)
+(define TUYA_CMD_QUERY_WIFI 11)
+(define TUYA_CMD_TOKEN_BIND 12)
+(define TUYA_CMD_CONTROL_NEW 13)
+(define TUYA_CMD_ENABLE_WIFI 14)
+(define TUYA_CMD_DP_QUERY_NEW 16)
+(define TUYA_CMD_SCENE_EXECUTE 17)
+(define TUYA_CMD_UPDATEDPS 18)
+(define TUYA_CMD_UDP_NEW 19)
+(define TUYA_CMD_AP_CONFIG_NEW 20)
+(define TUYA_CMD_GET_LOCAL_TIME 28)
+(define TUYA_CMD_WEATHER_OPEN 32)
+(define TUYA_CMD_WEATHER_DATA 33)
+(define TUYA_CMD_STATE_UPLOAD_SYN 34)
+(define TUYA_CMD_STATE_UPLOAD_SYN_RECV 35)
+(define TUYA_CMD_HEART_BEAT_STOP 37)
+(define TUYA_CMD_STREAM_TRANS 38)
+(define TUYA_CMD_GET_WIFI_STATUS 43)
+(define TUYA_CMD_WIFI_CONNECT_TEST 44)
+(define TUYA_CMD_GET_MAC 45)
+(define TUYA_CMD_GET_IR_STATUS 46)
+(define TUYA_CMD_IR_TX_RX_TEST 47)
+(define TUYA_CMD_LAN_GW_ACTIVE 240)
+(define TUYA_CMD_LAN_SUB_DEV_REQUEST 241)
+(define TUYA_CMD_LAN_DELETE_SUB_DEV 242)
+(define TUYA_CMD_LAN_REPORT_SUB_DEV 243)
+(define TUYA_CMD_LAN_SCENE 244)
+(define TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG 245)
+(define TUYA_CMD_LAN_PUBLISH_APP_CONFIG 246)
+(define TUYA_CMD_LAN_EXPORT_APP_CONFIG 247)
+(define TUYA_CMD_LAN_PUBLISH_SCENE_PANEL 248)
+(define TUYA_CMD_LAN_REMOVE_GW 249)
+(define TUYA_CMD_LAN_CHECK_GW_UPDATE 250)
+(define TUYA_CMD_LAN_GW_UPDATE 251)
+(define TUYA_CMD_LAN_SET_GW_CHANNEL 252)
+(define TUYA_PROTO_V31 0)
+(define TUYA_PROTO_V33 1)
+(define TUYA_PROTO_V34 2)
+(define TUYA_PROTO_V35 3)
+(define TUYA_SESSION_INVALID 0)
+(define TUYA_SESSION_STARTING 1)
+(define TUYA_SESSION_FINALIZING 2)
+(define TUYA_SESSION_ESTABLISHED 3)
+(define TUYA_SOCK_NO_SUCH_HOST 0)
+(define TUYA_SOCK_NO_SOCK_AVAIL 1)
+(define TUYA_SOCK_FAILED 2)
+(define TUYA_SOCK_DISCONNECTED 3)
+(define TUYA_SOCK_CONNECTING 4)
+(define TUYA_SOCK_CONNECTED 5)
+(define TUYA_SOCK_READY 6)
+(define TUYA_SOCK_RECEIVING 7)
+(define TUYA_DEFAULT_PORT 6668)
+(define TUYA_DEFAULT_RETRY_LIMIT 5)
+(define TUYA_DEFAULT_RETRY_DELAY_MS 100)
+(define TUYA_DEFAULT_TIMEOUT_MS 1000)
+(define TUYA_VAL_NONE 0)
+(define TUYA_VAL_BOOL 1)
+(define TUYA_VAL_INT 2)
+(define TUYA_VAL_STR 3)
+(define TUYA_VAL_JSON 4)
+(define TUYA_VAL_NUMBER 5)
+(define TUYA_MAX_FRAME 4096)
+
+;; the opaque handles and the callbacks
+(define _tuya_device_t (_cpointer/null 'tuya_device_t))
+;; told of each frame sent or received
+(define _tuya_trace_fn (_fun _pointer _int _pointer _int -> _void))
+(define _tuya_conf_t (_cpointer/null 'tuya_conf_t))
+
+;; ---- Version ----
+
+;; the library's version, "0.2.0"
+(define-seatuya tuya_version
+  (_fun -> (result : _string/utf-8)))
+
+;; the ABI generation, raised only when a symbol changes meaning or goes
+(define-seatuya tuya_abi_version
+  (_fun -> (result : _int)))
+
+;; ---- Status codes ----
+
+;; the words for a status code
+(define-seatuya tuya_errstr
+  (_fun (err : _int) -> (result : _string/utf-8)))
+
+;; ---- Rules ----
+
+;; ---- Tuya command types ----
+
+;; ---- Protocol versions ----
+
+;; ---- Session state ----
+
+;; ---- Socket state ----
+
+;; ---- Opaque device handle ----
+
+;; ---- Constants ----
+
+;; ---- Protocol names ----
+
+;; a protocol version from its name, "3.1" to "3.5"
+(define-seatuya tuya_protocol_parse
+  (_fun (s : _string/utf-8) (out : (_ptr o _int)) -> (result : _int) -> (values result out)))
+
+;; the name of a protocol version, "3.3"
+(define-seatuya tuya_protocol_name
+  (_fun (p : _int) -> (result : _string/utf-8)))
+
+;; ---- Handles ----
+
+;; a new handle, not connected, into *out
+(define-seatuya tuya_new
+  (_fun (out : (_ptr o _tuya_device_t)) (version : _string/utf-8) -> (result : _int) -> (values result out)))
+
+;; a new handle into *out, its credentials set, connected and negotiated
+(define-seatuya tuya_open
+  (_fun (out : (_ptr o _tuya_device_t)) (device_id : _string/utf-8) (host : _string/utf-8) (local_key : _string/utf-8) (version : _string/utf-8) -> (result : _int) -> (values result out)))
+
+;; disconnect and free a handle
+(define-seatuya tuya_free
+  (_fun (dev : _tuya_device_t) -> (result : _void)))
+
+;; change the protocol of a handle that is not connected
+(define-seatuya tuya_set_protocol
+  (_fun (dev : _tuya_device_t) (version : _string/utf-8) -> (result : _int)))
+
+;; set the device id and local key
+(define-seatuya tuya_set_credentials
+  (_fun (dev : _tuya_device_t) (device_id : _string/utf-8) (local_key : _string/utf-8) -> (result : _int)))
+
+;; the device id
+(define-seatuya tuya_device_id
+  (_fun (dev : _tuya_device_t) -> (result : _string/utf-8)))
+
+;; the local key
+(define-seatuya tuya_local_key
+  (_fun (dev : _tuya_device_t) -> (result : _string/utf-8)))
+
+;; the host it connects to
+(define-seatuya tuya_host
+  (_fun (dev : _tuya_device_t) -> (result : _string/utf-8)))
+
+;; the protocol version
+(define-seatuya tuya_protocol
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; the state of the session
+(define-seatuya tuya_session
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; the state of the socket
+(define-seatuya tuya_socket
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; the status code of the handle's last failing call, TUYA_OK when it succeeded
+(define-seatuya tuya_errno
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; ---- Connection ----
+
+;; connect to a host and port and negotiate the session
+(define-seatuya tuya_connect
+  (_fun (dev : _tuya_device_t) (host : _string/utf-8) (port : _int) -> (result : _int)))
+
+;; carry on a non-blocking connect
+(define-seatuya tuya_connect_resume
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; close the connection
+(define-seatuya tuya_disconnect
+  (_fun (dev : _tuya_device_t) -> (result : _void)))
+
+;; reconnect to the same host, with a status code
+(define-seatuya tuya_reconnect
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; the socket, for an event loop; -1 when not connected
+(define-seatuya tuya_fd
+  (_fun (dev : _tuya_device_t) -> (result : _intptr)))
+
+;; ---- Timing and retry ----
+
+;; the deadline of a round trip, in milliseconds
+(define-seatuya tuya_set_timeout
+  (_fun (dev : _tuya_device_t) (ms : _int) -> (result : _int)))
+
+;; how often, and how far apart, a failed exchange is retried
+(define-seatuya tuya_set_retry
+  (_fun (dev : _tuya_device_t) (limit : _int) (delay_ms : _int) -> (result : _int)))
+
+;; the deadline of a round trip, in milliseconds
+(define-seatuya tuya_timeout
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; how often a failed exchange is retried
+(define-seatuya tuya_retry_limit
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; the milliseconds between retries
+(define-seatuya tuya_retry_delay
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; non-blocking mode on (1) or off (0)
+(define-seatuya tuya_set_nonblocking
+  (_fun (dev : _tuya_device_t) (enable : _int) -> (result : _int)))
+
+;; ---- device22 ----
+
+;; the data points a device22 status query asks for
+(define-seatuya tuya_set_poll_dps
+  (_fun (dev : _tuya_device_t) (dps : _pointer) (n : _int) -> (result : _int)))
+
+;; poll the data points named (device22 mode), or stop with NULL
+(define-seatuya tuya_set_device22
+  (_fun (dev : _tuya_device_t) (null_dps_json : _string/utf-8) -> (result : _void)))
+
+;; whether device22 mode is on
+(define-seatuya tuya_is_device22
+  (_fun (dev : _tuya_device_t) -> (result : _stdbool)))
+
+;; ---- Data points ----
+
+;; ask the device for its data points and keep them on the handle
+(define-seatuya tuya_refresh
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; a heartbeat: whether the device answers
+(define-seatuya tuya_ping
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; how many data points the handle holds
+(define-seatuya tuya_dp_count
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; the position of data point dp, or -1
+(define-seatuya tuya_dp_index
+  (_fun (dev : _tuya_device_t) (dp : _uint16) -> (result : _int)))
+
+;; the id of the data point at position i
+(define-seatuya tuya_dp_id_at
+  (_fun (dev : _tuya_device_t) (i : _int) -> (result : _uint16)))
+
+;; the kind of the value at position i, enum tuya_value_type
+(define-seatuya tuya_dp_type_at
+  (_fun (dev : _tuya_device_t) (i : _int) -> (result : _int)))
+
+;; the value at position i, a bool or int
+(define-seatuya tuya_dp_int_at
+  (_fun (dev : _tuya_device_t) (i : _int) -> (result : _int)))
+
+;; the value at position i as text
+(define-seatuya tuya_dp_str_at
+  (_fun (dev : _tuya_device_t) (i : _int) -> (result : _string/utf-8)))
+
+;; the data points as the device sent them, JSON
+(define-seatuya tuya_status_json
+  (_fun (dev : _tuya_device_t) -> (result : _string/utf-8)))
+
+;; ---- Writing data points ----
+
+;; open a batch of writes
+(define-seatuya tuya_write_begin
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; add a bool (0 or 1) to the batch
+(define-seatuya tuya_write_bool
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _int) -> (result : _int)))
+
+;; add an integer to the batch
+(define-seatuya tuya_write_int
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _int) -> (result : _int)))
+
+;; add a string to the batch
+(define-seatuya tuya_write_str
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _string/utf-8) -> (result : _int)))
+
+;; add a number with a fraction to the batch
+(define-seatuya tuya_write_double
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _double) -> (result : _int)))
+
+;; send the batch in one frame and keep the answer
+(define-seatuya tuya_write_commit
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; drop the batch
+(define-seatuya tuya_write_abort
+  (_fun (dev : _tuya_device_t) -> (result : _void)))
+
+;; write one bool (0 or 1)
+(define-seatuya tuya_set_bool
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _int) -> (result : _int)))
+
+;; write one integer
+(define-seatuya tuya_set_int
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _int) -> (result : _int)))
+
+;; write one string
+(define-seatuya tuya_set_str
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _string/utf-8) -> (result : _int)))
+
+;; write one number with a fraction
+(define-seatuya tuya_set_double
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _double) -> (result : _int)))
+
+;; ---- Raw frames ----
+
+;; an encrypted frame for a command, into the caller's buffer
+(define-seatuya tuya_frame_build
+  (_fun (dev : _tuya_device_t) (cmd : _int) (payload : _string/utf-8) (out : _bytes) (cap : _int) -> (result : _int)))
+
+;; decrypt a received frame and keep its data points
+(define-seatuya tuya_frame_decode
+  (_fun (dev : _tuya_device_t) (in : _bytes) (len : _int) -> (result : _int)))
+
+;; send bytes as they are
+(define-seatuya tuya_send
+  (_fun (dev : _tuya_device_t) (buf : _bytes) (len : _int) -> (result : _int)))
+
+;; receive what bytes there are
+(define-seatuya tuya_recv
+  (_fun (dev : _tuya_device_t) (buf : _bytes) (cap : _int) -> (result : _int)))
+
+;; receive one whole frame
+(define-seatuya tuya_recv_frame
+  (_fun (dev : _tuya_device_t) (buf : _bytes) (cap : _int) (minsize : _int) -> (result : _int)))
+
+;; 1 when a receive would not wait
+(define-seatuya tuya_readable
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; 1 when a send would not wait
+(define-seatuya tuya_writable
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; a function told of every frame, for debugging
+(define-seatuya tuya_set_trace
+  (_fun (dev : _tuya_device_t) (cb : _tuya_trace_fn) (ctx : _pointer) -> (result : _void)))
+
+;; ---- The handshake, step by step ----
+
+;; connect to a host and port without the handshake
+(define-seatuya tuya_connect_tcp
+  (_fun (dev : _tuya_device_t) (host : _string/utf-8) (port : _int) -> (result : _int)))
+
+;; send the handshake's opening frame
+(define-seatuya tuya_session_begin
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; check the device's answer and send the closing frame
+(define-seatuya tuya_session_end
+  (_fun (dev : _tuya_device_t) (in : _bytes) (len : _int) -> (result : _int)))
+
+;; ---- Configuration files ----
+
+;; read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+(define-seatuya tuya_conf_load
+  (_fun (path : _string/utf-8) -> (result : _tuya_conf_t)))
+
+;; read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+(define-seatuya tuya_conf_load_tinytuya
+  (_fun (path : _string/utf-8) -> (result : _tuya_conf_t)))
+
+;; why the file was not read, or NULL
+(define-seatuya tuya_conf_error
+  (_fun (conf : _tuya_conf_t) -> (result : _string/utf-8)))
+
+;; the value of KEY in [TABLE]
+(define-seatuya tuya_conf_get
+  (_fun (conf : _tuya_conf_t) (table : _string/utf-8) (key : _string/utf-8) -> (result : _string/utf-8)))
+
+;; free the handle
+(define-seatuya tuya_conf_free
+  (_fun (conf : _tuya_conf_t) -> (result : _void)))

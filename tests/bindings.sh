@@ -518,6 +518,17 @@ vala_() {
 }
 lang vala valac vala_
 
+# Racket: the collection compiled (raco make) in a copy, then the test run
+racket_() {
+	rd_=$TMPDIR_BIND/racket
+	rm -rf "$rd_" && mkdir -p "$rd_" || return 1
+	cp -R "$BINDINGS/racket" "$rd_/" && cp "$srcdir/bindings/test_racket.rkt" "$rd_/" || return 1
+	chmod -R u+w "$rd_" || return 1	# a distcheck's sources are read-only
+	(cd "$rd_" && racket -S "$rd_/racket" -l- raco make racket/seatuya/main.rkt test_racket.rkt) || return 1
+	(cd "$rd_" && racket -S "$rd_/racket" test_racket.rkt)
+}
+lang racket racket racket_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

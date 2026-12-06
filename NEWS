@@ -70,11 +70,12 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
   too, with a sealed type for values and for the reasons a call fails.
   Crystal's raw layer is a lib block with the constants in a module.
   Free Pascal's is a unit of cdecl external declarations.  Vala's is a
-  VAPI. Haskell needs GHC alone (foreign import ccall), OCaml ocamlopt
-  alone (C stubs genapi writes), Tcl a stubs- built extension genapi
-  writes, Guile nothing but (system foreign), Fortran nothing but
-  iso_c_binding.  The 53 old bindings, never built or tested, are gone;
-  the other languages come back generated.
+  VAPI. Racket's is a module of _fun types.  Haskell needs GHC alone
+  (foreign import ccall), OCaml ocamlopt alone (C stubs genapi writes),
+  Tcl a stubs- built extension genapi writes, Guile nothing but (system
+  foreign), Fortran nothing but iso_c_binding.  The 53 old bindings,
+  never built or tested, are gone; the other languages come back
+  generated.
 - newLISP: seatuya.lsp wraps the single API; tuya-devices.lsp's classes
   keep their methods and still return the device's answer as JSON.
 - Tests: make check needs no network: a fake device in 3.1 to 3.5
