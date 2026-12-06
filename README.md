@@ -9,6 +9,24 @@ local key) and UDP discovery are done by the example programs that come
 with it, the wizards and `tuyascan`, not by the library; a cloud client
 and discovery in the library are planned.
 
+## The three points
+
+1. **A C library for FFI.**  One flat C ABI (`tuya_*` calls, opaque
+   handles, `int` status codes, C strings, enums) that any language with
+   a foreign-function interface can call; the header and every binding's
+   raw layer are made from one description, `api/seatuya.api`.
+2. **The ISV-300W and sousctl.**  seatuya was built to drive the Inkbird
+   ISV-300W sous vide cooker, and sousctl, a SoX-style controller for it
+   (ramps, holds, a dry run, power off at the end of every chain), is
+   built on it; see "sousctl" below.
+3. **Idiomatic FFI, with newLISP worked through.**  Each language gets a
+   thin layer in its own idiom over the raw one; newLISP, which has no
+   Tuya support of its own, is the worked example: `seatuya.lsp`, device
+   classes, a full wizard and an example program, all in newLISP.
+
+Languages with a binding (each with a test and an example, 32 with
+newLISP): [Ada](bindings/ada/README.md), [C#](bindings/csharp/README.md), [C++](bindings/cpp/README.md), [Clojure](bindings/clojure/README.md), [Common Lisp](bindings/common-lisp/README.md), [Crystal](bindings/crystal/README.md), [D](bindings/d/README.md), [Dart](bindings/dart/README.md), [Elixir](bindings/elixir/README.md), [Erlang](bindings/erlang/README.md), [F#](bindings/fsharp/README.md), [Fortran](bindings/fortran/README.md), [Go](bindings/go/README.md), [Guile](bindings/guile/README.md), [Haskell](bindings/haskell/README.md), [Java](bindings/java/README.md), [JavaScript and TypeScript (Node)](bindings/node/README.md), [Lua](bindings/lua/README.md), [Objective-C](bindings/objc/README.md), [OCaml](bindings/ocaml/README.md), [Pascal](bindings/pascal/README.md), [Perl](bindings/perl/README.md), [PHP](bindings/php/README.md), [Python](bindings/python/README.md), [R](bindings/r/README.md), [Racket](bindings/racket/README.md), [Ruby](bindings/ruby/README.md), [Rust](bindings/rust/README.md), [Scala](bindings/scala/README.md), [Swift](bindings/swift/README.md), [Tcl](bindings/tcl/README.md), [Vala](bindings/vala/README.md), and newLISP (`seatuya.lsp`).
+
 ## Why seatuya?
 
 The Tuya local protocol has been implemented in many languages --
