@@ -170,6 +170,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/scala/Makefile
                  bindings/crystal/Makefile
                  bindings/pascal/Makefile
+                 bindings/vala/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

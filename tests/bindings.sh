@@ -506,6 +506,18 @@ pascal_() {
 }
 lang pascal fpc pascal_
 
+# Vala: the binding and the test compiled with --fatal-warnings (-X -w
+# silences the C compiler on glib's macros in the generated C, not Vala)
+vala_() {
+	vd_=$TMPDIR_BIND/vala
+	rm -rf "$vd_" && mkdir -p "$vd_" || return 1
+	valac --fatal-warnings --pkg gio-2.0 --pkg posix --vapidir="$BINDINGS/vala" --pkg seatuya-raw \
+	    -o "$vd_/test_vala" "$BINDINGS/vala/seatuya.vala" "$srcdir/bindings/test_vala.vala" \
+	    -X -w -X -I"$TMPDIR_BIND/inc" -X -L"$LIBDIR" -X -lseatuya -X -Wl,-rpath,"$LIBDIR" || return 1
+	"$vd_/test_vala"
+}
+lang vala valac vala_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

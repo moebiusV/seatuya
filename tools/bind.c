@@ -45,6 +45,7 @@ static const struct {
 	{ "erlhrl", bind_erlhrl },
 	{ "crystal", bind_crystal },
 	{ "pascal", bind_pascal },
+	{ "vala", bind_vala },
 };
 
 bind_fn
@@ -60,7 +61,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody, haskell, ocaml, ocamlc, tcl, guile, fortran, d, cl, erlnif, erlang, erlhrl, crystal, pascal";
+	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody, haskell, ocaml, ocamlc, tcl, guile, fortran, d, cl, erlnif, erlang, erlhrl, crystal, pascal, vala";
 }
 
 const char *

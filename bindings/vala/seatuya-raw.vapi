@@ -1,0 +1,506 @@
+/* seatuya-raw.vapi -- the raw layer of seatuya's Vala binding: Seatuya.Raw.
+   Made by tools/genapi from api/seatuya.api (make api): do not edit.
+   Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+
+   Every call of libseatuya (seatuya(3)), under its C name without the
+   tuya_ prefix, with the C types as Vala spells them: a string is
+   string?, a handle a pointer to an opaque struct, an enum an int with
+   its members as constants.  Nothing is converted or freed for you:
+   the idiomatic layer is Seatuya, in seatuya.vala.  Link with
+   -lseatuya. */
+
+[CCode (cheader_filename = "seatuya/seatuya.h")]
+namespace Seatuya.Raw {
+	[CCode (cname = "TUYA_OK")]
+	public const int TUYA_OK;
+	[CCode (cname = "TUYA_ERR_INVAL")]
+	public const int TUYA_ERR_INVAL;
+	[CCode (cname = "TUYA_ERR_NOMEM")]
+	public const int TUYA_ERR_NOMEM;
+	[CCode (cname = "TUYA_ERR_STATE")]
+	public const int TUYA_ERR_STATE;
+	[CCode (cname = "TUYA_ERR_RESOLVE")]
+	public const int TUYA_ERR_RESOLVE;
+	[CCode (cname = "TUYA_ERR_CONNECT")]
+	public const int TUYA_ERR_CONNECT;
+	[CCode (cname = "TUYA_ERR_TIMEOUT")]
+	public const int TUYA_ERR_TIMEOUT;
+	[CCode (cname = "TUYA_ERR_IO")]
+	public const int TUYA_ERR_IO;
+	[CCode (cname = "TUYA_ERR_PROTOCOL")]
+	public const int TUYA_ERR_PROTOCOL;
+	[CCode (cname = "TUYA_ERR_CRYPTO")]
+	public const int TUYA_ERR_CRYPTO;
+	[CCode (cname = "TUYA_ERR_SESSION")]
+	public const int TUYA_ERR_SESSION;
+	[CCode (cname = "TUYA_ERR_DEVICE")]
+	public const int TUYA_ERR_DEVICE;
+	[CCode (cname = "TUYA_ERR_NOSPACE")]
+	public const int TUYA_ERR_NOSPACE;
+	[CCode (cname = "TUYA_ERR_AGAIN")]
+	public const int TUYA_ERR_AGAIN;
+	[CCode (cname = "TUYA_CMD_UDP")]
+	public const int TUYA_CMD_UDP;
+	[CCode (cname = "TUYA_CMD_AP_CONFIG")]
+	public const int TUYA_CMD_AP_CONFIG;
+	[CCode (cname = "TUYA_CMD_ACTIVE")]
+	public const int TUYA_CMD_ACTIVE;
+	[CCode (cname = "TUYA_CMD_BIND")]
+	public const int TUYA_CMD_BIND;
+	[CCode (cname = "TUYA_CMD_RENAME_GW")]
+	public const int TUYA_CMD_RENAME_GW;
+	[CCode (cname = "TUYA_CMD_RENAME_DEVICE")]
+	public const int TUYA_CMD_RENAME_DEVICE;
+	[CCode (cname = "TUYA_CMD_UNBIND")]
+	public const int TUYA_CMD_UNBIND;
+	[CCode (cname = "TUYA_CMD_CONTROL")]
+	public const int TUYA_CMD_CONTROL;
+	[CCode (cname = "TUYA_CMD_STATUS")]
+	public const int TUYA_CMD_STATUS;
+	[CCode (cname = "TUYA_CMD_HEART_BEAT")]
+	public const int TUYA_CMD_HEART_BEAT;
+	[CCode (cname = "TUYA_CMD_DP_QUERY")]
+	public const int TUYA_CMD_DP_QUERY;
+	[CCode (cname = "TUYA_CMD_QUERY_WIFI")]
+	public const int TUYA_CMD_QUERY_WIFI;
+	[CCode (cname = "TUYA_CMD_TOKEN_BIND")]
+	public const int TUYA_CMD_TOKEN_BIND;
+	[CCode (cname = "TUYA_CMD_CONTROL_NEW")]
+	public const int TUYA_CMD_CONTROL_NEW;
+	[CCode (cname = "TUYA_CMD_ENABLE_WIFI")]
+	public const int TUYA_CMD_ENABLE_WIFI;
+	[CCode (cname = "TUYA_CMD_DP_QUERY_NEW")]
+	public const int TUYA_CMD_DP_QUERY_NEW;
+	[CCode (cname = "TUYA_CMD_SCENE_EXECUTE")]
+	public const int TUYA_CMD_SCENE_EXECUTE;
+	[CCode (cname = "TUYA_CMD_UPDATEDPS")]
+	public const int TUYA_CMD_UPDATEDPS;
+	[CCode (cname = "TUYA_CMD_UDP_NEW")]
+	public const int TUYA_CMD_UDP_NEW;
+	[CCode (cname = "TUYA_CMD_AP_CONFIG_NEW")]
+	public const int TUYA_CMD_AP_CONFIG_NEW;
+	[CCode (cname = "TUYA_CMD_GET_LOCAL_TIME")]
+	public const int TUYA_CMD_GET_LOCAL_TIME;
+	[CCode (cname = "TUYA_CMD_WEATHER_OPEN")]
+	public const int TUYA_CMD_WEATHER_OPEN;
+	[CCode (cname = "TUYA_CMD_WEATHER_DATA")]
+	public const int TUYA_CMD_WEATHER_DATA;
+	[CCode (cname = "TUYA_CMD_STATE_UPLOAD_SYN")]
+	public const int TUYA_CMD_STATE_UPLOAD_SYN;
+	[CCode (cname = "TUYA_CMD_STATE_UPLOAD_SYN_RECV")]
+	public const int TUYA_CMD_STATE_UPLOAD_SYN_RECV;
+	[CCode (cname = "TUYA_CMD_HEART_BEAT_STOP")]
+	public const int TUYA_CMD_HEART_BEAT_STOP;
+	[CCode (cname = "TUYA_CMD_STREAM_TRANS")]
+	public const int TUYA_CMD_STREAM_TRANS;
+	[CCode (cname = "TUYA_CMD_GET_WIFI_STATUS")]
+	public const int TUYA_CMD_GET_WIFI_STATUS;
+	[CCode (cname = "TUYA_CMD_WIFI_CONNECT_TEST")]
+	public const int TUYA_CMD_WIFI_CONNECT_TEST;
+	[CCode (cname = "TUYA_CMD_GET_MAC")]
+	public const int TUYA_CMD_GET_MAC;
+	[CCode (cname = "TUYA_CMD_GET_IR_STATUS")]
+	public const int TUYA_CMD_GET_IR_STATUS;
+	[CCode (cname = "TUYA_CMD_IR_TX_RX_TEST")]
+	public const int TUYA_CMD_IR_TX_RX_TEST;
+	[CCode (cname = "TUYA_CMD_LAN_GW_ACTIVE")]
+	public const int TUYA_CMD_LAN_GW_ACTIVE;
+	[CCode (cname = "TUYA_CMD_LAN_SUB_DEV_REQUEST")]
+	public const int TUYA_CMD_LAN_SUB_DEV_REQUEST;
+	[CCode (cname = "TUYA_CMD_LAN_DELETE_SUB_DEV")]
+	public const int TUYA_CMD_LAN_DELETE_SUB_DEV;
+	[CCode (cname = "TUYA_CMD_LAN_REPORT_SUB_DEV")]
+	public const int TUYA_CMD_LAN_REPORT_SUB_DEV;
+	[CCode (cname = "TUYA_CMD_LAN_SCENE")]
+	public const int TUYA_CMD_LAN_SCENE;
+	[CCode (cname = "TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG")]
+	public const int TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG;
+	[CCode (cname = "TUYA_CMD_LAN_PUBLISH_APP_CONFIG")]
+	public const int TUYA_CMD_LAN_PUBLISH_APP_CONFIG;
+	[CCode (cname = "TUYA_CMD_LAN_EXPORT_APP_CONFIG")]
+	public const int TUYA_CMD_LAN_EXPORT_APP_CONFIG;
+	[CCode (cname = "TUYA_CMD_LAN_PUBLISH_SCENE_PANEL")]
+	public const int TUYA_CMD_LAN_PUBLISH_SCENE_PANEL;
+	[CCode (cname = "TUYA_CMD_LAN_REMOVE_GW")]
+	public const int TUYA_CMD_LAN_REMOVE_GW;
+	[CCode (cname = "TUYA_CMD_LAN_CHECK_GW_UPDATE")]
+	public const int TUYA_CMD_LAN_CHECK_GW_UPDATE;
+	[CCode (cname = "TUYA_CMD_LAN_GW_UPDATE")]
+	public const int TUYA_CMD_LAN_GW_UPDATE;
+	[CCode (cname = "TUYA_CMD_LAN_SET_GW_CHANNEL")]
+	public const int TUYA_CMD_LAN_SET_GW_CHANNEL;
+	[CCode (cname = "TUYA_PROTO_V31")]
+	public const int TUYA_PROTO_V31;
+	[CCode (cname = "TUYA_PROTO_V33")]
+	public const int TUYA_PROTO_V33;
+	[CCode (cname = "TUYA_PROTO_V34")]
+	public const int TUYA_PROTO_V34;
+	[CCode (cname = "TUYA_PROTO_V35")]
+	public const int TUYA_PROTO_V35;
+	[CCode (cname = "TUYA_SESSION_INVALID")]
+	public const int TUYA_SESSION_INVALID;
+	[CCode (cname = "TUYA_SESSION_STARTING")]
+	public const int TUYA_SESSION_STARTING;
+	[CCode (cname = "TUYA_SESSION_FINALIZING")]
+	public const int TUYA_SESSION_FINALIZING;
+	[CCode (cname = "TUYA_SESSION_ESTABLISHED")]
+	public const int TUYA_SESSION_ESTABLISHED;
+	[CCode (cname = "TUYA_SOCK_NO_SUCH_HOST")]
+	public const int TUYA_SOCK_NO_SUCH_HOST;
+	[CCode (cname = "TUYA_SOCK_NO_SOCK_AVAIL")]
+	public const int TUYA_SOCK_NO_SOCK_AVAIL;
+	[CCode (cname = "TUYA_SOCK_FAILED")]
+	public const int TUYA_SOCK_FAILED;
+	[CCode (cname = "TUYA_SOCK_DISCONNECTED")]
+	public const int TUYA_SOCK_DISCONNECTED;
+	[CCode (cname = "TUYA_SOCK_CONNECTING")]
+	public const int TUYA_SOCK_CONNECTING;
+	[CCode (cname = "TUYA_SOCK_CONNECTED")]
+	public const int TUYA_SOCK_CONNECTED;
+	[CCode (cname = "TUYA_SOCK_READY")]
+	public const int TUYA_SOCK_READY;
+	[CCode (cname = "TUYA_SOCK_RECEIVING")]
+	public const int TUYA_SOCK_RECEIVING;
+	[CCode (cname = "TUYA_DEFAULT_PORT")]
+	public const int TUYA_DEFAULT_PORT;
+	[CCode (cname = "TUYA_DEFAULT_RETRY_LIMIT")]
+	public const int TUYA_DEFAULT_RETRY_LIMIT;
+	[CCode (cname = "TUYA_DEFAULT_RETRY_DELAY_MS")]
+	public const int TUYA_DEFAULT_RETRY_DELAY_MS;
+	[CCode (cname = "TUYA_DEFAULT_TIMEOUT_MS")]
+	public const int TUYA_DEFAULT_TIMEOUT_MS;
+	[CCode (cname = "TUYA_VAL_NONE")]
+	public const int TUYA_VAL_NONE;
+	[CCode (cname = "TUYA_VAL_BOOL")]
+	public const int TUYA_VAL_BOOL;
+	[CCode (cname = "TUYA_VAL_INT")]
+	public const int TUYA_VAL_INT;
+	[CCode (cname = "TUYA_VAL_STR")]
+	public const int TUYA_VAL_STR;
+	[CCode (cname = "TUYA_VAL_JSON")]
+	public const int TUYA_VAL_JSON;
+	[CCode (cname = "TUYA_VAL_NUMBER")]
+	public const int TUYA_VAL_NUMBER;
+	[CCode (cname = "TUYA_MAX_FRAME")]
+	public const int TUYA_MAX_FRAME;
+
+	/* ---- Version ---- */
+
+	/* the library's version, "0.2.0" */
+	[CCode (cname = "tuya_version")]
+	public unowned string? version();
+
+	/* the ABI generation, raised only when a symbol changes meaning or goes */
+	[CCode (cname = "tuya_abi_version")]
+	public int abi_version();
+
+	/* ---- Status codes ---- */
+
+	/* the words for a status code */
+	[CCode (cname = "tuya_errstr")]
+	public unowned string? errstr(int err);
+
+	/* ---- Rules ---- */
+
+	/* ---- Tuya command types ---- */
+
+	/* ---- Protocol versions ---- */
+
+	/* ---- Session state ---- */
+
+	/* ---- Socket state ---- */
+
+	/* ---- Opaque device handle ---- */
+
+	/* an opaque handle */
+	[CCode (cname = "tuya_device_t", has_type_id = false)]
+	public struct DeviceT {
+	}
+
+	/* ---- Constants ---- */
+
+	/* ---- Protocol names ---- */
+
+	/* a protocol version from its name, "3.1" to "3.5" */
+	[CCode (cname = "tuya_protocol_parse")]
+	public int protocol_parse(string? s, int* @out);
+
+	/* the name of a protocol version, "3.3" */
+	[CCode (cname = "tuya_protocol_name")]
+	public unowned string? protocol_name(int p);
+
+	/* ---- Handles ---- */
+
+	/* a new handle, not connected, into *out */
+	[CCode (cname = "tuya_new")]
+	public int @new(DeviceT** @out, string? version);
+
+	/* a new handle into *out, its credentials set, connected and negotiated */
+	[CCode (cname = "tuya_open")]
+	public int open(DeviceT** @out, string? device_id, string? host, string? local_key, string? version);
+
+	/* disconnect and free a handle */
+	[CCode (cname = "tuya_free")]
+	public void free(DeviceT* dev);
+
+	/* change the protocol of a handle that is not connected */
+	[CCode (cname = "tuya_set_protocol")]
+	public int set_protocol(DeviceT* dev, string? version);
+
+	/* set the device id and local key */
+	[CCode (cname = "tuya_set_credentials")]
+	public int set_credentials(DeviceT* dev, string? device_id, string? local_key);
+
+	/* the device id */
+	[CCode (cname = "tuya_device_id")]
+	public unowned string? device_id(DeviceT* dev);
+
+	/* the local key */
+	[CCode (cname = "tuya_local_key")]
+	public unowned string? local_key(DeviceT* dev);
+
+	/* the host it connects to */
+	[CCode (cname = "tuya_host")]
+	public unowned string? host(DeviceT* dev);
+
+	/* the protocol version */
+	[CCode (cname = "tuya_protocol")]
+	public int protocol(DeviceT* dev);
+
+	/* the state of the session */
+	[CCode (cname = "tuya_session")]
+	public int session(DeviceT* dev);
+
+	/* the state of the socket */
+	[CCode (cname = "tuya_socket")]
+	public int socket(DeviceT* dev);
+
+	/* the status code of the handle's last failing call, TUYA_OK when it succeeded */
+	[CCode (cname = "tuya_errno")]
+	public int errno(DeviceT* dev);
+
+	/* ---- Connection ---- */
+
+	/* connect to a host and port and negotiate the session */
+	[CCode (cname = "tuya_connect")]
+	public int connect(DeviceT* dev, string? host, int port);
+
+	/* carry on a non-blocking connect */
+	[CCode (cname = "tuya_connect_resume")]
+	public int connect_resume(DeviceT* dev);
+
+	/* close the connection */
+	[CCode (cname = "tuya_disconnect")]
+	public void disconnect(DeviceT* dev);
+
+	/* reconnect to the same host, with a status code */
+	[CCode (cname = "tuya_reconnect")]
+	public int reconnect(DeviceT* dev);
+
+	/* the socket, for an event loop; -1 when not connected */
+	[CCode (cname = "tuya_fd")]
+	public ssize_t fd(DeviceT* dev);
+
+	/* ---- Timing and retry ---- */
+
+	/* the deadline of a round trip, in milliseconds */
+	[CCode (cname = "tuya_set_timeout")]
+	public int set_timeout(DeviceT* dev, int ms);
+
+	/* how often, and how far apart, a failed exchange is retried */
+	[CCode (cname = "tuya_set_retry")]
+	public int set_retry(DeviceT* dev, int limit, int delay_ms);
+
+	/* the deadline of a round trip, in milliseconds */
+	[CCode (cname = "tuya_timeout")]
+	public int timeout(DeviceT* dev);
+
+	/* how often a failed exchange is retried */
+	[CCode (cname = "tuya_retry_limit")]
+	public int retry_limit(DeviceT* dev);
+
+	/* the milliseconds between retries */
+	[CCode (cname = "tuya_retry_delay")]
+	public int retry_delay(DeviceT* dev);
+
+	/* non-blocking mode on (1) or off (0) */
+	[CCode (cname = "tuya_set_nonblocking")]
+	public int set_nonblocking(DeviceT* dev, int enable);
+
+	/* ---- device22 ---- */
+
+	/* the data points a device22 status query asks for */
+	[CCode (cname = "tuya_set_poll_dps")]
+	public int set_poll_dps(DeviceT* dev, uint16* dps, int n);
+
+	/* poll the data points named (device22 mode), or stop with NULL */
+	[CCode (cname = "tuya_set_device22")]
+	public void set_device22(DeviceT* dev, string? null_dps_json);
+
+	/* whether device22 mode is on */
+	[CCode (cname = "tuya_is_device22")]
+	public bool is_device22(DeviceT* dev);
+
+	/* ---- Data points ---- */
+
+	/* ask the device for its data points and keep them on the handle */
+	[CCode (cname = "tuya_refresh")]
+	public int refresh(DeviceT* dev);
+
+	/* a heartbeat: whether the device answers */
+	[CCode (cname = "tuya_ping")]
+	public int ping(DeviceT* dev);
+
+	/* how many data points the handle holds */
+	[CCode (cname = "tuya_dp_count")]
+	public int dp_count(DeviceT* dev);
+
+	/* the position of data point dp, or -1 */
+	[CCode (cname = "tuya_dp_index")]
+	public int dp_index(DeviceT* dev, uint16 dp);
+
+	/* the id of the data point at position i */
+	[CCode (cname = "tuya_dp_id_at")]
+	public uint16 dp_id_at(DeviceT* dev, int i);
+
+	/* the kind of the value at position i, enum tuya_value_type */
+	[CCode (cname = "tuya_dp_type_at")]
+	public int dp_type_at(DeviceT* dev, int i);
+
+	/* the value at position i, a bool or int */
+	[CCode (cname = "tuya_dp_int_at")]
+	public int dp_int_at(DeviceT* dev, int i);
+
+	/* the value at position i as text */
+	[CCode (cname = "tuya_dp_str_at")]
+	public unowned string? dp_str_at(DeviceT* dev, int i);
+
+	/* the data points as the device sent them, JSON */
+	[CCode (cname = "tuya_status_json")]
+	public unowned string? status_json(DeviceT* dev);
+
+	/* ---- Writing data points ---- */
+
+	/* open a batch of writes */
+	[CCode (cname = "tuya_write_begin")]
+	public int write_begin(DeviceT* dev);
+
+	/* add a bool (0 or 1) to the batch */
+	[CCode (cname = "tuya_write_bool")]
+	public int write_bool(DeviceT* dev, uint16 dp, int @value);
+
+	/* add an integer to the batch */
+	[CCode (cname = "tuya_write_int")]
+	public int write_int(DeviceT* dev, uint16 dp, int @value);
+
+	/* add a string to the batch */
+	[CCode (cname = "tuya_write_str")]
+	public int write_str(DeviceT* dev, uint16 dp, string? @value);
+
+	/* add a number with a fraction to the batch */
+	[CCode (cname = "tuya_write_double")]
+	public int write_double(DeviceT* dev, uint16 dp, double @value);
+
+	/* send the batch in one frame and keep the answer */
+	[CCode (cname = "tuya_write_commit")]
+	public int write_commit(DeviceT* dev);
+
+	/* drop the batch */
+	[CCode (cname = "tuya_write_abort")]
+	public void write_abort(DeviceT* dev);
+
+	/* write one bool (0 or 1) */
+	[CCode (cname = "tuya_set_bool")]
+	public int set_bool(DeviceT* dev, uint16 dp, int @value);
+
+	/* write one integer */
+	[CCode (cname = "tuya_set_int")]
+	public int set_int(DeviceT* dev, uint16 dp, int @value);
+
+	/* write one string */
+	[CCode (cname = "tuya_set_str")]
+	public int set_str(DeviceT* dev, uint16 dp, string? @value);
+
+	/* write one number with a fraction */
+	[CCode (cname = "tuya_set_double")]
+	public int set_double(DeviceT* dev, uint16 dp, double @value);
+
+	/* ---- Raw frames ---- */
+
+	/* an encrypted frame for a command, into the caller's buffer */
+	[CCode (cname = "tuya_frame_build")]
+	public int frame_build(DeviceT* dev, int cmd, string? payload, uint8* @out, int cap);
+
+	/* decrypt a received frame and keep its data points */
+	[CCode (cname = "tuya_frame_decode")]
+	public int frame_decode(DeviceT* dev, uint8* @in, int len);
+
+	/* send bytes as they are */
+	[CCode (cname = "tuya_send")]
+	public int send(DeviceT* dev, uint8* buf, int len);
+
+	/* receive what bytes there are */
+	[CCode (cname = "tuya_recv")]
+	public int recv(DeviceT* dev, uint8* buf, int cap);
+
+	/* receive one whole frame */
+	[CCode (cname = "tuya_recv_frame")]
+	public int recv_frame(DeviceT* dev, uint8* buf, int cap, int minsize);
+
+	/* 1 when a receive would not wait */
+	[CCode (cname = "tuya_readable")]
+	public int readable(DeviceT* dev);
+
+	/* 1 when a send would not wait */
+	[CCode (cname = "tuya_writable")]
+	public int writable(DeviceT* dev);
+
+	/* told of each frame sent or received */
+	[CCode (cname = "tuya_trace_fn", has_target = false)]
+	public delegate void TraceFn(void* ctx, int tx, uint8* buf, int len);
+
+	/* a function told of every frame, for debugging */
+	[CCode (cname = "tuya_set_trace")]
+	public void set_trace(DeviceT* dev, TraceFn? cb, void* ctx);
+
+	/* ---- The handshake, step by step ---- */
+
+	/* connect to a host and port without the handshake */
+	[CCode (cname = "tuya_connect_tcp")]
+	public int connect_tcp(DeviceT* dev, string? host, int port);
+
+	/* send the handshake's opening frame */
+	[CCode (cname = "tuya_session_begin")]
+	public int session_begin(DeviceT* dev);
+
+	/* check the device's answer and send the closing frame */
+	[CCode (cname = "tuya_session_end")]
+	public int session_end(DeviceT* dev, uint8* @in, int len);
+
+	/* ---- Configuration files ---- */
+
+	/* an opaque handle */
+	[CCode (cname = "tuya_conf_t", has_type_id = false)]
+	public struct ConfT {
+	}
+
+	/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
+	[CCode (cname = "tuya_conf_load")]
+	public ConfT* conf_load(string? path);
+
+	/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
+	[CCode (cname = "tuya_conf_load_tinytuya")]
+	public ConfT* conf_load_tinytuya(string? path);
+
+	/* why the file was not read, or NULL */
+	[CCode (cname = "tuya_conf_error")]
+	public unowned string? conf_error(ConfT* conf);
+
+	/* the value of KEY in [TABLE] */
+	[CCode (cname = "tuya_conf_get")]
+	public unowned string? conf_get(ConfT* conf, string? table, string? key);
+
+	/* free the handle */
+	[CCode (cname = "tuya_conf_free")]
+	public void conf_free(ConfT* conf);
+}
