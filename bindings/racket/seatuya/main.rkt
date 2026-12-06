@@ -37,7 +37,7 @@
 (struct exn:fail:seatuya:config exn:fail ())
 
 ;; a device and a configuration: the handle, #f once closed
-(struct device ([h #:mutable] [tracer #:mutable]))
+(struct device ([h #:mutable] [tracer #:mutable] lock))
 (struct config ([c #:mutable]))
 
 (provide (struct-out json)
@@ -119,9 +119,16 @@
 ;; ---- devices
 
 (define (wrap h)
-  (define d (device h #f))
+  (define d (device h #f (make-semaphore 1)))
   (register-finalizer d device-close!)
   d)
+
+;; A handle is not thread-safe (seatuya.h, rule 5): one thread at a time
+;; on it, and never a call racing with the closing of it.  Every operation
+;; on a device holds its semaphore, so two Racket threads share one safely.
+;; A trace procedure runs inside a call, so it must not use the device.
+(define-syntax-rule (locked d body ...)
+  (call-with-semaphore (device-lock d) (lambda () body ...)))
 
 (define (live d)
   (or (device-h d) (fail TUYA_ERR_STATE "the device is closed")))
@@ -155,35 +162,38 @@
 
 ;; closes the device; it may be called more than once
 (define (device-close! d)
-  (define h (device-h d))
-  (when h
-    (tuya_set_trace h #f #f)
-    (tuya_free h)
-    (set-device-h! d #f))
-  (set-device-tracer! d #f))
+  (locked d
+    (define h (device-h d))
+    (when h
+      (tuya_set_trace h #f #f)
+      (tuya_free h)
+      (set-device-h! d #f))
+    (set-device-tracer! d #f)))
 
 (define (device-closed? d) (not (device-h d)))
 (define (device-handle d) (live d))
 
-(define (device-reconnect! d) (check (tuya_reconnect (live d)) "reconnect") (void))
-(define (device-disconnect! d) (tuya_disconnect (live d)) (void))
+(define (device-reconnect! d) (locked d (check (tuya_reconnect (live d)) "reconnect") (void)))
+(define (device-disconnect! d) (locked d (tuya_disconnect (live d)) (void)))
 
 (define (text-of rc s) (or s ""))   ; the library gives "" when absent
 
 (define (device-id d)
-  (let ([h (device-h d)]) (if h (call-with-values (lambda () (tuya_device_id h)) text-of) "")))
+  (locked d (let ([h (device-h d)]) (if h (call-with-values (lambda () (tuya_device_id h)) text-of) ""))))
 (define (device-host d)
-  (let ([h (device-h d)]) (if h (call-with-values (lambda () (tuya_host h)) text-of) "")))
+  (locked d (let ([h (device-h d)]) (if h (call-with-values (lambda () (tuya_host h)) text-of) ""))))
 (define (device-protocol d)
-  (let ([h (device-h d)])
-    (if h (call-with-values (lambda () (tuya_protocol_name (tuya_protocol h))) text-of) "")))
-(define (device-session d) (let ([h (device-h d)]) (if h (tuya_session h) -1)))
-(define (device-connected? d) (let ([h (device-h d)]) (and h (>= (tuya_fd h) 0))))
+  (locked d
+    (let ([h (device-h d)])
+      (if h (call-with-values (lambda () (tuya_protocol_name (tuya_protocol h))) text-of) ""))))
+(define (device-session d) (locked d (let ([h (device-h d)]) (if h (tuya_session h) -1))))
+(define (device-connected? d) (locked d (let ([h (device-h d)]) (and h (>= (tuya_fd h) 0)))))
 (define (device-established? d) (= (device-session d) TUYA_SESSION_ESTABLISHED))
 (define (device-status-json d)
-  (let ([h (device-h d)])
-    (and h (call-with-values (lambda () (tuya_status_json h))
-                             (lambda (rc s) (and (= rc TUYA_OK) s))))))
+  (locked d
+    (let ([h (device-h d)])
+      (and h (call-with-values (lambda () (tuya_status_json h))
+                               (lambda (rc s) (and (= rc TUYA_OK) s)))))))
 
 ;; the value at position I as text
 (define (dp-str h i) (call-with-values (lambda () (tuya_dp_str_at h i)) text-of))
@@ -211,29 +221,34 @@
         [else (values #f #f)]))
 
 ;; the data points the last exchange left, by number
-(define (device-dps d)
-  (define h (live d))
+(define (dps-of h)
   (for/fold ([m (hasheqv)]) ([i (in-range (tuya_dp_count h))])
     (define-values (v ok) (value-at h i))
     (if ok (hash-set m (tuya_dp_id_at h i) v) m)))
+(define (device-dps d) (locked d (dps-of (live d))))
 
 ;; asks the device for its data points
 (define (device-refresh! d)
-  (check (tuya_refresh (live d)) "refresh")
-  (device-dps d))
+  (locked d
+    (define h (live d))
+    (check (tuya_refresh h) "refresh")
+    (dps-of h)))
 
 ;; one data point's value, or DEFAULT (#f) when the device has none
 (define (device-ref d dp [default #f])
-  (define h (live d))
-  (define i (tuya_dp_index h dp))
-  (if (< i 0)
-      default
-      (let-values ([(v ok) (value-at h i)]) (if ok v default))))
+  (locked d
+    (define h (live d))
+    (define i (tuya_dp_index h dp))
+    (if (< i 0)
+        default
+        (let-values ([(v ok) (value-at h i)]) (if ok v default)))))
 
 (define (device-set! d dp v) (device-write! d (list (cons dp v))))
 
 ;; writes data points in one frame, in the order of their numbers
 (define (device-write! d values)
+  (locked d (device-write!/locked d values)))
+(define (device-write!/locked d values)
   (define h (live d))
   (define sorted
     (sort (if (hash? values) (hash->list values) values) < #:key car))
@@ -253,35 +268,37 @@
   (void))
 
 ;; sends a heartbeat and waits for its answer
-(define (device-ping! d) (check (tuya_ping (live d)) "ping") (void))
+(define (device-ping! d) (locked d (check (tuya_ping (live d)) "ping") (void)))
 
 ;; ---- frames and bytes (the lower layers)
 
 ;; an encrypted frame for CMD (a TUYA_CMD_* value), with PAYLOAD (#f: the command's own)
 (define (device-frame-build d cmd [payload #f])
   (define buf (make-bytes TUYA_MAX_FRAME))
-  (define n (check (tuya_frame_build (live d) cmd (c-str payload) buf (bytes-length buf))
-                   "frame_build"))
+  (define n (locked d (check (tuya_frame_build (live d) cmd (c-str payload) buf (bytes-length buf))
+                             "frame_build")))
   (subbytes buf 0 n))
 
 ;; decrypts a received frame and keeps its data points
 (define (device-frame-decode! d frame)
-  (check (tuya_frame_decode (live d) frame (bytes-length frame)) "frame_decode")
+  (locked d (check (tuya_frame_decode (live d) frame (bytes-length frame)) "frame_decode"))
   (void))
 
 ;; sends bytes as they are; how many were sent
 (define (device-send-raw! d bs)
-  (check (tuya_send (live d) bs (bytes-length bs)) "send_raw"))
+  (locked d (check (tuya_send (live d) bs (bytes-length bs)) "send_raw")))
 
 ;; receives one whole frame, of MIN-SIZE bytes at least
 (define (device-recv-frame! d [min-size 0])
   (define buf (make-bytes TUYA_MAX_FRAME))
-  (define n (check (tuya_recv_frame (live d) buf (bytes-length buf) min-size) "recv_frame"))
+  (define n (locked d (check (tuya_recv_frame (live d) buf (bytes-length buf) min-size) "recv_frame")))
   (subbytes buf 0 n))
 
 ;; calls PROC (sent? frame) for every frame sent or received; #f stops it.  An
 ;; error in PROC goes no further.
 (define (device-trace! d proc)
+  (locked d (device-trace!/locked d proc)))
+(define (device-trace!/locked d proc)
   (define h (live d))
   (cond
     [proc

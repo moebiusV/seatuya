@@ -1,6 +1,18 @@
 seatuya ChangeLog.  Each change in detail is in the git log; this file
 keeps the notes written as the work went, newest first.
 
+2026-12-06  David Walther
+
+	* int status codes, not NULL, and no double (POLICIES 3.2, 3.3): see
+	  NEWS.  TUYA_ERR_ABSENT; the string getters and the conf calls give
+	  their strings and handles through outputs; tuya_write_number and
+	  tuya_set_number replace the double calls.  Every writer and binding
+	  ported; tools/genapi takes 64 -b options (it stopped at 32).
+	* Rust: Device::handle() is the unsafe raw_handle(); a panic in a trace
+	  closure is caught instead of unwinding into C.  Racket: every device
+	  operation holds the device's semaphore, so two threads share one
+	  device safely (a handle is not thread-safe: seatuya.h, rule 5).
+
 2026-12-03 to 2026-12-04  David Walther
 
 	The steps from seatuya 0.1.0 (C over tuyapp) to 0.2.0 (C alone, one

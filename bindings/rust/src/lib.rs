@@ -178,7 +178,9 @@ pub struct Device {
 unsafe extern "C" fn trampoline(ctx: *mut c_void, tx: c_int, buf: *const c_uchar, len: c_int) {
     if ctx.is_null() || buf.is_null() || len < 0 { return; }
     let f = &mut *(ctx as *mut TraceFn);
-    f(tx != 0, std::slice::from_raw_parts(buf, len as usize));
+    let frame = std::slice::from_raw_parts(buf, len as usize);
+    // a panic must not unwind into C: it ends the trace call, nothing more
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(tx != 0, frame)));
 }
 
 impl Device {
@@ -369,7 +371,12 @@ impl Device {
     }
 
     /// The raw handle, for seatuya::sys's calls: the layers stay open.
-    pub fn handle(&self) -> *mut sys::tuya_device_t { self.handle }
+    ///
+    /// # Safety
+    /// The pointer belongs to this Device and is freed when it is dropped;
+    /// it must not be used after that, on two threads at once, or to free
+    /// or reconfigure what the Device keeps (its trace, its strings).
+    pub unsafe fn raw_handle(&self) -> *mut sys::tuya_device_t { self.handle }
 
     /// The library's version, "0.2.0".
     pub fn version() -> String {

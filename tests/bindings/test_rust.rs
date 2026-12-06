@@ -82,6 +82,11 @@ fn main() {
             d.ping().unwrap();
             check(&format!("{} trace: the heartbeat out, its answer in", v),
                   seen.borrow().clone(), vec![(true, true), (false, true)]);
+            let mut d = d;
+            // a panic in the trace must not unwind into C: the call goes on
+            d.trace(Some(Box::new(|_, _| panic!("a trace that panics"))));
+            check(&format!("{} a panicking trace does not stop the call", v), d.ping().is_ok(), true);
+            d.trace(None);
             let fr = d.frame_build(Command::DpQuery, None).unwrap();
             d.send_raw(&fr).unwrap();
             d.frame_decode(&d.recv_frame(30).unwrap()).unwrap();
@@ -105,10 +110,10 @@ fn main() {
         let d = Device::new(Protocol::V35).unwrap();
         d.credentials(DEV, KEY).unwrap();
         let host = std::ffi::CString::new("127.0.0.1").unwrap();
-        check("hs connect_tcp", unsafe { sys::tuya_connect_tcp(d.handle(), host.as_ptr(), 0) }, 0);
-        check("hs session_begin", unsafe { sys::tuya_session_begin(d.handle()) }, 0);
+        check("hs connect_tcp", unsafe { sys::tuya_connect_tcp(d.raw_handle(), host.as_ptr(), 0) }, 0);
+        check("hs session_begin", unsafe { sys::tuya_session_begin(d.raw_handle()) }, 0);
         let fr = d.recv_frame(0).unwrap();
-        check("hs session_end", unsafe { sys::tuya_session_end(d.handle(), fr.as_ptr(), fr.len() as i32) }, 0);
+        check("hs session_end", unsafe { sys::tuya_session_end(d.raw_handle(), fr.as_ptr(), fr.len() as i32) }, 0);
         check("hs established", d.session(), SessionState::Established);
         stop(f);
     }

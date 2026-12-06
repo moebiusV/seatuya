@@ -38,7 +38,9 @@ gives a `StatusError`, whose `code()` is the `TUYA_ERR_*` status
 (`err()` the same as a `sys::Err`); it converts into `seatuya::Error`, so
 `?` works in either.  The lower layers stay open: `frame_build`,
 `send_raw`, `recv_frame`, `frame_decode` and `trace` on the same device,
-and `handle()` for any call of `seatuya::sys`.
+and the `unsafe` `raw_handle()` for any call of `seatuya::sys` (the caller keeps the
+pointer to the Device's lifetime and to one thread; a `Device` is neither `Send` nor `Sync`).
+A panic in a trace closure is caught: it ends that trace call and never unwinds into C.
 
 ## Tests
 

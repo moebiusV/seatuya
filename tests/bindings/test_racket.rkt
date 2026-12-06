@@ -86,6 +86,13 @@
   (check (name "status_json") (and (regexp-match? #rx"\"world\"" (device-status-json d)) #t) #t)
   (device-set! d 1 #f)
   (device-set! d 2 7)
+  ;; two threads on one device: each call holds the device's lock
+  (let* ([n 0]
+         [work (lambda () (for ([i (in-range 10)]) (device-ping! d) (set! n (add1 n))))]
+         [t1 (thread work)] [t2 (thread work)])
+    (thread-wait t1)
+    (thread-wait t2)
+    (check (name "two threads, twenty pings") n 20))
   (device-close! d)
   (device-close! d)
   (check (name "closed")
