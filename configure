@@ -5068,7 +5068,7 @@ else
 fi
 
 # NetBSD's libtool does not apply -export-symbols; its GNU ld takes a version script
- if case $host_os in netbsd*) test "x$with_gnu_ld" = "xyes";; *) false;; esac; then
+ if case $host_os in netbsd*) true;; *) false;; esac; then
   NETBSD_VERSION_SCRIPT_TRUE=
   NETBSD_VERSION_SCRIPT_FALSE='#'
 else

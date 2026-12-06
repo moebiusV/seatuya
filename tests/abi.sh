@@ -25,6 +25,12 @@ resolve_lib() {
 	return 1
 }
 lib=$(resolve_lib "$lib") || { echo "abi.sh: no shared library (a static build)"; exit 77; }
+# the C compiler: CC, else the first of cc, gcc, clang there is (not every system has "cc")
+if [ -z "$CC" ]; then
+	for c in cc gcc clang; do
+		command -v "$c" > /dev/null 2>&1 && { CC=$c; break; }
+	done
+fi
 : "${CC:=cc}"
 command -v nm > /dev/null 2>&1 || { echo "abi.sh: no nm"; exit 77; }
 

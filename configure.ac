@@ -46,7 +46,7 @@ AM_CONDITIONAL([CORE_VAR_HAIKU], [test "x$core_var" = "xhaiku"])
 AM_CONDITIONAL([CORE_VAR_QNX], [test "x$core_var" = "xqnx"])
 AM_CONDITIONAL([CORE_VAR_POSIX], [test "x$core_var" = "xposix"])
 # NetBSD's libtool does not apply -export-symbols; its GNU ld takes a version script
-AM_CONDITIONAL([NETBSD_VERSION_SCRIPT], [case $host_os in netbsd*) test "x$with_gnu_ld" = "xyes";; *) false;; esac])
+AM_CONDITIONAL([NETBSD_VERSION_SCRIPT], [case $host_os in netbsd*) true;; *) false;; esac])
 # for make fuzz, which compiles the core's sources itself (tests/Makefile.am)
 AC_SUBST([core_var])
 # CLOCK_MONOTONIC may need -lrt on older systems; sockets need more on some
