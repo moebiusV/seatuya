@@ -127,6 +127,27 @@
     (TuyaDevice:cloud-cmd id (list (list (string dp) val)))
     (answer (tuya:set-dp handle dp val))))
 
+(define (TuyaDevice:set-multiple-values pairs)
+  "tinytuya's set_multiple_values: write ((dp value) ...) in ONE frame, each
+   value by its type (true/nil a bool, an integer, a string, a float).
+   The device's answer (JSON), or nil."
+  (if cloud?
+    (TuyaDevice:cloud-cmd id (map (fn (p) (list (string (p 0)) (p 1))) pairs))
+    (answer (tuya:write handle pairs))))
+
+(define (TuyaDevice:set-timer secs (dp 0))
+  "tinytuya's set_timer: start the countdown of SECS seconds.  DP 0 (the
+   default) finds the countdown's data point as tinytuya does: 9 when the
+   device reports it, else 10.  The device's answer (JSON), or nil."
+  (let (target dp)
+    (when (= dp 0)
+      (let (resp (status))
+        (when resp
+          (let (dps (lookup "dps" (json-parse resp)))
+            (cond ((and dps (lookup "9" dps)) (set 'target 9))
+                  ((and dps (lookup "10" dps)) (set 'target 10)))))))
+    (if (= target 0) nil (set-value target secs))))
+
 (define (TuyaDevice:status)
   (if cloud?
     (let (resp (TuyaDevice:cloud-cmd id nil))
@@ -426,6 +447,11 @@
 (define (ThermostatDevice:set-temperature temp)
   "Set target temperature.  Multiplied by temp-scale before sending."
   (set-value dp-target (int (round (mul temp temp-scale) 0))))
+
+(define (ThermostatDevice:set-temperature-f deg-f)
+  "Set the target temperature given in degrees Fahrenheit: converted to
+   Celsius, then sent as set-temperature sends it."
+  (set-temperature (div (mul (sub deg-f 32) 5) 9)))
 
 (define (ThermostatDevice:set-mode mode)
   "Set mode: \"heat\", \"cool\", \"auto\", or \"off\"."

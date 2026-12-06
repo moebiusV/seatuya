@@ -24,7 +24,7 @@
 (dolist (v '("3.3" "3.5"))
   (let (L (string "devices-fake-" v ".log"))
     (let (pid (process (string "./fakedev -v " v " -k " KEY " -i " DEV " -l " L
-                               " -t 60 -s {\"1\":false,\"2\":-5,\"3\":\"hello\"}"))
+                               " -t 60 -s {\"1\":false,\"2\":-5,\"3\":\"hello\",\"9\":0}"))
           made nil)
       ; the constructor connects: try it until the fake listens (5 s at most)
       ; (a refused connect is a throw, which catch also returns true for)
@@ -41,6 +41,8 @@
       (check (string v " status after") (has (d:status) "\"world\"") true)
       (check (string v " reconnect") (d:reconnect) true)
       (check (string v " status after reconnect") (has (d:status) "450") true)
+      (check (string v " set-multiple-values") (has (d:set-multiple-values '((2 460) (3 "multi"))) "multi") true)
+      (check (string v " set-timer finds dp 9") (has (d:set-timer 90) "\"9\":90") true)
       (d:destroy)
       (check (string v " destroyed") d:handle nil)
       (d:destroy)
@@ -49,7 +51,8 @@
     (sleep 200)
     (let (got (filter (fn (l) (find "CONTROL" l)) (parse (read-file L) "\n")))
       (check (string v " what the device received") got
-             '("1 CONTROL 1=true" "1 CONTROL 2=450" "1 CONTROL 3=\"world\"" "1 CONTROL 1=false")))
+             '("1 CONTROL 1=true" "1 CONTROL 2=450" "1 CONTROL 3=\"world\"" "1 CONTROL 1=false"
+               "2 CONTROL 2=460 3=\"multi\"" "2 CONTROL 9=90")))
     (delete-file L)))
 
 (println failed " failed")
