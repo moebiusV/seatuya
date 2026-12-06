@@ -1,0 +1,28 @@
+# Template file for 'seatuya' (Void Linux xbps-src)
+pkgname=seatuya
+version=0.2.0
+revision=1
+build_style=gnu-configure
+hostmakedepends="autoconf automake libtool"
+short_desc="C library for local Tuya device communication"
+maintainer="MAINTAINER_NAME <MAINTAINER_EMAIL>"
+license="ISC, MIT, Unlicense"
+homepage="https://github.com/MAINTAINER/seatuya"
+distfiles="${homepage}/releases/download/v${version}/${pkgname}-${version}.tar.gz"
+checksum=0000000000000000000000000000000000000000000000000000000000000000
+
+post_install() {
+	vlicense COPYING
+}
+
+seatuya-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/share/man/man3
+		vmove usr/share/man/man5
+		vmove usr/share/seatuya
+	}
+}

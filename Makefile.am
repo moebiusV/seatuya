@@ -64,6 +64,12 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES \
 	dist/debian/libseatuya0.install \
 	dist/debian/libseatuya-dev.install \
 	dist/arch/PKGBUILD \
+	dist/void/template \
+	dist/homebrew/seatuya.rb \
+	dist/dragonfly/Makefile \
+	dist/dragonfly/distinfo \
+	dist/dragonfly/pkg-descr \
+	dist/dragonfly/pkg-plist \
 	dist/alpine/APKBUILD \
 	dist/freebsd/Makefile \
 	dist/freebsd/pkg-descr \

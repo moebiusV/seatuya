@@ -1,0 +1,8 @@
+include/seatuya/seatuya.h
+lib/libseatuya.so
+lib/libseatuya.so.2
+lib/libseatuya.so.2.0.0
+man/man3/seatuya.3.gz
+man/man5/seatuya.api.5.gz
+man/man5/seatuya.conf.5.gz
+man/man5/tinytuya.json.5.gz

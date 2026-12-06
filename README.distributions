@@ -148,6 +148,44 @@ NetBSD
   Build:  bmake install (in a pkgsrc tree)
   Submit: Send a diff to pkgsrc-wip or the pkgsrc-changes list
 
+Void Linux
+----------
+
+  Files:  dist/void/template
+
+  Customize:
+    - maintainer line
+    - homepage and distfiles URL
+    - checksum (xbps-src fills it with `xgensum`)
+
+  Build:  ./xbps-src pkg seatuya (in a void-packages tree)
+  Submit: Open a pull request against void-linux/void-packages
+
+Homebrew (macOS and Linux)
+--------------------------
+
+  Files:  dist/homebrew/seatuya.rb
+
+  Customize:
+    - homepage and url
+    - sha256 (run `brew fetch`)
+
+  Build:  brew install --build-from-source ./dist/homebrew/seatuya.rb
+  Submit: A tap of your own, or a pull request against homebrew-core
+
+DragonFly BSD
+-------------
+
+  Files:  dist/dragonfly/
+
+  Customize:
+    - MAINTAINER email
+    - distinfo — real SHA256 and SIZE from your tarball (make makesum)
+    - Review pkg-plist after a test install
+
+  Build:  make -C dist/dragonfly install (in a dports tree)
+  Submit: A pull request against DragonFlyBSD/DPorts
+
 Gentoo
 ------
 
