@@ -9,9 +9,7 @@
  * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
  */
 
-#ifdef HAVE_CONFIG_H
 #include "config.h"
-#endif
 
 #include "wizard-common.h"
 #include <seatuya.h>

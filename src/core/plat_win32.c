@@ -30,7 +30,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define NS(s) ((SOCKET)(s))
+static SOCKET
+sock_of(tuya_sock_t s)
+{
+	return (SOCKET)s;
+}
 
 static int map_err(int e)
 {
@@ -128,7 +132,7 @@ void tuya_sleep_ms(int ms) { Sleep((DWORD)ms); }
 int tuya_sock_nonblocking(tuya_sock_t s, int on)
 {
 	u_long mode = on ? 1u : 0u;
-	return ioctlsocket(NS(s), (long)FIONBIO, &mode) == 0
+	return ioctlsocket(sock_of(s), (long)FIONBIO, &mode) == 0
 	       ? TUYA_OK : TUYA_ERR_IO;
 }
 
@@ -138,7 +142,7 @@ int tuya_sock_wait(tuya_sock_t s, int want_write, int timeout_ms)
 	int r;
 
 	memset(&p, 0, sizeof p);
-	p.fd = NS(s);
+	p.fd = sock_of(s);
 	p.events = (short)(want_write ? POLLOUT : POLLIN);
 
 	r = WSAPoll(&p, 1, timeout_ms);
@@ -150,18 +154,18 @@ int tuya_sock_wait(tuya_sock_t s, int want_write, int timeout_ms)
 
 void tuya_sock_close(tuya_sock_t s)
 {
-	if (s != TUYA_SOCK_INVALID) closesocket(NS(s));
+	if (s != TUYA_SOCK_INVALID) closesocket(sock_of(s));
 }
 
 int tuya_sock_send(tuya_sock_t s, const void *buf, int len)
 {
-	int n = send(NS(s), (const char *)buf, len, 0);
+	int n = send(sock_of(s), (const char *)buf, len, 0);
 	return (n < 0) ? map_err(WSAGetLastError()) : n;
 }
 
 int tuya_sock_recv(tuya_sock_t s, void *buf, int cap)
 {
-	int n = recv(NS(s), (char *)buf, cap, 0);
+	int n = recv(sock_of(s), (char *)buf, cap, 0);
 	return (n < 0) ? map_err(WSAGetLastError()) : n;
 }
 
@@ -189,9 +193,9 @@ int tuya_tcp_connect(const char *host, int port, int timeout_ms,
 		                                    ai->ai_protocol);
 		int one = 1;
 
-		if (NS(s) == INVALID_SOCKET) continue;
+		if (sock_of(s) == INVALID_SOCKET) continue;
 		tried = 1;
-		setsockopt(NS(s), IPPROTO_TCP, TCP_NODELAY,
+		setsockopt(sock_of(s), IPPROTO_TCP, TCP_NODELAY,
 		           (const char *)&one, sizeof one);
 
 		if (tuya_sock_nonblocking(s, 1) != TUYA_OK) {
@@ -199,7 +203,7 @@ int tuya_tcp_connect(const char *host, int port, int timeout_ms,
 			continue;
 		}
 
-		rc = connect(NS(s), ai->ai_addr, (int)ai->ai_addrlen);
+		rc = connect(sock_of(s), ai->ai_addr, (int)ai->ai_addrlen);
 		if (rc == 0) {
 			if (!nonblock) tuya_sock_nonblocking(s, 0);
 			*out = s;
@@ -236,7 +240,7 @@ int tuya_tcp_connect_finish(tuya_sock_t s)
 {
 	int soerr = 0, len = (int)sizeof soerr;
 
-	if (getsockopt(NS(s), SOL_SOCKET, SO_ERROR, (char *)&soerr, &len) != 0)
+	if (getsockopt(sock_of(s), SOL_SOCKET, SO_ERROR, (char *)&soerr, &len) != 0)
 		return TUYA_ERR_IO;
 	return soerr ? map_err(soerr) : TUYA_OK;
 }
@@ -251,11 +255,11 @@ int tuya_udp_listen(int port, tuya_sock_t *out)
 	*out = TUYA_SOCK_INVALID;
 
 	s = (tuya_sock_t)socket(AF_INET, SOCK_DGRAM, 0);
-	if (NS(s) == INVALID_SOCKET) return TUYA_ERR_IO;
+	if (sock_of(s) == INVALID_SOCKET) return TUYA_ERR_IO;
 
-	setsockopt(NS(s), SOL_SOCKET, SO_REUSEADDR,
+	setsockopt(sock_of(s), SOL_SOCKET, SO_REUSEADDR,
 	           (const char *)&one, sizeof one);
-	setsockopt(NS(s), SOL_SOCKET, SO_BROADCAST,
+	setsockopt(sock_of(s), SOL_SOCKET, SO_BROADCAST,
 	           (const char *)&one, sizeof one);
 	tuya_plat_set_reuseport((intptr_t)s);
 
@@ -264,7 +268,7 @@ int tuya_udp_listen(int port, tuya_sock_t *out)
 	sa.sin_addr.s_addr = htonl(INADDR_ANY);
 	sa.sin_port        = htons((unsigned short)port);
 
-	if (bind(NS(s), (struct sockaddr *)&sa, sizeof sa) != 0) {
+	if (bind(sock_of(s), (struct sockaddr *)&sa, sizeof sa) != 0) {
 		int e = map_err(WSAGetLastError());
 		tuya_sock_close(s);
 		return e;
@@ -284,7 +288,7 @@ int tuya_udp_recv(tuya_sock_t s, void *buf, int cap,
 	if (rc <= 0) return rc;
 
 	memset(&sa, 0, sizeof sa);
-	n = recvfrom(NS(s), (char *)buf, cap, 0, (struct sockaddr *)&sa, &slen);
+	n = recvfrom(sock_of(s), (char *)buf, cap, 0, (struct sockaddr *)&sa, &slen);
 	if (n < 0) return map_err(WSAGetLastError());
 
 	if (from && fromcap > 0) {
@@ -304,15 +308,15 @@ int tuya_local_subnet(char *addr, int addrcap, int *prefix_len)
 	if (prefix_len) *prefix_len = 24;
 
 	s = (tuya_sock_t)socket(AF_INET, SOCK_DGRAM, 0);
-	if (NS(s) == INVALID_SOCKET) return TUYA_ERR_IO;
+	if (sock_of(s) == INVALID_SOCKET) return TUYA_ERR_IO;
 
 	memset(&probe, 0, sizeof probe);
 	probe.sin_family      = AF_INET;
 	probe.sin_port        = htons(53);
 	probe.sin_addr.s_addr = inet_addr("192.0.2.1");
 
-	if (connect(NS(s), (struct sockaddr *)&probe, sizeof probe) != 0 ||
-	    getsockname(NS(s), (struct sockaddr *)&local, &len) != 0) {
+	if (connect(sock_of(s), (struct sockaddr *)&probe, sizeof probe) != 0 ||
+	    getsockname(sock_of(s), (struct sockaddr *)&local, &len) != 0) {
 		tuya_sock_close(s);
 		return TUYA_ERR_IO;
 	}

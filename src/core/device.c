@@ -19,7 +19,6 @@
 #include "seatuya_crypto.h"
 #include "device_link.h"
 
-#define JSMN_STATIC
 #include "vendor/jsmn.h"
 
 #include <errno.h>

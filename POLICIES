@@ -100,6 +100,13 @@ earlier one only where it says so; both are kept here, the old one marked
      really differ; configure decides, config.h pre-evaluates (2026-07-25).
      A test of a system macro such as #ifdef __linux__ is allowed where it
      cannot be avoided ("certain defines can't be avoided", 2026-12-03).
+     Carried out 2026-12-06: NS(), TUYA_SOCK_INVALID (now an enum constant),
+     the examples' HAVE_CONFIG_H and TUYASCAN_NO_MAIN are gone, and
+     JSMN_STATIC is defined in config.h by configure.  What is left: the
+     headers' guards, the generated hbnf parsers (their own macros), the
+     vendored code, and _QNX_SOURCE in src/core/var_qnx.c, which is the
+     one feature-test define that cannot be avoided and sits alone in its
+     platform file.
 2.5  C17: "we standardize on c17 that is final" (2026-07-24; "drop to c17",
      2026-03-07).
 2.6  First-party code in C or newLISP only; no Python, Perl or shell beyond

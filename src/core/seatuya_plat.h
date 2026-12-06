@@ -62,7 +62,7 @@ int tuya_plat_prefix_for(uint32_t addr_be);
  */
 typedef intptr_t tuya_sock_t;
 
-#define TUYA_SOCK_INVALID ((tuya_sock_t)-1)
+enum { TUYA_SOCK_INVALID = -1 };     /* no socket */
 
 /* WSAStartup on Win32, no-op elsewhere.  Refcounted; safe to nest. */
 int  tuya_plat_init(void);

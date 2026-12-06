@@ -2697,6 +2697,9 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 ac_config_headers="$ac_config_headers config.h"
 
 
+printf "%s\n" "#define JSMN_STATIC 1" >>confdefs.h
+
+
 
 am__api_version='1.17'
 

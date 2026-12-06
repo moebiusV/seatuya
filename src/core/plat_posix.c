@@ -34,7 +34,11 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 
-#define NS(s) ((int)(s))
+static int
+sock_of(tuya_sock_t s)
+{
+	return (int)s;
+}
 
 /* ------------------------------------------------------------------ */
 /*  errno mapping                                                     */
@@ -158,10 +162,10 @@ void tuya_sleep_ms(int ms)
 
 int tuya_sock_nonblocking(tuya_sock_t s, int on)
 {
-	int fl = fcntl(NS(s), F_GETFL, 0);
+	int fl = fcntl(sock_of(s), F_GETFL, 0);
 	if (fl < 0) return TUYA_ERR_IO;
 	fl = on ? (fl | O_NONBLOCK) : (fl & ~O_NONBLOCK);
-	return fcntl(NS(s), F_SETFL, fl) == 0 ? TUYA_OK : TUYA_ERR_IO;
+	return fcntl(sock_of(s), F_SETFL, fl) == 0 ? TUYA_OK : TUYA_ERR_IO;
 }
 
 int tuya_sock_wait(tuya_sock_t s, int want_write, int timeout_ms)
@@ -170,7 +174,7 @@ int tuya_sock_wait(tuya_sock_t s, int want_write, int timeout_ms)
 	int r;
 
 	memset(&p, 0, sizeof p);
-	p.fd = NS(s);
+	p.fd = sock_of(s);
 	p.events = (short)(want_write ? POLLOUT : POLLIN);
 
 	r = poll(&p, 1, timeout_ms);
@@ -182,18 +186,18 @@ int tuya_sock_wait(tuya_sock_t s, int want_write, int timeout_ms)
 
 void tuya_sock_close(tuya_sock_t s)
 {
-	if (s != TUYA_SOCK_INVALID) close(NS(s));
+	if (s != TUYA_SOCK_INVALID) close(sock_of(s));
 }
 
 int tuya_sock_send(tuya_sock_t s, const void *buf, int len)
 {
-	int n = (int)send(NS(s), buf, (size_t)len, 0);
+	int n = (int)send(sock_of(s), buf, (size_t)len, 0);
 	return (n < 0) ? map_err(errno) : n;
 }
 
 int tuya_sock_recv(tuya_sock_t s, void *buf, int cap)
 {
-	int n = (int)recv(NS(s), buf, (size_t)cap, 0);
+	int n = (int)recv(sock_of(s), buf, (size_t)cap, 0);
 	return (n < 0) ? map_err(errno) : n;   /* 0 means the peer closed */
 }
 
@@ -221,18 +225,18 @@ int tuya_tcp_connect(const char *host, int port, int timeout_ms,
 		                                    ai->ai_protocol);
 		int one = 1;
 
-		if (NS(s) < 0) continue;
+		if (sock_of(s) < 0) continue;
 		tried = 1;
 
 		/* frames are small; latency beats packing */
-		setsockopt(NS(s), IPPROTO_TCP, TCP_NODELAY, &one, sizeof one);
+		setsockopt(sock_of(s), IPPROTO_TCP, TCP_NODELAY, &one, sizeof one);
 
 		if (tuya_sock_nonblocking(s, 1) != TUYA_OK) {
 			tuya_sock_close(s);
 			continue;
 		}
 
-		rc = connect(NS(s), ai->ai_addr, ai->ai_addrlen);
+		rc = connect(sock_of(s), ai->ai_addr, ai->ai_addrlen);
 		if (rc == 0) {
 			if (!nonblock) tuya_sock_nonblocking(s, 0);
 			*out = s;
@@ -270,7 +274,7 @@ int tuya_tcp_connect_finish(tuya_sock_t s)
 	int soerr = 0;
 	socklen_t len = (socklen_t)sizeof soerr;
 
-	if (getsockopt(NS(s), SOL_SOCKET, SO_ERROR, &soerr, &len) != 0)
+	if (getsockopt(sock_of(s), SOL_SOCKET, SO_ERROR, &soerr, &len) != 0)
 		return TUYA_ERR_IO;
 	return soerr ? map_err(soerr) : TUYA_OK;
 }
@@ -285,10 +289,10 @@ int tuya_udp_listen(int port, tuya_sock_t *out)
 	*out = TUYA_SOCK_INVALID;
 
 	s = (tuya_sock_t)socket(AF_INET, SOCK_DGRAM, 0);
-	if (NS(s) < 0) return TUYA_ERR_IO;
+	if (sock_of(s) < 0) return TUYA_ERR_IO;
 
-	setsockopt(NS(s), SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
-	setsockopt(NS(s), SOL_SOCKET, SO_BROADCAST, &one, sizeof one);
+	setsockopt(sock_of(s), SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
+	setsockopt(sock_of(s), SOL_SOCKET, SO_BROADCAST, &one, sizeof one);
 	/*
 	 * The BSDs and macOS need SO_REUSEPORT to share 6666/6667 with
 	 * another listener; Linux does not for UDP.  Absent on some
@@ -302,7 +306,7 @@ int tuya_udp_listen(int port, tuya_sock_t *out)
 	sa.sin_addr.s_addr = htonl(INADDR_ANY);
 	sa.sin_port        = htons((unsigned short)port);
 
-	if (bind(NS(s), (struct sockaddr *)&sa, sizeof sa) != 0) {
+	if (bind(sock_of(s), (struct sockaddr *)&sa, sizeof sa) != 0) {
 		int e = map_err(errno);
 		tuya_sock_close(s);
 		return e;
@@ -322,7 +326,7 @@ int tuya_udp_recv(tuya_sock_t s, void *buf, int cap,
 	if (rc <= 0) return rc;
 
 	memset(&sa, 0, sizeof sa);
-	n = (int)recvfrom(NS(s), buf, (size_t)cap, 0,
+	n = (int)recvfrom(sock_of(s), buf, (size_t)cap, 0,
 	                  (struct sockaddr *)&sa, &slen);
 	if (n < 0) return map_err(errno);
 
@@ -349,15 +353,15 @@ int tuya_local_subnet(char *addr, int addrcap, int *prefix_len)
 	 * POSIX target.
 	 */
 	s = (tuya_sock_t)socket(AF_INET, SOCK_DGRAM, 0);
-	if (NS(s) < 0) return TUYA_ERR_IO;
+	if (sock_of(s) < 0) return TUYA_ERR_IO;
 
 	memset(&probe, 0, sizeof probe);
 	probe.sin_family      = AF_INET;
 	probe.sin_port        = htons(53);
 	probe.sin_addr.s_addr = inet_addr("192.0.2.1");   /* TEST-NET-1 */
 
-	if (connect(NS(s), (struct sockaddr *)&probe, sizeof probe) != 0 ||
-	    getsockname(NS(s), (struct sockaddr *)&local, &len) != 0) {
+	if (connect(sock_of(s), (struct sockaddr *)&probe, sizeof probe) != 0 ||
+	    getsockname(sock_of(s), (struct sockaddr *)&local, &len) != 0) {
 		tuya_sock_close(s);
 		return TUYA_ERR_IO;
 	}

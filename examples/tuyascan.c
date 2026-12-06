@@ -370,7 +370,6 @@ open_listener(int port)
 	return s;
 }
 
-#ifndef TUYASCAN_NO_MAIN
 int
 main(int argc, char **argv)
 {
@@ -472,4 +471,3 @@ main(int argc, char **argv)
 		       "blocking inbound UDP.\n");
 	return 0;
 }
-#endif /* TUYASCAN_NO_MAIN */
