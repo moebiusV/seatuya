@@ -1,0 +1,11 @@
+guard = "G"
+includes = []
+
+[[item]]
+kind = "call"
+name = "f"
+returns = "x *"
+result = "new"
+since = "1"
+summary = "s"
+args = []

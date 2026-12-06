@@ -1,0 +1,12 @@
+guard = "G"
+includes = []
+
+[[item]]
+kind = "call"
+name = "f"
+returns = "int"
+result = "value"
+args = [
+  { type = "const unsigned char *", name = "in", role = "bytes" },
+  { type = "int", name = "flags" },
+]

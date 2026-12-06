@@ -1,0 +1,29 @@
+# accepted: a negative enum value and constant, and a callback type
+guard = "G"
+includes = ["stdint.h"]
+
+[[item]]
+kind = "enum"
+name = "e"
+values = [ { name = "E_OK", value = 0 }, { name = "E_BAD", value = -1 },
+           { name = "E_WORSE", value = -13 } ]
+
+[[item]]
+kind = "const"
+name = "N"
+value = -7
+
+[[item]]
+kind = "callback"
+name = "trace_fn"
+returns = "void"
+summary = "told of each frame"
+args = [ { type = "void *", name = "ctx" }, { type = "int", name = "tx" },
+         { type = "const unsigned char *", name = "buf" }, { type = "int", name = "len" } ]
+
+[[item]]
+kind = "callback"
+name = "a_function_type_with_a_long_name_fn"
+returns = "const char *"
+joined = true
+args = [ { type = "void *", name = "context_argument" }, { type = "const char *", name = "what_happened" } ]

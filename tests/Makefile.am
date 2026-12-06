@@ -74,12 +74,31 @@ FUZZ_CORE = $(CORE)/crypto.c $(CORE)/frame.c $(CORE)/device.c $(CORE)/sa.c \
 fuzz_frame: $(srcdir)/fuzz/fuzz_frame.c $(FUZZ_CORE)
 	$(FUZZ_CC) $(FUZZ_FLAGS) $(FUZZ_CPPFLAGS) -o $@ \
 		$(srcdir)/fuzz/fuzz_frame.c $(FUZZ_CORE) $(LIBS) -lm
-fuzz: fuzz_frame
-	mkdir -p fuzz-corpus/frame
+# the configuration readers: the generated TOML and JSON parsers, each under
+# its own name as src/Makefile.am builds them, and the loader over them
+SRC = $(top_srcdir)/src
+CONF_FUZZ_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)/include -I$(SRC)
+CONF_FUZZ_W = -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
+fuzz_conf: $(srcdir)/fuzz/fuzz_conf.c $(SRC)/tuya_conf.c $(SRC)/tuya_unquote.c \
+		$(SRC)/seatuya_conf.c $(SRC)/tinytuya_conf.c
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(CONF_FUZZ_CPPFLAGS) $(CONF_FUZZ_W) -c -o fuzz_conf_toml.o \
+		-Dparse_text=tuya_conf_parse_toml $(SRC)/seatuya_conf.c
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(CONF_FUZZ_CPPFLAGS) $(CONF_FUZZ_W) -c -o fuzz_conf_json.o \
+		-Dparse_text=tuya_conf_parse_json $(SRC)/tinytuya_conf.c
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(CONF_FUZZ_CPPFLAGS) -o $@ $(srcdir)/fuzz/fuzz_conf.c \
+		$(SRC)/tuya_conf.c $(SRC)/tuya_unquote.c fuzz_conf_toml.o fuzz_conf_json.o $(LIBS) -lm
+# genapi's reader of api/seatuya.api
+fuzz_api: $(srcdir)/fuzz/fuzz_api.c $(top_srcdir)/tools/seatuya_api.c $(SRC)/tuya_unquote.c
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(CONF_FUZZ_CPPFLAGS) $(CONF_FUZZ_W) -I$(top_srcdir)/tools -o $@ \
+		$(srcdir)/fuzz/fuzz_api.c $(top_srcdir)/tools/seatuya_api.c $(SRC)/tuya_unquote.c $(LIBS)
+fuzz: fuzz_frame fuzz_conf fuzz_api
+	mkdir -p fuzz-corpus/frame fuzz-corpus/conf fuzz-corpus/api
 	./fuzz_frame -max_total_time=$(FUZZ_TIME) fuzz-corpus/frame $(srcdir)/fuzz/frame
+	./fuzz_conf -max_total_time=$(FUZZ_TIME) fuzz-corpus/conf $(srcdir)/fuzz/conf
+	./fuzz_api -max_total_time=$(FUZZ_TIME) fuzz-corpus/api $(srcdir)/fuzz/api
 .PHONY: fuzz
 
 EXTRA_DIST = bindings.sh bindings/test_python.py bindings/test_cpp.cpp bindings/test_rust.rs bindings/test_ruby.rb bindings/test_node.js bindings/test_node_types.ts bindings/TestJava.java bindings/TestCSharp.cs bindings/test_go.go bindings/test_php.php bindings/test_swift.swift bindings/test_lua.lua bindings/test_perl.pl bindings/test_r.R bindings/test_dart.dart bindings/test_ada.adb bindings/test_haskell.hs bindings/test_ocaml.ml bindings/test_tcl.tcl bindings/test_guile.scm bindings/test_fsharp.fs bindings/test_fortran.f90 bindings/test_d.d bindings/test_objc.m bindings/test_cl.lisp bindings/test_erlang.erl bindings/test_elixir.exs bindings/test_clojure.clj bindings/TestScala.scala bindings/test_crystal.cr bindings/test_pascal.pas bindings/test_vala.vala bindings/test_racket.rkt conf.lsp calls.lsp devices.lsp conf core_wire.sh wire.sh wire.conf wire.expected abi.sh abi.decls \
-	abi.symbols fuzz/fuzz_frame.c fuzz/frame
+	abi.symbols fuzz/fuzz_frame.c fuzz/frame fuzz/fuzz_conf.c fuzz/conf fuzz/fuzz_api.c fuzz/api
 
-CLEANFILES = wire.out fuzz_frame
+CLEANFILES = wire.out fuzz_frame fuzz_conf fuzz_api fuzz_conf_toml.o fuzz_conf_json.o
