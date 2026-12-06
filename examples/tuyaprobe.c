@@ -39,6 +39,7 @@
  * afterwards, power-cycle it.
  */
 
+#include "config.h"  /* first: the feature-test macros configure chose */
 #include <seatuya.h>
 
 #include <arpa/inet.h>

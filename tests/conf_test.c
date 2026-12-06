@@ -8,6 +8,7 @@
  * conf_test FILE ...   print what each FILE gives (to write its .out)
  */
 
+#include "config.h"  /* first: the feature-test macros configure chose */
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
