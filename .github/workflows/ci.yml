@@ -124,6 +124,25 @@ jobs:
         if: failure()
         run: cat tests/test-suite.log || true
 
+  no-autotools:
+    name: committed configure, no autotools (Alpine)
+    runs-on: ubuntu-latest
+    container: alpine:latest
+    steps:
+      - name: tools
+        run: apk add --no-cache build-base linux-headers git
+      - uses: actions/checkout@v4
+      - name: configure and make, without autoreconf
+        run: |
+          ! command -v autoconf
+          ./configure
+          make -j"$(nproc)"
+      - name: make check (C)
+        run: make -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
+      - name: logs
+        if: failure()
+        run: cat tests/test-suite.log || true
+
   openbsd:
     name: OpenBSD, built and run
     runs-on: ubuntu-latest
