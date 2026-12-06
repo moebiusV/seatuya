@@ -20,7 +20,7 @@ AC_USE_SYSTEM_EXTENSIONS
 # is a third file.  Selection happens here; no source file holds a platform
 # #ifdef.  (As seatuya2's configure.ac.)
 AC_CANONICAL_HOST
-core_var=qnx
+core_var=posix
 case $host_os in
   mingw*|cygwin*|msys*)
         core_var=none
@@ -28,6 +28,7 @@ case $host_os in
         LIBS="$LIBS -lws2_32 -liphlpapi -lbcrypt" ;;
   darwin*|*bsd*|dragonfly*) core_var=bsd ;;
   nto-qnx*|qnx*)
+        core_var=qnx
         CFLAGS="$CFLAGS -D_QNX_SOURCE" ;;
   haiku*|beos*)
         core_var=haiku
@@ -43,6 +44,9 @@ AM_CONDITIONAL([CORE_VAR_LINUX], [test "x$core_var" = "xlinux"])
 AM_CONDITIONAL([CORE_VAR_BSD], [test "x$core_var" = "xbsd"])
 AM_CONDITIONAL([CORE_VAR_HAIKU], [test "x$core_var" = "xhaiku"])
 AM_CONDITIONAL([CORE_VAR_QNX], [test "x$core_var" = "xqnx"])
+AM_CONDITIONAL([CORE_VAR_POSIX], [test "x$core_var" = "xposix"])
+# NetBSD's libtool does not apply -export-symbols; its GNU ld takes a version script
+AM_CONDITIONAL([NETBSD_VERSION_SCRIPT], [case $host_os in netbsd*) test "x$with_gnu_ld" = "xyes";; *) false;; esac])
 # for make fuzz, which compiles the core's sources itself (tests/Makefile.am)
 AC_SUBST([core_var])
 # CLOCK_MONOTONIC may need -lrt on older systems; sockets need more on some

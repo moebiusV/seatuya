@@ -45,6 +45,9 @@ endif
 if CORE_VAR_QNX
 libcore_la_SOURCES += core/var_qnx.c
 endif
+if CORE_VAR_POSIX
+libcore_la_SOURCES += core/var_posix.c
+endif
 # tiny-AES with ECB only: CBC and CTR are switched off here, not #defined
 libcore_la_CPPFLAGS = -I$(srcdir)/core -I$(top_srcdir)/include -DCBC=0 -DCTR=0
 libcore_la_CFLAGS = -std=c17
@@ -68,3 +71,10 @@ libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libcore.la
 libseatuya_la_LDFLAGS = -version-info 2:0:0 \
 	-export-symbols $(srcdir)/seatuya.sym
 EXTRA_DIST += seatuya.sym
+if NETBSD_VERSION_SCRIPT
+libseatuya_la_LDFLAGS += -Wl,--version-script=seatuya.ver
+libseatuya_la_DEPENDENCIES = seatuya.ver
+seatuya.ver: $(srcdir)/seatuya.sym
+	{ echo '{ global:'; sed 's/$$/;/' $(srcdir)/seatuya.sym; echo 'local: *; };'; } > $@
+CLEANFILES = seatuya.ver
+endif

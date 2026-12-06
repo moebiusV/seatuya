@@ -692,6 +692,10 @@ HAVE_NEWLISP_FALSE
 HAVE_NEWLISP_TRUE
 NEWLISP
 core_var
+NETBSD_VERSION_SCRIPT_FALSE
+NETBSD_VERSION_SCRIPT_TRUE
+CORE_VAR_POSIX_FALSE
+CORE_VAR_POSIX_TRUE
 CORE_VAR_QNX_FALSE
 CORE_VAR_QNX_TRUE
 CORE_VAR_HAIKU_FALSE
@@ -4993,7 +4997,7 @@ IFS=$ac_save_IFS
 case $host_os in *\ *) host_os=`echo "$host_os" | sed 's/ /-/g'`;; esac
 
 
-core_var=qnx
+core_var=posix
 case $host_os in
   mingw*|cygwin*|msys*)
         core_var=none
@@ -5001,6 +5005,7 @@ case $host_os in
         LIBS="$LIBS -lws2_32 -liphlpapi -lbcrypt" ;;
   darwin*|*bsd*|dragonfly*) core_var=bsd ;;
   nto-qnx*|qnx*)
+        core_var=qnx
         CFLAGS="$CFLAGS -D_QNX_SOURCE" ;;
   haiku*|beos*)
         core_var=haiku
@@ -5052,6 +5057,23 @@ fi
 else
   CORE_VAR_QNX_TRUE='#'
   CORE_VAR_QNX_FALSE=
+fi
+
+ if test "x$core_var" = "xposix"; then
+  CORE_VAR_POSIX_TRUE=
+  CORE_VAR_POSIX_FALSE='#'
+else
+  CORE_VAR_POSIX_TRUE='#'
+  CORE_VAR_POSIX_FALSE=
+fi
+
+# NetBSD's libtool does not apply -export-symbols; its GNU ld takes a version script
+ if case $host_os in netbsd*) test "x$with_gnu_ld" = "xyes";; *) false;; esac; then
+  NETBSD_VERSION_SCRIPT_TRUE=
+  NETBSD_VERSION_SCRIPT_FALSE='#'
+else
+  NETBSD_VERSION_SCRIPT_TRUE='#'
+  NETBSD_VERSION_SCRIPT_FALSE=
 fi
 
 # for make fuzz, which compiles the core's sources itself (tests/Makefile.am)
@@ -14934,6 +14956,14 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${CORE_VAR_QNX_TRUE}" && test -z "${CORE_VAR_QNX_FALSE}"; then
   as_fn_error $? "conditional \"CORE_VAR_QNX\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${CORE_VAR_POSIX_TRUE}" && test -z "${CORE_VAR_POSIX_FALSE}"; then
+  as_fn_error $? "conditional \"CORE_VAR_POSIX\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${NETBSD_VERSION_SCRIPT_TRUE}" && test -z "${NETBSD_VERSION_SCRIPT_FALSE}"; then
+  as_fn_error $? "conditional \"NETBSD_VERSION_SCRIPT\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${HAVE_NEWLISP_TRUE}" && test -z "${HAVE_NEWLISP_FALSE}"; then
