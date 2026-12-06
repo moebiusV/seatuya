@@ -38,6 +38,7 @@ ctype(const struct api *a, const char *t)
 		{ "double", "ctypes.c_double" },
 		{ "bool", "ctypes.c_bool" },
 		{ "const char *", "ctypes.c_char_p" },
+		{ "const char **", "ctypes.POINTER(ctypes.c_char_p)" },
 		{ "char *", "ctypes.c_void_p" },
 		{ "void *", "ctypes.c_void_p" },
 		{ "unsigned char *", "ctypes.c_char_p" },

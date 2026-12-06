@@ -25,6 +25,7 @@ module Seatuya
     TUYA_ERR_DEVICE = -11
     TUYA_ERR_NOSPACE = -12
     TUYA_ERR_AGAIN = -13
+    TUYA_ERR_ABSENT = -14
     TUYA_CMD_UDP = 0
     TUYA_CMD_AP_CONFIG = 1
     TUYA_CMD_ACTIVE = 2
@@ -138,8 +139,8 @@ lib LibSeatuya
   # a protocol version from its name, "3.1" to "3.5"
   fun tuya_protocol_parse(s : UInt8*, out_ : Int32*) : Int32
 
-  # the name of a protocol version, "3.3"
-  fun tuya_protocol_name(p : Int32) : UInt8*
+  # the name of a protocol version, "3.3", into *out
+  fun tuya_protocol_name(p : Int32, out_ : UInt8**) : Int32
 
   # ---- Handles ----
 
@@ -158,14 +159,14 @@ lib LibSeatuya
   # set the device id and local key
   fun tuya_set_credentials(dev : DeviceT*, device_id : UInt8*, local_key : UInt8*) : Int32
 
-  # the device id
-  fun tuya_device_id(dev : DeviceT*) : UInt8*
+  # the device id, into *out
+  fun tuya_device_id(dev : DeviceT*, out_ : UInt8**) : Int32
 
-  # the local key
-  fun tuya_local_key(dev : DeviceT*) : UInt8*
+  # the local key, into *out
+  fun tuya_local_key(dev : DeviceT*, out_ : UInt8**) : Int32
 
-  # the host it connects to
-  fun tuya_host(dev : DeviceT*) : UInt8*
+  # the host it connects to, into *out
+  fun tuya_host(dev : DeviceT*, out_ : UInt8**) : Int32
 
   # the protocol version
   fun tuya_protocol(dev : DeviceT*) : Int32
@@ -250,11 +251,11 @@ lib LibSeatuya
   # the value at position i, a bool or int
   fun tuya_dp_int_at(dev : DeviceT*, i : Int32) : Int32
 
-  # the value at position i as text
-  fun tuya_dp_str_at(dev : DeviceT*, i : Int32) : UInt8*
+  # the value at position i as text, into *out
+  fun tuya_dp_str_at(dev : DeviceT*, i : Int32, out_ : UInt8**) : Int32
 
-  # the data points as the device sent them, JSON
-  fun tuya_status_json(dev : DeviceT*) : UInt8*
+  # the data points as the device sent them, JSON, into *out
+  fun tuya_status_json(dev : DeviceT*, out_ : UInt8**) : Int32
 
   # ---- Writing data points ----
 
@@ -270,8 +271,8 @@ lib LibSeatuya
   # add a string to the batch
   fun tuya_write_str(dev : DeviceT*, dp : UInt16, value : UInt8*) : Int32
 
-  # add a number with a fraction to the batch
-  fun tuya_write_double(dev : DeviceT*, dp : UInt16, value : Float64) : Int32
+  # add a number, given as text, to the batch
+  fun tuya_write_number(dev : DeviceT*, dp : UInt16, text : UInt8*) : Int32
 
   # send the batch in one frame and keep the answer
   fun tuya_write_commit(dev : DeviceT*) : Int32
@@ -288,8 +289,8 @@ lib LibSeatuya
   # write one string
   fun tuya_set_str(dev : DeviceT*, dp : UInt16, value : UInt8*) : Int32
 
-  # write one number with a fraction
-  fun tuya_set_double(dev : DeviceT*, dp : UInt16, value : Float64) : Int32
+  # write one number, given as text
+  fun tuya_set_number(dev : DeviceT*, dp : UInt16, text : UInt8*) : Int32
 
   # ---- Raw frames ----
 
@@ -336,17 +337,17 @@ lib LibSeatuya
   # an opaque handle
   type ConfT = Void
 
-  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
-  fun tuya_conf_load(path : UInt8*) : ConfT*
+  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+  fun tuya_conf_load(path : UInt8*, out_ : ConfT**) : Int32
 
-  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
-  fun tuya_conf_load_tinytuya(path : UInt8*) : ConfT*
+  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+  fun tuya_conf_load_tinytuya(path : UInt8*, out_ : ConfT**) : Int32
 
-  # why the file was not read, or NULL
-  fun tuya_conf_error(conf : ConfT*) : UInt8*
+  # why the file was not read: the code, and the words into *out
+  fun tuya_conf_error(conf : ConfT*, out_ : UInt8**) : Int32
 
-  # the value of KEY in [TABLE]
-  fun tuya_conf_get(conf : ConfT*, table : UInt8*, key : UInt8*) : UInt8*
+  # the value of KEY in [TABLE], into *out
+  fun tuya_conf_get(conf : ConfT*, table : UInt8*, key : UInt8*, out_ : UInt8**) : Int32
 
   # free the handle
   fun tuya_conf_free(conf : ConfT*)

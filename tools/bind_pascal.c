@@ -80,6 +80,8 @@ ptype(struct out *o, const struct api *a, const char *t)
 		puts_(o, stars == 0 ? "Double" : "PDouble");
 	else if (strcmp(base, "char") == 0 && stars == 1)
 		puts_(o, "PChar");
+	else if (strcmp(base, "char") == 0 && stars == 2)
+		puts_(o, "PPChar");
 	else if (strcmp(base, "unsigned char") == 0 && stars == 1)
 		puts_(o, "PByte");
 	else if (strcmp(base, "void") == 0 && stars == 1)

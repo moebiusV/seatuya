@@ -832,19 +832,21 @@ load_config(const char *path, struct tuya_cloud *cloud)
 	const size_t size[] = { sizeof(cloud->api_key), sizeof(cloud->api_secret),
 	    sizeof(cloud->api_region), sizeof(cloud->api_device_id) };
 	tuya_conf_t *conf;
-	const char *v;
+	const char *v, *why;
 	size_t i;
+	int rc;
 
 	if (access(path, F_OK) != 0)
 		return 0;
-	conf = tuya_conf_load_tinytuya(path);
-	if (tuya_conf_error(conf) != NULL) {
-		fprintf(stderr, "error: %s\n", tuya_conf_error(conf));
+	rc = tuya_conf_load_tinytuya(path, &conf);
+	if (rc != TUYA_OK) {
+		tuya_conf_error(conf, &why);
+		fprintf(stderr, "error: %s\n", rc == TUYA_ERR_NOMEM ? "out of memory" : why);
 		tuya_conf_free(conf);
 		return -1;
 	}
 	for (i = 0; i < sizeof(keys) / sizeof(keys[0]); i++)
-		if ((v = tuya_conf_get(conf, NULL, keys[i])) != NULL)
+		if (tuya_conf_get(conf, NULL, keys[i], &v) == TUYA_OK)
 			snprintf(dst[i], size[i], "%s", v);
 	tuya_conf_free(conf);
 	return 0;

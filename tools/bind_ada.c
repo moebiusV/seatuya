@@ -129,6 +129,8 @@ ctype(struct out *o, const struct api *a, const char *t)
 		puts_(o, "C.C_bool");
 	else if (strcmp(t, "const char *") == 0 || strcmp(t, "char *") == 0)
 		puts_(o, "CS.chars_ptr");
+	else if (strcmp(t, "const char **") == 0)
+		puts_(o, "access CS.chars_ptr");
 	else if (strcmp(t, "void *") == 0 || strcmp(t, "unsigned char *") == 0
 	    || strcmp(t, "const unsigned char *") == 0 || strcmp(t, "const uint16_t *") == 0)
 		puts_(o, "System.Address");
@@ -215,7 +217,9 @@ profile(struct out *o, const struct api *a, const struct api_item *it)
 		puts_(o, " : ");
 		if (bind_is(ar, "out")) {
 			puts_(o, "out ");
-			if ((h = handle_of(a, ar->type, "**"))) {
+			if (strcmp(ar->type, "const char **") == 0)
+				puts_(o, "CS.chars_ptr");
+			else if ((h = handle_of(a, ar->type, "**"))) {
 				htype(o, h);
 				puts_(o, "_Ptr");
 			} else
@@ -432,7 +436,9 @@ body_call(struct out *o, const struct api *a, const struct api_item *it, char *e
 			puts_(o, "      O_");
 			title(o, ar->name);
 			puts_(o, " : aliased ");
-			if ((h = handle_of(a, ar->type, "**"))) {
+			if (strcmp(ar->type, "const char **") == 0)
+				puts_(o, "CS.chars_ptr := CS.Null_Ptr");
+			else if ((h = handle_of(a, ar->type, "**"))) {
 				htype(o, h);
 				puts_(o, "_Ptr");
 			} else
@@ -531,7 +537,7 @@ body_call(struct out *o, const struct api *a, const struct api_item *it, char *e
 			puts_(o, "      ");
 			aname(o, ar->name);
 			puts_(o, " := ");
-			if (handle_of(a, ar->type, "**")) {
+			if (handle_of(a, ar->type, "**") || strcmp(ar->type, "const char **") == 0) {
 				puts_(o, "O_");
 				title(o, ar->name);
 			} else {

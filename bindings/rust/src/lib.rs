@@ -91,6 +91,13 @@ unsafe fn to_str(ptr: *const c_char) -> Option<String> {
     Some(CStr::from_ptr(ptr).to_string_lossy().into_owned())
 }
 
+// a string getter that hands its text out in *out: Some when the code is OK
+unsafe fn got(f: impl FnOnce(*mut *const c_char) -> c_int) -> Option<String> {
+    let mut p: *const c_char = ptr::null();
+    if f(&mut p) != sys::TUYA_OK { return None; }
+    to_str(p)
+}
+
 // ── Constants ──
 pub const MAX_FRAME: usize = sys::TUYA_MAX_FRAME as usize;
 
@@ -135,13 +142,15 @@ impl Config {
     fn open(path: Option<&str>, tinytuya: bool) -> Result<Config> {
         let c_path = path.map(CString::new).transpose()?;
         let p = c_path.as_ref().map_or(ptr::null(), |s| s.as_ptr());
-        let c = unsafe { if tinytuya { sys::tuya_conf_load_tinytuya(p) } else { sys::tuya_conf_load(p) } };
+        let mut c: *mut sys::tuya_conf_t = ptr::null_mut();
+        unsafe { if tinytuya { sys::tuya_conf_load_tinytuya(p, &mut c) } else { sys::tuya_conf_load(p, &mut c) } };
         if c.is_null() {
             return Err(Error::Lib("seatuya: no memory for the configuration".into()));
         }
         let conf = Config { c };
-        if let Some(e) = unsafe { to_str(sys::tuya_conf_error(conf.c)) } {
-            return Err(Error::Lib(e));
+        let mut e: *const c_char = ptr::null();
+        if unsafe { sys::tuya_conf_error(conf.c, &mut e) } != sys::TUYA_OK {
+            return Err(Error::Lib(unsafe { to_str(e) }.unwrap_or_default()));
         }
         Ok(conf)
     }
@@ -150,7 +159,7 @@ impl Config {
     pub fn get(&self, table: Option<&str>, key: &str) -> Option<String> {
         let t = table.map(CString::new).transpose().ok()?;
         let k = CString::new(key).ok()?;
-        unsafe { to_str(sys::tuya_conf_get(self.c, t.as_ref().map_or(ptr::null(), |s| s.as_ptr()), k.as_ptr())) }
+        unsafe { got(|o| sys::tuya_conf_get(self.c, t.as_ref().map_or(ptr::null(), |s| s.as_ptr()), k.as_ptr(), o)) }
     }
 }
 
@@ -178,7 +187,9 @@ impl Device {
     /// A handle, not connected.
     pub fn new(p: Protocol) -> Status<Device> {
         let mut h = ptr::null_mut();
-        check(unsafe { sys::tuya_new(&mut h, sys::tuya_protocol_name(p as c_int)) }, "tuya_new")?;
+        let name = unsafe { got(|o| sys::tuya_protocol_name(p as c_int, o)) }.unwrap_or_default();
+        let name = CString::new(name)?;
+        check(unsafe { sys::tuya_new(&mut h, name.as_ptr()) }, "tuya_new")?;
         Ok(Device::wrap(h))
     }
 
@@ -218,9 +229,9 @@ impl Device {
         Ok(())
     }
 
-    pub fn host(&self) -> Option<String> { unsafe { to_str(sys::tuya_host(self.handle)) } }
-    pub fn device_id(&self) -> Option<String> { unsafe { to_str(sys::tuya_device_id(self.handle)) } }
-    pub fn local_key(&self) -> Option<String> { unsafe { to_str(sys::tuya_local_key(self.handle)) } }
+    pub fn host(&self) -> Option<String> { unsafe { got(|o| sys::tuya_host(self.handle, o)) } }
+    pub fn device_id(&self) -> Option<String> { unsafe { got(|o| sys::tuya_device_id(self.handle, o)) } }
+    pub fn local_key(&self) -> Option<String> { unsafe { got(|o| sys::tuya_local_key(self.handle, o)) } }
     pub fn protocol(&self) -> Protocol {
         Protocol::from_i32(unsafe { sys::tuya_protocol(self.handle) }).unwrap_or(Protocol::V35)
     }
@@ -265,7 +276,7 @@ impl Device {
 
     fn at(&self, i: c_int) -> Value {
         let h = self.handle;
-        let text = || unsafe { to_str(sys::tuya_dp_str_at(h, i)) }.unwrap_or_default();
+        let text = || unsafe { got(|o| sys::tuya_dp_str_at(h, i, o)) }.unwrap_or_default();
         match ValueType::from_i32(unsafe { sys::tuya_dp_type_at(h, i) }) {
             Some(ValueType::Bool) => Value::Bool(unsafe { sys::tuya_dp_int_at(h, i) } != 0),
             Some(ValueType::Int) => Value::Int(unsafe { sys::tuya_dp_int_at(h, i) }),
@@ -287,7 +298,11 @@ impl Device {
             let rc = match v {
                 Value::Bool(b) => unsafe { sys::tuya_write_bool(h, *dp, *b as c_int) },
                 Value::Int(n) => unsafe { sys::tuya_write_int(h, *dp, *n) },
-                Value::Number(x) => unsafe { sys::tuya_write_double(h, *dp, *x) },
+                Value::Number(x) if !x.is_finite() => sys::TUYA_ERR_INVAL,
+                Value::Number(x) => match CString::new(format!("{:?}", x)) {
+                    Ok(c) => unsafe { sys::tuya_write_number(h, *dp, c.as_ptr()) },
+                    Err(_) => sys::TUYA_ERR_INVAL,
+                },
                 Value::Str(s) | Value::Json(s) => match CString::new(s.as_str()) {
                     Ok(c) => unsafe { sys::tuya_write_str(h, *dp, c.as_ptr()) },
                     Err(_) => sys::TUYA_ERR_INVAL,
@@ -309,7 +324,7 @@ impl Device {
     }
 
     /// The last answer as the device sent it.
-    pub fn status_json(&self) -> Option<String> { unsafe { to_str(sys::tuya_status_json(self.handle)) } }
+    pub fn status_json(&self) -> Option<String> { unsafe { got(|o| sys::tuya_status_json(self.handle, o)) } }
 
     // the lower layers
     pub fn frame_build(&self, cmd: Command, payload: Option<&str>) -> Status<Vec<u8>> {

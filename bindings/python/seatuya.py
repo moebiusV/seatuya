@@ -53,6 +53,22 @@ def version():
     return _ffi.tuya_version()
 
 
+def _text(got):
+    """A getter's (code, bytes) as str, or None when it holds nothing."""
+    rc, out = got
+    if rc != _ffi.TUYA_OK:
+        return None
+    return out.decode("utf-8", "replace")
+
+
+def _number_text(v):
+    """A float as a JSON number, shortest text that round-trips, a point
+    in every locale; the non-finite are refused."""
+    if v != v or v in (float("inf"), float("-inf")):
+        raise Error(_ffi.TUYA_ERR_INVAL, "number")
+    return repr(v)
+
+
 def _protocol(version):
     if isinstance(version, int):
         return version
@@ -68,16 +84,20 @@ class Config:
 
     def __init__(self, path=None, tinytuya=False):
         load = _ffi.tuya_conf_load_tinytuya if tinytuya else _ffi.tuya_conf_load
-        self._c = load(path)
+        rc, self._c = load(path)
         if not self._c:
             raise MemoryError("seatuya: no memory for the configuration")
-        err = _ffi.tuya_conf_error(self._c)
+        err = None
+        if rc != _ffi.TUYA_OK:
+            # the code and the words: the words are the error here
+            _, words = _ffi.tuya_conf_error(self._c)
+            err = (words or b"").decode("utf-8", "replace")
         if err:
             self.close()
             raise OSError(err)
 
     def get(self, table, key):
-        return _ffi.tuya_conf_get(self._c, table, key)
+        return _text(_ffi.tuya_conf_get(self._c, table, key))
 
     def close(self):
         c, self._c = getattr(self, "_c", None), None
@@ -101,7 +121,7 @@ def _value(dev, i):
         return bool(_ffi.tuya_dp_int_at(dev, i))
     if t == ValueType.INT:
         return _ffi.tuya_dp_int_at(dev, i)
-    s = _ffi.tuya_dp_str_at(dev, i)
+    s = _text(_ffi.tuya_dp_str_at(dev, i)) or ""
     if t == ValueType.JSON:
         return json.loads(s)
     if t == ValueType.NUMBER:
@@ -117,7 +137,7 @@ class Device:
 
     def __init__(self, device_id, host, local_key, version="3.3", port=0,
                  timeout_ms=None, connect=True):
-        rc, h = _ffi.tuya_new(_ffi.tuya_protocol_name(_protocol(version)))
+        rc, h = _ffi.tuya_new(_text(_ffi.tuya_protocol_name(_protocol(version))))
         _check(rc, "tuya_new")
         self._h = h
         try:
@@ -168,9 +188,9 @@ class Device:
     def disconnect(self):
         _ffi.tuya_disconnect(self._h)
 
-    device_id = property(lambda self: _ffi.tuya_device_id(self._h))
-    local_key = property(lambda self: _ffi.tuya_local_key(self._h))
-    host = property(lambda self: _ffi.tuya_host(self._h))
+    device_id = property(lambda self: _text(_ffi.tuya_device_id(self._h)))
+    local_key = property(lambda self: _text(_ffi.tuya_local_key(self._h)))
+    host = property(lambda self: _text(_ffi.tuya_host(self._h)))
     protocol = property(lambda self: Protocol(_ffi.tuya_protocol(self._h)))
     session = property(lambda self: SessionState(_ffi.tuya_session(self._h)))
     socket = property(lambda self: SocketState(_ffi.tuya_socket(self._h)))
@@ -221,7 +241,7 @@ class Device:
                 elif isinstance(v, int):
                     rc = _ffi.tuya_write_int(h, dp, v)
                 elif isinstance(v, float):
-                    rc = _ffi.tuya_write_double(h, dp, v)
+                    rc = _ffi.tuya_write_number(h, dp, _number_text(v))
                 else:
                     rc = _ffi.tuya_write_str(h, dp, str(v))
                 _check(rc, f"dp {dp}")
@@ -236,7 +256,7 @@ class Device:
     @property
     def status_json(self):
         """The last answer as the device sent it, or None."""
-        return _ffi.tuya_status_json(self._h)
+        return _text(_ffi.tuya_status_json(self._h))
 
     # -- frames and bytes (the lower layers)
     def frame_build(self, cmd, payload=None):

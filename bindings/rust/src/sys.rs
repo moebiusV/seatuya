@@ -24,6 +24,7 @@ pub const TUYA_ERR_SESSION: tuya_err = -10;
 pub const TUYA_ERR_DEVICE: tuya_err = -11;
 pub const TUYA_ERR_NOSPACE: tuya_err = -12;
 pub const TUYA_ERR_AGAIN: tuya_err = -13;
+pub const TUYA_ERR_ABSENT: tuya_err = -14;
 
 /// enum tuya_err, as a Rust enum
 #[repr(i32)]
@@ -43,6 +44,7 @@ pub enum Err {
     ErrDevice = -11,
     ErrNospace = -12,
     ErrAgain = -13,
+    ErrAbsent = -14,
 }
 
 impl Err {
@@ -63,6 +65,7 @@ impl Err {
             -11 => Some(Self::ErrDevice),
             -12 => Some(Self::ErrNospace),
             -13 => Some(Self::ErrAgain),
+            -14 => Some(Self::ErrAbsent),
             _ => None,
         }
     }
@@ -419,8 +422,8 @@ extern "C" {
     /// a protocol version from its name, "3.1" to "3.5"
     pub fn tuya_protocol_parse(s: *const c_char, out: *mut tuya_protocol) -> c_int;
 
-    /// the name of a protocol version, "3.3"
-    pub fn tuya_protocol_name(p: tuya_protocol) -> *const c_char;
+    /// the name of a protocol version, "3.3", into *out
+    pub fn tuya_protocol_name(p: tuya_protocol, out: *mut *const c_char) -> c_int;
 
     // ---- Handles ----
 
@@ -439,14 +442,14 @@ extern "C" {
     /// set the device id and local key
     pub fn tuya_set_credentials(dev: *mut tuya_device_t, device_id: *const c_char, local_key: *const c_char) -> c_int;
 
-    /// the device id
-    pub fn tuya_device_id(dev: *const tuya_device_t) -> *const c_char;
+    /// the device id, into *out
+    pub fn tuya_device_id(dev: *const tuya_device_t, out: *mut *const c_char) -> c_int;
 
-    /// the local key
-    pub fn tuya_local_key(dev: *const tuya_device_t) -> *const c_char;
+    /// the local key, into *out
+    pub fn tuya_local_key(dev: *const tuya_device_t, out: *mut *const c_char) -> c_int;
 
-    /// the host it connects to
-    pub fn tuya_host(dev: *const tuya_device_t) -> *const c_char;
+    /// the host it connects to, into *out
+    pub fn tuya_host(dev: *const tuya_device_t, out: *mut *const c_char) -> c_int;
 
     /// the protocol version
     pub fn tuya_protocol(dev: *const tuya_device_t) -> tuya_protocol;
@@ -531,11 +534,11 @@ extern "C" {
     /// the value at position i, a bool or int
     pub fn tuya_dp_int_at(dev: *const tuya_device_t, i: c_int) -> i32;
 
-    /// the value at position i as text
-    pub fn tuya_dp_str_at(dev: *const tuya_device_t, i: c_int) -> *const c_char;
+    /// the value at position i as text, into *out
+    pub fn tuya_dp_str_at(dev: *const tuya_device_t, i: c_int, out: *mut *const c_char) -> c_int;
 
-    /// the data points as the device sent them, JSON
-    pub fn tuya_status_json(dev: *const tuya_device_t) -> *const c_char;
+    /// the data points as the device sent them, JSON, into *out
+    pub fn tuya_status_json(dev: *const tuya_device_t, out: *mut *const c_char) -> c_int;
 
     // ---- Writing data points ----
 
@@ -551,8 +554,8 @@ extern "C" {
     /// add a string to the batch
     pub fn tuya_write_str(dev: *mut tuya_device_t, dp: u16, value: *const c_char) -> c_int;
 
-    /// add a number with a fraction to the batch
-    pub fn tuya_write_double(dev: *mut tuya_device_t, dp: u16, value: f64) -> c_int;
+    /// add a number, given as text, to the batch
+    pub fn tuya_write_number(dev: *mut tuya_device_t, dp: u16, text: *const c_char) -> c_int;
 
     /// send the batch in one frame and keep the answer
     pub fn tuya_write_commit(dev: *mut tuya_device_t) -> c_int;
@@ -569,8 +572,8 @@ extern "C" {
     /// write one string
     pub fn tuya_set_str(dev: *mut tuya_device_t, dp: u16, value: *const c_char) -> c_int;
 
-    /// write one number with a fraction
-    pub fn tuya_set_double(dev: *mut tuya_device_t, dp: u16, value: f64) -> c_int;
+    /// write one number, given as text
+    pub fn tuya_set_number(dev: *mut tuya_device_t, dp: u16, text: *const c_char) -> c_int;
 
     // ---- Raw frames ----
 
@@ -611,17 +614,17 @@ extern "C" {
 
     // ---- Configuration files ----
 
-    /// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
-    pub fn tuya_conf_load(path: *const c_char) -> *mut tuya_conf_t;
+    /// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+    pub fn tuya_conf_load(path: *const c_char, out: *mut *mut tuya_conf_t) -> c_int;
 
-    /// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
-    pub fn tuya_conf_load_tinytuya(path: *const c_char) -> *mut tuya_conf_t;
+    /// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+    pub fn tuya_conf_load_tinytuya(path: *const c_char, out: *mut *mut tuya_conf_t) -> c_int;
 
-    /// why the file was not read, or NULL
-    pub fn tuya_conf_error(conf: *const tuya_conf_t) -> *const c_char;
+    /// why the file was not read: the code, and the words into *out
+    pub fn tuya_conf_error(conf: *const tuya_conf_t, out: *mut *const c_char) -> c_int;
 
-    /// the value of KEY in [TABLE]
-    pub fn tuya_conf_get(conf: *const tuya_conf_t, table: *const c_char, key: *const c_char) -> *const c_char;
+    /// the value of KEY in [TABLE], into *out
+    pub fn tuya_conf_get(conf: *const tuya_conf_t, table: *const c_char, key: *const c_char, out: *mut *const c_char) -> c_int;
 
     /// free the handle
     pub fn tuya_conf_free(conf: *mut tuya_conf_t);

@@ -67,7 +67,7 @@ public final class Device implements AutoCloseable {
     public Device(String deviceId, String host, String localKey, String version,
             int port, int timeoutMs, boolean connect) {
         MemorySegment[] out = new MemorySegment[1];
-        SeatuyaException.check(SeatuyaFFI.tuya_new(out, SeatuyaFFI.tuya_protocol_name(parseProtocol(version))), "tuya_new");
+        SeatuyaException.check(SeatuyaFFI.tuya_new(out, protocolName(parseProtocol(version))), "tuya_new");
         cell = new Cell(out[0]);
         cleanable = CLEANER.register(this, cell);
         try {
@@ -133,20 +133,23 @@ public final class Device implements AutoCloseable {
     }
 
     public String deviceId() {
-        return SeatuyaFFI.tuya_device_id(handle());
+        MemorySegment[] out = new MemorySegment[1];
+        return SeatuyaFFI.tuya_device_id(handle(), out) == SeatuyaFFI.TUYA_OK ? text(out) : null;
     }
 
     public String localKey() {
-        return SeatuyaFFI.tuya_local_key(handle());
+        MemorySegment[] out = new MemorySegment[1];
+        return SeatuyaFFI.tuya_local_key(handle(), out) == SeatuyaFFI.TUYA_OK ? text(out) : null;
     }
 
     public String host() {
-        return SeatuyaFFI.tuya_host(handle());
+        MemorySegment[] out = new MemorySegment[1];
+        return SeatuyaFFI.tuya_host(handle(), out) == SeatuyaFFI.TUYA_OK ? text(out) : null;
     }
 
     /** the protocol's name, "3.5" */
     public String protocol() {
-        return SeatuyaFFI.tuya_protocol_name(SeatuyaFFI.tuya_protocol(handle()));
+        return protocolName(SeatuyaFFI.tuya_protocol(handle()));
     }
 
     public SeatuyaFFI.SessionState session() {
@@ -230,7 +233,7 @@ public final class Device implements AutoCloseable {
                 else if (v instanceof Integer || v instanceof Short || v instanceof Byte)
                     rc = SeatuyaFFI.tuya_write_int(h, dp, ((Number) v).intValue());
                 else if (v instanceof Number n)
-                    rc = SeatuyaFFI.tuya_write_double(h, dp, n.doubleValue());
+                    rc = writeNumber(h, dp, n);
                 else
                     rc = SeatuyaFFI.tuya_write_str(h, dp, String.valueOf(v));
                 SeatuyaException.check(rc, "dp " + dp);
@@ -248,7 +251,8 @@ public final class Device implements AutoCloseable {
 
     /** the last answer as the device sent it, or null */
     public String statusJson() {
-        return SeatuyaFFI.tuya_status_json(handle());
+        MemorySegment[] out = new MemorySegment[1];
+        return SeatuyaFFI.tuya_status_json(handle(), out) == SeatuyaFFI.TUYA_OK ? text(out) : null;
     }
 
     // -- frames and bytes (the lower layers)
@@ -278,6 +282,31 @@ public final class Device implements AutoCloseable {
         SeatuyaFFI.tuya_set_trace(handle(), fn == null ? null : (ctx, tx, frame) -> fn.accept(tx != 0, frame), null);
     }
 
+    /* a Long as it is, a double as the shortest text that round-trips, in any locale */
+    private static int writeNumber(MemorySegment h, int dp, Number n) {
+        if (n instanceof Long)
+            return SeatuyaFFI.tuya_write_number(h, dp, n.toString());
+        double d = n.doubleValue();
+        if (Double.isNaN(d) || Double.isInfinite(d))
+            return SeatuyaFFI.TUYA_ERR_INVAL;
+        return SeatuyaFFI.tuya_write_number(h, dp, Double.toString(d));
+    }
+
+    /* the string a getter left in out[0] (the library owns it): copied; null when none */
+    static String text(MemorySegment[] out) {
+        return out[0] == null ? null : out[0].reinterpret(Long.MAX_VALUE).getString(0);
+    }
+
+    private static String protocolName(int p) {
+        MemorySegment[] out = new MemorySegment[1];
+        return SeatuyaFFI.tuya_protocol_name(p, out) == SeatuyaFFI.TUYA_OK ? text(out) : null;
+    }
+
+    private static String dpStr(MemorySegment h, int i) {
+        MemorySegment[] out = new MemorySegment[1];
+        return SeatuyaFFI.tuya_dp_str_at(h, i, out) == SeatuyaFFI.TUYA_OK ? text(out) : null;
+    }
+
     private static Object valueAt(MemorySegment h, int i) {
         int t = SeatuyaFFI.tuya_dp_type_at(h, i);
         if (t == SeatuyaFFI.TUYA_VAL_BOOL)
@@ -285,7 +314,7 @@ public final class Device implements AutoCloseable {
         if (t == SeatuyaFFI.TUYA_VAL_INT)
             return SeatuyaFFI.tuya_dp_int_at(h, i);
         if (t == SeatuyaFFI.TUYA_VAL_NUMBER) {
-            String s = SeatuyaFFI.tuya_dp_str_at(h, i);
+            String s = dpStr(h, i);
             try {
                 return Long.parseLong(s);
             } catch (NumberFormatException e) {
@@ -293,7 +322,7 @@ public final class Device implements AutoCloseable {
             }
         }
         if (t == SeatuyaFFI.TUYA_VAL_STR || t == SeatuyaFFI.TUYA_VAL_JSON)
-            return SeatuyaFFI.tuya_dp_str_at(h, i);
+            return dpStr(h, i);
         return null;
     }
 }

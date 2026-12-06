@@ -341,23 +341,26 @@ contains
   function device_device_id(d) result(s)
     class(seatuya_device), intent(in) :: d
     character(len=:), allocatable :: s
+    integer :: rc
     s = ""
-    if (c_associated(d%h)) s = tuya_device_id(d%h)
+    if (c_associated(d%h)) rc = tuya_device_id(d%h, s)
   end function device_device_id
 
   function device_host(d) result(s)
     class(seatuya_device), intent(in) :: d
     character(len=:), allocatable :: s
+    integer :: rc
     s = ""
-    if (c_associated(d%h)) s = tuya_host(d%h)
+    if (c_associated(d%h)) rc = tuya_host(d%h, s)
   end function device_host
 
   !> the protocol's name, "3.5"
   function device_protocol(d) result(s)
     class(seatuya_device), intent(in) :: d
     character(len=:), allocatable :: s
+    integer :: rc
     s = ""
-    if (c_associated(d%h)) s = tuya_protocol_name(tuya_protocol(d%h))
+    if (c_associated(d%h)) rc = tuya_protocol_name(tuya_protocol(d%h), s)
   end function device_protocol
 
   !> the session's state, a TUYA_SESSION_* value
@@ -383,7 +386,7 @@ contains
     type(c_ptr), intent(in) :: h
     integer, intent(in) :: i
     type(seatuya_value) :: v
-    integer :: ios
+    integer :: ios, rc
     v%kind = tuya_dp_type_at(h, i)
     select case (v%kind)
     case (TUYA_VAL_BOOL)
@@ -391,11 +394,11 @@ contains
     case (TUYA_VAL_INT)
       v%i = tuya_dp_int_at(h, i)
     case (TUYA_VAL_NUMBER)
-      v%s = tuya_dp_str_at(h, i)
+      rc = tuya_dp_str_at(h, i, v%s)
       read (v%s, *, iostat=ios) v%x
       if (ios /= 0) v%kind = TUYA_VAL_JSON
     case (TUYA_VAL_STR, TUYA_VAL_JSON)
-      v%s = tuya_dp_str_at(h, i)
+      rc = tuya_dp_str_at(h, i, v%s)
     case default
       v%kind = TUYA_VAL_NONE
     end select
@@ -494,6 +497,30 @@ contains
     call d%write([point(dp, s)], stat, errmsg)
   end subroutine set_str
 
+  !> X as a JSON number that reads back as the same number (15 to 17
+  !! digits), a point in every locale (formatted I/O knows no locale unless
+  !! asked); "" when X is not finite
+  function number_text(x) result(t)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    real(c_double), intent(in) :: x
+    character(len=:), allocatable :: t
+    character(len=48) :: buf
+    character(len=24) :: fmt
+    real(c_double) :: back
+    integer :: nd, ios
+    t = ""
+    if (.not. ieee_is_finite(x)) return
+    do nd = 15, 17
+      write (fmt, "(a,i0,a)") "(es40.", nd - 1, "e3)"
+      write (buf, fmt) x
+      read (buf, *, iostat=ios) back
+      if (ios == 0) then
+        if (.not. (back < x) .and. .not. (back > x)) exit
+      end if
+    end do
+    t = trim(adjustl(buf))
+  end function number_text
+
   !> writes data points in one frame, in the order of their numbers
   subroutine device_write(d, points, stat, errmsg)
     class(seatuya_device), intent(inout) :: d
@@ -521,7 +548,8 @@ contains
         case (TUYA_VAL_INT)
           rc = tuya_write_int(d%h, p%id, p%value%i)
         case (TUYA_VAL_NUMBER)
-          rc = tuya_write_double(d%h, p%id, p%value%x)
+          rc = tuya_write_number(d%h, p%id, number_text(p%value%x))
+          if (len(number_text(p%value%x)) == 0) rc = TUYA_ERR_INVAL
         case (TUYA_VAL_STR, TUYA_VAL_JSON)
           rc = tuya_write_str(d%h, p%id, p%value%s)
         case default
@@ -551,8 +579,9 @@ contains
   function device_status_json(d) result(s)
     class(seatuya_device), intent(in) :: d
     character(len=:), allocatable :: s
+    integer :: rc
     s = ""
-    if (c_associated(d%h)) s = tuya_status_json(d%h)
+    if (c_associated(d%h)) rc = tuya_status_json(d%h, s)
   end function device_status_json
 
   ! ---- frames and bytes (the lower layers)
@@ -664,21 +693,23 @@ contains
     character(len=*), intent(inout), optional :: errmsg
     character(len=:), allocatable :: p, e
     logical :: tt
+    integer :: rc
     call c%close()
     p = ""
     if (present(path)) p = path
     tt = .false.
     if (present(tinytuya)) tt = tinytuya
+    c%c = c_null_ptr
     if (tt) then
-      c%c = tuya_conf_load_tinytuya(p)
+      rc = tuya_conf_load_tinytuya(p, c%c)
     else
-      c%c = tuya_conf_load(p)
+      rc = tuya_conf_load(p, c%c)
     end if
     if (.not. c_associated(c%c)) then
       call status(TUYA_ERR_NOMEM, "no memory for the configuration", stat, errmsg)
       return
     end if
-    e = tuya_conf_error(c%c)
+    rc = tuya_conf_error(c%c, e)
     if (len(e) > 0) then
       call c%close()
       if (present(errmsg)) errmsg = e
@@ -698,8 +729,9 @@ contains
     character(len=*), intent(in) :: table, key
     character(len=*), intent(in), optional :: default
     character(len=:), allocatable :: v
+    integer :: rc
     v = ""
-    if (c_associated(c%c)) v = tuya_conf_get(c%c, table, key)
+    if (c_associated(c%c)) rc = tuya_conf_get(c%c, table, key, v)
     if (len(v) == 0 .and. present(default)) v = default
   end function config_get
 

@@ -154,7 +154,7 @@
       (check (string v " the answer kept") (tuya:dps d)
              '((1 true) (2 42) (3 "world") (4 2.5) (5 nil)))
       (check (string v " set-dp") (tuya:set-dp d 2 -3) tuya:OK)
-      (check (string v " set-double, not finite") (tuya:set-double d 4 (div 1 0)) tuya:ERR_INVAL)
+      (check (string v " set-number, not finite") (tuya:set-number d 4 (div 1 0)) tuya:ERR_INVAL)
       (tuya:write-begin d)
       (tuya:write-int d 2 7)
       (tuya:write-abort d)

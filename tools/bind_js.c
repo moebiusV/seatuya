@@ -46,7 +46,7 @@ ktype(struct out *o, const struct api *a, const char *t)
 {
 	static const char *const known[] = {
 		"void", "int", "int32_t", "uint16_t", "intptr_t", "double", "bool",
-		"const char *", "char *", "void *", "const uint16_t *",
+		"const char *", "const char **", "char *", "void *", "const uint16_t *",
 	};
 	const char *s = t;
 	size_t i, n;

@@ -48,6 +48,44 @@ namespace Seatuya {
 	}
 
 	/* RC when it is not negative; else the Error for it */
+	/* the three getters of the device handle, "" when absent */
+	internal string? dev_str (Raw.DeviceT* h, int which) {
+		char* p = null;
+		int rc;
+		switch (which) {
+		case 0: rc = Raw.device_id (h, &p); break;
+		case 1: rc = Raw.host (h, &p); break;
+		case 2: rc = Raw.status_json (h, &p); break;
+		default: rc = Raw.protocol_name (Raw.protocol (h), &p); break;
+		}
+		return got (rc, p);
+	}
+
+	/* the string a library getter put into P: null when absent */
+	internal string? got (int rc, char* p) {
+		if (rc != Raw.TUYA_OK || p == null)
+			return null;
+		return (string) p;
+	}
+
+	[CCode (cname = "g_ascii_formatd", cheader_filename = "glib.h")]
+	extern unowned string g_ascii_formatd (char* buffer, int buf_len, string format, double d);
+
+	/* X as a JSON number that reads back as the same number, a point in every
+	 * locale (g_ascii_formatd ignores the locale); null when not finite */
+	internal string? json_number (double x) {
+		if (x != x || x > double.MAX || x < -double.MAX)
+			return null;
+		char[] buf = new char[32];
+		string t = "";
+		for (int digits = 15; digits <= 17; digits++) {
+			t = g_ascii_formatd (buf, 32, "%%.%dg".printf (digits), x).dup ();
+			if (double.parse (t) == x)
+				break;
+		}
+		return t;
+	}
+
 	internal int check (int rc, string? what = null) throws Error {
 		if (rc >= 0)
 			return rc;
@@ -212,16 +250,16 @@ namespace Seatuya {
 		}
 
 		public string device_id {
-			get { return h == null ? "" : (Raw.device_id (h) ?? ""); }
+			owned get { return h == null ? "" : (dev_str (h, 0) ?? ""); }
 		}
 
 		public string host {
-			get { return h == null ? "" : (Raw.host (h) ?? ""); }
+			owned get { return h == null ? "" : (dev_str (h, 1) ?? ""); }
 		}
 
 		/* the protocol's name, "3.5" */
 		public string protocol {
-			get { return h == null ? "" : (Raw.protocol_name (Raw.protocol (h)) ?? ""); }
+			owned get { return h == null ? "" : (dev_str (h, 3) ?? ""); }
 		}
 
 		/* the session's state, a Raw.TUYA_SESSION_* value; -1 when closed */
@@ -239,17 +277,23 @@ namespace Seatuya {
 
 		/* the last answer as the device sent it, or null */
 		public string? status_json {
-			owned get { return h == null ? null : Raw.status_json (h); }
+			owned get { return h == null ? null : dev_str (h, 2); }
+		}
+
+		private string? dp_str (int i) {
+			char* p = null;
+			int rc = Raw.dp_str_at (h, i, &p);
+			return got (rc, p);
 		}
 
 		private Value? value_at (int i) {
 			switch (Raw.dp_type_at (h, i)) {
 			case Raw.TUYA_VAL_BOOL: return new Value.from_bool (Raw.dp_int_at (h, i) != 0);
 			case Raw.TUYA_VAL_INT: return new Value.from_int ((int) Raw.dp_int_at (h, i));
-			case Raw.TUYA_VAL_STR: return new Value.from_string (Raw.dp_str_at (h, i) ?? "");
-			case Raw.TUYA_VAL_JSON: return new Value.from_json (Raw.dp_str_at (h, i) ?? "");
+			case Raw.TUYA_VAL_STR: return new Value.from_string (dp_str (i) ?? "");
+			case Raw.TUYA_VAL_JSON: return new Value.from_json (dp_str (i) ?? "");
 			case Raw.TUYA_VAL_NUMBER:
-				string s = Raw.dp_str_at (h, i) ?? "";
+				string s = dp_str (i) ?? "";
 				int n;
 				double x;
 				if (int.try_parse (s, out n))
@@ -313,7 +357,7 @@ namespace Seatuya {
 					switch (d.value.kind) {
 					case ValueKind.BOOL: rc = Raw.write_bool (h, (uint16) d.id, d.value.b ? 1 : 0); break;
 					case ValueKind.INT: rc = Raw.write_int (h, (uint16) d.id, d.value.i); break;
-					case ValueKind.FLOAT: rc = Raw.write_double (h, (uint16) d.id, d.value.f); break;
+					case ValueKind.FLOAT: rc = Raw.write_number (h, (uint16) d.id, json_number (d.value.f) ?? "nan"); break;
 					default: rc = Raw.write_str (h, (uint16) d.id, d.value.s); break;
 					}
 					check (rc, "dp %d".printf (d.id));
@@ -404,10 +448,17 @@ namespace Seatuya {
 
 		/* the file at path (null: the usual place); throws when it cannot be read */
 		public Config (string? path = null, bool tinytuya = false) throws ConfigError {
-			c = tinytuya ? Raw.conf_load_tinytuya (path) : Raw.conf_load (path);
+			Raw.ConfT* cp = null;
+			if (tinytuya)
+				Raw.conf_load_tinytuya (path, &cp);
+			else
+				Raw.conf_load (path, &cp);
+			c = cp;
 			if (c == null)
 				throw new ConfigError.LOAD ("out of memory");
-			string? e = Raw.conf_error (c);
+			char* ep = null;
+			Raw.conf_error (c, &ep);
+			string? e = got (Raw.TUYA_OK, ep);
 			if (e != null && e != "") {
 				string msg = e;
 				close ();
@@ -423,7 +474,9 @@ namespace Seatuya {
 		public string? get (string? table, string key) {
 			if (c == null)
 				return null;
-			return Raw.conf_get (c, table, key);
+			char* p = null;
+			int rc = Raw.conf_get (c, table, key, &p);
+			return got (rc, p);
 		}
 
 		/* frees it; it may be called more than once */

@@ -80,6 +80,7 @@ public static unsafe partial class SeatuyaFFI
     public const int TUYA_ERR_DEVICE = -11;
     public const int TUYA_ERR_NOSPACE = -12;
     public const int TUYA_ERR_AGAIN = -13;
+    public const int TUYA_ERR_ABSENT = -14;
 
     /// <summary>enum tuya_err</summary>
     public enum Err
@@ -98,6 +99,7 @@ public static unsafe partial class SeatuyaFFI
         ErrDevice = -11,
         ErrNospace = -12,
         ErrAgain = -13,
+        ErrAbsent = -14,
     }
 
     // enum tuya_command
@@ -373,13 +375,15 @@ public static unsafe partial class SeatuyaFFI
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_protocol_name")]
-    private static partial byte* c_tuya_protocol_name(int p);
+    private static partial int c_tuya_protocol_name(int p, nint* @out);
 
-    /// <summary>the name of a protocol version, "3.3"</summary>
-    public static string? tuya_protocol_name(int p)
+    /// <summary>the name of a protocol version, "3.3", into *out</summary>
+    public static int tuya_protocol_name(int p, out nint @out)
     {
-        var r = c_tuya_protocol_name(p);
-        return Marshal.PtrToStringUTF8((nint)r);
+        nint _out;
+        var r = c_tuya_protocol_name(p, &_out);
+        @out = _out;
+        return r;
     }
 
     // ---- Handles ----
@@ -454,33 +458,39 @@ public static unsafe partial class SeatuyaFFI
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_device_id")]
-    private static partial byte* c_tuya_device_id(nint dev);
+    private static partial int c_tuya_device_id(nint dev, nint* @out);
 
-    /// <summary>the device id</summary>
-    public static string? tuya_device_id(nint dev)
+    /// <summary>the device id, into *out</summary>
+    public static int tuya_device_id(nint dev, out nint @out)
     {
-        var r = c_tuya_device_id(dev);
-        return Marshal.PtrToStringUTF8((nint)r);
+        nint _out;
+        var r = c_tuya_device_id(dev, &_out);
+        @out = _out;
+        return r;
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_local_key")]
-    private static partial byte* c_tuya_local_key(nint dev);
+    private static partial int c_tuya_local_key(nint dev, nint* @out);
 
-    /// <summary>the local key</summary>
-    public static string? tuya_local_key(nint dev)
+    /// <summary>the local key, into *out</summary>
+    public static int tuya_local_key(nint dev, out nint @out)
     {
-        var r = c_tuya_local_key(dev);
-        return Marshal.PtrToStringUTF8((nint)r);
+        nint _out;
+        var r = c_tuya_local_key(dev, &_out);
+        @out = _out;
+        return r;
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_host")]
-    private static partial byte* c_tuya_host(nint dev);
+    private static partial int c_tuya_host(nint dev, nint* @out);
 
-    /// <summary>the host it connects to</summary>
-    public static string? tuya_host(nint dev)
+    /// <summary>the host it connects to, into *out</summary>
+    public static int tuya_host(nint dev, out nint @out)
     {
-        var r = c_tuya_host(dev);
-        return Marshal.PtrToStringUTF8((nint)r);
+        nint _out;
+        var r = c_tuya_host(dev, &_out);
+        @out = _out;
+        return r;
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_protocol")]
@@ -749,23 +759,27 @@ public static unsafe partial class SeatuyaFFI
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_dp_str_at")]
-    private static partial byte* c_tuya_dp_str_at(nint dev, int i);
+    private static partial int c_tuya_dp_str_at(nint dev, int i, nint* @out);
 
-    /// <summary>the value at position i as text</summary>
-    public static string? tuya_dp_str_at(nint dev, int i)
+    /// <summary>the value at position i as text, into *out</summary>
+    public static int tuya_dp_str_at(nint dev, int i, out nint @out)
     {
-        var r = c_tuya_dp_str_at(dev, i);
-        return Marshal.PtrToStringUTF8((nint)r);
+        nint _out;
+        var r = c_tuya_dp_str_at(dev, i, &_out);
+        @out = _out;
+        return r;
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_status_json")]
-    private static partial byte* c_tuya_status_json(nint dev);
+    private static partial int c_tuya_status_json(nint dev, nint* @out);
 
-    /// <summary>the data points as the device sent them, JSON</summary>
-    public static string? tuya_status_json(nint dev)
+    /// <summary>the data points as the device sent them, JSON, into *out</summary>
+    public static int tuya_status_json(nint dev, out nint @out)
     {
-        var r = c_tuya_status_json(dev);
-        return Marshal.PtrToStringUTF8((nint)r);
+        nint _out;
+        var r = c_tuya_status_json(dev, &_out);
+        @out = _out;
+        return r;
     }
 
     // ---- Writing data points ----
@@ -813,14 +827,17 @@ public static unsafe partial class SeatuyaFFI
         }
     }
 
-    [LibraryImport(Lib, EntryPoint = "tuya_write_double")]
-    private static partial int c_tuya_write_double(nint dev, ushort dp, double value);
+    [LibraryImport(Lib, EntryPoint = "tuya_write_number")]
+    private static partial int c_tuya_write_number(nint dev, ushort dp, byte* text);
 
-    /// <summary>add a number with a fraction to the batch</summary>
-    public static int tuya_write_double(nint dev, int dp, double value)
+    /// <summary>add a number, given as text, to the batch</summary>
+    public static int tuya_write_number(nint dev, int dp, string? text)
     {
-        var r = c_tuya_write_double(dev, (ushort)dp, value);
-        return r;
+        fixed (byte* _text = Utf8(text))
+        {
+            var r = c_tuya_write_number(dev, (ushort)dp, _text);
+            return r;
+        }
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_write_commit")]
@@ -875,14 +892,17 @@ public static unsafe partial class SeatuyaFFI
         }
     }
 
-    [LibraryImport(Lib, EntryPoint = "tuya_set_double")]
-    private static partial int c_tuya_set_double(nint dev, ushort dp, double value);
+    [LibraryImport(Lib, EntryPoint = "tuya_set_number")]
+    private static partial int c_tuya_set_number(nint dev, ushort dp, byte* text);
 
-    /// <summary>write one number with a fraction</summary>
-    public static int tuya_set_double(nint dev, int dp, double value)
+    /// <summary>write one number, given as text</summary>
+    public static int tuya_set_number(nint dev, int dp, string? text)
     {
-        var r = c_tuya_set_double(dev, (ushort)dp, value);
-        return r;
+        fixed (byte* _text = Utf8(text))
+        {
+            var r = c_tuya_set_number(dev, (ushort)dp, _text);
+            return r;
+        }
     }
 
     // ---- Raw frames ----
@@ -1025,52 +1045,60 @@ public static unsafe partial class SeatuyaFFI
     // ---- Configuration files ----
 
     [LibraryImport(Lib, EntryPoint = "tuya_conf_load")]
-    private static partial nint c_tuya_conf_load(byte* path);
+    private static partial int c_tuya_conf_load(byte* path, nint* @out);
 
-    /// <summary>read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)</summary>
-    public static nint tuya_conf_load(string? path)
+    /// <summary>read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out</summary>
+    public static int tuya_conf_load(string? path, out nint @out)
     {
         fixed (byte* _path = Utf8(path))
         {
-            var r = c_tuya_conf_load(_path);
+            nint _out;
+            var r = c_tuya_conf_load(_path, &_out);
+            @out = _out;
             return r;
         }
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_conf_load_tinytuya")]
-    private static partial nint c_tuya_conf_load_tinytuya(byte* path);
+    private static partial int c_tuya_conf_load_tinytuya(byte* path, nint* @out);
 
-    /// <summary>read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)</summary>
-    public static nint tuya_conf_load_tinytuya(string? path)
+    /// <summary>read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out</summary>
+    public static int tuya_conf_load_tinytuya(string? path, out nint @out)
     {
         fixed (byte* _path = Utf8(path))
         {
-            var r = c_tuya_conf_load_tinytuya(_path);
+            nint _out;
+            var r = c_tuya_conf_load_tinytuya(_path, &_out);
+            @out = _out;
             return r;
         }
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_conf_error")]
-    private static partial byte* c_tuya_conf_error(nint conf);
+    private static partial int c_tuya_conf_error(nint conf, nint* @out);
 
-    /// <summary>why the file was not read, or NULL</summary>
-    public static string? tuya_conf_error(nint conf)
+    /// <summary>why the file was not read: the code, and the words into *out</summary>
+    public static int tuya_conf_error(nint conf, out nint @out)
     {
-        var r = c_tuya_conf_error(conf);
-        return Marshal.PtrToStringUTF8((nint)r);
+        nint _out;
+        var r = c_tuya_conf_error(conf, &_out);
+        @out = _out;
+        return r;
     }
 
     [LibraryImport(Lib, EntryPoint = "tuya_conf_get")]
-    private static partial byte* c_tuya_conf_get(nint conf, byte* table, byte* key);
+    private static partial int c_tuya_conf_get(nint conf, byte* table, byte* key, nint* @out);
 
-    /// <summary>the value of KEY in [TABLE]</summary>
-    public static string? tuya_conf_get(nint conf, string? table, string? key)
+    /// <summary>the value of KEY in [TABLE], into *out</summary>
+    public static int tuya_conf_get(nint conf, string? table, string? key, out nint @out)
     {
         fixed (byte* _table = Utf8(table))
         fixed (byte* _key = Utf8(key))
         {
-            var r = c_tuya_conf_get(conf, _table, _key);
-            return Marshal.PtrToStringUTF8((nint)r);
+            nint _out;
+            var r = c_tuya_conf_get(conf, _table, _key, &_out);
+            @out = _out;
+            return r;
         }
     }
 

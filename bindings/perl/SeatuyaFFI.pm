@@ -47,6 +47,7 @@ use constant {
     TUYA_ERR_DEVICE => -11,
     TUYA_ERR_NOSPACE => -12,
     TUYA_ERR_AGAIN => -13,
+    TUYA_ERR_ABSENT => -14,
 };
 our %Err = (
     OK => 0,
@@ -63,6 +64,7 @@ our %Err = (
     ERR_DEVICE => -11,
     ERR_NOSPACE => -12,
     ERR_AGAIN => -13,
+    ERR_ABSENT => -14,
 );
 
 # enum tuya_command
@@ -297,13 +299,14 @@ sub tuya_protocol_parse {
     return ($r, $_out);
 }
 
-$ffi->attach([tuya_protocol_name => 'c_tuya_protocol_name'] => ['sint32'] => 'string');
+$ffi->attach([tuya_protocol_name => 'c_tuya_protocol_name'] => ['sint32', 'opaque*'] => 'sint32');
 
-# the name of a protocol version, "3.3"
+# the name of a protocol version, "3.3", into *out
 sub tuya_protocol_name {
     my ($p) = @_;
-    my $r = c_tuya_protocol_name($p);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_protocol_name($p, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
 # ---- Handles ----
@@ -355,31 +358,34 @@ sub tuya_set_credentials {
     return ($r);
 }
 
-$ffi->attach([tuya_device_id => 'c_tuya_device_id'] => ['opaque'] => 'string');
+$ffi->attach([tuya_device_id => 'c_tuya_device_id'] => ['opaque', 'opaque*'] => 'sint32');
 
-# the device id
+# the device id, into *out
 sub tuya_device_id {
     my ($dev) = @_;
-    my $r = c_tuya_device_id($dev);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_device_id($dev, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
-$ffi->attach([tuya_local_key => 'c_tuya_local_key'] => ['opaque'] => 'string');
+$ffi->attach([tuya_local_key => 'c_tuya_local_key'] => ['opaque', 'opaque*'] => 'sint32');
 
-# the local key
+# the local key, into *out
 sub tuya_local_key {
     my ($dev) = @_;
-    my $r = c_tuya_local_key($dev);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_local_key($dev, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
-$ffi->attach([tuya_host => 'c_tuya_host'] => ['opaque'] => 'string');
+$ffi->attach([tuya_host => 'c_tuya_host'] => ['opaque', 'opaque*'] => 'sint32');
 
-# the host it connects to
+# the host it connects to, into *out
 sub tuya_host {
     my ($dev) = @_;
-    my $r = c_tuya_host($dev);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_host($dev, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
 $ffi->attach([tuya_protocol => 'c_tuya_protocol'] => ['opaque'] => 'sint32');
@@ -618,22 +624,24 @@ sub tuya_dp_int_at {
     return ($r);
 }
 
-$ffi->attach([tuya_dp_str_at => 'c_tuya_dp_str_at'] => ['opaque', 'sint32'] => 'string');
+$ffi->attach([tuya_dp_str_at => 'c_tuya_dp_str_at'] => ['opaque', 'sint32', 'opaque*'] => 'sint32');
 
-# the value at position i as text
+# the value at position i as text, into *out
 sub tuya_dp_str_at {
     my ($dev, $i) = @_;
-    my $r = c_tuya_dp_str_at($dev, $i);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_dp_str_at($dev, $i, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
-$ffi->attach([tuya_status_json => 'c_tuya_status_json'] => ['opaque'] => 'string');
+$ffi->attach([tuya_status_json => 'c_tuya_status_json'] => ['opaque', 'opaque*'] => 'sint32');
 
-# the data points as the device sent them, JSON
+# the data points as the device sent them, JSON, into *out
 sub tuya_status_json {
     my ($dev) = @_;
-    my $r = c_tuya_status_json($dev);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_status_json($dev, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
 # ---- Writing data points ----
@@ -674,12 +682,12 @@ sub tuya_write_str {
     return ($r);
 }
 
-$ffi->attach([tuya_write_double => 'c_tuya_write_double'] => ['opaque', 'uint16', 'double'] => 'sint32');
+$ffi->attach([tuya_write_number => 'c_tuya_write_number'] => ['opaque', 'uint16', 'string'] => 'sint32');
 
-# add a number with a fraction to the batch
-sub tuya_write_double {
-    my ($dev, $dp, $value) = @_;
-    my $r = c_tuya_write_double($dev, $dp, $value);
+# add a number, given as text, to the batch
+sub tuya_write_number {
+    my ($dev, $dp, $text) = @_;
+    my $r = c_tuya_write_number($dev, $dp, $text);
     return ($r);
 }
 
@@ -728,12 +736,12 @@ sub tuya_set_str {
     return ($r);
 }
 
-$ffi->attach([tuya_set_double => 'c_tuya_set_double'] => ['opaque', 'uint16', 'double'] => 'sint32');
+$ffi->attach([tuya_set_number => 'c_tuya_set_number'] => ['opaque', 'uint16', 'string'] => 'sint32');
 
-# write one number with a fraction
-sub tuya_set_double {
-    my ($dev, $dp, $value) = @_;
-    my $r = c_tuya_set_double($dev, $dp, $value);
+# write one number, given as text
+sub tuya_set_number {
+    my ($dev, $dp, $text) = @_;
+    my $r = c_tuya_set_number($dev, $dp, $text);
     return ($r);
 }
 
@@ -870,40 +878,44 @@ sub tuya_session_end {
 
 # ---- Configuration files ----
 
-$ffi->attach([tuya_conf_load => 'c_tuya_conf_load'] => ['string'] => 'opaque');
+$ffi->attach([tuya_conf_load => 'c_tuya_conf_load'] => ['string', 'opaque*'] => 'sint32');
 
-# read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+# read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
 sub tuya_conf_load {
     my ($path) = @_;
-    my $r = c_tuya_conf_load($path);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_conf_load($path, \$_out);
+    return ($r, $_out);
 }
 
-$ffi->attach([tuya_conf_load_tinytuya => 'c_tuya_conf_load_tinytuya'] => ['string'] => 'opaque');
+$ffi->attach([tuya_conf_load_tinytuya => 'c_tuya_conf_load_tinytuya'] => ['string', 'opaque*'] => 'sint32');
 
-# read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+# read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
 sub tuya_conf_load_tinytuya {
     my ($path) = @_;
-    my $r = c_tuya_conf_load_tinytuya($path);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_conf_load_tinytuya($path, \$_out);
+    return ($r, $_out);
 }
 
-$ffi->attach([tuya_conf_error => 'c_tuya_conf_error'] => ['opaque'] => 'string');
+$ffi->attach([tuya_conf_error => 'c_tuya_conf_error'] => ['opaque', 'opaque*'] => 'sint32');
 
-# why the file was not read, or NULL
+# why the file was not read: the code, and the words into *out
 sub tuya_conf_error {
     my ($conf) = @_;
-    my $r = c_tuya_conf_error($conf);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_conf_error($conf, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
-$ffi->attach([tuya_conf_get => 'c_tuya_conf_get'] => ['opaque', 'string', 'string'] => 'string');
+$ffi->attach([tuya_conf_get => 'c_tuya_conf_get'] => ['opaque', 'string', 'string', 'opaque*'] => 'sint32');
 
-# the value of KEY in [TABLE]
+# the value of KEY in [TABLE], into *out
 sub tuya_conf_get {
     my ($conf, $table, $key) = @_;
-    my $r = c_tuya_conf_get($conf, $table, $key);
-    return ($r);
+    my $_out;
+    my $r = c_tuya_conf_get($conf, $table, $key, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
 $ffi->attach([tuya_conf_free => 'c_tuya_conf_free'] => ['opaque'] => 'void');

@@ -176,6 +176,9 @@ function ErrStr(Code: Integer): String;
 
 implementation
 
+uses
+  Math;
+
 function SeatuyaVersion: String;
 begin
   Result := String(tuya_version());
@@ -210,6 +213,34 @@ begin
   if Rc < 0 then
     raise ESeatuya.Create(Rc, What);
   Result := Rc;
+end;
+
+{ the string a getter put into P: '' when absent; any other failure raises }
+function GetStr(Rc: cint; P: PChar; const What: String): String;
+begin
+  if Rc <> TUYA_ERR_ABSENT then
+    Check(Rc, What);
+  Result := FromC(P);
+end;
+
+{ F as a JSON number that reads back as the same number, a point in every
+  locale; TUYA_ERR_INVAL for NaN and infinities }
+function JsonNumber(F: Double): String;
+var
+  Fs: TFormatSettings;
+  D: Integer;
+  Back: Double;
+begin
+  if IsNan(F) or IsInfinite(F) then
+    raise ESeatuya.Create(TUYA_ERR_INVAL, 'number');
+  Fs := DefaultFormatSettings;
+  Fs.DecimalSeparator := '.';
+  for D := 15 to 17 do
+  begin
+    Result := FloatToStrF(F, ffGeneral, D, 0, Fs);
+    if TryStrToFloat(Result, Back, Fs) and (Back = F) then
+      Break;
+  end;
 end;
 
 constructor ESeatuya.Create(ACode: Integer; const What: String);
@@ -416,18 +447,24 @@ begin
 end;
 
 function TDevice.GetDeviceId: String;
+var
+  P: PChar;
 begin
-  Result := FromC(tuya_device_id(GetH));
+  Result := GetStr(tuya_device_id(GetH, @P), P, 'device_id');
 end;
 
 function TDevice.GetHost: String;
+var
+  P: PChar;
 begin
-  Result := FromC(tuya_host(GetH));
+  Result := GetStr(tuya_host(GetH, @P), P, 'host');
 end;
 
 function TDevice.GetProtocol: String;
+var
+  P: PChar;
 begin
-  Result := FromC(tuya_protocol_name(tuya_protocol(GetH)));
+  Result := GetStr(tuya_protocol_name(tuya_protocol(GetH), @P), P, 'protocol');
 end;
 
 function TDevice.GetSession: Integer;
@@ -446,8 +483,10 @@ begin
 end;
 
 function TDevice.GetStatusJson: String;
+var
+  P: PChar;
 begin
-  Result := FromC(tuya_status_json(GetH));
+  Result := GetStr(tuya_status_json(GetH, @P), P, 'status');
 end;
 
 { the value at position I, if there is one }
@@ -457,16 +496,17 @@ var
   N: LongInt;
   X: Double;
   Fs: TFormatSettings;
+  P: PChar;
 begin
   Result := True;
   case tuya_dp_type_at(H, I) of
     TUYA_VAL_BOOL: V := ValBool(tuya_dp_int_at(H, I) <> 0);
     TUYA_VAL_INT: V := ValInt(tuya_dp_int_at(H, I));
-    TUYA_VAL_STR: V := ValStr(FromC(tuya_dp_str_at(H, I)));
-    TUYA_VAL_JSON: V := ValJson(FromC(tuya_dp_str_at(H, I)));
+    TUYA_VAL_STR: V := ValStr(GetStr(tuya_dp_str_at(H, I, @P), P, 'dp'));
+    TUYA_VAL_JSON: V := ValJson(GetStr(tuya_dp_str_at(H, I, @P), P, 'dp'));
     TUYA_VAL_NUMBER:
       begin
-        S := FromC(tuya_dp_str_at(H, I));
+        S := GetStr(tuya_dp_str_at(H, I, @P), P, 'dp');
         Fs := DefaultFormatSettings;
         Fs.DecimalSeparator := '.';
         if TryStrToInt(S, N) then
@@ -560,7 +600,7 @@ begin
       case V.Kind of
         vkBool: Rc := tuya_write_bool(H, Sorted[I].Id, Ord(V.B));
         vkInt: Rc := tuya_write_int(H, Sorted[I].Id, V.I);
-        vkFloat: Rc := tuya_write_double(H, Sorted[I].Id, V.F);
+        vkFloat: Rc := tuya_write_number(H, Sorted[I].Id, PChar(JsonNumber(V.F)));
       else
         Rc := tuya_write_str(H, Sorted[I].Id, PChar(V.S));
       end;
@@ -646,15 +686,20 @@ end;
 constructor TConfig.Create(const Path: String; Tinytuya: Boolean);
 var
   E: String;
+  P: PChar;
+  Rc: cint;
 begin
   inherited Create;
+  FC := nil;
   if Tinytuya then
-    FC := tuya_conf_load_tinytuya(CStr(Path))
+    Rc := tuya_conf_load_tinytuya(CStr(Path), @FC)
   else
-    FC := tuya_conf_load(CStr(Path));
+    Rc := tuya_conf_load(CStr(Path), @FC);
   if FC = nil then
     raise ESeatuya.Create(TUYA_ERR_NOMEM, 'the configuration');
-  E := FromC(tuya_conf_error(FC));
+  P := nil;
+  tuya_conf_error(FC, @P);
+  E := FromC(P);
   if E <> '' then
   begin
     Close;
@@ -682,10 +727,10 @@ begin
   Value := '';
   if FC = nil then
     Exit(False);
-  P := tuya_conf_get(FC, CStr(Table), PChar(Key));
-  Result := P <> nil;
+  P := nil;
+  Result := tuya_conf_get(FC, CStr(Table), PChar(Key), @P) = TUYA_OK;
   if Result then
-    Value := String(P);
+    Value := FromC(P);
 end;
 
 function TConfig.Get(const Table, Key: String; const Default: String): String;

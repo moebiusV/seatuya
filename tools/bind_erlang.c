@@ -175,7 +175,9 @@ nif(struct out *o, const struct api *a, const struct api_item *it, char *err, si
 		if (bind_is(ar, "ctx"))
 			continue;
 		if (bind_is(ar, "out")) {
-			if ((h = handle_of(a, ty, "**")))
+			if (strcmp(ty, "const char **") == 0)
+				putv(o, "\tconst char *c_", nm, " = NULL;\n", NULL);
+			else if ((h = handle_of(a, ty, "**")))
 				putv(o, "\t", h->name, " *c_", nm, " = NULL;\n", NULL);
 			else if (strncmp(ty, "enum ", 5) == 0 && strchr(ty, '*')) {
 				put(o, "\t", 1);
@@ -331,6 +333,8 @@ nif(struct out *o, const struct api *a, const struct api_item *it, char *err, si
 			snprintf(idx, sizeof idx, "%zu", n++);
 			if (bind_is(ar, "buffer"))
 				putv(o, "\t\tv[", idx, "] = bin_term(env, c_", ar->name, ", rv);\n", NULL);
+			else if (strcmp(ar->type, "const char **") == 0)
+				putv(o, "\t\tv[", idx, "] = str_term(env, c_", ar->name, ", 0);\n", NULL);
 			else if ((h = handle_of(a, ar->type, "**")))
 				putv(o, "\t\tv[", idx, "] = res_new(env, rt_", h->name, ", c_", ar->name, ", free_", h->name,
 				    ");\n", NULL);
@@ -735,7 +739,7 @@ resspec(struct out *o, const struct api *a, const struct api_item *it)
 		if (!bind_is(ar, "out") && !bind_is(ar, "buffer"))
 			continue;
 		puts_(o, (n && (!none || ar != &it->args[0])) ? ", " : "");
-		if (bind_is(ar, "buffer"))
+		if (bind_is(ar, "buffer") || strcmp(ar->type, "const char **") == 0)
 			puts_(o, "binary()");
 		else if (handle_of(a, ar->type, "**"))
 			puts_(o, "reference() | undefined");

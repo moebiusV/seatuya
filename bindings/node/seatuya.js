@@ -48,12 +48,15 @@ function parseProtocol(v) {
   return p;
 }
 
+/** the string a getter put in its out slot, or null when the library has none */
+function str([rc, s]) { return rc === 0 ? s : null; }
+
 /** seatuya.conf (seatuya.conf(5)), or a tinytuya.json */
 class Config {
   constructor(path = null, { tinytuya = false } = {}) {
-    this._c = tinytuya ? F.tuya_conf_load_tinytuya(path) : F.tuya_conf_load(path);
+    [, this._c] = tinytuya ? F.tuya_conf_load_tinytuya(path) : F.tuya_conf_load(path);
     if (this._c === null) throw new Error('seatuya: no memory for the configuration');
-    const err = F.tuya_conf_error(this._c);
+    const [erc, err] = F.tuya_conf_error(this._c);
     if (err) {
       this.close();
       throw new Error(err);
@@ -61,7 +64,7 @@ class Config {
   }
 
   /** KEY in [TABLE] (null: tinytuya.json's top level), or null */
-  get(table, key) { return F.tuya_conf_get(this._c, table, key); }
+  get(table, key) { return str(F.tuya_conf_get(this._c, table, key)); }
 
   close() {
     if (this._c) F.tuya_conf_free(this._c);
@@ -76,9 +79,9 @@ function valueAt(h, i) {
   switch (F.tuya_dp_type_at(h, i)) {
     case F.TUYA_VAL_BOOL: return F.tuya_dp_int_at(h, i) !== 0;
     case F.TUYA_VAL_INT: return F.tuya_dp_int_at(h, i);
-    case F.TUYA_VAL_NUMBER: return Number(F.tuya_dp_str_at(h, i));
-    case F.TUYA_VAL_JSON: return JSON.parse(F.tuya_dp_str_at(h, i));
-    case F.TUYA_VAL_STR: return F.tuya_dp_str_at(h, i);
+    case F.TUYA_VAL_NUMBER: return Number(F.tuya_dp_str_at(h, i)[1]);
+    case F.TUYA_VAL_JSON: return JSON.parse(F.tuya_dp_str_at(h, i)[1]);
+    case F.TUYA_VAL_STR: return F.tuya_dp_str_at(h, i)[1];
     default: return null;
   }
 }
@@ -86,7 +89,7 @@ function valueAt(h, i) {
 /** one device, connected; freed by close(), or when it is collected */
 class Device {
   constructor(deviceId, host, localKey, ver = '3.3', { port = 0, timeoutMs, connect: conn = true } = {}) {
-    const [rc, h] = F.tuya_new(F.tuya_protocol_name(parseProtocol(ver)));
+    const [rc, h] = F.tuya_new(F.tuya_protocol_name(parseProtocol(ver))[1]);
     check(rc, 'tuya_new');
     this._h = h;
     reaper.register(this, h, this);
@@ -134,10 +137,10 @@ class Device {
   // -- connection
   reconnect() { check(F.tuya_reconnect(this.handle), 'reconnect'); }
   disconnect() { F.tuya_disconnect(this.handle); }
-  get deviceId() { return F.tuya_device_id(this.handle); }
-  get localKey() { return F.tuya_local_key(this.handle); }
-  get host() { return F.tuya_host(this.handle); }
-  get protocol() { return F.tuya_protocol_name(F.tuya_protocol(this.handle)); }
+  get deviceId() { return str(F.tuya_device_id(this.handle)); }
+  get localKey() { return str(F.tuya_local_key(this.handle)); }
+  get host() { return str(F.tuya_host(this.handle)); }
+  get protocol() { return F.tuya_protocol_name(F.tuya_protocol(this.handle))[1]; }
   get session() { return F.tuya_session(this.handle); }
   get socket() { return F.tuya_socket(this.handle); }
   get fd() { return F.tuya_fd(this.handle); }
@@ -185,7 +188,7 @@ class Device {
         const dp = Number(k);
         let rc;
         if (typeof v === 'boolean') rc = F.tuya_write_bool(h, dp, v ? 1 : 0);
-        else if (typeof v === 'number') rc = Number.isInteger(v) ? F.tuya_write_int(h, dp, v) : F.tuya_write_double(h, dp, v);
+        else if (typeof v === 'number') rc = Number.isInteger(v) ? F.tuya_write_int(h, dp, v) : (Number.isFinite(v) ? F.tuya_write_number(h, dp, String(v)) : F.TUYA_ERR_INVAL);
         else rc = F.tuya_write_str(h, dp, String(v));
         check(rc, `dp ${dp}`);
       }
@@ -199,7 +202,7 @@ class Device {
   ping() { check(F.tuya_ping(this.handle), 'ping'); }
 
   /** the last answer as the device sent it, or null */
-  statusJson() { return F.tuya_status_json(this.handle); }
+  statusJson() { return str(F.tuya_status_json(this.handle)); }
 
   // -- frames and bytes (the lower layers)
   frameBuild(cmd, payload = null) {

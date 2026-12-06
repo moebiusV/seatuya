@@ -135,13 +135,16 @@ package body Seatuya_FFI is
    end Tuya_Protocol_Parse;
 
    function Tuya_Protocol_Name
-     (P : Integer)
-      return String
+     (P : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
    is
-      R : constant CS.chars_ptr :=
-        C_tuya_protocol_name (C.int (P));
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_protocol_name (C.int (P), O_Out'Access);
    begin
-      return Value_Of (R);
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Protocol_Name;
 
    --  ---- Handles ----
@@ -222,33 +225,42 @@ package body Seatuya_FFI is
    end Tuya_Set_Credentials;
 
    function Tuya_Device_Id
-     (Dev : Tuya_Device_Ptr)
-      return String
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
    is
-      R : constant CS.chars_ptr :=
-        C_tuya_device_id (Dev);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_device_id (Dev, O_Out'Access);
    begin
-      return Value_Of (R);
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Device_Id;
 
    function Tuya_Local_Key
-     (Dev : Tuya_Device_Ptr)
-      return String
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
    is
-      R : constant CS.chars_ptr :=
-        C_tuya_local_key (Dev);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_local_key (Dev, O_Out'Access);
    begin
-      return Value_Of (R);
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Local_Key;
 
    function Tuya_Host
-     (Dev : Tuya_Device_Ptr)
-      return String
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
    is
-      R : constant CS.chars_ptr :=
-        C_tuya_host (Dev);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_host (Dev, O_Out'Access);
    begin
-      return Value_Of (R);
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Host;
 
    function Tuya_Protocol
@@ -521,23 +533,29 @@ package body Seatuya_FFI is
 
    function Tuya_Dp_Str_At
      (Dev : Tuya_Device_Ptr;
-      I : Integer)
-      return String
+      I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
    is
-      R : constant CS.chars_ptr :=
-        C_tuya_dp_str_at (Dev, C.int (I));
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_dp_str_at (Dev, C.int (I), O_Out'Access);
    begin
-      return Value_Of (R);
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Dp_Str_At;
 
    function Tuya_Status_Json
-     (Dev : Tuya_Device_Ptr)
-      return String
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
    is
-      R : constant CS.chars_ptr :=
-        C_tuya_status_json (Dev);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_status_json (Dev, O_Out'Access);
    begin
-      return Value_Of (R);
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Status_Json;
 
    --  ---- Writing data points ----
@@ -590,17 +608,19 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Write_Str;
 
-   function Tuya_Write_Double
+   function Tuya_Write_Number
      (Dev : Tuya_Device_Ptr;
       Dp : Integer;
-      Value : Long_Float)
+      Text : String)
       return Integer
    is
+      S_Text : CS.chars_ptr := New_C (Text);
       R : constant C.int :=
-        C_tuya_write_double (Dev, C.unsigned_short (Dp), C.double (Value));
+        C_tuya_write_number (Dev, C.unsigned_short (Dp), S_Text);
    begin
+      CS.Free (S_Text);
       return Integer (R);
-   end Tuya_Write_Double;
+   end Tuya_Write_Number;
 
    function Tuya_Write_Commit
      (Dev : Tuya_Device_Ptr)
@@ -657,17 +677,19 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Set_Str;
 
-   function Tuya_Set_Double
+   function Tuya_Set_Number
      (Dev : Tuya_Device_Ptr;
       Dp : Integer;
-      Value : Long_Float)
+      Text : String)
       return Integer
    is
+      S_Text : CS.chars_ptr := New_C (Text);
       R : constant C.int :=
-        C_tuya_set_double (Dev, C.unsigned_short (Dp), C.double (Value));
+        C_tuya_set_number (Dev, C.unsigned_short (Dp), S_Text);
    begin
+      CS.Free (S_Text);
       return Integer (R);
-   end Tuya_Set_Double;
+   end Tuya_Set_Number;
 
    --  ---- Raw frames ----
 
@@ -801,53 +823,65 @@ package body Seatuya_FFI is
    --  ---- Configuration files ----
 
    function Tuya_Conf_Load
-     (Path : String)
-      return Tuya_Conf_Ptr
+     (Path : String;
+      Out_Arg : out Tuya_Conf_Ptr)
+      return Integer
    is
       S_Path : CS.chars_ptr := New_C (Path);
-      R : constant Tuya_Conf_Ptr :=
-        C_tuya_conf_load (S_Path);
+      O_Out : aliased Tuya_Conf_Ptr;
+      R : constant C.int :=
+        C_tuya_conf_load (S_Path, O_Out'Access);
    begin
       CS.Free (S_Path);
-      return R;
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Conf_Load;
 
    function Tuya_Conf_Load_Tinytuya
-     (Path : String)
-      return Tuya_Conf_Ptr
+     (Path : String;
+      Out_Arg : out Tuya_Conf_Ptr)
+      return Integer
    is
       S_Path : CS.chars_ptr := New_C (Path);
-      R : constant Tuya_Conf_Ptr :=
-        C_tuya_conf_load_tinytuya (S_Path);
+      O_Out : aliased Tuya_Conf_Ptr;
+      R : constant C.int :=
+        C_tuya_conf_load_tinytuya (S_Path, O_Out'Access);
    begin
       CS.Free (S_Path);
-      return R;
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Conf_Load_Tinytuya;
 
    function Tuya_Conf_Error
-     (Conf : Tuya_Conf_Ptr)
-      return String
+     (Conf : Tuya_Conf_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
    is
-      R : constant CS.chars_ptr :=
-        C_tuya_conf_error (Conf);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_conf_error (Conf, O_Out'Access);
    begin
-      return Value_Of (R);
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Conf_Error;
 
    function Tuya_Conf_Get
      (Conf : Tuya_Conf_Ptr;
       Table : String;
-      Key : String)
-      return String
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
    is
       S_Table : CS.chars_ptr := New_C (Table);
       S_Key : CS.chars_ptr := New_C (Key);
-      R : constant CS.chars_ptr :=
-        C_tuya_conf_get (Conf, S_Table, S_Key);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_conf_get (Conf, S_Table, S_Key, O_Out'Access);
    begin
       CS.Free (S_Table);
       CS.Free (S_Key);
-      return Value_Of (R);
+      Out_Arg := O_Out;
+      return Integer (R);
    end Tuya_Conf_Get;
 
    procedure Tuya_Conf_Free

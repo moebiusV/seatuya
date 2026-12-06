@@ -32,6 +32,7 @@ ftype(const struct api *a, const char *t, int result)
 		{ "double", ":double" },
 		{ "bool", ":bool" },
 		{ "const char *", ":string" },
+		{ "const char **", ":pointer" },
 		{ "char *", ":pointer" },
 		{ "void *", ":pointer" },
 		{ "unsigned char *", ":pointer" },
@@ -262,7 +263,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 				puts_(o, ", ");
 			sep = 1;
 			if (bind_is(ar, "out")) {
-				if (strstr(ar->type, "**"))
+				if (strcmp(ar->type, "const char **") == 0)
+					putv(o, "(_", n, ".read_pointer.null? ? nil : _", n, ".read_pointer.read_string)", NULL);
+				else if (strstr(ar->type, "**"))
 					putv(o, "(_", n, ".read_pointer.null? ? nil : _", n, ".read_pointer)", NULL);
 				else
 					putv(o, "_", n, ".read_int", NULL);

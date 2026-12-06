@@ -17,6 +17,8 @@
 #define SEATUYA_HPP
 
 #include <cstdint>
+#include <charconv>
+#include <cmath>
 #include <functional>
 #include <initializer_list>
 #include <map>
@@ -54,6 +56,25 @@ inline int check(int rc, const char *what)
 }
 
 inline std::string str(const char *s) { return s ? std::string(s) : std::string(); }
+
+// the string a getter hands out in *out ("" when absent); its code is ignored
+template <class F>
+inline std::string got(F f)
+{
+	const char *s = "";
+	f(&s);
+	return str(s);
+}
+
+// a finite double as JSON number text: shortest that round-trips, a point in every locale
+inline std::string number_text(double x)
+{
+	if (!std::isfinite(x))
+		throw error(TUYA_ERR_INVAL, "number");
+	char buf[64];
+	auto r = std::to_chars(buf, buf + sizeof buf, x);
+	return std::string(buf, r.ptr);
+}
 }  // namespace detail
 
 // the library's version, "0.2.0"
@@ -69,10 +90,12 @@ public:
 	explicit config(const std::string &path = std::string(), bool tinytuya = false)
 	{
 		const char *p = path.empty() ? nullptr : path.c_str();
-		c_ = tinytuya ? tuya_conf_load_tinytuya(p) : tuya_conf_load(p);
+		c_ = nullptr;
+		tinytuya ? tuya_conf_load_tinytuya(p, &c_) : tuya_conf_load(p, &c_);
 		if (!c_)
 			throw std::bad_alloc();
-		if (const char *e = tuya_conf_error(c_)) {
+		const char *e = "";
+		if (tuya_conf_error(c_, &e) != TUYA_OK) {
 			std::string why(e);
 			tuya_conf_free(c_);
 			throw std::runtime_error(why);
@@ -85,11 +108,12 @@ public:
 	// KEY in [TABLE], or "" when it is not given (has() tells)
 	std::string get(const std::string &table, const std::string &key) const
 	{
-		return detail::str(tuya_conf_get(c_, table.c_str(), key.c_str()));
+		return detail::got([&](const char **o) { return tuya_conf_get(c_, table.c_str(), key.c_str(), o); });
 	}
 	bool has(const std::string &table, const std::string &key) const
 	{
-		return tuya_conf_get(c_, table.c_str(), key.c_str()) != nullptr;
+		const char *o;
+		return tuya_conf_get(c_, table.c_str(), key.c_str(), &o) == TUYA_OK;
 	}
 
 private:
@@ -109,7 +133,9 @@ public:
 	// a handle, not connected
 	explicit device(Protocol p)
 	{
-		detail::check(tuya_new(&h_, tuya_protocol_name(static_cast<enum tuya_protocol>(p))), "tuya_new");
+		const char *name = "";
+		tuya_protocol_name(static_cast<enum tuya_protocol>(p), &name);
+		detail::check(tuya_new(&h_, name), "tuya_new");
 		trace_ = std::make_unique<trace_fn>();
 	}
 
@@ -164,9 +190,9 @@ public:
 	void reconnect() { detail::check(tuya_reconnect(h_), "reconnect"); }
 	void disconnect() { tuya_disconnect(h_); }
 
-	std::string device_id() const { return detail::str(tuya_device_id(h_)); }
-	std::string local_key() const { return detail::str(tuya_local_key(h_)); }
-	std::string host() const { return detail::str(tuya_host(h_)); }
+	std::string device_id() const { return detail::got([&](const char **o) { return tuya_device_id(h_, o); }); }
+	std::string local_key() const { return detail::got([&](const char **o) { return tuya_local_key(h_, o); }); }
+	std::string host() const { return detail::got([&](const char **o) { return tuya_host(h_, o); }); }
 	Protocol protocol() const { return static_cast<Protocol>(tuya_protocol(h_)); }
 	SessionState session() const { return static_cast<SessionState>(tuya_session(h_)); }
 	SocketState socket() const { return static_cast<SocketState>(tuya_socket(h_)); }
@@ -217,7 +243,7 @@ public:
 	void ping() { detail::check(tuya_ping(h_), "ping"); }
 
 	// the last answer as the device sent it, or ""
-	std::string status_json() const { return detail::str(tuya_status_json(h_)); }
+	std::string status_json() const { return detail::got([&](const char **o) { return tuya_status_json(h_, o); }); }
 
 	// -- frames and bytes (the lower layers)
 	std::vector<unsigned char> frame_build(Command cmd, const char *payload = nullptr)
@@ -276,10 +302,10 @@ private:
 		case ValueType::INT:
 			return static_cast<std::int32_t>(tuya_dp_int_at(h_, i));
 		case ValueType::NUMBER:
-			return std::stod(detail::str(tuya_dp_str_at(h_, i)));
+			return std::stod(detail::got([&](const char **o) { return tuya_dp_str_at(h_, i, o); }));
 		case ValueType::STR:
 		case ValueType::JSON:
-			return detail::str(tuya_dp_str_at(h_, i));
+			return detail::got([&](const char **o) { return tuya_dp_str_at(h_, i, o); });
 		default:
 			return std::monostate();
 		}
@@ -299,7 +325,7 @@ private:
 				else if (auto p = std::get_if<std::int32_t>(&v))
 					rc = tuya_write_int(h_, dp, *p);
 				else if (auto p = std::get_if<double>(&v))
-					rc = tuya_write_double(h_, dp, *p);
+					rc = tuya_write_number(h_, dp, detail::number_text(*p).c_str());
 				else if (auto p = std::get_if<std::string>(&v))
 					rc = tuya_write_str(h_, dp, p->c_str());
 				else

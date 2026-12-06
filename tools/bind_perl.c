@@ -42,6 +42,7 @@ ptype(const struct api *a, const char *t)
 		{ "double", "double" },
 		{ "bool", "bool" },
 		{ "const char *", "string" },
+		{ "const char **", "opaque*" },
 		{ "char *", "opaque" },
 		{ "void *", "opaque" },
 		{ "unsigned char *", "opaque" },
@@ -265,7 +266,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 				continue;
 			puts_(o, sep ? ", " : "");
 			sep = 1;
-			if (bind_is(ar, "out"))
+			if (bind_is(ar, "out") && strcmp(ar->type, "const char **") == 0)
+				putv(o, "(defined $_", n, " ? $ffi->cast('opaque', 'string', $_", n, ") : undef)", NULL);
+			else if (bind_is(ar, "out"))
 				putv(o, "$_", n, NULL);
 			else
 				putv(o, "$r > 0 ? substr($_", n, ", 0, $r) : ''", NULL);

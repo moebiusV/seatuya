@@ -251,7 +251,7 @@ cmd_tuya_protocol_parse(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *co
 	return TCL_OK;
 }
 
-/* tuya_protocol_name -- the name of a protocol version, "3.3" */
+/* tuya_protocol_name -- the name of a protocol version, "3.3", into *out */
 static int
 cmd_tuya_protocol_name(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -264,8 +264,12 @@ cmd_tuya_protocol_name(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *con
 	if (Tcl_GetIntFromObj(interp, objv[1], &i_p) != TCL_OK)
 		return TCL_ERROR;
 	enum tuya_protocol c_p = (enum tuya_protocol)i_p;
-	const char *rv = tuya_protocol_name(c_p);
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(rv ? rv : "", -1));
+	const char *c_out = NULL;
+	int rv = tuya_protocol_name(c_p, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
@@ -369,7 +373,7 @@ cmd_tuya_set_credentials(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *c
 	return TCL_OK;
 }
 
-/* tuya_device_id -- the device id */
+/* tuya_device_id -- the device id, into *out */
 static int
 cmd_tuya_device_id(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -382,12 +386,16 @@ cmd_tuya_device_id(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const o
 	if (!e_dev)
 		return TCL_ERROR;
 	tuya_device_t *c_dev = e_dev->p;
-	const char *rv = tuya_device_id(c_dev);
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(rv ? rv : "", -1));
+	const char *c_out = NULL;
+	int rv = tuya_device_id(c_dev, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
-/* tuya_local_key -- the local key */
+/* tuya_local_key -- the local key, into *out */
 static int
 cmd_tuya_local_key(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -400,12 +408,16 @@ cmd_tuya_local_key(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const o
 	if (!e_dev)
 		return TCL_ERROR;
 	tuya_device_t *c_dev = e_dev->p;
-	const char *rv = tuya_local_key(c_dev);
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(rv ? rv : "", -1));
+	const char *c_out = NULL;
+	int rv = tuya_local_key(c_dev, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
-/* tuya_host -- the host it connects to */
+/* tuya_host -- the host it connects to, into *out */
 static int
 cmd_tuya_host(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -418,8 +430,12 @@ cmd_tuya_host(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[]
 	if (!e_dev)
 		return TCL_ERROR;
 	tuya_device_t *c_dev = e_dev->p;
-	const char *rv = tuya_host(c_dev);
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(rv ? rv : "", -1));
+	const char *c_out = NULL;
+	int rv = tuya_host(c_dev, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
@@ -922,7 +938,7 @@ cmd_tuya_dp_int_at(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const o
 	return TCL_OK;
 }
 
-/* tuya_dp_str_at -- the value at position i as text */
+/* tuya_dp_str_at -- the value at position i as text, into *out */
 static int
 cmd_tuya_dp_str_at(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -939,12 +955,16 @@ cmd_tuya_dp_str_at(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const o
 	if (Tcl_GetIntFromObj(interp, objv[2], &i_i) != TCL_OK)
 		return TCL_ERROR;
 	int c_i = (int)i_i;
-	const char *rv = tuya_dp_str_at(c_dev, c_i);
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(rv ? rv : "", -1));
+	const char *c_out = NULL;
+	int rv = tuya_dp_str_at(c_dev, c_i, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
-/* tuya_status_json -- the data points as the device sent them, JSON */
+/* tuya_status_json -- the data points as the device sent them, JSON, into *out */
 static int
 cmd_tuya_status_json(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -957,8 +977,12 @@ cmd_tuya_status_json(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const
 	if (!e_dev)
 		return TCL_ERROR;
 	tuya_device_t *c_dev = e_dev->p;
-	const char *rv = tuya_status_json(c_dev);
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(rv ? rv : "", -1));
+	const char *c_out = NULL;
+	int rv = tuya_status_json(c_dev, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
@@ -1057,13 +1081,13 @@ cmd_tuya_write_str(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const o
 	return TCL_OK;
 }
 
-/* tuya_write_double -- add a number with a fraction to the batch */
+/* tuya_write_number -- add a number, given as text, to the batch */
 static int
-cmd_tuya_write_double(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+cmd_tuya_write_number(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
 	(void)cd;
 	if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 1, objv, "dev dp value");
+		Tcl_WrongNumArgs(interp, 1, objv, "dev dp text");
 		return TCL_ERROR;
 	}
 	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
@@ -1074,10 +1098,8 @@ cmd_tuya_write_double(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *cons
 	if (Tcl_GetIntFromObj(interp, objv[2], &i_dp) != TCL_OK)
 		return TCL_ERROR;
 	uint16_t c_dp = (uint16_t)i_dp;
-	double c_value;
-	if (Tcl_GetDoubleFromObj(interp, objv[3], &c_value) != TCL_OK)
-		return TCL_ERROR;
-	int rv = tuya_write_double(c_dev, c_dp, c_value);
+	const char *c_text = str_of(objv[3]);
+	int rv = tuya_write_number(c_dev, c_dp, c_text);
 	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
 	return TCL_OK;
 }
@@ -1192,13 +1214,13 @@ cmd_tuya_set_str(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const obj
 	return TCL_OK;
 }
 
-/* tuya_set_double -- write one number with a fraction */
+/* tuya_set_number -- write one number, given as text */
 static int
-cmd_tuya_set_double(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+cmd_tuya_set_number(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
 	(void)cd;
 	if (objc != 4) {
-		Tcl_WrongNumArgs(interp, 1, objv, "dev dp value");
+		Tcl_WrongNumArgs(interp, 1, objv, "dev dp text");
 		return TCL_ERROR;
 	}
 	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
@@ -1209,10 +1231,8 @@ cmd_tuya_set_double(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const 
 	if (Tcl_GetIntFromObj(interp, objv[2], &i_dp) != TCL_OK)
 		return TCL_ERROR;
 	uint16_t c_dp = (uint16_t)i_dp;
-	double c_value;
-	if (Tcl_GetDoubleFromObj(interp, objv[3], &c_value) != TCL_OK)
-		return TCL_ERROR;
-	int rv = tuya_set_double(c_dev, c_dp, c_value);
+	const char *c_text = str_of(objv[3]);
+	int rv = tuya_set_number(c_dev, c_dp, c_text);
 	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
 	return TCL_OK;
 }
@@ -1466,7 +1486,7 @@ cmd_tuya_session_end(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const
 
 /* ---- Configuration files ---- */
 
-/* tuya_conf_load -- read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
+/* tuya_conf_load -- read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out */
 static int
 cmd_tuya_conf_load(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -1476,12 +1496,16 @@ cmd_tuya_conf_load(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const o
 		return TCL_ERROR;
 	}
 	const char *c_path = str_of(objv[1]);
-	tuya_conf_t *rv = tuya_conf_load(c_path);
-	Tcl_SetObjResult(interp, name_of(interp, "tuya_conf_t", rv));
+	tuya_conf_t *c_out = NULL;
+	int rv = tuya_conf_load(c_path, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, name_of(interp, "tuya_conf_t", c_out));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
-/* tuya_conf_load_tinytuya -- read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
+/* tuya_conf_load_tinytuya -- read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out */
 static int
 cmd_tuya_conf_load_tinytuya(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -1491,12 +1515,16 @@ cmd_tuya_conf_load_tinytuya(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj
 		return TCL_ERROR;
 	}
 	const char *c_path = str_of(objv[1]);
-	tuya_conf_t *rv = tuya_conf_load_tinytuya(c_path);
-	Tcl_SetObjResult(interp, name_of(interp, "tuya_conf_t", rv));
+	tuya_conf_t *c_out = NULL;
+	int rv = tuya_conf_load_tinytuya(c_path, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, name_of(interp, "tuya_conf_t", c_out));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
-/* tuya_conf_error -- why the file was not read, or NULL */
+/* tuya_conf_error -- why the file was not read: the code, and the words into *out */
 static int
 cmd_tuya_conf_error(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -1509,12 +1537,16 @@ cmd_tuya_conf_error(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const 
 	if (!e_conf)
 		return TCL_ERROR;
 	tuya_conf_t *c_conf = e_conf->p;
-	const char *rv = tuya_conf_error(c_conf);
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(rv ? rv : "", -1));
+	const char *c_out = NULL;
+	int rv = tuya_conf_error(c_conf, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
-/* tuya_conf_get -- the value of KEY in [TABLE] */
+/* tuya_conf_get -- the value of KEY in [TABLE], into *out */
 static int
 cmd_tuya_conf_get(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
 {
@@ -1529,8 +1561,12 @@ cmd_tuya_conf_get(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const ob
 	tuya_conf_t *c_conf = e_conf->p;
 	const char *c_table = str_of(objv[2]);
 	const char *c_key = str_of(objv[3]);
-	const char *rv = tuya_conf_get(c_conf, c_table, c_key);
-	Tcl_SetObjResult(interp, Tcl_NewStringObj(rv ? rv : "", -1));
+	const char *c_out = NULL;
+	int rv = tuya_conf_get(c_conf, c_table, c_key, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
 	return TCL_OK;
 }
 
@@ -1605,6 +1641,7 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_ERR_DEVICE", NULL, Tcl_NewIntObj(-11), 0);
 	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_ERR_NOSPACE", NULL, Tcl_NewIntObj(-12), 0);
 	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_ERR_AGAIN", NULL, Tcl_NewIntObj(-13), 0);
+	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_ERR_ABSENT", NULL, Tcl_NewIntObj(-14), 0);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_errstr", cmd_tuya_errstr, NULL, NULL);
 	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_CMD_UDP", NULL, Tcl_NewIntObj(0), 0);
 	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_CMD_AP_CONFIG", NULL, Tcl_NewIntObj(1), 0);
@@ -1718,13 +1755,13 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_write_bool", cmd_tuya_write_bool, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_write_int", cmd_tuya_write_int, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_write_str", cmd_tuya_write_str, NULL, NULL);
-	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_write_double", cmd_tuya_write_double, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_write_number", cmd_tuya_write_number, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_write_commit", cmd_tuya_write_commit, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_write_abort", cmd_tuya_write_abort, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_bool", cmd_tuya_set_bool, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_int", cmd_tuya_set_int, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_str", cmd_tuya_set_str, NULL, NULL);
-	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_double", cmd_tuya_set_double, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_number", cmd_tuya_set_number, NULL, NULL);
 	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_MAX_FRAME", NULL, Tcl_NewIntObj(4096), 0);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_frame_build", cmd_tuya_frame_build, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_frame_decode", cmd_tuya_frame_decode, NULL, NULL);

@@ -55,17 +55,27 @@ public enum DPValue: Equatable, Sendable, ExpressibleByBooleanLiteral, Expressib
     public init(stringLiteral v: String) { self = .string(v) }
 }
 
+// the text a getter hands out through its out slot ("" when none)
+private func words(_ r: (Int32, String)) -> String { r.1 }
+
+// the same, nil unless the code is OK
+private func got(_ r: (Int32, String)) -> String? {
+    r.0 == SeatuyaFFI.TUYA_OK ? r.1 : nil
+}
+
 /// seatuya.conf (seatuya.conf(5)), or a tinytuya.json
 public final class Config {
     private var c: OpaquePointer?
 
     /// read PATH (nil: the usual place)
     public init(path: String? = nil, tinytuya: Bool = false) throws {
-        guard let c = tinytuya ? SeatuyaFFI.tuya_conf_load_tinytuya(path) : SeatuyaFFI.tuya_conf_load(path) else {
+        guard let c = (tinytuya ? SeatuyaFFI.tuya_conf_load_tinytuya(path) : SeatuyaFFI.tuya_conf_load(path)).1 else {
             throw SeatuyaError(SeatuyaFFI.TUYA_ERR_NOMEM, "configuration")
         }
         self.c = c
-        if let err = SeatuyaFFI.tuya_conf_error(c) {
+        let why = SeatuyaFFI.tuya_conf_error(c)
+        if why.0 != SeatuyaFFI.TUYA_OK {
+            let err = words(why)
             close()
             throw ConfigError(message: err)
         }
@@ -78,7 +88,7 @@ public final class Config {
 
     /// KEY in [TABLE] (nil: tinytuya.json's top level), or nil
     public func get(_ table: String?, _ key: String) -> String? {
-        c.flatMap { SeatuyaFFI.tuya_conf_get($0, table, key) }
+        c.flatMap { got(SeatuyaFFI.tuya_conf_get($0, table, key)) }
     }
 
     public func close() {
@@ -104,7 +114,7 @@ public final class Device {
     /// VERSION, unless connect is false
     public init(deviceId: String, host: String, localKey: String, version: String = "3.3",
                 port: Int32 = 0, timeoutMs: Int32? = nil, connect: Bool = true) throws {
-        let (rc, h) = SeatuyaFFI.tuya_new(SeatuyaFFI.tuya_protocol_name(try Device.parseProtocol(version)))
+        let (rc, h) = SeatuyaFFI.tuya_new(got(SeatuyaFFI.tuya_protocol_name(try Device.parseProtocol(version))))
         try SeatuyaError.check(rc, "tuya_new")
         guard let h else { throw SeatuyaError(SeatuyaFFI.TUYA_ERR_NOMEM, "tuya_new") }
         self.h = h
@@ -153,11 +163,11 @@ public final class Device {
 
     public func reconnect() throws { try SeatuyaError.check(SeatuyaFFI.tuya_reconnect(handle), "reconnect") }
     public func disconnect() { SeatuyaFFI.tuya_disconnect(handle) }
-    public var deviceId: String? { SeatuyaFFI.tuya_device_id(handle) }
-    public var localKey: String? { SeatuyaFFI.tuya_local_key(handle) }
-    public var host: String? { SeatuyaFFI.tuya_host(handle) }
+    public var deviceId: String? { got(SeatuyaFFI.tuya_device_id(handle)) }
+    public var localKey: String? { got(SeatuyaFFI.tuya_local_key(handle)) }
+    public var host: String? { got(SeatuyaFFI.tuya_host(handle)) }
     /// the protocol's name, "3.5"
-    public var protocolVersion: String? { SeatuyaFFI.tuya_protocol_name(SeatuyaFFI.tuya_protocol(handle)) }
+    public var protocolVersion: String? { got(SeatuyaFFI.tuya_protocol_name(SeatuyaFFI.tuya_protocol(handle))) }
     public var session: SeatuyaFFI.SessionState? { .init(rawValue: SeatuyaFFI.tuya_session(handle)) }
     public var socket: SeatuyaFFI.SocketState? { .init(rawValue: SeatuyaFFI.tuya_socket(handle)) }
     /// the socket, or -1
@@ -222,7 +232,9 @@ public final class Device {
                 switch v {
                 case .bool(let b): rc = SeatuyaFFI.tuya_write_bool(h, id, b ? 1 : 0)
                 case .int(let n): rc = SeatuyaFFI.tuya_write_int(h, id, Int32(truncatingIfNeeded: n))
-                case .double(let d): rc = SeatuyaFFI.tuya_write_double(h, id, d)
+                case .double(let d):
+                    // the shortest text that reads back the same, a point in every locale
+                    rc = d.isFinite ? SeatuyaFFI.tuya_write_number(h, id, "\(d)") : SeatuyaFFI.TUYA_ERR_INVAL
                 case .string(let s), .json(let s): rc = SeatuyaFFI.tuya_write_str(h, id, s)
                 }
                 try SeatuyaError.check(rc, "dp \(dp)")
@@ -238,7 +250,7 @@ public final class Device {
     public func ping() throws { try SeatuyaError.check(SeatuyaFFI.tuya_ping(handle), "ping") }
 
     /// the last answer as the device sent it, or nil
-    public var statusJSON: String? { SeatuyaFFI.tuya_status_json(handle) }
+    public var statusJSON: String? { got(SeatuyaFFI.tuya_status_json(handle)) }
 
     // MARK: - frames and bytes (the lower layers)
 
@@ -278,11 +290,11 @@ public final class Device {
         case .bool: return .bool(SeatuyaFFI.tuya_dp_int_at(h, i) != 0)
         case .int: return .int(Int(SeatuyaFFI.tuya_dp_int_at(h, i)))
         case .number:
-            let s = SeatuyaFFI.tuya_dp_str_at(h, i) ?? ""
+            let s = got(SeatuyaFFI.tuya_dp_str_at(h, i)) ?? ""
             if let n = Int(s) { return .int(n) }
             return Double(s).map { .double($0) } ?? .string(s)
-        case .json: return .json(SeatuyaFFI.tuya_dp_str_at(h, i) ?? "null")
-        case .str: return .string(SeatuyaFFI.tuya_dp_str_at(h, i) ?? "")
+        case .json: return .json(got(SeatuyaFFI.tuya_dp_str_at(h, i)) ?? "null")
+        case .str: return .string(got(SeatuyaFFI.tuya_dp_str_at(h, i)) ?? "")
         default: return nil
         }
     }

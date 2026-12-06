@@ -42,13 +42,13 @@ tuya_write_begin
 tuya_write_bool
 tuya_write_int
 tuya_write_str
-tuya_write_double
+tuya_write_number
 tuya_write_commit
 tuya_write_abort
 tuya_set_bool
 tuya_set_int
 tuya_set_str
-tuya_set_double
+tuya_set_number
 tuya_frame_build
 tuya_frame_decode
 tuya_send

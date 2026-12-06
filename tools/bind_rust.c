@@ -27,6 +27,7 @@ rtype(struct out *o, const struct api *a, const char *t)
 		{ "double", "f64" },
 		{ "bool", "bool" },
 		{ "const char *", "*const c_char" },
+		{ "const char **", "*mut *const c_char" },
 		{ "char *", "*mut c_char" },
 		{ "void *", "*mut c_void" },
 		{ "unsigned char *", "*mut c_uchar" },

@@ -4,6 +4,9 @@
  */
 #import "Seatuya.h"
 
+#include <locale.h>
+#include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -39,6 +42,35 @@ static NSString *
 str(const char *s)
 {
 	return s ? [NSString stringWithUTF8String: s] : nil;
+}
+
+/* an NSString from a getter's out slot: nil unless RC is OK */
+static NSString *
+got(int rc, const char *s)
+{
+	return rc == TUYA_OK ? str(s) : nil;
+}
+
+/* a finite double as JSON number text in BUF: the shortest of %.15g to
+   %.17g that reads back the same, a point in every locale; 0 when X is
+   not finite */
+static int
+number_text(double x, char *buf, size_t n)
+{
+	const char *dp = localeconv()->decimal_point;
+	int prec;
+	char *q;
+
+	if (!isfinite(x))
+		return 0;
+	for (prec = 15; prec <= 17; prec++) {
+		snprintf(buf, n, "%.*g", prec, x);
+		if (dp[0] != '\0' && dp[1] == '\0' && dp[0] != '.' && (q = strchr(buf, dp[0])))
+			*q = '.';
+		if (strtod(buf, NULL) == x)
+			break;
+	}
+	return 1;
 }
 
 /* a string for C: NULL for nil or @"" */
@@ -186,17 +218,35 @@ trampoline(void *ctx, int tx, const unsigned char *buf, int len)
 
 - (NSString *)deviceId
 {
-	return h ? str(tuya_device_id(h)) : nil;
+	const char *s = NULL;
+	int rc;
+
+	if (!h)
+		return nil;
+	rc = tuya_device_id(h, &s);
+	return got(rc, s);
 }
 
 - (NSString *)host
 {
-	return h ? str(tuya_host(h)) : nil;
+	const char *s = NULL;
+	int rc;
+
+	if (!h)
+		return nil;
+	rc = tuya_host(h, &s);
+	return got(rc, s);
 }
 
 - (NSString *)protocolName
 {
-	return h ? str(tuya_protocol_name(tuya_protocol(h))) : nil;
+	const char *s = NULL;
+	int rc;
+
+	if (!h)
+		return nil;
+	rc = tuya_protocol_name(tuya_protocol(h), &s);
+	return got(rc, s);
 }
 
 - (int)session
@@ -225,17 +275,27 @@ trampoline(void *ctx, int tx, const unsigned char *buf, int len)
 	case TUYA_VAL_INT:
 		return [NSNumber numberWithInt: tuya_dp_int_at(h, i)];
 	case TUYA_VAL_NUMBER: {
-		const char *s = tuya_dp_str_at(h, i);
+		const char *s = NULL;
 		char *end;
+		if (tuya_dp_str_at(h, i, &s) != TUYA_OK)
+			s = NULL;
 		double x = s ? strtod(s, &end) : 0;
 		if (s && *s && *end == '\0')
 			return [NSNumber numberWithDouble: x];
 		return [SeatuyaJSON jsonWithText: str(s)];
 	}
-	case TUYA_VAL_STR:
-		return str(tuya_dp_str_at(h, i));
-	case TUYA_VAL_JSON:
-		return [SeatuyaJSON jsonWithText: str(tuya_dp_str_at(h, i))];
+	case TUYA_VAL_STR: {
+		const char *s = NULL;
+		int rc = tuya_dp_str_at(h, i, &s);
+
+		return got(rc, s);
+	}
+	case TUYA_VAL_JSON: {
+		const char *s = NULL;
+		int rc = tuya_dp_str_at(h, i, &s);
+
+		return [SeatuyaJSON jsonWithText: got(rc, s)];
+	}
 	default:
 		return nil;
 	}
@@ -282,7 +342,13 @@ trampoline(void *ctx, int tx, const unsigned char *buf, int len)
 		if (strcmp(t, @encode(BOOL)) == 0 || strcmp(t, "B") == 0)
 			return tuya_write_bool(h, dp, [v boolValue] ? 1 : 0);
 		if (strcmp(t, @encode(double)) == 0 || strcmp(t, @encode(float)) == 0)
-			return tuya_write_double(h, dp, [v doubleValue]);
+		{
+			char buf[64];
+
+			if (!number_text([v doubleValue], buf, sizeof buf))
+				return TUYA_ERR_INVAL;
+			return tuya_write_number(h, dp, buf);
+		}
 		return tuya_write_int(h, dp, [v intValue]);
 	}
 	return TUYA_ERR_INVAL;
@@ -340,7 +406,13 @@ trampoline(void *ctx, int tx, const unsigned char *buf, int len)
 
 - (NSString *)statusJSON
 {
-	return h ? str(tuya_status_json(h)) : nil;
+	const char *s = NULL;
+	int rc;
+
+	if (!h)
+		return nil;
+	rc = tuya_status_json(h, &s);
+	return got(rc, s);
 }
 
 - (NSData *)frameBuild: (int)cmd payload: (NSString *)payload error: (NSError **)error
@@ -400,14 +472,18 @@ trampoline(void *ctx, int tx, const unsigned char *buf, int len)
 + (instancetype)load: (NSString *)path tinytuya: (BOOL)tt error: (NSError **)error
 {
 	SeatuyaConfig *k = [[[self alloc] init] autorelease];
-	const char *e;
+	const char *e = NULL;
 
-	k->c = tt ? tuya_conf_load_tinytuya(cstr(path)) : tuya_conf_load(cstr(path));
+	k->c = NULL;
+	if (tt)
+		tuya_conf_load_tinytuya(cstr(path), &k->c);
+	else
+		tuya_conf_load(cstr(path), &k->c);
 	if (!k->c) {
 		fail(TUYA_ERR_NOMEM, @"the configuration", error);
 		return nil;
 	}
-	if ((e = tuya_conf_error(k->c)) && *e) {
+	if (tuya_conf_error(k->c, &e) != TUYA_OK) {
 		if (error)
 			*error = [NSError errorWithDomain: SeatuyaErrorDomain code: TUYA_ERR_INVAL
 			    userInfo: [NSDictionary dictionaryWithObject: str(e)
@@ -430,7 +506,13 @@ trampoline(void *ctx, int tx, const unsigned char *buf, int len)
 
 - (NSString *)valueForTable: (NSString *)table key: (NSString *)key
 {
-	return c ? str(tuya_conf_get(c, cstr(table), [key UTF8String])) : nil;
+	const char *s = NULL;
+	int rc;
+
+	if (!c)
+		return nil;
+	rc = tuya_conf_get(c, cstr(table), [key UTF8String], &s);
+	return got(rc, s);
 }
 
 - (void)close

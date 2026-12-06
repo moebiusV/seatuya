@@ -100,7 +100,10 @@ rtype(struct out *o, const struct api *a, const char *t, int arg, const char *na
 		puts_(o, "_stdbool");
 	else if (strcmp(base, "double") == 0 && stars == 0)
 		puts_(o, "_double");
-	else if (strcmp(base, "char") == 0 && stars == 1 && isconst)
+	else if (strcmp(base, "char") == 0 && stars == 2 && isconst && isout) {
+		puts_(o, "(_ptr o _string/utf-8)");
+		*outp = 1;
+	} else if (strcmp(base, "char") == 0 && stars == 1 && isconst)
 		puts_(o, "_string/utf-8");
 	else if ((strcmp(base, "char") == 0 || strcmp(base, "unsigned char") == 0) && stars == 1)
 		puts_(o, arg == 2 ? "_pointer" : "_bytes");

@@ -124,12 +124,12 @@ from_config(Name, Path) ->
 close(D) -> seatuya_nif:tuya_free(D).
 
 -spec device_id(device()) -> binary() | {error, state}.
-device_id(D) -> with(fun() -> seatuya_nif:tuya_device_id(D) end).
+device_id(D) -> with(fun() -> element(2, seatuya_nif:tuya_device_id(D)) end).
 -spec host(device()) -> binary() | {error, state}.
-host(D) -> with(fun() -> seatuya_nif:tuya_host(D) end).
+host(D) -> with(fun() -> element(2, seatuya_nif:tuya_host(D)) end).
 %% the protocol's name, <<"3.5">>
 -spec protocol(device()) -> binary() | {error, state}.
-protocol(D) -> with(fun() -> seatuya_nif:tuya_protocol_name(seatuya_nif:tuya_protocol(D)) end).
+protocol(D) -> with(fun() -> element(2, seatuya_nif:tuya_protocol_name(seatuya_nif:tuya_protocol(D))) end).
 %% the session's state, a TUYA_SESSION_* value
 -spec session(device()) -> integer() | {error, state}.
 session(D) -> with(fun() -> seatuya_nif:tuya_session(D) end).
@@ -144,7 +144,7 @@ disconnect(D) -> with(fun() -> seatuya_nif:tuya_disconnect(D) end).
 
 %% the value at position I, or none
 value_at(D, I) ->
-    S = fun() -> case seatuya_nif:tuya_dp_str_at(D, I) of undefined -> <<>>; B -> B end end,
+    S = fun() -> element(2, seatuya_nif:tuya_dp_str_at(D, I)) end,
     case seatuya_nif:tuya_dp_type_at(D, I) of
         ?TUYA_VAL_BOOL -> seatuya_nif:tuya_dp_int_at(D, I) =/= 0;
         ?TUYA_VAL_INT -> seatuya_nif:tuya_dp_int_at(D, I);
@@ -210,10 +210,17 @@ write(D, Values) ->
 
 put(D, Dp, V) when is_boolean(V) -> seatuya_nif:tuya_write_bool(D, Dp, if V -> 1; true -> 0 end);
 put(D, Dp, V) when is_integer(V) -> seatuya_nif:tuya_write_int(D, Dp, V);
-put(D, Dp, V) when is_float(V) -> seatuya_nif:tuya_write_double(D, Dp, V);
+put(D, Dp, V) when is_float(V) -> seatuya_nif:tuya_write_number(D, Dp, number_text(V));
 put(D, Dp, V) when is_binary(V) -> seatuya_nif:tuya_write_str(D, Dp, V);
 put(D, Dp, {json, V}) when is_binary(V) -> seatuya_nif:tuya_write_str(D, Dp, V);
 put(_, _, _) -> ?TUYA_ERR_INVAL.
+
+%% a float as a JSON number: the shortest text that reads back the same,
+%% with a point whatever the locale (OTP 25 and later; older: 17 digits)
+number_text(V) ->
+    try float_to_binary(V, [short])
+    catch error:badarg -> float_to_binary(V, [{scientific, 16}])
+    end.
 
 %% sends a heartbeat and waits for its answer
 -spec ping(device()) -> ok | {error, reason()}.
@@ -221,7 +228,12 @@ ping(D) -> with(fun() -> check(seatuya_nif:tuya_ping(D)) end).
 
 %% the last answer as the device sent it, or undefined
 -spec status_json(device()) -> binary() | undefined | {error, state}.
-status_json(D) -> with(fun() -> seatuya_nif:tuya_status_json(D) end).
+status_json(D) -> with(fun() ->
+                        case seatuya_nif:tuya_status_json(D) of
+                            {?TUYA_OK, S} -> S;
+                            _ -> undefined
+                        end
+                end).
 
 %%% frames and bytes (the lower layers)
 
@@ -294,15 +306,15 @@ config() -> config(undefined).
 config(Path) -> config(Path, #{}).
 -spec config(iodata() | undefined, map()) -> {ok, config()} | {error, term()}.
 config(Path, Opts) ->
-    C = case maps:get(tinytuya, Opts, false) of
-            true -> seatuya_nif:tuya_conf_load_tinytuya(Path);
-            false -> seatuya_nif:tuya_conf_load(Path)
-        end,
+    {_, C} = case maps:get(tinytuya, Opts, false) of
+                 true -> seatuya_nif:tuya_conf_load_tinytuya(Path);
+                 false -> seatuya_nif:tuya_conf_load(Path)
+             end,
     case C of
         undefined -> {error, nomem};
         _ ->
             case seatuya_nif:tuya_conf_error(C) of
-                E when is_binary(E), E =/= <<>> -> config_close(C), {error, {config, E}};
+                {Rc, E} when Rc =/= ?TUYA_OK; E =/= <<>> -> config_close(C), {error, {config, E}};
                 _ -> {ok, C}
             end
     end.
@@ -310,7 +322,12 @@ config(Path, Opts) ->
 %% KEY in [TABLE] (undefined: tinytuya.json's top level), or undefined
 -spec config_get(config(), iodata() | undefined, iodata()) -> binary() | undefined.
 config_get(C, Table, Key) ->
-    try seatuya_nif:tuya_conf_get(C, Table, Key) catch error:closed -> undefined end.
+    try
+        case seatuya_nif:tuya_conf_get(C, Table, Key) of
+            {?TUYA_OK, V} -> V;
+            _ -> undefined
+        end
+    catch error:closed -> undefined end.
 
 %% frees it; it may be called more than once
 -spec config_close(config()) -> ok.

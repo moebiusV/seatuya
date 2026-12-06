@@ -60,13 +60,13 @@
          tuya_write_bool/3,
          tuya_write_int/3,
          tuya_write_str/3,
-         tuya_write_double/3,
+         tuya_write_number/3,
          tuya_write_commit/1,
          tuya_write_abort/1,
          tuya_set_bool/3,
          tuya_set_int/3,
          tuya_set_str/3,
-         tuya_set_double/3,
+         tuya_set_number/3,
          tuya_frame_build/4,
          tuya_frame_decode/2,
          tuya_send/2,
@@ -98,6 +98,7 @@
          tuya_err_device/0,
          tuya_err_nospace/0,
          tuya_err_again/0,
+         tuya_err_absent/0,
          tuya_cmd_udp/0,
          tuya_cmd_ap_config/0,
          tuya_cmd_active/0,
@@ -227,8 +228,8 @@ tuya_errstr(_Err) ->
 tuya_protocol_parse(_S) ->
     erlang:nif_error(not_loaded).
 
-%% the name of a protocol version, "3.3"
--spec tuya_protocol_name(integer()) -> binary() | undefined.
+%% the name of a protocol version, "3.3", into *out
+-spec tuya_protocol_name(integer()) -> {integer(), binary()}.
 tuya_protocol_name(_P) ->
     erlang:nif_error(not_loaded).
 
@@ -259,18 +260,18 @@ tuya_set_protocol(_Dev, _Version) ->
 tuya_set_credentials(_Dev, _DeviceId, _LocalKey) ->
     erlang:nif_error(not_loaded).
 
-%% the device id
--spec tuya_device_id(reference()) -> binary() | undefined.
+%% the device id, into *out
+-spec tuya_device_id(reference()) -> {integer(), binary()}.
 tuya_device_id(_Dev) ->
     erlang:nif_error(not_loaded).
 
-%% the local key
--spec tuya_local_key(reference()) -> binary() | undefined.
+%% the local key, into *out
+-spec tuya_local_key(reference()) -> {integer(), binary()}.
 tuya_local_key(_Dev) ->
     erlang:nif_error(not_loaded).
 
-%% the host it connects to
--spec tuya_host(reference()) -> binary() | undefined.
+%% the host it connects to, into *out
+-spec tuya_host(reference()) -> {integer(), binary()}.
 tuya_host(_Dev) ->
     erlang:nif_error(not_loaded).
 
@@ -407,13 +408,13 @@ tuya_dp_type_at(_Dev, _I) ->
 tuya_dp_int_at(_Dev, _I) ->
     erlang:nif_error(not_loaded).
 
-%% the value at position i as text
--spec tuya_dp_str_at(reference(), integer()) -> binary() | undefined.
+%% the value at position i as text, into *out
+-spec tuya_dp_str_at(reference(), integer()) -> {integer(), binary()}.
 tuya_dp_str_at(_Dev, _I) ->
     erlang:nif_error(not_loaded).
 
-%% the data points as the device sent them, JSON
--spec tuya_status_json(reference()) -> binary() | undefined.
+%% the data points as the device sent them, JSON, into *out
+-spec tuya_status_json(reference()) -> {integer(), binary()}.
 tuya_status_json(_Dev) ->
     erlang:nif_error(not_loaded).
 
@@ -439,9 +440,9 @@ tuya_write_int(_Dev, _Dp, _Value) ->
 tuya_write_str(_Dev, _Dp, _Value) ->
     erlang:nif_error(not_loaded).
 
-%% add a number with a fraction to the batch
--spec tuya_write_double(reference(), 0..65535, number()) -> integer().
-tuya_write_double(_Dev, _Dp, _Value) ->
+%% add a number, given as text, to the batch
+-spec tuya_write_number(reference(), 0..65535, iodata() | undefined) -> integer().
+tuya_write_number(_Dev, _Dp, _Text) ->
     erlang:nif_error(not_loaded).
 
 %% send the batch in one frame and keep the answer
@@ -469,9 +470,9 @@ tuya_set_int(_Dev, _Dp, _Value) ->
 tuya_set_str(_Dev, _Dp, _Value) ->
     erlang:nif_error(not_loaded).
 
-%% write one number with a fraction
--spec tuya_set_double(reference(), 0..65535, number()) -> integer().
-tuya_set_double(_Dev, _Dp, _Value) ->
+%% write one number, given as text
+-spec tuya_set_number(reference(), 0..65535, iodata() | undefined) -> integer().
+tuya_set_number(_Dev, _Dp, _Text) ->
     erlang:nif_error(not_loaded).
 
 %%% ---- Raw frames ----
@@ -535,23 +536,23 @@ tuya_session_end(_Dev, _In) ->
 
 %%% ---- Configuration files ----
 
-%% read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
--spec tuya_conf_load(iodata() | undefined) -> reference() | undefined.
+%% read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+-spec tuya_conf_load(iodata() | undefined) -> {integer(), reference() | undefined}.
 tuya_conf_load(_Path) ->
     erlang:nif_error(not_loaded).
 
-%% read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
--spec tuya_conf_load_tinytuya(iodata() | undefined) -> reference() | undefined.
+%% read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+-spec tuya_conf_load_tinytuya(iodata() | undefined) -> {integer(), reference() | undefined}.
 tuya_conf_load_tinytuya(_Path) ->
     erlang:nif_error(not_loaded).
 
-%% why the file was not read, or NULL
--spec tuya_conf_error(reference()) -> binary() | undefined.
+%% why the file was not read: the code, and the words into *out
+-spec tuya_conf_error(reference()) -> {integer(), binary()}.
 tuya_conf_error(_Conf) ->
     erlang:nif_error(not_loaded).
 
-%% the value of KEY in [TABLE]
--spec tuya_conf_get(reference(), iodata() | undefined, iodata() | undefined) -> binary() | undefined.
+%% the value of KEY in [TABLE], into *out
+-spec tuya_conf_get(reference(), iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
 tuya_conf_get(_Conf, _Table, _Key) ->
     erlang:nif_error(not_loaded).
 
@@ -590,6 +591,8 @@ tuya_err_device() -> -11.
 tuya_err_nospace() -> -12.
 -spec tuya_err_again() -> integer().
 tuya_err_again() -> -13.
+-spec tuya_err_absent() -> integer().
+tuya_err_absent() -> -14.
 -spec tuya_cmd_udp() -> integer().
 tuya_cmd_udp() -> 0.
 -spec tuya_cmd_ap_config() -> integer().

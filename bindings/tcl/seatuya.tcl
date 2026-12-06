@@ -93,10 +93,10 @@ oo::class create ::seatuya::Device {
     # connection
     method reconnect {} { check reconnect [tuya_reconnect [my handle]]; return }
     method disconnect {} { tuya_disconnect [my handle] }
-    method device_id {} { tuya_device_id [my handle] }
-    method host {} { tuya_host [my handle] }
+    method device_id {} { lindex [tuya_device_id [my handle]] 1 }
+    method host {} { lindex [tuya_host [my handle]] 1 }
     # the protocol's name, 3.5
-    method protocol {} { tuya_protocol_name [tuya_protocol [my handle]] }
+    method protocol {} { lindex [tuya_protocol_name [tuya_protocol [my handle]]] 1 }
     # the session's state, a TUYA_SESSION_* value
     method session {} { tuya_session [my handle] }
     method is_connected {} { expr {[tuya_fd [my handle]] >= 0} }
@@ -113,11 +113,11 @@ oo::class create ::seatuya::Device {
             } $::seatuya_ffi::TUYA_VAL_INT {
                 list int [tuya_dp_int_at $h $i]
             } $::seatuya_ffi::TUYA_VAL_NUMBER {
-                list number [tuya_dp_str_at $h $i]
+                list number [lindex [tuya_dp_str_at $h $i] 1]
             } $::seatuya_ffi::TUYA_VAL_STR {
-                list str [tuya_dp_str_at $h $i]
+                list str [lindex [tuya_dp_str_at $h $i] 1]
             } $::seatuya_ffi::TUYA_VAL_JSON {
-                list json [tuya_dp_str_at $h $i]
+                list json [lindex [tuya_dp_str_at $h $i] 1]
             } default {
                 list none {}
             }
@@ -171,7 +171,7 @@ oo::class create ::seatuya::Device {
                 switch -- $kind {
                     bool { set rc [tuya_write_bool $hd $dp [expr {$v ? 1 : 0}]] }
                     int { set rc [tuya_write_int $hd $dp $v] }
-                    number { set rc [tuya_write_double $hd $dp $v] }
+                    number { set rc [tuya_write_number $hd $dp [expr {double($v)}]] }
                     str - json { set rc [tuya_write_str $hd $dp $v] }
                     default {
                         set rc $::seatuya_ffi::TUYA_ERR_INVAL
@@ -191,7 +191,7 @@ oo::class create ::seatuya::Device {
     method ping {} { check ping [tuya_ping [my handle]]; return }
 
     # the last answer as the device sent it, or ""
-    method status_json {} { tuya_status_json [my handle] }
+    method status_json {} { lindex [tuya_status_json [my handle]] 1 }
 
     # frames and bytes (the lower layers): byte arrays
 
@@ -227,12 +227,12 @@ oo::class create ::seatuya::Config {
 
     constructor {{path ""} {tinytuya 0}} {
         namespace path [list ::seatuya_ffi ::seatuya]
-        set c [expr {$tinytuya ? [tuya_conf_load_tinytuya $path] : [tuya_conf_load $path]}]
+        lassign [expr {$tinytuya ? [tuya_conf_load_tinytuya $path] : [tuya_conf_load $path]}] rc c
         if {$c eq ""} {
             return -code error -errorcode [list SEATUYA $::seatuya_ffi::TUYA_ERR_NOMEM] \
                 "seatuya: no memory for the configuration"
         }
-        set err [tuya_conf_error $c]
+        set err [lindex [tuya_conf_error $c] 1]
         if {$err ne ""} {
             my close
             return -code error -errorcode [list SEATUYA $::seatuya_ffi::TUYA_ERR_INVAL] $err
@@ -244,7 +244,7 @@ oo::class create ::seatuya::Config {
     # KEY in [TABLE] ("": tinytuya.json's top level), or DEFAULT
     method get {table key {default ""}} {
         if {$c eq ""} { return $default }
-        set v [tuya_conf_get $c $table $key]
+        set v [lindex [tuya_conf_get $c $table $key] 1]
         expr {$v eq "" ? $default : $v}
     }
 

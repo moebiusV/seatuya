@@ -130,7 +130,11 @@ earlier one only where it says so; both are kept here, the old one marked
      unlike tinytuya's convenience classes and helpers (2026-03-07).
 3.2  Simple and easy to use from FFI, "no hidden shit" (2026-12-03): only
      pointers to opaque handles, int and const char * cross the boundary;
-     no structs by value, no floats where an integer will do, no callbacks
+     no structs by value, no floats where an integer will do (carried out
+     2026-12-06: tuya_write_double and tuya_set_double are replaced by
+     tuya_write_number and tuya_set_number, which take the number as JSON
+     text; a binding formats its float itself, locale-independently; the one
+     other exception is tuya_fd's intptr_t, the socket of a Win64 build), no callbacks
      a binding must supply (an optional debug hook excepted), no state the
      caller cannot see.  (So the cloud's HTTPS is set by a plain call,
      tuya_cloud_use_https; a transport given as a function is for C.)
@@ -139,7 +143,11 @@ earlier one only where it says so; both are kept here, the old one marked
      the ABI (a convenience JSON string may be offered, never required);
      no ownership crossing the ABI (returned strings belong to the handle,
      valid until the next call on it; nothing for the caller to free);
-     int status codes, not NULL; the protocol version as an enum (REPLACED
+     int status codes, not NULL (carried out 2026-12-06: every string
+     comes out through a const char ** output that is always set, to ""
+     when there is nothing, with TUYA_ERR_ABSENT or another code saying
+     why; a load puts its handle into an out argument and returns the code);
+     the protocol version as an enum (REPLACED
      2026-12-03: the protocol is given as a string, "3.5"); per-protocol
      operations in an internal struct tuya_proto_ops.  Ownership applied
      at first to the calls added from then on; since 2026-12-04 it holds

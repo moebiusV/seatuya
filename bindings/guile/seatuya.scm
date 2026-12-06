@@ -95,10 +95,13 @@
 ;; connection
 (define (device-reconnect d) (check "reconnect" (tuya_reconnect (device-handle d))) *unspecified*)
 (define (device-disconnect d) (tuya_disconnect (device-handle d)))
-(define (device-id d) (or (tuya_device_id (device-handle d)) ""))
-(define (device-host d) (or (tuya_host (device-handle d)) ""))
+;; a string a call hands out: its text, "" when the code says it is not there
+(define (got rc s) (if (= rc TUYA_OK) s ""))
+(define (device-id d) (call-with-values (lambda () (tuya_device_id (device-handle d))) got))
+(define (device-host d) (call-with-values (lambda () (tuya_host (device-handle d))) got))
 ;; the protocol's name, "3.5"
-(define (device-protocol d) (or (tuya_protocol_name (tuya_protocol (device-handle d))) ""))
+(define (device-protocol d)
+  (call-with-values (lambda () (tuya_protocol_name (tuya_protocol (device-handle d)))) got))
 ;; the session's state, a TUYA_SESSION_* value
 (define (device-session d) (tuya_session (device-handle d)))
 (define (device-connected? d) (>= (tuya_fd (device-handle d)) 0))
@@ -107,7 +110,7 @@
 ;; the value at position I; *unspecified* for none
 (define (value-at h i)
   (let ((t (tuya_dp_type_at h i))
-        (str (lambda () (or (tuya_dp_str_at h i) ""))))
+        (str (lambda () (call-with-values (lambda () (tuya_dp_str_at h i)) got))))
     (cond ((= t TUYA_VAL_BOOL) (not (zero? (tuya_dp_int_at h i))))
           ((= t TUYA_VAL_INT) (tuya_dp_int_at h i))
           ((= t TUYA_VAL_NUMBER)
@@ -152,7 +155,9 @@
              (check (string-append "dp " (number->string dp))
                     (cond ((boolean? v) (tuya_write_bool h dp (if v 1 0)))
                           ((and (integer? v) (exact? v)) (tuya_write_int h dp v))
-                          ((real? v) (tuya_write_double h dp v))
+                          ((real? v) (if (or (nan? v) (inf? v))
+                                         TUYA_ERR_INVAL
+                                         (tuya_write_number h dp (number->string (exact->inexact v)))))
                           ((string? v) (tuya_write_str h dp v))
                           ((and (pair? v) (eq? (car v) 'json)) (tuya_write_str h dp (cadr v)))
                           (else TUYA_ERR_INVAL)))))
@@ -167,7 +172,9 @@
 (define (device-ping d) (check "ping" (tuya_ping (device-handle d))) *unspecified*)
 
 ;; the last answer as the device sent it, or #f
-(define (device-status-json d) (tuya_status_json (device-handle d)))
+(define (device-status-json d)
+  (call-with-values (lambda () (tuya_status_json (device-handle d)))
+    (lambda (rc s) (and (= rc TUYA_OK) s))))
 
 ;; frames and bytes (the lower layers): bytevectors
 
@@ -221,10 +228,13 @@
 ;; the file at PATH (#f: the usual place); a throw to 'seatuya says why it
 ;; cannot be read
 (define* (load-config #:optional (path #f) #:key (tinytuya? #f))
-  (let ((c ((if tinytuya? tuya_conf_load_tinytuya tuya_conf_load) path)))
+  (let ((c (call-with-values
+               (lambda () ((if tinytuya? tuya_conf_load_tinytuya tuya_conf_load) path))
+             (lambda (rc c) c))))
     (when (null-pointer? c)
       (throw 'seatuya TUYA_ERR_NOMEM "seatuya: no memory for the configuration"))
-    (let ((err (tuya_conf_error c)))
+    (let ((err (call-with-values (lambda () (tuya_conf_error c))
+                 (lambda (rc s) s))))
       (when (and err (not (string-null? err)))
         (tuya_conf_free c)
         (throw 'seatuya TUYA_ERR_INVAL err)))
@@ -233,7 +243,8 @@
 ;; KEY in [TABLE] (#f: tinytuya.json's top level), or #f
 (define (config-ref c table key)
   (let ((p (variable-ref c)))
-    (and p (tuya_conf_get p table key))))
+    (and p (call-with-values (lambda () (tuya_conf_get p table key))
+             (lambda (rc s) (and (= rc TUYA_OK) s))))))
 
 ;; frees it; it may be called more than once
 (define (close-config c)

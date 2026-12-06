@@ -76,17 +76,65 @@ package body Seatuya.Devices is
       end case;
    end Image;
 
+   --  the string a library getter put into P: "" when absent (ERR_ABSENT)
+   function Text (Rc : Integer; P : CS.chars_ptr; What : String) return String is
+      use type CS.chars_ptr;
+   begin
+      if Rc /= FFI.TUYA_ERR_ABSENT then
+         Check (Rc, What);
+      end if;
+      return (if P = CS.Null_Ptr then "" else CS.Value (P));
+   end Text;
+
+   function Version_Name (Proto : Integer) return String is
+      P : CS.chars_ptr;
+      Rc : constant Integer := FFI.Tuya_Protocol_Name (Proto, P);
+   begin
+      return Text (Rc, P, "protocol");
+   end Version_Name;
+
+   --  a Long_Float as a JSON number that reads back as the same number,
+   --  a point in every locale (Ada's Text_IO knows no locale)
+   function Json_Number (N : Long_Float) return String is
+      S : String (1 .. 64);
+   begin
+      if N /= N or else N > Long_Float'Last or else N < -Long_Float'Last then
+         raise Seatuya_Error with
+           Integer'Image (FFI.TUYA_ERR_INVAL) & ": number: " & FFI.Tuya_Errstr (FFI.TUYA_ERR_INVAL);
+      end if;
+      for Digits_Needed in 15 .. 17 loop
+         Ada.Long_Float_Text_IO.Put (S, N, Aft => Digits_Needed - 1, Exp => 2);
+         exit when Long_Float'Value (S) = N or else Digits_Needed = 17;
+      end loop;
+      for First in S'Range loop
+         if S (First) /= ' ' then
+            return S (First .. S'Last);
+         end if;
+      end loop;
+      return S;
+   end Json_Number;
+
    --  Config
 
    procedure Load (C : in out Config; Path : String := ""; Tinytuya : Boolean := False) is
    begin
       Close (C);
-      C.C := (if Tinytuya then FFI.Tuya_Conf_Load_Tinytuya (Path) else FFI.Tuya_Conf_Load (Path));
+      declare
+         Rc : constant Integer :=
+           (if Tinytuya then FFI.Tuya_Conf_Load_Tinytuya (Path, C.C)
+            else FFI.Tuya_Conf_Load (Path, C.C));
+         pragma Unreferenced (Rc);
+      begin
+         null;
+      end;
       if C.C = null then
          raise Seatuya_Error with "-3: seatuya: no memory for the configuration";
       end if;
       declare
-         Err : constant String := FFI.Tuya_Conf_Error (C.C);
+         P : CS.chars_ptr;
+         Rc : constant Integer := FFI.Tuya_Conf_Error (C.C, P);
+         pragma Unreferenced (Rc);
+         Err : constant String := Text (FFI.TUYA_ERR_ABSENT, P, "conf");
       begin
          if Err /= "" then
             Close (C);
@@ -96,18 +144,14 @@ package body Seatuya.Devices is
    end Load;
 
    function Get (C : Config; Table, Key : String; Found : out Boolean) return String is
-      T : CS.chars_ptr := (if Table = "" then CS.Null_Ptr else CS.New_String (Table));
-      K : CS.chars_ptr := CS.New_String (Key);
       P : CS.chars_ptr := CS.Null_Ptr;
-      use type CS.chars_ptr;
+      Rc : Integer := FFI.TUYA_ERR_ABSENT;
    begin
       if C.C /= null then
-         P := FFI.C_tuya_conf_get (C.C, T, K);
+         Rc := FFI.Tuya_Conf_Get (C.C, Table, Key, P);
       end if;
-      CS.Free (T);
-      CS.Free (K);
-      Found := P /= CS.Null_Ptr;
-      return (if Found then CS.Value (P) else "");
+      Found := Rc = FFI.TUYA_OK;
+      return (if Found then Text (Rc, P, "conf") else "");
    end Get;
 
    function Get (C : Config; Table, Key : String; Default : String := "") return String is
@@ -145,7 +189,7 @@ package body Seatuya.Devices is
       H : FFI.Tuya_Device_Ptr;
    begin
       Close (D);
-      Check (FFI.Tuya_New (H, FFI.Tuya_Protocol_Name (Parse_Protocol (Version))), "tuya_new");
+      Check (FFI.Tuya_New (H, Version_Name (Parse_Protocol (Version))), "tuya_new");
       D.H := H;
       begin
          Check (FFI.Tuya_Set_Credentials (H, Device_Id, Local_Key), "credentials");
@@ -207,16 +251,37 @@ package body Seatuya.Devices is
       Check (FFI.Tuya_Reconnect (Handle (D)), "reconnect");
    end Reconnect;
 
-   function Device_Id (D : Device) return String is (FFI.Tuya_Device_Id (Handle (D)));
-   function Host (D : Device) return String is (FFI.Tuya_Host (Handle (D)));
+   function Device_Id (D : Device) return String is
+      P : CS.chars_ptr;
+      Rc : constant Integer := FFI.Tuya_Device_Id (Handle (D), P);
+   begin
+      return Text (Rc, P, "device_id");
+   end Device_Id;
+
+   function Host (D : Device) return String is
+      P : CS.chars_ptr;
+      Rc : constant Integer := FFI.Tuya_Host (Handle (D), P);
+   begin
+      return Text (Rc, P, "host");
+   end Host;
+
    function Protocol (D : Device) return String is
-     (FFI.Tuya_Protocol_Name (FFI.Tuya_Protocol (Handle (D))));
+   begin
+      return Version_Name (FFI.Tuya_Protocol (Handle (D)));
+   end Protocol;
    function Session (D : Device) return Integer is (FFI.Tuya_Session (Handle (D)));
    function Is_Connected (D : Device) return Boolean is (FFI.Tuya_Fd (Handle (D)) >= 0);
    function Is_Established (D : Device) return Boolean is
      (Session (D) = FFI.TUYA_SESSION_ESTABLISHED);
 
    --  the value of the data point at position I
+   function Str_At (H : FFI.Tuya_Device_Ptr; I : Natural) return String is
+      P : CS.chars_ptr;
+      Rc : constant Integer := FFI.Tuya_Dp_Str_At (H, I, P);
+   begin
+      return Text (Rc, P, "dp value");
+   end Str_At;
+
    function Value_At (H : FFI.Tuya_Device_Ptr; I : Natural) return Value is
       T : constant Integer := FFI.Tuya_Dp_Type_At (H, I);
    begin
@@ -224,10 +289,10 @@ package body Seatuya.Devices is
          when FFI.TUYA_VAL_BOOL => return Bool_Value (FFI.Tuya_Dp_Int_At (H, I) /= 0);
          when FFI.TUYA_VAL_INT => return Int_Value (FFI.Tuya_Dp_Int_At (H, I));
          when FFI.TUYA_VAL_NUMBER =>
-            return Number_Value (Long_Float'Value (FFI.Tuya_Dp_Str_At (H, I)));
-         when FFI.TUYA_VAL_STR => return String_Value (FFI.Tuya_Dp_Str_At (H, I));
+            return Number_Value (Long_Float'Value (Str_At (H, I)));
+         when FFI.TUYA_VAL_STR => return String_Value (Str_At (H, I));
          when FFI.TUYA_VAL_JSON =>
-            return (Kind => JSON, S => To_Unbounded_String (FFI.Tuya_Dp_Str_At (H, I)));
+            return (Kind => JSON, S => To_Unbounded_String (Str_At (H, I)));
          when others => return (Kind => None);
       end case;
    end Value_At;
@@ -276,7 +341,7 @@ package body Seatuya.Devices is
                case V.Kind is
                   when Bool => Check (FFI.Tuya_Write_Bool (H, Dp, (if V.B then 1 else 0)), What);
                   when Int => Check (FFI.Tuya_Write_Int (H, Dp, V.I), What);
-                  when Number => Check (FFI.Tuya_Write_Double (H, Dp, V.N), What);
+                  when Number => Check (FFI.Tuya_Write_Number (H, Dp, Json_Number (V.N)), What);
                   when Str | JSON => Check (FFI.Tuya_Write_Str (H, Dp, To_String (V.S)), What);
                   when None => Check (FFI.TUYA_ERR_INVAL, What);
                end case;
@@ -295,7 +360,12 @@ package body Seatuya.Devices is
       Check (FFI.Tuya_Ping (Handle (D)), "ping");
    end Ping;
 
-   function Status_Json (D : Device) return String is (FFI.Tuya_Status_Json (Handle (D)));
+   function Status_Json (D : Device) return String is
+      P : CS.chars_ptr;
+      Rc : constant Integer := FFI.Tuya_Status_Json (Handle (D), P);
+   begin
+      return Text (Rc, P, "status");
+   end Status_Json;
 
    function Frame_Build (D : Device; Cmd : Integer; Payload : String := "") return Byte_Array is
       B : Byte_Array (0 .. FFI.TUYA_MAX_FRAME - 1);

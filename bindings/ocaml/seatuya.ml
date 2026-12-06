@@ -35,6 +35,15 @@ let string_of_value = function
   | Number x -> Printf.sprintf "%.15g" x
   | Str s | Json s -> s
 
+(* a float as a JSON number: the shortest "%.{15,16,17}g" that reads back
+   the same, always with a point (OCaml's printf does not use the locale) *)
+let number_text x =
+  let rec go p =
+    let t = Printf.sprintf "%.*g" p x in
+    if p >= 17 || float_of_string t = x then t else go (p + 1)
+  in
+  go 15
+
 (* devices *)
 
 type device = { h : F.device; mutable closed : bool }
@@ -70,15 +79,21 @@ let open_device ?(port = 0) ?timeout_ms ?(connect = true) device_id host local_k
 type config = { mutable c : F.conf option }
 
 let load_config ?(tinytuya = false) ?(path = "") () =
-  let c = (if tinytuya then F.tuya_conf_load_tinytuya else F.tuya_conf_load) path in
+  let rc, c = (if tinytuya then F.tuya_conf_load_tinytuya else F.tuya_conf_load) path in
+  if rc = F.tuya_err_nomem then
+    raise (Error (F.tuya_err_nomem, "no memory for the configuration"));
   match F.tuya_conf_error c with
-  | Some m when m <> "" ->
+  | ec, m when ec <> F.tuya_ok || m <> "" ->
     F.tuya_conf_free c;
     raise (Error (F.tuya_err_inval, m))
   | _ -> { c = Some c }
 
 let config_get cfg table key =
-  match cfg.c with None -> None | Some c -> F.tuya_conf_get c table key
+  match cfg.c with None -> None
+  | Some c ->
+    (match F.tuya_conf_get c table key with
+     | rc, v when rc = F.tuya_ok -> Some v
+     | _ -> None)
 
 let close_config cfg =
   Option.iter F.tuya_conf_free cfg.c;
@@ -98,11 +113,11 @@ let from_config ?path name =
 
 let reconnect d = check_ "reconnect" (F.tuya_reconnect (handle d))
 let disconnect d = F.tuya_disconnect (handle d)
-let device_id d = Option.value (F.tuya_device_id (handle d)) ~default:""
-let host d = Option.value (F.tuya_host (handle d)) ~default:""
+let device_id d = snd (F.tuya_device_id (handle d))
+let host d = snd (F.tuya_host (handle d))
 
 let protocol d =
-  Option.value (F.tuya_protocol_name (F.tuya_protocol (handle d))) ~default:""
+  snd (F.tuya_protocol_name (F.tuya_protocol (handle d)))
 
 let session d = F.tuya_session (handle d)
 let is_connected d = F.tuya_fd (handle d) >= 0
@@ -111,7 +126,7 @@ let is_established d = session d = F.tuya_session_established
 (* data points *)
 
 let value_at h i =
-  let str () = Option.value (F.tuya_dp_str_at h i) ~default:"" in
+  let str () = snd (F.tuya_dp_str_at h i) in
   let t = F.tuya_dp_type_at h i in
   if t = F.tuya_val_bool then Some (Bool (F.tuya_dp_int_at h i <> 0))
   else if t = F.tuya_val_int then Some (Int (F.tuya_dp_int_at h i))
@@ -147,7 +162,8 @@ let write d values =
               (match v with
                | Bool b -> F.tuya_write_bool h dp (if b then 1 else 0)
                | Int i -> F.tuya_write_int h dp i
-               | Number x -> F.tuya_write_double h dp x
+               | Number x when Float.is_finite x -> F.tuya_write_number h dp (number_text x)
+               | Number _ -> F.tuya_err_inval
                | Str s | Json s -> F.tuya_write_str h dp s))
    with e ->
      F.tuya_write_abort h;
@@ -156,7 +172,10 @@ let write d values =
 
 let set d dp v = write d [ (dp, v) ]
 let ping d = check_ "ping" (F.tuya_ping (handle d))
-let status_json d = F.tuya_status_json (handle d)
+let status_json d =
+  match F.tuya_status_json (handle d) with
+  | rc, s when rc = F.tuya_ok -> Some s
+  | _ -> None
 
 (* frames and bytes *)
 

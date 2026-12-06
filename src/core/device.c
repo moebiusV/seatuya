@@ -136,6 +136,7 @@ const char *tuya_errstr(int err)
 	case TUYA_ERR_DEVICE:    return "device reported an error";
 	case TUYA_ERR_NOSPACE:   return "buffer too small";
 	case TUYA_ERR_AGAIN:     return "would block";
+	case TUYA_ERR_ABSENT:    return "not set";
 	default:                 return "unknown error";
 	}
 }
@@ -174,10 +175,13 @@ int tuya_set_protocol(tuya_device_t *d, const char *version)
 	return ok(d);
 }
 
-const char *tuya_protocol_name(enum tuya_protocol p)
+int tuya_protocol_name(enum tuya_protocol p, const char **out)
 {
 	const struct tuya_proto_ops *o = tuya_proto_for(p);
-	return o ? o->name : NULL;
+
+	if (!out) return TUYA_ERR_INVAL;
+	*out = o ? o->name : "";
+	return o ? TUYA_OK : TUYA_ERR_INVAL;
 }
 
 /* ------------------------------------------------------------------ */
@@ -240,17 +244,33 @@ int tuya_set_credentials(tuya_device_t *d, const char *device_id,
 	return ok(d);
 }
 
-const char *tuya_device_id(const tuya_device_t *d)
+/*
+ * A string handed out through *OUT is always a string: S when it holds
+ * something, else "" with TUYA_ERR_ABSENT; "" with TUYA_ERR_STATE when
+ * there is no handle at all.  A caller that ignores the code never holds
+ * a NULL.
+ */
+static int string_out(const tuya_device_t *d, const char *s, const char **out)
 {
-	return (d && d->device_id[0]) ? d->device_id : NULL;
+	if (!out) return TUYA_ERR_INVAL;
+	*out = "";
+	if (!d) return TUYA_ERR_STATE;
+	if (!s || !s[0]) return TUYA_ERR_ABSENT;
+	*out = s;
+	return TUYA_OK;
 }
-const char *tuya_local_key(const tuya_device_t *d)
+
+int tuya_device_id(const tuya_device_t *d, const char **out)
 {
-	return (d && d->local_key[0]) ? d->local_key : NULL;
+	return string_out(d, d ? d->device_id : NULL, out);
 }
-const char *tuya_host(const tuya_device_t *d)
+int tuya_local_key(const tuya_device_t *d, const char **out)
 {
-	return (d && d->host[0]) ? d->host : NULL;
+	return string_out(d, d ? d->local_key : NULL, out);
+}
+int tuya_host(const tuya_device_t *d, const char **out)
+{
+	return string_out(d, d ? d->host : NULL, out);
 }
 
 /* ------------------------------------------------------------------ */
@@ -706,11 +726,17 @@ int32_t tuya_dp_int_at(const tuya_device_t *d, int i)
 	const struct tuya_dp *p = at(d, i);
 	return p ? p->ival : 0;
 }
-const char *tuya_dp_str_at(const tuya_device_t *d, int i)
+int tuya_dp_str_at(const tuya_device_t *d, int i, const char **out)
 {
 	const struct tuya_dp *p = at(d, i);
-	if (!p) return NULL;
-	if (p->soff >= 0) return d->strpool + p->soff;
+
+	if (!out) return TUYA_ERR_INVAL;
+	*out = "";
+	if (!p) return TUYA_ERR_INVAL;
+	if (p->soff >= 0) {
+		*out = d->strpool + p->soff;
+		return TUYA_OK;
+	}
 	/* integer dp: format into the scratch buffer so every caller
 	 * that treats dp_str_at as a universal raw-value accessor
 	 * (class layer, bitfield reader) works without a separate
@@ -719,13 +745,14 @@ const char *tuya_dp_str_at(const tuya_device_t *d, int i)
 	if (p->type == TUYA_VAL_BOOL || p->type == TUYA_VAL_INT) {
 		struct tuya_device *dw = (struct tuya_device *)d;
 		snprintf(dw->valbuf, sizeof(dw->valbuf), "%d", (int)p->ival);
-		return dw->valbuf;
+		*out = dw->valbuf;
+		return TUYA_OK;
 	}
-	return NULL;
+	return TUYA_ERR_ABSENT;
 }
-const char *tuya_status_json(const tuya_device_t *d)
+int tuya_status_json(const tuya_device_t *d, const char **out)
 {
-	return (d && d->jsonlen > 0) ? d->json : NULL;
+	return string_out(d, (d && d->jsonlen > 0) ? d->json : NULL, out);
 }
 
 /* ------------------------------------------------------------------ */
@@ -951,29 +978,39 @@ int tuya_write_int(tuya_device_t *d, uint16_t dp, int32_t value)
 	return write_add(d, dp, lit);
 }
 
-/*
- * As v1 wrote it, "%g": six significant digits.  Always with a point,
- * whatever LC_NUMERIC the program set (JSON has no other), and never inf
- * or nan, which JSON cannot carry.
- */
-int tuya_write_double(tuya_device_t *d, uint16_t dp, double value)
+/* 1 when S is a JSON number: -?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)? */
+static int json_number(const char *s)
 {
-	char lit[48];
-	const char *point;
-	size_t plen;
-	char *p;
-
-	if (!d) return TUYA_ERR_INVAL;
-	if (!isfinite(value)) return fail(d, TUYA_ERR_INVAL);
-	snprintf(lit, sizeof lit, "%g", value);
-	point = localeconv()->decimal_point;
-	plen = point ? strlen(point) : 0;
-	if (plen > 0 && strcmp(point, ".") != 0 &&
-	    (p = strstr(lit, point)) != NULL) {
-		*p = '.';
-		memmove(p + 1, p + plen, strlen(p + plen) + 1);
+	if (*s == '-') s++;
+	if (*s == '0') s++;
+	else if (*s >= '1' && *s <= '9')
+		while (*s >= '0' && *s <= '9') s++;
+	else return 0;
+	if (*s == '.') {
+		s++;
+		if (*s < '0' || *s > '9') return 0;
+		while (*s >= '0' && *s <= '9') s++;
 	}
-	return write_add(d, dp, lit);
+	if (*s == 'e' || *s == 'E') {
+		s++;
+		if (*s == '+' || *s == '-') s++;
+		if (*s < '0' || *s > '9') return 0;
+		while (*s >= '0' && *s <= '9') s++;
+	}
+	return *s == '\0';
+}
+
+/*
+ * A number given as text goes into the frame exactly as given, so no
+ * digit is lost and no locale can change the point; it must be a JSON
+ * number (so never inf or nan), and short.
+ */
+int tuya_write_number(tuya_device_t *d, uint16_t dp, const char *text)
+{
+	if (!d) return TUYA_ERR_INVAL;
+	if (!text || strlen(text) > 40 || !json_number(text))
+		return fail(d, TUYA_ERR_INVAL);
+	return write_add(d, dp, text);
 }
 
 int tuya_write_str(tuya_device_t *d, uint16_t dp, const char *value)
@@ -1026,11 +1063,11 @@ int tuya_set_int(tuya_device_t *d, uint16_t dp, int32_t v)
 	if (rc != TUYA_OK) { tuya_write_abort(d); return rc; }
 	return tuya_write_commit(d);
 }
-int tuya_set_double(tuya_device_t *d, uint16_t dp, double v)
+int tuya_set_number(tuya_device_t *d, uint16_t dp, const char *text)
 {
 	int rc = tuya_write_begin(d);
 	if (rc != TUYA_OK) return rc;
-	rc = tuya_write_double(d, dp, v);
+	rc = tuya_write_number(d, dp, text);
 	if (rc != TUYA_OK) { tuya_write_abort(d); return rc; }
 	return tuya_write_commit(d);
 }

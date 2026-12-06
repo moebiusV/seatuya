@@ -44,6 +44,20 @@ module Seatuya
     rc
   end
 
+  # a getter's [code, string] as the string, or nil when it holds nothing
+  def self.text(got)
+    rc, out = got
+    rc.zero? ? out : nil
+  end
+
+  # a Float as a JSON number: Ruby's shortest text that round-trips, a point
+  # in every locale; the non-finite are refused
+  def self.number_text(value)
+    raise Error.new(SeatuyaFFI::TUYA_ERR_INVAL, 'number') unless value.finite?
+
+    value.to_s
+  end
+
   def self.parse_protocol(version)
     return version if version.is_a?(Integer)
 
@@ -66,10 +80,13 @@ module Seatuya
     end
 
     def initialize(path = nil, tinytuya: false)
-      @c = tinytuya ? SeatuyaFFI.tuya_conf_load_tinytuya(path) : SeatuyaFFI.tuya_conf_load(path)
+      rc, @c = tinytuya ? SeatuyaFFI.tuya_conf_load_tinytuya(path) : SeatuyaFFI.tuya_conf_load(path)
       raise NoMemoryError, 'seatuya: no memory for the configuration' if @c.nil?
+      return if rc.zero?
 
-      err = SeatuyaFFI.tuya_conf_error(@c)
+      # the code and the words: the words are the error here
+      _, err = SeatuyaFFI.tuya_conf_error(@c)
+      err = nil if err&.empty?
       return unless err
 
       close
@@ -78,7 +95,7 @@ module Seatuya
 
     # KEY in [TABLE] (nil: tinytuya.json's top level), or nil
     def get(table, key)
-      SeatuyaFFI.tuya_conf_get(@c, table, key)
+      Seatuya.text(SeatuyaFFI.tuya_conf_get(@c, table, key))
     end
 
     def close
@@ -117,7 +134,7 @@ module Seatuya
     end
 
     def initialize(device_id, host, local_key, version = '3.3', port: 0, timeout_ms: nil, connect: true)
-      rc, h = SeatuyaFFI.tuya_new(SeatuyaFFI.tuya_protocol_name(Seatuya.parse_protocol(version)))
+      rc, h = SeatuyaFFI.tuya_new(Seatuya.text(SeatuyaFFI.tuya_protocol_name(Seatuya.parse_protocol(version))))
       Seatuya.check(rc, 'tuya_new')
       @cell = [h]
       ObjectSpace.define_finalizer(self, self.class.finalizer(@cell))
@@ -148,10 +165,10 @@ module Seatuya
     # -- connection
     def reconnect = Seatuya.check(SeatuyaFFI.tuya_reconnect(handle), 'reconnect') && nil
     def disconnect = SeatuyaFFI.tuya_disconnect(handle)
-    def device_id = SeatuyaFFI.tuya_device_id(handle)
-    def local_key = SeatuyaFFI.tuya_local_key(handle)
-    def host = SeatuyaFFI.tuya_host(handle)
-    def protocol = SeatuyaFFI.tuya_protocol_name(SeatuyaFFI.tuya_protocol(handle))
+    def device_id = Seatuya.text(SeatuyaFFI.tuya_device_id(handle))
+    def local_key = Seatuya.text(SeatuyaFFI.tuya_local_key(handle))
+    def host = Seatuya.text(SeatuyaFFI.tuya_host(handle))
+    def protocol = Seatuya.text(SeatuyaFFI.tuya_protocol_name(SeatuyaFFI.tuya_protocol(handle)))
     def session = SeatuyaFFI.tuya_session(handle)
     def socket = SeatuyaFFI.tuya_socket(handle)
     def fd = SeatuyaFFI.tuya_fd(handle)
@@ -201,7 +218,7 @@ module Seatuya
           rc = case v
                when true, false then SeatuyaFFI.tuya_write_bool(h, dp, v ? 1 : 0)
                when Integer then SeatuyaFFI.tuya_write_int(h, dp, v)
-               when Float then SeatuyaFFI.tuya_write_double(h, dp, v)
+               when Float then SeatuyaFFI.tuya_write_number(h, dp, Seatuya.number_text(v))
                else SeatuyaFFI.tuya_write_str(h, dp, v.to_s)
                end
           Seatuya.check(rc, "dp #{dp}")
@@ -220,7 +237,7 @@ module Seatuya
     end
 
     # the last answer as the device sent it, or nil
-    def status_json = SeatuyaFFI.tuya_status_json(handle)
+    def status_json = Seatuya.text(SeatuyaFFI.tuya_status_json(handle))
 
     # -- frames and bytes (the lower layers)
     def frame_build(cmd, payload = nil)
@@ -258,10 +275,10 @@ module Seatuya
       when SeatuyaFFI::TUYA_VAL_BOOL then SeatuyaFFI.tuya_dp_int_at(h, i) != 0
       when SeatuyaFFI::TUYA_VAL_INT then SeatuyaFFI.tuya_dp_int_at(h, i)
       when SeatuyaFFI::TUYA_VAL_NUMBER
-        s = SeatuyaFFI.tuya_dp_str_at(h, i)
+        s = Seatuya.text(SeatuyaFFI.tuya_dp_str_at(h, i))
         s.match?(/\A-?\d+\z/) ? Integer(s) : Float(s)
-      when SeatuyaFFI::TUYA_VAL_JSON then JSON.parse(SeatuyaFFI.tuya_dp_str_at(h, i))
-      when SeatuyaFFI::TUYA_VAL_STR then SeatuyaFFI.tuya_dp_str_at(h, i)
+      when SeatuyaFFI::TUYA_VAL_JSON then JSON.parse(Seatuya.text(SeatuyaFFI.tuya_dp_str_at(h, i)))
+      when SeatuyaFFI::TUYA_VAL_STR then Seatuya.text(SeatuyaFFI.tuya_dp_str_at(h, i))
       end
     end
   end

@@ -91,7 +91,7 @@ raw_decl(struct out *o, const struct api *a, const struct api_arg *ar)
 
 	puts_(o, "      ");
 	if (bind_is(ar, "out")) {
-		if (handle_of(a, ty, "**"))
+		if (handle_of(a, ty, "**") || strcmp(ty, "const char **") == 0)
 			puts_(o, "type(c_ptr), intent(out)");
 		else if (strncmp(ty, "enum ", 5) == 0)
 			puts_(o, "integer(c_int), intent(out)");
@@ -207,7 +207,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		if (skipped(ar))
 			continue;
 		if (bind_is(ar, "out")) {
-			if (handle_of(a, ty, "**"))
+			if (strcmp(ty, "const char **") == 0)
+				putv(o, "    character(len=:), allocatable, intent(out) :: ", nm, "\n", NULL);
+			else if (handle_of(a, ty, "**"))
 				putv(o, "    type(c_ptr), intent(out) :: ", nm, "\n", NULL);
 			else
 				putv(o, "    integer, intent(out) :: ", nm, "\n", NULL);
@@ -248,7 +250,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	for (i = 0; i < it->nargs; i++) {
 		const struct api_arg *ar = &it->args[i];
 		const char *nm = ar->name;
-		if (bind_is(ar, "out") && !handle_of(a, ar->type, "**"))
+		if (bind_is(ar, "out") && strcmp(ar->type, "const char **") == 0)
+			putv(o, "    type(c_ptr) :: o_", nm, "\n", NULL);
+		else if (bind_is(ar, "out") && !handle_of(a, ar->type, "**"))
 			putv(o, "    integer(c_int) :: o_", nm, "\n", NULL);
 		else if (bind_is(ar, "array"))
 			putv(o, "    integer(c_int16_t) :: a_", nm, "(max(1, size(", nm, ")))\n"
@@ -271,7 +275,8 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		const struct api_arg *ar = &it->args[i];
 		const char *nm = ar->name, *ty = ar->type;
 		if (bind_is(ar, "out"))
-			snprintf(buf[i], sizeof buf[i], handle_of(a, ty, "**") ? "%s" : "o_%s", nm);
+			snprintf(buf[i], sizeof buf[i],
+			    handle_of(a, ty, "**") && strcmp(ty, "const char **") != 0 ? "%s" : "o_%s", nm);
 		else if (bind_is(ar, "len") || bind_is(ar, "cap"))
 			snprintf(buf[i], sizeof buf[i], "int(size(%s), c_int)", it->args[i - 1].name);
 		else if (bind_is(ar, "count"))
@@ -310,7 +315,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	else
 		puts_(o, "))\n");
 	for (i = 0; i < it->nargs; i++)
-		if (bind_is(&it->args[i], "out") && !handle_of(a, it->args[i].type, "**"))
+		if (bind_is(&it->args[i], "out") && strcmp(it->args[i].type, "const char **") == 0)
+			putv(o, "    ", it->args[i].name, " = fstr(o_", it->args[i].name, ")\n", NULL);
+		else if (bind_is(&it->args[i], "out") && !handle_of(a, it->args[i].type, "**"))
 			putv(o, "    ", it->args[i].name, " = int(o_", it->args[i].name, ")\n", NULL);
 	putv(o, "  end ", sub ? "subroutine " : "function ", it->name, "\n", NULL);
 	return 0;

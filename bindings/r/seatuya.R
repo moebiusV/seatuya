@@ -81,21 +81,40 @@ seatuya_protocol <- function(version) {
   r$out
 }
 
+# the string a getter put in its out slot, or NULL when the library has
+# none (TUYA_ERR_ABSENT or any other failure)
+.seatuya_str <- function(r) if (r$value == 0L) r$out else NULL
+
+# V as the text of a JSON number: the shortest of 15 to 17 digits that
+# reads back as V, a point in every locale (sprintf takes the C locale);
+# a non-finite V is refused with TUYA_ERR_INVAL
+.seatuya_number_text <- function(v) {
+  if (!is.finite(v))
+    .seatuya_check(seatuya_ffi$TUYA_ERR_INVAL, "number")
+  for (d in 15:17) {
+    t <- sprintf(paste0("%.", d, "g"), v)
+    if (as.numeric(t) == v) break
+  }
+  t
+}
+
 #' seatuya.conf (seatuya.conf(5)) at PATH (NULL: the usual place), or a
 #' tinytuya.json: $get(table, key), $close().
 #' @export
 seatuya_config <- function(path = NULL, tinytuya = FALSE) {
-  c <- if (tinytuya) seatuya_ffi$tuya_conf_load_tinytuya(path)
+  r <- if (tinytuya) seatuya_ffi$tuya_conf_load_tinytuya(path)
        else seatuya_ffi$tuya_conf_load(path)
+  c <- r$out
   if (is.null(c)) stop("seatuya: no memory for the configuration", call. = FALSE)
-  err <- seatuya_ffi$tuya_conf_error(c)
+  er <- seatuya_ffi$tuya_conf_error(c)
+  err <- if (er$value == 0L) NULL else er$out
   if (!is.null(err)) {
     seatuya_ffi$tuya_conf_free(c)
     stop(err, call. = FALSE)
   }
   self <- new.env(parent = emptyenv())
   # KEY in [TABLE] (NULL: tinytuya.json's top level), or NULL
-  self$get <- function(table, key) seatuya_ffi$tuya_conf_get(c, table, key)
+  self$get <- function(table, key) .seatuya_str(seatuya_ffi$tuya_conf_get(c, table, key))
   self$close <- function() invisible(seatuya_ffi$tuya_conf_free(c))
   class(self) <- "seatuya_config"
   self
@@ -108,9 +127,9 @@ seatuya_config <- function(path = NULL, tinytuya = FALSE) {
   t <- F$tuya_dp_type_at(h, i)
   if (t == F$TUYA_VAL_BOOL) return(F$tuya_dp_int_at(h, i) != 0L)
   if (t == F$TUYA_VAL_INT) return(F$tuya_dp_int_at(h, i))
-  if (t == F$TUYA_VAL_NUMBER) return(as.numeric(F$tuya_dp_str_at(h, i)))
-  if (t == F$TUYA_VAL_JSON) return(structure(F$tuya_dp_str_at(h, i), class = "seatuya_json"))
-  if (t == F$TUYA_VAL_STR) return(F$tuya_dp_str_at(h, i))
+  if (t == F$TUYA_VAL_NUMBER) return(as.numeric(F$tuya_dp_str_at(h, i)$out))
+  if (t == F$TUYA_VAL_JSON) return(structure(F$tuya_dp_str_at(h, i)$out, class = "seatuya_json"))
+  if (t == F$TUYA_VAL_STR) return(F$tuya_dp_str_at(h, i)$out)
   NULL
 }
 
@@ -124,11 +143,11 @@ seatuya_config <- function(path = NULL, tinytuya = FALSE) {
   self$close <- function() invisible(F$tuya_free(h))
   self$reconnect <- function() invisible(.seatuya_check(F$tuya_reconnect(h), "reconnect"))
   self$disconnect <- function() invisible(F$tuya_disconnect(h))
-  self$device_id <- function() F$tuya_device_id(h)
-  self$local_key <- function() F$tuya_local_key(h)
-  self$host <- function() F$tuya_host(h)
+  self$device_id <- function() .seatuya_str(F$tuya_device_id(h))
+  self$local_key <- function() .seatuya_str(F$tuya_local_key(h))
+  self$host <- function() .seatuya_str(F$tuya_host(h))
   # the protocol's name, "3.5"
-  self$protocol <- function() F$tuya_protocol_name(F$tuya_protocol(h))
+  self$protocol <- function() F$tuya_protocol_name(F$tuya_protocol(h))$out
   self$session <- function() F$tuya_session(h)
   self$socket <- function() F$tuya_socket(h)
   # the socket, or -1
@@ -176,7 +195,7 @@ seatuya_config <- function(path = NULL, tinytuya = FALSE) {
       v <- values[[k]]
       rc <- if (is.logical(v)) F$tuya_write_bool(h, dp, isTRUE(v))
             else if (is.numeric(v) && v == round(v) && abs(v) < 2^31) F$tuya_write_int(h, dp, as.integer(v))
-            else if (is.numeric(v)) F$tuya_write_double(h, dp, v)
+            else if (is.numeric(v)) F$tuya_write_number(h, dp, .seatuya_number_text(v))
             else F$tuya_write_str(h, dp, as.character(v))
       .seatuya_check(rc, paste("dp", dp))
     }
@@ -186,7 +205,7 @@ seatuya_config <- function(path = NULL, tinytuya = FALSE) {
   # send a heartbeat and wait for its answer
   self$ping <- function() invisible(.seatuya_check(F$tuya_ping(h), "ping"))
   # the last answer as the device sent it, or NULL
-  self$status_json <- function() F$tuya_status_json(h)
+  self$status_json <- function() .seatuya_str(F$tuya_status_json(h))
   # an encrypted frame for CMD, with PAYLOAD (NULL: the command's own)
   self$frame_build <- function(cmd, payload = NULL) {
     r <- F$tuya_frame_build(h, cmd, payload, F$TUYA_MAX_FRAME)
@@ -218,7 +237,7 @@ seatuya_config <- function(path = NULL, tinytuya = FALSE) {
 seatuya_open <- function(device_id, host, local_key, version = "3.3",
                          port = 0L, timeout_ms = NULL, connect = TRUE) {
   F <- seatuya_ffi
-  r <- F$tuya_new(F$tuya_protocol_name(seatuya_protocol(version)))
+  r <- F$tuya_new(F$tuya_protocol_name(seatuya_protocol(version))$out)
   .seatuya_check(r$value, "tuya_new")
   h <- r$out
   ok <- FALSE

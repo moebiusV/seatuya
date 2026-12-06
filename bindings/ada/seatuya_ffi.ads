@@ -42,6 +42,7 @@ package Seatuya_FFI is
    TUYA_ERR_DEVICE : constant := -11;
    TUYA_ERR_NOSPACE : constant := -12;
    TUYA_ERR_AGAIN : constant := -13;
+   TUYA_ERR_ABSENT : constant := -14;
    package Err is
       OK : constant := 0;
       ERR_INVAL : constant := -1;
@@ -57,6 +58,7 @@ package Seatuya_FFI is
       ERR_DEVICE : constant := -11;
       ERR_NOSPACE : constant := -12;
       ERR_AGAIN : constant := -13;
+      ERR_ABSENT : constant := -14;
    end Err;
 
    --  enum tuya_command
@@ -302,14 +304,16 @@ package Seatuya_FFI is
       return Integer;
 
    function C_tuya_protocol_name
-     (P : C.int)
-      return CS.chars_ptr
+     (P : C.int;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_protocol_name";
 
-   --  the name of a protocol version, "3.3"
+   --  the name of a protocol version, "3.3", into *out
    function Tuya_Protocol_Name
-     (P : Integer)
-      return String;
+     (P : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
 
    --  ---- Handles ----
 
@@ -378,34 +382,40 @@ package Seatuya_FFI is
       return Integer;
 
    function C_tuya_device_id
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_device_id";
 
-   --  the device id
+   --  the device id, into *out
    function Tuya_Device_Id
-     (Dev : Tuya_Device_Ptr)
-      return String;
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
 
    function C_tuya_local_key
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_local_key";
 
-   --  the local key
+   --  the local key, into *out
    function Tuya_Local_Key
-     (Dev : Tuya_Device_Ptr)
-      return String;
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
 
    function C_tuya_host
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_host";
 
-   --  the host it connects to
+   --  the host it connects to, into *out
    function Tuya_Host
-     (Dev : Tuya_Device_Ptr)
-      return String;
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
 
    function C_tuya_protocol
      (Dev : Tuya_Device_Ptr)
@@ -688,25 +698,29 @@ package Seatuya_FFI is
 
    function C_tuya_dp_str_at
      (Dev : Tuya_Device_Ptr;
-      I : C.int)
-      return CS.chars_ptr
+      I : C.int;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_dp_str_at";
 
-   --  the value at position i as text
+   --  the value at position i as text, into *out
    function Tuya_Dp_Str_At
      (Dev : Tuya_Device_Ptr;
-      I : Integer)
-      return String;
+      I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
 
    function C_tuya_status_json
-     (Dev : Tuya_Device_Ptr)
-      return CS.chars_ptr
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_status_json";
 
-   --  the data points as the device sent them, JSON
+   --  the data points as the device sent them, JSON, into *out
    function Tuya_Status_Json
-     (Dev : Tuya_Device_Ptr)
-      return String;
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
 
    --  ---- Writing data points ----
 
@@ -762,18 +776,18 @@ package Seatuya_FFI is
       Value : String)
       return Integer;
 
-   function C_tuya_write_double
+   function C_tuya_write_number
      (Dev : Tuya_Device_Ptr;
       Dp : C.unsigned_short;
-      Value : C.double)
+      Text : CS.chars_ptr)
       return C.int
-     with Import, Convention => C, External_Name => "tuya_write_double";
+     with Import, Convention => C, External_Name => "tuya_write_number";
 
-   --  add a number with a fraction to the batch
-   function Tuya_Write_Double
+   --  add a number, given as text, to the batch
+   function Tuya_Write_Number
      (Dev : Tuya_Device_Ptr;
       Dp : Integer;
-      Value : Long_Float)
+      Text : String)
       return Integer;
 
    function C_tuya_write_commit
@@ -836,18 +850,18 @@ package Seatuya_FFI is
       Value : String)
       return Integer;
 
-   function C_tuya_set_double
+   function C_tuya_set_number
      (Dev : Tuya_Device_Ptr;
       Dp : C.unsigned_short;
-      Value : C.double)
+      Text : CS.chars_ptr)
       return C.int
-     with Import, Convention => C, External_Name => "tuya_set_double";
+     with Import, Convention => C, External_Name => "tuya_set_number";
 
-   --  write one number with a fraction
-   function Tuya_Set_Double
+   --  write one number, given as text
+   function Tuya_Set_Number
      (Dev : Tuya_Device_Ptr;
       Dp : Integer;
-      Value : Long_Float)
+      Text : String)
       return Integer;
 
    --  ---- Raw frames ----
@@ -996,48 +1010,56 @@ package Seatuya_FFI is
    --  ---- Configuration files ----
 
    function C_tuya_conf_load
-     (Path : CS.chars_ptr)
-      return Tuya_Conf_Ptr
+     (Path : CS.chars_ptr;
+      Out_Arg : access Tuya_Conf_Ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_conf_load";
 
-   --  read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+   --  read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
    function Tuya_Conf_Load
-     (Path : String)
-      return Tuya_Conf_Ptr;
+     (Path : String;
+      Out_Arg : out Tuya_Conf_Ptr)
+      return Integer;
 
    function C_tuya_conf_load_tinytuya
-     (Path : CS.chars_ptr)
-      return Tuya_Conf_Ptr
+     (Path : CS.chars_ptr;
+      Out_Arg : access Tuya_Conf_Ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_conf_load_tinytuya";
 
-   --  read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+   --  read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
    function Tuya_Conf_Load_Tinytuya
-     (Path : String)
-      return Tuya_Conf_Ptr;
+     (Path : String;
+      Out_Arg : out Tuya_Conf_Ptr)
+      return Integer;
 
    function C_tuya_conf_error
-     (Conf : Tuya_Conf_Ptr)
-      return CS.chars_ptr
+     (Conf : Tuya_Conf_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_conf_error";
 
-   --  why the file was not read, or NULL
+   --  why the file was not read: the code, and the words into *out
    function Tuya_Conf_Error
-     (Conf : Tuya_Conf_Ptr)
-      return String;
+     (Conf : Tuya_Conf_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
 
    function C_tuya_conf_get
      (Conf : Tuya_Conf_Ptr;
       Table : CS.chars_ptr;
-      Key : CS.chars_ptr)
-      return CS.chars_ptr
+      Key : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
      with Import, Convention => C, External_Name => "tuya_conf_get";
 
-   --  the value of KEY in [TABLE]
+   --  the value of KEY in [TABLE], into *out
    function Tuya_Conf_Get
      (Conf : Tuya_Conf_Ptr;
       Table : String;
-      Key : String)
-      return String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
 
    procedure C_tuya_conf_free
      (Conf : Tuya_Conf_Ptr)

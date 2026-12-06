@@ -188,7 +188,7 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		if (bind_is(ar, "out")) {
 			puts_(o, "(cffi:with-foreign-object (o-");
 			lname(o, ar->name);
-			puts_(o, handle_of(a, ty, "**") ? " :pointer)\n" : " :int)\n");
+			puts_(o, handle_of(a, ty, "**") || strcmp(ty, "const char **") == 0 ? " :pointer)\n" : " :int)\n");
 		} else if (bind_is(ar, "buffer")) {
 			puts_(o, "(cffi:with-foreign-pointer (b-");
 			lname(o, ar->name);
@@ -300,9 +300,15 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		for (i = 0; i < it->nargs; i++) {
 			const struct api_arg *ar = &it->args[i];
 			if (bind_is(ar, "out")) {
-				puts_(o, " (cffi:mem-ref o-");
-				lname(o, ar->name);
-				puts_(o, handle_of(a, ar->type, "**") ? " :pointer)" : " :int)");
+				if (strcmp(ar->type, "const char **") == 0) {
+					puts_(o, " (or (ptr-string (cffi:mem-ref o-");
+					lname(o, ar->name);
+					puts_(o, " :pointer)) \"\")");
+				} else {
+					puts_(o, " (cffi:mem-ref o-");
+					lname(o, ar->name);
+					puts_(o, handle_of(a, ar->type, "**") ? " :pointer)" : " :int)");
+				}
 			} else if (bind_is(ar, "buffer")) {
 				puts_(o, " (ptr-bytes b-");
 				lname(o, ar->name);

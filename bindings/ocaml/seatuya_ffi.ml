@@ -37,6 +37,7 @@ let tuya_err_session = (-10)
 let tuya_err_device = (-11)
 let tuya_err_nospace = (-12)
 let tuya_err_again = (-13)
+let tuya_err_absent = (-14)
 
 (* enum tuya_command *)
 let tuya_cmd_udp = 0
@@ -161,8 +162,8 @@ external tuya_errstr : int -> string
 external tuya_protocol_parse : string -> int * int
   = "seatuya_ffi_tuya_protocol_parse"
 
-(** the name of a protocol version, "3.3" *)
-external tuya_protocol_name : int -> string option
+(** the name of a protocol version, "3.3", into *out *)
+external tuya_protocol_name : int -> int * string
   = "seatuya_ffi_tuya_protocol_name"
 
 (* ---- Handles ---- *)
@@ -187,16 +188,16 @@ external tuya_set_protocol : device -> string -> int
 external tuya_set_credentials : device -> string -> string -> int
   = "seatuya_ffi_tuya_set_credentials"
 
-(** the device id *)
-external tuya_device_id : device -> string option
+(** the device id, into *out *)
+external tuya_device_id : device -> int * string
   = "seatuya_ffi_tuya_device_id"
 
-(** the local key *)
-external tuya_local_key : device -> string option
+(** the local key, into *out *)
+external tuya_local_key : device -> int * string
   = "seatuya_ffi_tuya_local_key"
 
-(** the host it connects to *)
-external tuya_host : device -> string option
+(** the host it connects to, into *out *)
+external tuya_host : device -> int * string
   = "seatuya_ffi_tuya_host"
 
 (** the protocol version *)
@@ -307,12 +308,12 @@ external tuya_dp_type_at : device -> int -> int
 external tuya_dp_int_at : device -> int -> int
   = "seatuya_ffi_tuya_dp_int_at"
 
-(** the value at position i as text *)
-external tuya_dp_str_at : device -> int -> string option
+(** the value at position i as text, into *out *)
+external tuya_dp_str_at : device -> int -> int * string
   = "seatuya_ffi_tuya_dp_str_at"
 
-(** the data points as the device sent them, JSON *)
-external tuya_status_json : device -> string option
+(** the data points as the device sent them, JSON, into *out *)
+external tuya_status_json : device -> int * string
   = "seatuya_ffi_tuya_status_json"
 
 (* ---- Writing data points ---- *)
@@ -333,9 +334,9 @@ external tuya_write_int : device -> int -> int -> int
 external tuya_write_str : device -> int -> string -> int
   = "seatuya_ffi_tuya_write_str"
 
-(** add a number with a fraction to the batch *)
-external tuya_write_double : device -> int -> float -> int
-  = "seatuya_ffi_tuya_write_double"
+(** add a number, given as text, to the batch *)
+external tuya_write_number : device -> int -> string -> int
+  = "seatuya_ffi_tuya_write_number"
 
 (** send the batch in one frame and keep the answer *)
 external tuya_write_commit : device -> int
@@ -357,9 +358,9 @@ external tuya_set_int : device -> int -> int -> int
 external tuya_set_str : device -> int -> string -> int
   = "seatuya_ffi_tuya_set_str"
 
-(** write one number with a fraction *)
-external tuya_set_double : device -> int -> float -> int
-  = "seatuya_ffi_tuya_set_double"
+(** write one number, given as text *)
+external tuya_set_number : device -> int -> string -> int
+  = "seatuya_ffi_tuya_set_number"
 
 (* ---- Raw frames ---- *)
 
@@ -411,20 +412,20 @@ external tuya_session_end : device -> string -> int
 
 (* ---- Configuration files ---- *)
 
-(** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) *)
-external tuya_conf_load : string -> conf
+(** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out *)
+external tuya_conf_load : string -> int * conf
   = "seatuya_ffi_tuya_conf_load"
 
-(** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) *)
-external tuya_conf_load_tinytuya : string -> conf
+(** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out *)
+external tuya_conf_load_tinytuya : string -> int * conf
   = "seatuya_ffi_tuya_conf_load_tinytuya"
 
-(** why the file was not read, or NULL *)
-external tuya_conf_error : conf -> string option
+(** why the file was not read: the code, and the words into *out *)
+external tuya_conf_error : conf -> int * string
   = "seatuya_ffi_tuya_conf_error"
 
-(** the value of KEY in [TABLE] *)
-external tuya_conf_get : conf -> string -> string -> string option
+(** the value of KEY in [TABLE], into *out *)
+external tuya_conf_get : conf -> string -> string -> int * string
   = "seatuya_ffi_tuya_conf_get"
 
 (** free the handle *)

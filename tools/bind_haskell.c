@@ -100,6 +100,8 @@ ctype(struct out *o, const struct api *a, const char *t)
 		puts_(o, "CDouble");
 	else if (strcmp(t, "const char *") == 0 || strcmp(t, "char *") == 0)
 		puts_(o, "CString");
+	else if (strcmp(t, "const char **") == 0)
+		puts_(o, "(Ptr CString)");
 	else if (strcmp(t, "const uint16_t *") == 0)
 		puts_(o, "(Ptr Word16)");
 	else if (strcmp(t, "unsigned char *") == 0 || strcmp(t, "const unsigned char *") == 0)
@@ -233,6 +235,8 @@ rtype(struct out *o, const struct api *a, const struct api_item *it)
 		puts_(o, n++ ? ", " : "");
 		if (bind_is(ar, "buffer"))
 			puts_(o, "ByteString");
+		else if (strcmp(ar->type, "const char **") == 0)
+			puts_(o, "String");
 		else if ((h = handle_of(a, ar->type, "**"))) {
 			puts_(o, "(Ptr ");
 			tname(o, h->name);
@@ -327,7 +331,8 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	for (i = 0; i < it->nargs; i++)
 		if (bind_is(&it->args[i], "out"))
 			putv(o, "    poke c_", it->args[i].name,
-			    handle_of(a, it->args[i].type, "**") ? " nullPtr\n" : " 0\n", NULL);
+			    handle_of(a, it->args[i].type, "**") || strcmp(it->args[i].type, "const char **") == 0
+			    ? " nullPtr\n" : " 0\n", NULL);
 	putv(o, "    ", none && n > 0 && !bind_has_buffer(it) ? "_" : "rv", " <- c_", it->name,
 	    NULL);
 	for (i = 0; i < it->nargs; i++) {
@@ -370,7 +375,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	for (i = 0; i < it->nargs; i++) {
 		const struct api_arg *ar = &it->args[i];
 		if (bind_is(ar, "out")) {
-			if (handle_of(a, ar->type, "**"))
+			if (strcmp(ar->type, "const char **") == 0)
+				putv(o, "    o_", ar->name, " <- peek c_", ar->name, " >>= peekStr\n", NULL);
+			else if (handle_of(a, ar->type, "**"))
 				putv(o, "    o_", ar->name, " <- peek c_", ar->name, "\n", NULL);
 			else
 				putv(o, "    o_", ar->name, " <- fromIntegral <$> peek c_", ar->name, "\n", NULL);

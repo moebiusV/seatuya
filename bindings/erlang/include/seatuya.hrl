@@ -19,6 +19,7 @@
 -define(TUYA_ERR_DEVICE, -11).
 -define(TUYA_ERR_NOSPACE, -12).
 -define(TUYA_ERR_AGAIN, -13).
+-define(TUYA_ERR_ABSENT, -14).
 -define(TUYA_CMD_UDP, 0).
 -define(TUYA_CMD_AP_CONFIG, 1).
 -define(TUYA_CMD_ACTIVE, 2).

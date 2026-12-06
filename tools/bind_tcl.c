@@ -159,7 +159,9 @@ command(struct out *o, const struct api *a, const struct api_item *it, char *err
 		if (bind_is(ar, "len") || bind_is(ar, "count") || bind_is(ar, "ctx"))
 			continue;
 		if (bind_is(ar, "out")) {
-			if ((h = handle_of(a, ty, "**")))
+			if (strcmp(ty, "const char **") == 0)
+				putv(o, "\tconst char *c_", nm, " = NULL;\n", NULL);
+			else if ((h = handle_of(a, ty, "**")))
 				putv(o, "\t", h->name, " *c_", nm, " = NULL;\n", NULL);
 			else if (strncmp(ty, "enum ", 5) == 0 && strchr(ty, '*')) {
 				put(o, "\t", 1);
@@ -271,7 +273,9 @@ command(struct out *o, const struct api *a, const struct api_item *it, char *err
 		const struct api_item *h;
 		if (bind_is(ar, "out")) {
 			puts_(o, "\tTcl_ListObjAppendElement(interp, l, ");
-			if ((h = handle_of(a, ar->type, "**")))
+			if (strcmp(ar->type, "const char **") == 0)
+				putv(o, "Tcl_NewStringObj(c_", ar->name, " ? c_", ar->name, " : \"\", -1)", NULL);
+			else if ((h = handle_of(a, ar->type, "**")))
 				putv(o, "name_of(interp, \"", h->name, "\", c_", ar->name, ")", NULL);
 			else
 				putv(o, "Tcl_NewIntObj((int)c_", ar->name, ")", NULL);

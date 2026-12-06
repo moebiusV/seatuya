@@ -36,6 +36,12 @@ namespace Seatuya
         }
     }
 
+    /// <summary>the string a getter left in an out slot (the library owns it): copied</summary>
+    internal static class Str
+    {
+        internal static string? Get(int rc, nint p) => rc == SeatuyaFFI.TUYA_OK ? Marshal.PtrToStringUTF8(p) : null;
+    }
+
     /// <summary>seatuya.conf (seatuya.conf(5)), or a tinytuya.json.</summary>
     public sealed class Config : IDisposable
     {
@@ -44,14 +50,18 @@ namespace Seatuya
         /// <summary>the file at PATH (null: the usual seatuya.conf)</summary>
         public Config(string? path = null, bool tinytuya = false)
         {
-            c = tinytuya ? SeatuyaFFI.tuya_conf_load_tinytuya(path) : SeatuyaFFI.tuya_conf_load(path);
+            if (tinytuya)
+                SeatuyaFFI.tuya_conf_load_tinytuya(path, out c);
+            else
+                SeatuyaFFI.tuya_conf_load(path, out c);
             if (c == 0)
                 throw new OutOfMemoryException("seatuya: no memory for the configuration");
-            string? err = SeatuyaFFI.tuya_conf_error(c);
-            if (err != null)
+            int rc = SeatuyaFFI.tuya_conf_error(c, out nint msg);
+            if (rc != SeatuyaFFI.TUYA_OK)
             {
+                string err = Marshal.PtrToStringUTF8(msg) ?? "";
                 Dispose();
-                throw new IOException(err);
+                throw new IOException(err.Length > 0 ? err : SeatuyaFFI.tuya_errstr(rc));
             }
         }
 
@@ -59,7 +69,7 @@ namespace Seatuya
         public string? Get(string? table, string key)
         {
             ObjectDisposedException.ThrowIf(c == 0, this);
-            return SeatuyaFFI.tuya_conf_get(c, table, key);
+            return SeatuyaFFI.tuya_conf_get(c, table, key, out nint v) == SeatuyaFFI.TUYA_OK ? Marshal.PtrToStringUTF8(v) : null;
         }
 
         public void Dispose()
@@ -96,7 +106,7 @@ namespace Seatuya
         public Device(string deviceId, string host, string localKey, string version = "3.3",
                       int port = 0, int timeoutMs = -1, bool connect = true)
         {
-            SeatuyaException.Check(SeatuyaFFI.tuya_new(out nint raw, SeatuyaFFI.tuya_protocol_name(ParseProtocol(version))), "tuya_new");
+            SeatuyaException.Check(SeatuyaFFI.tuya_new(out nint raw, ProtocolName(ParseProtocol(version))), "tuya_new");
             h = new Handle_(raw);
             try
             {
@@ -152,10 +162,12 @@ namespace Seatuya
         // -- connection
         public void Reconnect() => SeatuyaException.Check(SeatuyaFFI.tuya_reconnect(Handle), "reconnect");
         public void Disconnect() => SeatuyaFFI.tuya_disconnect(Handle);
-        public string? DeviceId => SeatuyaFFI.tuya_device_id(Handle);
-        public string? LocalKey => SeatuyaFFI.tuya_local_key(Handle);
-        public string? Host => SeatuyaFFI.tuya_host(Handle);
-        public string? Protocol => SeatuyaFFI.tuya_protocol_name(SeatuyaFFI.tuya_protocol(Handle));
+        public string? DeviceId => Str.Get(SeatuyaFFI.tuya_device_id(Handle, out nint p), p);
+        public string? LocalKey => Str.Get(SeatuyaFFI.tuya_local_key(Handle, out nint p), p);
+        public string? Host => Str.Get(SeatuyaFFI.tuya_host(Handle, out nint p), p);
+        public string? Protocol => ProtocolName(SeatuyaFFI.tuya_protocol(Handle));
+
+        private static string? ProtocolName(int proto) => Str.Get(SeatuyaFFI.tuya_protocol_name(proto, out nint p), p);
         public SeatuyaFFI.SessionState Session => (SeatuyaFFI.SessionState)SeatuyaFFI.tuya_session(Handle);
         public SeatuyaFFI.SocketState Socket => (SeatuyaFFI.SocketState)SeatuyaFFI.tuya_socket(Handle);
         public nint Fd => SeatuyaFFI.tuya_fd(Handle);
@@ -217,7 +229,7 @@ namespace Seatuya
                     {
                         bool b => SeatuyaFFI.tuya_write_bool(d, dp, b ? 1 : 0),
                         int or short or byte => SeatuyaFFI.tuya_write_int(d, dp, Convert.ToInt32(v, CultureInfo.InvariantCulture)),
-                        long or float or double or decimal => SeatuyaFFI.tuya_write_double(d, dp, Convert.ToDouble(v, CultureInfo.InvariantCulture)),
+                        long or float or double or decimal => WriteNumber(d, dp, Convert.ToDouble(v, CultureInfo.InvariantCulture)),
                         _ => SeatuyaFFI.tuya_write_str(d, dp, Convert.ToString(v, CultureInfo.InvariantCulture) ?? ""),
                     };
                     SeatuyaException.Check(rc, $"dp {dp}");
@@ -231,12 +243,18 @@ namespace Seatuya
             SeatuyaException.Check(SeatuyaFFI.tuya_write_commit(d), "write");
         }
 
+        /// <summary>a number as the shortest text that round-trips, a point in every locale</summary>
+        private static int WriteNumber(nint d, int dp, double x) =>
+            double.IsFinite(x)
+                ? SeatuyaFFI.tuya_write_number(d, dp, x.ToString("R", CultureInfo.InvariantCulture))
+                : SeatuyaFFI.TUYA_ERR_INVAL;
+
         public void Write(Dictionary<int, object?> values) => Write((IEnumerable<KeyValuePair<int, object?>>)values);
 
         public void Ping() => SeatuyaException.Check(SeatuyaFFI.tuya_ping(Handle), "ping");
 
         /// <summary>the last answer as the device sent it, or null</summary>
-        public string? StatusJson => SeatuyaFFI.tuya_status_json(Handle);
+        public string? StatusJson => Str.Get(SeatuyaFFI.tuya_status_json(Handle, out nint p), p);
 
         // -- frames and bytes (the lower layers)
 
@@ -264,6 +282,8 @@ namespace Seatuya
         public void Trace(Action<bool, byte[]>? fn)
             => SeatuyaFFI.tuya_set_trace(Handle, fn == null ? null : (ctx, tx, frame) => fn(tx != 0, frame), 0);
 
+        private static string? DpStr(nint d, int i) => Str.Get(SeatuyaFFI.tuya_dp_str_at(d, i, out nint p), p);
+
         private static object? ValueAt(nint d, int i)
         {
             int t = SeatuyaFFI.tuya_dp_type_at(d, i);
@@ -273,12 +293,12 @@ namespace Seatuya
                 return SeatuyaFFI.tuya_dp_int_at(d, i);
             if (t == SeatuyaFFI.TUYA_VAL_NUMBER)
             {
-                string s = SeatuyaFFI.tuya_dp_str_at(d, i) ?? "0";
+                string s = DpStr(d, i) ?? "0";
                 return long.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out long l)
                     ? l : double.Parse(s, CultureInfo.InvariantCulture);
             }
             if (t == SeatuyaFFI.TUYA_VAL_STR || t == SeatuyaFFI.TUYA_VAL_JSON)
-                return SeatuyaFFI.tuya_dp_str_at(d, i);
+                return DpStr(d, i);
             return null;
         }
     }

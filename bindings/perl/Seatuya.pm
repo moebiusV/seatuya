@@ -32,6 +32,25 @@ sub false () { JSON::PP::false }
 # the library's version, "0.2.0"
 sub version { SeatuyaFFI::tuya_version() }
 
+# a getter's (code, string) as the string, or undef when it holds nothing
+sub _text {
+    my ($rc, $out) = @_;
+    return $rc == 0 ? $out : undef;
+}
+
+# a number as a JSON number: the shortest text that round-trips, a point
+# in every locale; the non-finite are refused (undef)
+sub _number_text {
+    my ($v) = @_;
+    $v = 0 + $v;
+    return undef if $v != $v || $v == 9**9**9 || $v == -9**9**9;
+    for my $digits (15, 16, 17) {
+        my $s = sprintf('%.*g', $digits, $v);
+        $s =~ tr/,/./;
+        return $s if 0 + $s == $v || $digits == 17;
+    }
+}
+
 package Seatuya::Error;
 
 use strict;
@@ -68,12 +87,16 @@ use warnings;
 # tinytuya.json; dies with the reason when it cannot
 sub load {
     my ($class, $path, %opt) = @_;
-    my $c = $opt{tinytuya} ? SeatuyaFFI::tuya_conf_load_tinytuya($path) : SeatuyaFFI::tuya_conf_load($path);
+    my ($rc, $c) = $opt{tinytuya} ? SeatuyaFFI::tuya_conf_load_tinytuya($path) : SeatuyaFFI::tuya_conf_load($path);
     die "seatuya: no memory for the configuration\n" unless defined $c;
     my $self = bless { c => $c }, $class;
-    if (defined(my $err = SeatuyaFFI::tuya_conf_error($c))) {
-        $self->close;
-        die "$err\n";
+    if ($rc != 0) {
+        # the code and the words: the words are the error here
+        my (undef, $err) = SeatuyaFFI::tuya_conf_error($c);
+        if (defined $err && length $err) {
+            $self->close;
+            die "$err\n";
+        }
     }
     return $self;
 }
@@ -82,7 +105,7 @@ sub load {
 sub get {
     my ($self, $table, $key) = @_;
     return undef unless $self->{c};
-    return SeatuyaFFI::tuya_conf_get($self->{c}, $table, $key);
+    return Seatuya::_text(SeatuyaFFI::tuya_conf_get($self->{c}, $table, $key));
 }
 
 sub close {
@@ -114,7 +137,7 @@ sub parse_protocol {
 # unless connect => 0; timeout_ms => MS
 sub open {
     my ($class, $device_id, $host, $local_key, $version, %opt) = @_;
-    my ($rc, $h) = SeatuyaFFI::tuya_new(SeatuyaFFI::tuya_protocol_name($class->parse_protocol($version // '3.3')));
+    my ($rc, $h) = SeatuyaFFI::tuya_new(Seatuya::_text(SeatuyaFFI::tuya_protocol_name($class->parse_protocol($version // '3.3'))));
     $check->($rc, 'tuya_new');
     my $self = bless { h => $h }, $class;
     eval {
@@ -164,11 +187,11 @@ sub DESTROY { $_[0]->close }
 # connection
 sub reconnect { $check->(SeatuyaFFI::tuya_reconnect($_[0]->handle), 'reconnect'); return }
 sub disconnect { SeatuyaFFI::tuya_disconnect($_[0]->handle); return }
-sub device_id { SeatuyaFFI::tuya_device_id($_[0]->handle) }
-sub local_key { SeatuyaFFI::tuya_local_key($_[0]->handle) }
-sub host { SeatuyaFFI::tuya_host($_[0]->handle) }
+sub device_id { Seatuya::_text(SeatuyaFFI::tuya_device_id($_[0]->handle)) }
+sub local_key { Seatuya::_text(SeatuyaFFI::tuya_local_key($_[0]->handle)) }
+sub host { Seatuya::_text(SeatuyaFFI::tuya_host($_[0]->handle)) }
 # the protocol's name, "3.5"
-sub protocol { SeatuyaFFI::tuya_protocol_name(SeatuyaFFI::tuya_protocol($_[0]->handle)) }
+sub protocol { Seatuya::_text(SeatuyaFFI::tuya_protocol_name(SeatuyaFFI::tuya_protocol($_[0]->handle))) }
 sub session { SeatuyaFFI::tuya_session($_[0]->handle) }
 sub socket { SeatuyaFFI::tuya_socket($_[0]->handle) }
 # the socket, or -1
@@ -186,10 +209,10 @@ sub _value_at {
     return SeatuyaFFI::tuya_dp_int_at($h, $i) ? Seatuya::true : Seatuya::false
         if $t == SeatuyaFFI::TUYA_VAL_BOOL;
     return SeatuyaFFI::tuya_dp_int_at($h, $i) if $t == SeatuyaFFI::TUYA_VAL_INT;
-    return 0 + SeatuyaFFI::tuya_dp_str_at($h, $i) if $t == SeatuyaFFI::TUYA_VAL_NUMBER;
-    return JSON::PP->new->allow_nonref->decode(SeatuyaFFI::tuya_dp_str_at($h, $i))
+    return 0 + Seatuya::_text(SeatuyaFFI::tuya_dp_str_at($h, $i)) if $t == SeatuyaFFI::TUYA_VAL_NUMBER;
+    return JSON::PP->new->allow_nonref->decode(Seatuya::_text(SeatuyaFFI::tuya_dp_str_at($h, $i)))
         if $t == SeatuyaFFI::TUYA_VAL_JSON;
-    return SeatuyaFFI::tuya_dp_str_at($h, $i) if $t == SeatuyaFFI::TUYA_VAL_STR;
+    return Seatuya::_text(SeatuyaFFI::tuya_dp_str_at($h, $i)) if $t == SeatuyaFFI::TUYA_VAL_STR;
     return undef;
 }
 
@@ -238,7 +261,8 @@ sub write {
             } elsif (defined $v && !ref $v && $v =~ /^-?\d+$/) {
                 $rc = SeatuyaFFI::tuya_write_int($h, $dp, $v);
             } elsif (defined $v && !ref $v && looks_like_number($v)) {
-                $rc = SeatuyaFFI::tuya_write_double($h, $dp, $v);
+                my $text = Seatuya::_number_text($v);
+                $rc = defined $text ? SeatuyaFFI::tuya_write_number($h, $dp, $text) : SeatuyaFFI::TUYA_ERR_INVAL();
             } else {
                 $rc = SeatuyaFFI::tuya_write_str($h, $dp, ref $v ? JSON::PP->new->canonical->encode($v) : $v // '');
             }
@@ -258,7 +282,7 @@ sub write {
 sub ping { $check->(SeatuyaFFI::tuya_ping($_[0]->handle), 'ping'); return }
 
 # the last answer as the device sent it, or undef
-sub status_json { SeatuyaFFI::tuya_status_json($_[0]->handle) }
+sub status_json { Seatuya::_text(SeatuyaFFI::tuya_status_json($_[0]->handle)) }
 
 # frames and bytes (the lower layers)
 

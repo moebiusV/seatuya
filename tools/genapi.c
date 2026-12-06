@@ -288,7 +288,7 @@ int
 main(int argc, char **argv)
 {
 	const char *outpath = NULL, *sympath = NULL, *in;
-	const char *binds[32];
+	const char *binds[64];
 	size_t nbinds = 0, b;
 	struct api a = { 0 };
 	struct out o = { 0 }, so = { 0 };

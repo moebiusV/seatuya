@@ -20,26 +20,26 @@
             TUYA_ERR_NOMEM TUYA_ERR_STATE TUYA_ERR_RESOLVE TUYA_ERR_CONNECT
             TUYA_ERR_TIMEOUT TUYA_ERR_IO TUYA_ERR_PROTOCOL TUYA_ERR_CRYPTO
             TUYA_ERR_SESSION TUYA_ERR_DEVICE TUYA_ERR_NOSPACE TUYA_ERR_AGAIN
-            tuya_errstr TUYA_CMD_UDP TUYA_CMD_AP_CONFIG TUYA_CMD_ACTIVE
-            TUYA_CMD_BIND TUYA_CMD_RENAME_GW TUYA_CMD_RENAME_DEVICE
-            TUYA_CMD_UNBIND TUYA_CMD_CONTROL TUYA_CMD_STATUS
-            TUYA_CMD_HEART_BEAT TUYA_CMD_DP_QUERY TUYA_CMD_QUERY_WIFI
-            TUYA_CMD_TOKEN_BIND TUYA_CMD_CONTROL_NEW TUYA_CMD_ENABLE_WIFI
-            TUYA_CMD_DP_QUERY_NEW TUYA_CMD_SCENE_EXECUTE TUYA_CMD_UPDATEDPS
-            TUYA_CMD_UDP_NEW TUYA_CMD_AP_CONFIG_NEW TUYA_CMD_GET_LOCAL_TIME
-            TUYA_CMD_WEATHER_OPEN TUYA_CMD_WEATHER_DATA
-            TUYA_CMD_STATE_UPLOAD_SYN TUYA_CMD_STATE_UPLOAD_SYN_RECV
-            TUYA_CMD_HEART_BEAT_STOP TUYA_CMD_STREAM_TRANS
-            TUYA_CMD_GET_WIFI_STATUS TUYA_CMD_WIFI_CONNECT_TEST
-            TUYA_CMD_GET_MAC TUYA_CMD_GET_IR_STATUS TUYA_CMD_IR_TX_RX_TEST
-            TUYA_CMD_LAN_GW_ACTIVE TUYA_CMD_LAN_SUB_DEV_REQUEST
-            TUYA_CMD_LAN_DELETE_SUB_DEV TUYA_CMD_LAN_REPORT_SUB_DEV
-            TUYA_CMD_LAN_SCENE TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG
-            TUYA_CMD_LAN_PUBLISH_APP_CONFIG TUYA_CMD_LAN_EXPORT_APP_CONFIG
-            TUYA_CMD_LAN_PUBLISH_SCENE_PANEL TUYA_CMD_LAN_REMOVE_GW
-            TUYA_CMD_LAN_CHECK_GW_UPDATE TUYA_CMD_LAN_GW_UPDATE
-            TUYA_CMD_LAN_SET_GW_CHANNEL TUYA_PROTO_V31 TUYA_PROTO_V33
-            TUYA_PROTO_V34 TUYA_PROTO_V35 TUYA_SESSION_INVALID
+            TUYA_ERR_ABSENT tuya_errstr TUYA_CMD_UDP TUYA_CMD_AP_CONFIG
+            TUYA_CMD_ACTIVE TUYA_CMD_BIND TUYA_CMD_RENAME_GW
+            TUYA_CMD_RENAME_DEVICE TUYA_CMD_UNBIND TUYA_CMD_CONTROL
+            TUYA_CMD_STATUS TUYA_CMD_HEART_BEAT TUYA_CMD_DP_QUERY
+            TUYA_CMD_QUERY_WIFI TUYA_CMD_TOKEN_BIND TUYA_CMD_CONTROL_NEW
+            TUYA_CMD_ENABLE_WIFI TUYA_CMD_DP_QUERY_NEW TUYA_CMD_SCENE_EXECUTE
+            TUYA_CMD_UPDATEDPS TUYA_CMD_UDP_NEW TUYA_CMD_AP_CONFIG_NEW
+            TUYA_CMD_GET_LOCAL_TIME TUYA_CMD_WEATHER_OPEN
+            TUYA_CMD_WEATHER_DATA TUYA_CMD_STATE_UPLOAD_SYN
+            TUYA_CMD_STATE_UPLOAD_SYN_RECV TUYA_CMD_HEART_BEAT_STOP
+            TUYA_CMD_STREAM_TRANS TUYA_CMD_GET_WIFI_STATUS
+            TUYA_CMD_WIFI_CONNECT_TEST TUYA_CMD_GET_MAC TUYA_CMD_GET_IR_STATUS
+            TUYA_CMD_IR_TX_RX_TEST TUYA_CMD_LAN_GW_ACTIVE
+            TUYA_CMD_LAN_SUB_DEV_REQUEST TUYA_CMD_LAN_DELETE_SUB_DEV
+            TUYA_CMD_LAN_REPORT_SUB_DEV TUYA_CMD_LAN_SCENE
+            TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG TUYA_CMD_LAN_PUBLISH_APP_CONFIG
+            TUYA_CMD_LAN_EXPORT_APP_CONFIG TUYA_CMD_LAN_PUBLISH_SCENE_PANEL
+            TUYA_CMD_LAN_REMOVE_GW TUYA_CMD_LAN_CHECK_GW_UPDATE
+            TUYA_CMD_LAN_GW_UPDATE TUYA_CMD_LAN_SET_GW_CHANNEL TUYA_PROTO_V31
+            TUYA_PROTO_V33 TUYA_PROTO_V34 TUYA_PROTO_V35 TUYA_SESSION_INVALID
             TUYA_SESSION_STARTING TUYA_SESSION_FINALIZING
             TUYA_SESSION_ESTABLISHED TUYA_SOCK_NO_SUCH_HOST
             TUYA_SOCK_NO_SOCK_AVAIL TUYA_SOCK_FAILED TUYA_SOCK_DISCONNECTED
@@ -57,9 +57,9 @@
             TUYA_VAL_STR TUYA_VAL_JSON TUYA_VAL_NUMBER tuya_refresh tuya_ping
             tuya_dp_count tuya_dp_index tuya_dp_id_at tuya_dp_type_at
             tuya_dp_int_at tuya_dp_str_at tuya_status_json tuya_write_begin
-            tuya_write_bool tuya_write_int tuya_write_str tuya_write_double
+            tuya_write_bool tuya_write_int tuya_write_str tuya_write_number
             tuya_write_commit tuya_write_abort tuya_set_bool tuya_set_int
-            tuya_set_str tuya_set_double TUYA_MAX_FRAME tuya_frame_build
+            tuya_set_str tuya_set_number TUYA_MAX_FRAME tuya_frame_build
             tuya_frame_decode tuya_send tuya_recv tuya_recv_frame
             tuya_readable tuya_writable make-tuya_trace_fn tuya_set_trace
             tuya_connect_tcp tuya_session_begin tuya_session_end
@@ -119,6 +119,7 @@
 (define TUYA_ERR_DEVICE -11)
 (define TUYA_ERR_NOSPACE -12)
 (define TUYA_ERR_AGAIN -13)
+(define TUYA_ERR_ABSENT -14)
 
 ;; enum tuya_command
 (define TUYA_CMD_UDP 0)
@@ -261,11 +262,12 @@
          (rv (%tuya_protocol_parse s-s (bytevector->pointer o-out))))
     (values rv (bytevector-s32-native-ref o-out 0))))
 
-;; the name of a protocol version, "3.3"
-(define %tuya_protocol_name (fn "tuya_protocol_name" '* (list int)))
+;; the name of a protocol version, "3.3", into *out
+(define %tuya_protocol_name (fn "tuya_protocol_name" int (list int '*)))
 (define (tuya_protocol_name p)
-  (let* ((rv (%tuya_protocol_name p)))
-    (ptr->str rv)))
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_protocol_name p (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
 
 ;; ---- Handles ----
 
@@ -309,23 +311,26 @@
          (rv (%tuya_set_credentials dev s-device_id s-local_key)))
     rv))
 
-;; the device id
-(define %tuya_device_id (fn "tuya_device_id" '* (list '*)))
+;; the device id, into *out
+(define %tuya_device_id (fn "tuya_device_id" int (list '* '*)))
 (define (tuya_device_id dev)
-  (let* ((rv (%tuya_device_id dev)))
-    (ptr->str rv)))
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_device_id dev (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
 
-;; the local key
-(define %tuya_local_key (fn "tuya_local_key" '* (list '*)))
+;; the local key, into *out
+(define %tuya_local_key (fn "tuya_local_key" int (list '* '*)))
 (define (tuya_local_key dev)
-  (let* ((rv (%tuya_local_key dev)))
-    (ptr->str rv)))
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_local_key dev (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
 
-;; the host it connects to
-(define %tuya_host (fn "tuya_host" '* (list '*)))
+;; the host it connects to, into *out
+(define %tuya_host (fn "tuya_host" int (list '* '*)))
 (define (tuya_host dev)
-  (let* ((rv (%tuya_host dev)))
-    (ptr->str rv)))
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_host dev (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
 
 ;; the protocol version
 (define %tuya_protocol (fn "tuya_protocol" int (list '*)))
@@ -488,17 +493,19 @@
   (let* ((rv (%tuya_dp_int_at dev i)))
     rv))
 
-;; the value at position i as text
-(define %tuya_dp_str_at (fn "tuya_dp_str_at" '* (list '* int)))
+;; the value at position i as text, into *out
+(define %tuya_dp_str_at (fn "tuya_dp_str_at" int (list '* int '*)))
 (define (tuya_dp_str_at dev i)
-  (let* ((rv (%tuya_dp_str_at dev i)))
-    (ptr->str rv)))
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_dp_str_at dev i (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
 
-;; the data points as the device sent them, JSON
-(define %tuya_status_json (fn "tuya_status_json" '* (list '*)))
+;; the data points as the device sent them, JSON, into *out
+(define %tuya_status_json (fn "tuya_status_json" int (list '* '*)))
 (define (tuya_status_json dev)
-  (let* ((rv (%tuya_status_json dev)))
-    (ptr->str rv)))
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_status_json dev (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
 
 ;; ---- Writing data points ----
 
@@ -527,10 +534,11 @@
          (rv (%tuya_write_str dev dp s-value)))
     rv))
 
-;; add a number with a fraction to the batch
-(define %tuya_write_double (fn "tuya_write_double" int (list '* uint16 double)))
-(define (tuya_write_double dev dp value)
-  (let* ((rv (%tuya_write_double dev dp value)))
+;; add a number, given as text, to the batch
+(define %tuya_write_number (fn "tuya_write_number" int (list '* uint16 '*)))
+(define (tuya_write_number dev dp text)
+  (let* ((s-text (str->ptr text))
+         (rv (%tuya_write_number dev dp s-text)))
     rv))
 
 ;; send the batch in one frame and keep the answer
@@ -564,10 +572,11 @@
          (rv (%tuya_set_str dev dp s-value)))
     rv))
 
-;; write one number with a fraction
-(define %tuya_set_double (fn "tuya_set_double" int (list '* uint16 double)))
-(define (tuya_set_double dev dp value)
-  (let* ((rv (%tuya_set_double dev dp value)))
+;; write one number, given as text
+(define %tuya_set_number (fn "tuya_set_number" int (list '* uint16 '*)))
+(define (tuya_set_number dev dp text)
+  (let* ((s-text (str->ptr text))
+         (rv (%tuya_set_number dev dp s-text)))
     rv))
 
 ;; ---- Raw frames ----
@@ -647,33 +656,37 @@
 
 ;; ---- Configuration files ----
 
-;; read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
-(define %tuya_conf_load (fn "tuya_conf_load" '* (list '*)))
+;; read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+(define %tuya_conf_load (fn "tuya_conf_load" int (list '* '*)))
 (define (tuya_conf_load path)
   (let* ((s-path (str->ptr path))
-         (rv (%tuya_conf_load s-path)))
-    rv))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_conf_load s-path (bytevector->pointer o-out))))
+    (values rv (dereference-pointer (bytevector->pointer o-out)))))
 
-;; read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
-(define %tuya_conf_load_tinytuya (fn "tuya_conf_load_tinytuya" '* (list '*)))
+;; read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+(define %tuya_conf_load_tinytuya (fn "tuya_conf_load_tinytuya" int (list '* '*)))
 (define (tuya_conf_load_tinytuya path)
   (let* ((s-path (str->ptr path))
-         (rv (%tuya_conf_load_tinytuya s-path)))
-    rv))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_conf_load_tinytuya s-path (bytevector->pointer o-out))))
+    (values rv (dereference-pointer (bytevector->pointer o-out)))))
 
-;; why the file was not read, or NULL
-(define %tuya_conf_error (fn "tuya_conf_error" '* (list '*)))
+;; why the file was not read: the code, and the words into *out
+(define %tuya_conf_error (fn "tuya_conf_error" int (list '* '*)))
 (define (tuya_conf_error conf)
-  (let* ((rv (%tuya_conf_error conf)))
-    (ptr->str rv)))
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_conf_error conf (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
 
-;; the value of KEY in [TABLE]
-(define %tuya_conf_get (fn "tuya_conf_get" '* (list '* '* '*)))
+;; the value of KEY in [TABLE], into *out
+(define %tuya_conf_get (fn "tuya_conf_get" int (list '* '* '* '*)))
 (define (tuya_conf_get conf table key)
   (let* ((s-table (str->ptr table))
          (s-key (str->ptr key))
-         (rv (%tuya_conf_get conf s-table s-key)))
-    (ptr->str rv)))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_conf_get conf s-table s-key (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
 
 ;; free the handle
 (define %tuya_conf_free (fn "tuya_conf_free" void (list '*)))

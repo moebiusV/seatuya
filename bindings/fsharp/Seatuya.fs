@@ -19,6 +19,7 @@ module Seatuya.FSharp.Tuya
 
 open System
 open System.Globalization
+open System.Runtime.InteropServices
 open Seatuya
 
 /// a data point's value, by kind
@@ -99,7 +100,9 @@ let isEstablished (d: Device) = d.IsEstablished
 
 let private valueAt (h: nativeint) i =
     let t = SeatuyaFFI.tuya_dp_type_at (h, i)
-    let s () = str (SeatuyaFFI.tuya_dp_str_at (h, i))
+    let s () =
+        let rc, p = SeatuyaFFI.tuya_dp_str_at (h, i)
+        if rc = SeatuyaFFI.TUYA_OK then str (Marshal.PtrToStringUTF8 p) else ""
     if t = SeatuyaFFI.TUYA_VAL_BOOL then
         Some(Bool(SeatuyaFFI.tuya_dp_int_at (h, i) <> 0))
     elif t = SeatuyaFFI.TUYA_VAL_INT then
@@ -145,7 +148,12 @@ let write (d: Device) (values: (int * Value) list) =
                 match v with
                 | Bool b -> SeatuyaFFI.tuya_write_bool (h, dp, (if b then 1 else 0))
                 | Int i -> SeatuyaFFI.tuya_write_int (h, dp, i)
-                | Number n -> SeatuyaFFI.tuya_write_double (h, dp, n)
+                | Number n ->
+                    // the shortest text that round-trips, a point in every locale
+                    if Double.IsFinite n then
+                        SeatuyaFFI.tuya_write_number (h, dp, n.ToString("R", CultureInfo.InvariantCulture))
+                    else
+                        SeatuyaFFI.TUYA_ERR_INVAL
                 | Str s
                 | Json s -> SeatuyaFFI.tuya_write_str (h, dp, s)
             check (sprintf "dp %d" dp) rc |> ignore

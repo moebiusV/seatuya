@@ -129,6 +129,7 @@ public final class SeatuyaFFI {
     public static final int TUYA_ERR_DEVICE = -11;
     public static final int TUYA_ERR_NOSPACE = -12;
     public static final int TUYA_ERR_AGAIN = -13;
+    public static final int TUYA_ERR_ABSENT = -14;
 
     /** enum tuya_err */
     public enum Err {
@@ -145,7 +146,8 @@ public final class SeatuyaFFI {
         ERR_SESSION(-10),
         ERR_DEVICE(-11),
         ERR_NOSPACE(-12),
-        ERR_AGAIN(-13);
+        ERR_AGAIN(-13),
+        ERR_ABSENT(-14);
 
         public final int value;
 
@@ -501,13 +503,16 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_protocol_name$ = down("tuya_protocol_name", false, FunctionDescriptor.of(ADDRESS, JAVA_INT));
+    private static final MethodHandle tuya_protocol_name$ = down("tuya_protocol_name", false, FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS));
 
-    /** the name of a protocol version, "3.3" */
-    public static String tuya_protocol_name(int p) {
-        try {
-            MemorySegment r = (MemorySegment) tuya_protocol_name$.invokeExact(p);
-            return string(r);
+    /** the name of a protocol version, "3.3", into *out */
+    public static int tuya_protocol_name(int p, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_protocol_name$.invokeExact(p, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
@@ -588,37 +593,46 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_device_id$ = down("tuya_device_id", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
+    private static final MethodHandle tuya_device_id$ = down("tuya_device_id", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
-    /** the device id */
-    public static String tuya_device_id(MemorySegment dev) {
-        try {
-            MemorySegment r = (MemorySegment) tuya_device_id$.invokeExact(nn(dev));
-            return string(r);
+    /** the device id, into *out */
+    public static int tuya_device_id(MemorySegment dev, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_device_id$.invokeExact(nn(dev), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
     }
 
-    private static final MethodHandle tuya_local_key$ = down("tuya_local_key", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
+    private static final MethodHandle tuya_local_key$ = down("tuya_local_key", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
-    /** the local key */
-    public static String tuya_local_key(MemorySegment dev) {
-        try {
-            MemorySegment r = (MemorySegment) tuya_local_key$.invokeExact(nn(dev));
-            return string(r);
+    /** the local key, into *out */
+    public static int tuya_local_key(MemorySegment dev, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_local_key$.invokeExact(nn(dev), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
     }
 
-    private static final MethodHandle tuya_host$ = down("tuya_host", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
+    private static final MethodHandle tuya_host$ = down("tuya_host", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
-    /** the host it connects to */
-    public static String tuya_host(MemorySegment dev) {
-        try {
-            MemorySegment r = (MemorySegment) tuya_host$.invokeExact(nn(dev));
-            return string(r);
+    /** the host it connects to, into *out */
+    public static int tuya_host(MemorySegment dev, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_host$.invokeExact(nn(dev), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
@@ -933,25 +947,31 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_dp_str_at$ = down("tuya_dp_str_at", false, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT));
+    private static final MethodHandle tuya_dp_str_at$ = down("tuya_dp_str_at", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
 
-    /** the value at position i as text */
-    public static String tuya_dp_str_at(MemorySegment dev, int i) {
-        try {
-            MemorySegment r = (MemorySegment) tuya_dp_str_at$.invokeExact(nn(dev), i);
-            return string(r);
+    /** the value at position i as text, into *out */
+    public static int tuya_dp_str_at(MemorySegment dev, int i, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_dp_str_at$.invokeExact(nn(dev), i, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
     }
 
-    private static final MethodHandle tuya_status_json$ = down("tuya_status_json", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
+    private static final MethodHandle tuya_status_json$ = down("tuya_status_json", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
-    /** the data points as the device sent them, JSON */
-    public static String tuya_status_json(MemorySegment dev) {
-        try {
-            MemorySegment r = (MemorySegment) tuya_status_json$.invokeExact(nn(dev));
-            return string(r);
+    /** the data points as the device sent them, JSON, into *out */
+    public static int tuya_status_json(MemorySegment dev, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_status_json$.invokeExact(nn(dev), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
@@ -1008,12 +1028,13 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_write_double$ = down("tuya_write_double", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_SHORT, JAVA_DOUBLE));
+    private static final MethodHandle tuya_write_number$ = down("tuya_write_number", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_SHORT, ADDRESS));
 
-    /** add a number with a fraction to the batch */
-    public static int tuya_write_double(MemorySegment dev, int dp, double value) {
-        try {
-            int r = (int) tuya_write_double$.invokeExact(nn(dev), (short) dp, value);
+    /** add a number, given as text, to the batch */
+    public static int tuya_write_number(MemorySegment dev, int dp, String text) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _text = str(ar, text);
+            int r = (int) tuya_write_number$.invokeExact(nn(dev), (short) dp, _text);
             return r;
         } catch (Throwable t) {
             throw rethrow(t);
@@ -1080,12 +1101,13 @@ public final class SeatuyaFFI {
         }
     }
 
-    private static final MethodHandle tuya_set_double$ = down("tuya_set_double", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_SHORT, JAVA_DOUBLE));
+    private static final MethodHandle tuya_set_number$ = down("tuya_set_number", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_SHORT, ADDRESS));
 
-    /** write one number with a fraction */
-    public static int tuya_set_double(MemorySegment dev, int dp, double value) {
-        try {
-            int r = (int) tuya_set_double$.invokeExact(nn(dev), (short) dp, value);
+    /** write one number, given as text */
+    public static int tuya_set_number(MemorySegment dev, int dp, String text) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _text = str(ar, text);
+            int r = (int) tuya_set_number$.invokeExact(nn(dev), (short) dp, _text);
             return r;
         } catch (Throwable t) {
             throw rethrow(t);
@@ -1243,53 +1265,65 @@ public final class SeatuyaFFI {
 
     // ---- Configuration files ----
 
-    private static final MethodHandle tuya_conf_load$ = down("tuya_conf_load", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
+    private static final MethodHandle tuya_conf_load$ = down("tuya_conf_load", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
-    /** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
-    public static MemorySegment tuya_conf_load(String path) {
+    /** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out */
+    public static int tuya_conf_load(String path, MemorySegment[] out) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _path = str(ar, path);
-            MemorySegment r = (MemorySegment) tuya_conf_load$.invokeExact(_path);
-            return ptr(r);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_conf_load$.invokeExact(_path, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
     }
 
-    private static final MethodHandle tuya_conf_load_tinytuya$ = down("tuya_conf_load_tinytuya", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
+    private static final MethodHandle tuya_conf_load_tinytuya$ = down("tuya_conf_load_tinytuya", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
-    /** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
-    public static MemorySegment tuya_conf_load_tinytuya(String path) {
+    /** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out */
+    public static int tuya_conf_load_tinytuya(String path, MemorySegment[] out) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _path = str(ar, path);
-            MemorySegment r = (MemorySegment) tuya_conf_load_tinytuya$.invokeExact(_path);
-            return ptr(r);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_conf_load_tinytuya$.invokeExact(_path, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
     }
 
-    private static final MethodHandle tuya_conf_error$ = down("tuya_conf_error", false, FunctionDescriptor.of(ADDRESS, ADDRESS));
+    private static final MethodHandle tuya_conf_error$ = down("tuya_conf_error", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
-    /** why the file was not read, or NULL */
-    public static String tuya_conf_error(MemorySegment conf) {
-        try {
-            MemorySegment r = (MemorySegment) tuya_conf_error$.invokeExact(nn(conf));
-            return string(r);
+    /** why the file was not read: the code, and the words into *out */
+    public static int tuya_conf_error(MemorySegment conf, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_conf_error$.invokeExact(nn(conf), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }
     }
 
-    private static final MethodHandle tuya_conf_get$ = down("tuya_conf_get", false, FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle tuya_conf_get$ = down("tuya_conf_get", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
-    /** the value of KEY in [TABLE] */
-    public static String tuya_conf_get(MemorySegment conf, String table, String key) {
+    /** the value of KEY in [TABLE], into *out */
+    public static int tuya_conf_get(MemorySegment conf, String table, String key, MemorySegment[] out) {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _table = str(ar, table);
             MemorySegment _key = str(ar, key);
-            MemorySegment r = (MemorySegment) tuya_conf_get$.invokeExact(nn(conf), _table, _key);
-            return string(r);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_conf_get$.invokeExact(nn(conf), _table, _key, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
         } catch (Throwable t) {
             throw rethrow(t);
         }

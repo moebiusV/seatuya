@@ -223,7 +223,9 @@ stub(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		if (bind_is(ar, "len") || bind_is(ar, "count") || bind_is(ar, "ctx"))
 			continue;
 		if (bind_is(ar, "out")) {
-			if ((h = handle_of(a, ty, "**")))
+			if (strcmp(ty, "const char **") == 0)
+				putv(o, "\tconst char *c_", nm, " = NULL;\n", NULL);
+			else if ((h = handle_of(a, ty, "**")))
 				putv(o, "\t", h->name, " *c_", nm, " = NULL;\n", NULL);
 			else if (strncmp(ty, "enum ", 5) == 0 && strchr(ty, '*')) {
 				put(o, "\t", 1);
@@ -339,7 +341,9 @@ stub(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 			const struct api_arg *ar = &it->args[i];
 			const struct api_item *h;
 			if (bind_is(ar, "out")) {
-				if ((h = handle_of(a, ar->type, "**")))
+				if (strcmp(ar->type, "const char **") == 0)
+					putv(o, "\tov = caml_copy_string(c_", ar->name, " ? c_", ar->name, " : \"\");\n", NULL);
+				else if ((h = handle_of(a, ar->type, "**")))
 					putv(o, "\tov = wrap_", h->name, "(c_", ar->name, ");\n", NULL);
 				else
 					putv(o, "\tov = Val_long((long)c_", ar->name, ");\n", NULL);
@@ -714,7 +718,7 @@ bind_ocaml(struct out *o, const struct api *a, char *err, size_t errlen)
 			if (!(bind_is(ar, "out") || bind_is(ar, "buffer")))
 				continue;
 			puts_(o, k++ ? " * " : "");
-			if (bind_is(ar, "buffer"))
+			if (bind_is(ar, "buffer") || strcmp(ar->type, "const char **") == 0)
 				puts_(o, "string");
 			else if ((h = handle_of(a, ar->type, "**")))
 				tname(o, h->name);

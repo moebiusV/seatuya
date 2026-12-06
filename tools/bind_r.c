@@ -169,7 +169,9 @@ glue(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		if (bind_is(ar, "ctx") || bind_is(ar, "len") || bind_is(ar, "count"))
 			continue;
 		if (bind_is(ar, "out")) {
-			if ((h = handle_of(a, t, "**")))
+			if (strcmp(t, "const char **") == 0)
+				putv(o, "\tconst char *c_", n, " = NULL;\n", NULL);
+			else if ((h = handle_of(a, t, "**")))
 				putv(o, "\t", h->name, " *c_", n, " = NULL;\n", NULL);
 			else if (strncmp(t, "enum ", 5) == 0 && strchr(t, '*')) {
 				size_t k = (size_t)(strchr(t, '*') - t);
@@ -311,7 +313,9 @@ glue(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 				if (!f)
 					return fail(err, errlen, it->name, ar->type);
 				putv(o, "wrap(c_", n2, ", \"", h->name, "\", fin_", f, ")", NULL);
-			} else if (bind_is(ar, "out"))
+			} else if (bind_is(ar, "out") && strcmp(ar->type, "const char **") == 0)
+				putv(o, "(c_", n2, " ? Rf_mkString(c_", n2, ") : R_NilValue)", NULL);
+			else if (bind_is(ar, "out"))
 				putv(o, "Rf_ScalarInteger((int)c_", n2, ")", NULL);
 			else
 				putv(o, "raw_of(c_", n2, ", r)", NULL);
@@ -360,7 +364,10 @@ bind_rc(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\t\tRf_error(\"seatuya: %s must be a whole number\", what);\n"
 	    "\treturn v;\n"
 	    "}\n"
-	    "\n"
+	    "\n",
+	    NULL);
+	if (bind_has_type(a, "double"))
+		putv(o,
 	    "static double\n"
 	    "real_of(SEXP s, const char *what)\n"
 	    "{\n"

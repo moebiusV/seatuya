@@ -53,6 +53,7 @@ int tuya_abi_version(void);
  *   TUYA_ERR_DEVICE    the device answered with an error
  *   TUYA_ERR_NOSPACE   the caller's buffer is too small
  *   TUYA_ERR_AGAIN     non-blocking, and nothing yet: try again later
+ *   TUYA_ERR_ABSENT    nothing there: a value not set, a key not given
  */
 
 enum tuya_err {
@@ -69,7 +70,8 @@ enum tuya_err {
 	TUYA_ERR_SESSION  = -10,
 	TUYA_ERR_DEVICE   = -11,
 	TUYA_ERR_NOSPACE  = -12,
-	TUYA_ERR_AGAIN    = -13
+	TUYA_ERR_AGAIN    = -13,
+	TUYA_ERR_ABSENT   = -14
 };
 
 /*
@@ -95,14 +97,19 @@ const char *tuya_errstr(int err);
  *
  * 2. Few types cross: int (codes, counts, indices, 0/1 booleans),
  *    uint16_t (a data point's id), int32_t (a data point's integer),
- *    const char * (NUL-terminated UTF-8), the opaque tuya_device_t *,
- *    intptr_t for the socket, double for tuya_write_double and
- *    tuya_set_double alone, and unsigned char * for raw frames alone.
- *    No struct is passed or returned; no sizeof is needed.
+ *    const char * (NUL-terminated UTF-8; handed out only through a
+ *    const char ** output), the opaque tuya_device_t * and tuya_conf_t *,
+ *    intptr_t for the socket, and unsigned char * for raw frames alone.
+ *    No struct is passed or returned; no sizeof is needed; no floating
+ *    point crosses (a number with a fraction goes as text,
+ *    tuya_write_number).
  *
- * 3. Ownership never crosses.  Every const char * returned belongs to
- *    the handle (or is static), and nothing is the caller's to free.
- *    Copy a string that must outlive the next call on its handle: any
+ * 3. Ownership never crosses.  Every string a call hands out, through a
+ *    const char ** output, belongs to the handle (or is static), and
+ *    nothing is the caller's to free.  The output is always set, to ""
+ *    when there is nothing, the return code saying why (TUYA_ERR_ABSENT),
+ *    so a caller that ignores the code never holds a NULL.  A string
+ *    that must outlive the next call on its handle is copied: any
  *    call on a handle invalidates the strings it gave before, except
  *    the accessors, which only read: tuya_dp_count, tuya_dp_index,
  *    tuya_dp_id_at, tuya_dp_type_at, tuya_dp_int_at, tuya_dp_str_at,
@@ -110,7 +117,8 @@ const char *tuya_errstr(int err);
  *    tuya_session, tuya_socket, tuya_fd, tuya_errno, tuya_status_json.
  *
  * 4. Accessors indexed by position are total on 0 <= i < count; out
- *    of range gives a documented zero value, not an error.
+ *    of range gives a documented zero value (0, TUYA_VAL_NONE), and
+ *    tuya_dp_str_at gives TUYA_ERR_INVAL with the output "".
  *
  * 5. A handle is not thread-safe: one thread at a time on it.  Distinct
  *    handles are independent; the library keeps no global mutable
@@ -239,10 +247,10 @@ enum { TUYA_DEFAULT_RETRY_DELAY_MS = 100 };
 int tuya_protocol_parse(const char *s, enum tuya_protocol *out);
 
 /*
- * The name of a protocol version, "3.3"; static, NULL for a value that is
- * not one.
+ * The name of a protocol version, "3.3", into *out; static.  TUYA_ERR_INVAL
+ * (with *out "") for a value that is not one.
  */
-const char *tuya_protocol_name(enum tuya_protocol p);
+int tuya_protocol_name(enum tuya_protocol p, const char **out);
 
 
 /* ------------------------------------------------------------------ */
@@ -287,11 +295,12 @@ int tuya_set_credentials(tuya_device_t *dev, const char *device_id,
 
 /*
  * Accessors: the device id, the local key and the host, the handle's own
- * strings, or NULL when not set.
+ * strings, into *out: TUYA_OK, or TUYA_ERR_ABSENT (with *out "") when not
+ * set, TUYA_ERR_STATE for no handle.
  */
-const char *tuya_device_id(const tuya_device_t *dev);
-const char *tuya_local_key(const tuya_device_t *dev);
-const char *tuya_host(const tuya_device_t *dev);
+int tuya_device_id(const tuya_device_t *dev, const char **out);
+int tuya_local_key(const tuya_device_t *dev, const char **out);
+int tuya_host(const tuya_device_t *dev, const char **out);
 
 /*
  * Accessors: the protocol, the state of the session and of the socket.
@@ -458,14 +467,14 @@ int tuya_dp_index(const tuya_device_t *dev, uint16_t dp);
 uint16_t tuya_dp_id_at(const tuya_device_t *dev, int i);
 int tuya_dp_type_at(const tuya_device_t *dev, int i);
 int32_t tuya_dp_int_at(const tuya_device_t *dev, int i);
-const char *tuya_dp_str_at(const tuya_device_t *dev, int i);
+int tuya_dp_str_at(const tuya_device_t *dev, int i, const char **out);
 
 /*
  * The whole set as the device sent it, a JSON object, for a caller that
- * would rather use its own parser; nothing needs it.  The handle's; NULL
- * when there is no set.
+ * would rather use its own parser; nothing needs it.  The handle's, into
+ * *out; TUYA_ERR_ABSENT (with *out "") when there is no set.
  */
-const char *tuya_status_json(const tuya_device_t *dev);
+int tuya_status_json(const tuya_device_t *dev, const char **out);
 
 
 /* ------------------------------------------------------------------ */
@@ -486,14 +495,15 @@ const char *tuya_status_json(const tuya_device_t *dev);
  * with what the device answered, so the accessors read back what it took;
  * a device that only acknowledges (a value set to what it was) leaves
  * none.  tuya_write_abort drops a batch; a begin drops one already open.
- * tuya_write_double writes a number with a fraction with "%g" (six
- * significant digits, a point in every locale), and refuses one that is not finite (TUYA_ERR_INVAL).
+ * tuya_write_number writes a number given as text, "2.5" or "-1e3", exactly
+ * as given: a JSON number (an integer, a fraction, an exponent), and
+ * TUYA_ERR_INVAL for text that is not one.
  */
 int tuya_write_begin(tuya_device_t *dev);
 int tuya_write_bool(tuya_device_t *dev, uint16_t dp, int value);
 int tuya_write_int(tuya_device_t *dev, uint16_t dp, int32_t value);
 int tuya_write_str(tuya_device_t *dev, uint16_t dp, const char *value);
-int tuya_write_double(tuya_device_t *dev, uint16_t dp, double value);
+int tuya_write_number(tuya_device_t *dev, uint16_t dp, const char *text);
 int tuya_write_commit(tuya_device_t *dev);
 void tuya_write_abort(tuya_device_t *dev);
 
@@ -503,7 +513,7 @@ void tuya_write_abort(tuya_device_t *dev);
 int tuya_set_bool(tuya_device_t *dev, uint16_t dp, int value);
 int tuya_set_int(tuya_device_t *dev, uint16_t dp, int32_t value);
 int tuya_set_str(tuya_device_t *dev, uint16_t dp, const char *value);
-int tuya_set_double(tuya_device_t *dev, uint16_t dp, double value);
+int tuya_set_number(tuya_device_t *dev, uint16_t dp, const char *text);
 
 
 /* ------------------------------------------------------------------ */
@@ -609,20 +619,24 @@ int tuya_session_end(tuya_device_t *dev, const unsigned char *in, int len);
  * Tuya cloud credentials.  Their parsers are generated by hbnf from
  * grammars/seatuya.conf.hbnf and grammars/tinytuya.json.hbnf.
  *
- * A load always returns a handle (NULL only when memory runs out), to be
- * freed with tuya_conf_free().  tuya_conf_error() is NULL when the file
- * was read, else "FILE:LINE:COL: why" or "FILE: why".  tuya_conf_get()
- * gives the value of KEY in [TABLE] (TABLE NULL for tinytuya.json), or
- * NULL when it is not given or the file was not read; the string belongs
- * to the handle.
+ * A load puts a handle into *out, to be freed with tuya_conf_free(), and
+ * returns TUYA_OK when the file was read; TUYA_ERR_IO when it could not be
+ * (missing, unreadable, no place to look); TUYA_ERR_PROTOCOL when it was
+ * read and is not good; TUYA_ERR_NOMEM, with *out NULL, when memory ran
+ * out.  After an IO or PROTOCOL failure the handle holds the reason:
+ * tuya_conf_error() gives that code and, in *out, "FILE:LINE:COL: why" or
+ * "FILE: why" ("" when the file was read).  tuya_conf_get() gives the
+ * value of KEY in [TABLE] (TABLE NULL for tinytuya.json) into *out:
+ * TUYA_OK, or TUYA_ERR_ABSENT (with *out "") when it is not given or the
+ * file was not read; the string belongs to the handle.
  */
 typedef struct tuya_conf tuya_conf_t;
 
-tuya_conf_t *tuya_conf_load(const char *path);
-tuya_conf_t *tuya_conf_load_tinytuya(const char *path);
-const char *tuya_conf_error(const tuya_conf_t *conf);
-const char *tuya_conf_get(const tuya_conf_t *conf, const char *table,
-                          const char *key);
+int tuya_conf_load(const char *path, tuya_conf_t **out);
+int tuya_conf_load_tinytuya(const char *path, tuya_conf_t **out);
+int tuya_conf_error(const tuya_conf_t *conf, const char **out);
+int tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key,
+                  const char **out);
 void tuya_conf_free(tuya_conf_t *conf);
 
 

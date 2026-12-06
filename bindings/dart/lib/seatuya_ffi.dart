@@ -105,6 +105,7 @@ const int TUYA_ERR_SESSION = -10;
 const int TUYA_ERR_DEVICE = -11;
 const int TUYA_ERR_NOSPACE = -12;
 const int TUYA_ERR_AGAIN = -13;
+const int TUYA_ERR_ABSENT = -14;
 
 /// enum tuya_err
 abstract final class TuyaErr {
@@ -122,6 +123,7 @@ abstract final class TuyaErr {
   static const int ERR_DEVICE = -11;
   static const int ERR_NOSPACE = -12;
   static const int ERR_AGAIN = -13;
+  static const int ERR_ABSENT = -14;
 }
 
 // enum tuya_command
@@ -366,12 +368,17 @@ final int Function(Pointer<Uint8>, Pointer<Int32>) c_tuya_protocol_parse = seatu
   }
 }
 
-final Pointer<Uint8> Function(int) c_tuya_protocol_name = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Int32), Pointer<Uint8> Function(int)>('tuya_protocol_name');
+final int Function(int, Pointer<Pointer<Uint8>>) c_tuya_protocol_name = seatuyaLib.lookupFunction<Int32 Function(Int32, Pointer<Pointer<Uint8>>), int Function(int, Pointer<Pointer<Uint8>>)>('tuya_protocol_name');
 
-/// the name of a protocol version, "3.3"
-String? tuya_protocol_name(int p) {
-  final r = c_tuya_protocol_name(p);
-  return _str(r);
+/// the name of a protocol version, "3.3", into *out
+(int value, String? out) tuya_protocol_name(int p) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_protocol_name(p, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
 }
 
 // ---- Handles ----
@@ -447,28 +454,43 @@ int tuya_set_credentials(Pointer<TuyaDevice> dev, String? device_id, String? loc
   }
 }
 
-final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_device_id = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_device_id');
+final int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>) c_tuya_device_id = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>)>('tuya_device_id');
 
-/// the device id
-String? tuya_device_id(Pointer<TuyaDevice> dev) {
-  final r = c_tuya_device_id(dev);
-  return _str(r);
+/// the device id, into *out
+(int value, String? out) tuya_device_id(Pointer<TuyaDevice> dev) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_device_id(dev, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
 }
 
-final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_local_key = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_local_key');
+final int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>) c_tuya_local_key = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>)>('tuya_local_key');
 
-/// the local key
-String? tuya_local_key(Pointer<TuyaDevice> dev) {
-  final r = c_tuya_local_key(dev);
-  return _str(r);
+/// the local key, into *out
+(int value, String? out) tuya_local_key(Pointer<TuyaDevice> dev) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_local_key(dev, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
 }
 
-final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_host = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_host');
+final int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>) c_tuya_host = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>)>('tuya_host');
 
-/// the host it connects to
-String? tuya_host(Pointer<TuyaDevice> dev) {
-  final r = c_tuya_host(dev);
-  return _str(r);
+/// the host it connects to, into *out
+(int value, String? out) tuya_host(Pointer<TuyaDevice> dev) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_host(dev, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
 }
 
 final int Function(Pointer<TuyaDevice>) c_tuya_protocol = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_protocol');
@@ -692,20 +714,30 @@ int tuya_dp_int_at(Pointer<TuyaDevice> dev, int i) {
   return r;
 }
 
-final Pointer<Uint8> Function(Pointer<TuyaDevice>, int) c_tuya_dp_str_at = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>, Int32), Pointer<Uint8> Function(Pointer<TuyaDevice>, int)>('tuya_dp_str_at');
+final int Function(Pointer<TuyaDevice>, int, Pointer<Pointer<Uint8>>) c_tuya_dp_str_at = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Int32, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, int, Pointer<Pointer<Uint8>>)>('tuya_dp_str_at');
 
-/// the value at position i as text
-String? tuya_dp_str_at(Pointer<TuyaDevice> dev, int i) {
-  final r = c_tuya_dp_str_at(dev, i);
-  return _str(r);
+/// the value at position i as text, into *out
+(int value, String? out) tuya_dp_str_at(Pointer<TuyaDevice> dev, int i) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_dp_str_at(dev, i, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
 }
 
-final Pointer<Uint8> Function(Pointer<TuyaDevice>) c_tuya_status_json = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaDevice>), Pointer<Uint8> Function(Pointer<TuyaDevice>)>('tuya_status_json');
+final int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>) c_tuya_status_json = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>)>('tuya_status_json');
 
-/// the data points as the device sent them, JSON
-String? tuya_status_json(Pointer<TuyaDevice> dev) {
-  final r = c_tuya_status_json(dev);
-  return _str(r);
+/// the data points as the device sent them, JSON, into *out
+(int value, String? out) tuya_status_json(Pointer<TuyaDevice> dev) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_status_json(dev, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
 }
 
 // ---- Writing data points ----
@@ -747,12 +779,17 @@ int tuya_write_str(Pointer<TuyaDevice> dev, int dp, String? value) {
   }
 }
 
-final int Function(Pointer<TuyaDevice>, int, double) c_tuya_write_double = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Uint16, Double), int Function(Pointer<TuyaDevice>, int, double)>('tuya_write_double');
+final int Function(Pointer<TuyaDevice>, int, Pointer<Uint8>) c_tuya_write_number = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Uint16, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, int, Pointer<Uint8>)>('tuya_write_number');
 
-/// add a number with a fraction to the batch
-int tuya_write_double(Pointer<TuyaDevice> dev, int dp, double value) {
-  final r = c_tuya_write_double(dev, dp, value);
-  return r;
+/// add a number, given as text, to the batch
+int tuya_write_number(Pointer<TuyaDevice> dev, int dp, String? text) {
+  final _text = _cstr(text);
+  try {
+    final r = c_tuya_write_number(dev, dp, _text);
+    return r;
+  } finally {
+    _free(_text);
+  }
 }
 
 final int Function(Pointer<TuyaDevice>) c_tuya_write_commit = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_write_commit');
@@ -799,12 +836,17 @@ int tuya_set_str(Pointer<TuyaDevice> dev, int dp, String? value) {
   }
 }
 
-final int Function(Pointer<TuyaDevice>, int, double) c_tuya_set_double = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Uint16, Double), int Function(Pointer<TuyaDevice>, int, double)>('tuya_set_double');
+final int Function(Pointer<TuyaDevice>, int, Pointer<Uint8>) c_tuya_set_number = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Uint16, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, int, Pointer<Uint8>)>('tuya_set_number');
 
-/// write one number with a fraction
-int tuya_set_double(Pointer<TuyaDevice> dev, int dp, double value) {
-  final r = c_tuya_set_double(dev, dp, value);
-  return r;
+/// write one number, given as text
+int tuya_set_number(Pointer<TuyaDevice> dev, int dp, String? text) {
+  final _text = _cstr(text);
+  try {
+    final r = c_tuya_set_number(dev, dp, _text);
+    return r;
+  } finally {
+    _free(_text);
+  }
 }
 
 // ---- Raw frames ----
@@ -950,52 +992,63 @@ int tuya_session_end(Pointer<TuyaDevice> dev, Uint8List? in_) {
 
 // ---- Configuration files ----
 
-final Pointer<TuyaConf> Function(Pointer<Uint8>) c_tuya_conf_load = seatuyaLib.lookupFunction<Pointer<TuyaConf> Function(Pointer<Uint8>), Pointer<TuyaConf> Function(Pointer<Uint8>)>('tuya_conf_load');
+final int Function(Pointer<Uint8>, Pointer<Pointer<TuyaConf>>) c_tuya_conf_load = seatuyaLib.lookupFunction<Int32 Function(Pointer<Uint8>, Pointer<Pointer<TuyaConf>>), int Function(Pointer<Uint8>, Pointer<Pointer<TuyaConf>>)>('tuya_conf_load');
 
-/// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
-Pointer<TuyaConf> tuya_conf_load(String? path) {
+/// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+(int value, Pointer<TuyaConf> out) tuya_conf_load(String? path) {
   final _path = _cstr(path);
+  final _out = _alloc<Pointer<TuyaConf>>(sizeOf<Pointer<Void>>());
   try {
-    final r = c_tuya_conf_load(_path);
-    return r;
+    final r = c_tuya_conf_load(_path, _out);
+    return (r, _out.value);
   } finally {
     _free(_path);
+    _free(_out);
   }
 }
 
-final Pointer<TuyaConf> Function(Pointer<Uint8>) c_tuya_conf_load_tinytuya = seatuyaLib.lookupFunction<Pointer<TuyaConf> Function(Pointer<Uint8>), Pointer<TuyaConf> Function(Pointer<Uint8>)>('tuya_conf_load_tinytuya');
+final int Function(Pointer<Uint8>, Pointer<Pointer<TuyaConf>>) c_tuya_conf_load_tinytuya = seatuyaLib.lookupFunction<Int32 Function(Pointer<Uint8>, Pointer<Pointer<TuyaConf>>), int Function(Pointer<Uint8>, Pointer<Pointer<TuyaConf>>)>('tuya_conf_load_tinytuya');
 
-/// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
-Pointer<TuyaConf> tuya_conf_load_tinytuya(String? path) {
+/// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+(int value, Pointer<TuyaConf> out) tuya_conf_load_tinytuya(String? path) {
   final _path = _cstr(path);
+  final _out = _alloc<Pointer<TuyaConf>>(sizeOf<Pointer<Void>>());
   try {
-    final r = c_tuya_conf_load_tinytuya(_path);
-    return r;
+    final r = c_tuya_conf_load_tinytuya(_path, _out);
+    return (r, _out.value);
   } finally {
     _free(_path);
+    _free(_out);
   }
 }
 
-final Pointer<Uint8> Function(Pointer<TuyaConf>) c_tuya_conf_error = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaConf>), Pointer<Uint8> Function(Pointer<TuyaConf>)>('tuya_conf_error');
+final int Function(Pointer<TuyaConf>, Pointer<Pointer<Uint8>>) c_tuya_conf_error = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaConf>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaConf>, Pointer<Pointer<Uint8>>)>('tuya_conf_error');
 
-/// why the file was not read, or NULL
-String? tuya_conf_error(Pointer<TuyaConf> conf) {
-  final r = c_tuya_conf_error(conf);
-  return _str(r);
+/// why the file was not read: the code, and the words into *out
+(int value, String? out) tuya_conf_error(Pointer<TuyaConf> conf) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_conf_error(conf, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
 }
 
-final Pointer<Uint8> Function(Pointer<TuyaConf>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_conf_get = seatuyaLib.lookupFunction<Pointer<Uint8> Function(Pointer<TuyaConf>, Pointer<Uint8>, Pointer<Uint8>), Pointer<Uint8> Function(Pointer<TuyaConf>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_conf_get');
+final int Function(Pointer<TuyaConf>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_conf_get = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaConf>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaConf>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_conf_get');
 
-/// the value of KEY in [TABLE]
-String? tuya_conf_get(Pointer<TuyaConf> conf, String? table, String? key) {
+/// the value of KEY in [TABLE], into *out
+(int value, String? out) tuya_conf_get(Pointer<TuyaConf> conf, String? table, String? key) {
   final _table = _cstr(table);
   final _key = _cstr(key);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
   try {
-    final r = c_tuya_conf_get(conf, _table, _key);
-    return _str(r);
+    final r = c_tuya_conf_get(conf, _table, _key, _out);
+    return (r, _str(_out.value));
   } finally {
     _free(_table);
     _free(_key);
+    _free(_out);
   }
 }
 

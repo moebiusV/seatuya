@@ -25,6 +25,7 @@ struct tuya_conf {
 	struct tuya_conf_value *values;  /* in the order of the file */
 	struct tuya_conf_value **tail;
 	char *error;                     /* NULL: read */
+	int status;                      /* with error: TUYA_ERR_IO or _PROTOCOL */
 };
 
 static void *
@@ -99,6 +100,7 @@ tuya_conf_fail(tuya_conf_t *conf, const char *path, const char *text,
 	} else
 		snprintf(msg, sizeof(msg), "%s: %s", path, why);
 	set_error(conf, msg);
+	conf->status = TUYA_ERR_PROTOCOL;
 	return 1;
 }
 
@@ -120,6 +122,7 @@ tuya_conf_fail_parse(tuya_conf_t *conf, const char *path, size_t line,
 		m++;
 	snprintf(out, sizeof(out), "%s:%zu:%zu: %s", path, line, col, m);
 	set_error(conf, out);
+	conf->status = TUYA_ERR_PROTOCOL;
 	return 1;
 }
 
@@ -133,6 +136,7 @@ read_file(tuya_conf_t *conf, const char *path)
 
 	if ((fp = fopen(path, "rb")) == NULL) {
 		tuya_conf_fail(conf, path, NULL, NULL, "%s", strerror(errno));
+		conf->status = TUYA_ERR_IO;
 		return NULL;
 	}
 	do {
@@ -150,6 +154,7 @@ read_file(tuya_conf_t *conf, const char *path)
 	text[len] = '\0';
 	if (ferror(fp)) {
 		tuya_conf_fail(conf, path, NULL, NULL, "%s", "cannot be read");
+		conf->status = TUYA_ERR_IO;
 		fclose(fp);
 		free(text);
 		return NULL;
@@ -211,6 +216,7 @@ load(const char *path, const char *usual,
 			path = usual;
 		else if ((path = found = usual_conf()) == NULL) {
 			set_error(conf, "seatuya.conf: neither XDG_CONFIG_HOME (absolute) nor HOME is set");
+			conf->status = TUYA_ERR_IO;
 			return conf;
 		}
 	}
@@ -222,37 +228,69 @@ load(const char *path, const char *usual,
 	return conf;
 }
 
-tuya_conf_t *
-tuya_conf_load(const char *path)
+/* the code for a load: OK when read, else why not */
+static int
+loaded(tuya_conf_t *conf, tuya_conf_t **out)
 {
-	return load(path, NULL, tuya_conf_walk_toml);
+	*out = conf;
+	if (conf == NULL)
+		return TUYA_ERR_NOMEM;
+	if (conf->error == NULL)
+		return TUYA_OK;
+	return conf->status != 0 ? conf->status : TUYA_ERR_IO;
 }
 
-tuya_conf_t *
-tuya_conf_load_tinytuya(const char *path)
+int
+tuya_conf_load(const char *path, tuya_conf_t **out)
 {
-	return load(path, "tinytuya.json", tuya_conf_walk_json);
+	if (out == NULL)
+		return TUYA_ERR_INVAL;
+	return loaded(load(path, NULL, tuya_conf_walk_toml), out);
 }
 
-const char *
-tuya_conf_error(const tuya_conf_t *conf)
+int
+tuya_conf_load_tinytuya(const char *path, tuya_conf_t **out)
 {
-	return conf == NULL ? "out of memory" : conf->error;
+	if (out == NULL)
+		return TUYA_ERR_INVAL;
+	return loaded(load(path, "tinytuya.json", tuya_conf_walk_json), out);
 }
 
-const char *
-tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key)
+int
+tuya_conf_error(const tuya_conf_t *conf, const char **out)
+{
+	if (out == NULL)
+		return TUYA_ERR_INVAL;
+	*out = "";
+	if (conf == NULL)
+		return TUYA_ERR_STATE;
+	if (conf->error == NULL)
+		return TUYA_OK;
+	*out = conf->error;
+	return conf->status != 0 ? conf->status : TUYA_ERR_IO;
+}
+
+int
+tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key,
+    const char **out)
 {
 	struct tuya_conf_value *v;
 
-	if (conf == NULL || key == NULL)
-		return NULL;
+	if (out == NULL)
+		return TUYA_ERR_INVAL;
+	*out = "";
+	if (conf == NULL)
+		return TUYA_ERR_STATE;
+	if (key == NULL)
+		return TUYA_ERR_INVAL;
 	for (v = conf->values; v != NULL; v = v->next)
 		if (strcmp(v->key, key) == 0 &&
 		    (table == NULL ? v->table == NULL :
-		    v->table != NULL && strcmp(v->table, table) == 0))
-			return v->value;
-	return NULL;
+		    v->table != NULL && strcmp(v->table, table) == 0)) {
+			*out = v->value;
+			return TUYA_OK;
+		}
+	return TUYA_ERR_ABSENT;
 }
 
 void

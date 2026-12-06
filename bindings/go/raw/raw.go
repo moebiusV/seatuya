@@ -122,6 +122,7 @@ const (
 	TUYA_ERR_DEVICE   = -11
 	TUYA_ERR_NOSPACE  = -12
 	TUYA_ERR_AGAIN    = -13
+	TUYA_ERR_ABSENT   = -14
 )
 
 // Err is enum tuya_err.
@@ -143,6 +144,7 @@ const (
 	ErrDevice   Err = -11
 	ErrNospace  Err = -12
 	ErrAgain    Err = -13
+	ErrAbsent   Err = -14
 )
 
 // enum tuya_command, as C names its members
@@ -399,10 +401,11 @@ func ProtocolParse(s string) (int, int) {
 	return int(r), int(_out)
 }
 
-// ProtocolName is tuya_protocol_name: the name of a protocol version, "3.3".
-func ProtocolName(p int) string {
-	r := C.tuya_protocol_name(C.enum_tuya_protocol(p))
-	return C.GoString(r)
+// ProtocolName is tuya_protocol_name: the name of a protocol version, "3.3", into *out.
+func ProtocolName(p int) (int, string) {
+	var _out *C.char
+	r := C.tuya_protocol_name(C.enum_tuya_protocol(p), &_out)
+	return int(r), C.GoString(_out)
 }
 
 // ---- Handles ----
@@ -454,22 +457,25 @@ func SetCredentials(dev Device, deviceId string, localKey string) int {
 	return int(r)
 }
 
-// DeviceId is tuya_device_id: the device id.
-func DeviceId(dev Device) string {
-	r := C.tuya_device_id((*C.tuya_device_t)(dev))
-	return C.GoString(r)
+// DeviceId is tuya_device_id: the device id, into *out.
+func DeviceId(dev Device) (int, string) {
+	var _out *C.char
+	r := C.tuya_device_id((*C.tuya_device_t)(dev), &_out)
+	return int(r), C.GoString(_out)
 }
 
-// LocalKey is tuya_local_key: the local key.
-func LocalKey(dev Device) string {
-	r := C.tuya_local_key((*C.tuya_device_t)(dev))
-	return C.GoString(r)
+// LocalKey is tuya_local_key: the local key, into *out.
+func LocalKey(dev Device) (int, string) {
+	var _out *C.char
+	r := C.tuya_local_key((*C.tuya_device_t)(dev), &_out)
+	return int(r), C.GoString(_out)
 }
 
-// Host is tuya_host: the host it connects to.
-func Host(dev Device) string {
-	r := C.tuya_host((*C.tuya_device_t)(dev))
-	return C.GoString(r)
+// Host is tuya_host: the host it connects to, into *out.
+func Host(dev Device) (int, string) {
+	var _out *C.char
+	r := C.tuya_host((*C.tuya_device_t)(dev), &_out)
+	return int(r), C.GoString(_out)
 }
 
 // Protocol is tuya_protocol: the protocol version.
@@ -632,16 +638,18 @@ func DpIntAt(dev Device, i int) int {
 	return int(r)
 }
 
-// DpStrAt is tuya_dp_str_at: the value at position i as text.
-func DpStrAt(dev Device, i int) string {
-	r := C.tuya_dp_str_at((*C.tuya_device_t)(dev), C.int(i))
-	return C.GoString(r)
+// DpStrAt is tuya_dp_str_at: the value at position i as text, into *out.
+func DpStrAt(dev Device, i int) (int, string) {
+	var _out *C.char
+	r := C.tuya_dp_str_at((*C.tuya_device_t)(dev), C.int(i), &_out)
+	return int(r), C.GoString(_out)
 }
 
-// StatusJson is tuya_status_json: the data points as the device sent them, JSON.
-func StatusJson(dev Device) string {
-	r := C.tuya_status_json((*C.tuya_device_t)(dev))
-	return C.GoString(r)
+// StatusJson is tuya_status_json: the data points as the device sent them, JSON, into *out.
+func StatusJson(dev Device) (int, string) {
+	var _out *C.char
+	r := C.tuya_status_json((*C.tuya_device_t)(dev), &_out)
+	return int(r), C.GoString(_out)
 }
 
 // ---- Writing data points ----
@@ -672,9 +680,11 @@ func WriteStr(dev Device, dp int, value string) int {
 	return int(r)
 }
 
-// WriteDouble is tuya_write_double: add a number with a fraction to the batch.
-func WriteDouble(dev Device, dp int, value float64) int {
-	r := C.tuya_write_double((*C.tuya_device_t)(dev), C.uint16_t(dp), C.double(value))
+// WriteNumber is tuya_write_number: add a number, given as text, to the batch.
+func WriteNumber(dev Device, dp int, text string) int {
+	_text := C.CString(text)
+	defer C.free(unsafe.Pointer(_text))
+	r := C.tuya_write_number((*C.tuya_device_t)(dev), C.uint16_t(dp), _text)
 	return int(r)
 }
 
@@ -709,9 +719,11 @@ func SetStr(dev Device, dp int, value string) int {
 	return int(r)
 }
 
-// SetDouble is tuya_set_double: write one number with a fraction.
-func SetDouble(dev Device, dp int, value float64) int {
-	r := C.tuya_set_double((*C.tuya_device_t)(dev), C.uint16_t(dp), C.double(value))
+// SetNumber is tuya_set_number: write one number, given as text.
+func SetNumber(dev Device, dp int, text string) int {
+	_text := C.CString(text)
+	defer C.free(unsafe.Pointer(_text))
+	r := C.tuya_set_number((*C.tuya_device_t)(dev), C.uint16_t(dp), _text)
 	return int(r)
 }
 
@@ -791,36 +803,40 @@ func SessionEnd(dev Device, in_ []byte) int {
 
 // ---- Configuration files ----
 
-// ConfLoad is tuya_conf_load: read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf).
-func ConfLoad(path string) Conf {
+// ConfLoad is tuya_conf_load: read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out.
+func ConfLoad(path string) (int, Conf) {
 	_path := C.CString(path)
 	defer C.free(unsafe.Pointer(_path))
-	r := C.tuya_conf_load(_path)
-	return Conf(unsafe.Pointer(r))
+	var _out *C.tuya_conf_t
+	r := C.tuya_conf_load(_path, &_out)
+	return int(r), Conf(unsafe.Pointer(_out))
 }
 
-// ConfLoadTinytuya is tuya_conf_load_tinytuya: read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory).
-func ConfLoadTinytuya(path string) Conf {
+// ConfLoadTinytuya is tuya_conf_load_tinytuya: read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out.
+func ConfLoadTinytuya(path string) (int, Conf) {
 	_path := C.CString(path)
 	defer C.free(unsafe.Pointer(_path))
-	r := C.tuya_conf_load_tinytuya(_path)
-	return Conf(unsafe.Pointer(r))
+	var _out *C.tuya_conf_t
+	r := C.tuya_conf_load_tinytuya(_path, &_out)
+	return int(r), Conf(unsafe.Pointer(_out))
 }
 
-// ConfError is tuya_conf_error: why the file was not read, or NULL.
-func ConfError(conf Conf) string {
-	r := C.tuya_conf_error((*C.tuya_conf_t)(conf))
-	return C.GoString(r)
+// ConfError is tuya_conf_error: why the file was not read: the code, and the words into *out.
+func ConfError(conf Conf) (int, string) {
+	var _out *C.char
+	r := C.tuya_conf_error((*C.tuya_conf_t)(conf), &_out)
+	return int(r), C.GoString(_out)
 }
 
-// ConfGet is tuya_conf_get: the value of KEY in [TABLE].
-func ConfGet(conf Conf, table string, key string) string {
+// ConfGet is tuya_conf_get: the value of KEY in [TABLE], into *out.
+func ConfGet(conf Conf, table string, key string) (int, string) {
 	_table := C.CString(table)
 	defer C.free(unsafe.Pointer(_table))
 	_key := C.CString(key)
 	defer C.free(unsafe.Pointer(_key))
-	r := C.tuya_conf_get((*C.tuya_conf_t)(conf), _table, _key)
-	return C.GoString(r)
+	var _out *C.char
+	r := C.tuya_conf_get((*C.tuya_conf_t)(conf), _table, _key, &_out)
+	return int(r), C.GoString(_out)
 }
 
 // ConfFree is tuya_conf_free: free the handle.

@@ -44,6 +44,7 @@ final class SeatuyaFFI
     public const TUYA_ERR_DEVICE = -11;
     public const TUYA_ERR_NOSPACE = -12;
     public const TUYA_ERR_AGAIN = -13;
+    public const TUYA_ERR_ABSENT = -14;
 
     // enum tuya_command
     public const TUYA_CMD_UDP = 0;
@@ -139,15 +140,15 @@ int tuya_abi_version(void);
 const char *tuya_errstr(int err);
 typedef struct tuya_device tuya_device_t;
 int tuya_protocol_parse(const char *s, int *out);
-const char *tuya_protocol_name(int p);
+int tuya_protocol_name(int p, const char **out);
 int tuya_new(tuya_device_t **out, const char *version);
 int tuya_open(tuya_device_t **out, const char *device_id, const char *host, const char *local_key, const char *version);
 void tuya_free(tuya_device_t *dev);
 int tuya_set_protocol(tuya_device_t *dev, const char *version);
 int tuya_set_credentials(tuya_device_t *dev, const char *device_id, const char *local_key);
-const char *tuya_device_id(const tuya_device_t *dev);
-const char *tuya_local_key(const tuya_device_t *dev);
-const char *tuya_host(const tuya_device_t *dev);
+int tuya_device_id(const tuya_device_t *dev, const char **out);
+int tuya_local_key(const tuya_device_t *dev, const char **out);
+int tuya_host(const tuya_device_t *dev, const char **out);
 int tuya_protocol(const tuya_device_t *dev);
 int tuya_session(const tuya_device_t *dev);
 int tuya_socket(const tuya_device_t *dev);
@@ -173,19 +174,19 @@ int tuya_dp_index(const tuya_device_t *dev, uint16_t dp);
 uint16_t tuya_dp_id_at(const tuya_device_t *dev, int i);
 int tuya_dp_type_at(const tuya_device_t *dev, int i);
 int32_t tuya_dp_int_at(const tuya_device_t *dev, int i);
-const char *tuya_dp_str_at(const tuya_device_t *dev, int i);
-const char *tuya_status_json(const tuya_device_t *dev);
+int tuya_dp_str_at(const tuya_device_t *dev, int i, const char **out);
+int tuya_status_json(const tuya_device_t *dev, const char **out);
 int tuya_write_begin(tuya_device_t *dev);
 int tuya_write_bool(tuya_device_t *dev, uint16_t dp, int value);
 int tuya_write_int(tuya_device_t *dev, uint16_t dp, int32_t value);
 int tuya_write_str(tuya_device_t *dev, uint16_t dp, const char *value);
-int tuya_write_double(tuya_device_t *dev, uint16_t dp, double value);
+int tuya_write_number(tuya_device_t *dev, uint16_t dp, const char *text);
 int tuya_write_commit(tuya_device_t *dev);
 void tuya_write_abort(tuya_device_t *dev);
 int tuya_set_bool(tuya_device_t *dev, uint16_t dp, int value);
 int tuya_set_int(tuya_device_t *dev, uint16_t dp, int32_t value);
 int tuya_set_str(tuya_device_t *dev, uint16_t dp, const char *value);
-int tuya_set_double(tuya_device_t *dev, uint16_t dp, double value);
+int tuya_set_number(tuya_device_t *dev, uint16_t dp, const char *text);
 int tuya_frame_build(tuya_device_t *dev, int cmd, const char *payload, unsigned char *out, int cap);
 int tuya_frame_decode(tuya_device_t *dev, const unsigned char *in, int len);
 int tuya_send(tuya_device_t *dev, const unsigned char *buf, int len);
@@ -199,10 +200,10 @@ int tuya_connect_tcp(tuya_device_t *dev, const char *host, int port);
 int tuya_session_begin(tuya_device_t *dev);
 int tuya_session_end(tuya_device_t *dev, const unsigned char *in, int len);
 typedef struct tuya_conf tuya_conf_t;
-tuya_conf_t *tuya_conf_load(const char *path);
-tuya_conf_t *tuya_conf_load_tinytuya(const char *path);
-const char *tuya_conf_error(const tuya_conf_t *conf);
-const char *tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key);
+int tuya_conf_load(const char *path, tuya_conf_t **out);
+int tuya_conf_load_tinytuya(const char *path, tuya_conf_t **out);
+int tuya_conf_error(const tuya_conf_t *conf, const char **out);
+int tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key, const char **out);
 void tuya_conf_free(tuya_conf_t *conf);
 C;
 
@@ -299,13 +300,14 @@ C;
     }
 
     /**
-     * the name of a protocol version, "3.3"
+     * the name of a protocol version, "3.3", into *out
      */
-    public static function tuya_protocol_name(int $p): ?string
+    public static function tuya_protocol_name(int $p): array
     {
         $f = self::ffi();
-        $r = $f->tuya_protocol_name($p);
-        return $r;
+        $_out = $f->new('const char *');
+        $r = $f->tuya_protocol_name($p, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     // ---- Handles ----
@@ -362,33 +364,36 @@ C;
     }
 
     /**
-     * the device id
+     * the device id, into *out
      */
-    public static function tuya_device_id(\FFI\CData $dev): ?string
+    public static function tuya_device_id(\FFI\CData $dev): array
     {
         $f = self::ffi();
-        $r = $f->tuya_device_id($dev);
-        return $r;
+        $_out = $f->new('const char *');
+        $r = $f->tuya_device_id($dev, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     /**
-     * the local key
+     * the local key, into *out
      */
-    public static function tuya_local_key(\FFI\CData $dev): ?string
+    public static function tuya_local_key(\FFI\CData $dev): array
     {
         $f = self::ffi();
-        $r = $f->tuya_local_key($dev);
-        return $r;
+        $_out = $f->new('const char *');
+        $r = $f->tuya_local_key($dev, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     /**
-     * the host it connects to
+     * the host it connects to, into *out
      */
-    public static function tuya_host(\FFI\CData $dev): ?string
+    public static function tuya_host(\FFI\CData $dev): array
     {
         $f = self::ffi();
-        $r = $f->tuya_host($dev);
-        return $r;
+        $_out = $f->new('const char *');
+        $r = $f->tuya_host($dev, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     /**
@@ -653,23 +658,25 @@ C;
     }
 
     /**
-     * the value at position i as text
+     * the value at position i as text, into *out
      */
-    public static function tuya_dp_str_at(\FFI\CData $dev, int $i): ?string
+    public static function tuya_dp_str_at(\FFI\CData $dev, int $i): array
     {
         $f = self::ffi();
-        $r = $f->tuya_dp_str_at($dev, $i);
-        return $r;
+        $_out = $f->new('const char *');
+        $r = $f->tuya_dp_str_at($dev, $i, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     /**
-     * the data points as the device sent them, JSON
+     * the data points as the device sent them, JSON, into *out
      */
-    public static function tuya_status_json(\FFI\CData $dev): ?string
+    public static function tuya_status_json(\FFI\CData $dev): array
     {
         $f = self::ffi();
-        $r = $f->tuya_status_json($dev);
-        return $r;
+        $_out = $f->new('const char *');
+        $r = $f->tuya_status_json($dev, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     // ---- Writing data points ----
@@ -715,12 +722,12 @@ C;
     }
 
     /**
-     * add a number with a fraction to the batch
+     * add a number, given as text, to the batch
      */
-    public static function tuya_write_double(\FFI\CData $dev, int $dp, float $value): int
+    public static function tuya_write_number(\FFI\CData $dev, int $dp, ?string $text): int
     {
         $f = self::ffi();
-        $r = $f->tuya_write_double($dev, $dp, $value);
+        $r = $f->tuya_write_number($dev, $dp, $text);
         return $r;
     }
 
@@ -774,12 +781,12 @@ C;
     }
 
     /**
-     * write one number with a fraction
+     * write one number, given as text
      */
-    public static function tuya_set_double(\FFI\CData $dev, int $dp, float $value): int
+    public static function tuya_set_number(\FFI\CData $dev, int $dp, ?string $text): int
     {
         $f = self::ffi();
-        $r = $f->tuya_set_double($dev, $dp, $value);
+        $r = $f->tuya_set_number($dev, $dp, $text);
         return $r;
     }
 
@@ -921,45 +928,47 @@ C;
     // ---- Configuration files ----
 
     /**
-     * read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+     * read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
      */
-    public static function tuya_conf_load(?string $path): ?\FFI\CData
+    public static function tuya_conf_load(?string $path): array
     {
         $f = self::ffi();
-        $r = $f->tuya_conf_load($path);
-        $r = \FFI::isNull($r) ? null : $r;
-        return $r;
+        $_out = $f->new('tuya_conf_t *');
+        $r = $f->tuya_conf_load($path, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     /**
-     * read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+     * read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
      */
-    public static function tuya_conf_load_tinytuya(?string $path): ?\FFI\CData
+    public static function tuya_conf_load_tinytuya(?string $path): array
     {
         $f = self::ffi();
-        $r = $f->tuya_conf_load_tinytuya($path);
-        $r = \FFI::isNull($r) ? null : $r;
-        return $r;
+        $_out = $f->new('tuya_conf_t *');
+        $r = $f->tuya_conf_load_tinytuya($path, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     /**
-     * why the file was not read, or NULL
+     * why the file was not read: the code, and the words into *out
      */
-    public static function tuya_conf_error(\FFI\CData $conf): ?string
+    public static function tuya_conf_error(\FFI\CData $conf): array
     {
         $f = self::ffi();
-        $r = $f->tuya_conf_error($conf);
-        return $r;
+        $_out = $f->new('const char *');
+        $r = $f->tuya_conf_error($conf, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     /**
-     * the value of KEY in [TABLE]
+     * the value of KEY in [TABLE], into *out
      */
-    public static function tuya_conf_get(\FFI\CData $conf, ?string $table, ?string $key): ?string
+    public static function tuya_conf_get(\FFI\CData $conf, ?string $table, ?string $key): array
     {
         $f = self::ffi();
-        $r = $f->tuya_conf_get($conf, $table, $key);
-        return $r;
+        $_out = $f->new('const char *');
+        $r = $f->tuya_conf_get($conf, $table, $key, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 
     /**
@@ -993,6 +1002,7 @@ enum Err: int
     case ERR_DEVICE = -11;
     case ERR_NOSPACE = -12;
     case ERR_AGAIN = -13;
+    case ERR_ABSENT = -14;
 }
 
 /** enum tuya_command */

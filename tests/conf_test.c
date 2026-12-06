@@ -33,24 +33,32 @@ static void
 show(const char *path, FILE *fp)
 {
 	int json = ends_with(path, ".json");
-	tuya_conf_t *conf = json ? tuya_conf_load_tinytuya(path) : tuya_conf_load(path);
-	const char *v;
+	tuya_conf_t *conf = NULL;
+	int rc = json ? tuya_conf_load_tinytuya(path, &conf) : tuya_conf_load(path, &conf);
+	const char *v = "", *why = "";
 	size_t t, k;
 
-	if (tuya_conf_error(conf) != NULL)
-		fprintf(fp, "error: %s\n", tuya_conf_error(conf));
-	else if (json) {
+	if (rc != TUYA_OK) {
+		int ec = tuya_conf_error(conf, &why);
+
+		fprintf(fp, "error: %s\n", why);
+		if (ec != rc || (rc != TUYA_ERR_IO && rc != TUYA_ERR_PROTOCOL))
+			fprintf(fp, "wrong: code %d, then %d\n", rc, ec);
+	} else if (json) {
 		for (k = 0; k < sizeof(json_keys) / sizeof(json_keys[0]); k++)
-			if ((v = tuya_conf_get(conf, NULL, json_keys[k])) != NULL)
+			if (tuya_conf_get(conf, NULL, json_keys[k], &v) == TUYA_OK)
 				fprintf(fp, "%s=%s\n", json_keys[k], v);
 	} else
 		for (t = 0; t < sizeof(tables) / sizeof(tables[0]); t++)
 			for (k = 0; k < sizeof(conf_keys) / sizeof(conf_keys[0]); k++)
-				if ((v = tuya_conf_get(conf, tables[t], conf_keys[k])) != NULL)
+				if (tuya_conf_get(conf, tables[t], conf_keys[k], &v) == TUYA_OK)
 					fprintf(fp, "[%s] %s=%s\n", tables[t], conf_keys[k], v);
-	/* no table for a .conf, a table for a .json: nothing */
-	if (tuya_conf_get(conf, json ? "sousvide" : NULL, json ? "apiKey" : "ip") != NULL)
+	/* no table for a .conf, a table for a .json: nothing, and "" */
+	if (tuya_conf_get(conf, json ? "sousvide" : NULL, json ? "apiKey" : "ip", &v) != TUYA_ERR_ABSENT
+	    && rc == TUYA_OK)
 		fprintf(fp, "wrong: a value outside its place\n");
+	if (v == NULL || v[0] != '\0')
+		fprintf(fp, "wrong: an absent value is not \"\"\n");
 	tuya_conf_free(conf);
 }
 
@@ -58,11 +66,14 @@ show(const char *path, FILE *fp)
 static int
 usual(const char *name, int ok, const char *path, const char *ip)
 {
-	tuya_conf_t *conf = tuya_conf_load(path);
-	const char *got = tuya_conf_get(conf, "sousvide", "ip");
+	tuya_conf_t *conf = NULL;
+	const char *got = NULL, *why = NULL;
+	int rc = tuya_conf_load(path, &conf);
+	int found = tuya_conf_get(conf, "sousvide", "ip", &got) == TUYA_OK;
 
-	ok = ok && (ip != NULL ? got != NULL && strcmp(got, ip) == 0
-	    : got == NULL && tuya_conf_error(conf) != NULL);
+	ok = ok && (ip != NULL ? rc == TUYA_OK && found && strcmp(got, ip) == 0
+	    : rc != TUYA_OK && !found && got != NULL && got[0] == '\0'
+	    && tuya_conf_error(conf, &why) == rc && why[0] != '\0');
 	printf("%s: the usual place: %s\n", ok ? "PASS" : "FAIL", name);
 	tuya_conf_free(conf);
 	return ok;
@@ -142,15 +153,19 @@ main(int argc, char **argv)
 	closedir(d);
 
 	/* a file that is not there */
-	conf = tuya_conf_load("no-such-file.conf");
-	n++;
-	if (tuya_conf_error(conf) != NULL &&
-	    strncmp(tuya_conf_error(conf), "no-such-file.conf: ", 19) == 0 &&
-	    tuya_conf_get(conf, "sousvide", "ip") == NULL)
-		printf("PASS: no-such-file.conf\n");
-	else {
-		printf("FAIL: no-such-file.conf\n");
-		failed++;
+	{
+		const char *why = NULL, *v = NULL;
+		int rc = tuya_conf_load("no-such-file.conf", &conf);
+
+		n++;
+		if (rc == TUYA_ERR_IO && tuya_conf_error(conf, &why) == TUYA_ERR_IO &&
+		    strncmp(why, "no-such-file.conf: ", 19) == 0 &&
+		    tuya_conf_get(conf, "sousvide", "ip", &v) == TUYA_ERR_ABSENT && v[0] == '\0')
+			printf("PASS: no-such-file.conf\n");
+		else {
+			printf("FAIL: no-such-file.conf\n");
+			failed++;
+		}
 	}
 	tuya_conf_free(conf);
 
@@ -201,12 +216,18 @@ main(int argc, char **argv)
 
 	/* NULL is safe */
 	n++;
-	if (tuya_conf_get(NULL, "sousvide", "ip") == NULL && tuya_conf_error(NULL) != NULL) {
-		tuya_conf_free(NULL);
-		printf("PASS: NULL handle\n");
-	} else {
-		printf("FAIL: NULL handle\n");
-		failed++;
+	{
+		const char *v = NULL, *why = NULL;
+
+		if (tuya_conf_get(NULL, "sousvide", "ip", &v) == TUYA_ERR_STATE && v[0] == '\0'
+		    && tuya_conf_error(NULL, &why) == TUYA_ERR_STATE && why[0] == '\0'
+		    && tuya_conf_load("x", NULL) == TUYA_ERR_INVAL) {
+			tuya_conf_free(NULL);
+			printf("PASS: NULL handle\n");
+		} else {
+			printf("FAIL: NULL handle\n");
+			failed++;
+		}
 	}
 
 	printf("%d of %d failed\n", failed, n);

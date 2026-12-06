@@ -37,6 +37,7 @@ module SeatuyaFFI
   TUYA_ERR_DEVICE = -11
   TUYA_ERR_NOSPACE = -12
   TUYA_ERR_AGAIN = -13
+  TUYA_ERR_ABSENT = -14
   Err = {
     OK: 0,
     ERR_INVAL: -1,
@@ -52,6 +53,7 @@ module SeatuyaFFI
     ERR_DEVICE: -11,
     ERR_NOSPACE: -12,
     ERR_AGAIN: -13,
+    ERR_ABSENT: -14,
   }.freeze
 
   # enum tuya_command
@@ -285,13 +287,13 @@ module SeatuyaFFI
     [r, _out.read_int]
   end
 
-  attach_function :c_tuya_protocol_name, :tuya_protocol_name, [:int], :string
+  attach_function :c_tuya_protocol_name, :tuya_protocol_name, [:int, :pointer], :int
 
-  # the name of a protocol version, "3.3"
+  # the name of a protocol version, "3.3", into *out
   def self.tuya_protocol_name(p)
-    r = c_tuya_protocol_name(p)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_protocol_name(p, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
   # ---- Handles ----
@@ -338,31 +340,31 @@ module SeatuyaFFI
     r
   end
 
-  attach_function :c_tuya_device_id, :tuya_device_id, [:pointer], :string
+  attach_function :c_tuya_device_id, :tuya_device_id, [:pointer, :pointer], :int
 
-  # the device id
+  # the device id, into *out
   def self.tuya_device_id(dev)
-    r = c_tuya_device_id(dev)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_device_id(dev, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
-  attach_function :c_tuya_local_key, :tuya_local_key, [:pointer], :string
+  attach_function :c_tuya_local_key, :tuya_local_key, [:pointer, :pointer], :int
 
-  # the local key
+  # the local key, into *out
   def self.tuya_local_key(dev)
-    r = c_tuya_local_key(dev)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_local_key(dev, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
-  attach_function :c_tuya_host, :tuya_host, [:pointer], :string
+  attach_function :c_tuya_host, :tuya_host, [:pointer, :pointer], :int
 
-  # the host it connects to
+  # the host it connects to, into *out
   def self.tuya_host(dev)
-    r = c_tuya_host(dev)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_host(dev, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
   attach_function :c_tuya_protocol, :tuya_protocol, [:pointer], :int
@@ -576,22 +578,22 @@ module SeatuyaFFI
     r
   end
 
-  attach_function :c_tuya_dp_str_at, :tuya_dp_str_at, [:pointer, :int], :string
+  attach_function :c_tuya_dp_str_at, :tuya_dp_str_at, [:pointer, :int, :pointer], :int
 
-  # the value at position i as text
+  # the value at position i as text, into *out
   def self.tuya_dp_str_at(dev, i)
-    r = c_tuya_dp_str_at(dev, i)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_dp_str_at(dev, i, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
-  attach_function :c_tuya_status_json, :tuya_status_json, [:pointer], :string
+  attach_function :c_tuya_status_json, :tuya_status_json, [:pointer, :pointer], :int
 
-  # the data points as the device sent them, JSON
+  # the data points as the device sent them, JSON, into *out
   def self.tuya_status_json(dev)
-    r = c_tuya_status_json(dev)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_status_json(dev, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
   # ---- Writing data points ----
@@ -628,11 +630,11 @@ module SeatuyaFFI
     r
   end
 
-  attach_function :c_tuya_write_double, :tuya_write_double, [:pointer, :uint16, :double], :int
+  attach_function :c_tuya_write_number, :tuya_write_number, [:pointer, :uint16, :string], :int
 
-  # add a number with a fraction to the batch
-  def self.tuya_write_double(dev, dp, value)
-    r = c_tuya_write_double(dev, dp, value)
+  # add a number, given as text, to the batch
+  def self.tuya_write_number(dev, dp, text)
+    r = c_tuya_write_number(dev, dp, text)
     r
   end
 
@@ -676,11 +678,11 @@ module SeatuyaFFI
     r
   end
 
-  attach_function :c_tuya_set_double, :tuya_set_double, [:pointer, :uint16, :double], :int
+  attach_function :c_tuya_set_number, :tuya_set_number, [:pointer, :uint16, :string], :int
 
-  # write one number with a fraction
-  def self.tuya_set_double(dev, dp, value)
-    r = c_tuya_set_double(dev, dp, value)
+  # write one number, given as text
+  def self.tuya_set_number(dev, dp, text)
+    r = c_tuya_set_number(dev, dp, text)
     r
   end
 
@@ -795,40 +797,40 @@ module SeatuyaFFI
 
   # ---- Configuration files ----
 
-  attach_function :c_tuya_conf_load, :tuya_conf_load, [:string], :pointer
+  attach_function :c_tuya_conf_load, :tuya_conf_load, [:string, :pointer], :int
 
-  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
   def self.tuya_conf_load(path)
-    r = c_tuya_conf_load(path)
-    r = nil if r.null?
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_conf_load(path, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer)]
   end
 
-  attach_function :c_tuya_conf_load_tinytuya, :tuya_conf_load_tinytuya, [:string], :pointer
+  attach_function :c_tuya_conf_load_tinytuya, :tuya_conf_load_tinytuya, [:string, :pointer], :int
 
-  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
   def self.tuya_conf_load_tinytuya(path)
-    r = c_tuya_conf_load_tinytuya(path)
-    r = nil if r.null?
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_conf_load_tinytuya(path, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer)]
   end
 
-  attach_function :c_tuya_conf_error, :tuya_conf_error, [:pointer], :string
+  attach_function :c_tuya_conf_error, :tuya_conf_error, [:pointer, :pointer], :int
 
-  # why the file was not read, or NULL
+  # why the file was not read: the code, and the words into *out
   def self.tuya_conf_error(conf)
-    r = c_tuya_conf_error(conf)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_conf_error(conf, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
-  attach_function :c_tuya_conf_get, :tuya_conf_get, [:pointer, :string, :string], :string
+  attach_function :c_tuya_conf_get, :tuya_conf_get, [:pointer, :string, :string, :pointer], :int
 
-  # the value of KEY in [TABLE]
+  # the value of KEY in [TABLE], into *out
   def self.tuya_conf_get(conf, table, key)
-    r = c_tuya_conf_get(conf, table, key)
-    r = r&.dup&.force_encoding(Encoding::UTF_8)
-    r
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_conf_get(conf, table, key, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
   attach_function :c_tuya_conf_free, :tuya_conf_free, [:pointer], :void

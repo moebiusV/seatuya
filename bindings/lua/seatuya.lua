@@ -48,6 +48,22 @@ function M.parse_protocol(version)
   return p
 end
 
+-- a getter's (code, string) as the string, or nil when it holds nothing
+local function text(rc, out)
+  if rc ~= 0 or out == nil then return nil end
+  return ffi.string(out)
+end
+
+-- a number as a JSON number: the shortest text that round-trips, a point
+-- in every locale; nil for the non-finite
+local function number_text(v)
+  if v ~= v or v == math.huge or v == -math.huge then return nil end
+  for digits = 15, 17 do
+    local t = string.format("%." .. digits .. "g", v):gsub(",", ".")
+    if digits == 17 or tonumber(t) == v then return t end
+  end
+end
+
 -- seatuya.conf (seatuya.conf(5)), or a tinytuya.json
 local Config = {}
 Config.__index = Config
@@ -55,10 +71,16 @@ M.Config = Config
 
 -- read PATH (nil: the usual place); raises a string when it cannot
 function Config.load(path, tinytuya)
-  local c = tinytuya and F.tuya_conf_load_tinytuya(path) or F.tuya_conf_load(path)
+  local rc, c
+  if tinytuya then rc, c = F.tuya_conf_load_tinytuya(path) else rc, c = F.tuya_conf_load(path) end
   if c == nil then error("seatuya: no memory for the configuration", 2) end
   c = ffi.gc(c, F.C.tuya_conf_free)
-  local err = F.tuya_conf_error(c)
+  local err
+  if rc ~= 0 then
+    -- the code and the words: the words are the error here
+    local _, words = F.tuya_conf_error(c)
+    if words ~= nil and ffi.string(words) ~= "" then err = ffi.string(words) end
+  end
   if err then
     ffi.gc(c, nil)
     F.tuya_conf_free(c)
@@ -70,7 +92,7 @@ end
 -- KEY in [TABLE] (nil: tinytuya.json's top level), or nil
 function Config:get(table_, key)
   if not self.c then return nil end
-  return F.tuya_conf_get(self.c, table_, key)
+  return text(F.tuya_conf_get(self.c, table_, key))
 end
 
 function Config:close()
@@ -90,7 +112,7 @@ M.Device = Device
 -- VERSION, unless opts.connect is false; opts.timeout_ms
 function M.open(device_id, host, local_key, version, opts)
   opts = opts or {}
-  local rc, h = F.tuya_new(F.tuya_protocol_name(M.parse_protocol(version or "3.3")))
+  local rc, h = F.tuya_new(text(F.tuya_protocol_name(M.parse_protocol(version or "3.3"))))
   check(rc, "tuya_new")
   local d = setmetatable({ h = ffi.gc(h, F.C.tuya_free) }, Device)
   local ok, e = pcall(function()
@@ -139,11 +161,11 @@ end
 -- connection
 function Device:reconnect() check(F.tuya_reconnect(self:handle()), "reconnect") end
 function Device:disconnect() F.tuya_disconnect(self:handle()) end
-function Device:device_id() return F.tuya_device_id(self:handle()) end
-function Device:local_key() return F.tuya_local_key(self:handle()) end
-function Device:host() return F.tuya_host(self:handle()) end
+function Device:device_id() return text(F.tuya_device_id(self:handle())) end
+function Device:local_key() return text(F.tuya_local_key(self:handle())) end
+function Device:host() return text(F.tuya_host(self:handle())) end
 -- the protocol's name, "3.5"
-function Device:protocol() return F.tuya_protocol_name(F.tuya_protocol(self:handle())) end
+function Device:protocol() return text(F.tuya_protocol_name(F.tuya_protocol(self:handle()))) end
 function Device:session() return F.tuya_session(self:handle()) end
 function Device:socket() return F.tuya_socket(self:handle()) end
 -- the socket, or -1
@@ -161,8 +183,8 @@ local function value_at(h, i)
   local t = F.tuya_dp_type_at(h, i)
   if t == F.TUYA_VAL_BOOL then return F.tuya_dp_int_at(h, i) ~= 0 end
   if t == F.TUYA_VAL_INT then return F.tuya_dp_int_at(h, i) end
-  if t == F.TUYA_VAL_NUMBER then return tonumber(F.tuya_dp_str_at(h, i)) end
-  if t == F.TUYA_VAL_JSON or t == F.TUYA_VAL_STR then return F.tuya_dp_str_at(h, i) end
+  if t == F.TUYA_VAL_NUMBER then return tonumber(text(F.tuya_dp_str_at(h, i))) end
+  if t == F.TUYA_VAL_JSON or t == F.TUYA_VAL_STR then return text(F.tuya_dp_str_at(h, i)) end
   return nil
 end
 
@@ -204,10 +226,12 @@ function Device:write(values)
       local v, rc = values[dp], nil
       if type(v) == "boolean" then
         rc = F.tuya_write_bool(h, dp, v and 1 or 0)
+      elseif type(v) == "number" and (v ~= v or v == math.huge or v == -math.huge) then
+        rc = F.TUYA_ERR_INVAL
       elseif type(v) == "number" and v == math.floor(v) then
         rc = F.tuya_write_int(h, dp, v)
       elseif type(v) == "number" then
-        rc = F.tuya_write_double(h, dp, v)
+        rc = F.tuya_write_number(h, dp, number_text(v))
       else
         rc = F.tuya_write_str(h, dp, tostring(v))
       end
@@ -225,7 +249,7 @@ end
 function Device:ping() check(F.tuya_ping(self:handle()), "ping") end
 
 -- the last answer as the device sent it, or nil
-function Device:status_json() return F.tuya_status_json(self:handle()) end
+function Device:status_json() return text(F.tuya_status_json(self:handle())) end
 
 -- frames and bytes (the lower layers)
 

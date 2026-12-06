@@ -28,15 +28,6 @@ int_of(SEXP s, const char *what)
 	return v;
 }
 
-static double
-real_of(SEXP s, const char *what)
-{
-	double v = Rf_asReal(s);
-	if (ISNA(v))
-		Rf_error("seatuya: %s must be a number", what);
-	return v;
-}
-
 /* a string, or NULL for NULL or NA */
 static const char *
 str_of(SEXP s, const char *what)
@@ -246,14 +237,22 @@ SEXP seatuya_ffi_tuya_protocol_parse(SEXP s_s)
 	return l;
 }
 
-/* the name of a protocol version, "3.3" */
+/* the name of a protocol version, "3.3", into *out */
 SEXP seatuya_ffi_tuya_protocol_name(SEXP s_p)
 {
 	enum tuya_protocol c_p = (enum tuya_protocol)int_of(s_p, "p");
-	const char *r = tuya_protocol_name(c_p);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
+	const char *c_out = NULL;
+	int r = tuya_protocol_name(c_p, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
 /* ---- Handles ---- */
@@ -334,34 +333,58 @@ SEXP seatuya_ffi_tuya_set_credentials(SEXP s_dev, SEXP s_device_id, SEXP s_local
 	return v;
 }
 
-/* the device id */
+/* the device id, into *out */
 SEXP seatuya_ffi_tuya_device_id(SEXP s_dev)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *r = tuya_device_id(c_dev);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
+	const char *c_out = NULL;
+	int r = tuya_device_id(c_dev, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
-/* the local key */
+/* the local key, into *out */
 SEXP seatuya_ffi_tuya_local_key(SEXP s_dev)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *r = tuya_local_key(c_dev);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
+	const char *c_out = NULL;
+	int r = tuya_local_key(c_dev, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
-/* the host it connects to */
+/* the host it connects to, into *out */
 SEXP seatuya_ffi_tuya_host(SEXP s_dev)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *r = tuya_host(c_dev);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
+	const char *c_out = NULL;
+	int r = tuya_host(c_dev, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
 /* the protocol version */
@@ -635,25 +658,41 @@ SEXP seatuya_ffi_tuya_dp_int_at(SEXP s_dev, SEXP s_i)
 	return v;
 }
 
-/* the value at position i as text */
+/* the value at position i as text, into *out */
 SEXP seatuya_ffi_tuya_dp_str_at(SEXP s_dev, SEXP s_i)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
 	int c_i = (int)int_of(s_i, "i");
-	const char *r = tuya_dp_str_at(c_dev, c_i);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
+	const char *c_out = NULL;
+	int r = tuya_dp_str_at(c_dev, c_i, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
-/* the data points as the device sent them, JSON */
+/* the data points as the device sent them, JSON, into *out */
 SEXP seatuya_ffi_tuya_status_json(SEXP s_dev)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
-	const char *r = tuya_status_json(c_dev);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
+	const char *c_out = NULL;
+	int r = tuya_status_json(c_dev, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
 /* ---- Writing data points ---- */
@@ -704,13 +743,13 @@ SEXP seatuya_ffi_tuya_write_str(SEXP s_dev, SEXP s_dp, SEXP s_value)
 	return v;
 }
 
-/* add a number with a fraction to the batch */
-SEXP seatuya_ffi_tuya_write_double(SEXP s_dev, SEXP s_dp, SEXP s_value)
+/* add a number, given as text, to the batch */
+SEXP seatuya_ffi_tuya_write_number(SEXP s_dev, SEXP s_dp, SEXP s_text)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
 	uint16_t c_dp = (uint16_t)int_of(s_dp, "dp");
-	double c_value = real_of(s_value, "value");
-	int r = tuya_write_double(c_dev, c_dp, c_value);
+	const char *c_text = str_of(s_text, "text");
+	int r = tuya_write_number(c_dev, c_dp, c_text);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	UNPROTECT(1);
 	return v;
@@ -772,13 +811,13 @@ SEXP seatuya_ffi_tuya_set_str(SEXP s_dev, SEXP s_dp, SEXP s_value)
 	return v;
 }
 
-/* write one number with a fraction */
-SEXP seatuya_ffi_tuya_set_double(SEXP s_dev, SEXP s_dp, SEXP s_value)
+/* write one number, given as text */
+SEXP seatuya_ffi_tuya_set_number(SEXP s_dev, SEXP s_dp, SEXP s_text)
 {
 	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
 	uint16_t c_dp = (uint16_t)int_of(s_dp, "dp");
-	double c_value = real_of(s_value, "value");
-	int r = tuya_set_double(c_dev, c_dp, c_value);
+	const char *c_text = str_of(s_text, "text");
+	int r = tuya_set_number(c_dev, c_dp, c_text);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	UNPROTECT(1);
 	return v;
@@ -941,46 +980,78 @@ SEXP seatuya_ffi_tuya_session_end(SEXP s_dev, SEXP s_in)
 
 /* ---- Configuration files ---- */
 
-/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
+/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out */
 SEXP seatuya_ffi_tuya_conf_load(SEXP s_path)
 {
 	const char *c_path = str_of(s_path, "path");
-	tuya_conf_t *r = tuya_conf_load(c_path);
-	SEXP v = PROTECT(wrap(r, "tuya_conf_t", fin_tuya_conf_free));
-	UNPROTECT(1);
-	return v;
+	tuya_conf_t *c_out = NULL;
+	int r = tuya_conf_load(c_path, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, wrap(c_out, "tuya_conf_t", fin_tuya_conf_free));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
-/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
+/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out */
 SEXP seatuya_ffi_tuya_conf_load_tinytuya(SEXP s_path)
 {
 	const char *c_path = str_of(s_path, "path");
-	tuya_conf_t *r = tuya_conf_load_tinytuya(c_path);
-	SEXP v = PROTECT(wrap(r, "tuya_conf_t", fin_tuya_conf_free));
-	UNPROTECT(1);
-	return v;
+	tuya_conf_t *c_out = NULL;
+	int r = tuya_conf_load_tinytuya(c_path, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, wrap(c_out, "tuya_conf_t", fin_tuya_conf_free));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
-/* why the file was not read, or NULL */
+/* why the file was not read: the code, and the words into *out */
 SEXP seatuya_ffi_tuya_conf_error(SEXP s_conf)
 {
 	tuya_conf_t *c_conf = handle_of(s_conf, "tuya_conf_t", 0);
-	const char *r = tuya_conf_error(c_conf);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
+	const char *c_out = NULL;
+	int r = tuya_conf_error(c_conf, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
-/* the value of KEY in [TABLE] */
+/* the value of KEY in [TABLE], into *out */
 SEXP seatuya_ffi_tuya_conf_get(SEXP s_conf, SEXP s_table, SEXP s_key)
 {
 	tuya_conf_t *c_conf = handle_of(s_conf, "tuya_conf_t", 0);
 	const char *c_table = str_of(s_table, "table");
 	const char *c_key = str_of(s_key, "key");
-	const char *r = tuya_conf_get(c_conf, c_table, c_key);
-	SEXP v = PROTECT(r ? Rf_mkString(r) : R_NilValue);
-	UNPROTECT(1);
-	return v;
+	const char *c_out = NULL;
+	int r = tuya_conf_get(c_conf, c_table, c_key, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }
 
 /* free the handle */

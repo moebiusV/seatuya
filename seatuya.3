@@ -18,20 +18,20 @@ seatuya \- C library for local control of Tuya smart devices
 .PP
 .BI "void tuya_disconnect(tuya_device_t *" dev ");"
 .PP
-.BI "tuya_conf_t *tuya_conf_load(const char *" path ");"
+.BI "int tuya_conf_load(const char *" path ", tuya_conf_t **" out ");"
 .br
-.BI "tuya_conf_t *tuya_conf_load_tinytuya(const char *" path ");"
+.BI "int tuya_conf_load_tinytuya(const char *" path ", tuya_conf_t **" out ");"
 .br
-.BI "const char *tuya_conf_error(const tuya_conf_t *" conf ");"
+.BI "int tuya_conf_error(const tuya_conf_t *" conf ", const char **" out ");"
 .br
-.BI "const char *tuya_conf_get(const tuya_conf_t *" conf ", const char *" table ","
-.BI "    const char *" key ");"
+.BI "int tuya_conf_get(const tuya_conf_t *" conf ", const char *" table ","
+.BI "    const char *" key ", const char **" out ");"
 .br
 .BI "void tuya_conf_free(tuya_conf_t *" conf ");"
 .PP
 .BI "int tuya_protocol_parse(const char *" s ", enum tuya_protocol *" out ");"
 .br
-.BI "const char *tuya_protocol_name(enum tuya_protocol " p ");"
+.BI "int tuya_protocol_name(enum tuya_protocol " p ", const char **" out ");"
 .PP
 .BI "int tuya_new(tuya_device_t **" out ", const char *" version ");"
 .br
@@ -42,11 +42,11 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int tuya_set_protocol(tuya_device_t *" dev ", const char *" version ");"
 .br
-.BI "const char *tuya_device_id(const tuya_device_t *" dev ");"
+.BI "int tuya_device_id(const tuya_device_t *" dev ", const char **" out ");"
 .br
-.BI "const char *tuya_local_key(const tuya_device_t *" dev ");"
+.BI "int tuya_local_key(const tuya_device_t *" dev ", const char **" out ");"
 .br
-.BI "const char *tuya_host(const tuya_device_t *" dev ");"
+.BI "int tuya_host(const tuya_device_t *" dev ", const char **" out ");"
 .br
 .BI "enum tuya_protocol tuya_protocol(const tuya_device_t *" dev ");"
 .br
@@ -94,9 +94,9 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int32_t tuya_dp_int_at(const tuya_device_t *" dev ", int " i ");"
 .br
-.BI "const char *tuya_dp_str_at(const tuya_device_t *" dev ", int " i ");"
+.BI "int tuya_dp_str_at(const tuya_device_t *" dev ", int " i ", const char **" out ");"
 .br
-.BI "const char *tuya_status_json(const tuya_device_t *" dev ");"
+.BI "int tuya_status_json(const tuya_device_t *" dev ", const char **" out ");"
 .PP
 .BI "int tuya_write_begin(tuya_device_t *" dev ");"
 .br
@@ -106,7 +106,7 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int tuya_write_str(tuya_device_t *" dev ", uint16_t " dp ", const char *" value ");"
 .br
-.BI "int tuya_write_double(tuya_device_t *" dev ", uint16_t " dp ", double " value ");"
+.BI "int tuya_write_number(tuya_device_t *" dev ", uint16_t " dp ", const char *" text ");"
 .br
 .BI "int tuya_write_commit(tuya_device_t *" dev ");"
 .br
@@ -118,7 +118,7 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int tuya_set_str(tuya_device_t *" dev ", uint16_t " dp ", const char *" value ");"
 .br
-.BI "int tuya_set_double(tuya_device_t *" dev ", uint16_t " dp ", double " value ");"
+.BI "int tuya_set_number(tuya_device_t *" dev ", uint16_t " dp ", const char *" text ");"
 .PP
 .BI "int tuya_frame_build(tuya_device_t *" dev ", enum tuya_command " cmd ","
 .BI "    const char *" payload ", unsigned char *" out ", int " cap ");"
@@ -182,8 +182,14 @@ A call that can fail returns an int status code,
 (see
 .BR "Status codes" ),
 and keeps the code of the last failure on the handle.
-Every string a call returns belongs to the handle or is static: nothing
-is the caller's to free.
+A string a call hands out comes through a
+.B const char **
+output, belongs to the handle or is static, and is never the caller's to
+free; the output is always set, to \(dq\(dq when there is nothing, and
+the return value says why
+.RB ( TUYA_ERR_ABSENT ),
+so a caller that ignores the code never holds a NULL.  No floating point
+crosses the interface.
 .SS Status codes
 .BR tuya_errstr ()
 gives the words for a status code, e.g. "timed out", in static
@@ -281,7 +287,10 @@ the value
 .BR tuya_protocol ()
 gives, and
 .BR tuya_protocol_name ()
-gives the name back (NULL for a value that is not one);
+gives the name back into
+.I *out
+.RB ( TUYA_ERR_INVAL ,
+with \(dq\(dq, for a value that is not one);
 .BR tuya_set_protocol ()
 changes the protocol of a handle that is not connected to the one
 named by
@@ -294,7 +303,12 @@ while connected).
 .BR tuya_local_key ()
 and
 .BR tuya_host ()
-give the handle's own strings, or NULL when not set;
+give the handle's own strings into
+.IR *out ,
+.B TUYA_ERR_ABSENT
+(with \(dq\(dq) when not set,
+.B TUYA_ERR_STATE
+for no handle;
 .BR tuya_protocol (),
 .BR tuya_session ()
 and
@@ -387,10 +401,16 @@ the kind of value (enum tuya_value_type),
 .BR tuya_dp_int_at ()
 a bool (0 or 1) or int, and
 .BR tuya_dp_str_at ()
-any value as text, the handle's string.
-Out of range gives 0,
-.B TUYA_VAL_NONE
-or NULL.
+any value as text into
+.IR *out ,
+the handle's string.
+Out of range gives 0 or
+.BR TUYA_VAL_NONE ,
+and
+.BR tuya_dp_str_at ()
+gives
+.B TUYA_ERR_INVAL
+with \(dq\(dq.
 The kinds:
 .B TUYA_VAL_NONE
 (absent or null),
@@ -403,8 +423,11 @@ The kinds:
 .B TUYA_VAL_NUMBER
 (any other number, 2.5 or 3000000000, as the device wrote it).
 .BR tuya_status_json ()
-gives the set as the device sent it, JSON, for a caller with a parser
-of its own.
+gives the set as the device sent it, JSON, into
+.IR *out ,
+for a caller with a parser of its own;
+.B TUYA_ERR_ABSENT
+when there is none.
 None of these strings is the caller's to free; each lasts until the next
 call on the handle that is not an accessor.
 .SS Writing data points
@@ -414,7 +437,7 @@ opens a batch;
 .BR tuya_write_int (),
 .BR tuya_write_str ()
 and
-.BR tuya_write_double ()
+.BR tuya_write_number ()
 add a data point to it;
 .BR tuya_write_commit ()
 sends them all in one CONTROL frame (a device then never acts on half a
@@ -424,15 +447,16 @@ device that only acknowledges, because nothing changed, leaves none.
 drops the batch and sends nothing, and a begin drops one left open.
 A write with no batch open returns
 .BR TUYA_ERR_STATE .
-.BR tuya_write_double ()
-writes the number with %g (six significant digits, a point in every locale) and refuses
-one that is not finite
-.RB ( TUYA_ERR_INVAL ).
+.BR tuya_write_number ()
+writes a number given as text, "2.5" or "\-1e3", exactly as given, so no
+digit is lost and no locale changes the point; the text must be a JSON
+number (an integer, a fraction, an exponent), else
+.BR TUYA_ERR_INVAL .
 .BR tuya_set_bool (),
 .BR tuya_set_int (),
 .BR tuya_set_str ()
 and
-.BR tuya_set_double ()
+.BR tuya_set_number ()
 write one data point: begin, write, commit.
 .SS Raw frames
 For commands this API does not model, replaying captures, and tests;
@@ -554,15 +578,28 @@ in the source's
 .I grammars
 directory; the library does no parsing of its own.
 .PP
-Both return a handle, or NULL only when memory runs out.
+Both put a handle into
+.IR *out ,
+and return
+.B TUYA_OK
+when the file was read,
+.B TUYA_ERR_IO
+when it could not be (missing, unreadable, no place to look),
+.B TUYA_ERR_PROTOCOL
+when it was read and is not good, and
+.B TUYA_ERR_NOMEM
+(with no handle) when memory runs out.
+After an IO or PROTOCOL failure the handle holds the reason:
 .BR tuya_conf_error ()
-is NULL when the file was read, and otherwise a message
+returns that code and puts the message into
+.IR *out ,
 .RI \(dq FILE : LINE : COL ": why\(dq"
 (or
 .RI \(dq FILE ": why\(dq"
-when the file could not be opened); a file with any error gives no values.
+when the file could not be opened), or \(dq\(dq when the file was read; a file with
+any error gives no values.
 .BR tuya_conf_get ()
-returns the value of
+puts the value of
 .I key
 in the table
 .I table
@@ -574,7 +611,12 @@ of a
 .I tinytuya.json
 when
 .I table
-is NULL; NULL when it is not given.
+is NULL into
+.IR *out ,
+and returns
+.BR TUYA_OK ;
+.B TUYA_ERR_ABSENT
+(with \(dq\(dq) when it is not given.
 A number given for
 .I version
 is returned as written.
@@ -603,8 +645,9 @@ such a code.
 and
 .BR tuya_is_device22 ()
 return 1 (true) or 0.
-An accessor that finds nothing returns NULL, \-1 or 0, as its
-description says.
+An accessor that finds nothing returns \-1 or 0, as its
+description says; one that hands out a string returns a status code and
+sets its output to \(dq\(dq.
 .SH EXAMPLES
 Connect to a device, read its data points and turn on data point 1:
 .PP
@@ -620,9 +663,19 @@ if (rc != TUYA_OK) {
 }
 if (tuya_refresh(d) == TUYA_OK)
 	for (int i = 0; i < tuya_dp_count(d); i++)
-		printf("%u: %s\en", tuya_dp_id_at(d, i), tuya_dp_str_at(d, i));
+{
+		const char *v;
+
+		tuya_dp_str_at(d, i, &v);
+		printf("%u: %s\en", tuya_dp_id_at(d, i), v);
+	}
 rc = tuya_set_bool(d, 1, 1);
-printf("%s\en", rc == TUYA_OK ? tuya_status_json(d) : tuya_errstr(rc));
+{
+	const char *json;
+
+	tuya_status_json(d, &json);
+	printf("%s\en", rc == TUYA_OK ? json : tuya_errstr(rc));
+}
 tuya_free(d);
 .fi
 .RE
@@ -645,8 +698,12 @@ n = tuya_frame_build(d, TUYA_CMD_CONTROL_NEW,
 tuya_write_abort(d);
 tuya_send(d, buf, n);
 n = tuya_recv_frame(d, buf, sizeof buf, 0);
-if (n > 0 && tuya_frame_decode(d, buf, n) == TUYA_OK)
-	printf("%s\en", tuya_status_json(d));
+if (n > 0 && tuya_frame_decode(d, buf, n) == TUYA_OK) {
+	const char *json;
+
+	tuya_status_json(d, &json);
+	printf("%s\en", json);
+}
 tuya_free(d);
 .fi
 .RE

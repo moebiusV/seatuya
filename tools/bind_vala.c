@@ -80,6 +80,10 @@ vtype(struct out *o, const struct api *a, const char *t, int arg)
 		puts_(o, "char*");
 		return 0;
 	}
+	if (strcmp(base, "char") == 0 && stars == 2) {
+		puts_(o, "char**");
+		return 0;
+	}
 	if (strcmp(base, "unsigned char") == 0 && stars == 1) {
 		puts_(o, "uint8*");
 		return 0;

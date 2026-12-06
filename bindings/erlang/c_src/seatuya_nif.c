@@ -153,20 +153,6 @@ res_dtor(ErlNifEnv *env, void *obj)
 		enif_mutex_destroy(r->mu);
 }
 
-/* a float, or an integer as one */
-static int
-double_of(ErlNifEnv *env, ERL_NIF_TERM t, double *out)
-{
-	ErlNifSInt64 i;
-
-	if (enif_get_double(env, t, out))
-		return 1;
-	if (!enif_get_int64(env, t, &i))
-		return 0;
-	*out = (double)i;
-	return 1;
-}
-
 /* a list of integers from 0 to 65535 as uint16_t values, and how many */
 static int
 array_of(ErlNifEnv *env, ERL_NIF_TERM t, struct scratch *s, uint16_t **out, int *count)
@@ -361,7 +347,7 @@ done:
 	return result;
 }
 
-/* tuya_protocol_name -- the name of a protocol version, "3.3" */
+/* tuya_protocol_name -- the name of a protocol version, "3.3", into *out */
 static ERL_NIF_TERM
 nif_tuya_protocol_name(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -369,13 +355,19 @@ nif_tuya_protocol_name(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	struct res *locked = NULL;
 	ERL_NIF_TERM result;
 	int i_p = 0;
-	const char *rv;
+	const char *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!enif_get_int(env, argv[0], &i_p))
 		goto bad;
-	rv = tuya_protocol_name((enum tuya_protocol)i_p);
-	result = str_term(env, rv, 1);
+	rv = tuya_protocol_name((enum tuya_protocol)i_p, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out, 0);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -578,7 +570,7 @@ done:
 	return result;
 }
 
-/* tuya_device_id -- the device id */
+/* tuya_device_id -- the device id, into *out */
 static ERL_NIF_TERM
 nif_tuya_device_id(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -587,7 +579,8 @@ nif_tuya_device_id(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	ERL_NIF_TERM result;
 	struct res *r_dev;
 	tuya_device_t *c_dev = NULL;
-	const char *rv;
+	const char *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
@@ -600,8 +593,13 @@ nif_tuya_device_id(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_dev = locked->p;
-	rv = tuya_device_id(c_dev);
-	result = str_term(env, rv, 1);
+	rv = tuya_device_id(c_dev, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out, 0);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -614,7 +612,7 @@ done:
 	return result;
 }
 
-/* tuya_local_key -- the local key */
+/* tuya_local_key -- the local key, into *out */
 static ERL_NIF_TERM
 nif_tuya_local_key(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -623,7 +621,8 @@ nif_tuya_local_key(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	ERL_NIF_TERM result;
 	struct res *r_dev;
 	tuya_device_t *c_dev = NULL;
-	const char *rv;
+	const char *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
@@ -636,8 +635,13 @@ nif_tuya_local_key(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_dev = locked->p;
-	rv = tuya_local_key(c_dev);
-	result = str_term(env, rv, 1);
+	rv = tuya_local_key(c_dev, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out, 0);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -650,7 +654,7 @@ done:
 	return result;
 }
 
-/* tuya_host -- the host it connects to */
+/* tuya_host -- the host it connects to, into *out */
 static ERL_NIF_TERM
 nif_tuya_host(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -659,7 +663,8 @@ nif_tuya_host(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	ERL_NIF_TERM result;
 	struct res *r_dev;
 	tuya_device_t *c_dev = NULL;
-	const char *rv;
+	const char *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
@@ -672,8 +677,13 @@ nif_tuya_host(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_dev = locked->p;
-	rv = tuya_host(c_dev);
-	result = str_term(env, rv, 1);
+	rv = tuya_host(c_dev, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out, 0);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -1629,7 +1639,7 @@ done:
 	return result;
 }
 
-/* tuya_dp_str_at -- the value at position i as text */
+/* tuya_dp_str_at -- the value at position i as text, into *out */
 static ERL_NIF_TERM
 nif_tuya_dp_str_at(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -1639,7 +1649,8 @@ nif_tuya_dp_str_at(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	struct res *r_dev;
 	tuya_device_t *c_dev = NULL;
 	int i_i = 0;
-	const char *rv;
+	const char *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
@@ -1654,8 +1665,13 @@ nif_tuya_dp_str_at(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_dev = locked->p;
-	rv = tuya_dp_str_at(c_dev, (int)i_i);
-	result = str_term(env, rv, 1);
+	rv = tuya_dp_str_at(c_dev, (int)i_i, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out, 0);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -1668,7 +1684,7 @@ done:
 	return result;
 }
 
-/* tuya_status_json -- the data points as the device sent them, JSON */
+/* tuya_status_json -- the data points as the device sent them, JSON, into *out */
 static ERL_NIF_TERM
 nif_tuya_status_json(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -1677,7 +1693,8 @@ nif_tuya_status_json(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	ERL_NIF_TERM result;
 	struct res *r_dev;
 	tuya_device_t *c_dev = NULL;
-	const char *rv;
+	const char *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
@@ -1690,8 +1707,13 @@ nif_tuya_status_json(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_dev = locked->p;
-	rv = tuya_status_json(c_dev);
-	result = str_term(env, rv, 1);
+	rv = tuya_status_json(c_dev, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out, 0);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -1868,9 +1890,9 @@ done:
 	return result;
 }
 
-/* tuya_write_double -- add a number with a fraction to the batch */
+/* tuya_write_number -- add a number, given as text, to the batch */
 static ERL_NIF_TERM
-nif_tuya_write_double(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+nif_tuya_write_number(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
 	struct scratch s = { 0 };
 	struct res *locked = NULL;
@@ -1878,7 +1900,7 @@ nif_tuya_write_double(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	struct res *r_dev;
 	tuya_device_t *c_dev = NULL;
 	int i_dp = 0;
-	double c_value = 0;
+	const char *c_text = NULL;
 	int rv;
 
 	(void)argc;
@@ -1886,7 +1908,7 @@ nif_tuya_write_double(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto bad;
 	if (!enif_get_int(env, argv[1], &i_dp) || i_dp < 0 || i_dp > 65535)
 		goto bad;
-	if (!double_of(env, argv[2], &c_value))
+	if (!str_of(env, argv[2], &s, &c_text))
 		goto bad;
 	enif_mutex_lock(r_dev->mu);
 	locked = r_dev;
@@ -1896,7 +1918,7 @@ nif_tuya_write_double(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_dev = locked->p;
-	rv = tuya_write_double(c_dev, (uint16_t)i_dp, c_value);
+	rv = tuya_write_number(c_dev, (uint16_t)i_dp, c_text);
 	result = enif_make_int(env, (int)rv);
 	goto done;
 bad:
@@ -2107,9 +2129,9 @@ done:
 	return result;
 }
 
-/* tuya_set_double -- write one number with a fraction */
+/* tuya_set_number -- write one number, given as text */
 static ERL_NIF_TERM
-nif_tuya_set_double(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+nif_tuya_set_number(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
 	struct scratch s = { 0 };
 	struct res *locked = NULL;
@@ -2117,7 +2139,7 @@ nif_tuya_set_double(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	struct res *r_dev;
 	tuya_device_t *c_dev = NULL;
 	int i_dp = 0;
-	double c_value = 0;
+	const char *c_text = NULL;
 	int rv;
 
 	(void)argc;
@@ -2125,7 +2147,7 @@ nif_tuya_set_double(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto bad;
 	if (!enif_get_int(env, argv[1], &i_dp) || i_dp < 0 || i_dp > 65535)
 		goto bad;
-	if (!double_of(env, argv[2], &c_value))
+	if (!str_of(env, argv[2], &s, &c_text))
 		goto bad;
 	enif_mutex_lock(r_dev->mu);
 	locked = r_dev;
@@ -2135,7 +2157,7 @@ nif_tuya_set_double(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_dev = locked->p;
-	rv = tuya_set_double(c_dev, (uint16_t)i_dp, c_value);
+	rv = tuya_set_number(c_dev, (uint16_t)i_dp, c_text);
 	result = enif_make_int(env, (int)rv);
 	goto done;
 bad:
@@ -2622,7 +2644,7 @@ done:
 
 /* ---- Configuration files ---- */
 
-/* tuya_conf_load -- read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
+/* tuya_conf_load -- read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out */
 static ERL_NIF_TERM
 nif_tuya_conf_load(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -2630,13 +2652,19 @@ nif_tuya_conf_load(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	struct res *locked = NULL;
 	ERL_NIF_TERM result;
 	const char *c_path = NULL;
-	tuya_conf_t *rv;
+	tuya_conf_t *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!str_of(env, argv[0], &s, &c_path))
 		goto bad;
-	rv = tuya_conf_load(c_path);
-	result = res_new(env, rt_tuya_conf_t, rv, free_tuya_conf_t);
+	rv = tuya_conf_load(c_path, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = res_new(env, rt_tuya_conf_t, c_out, free_tuya_conf_t);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -2649,7 +2677,7 @@ done:
 	return result;
 }
 
-/* tuya_conf_load_tinytuya -- read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
+/* tuya_conf_load_tinytuya -- read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out */
 static ERL_NIF_TERM
 nif_tuya_conf_load_tinytuya(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -2657,13 +2685,19 @@ nif_tuya_conf_load_tinytuya(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	struct res *locked = NULL;
 	ERL_NIF_TERM result;
 	const char *c_path = NULL;
-	tuya_conf_t *rv;
+	tuya_conf_t *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!str_of(env, argv[0], &s, &c_path))
 		goto bad;
-	rv = tuya_conf_load_tinytuya(c_path);
-	result = res_new(env, rt_tuya_conf_t, rv, free_tuya_conf_t);
+	rv = tuya_conf_load_tinytuya(c_path, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = res_new(env, rt_tuya_conf_t, c_out, free_tuya_conf_t);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -2676,7 +2710,7 @@ done:
 	return result;
 }
 
-/* tuya_conf_error -- why the file was not read, or NULL */
+/* tuya_conf_error -- why the file was not read: the code, and the words into *out */
 static ERL_NIF_TERM
 nif_tuya_conf_error(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -2685,7 +2719,8 @@ nif_tuya_conf_error(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	ERL_NIF_TERM result;
 	struct res *r_conf;
 	tuya_conf_t *c_conf = NULL;
-	const char *rv;
+	const char *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!enif_get_resource(env, argv[0], rt_tuya_conf_t, (void **)&r_conf))
@@ -2698,8 +2733,13 @@ nif_tuya_conf_error(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_conf = locked->p;
-	rv = tuya_conf_error(c_conf);
-	result = str_term(env, rv, 1);
+	rv = tuya_conf_error(c_conf, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out, 0);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -2712,7 +2752,7 @@ done:
 	return result;
 }
 
-/* tuya_conf_get -- the value of KEY in [TABLE] */
+/* tuya_conf_get -- the value of KEY in [TABLE], into *out */
 static ERL_NIF_TERM
 nif_tuya_conf_get(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 {
@@ -2723,7 +2763,8 @@ nif_tuya_conf_get(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	tuya_conf_t *c_conf = NULL;
 	const char *c_table = NULL;
 	const char *c_key = NULL;
-	const char *rv;
+	const char *c_out = NULL;
+	int rv;
 
 	(void)argc;
 	if (!enif_get_resource(env, argv[0], rt_tuya_conf_t, (void **)&r_conf))
@@ -2740,8 +2781,13 @@ nif_tuya_conf_get(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 		goto done;
 	}
 	c_conf = locked->p;
-	rv = tuya_conf_get(c_conf, c_table, c_key);
-	result = str_term(env, rv, 1);
+	rv = tuya_conf_get(c_conf, c_table, c_key, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out, 0);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -2831,13 +2877,13 @@ static ErlNifFunc funcs[] = {
 	{ "tuya_write_bool", 3, nif_tuya_write_bool, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_write_int", 3, nif_tuya_write_int, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_write_str", 3, nif_tuya_write_str, ERL_NIF_DIRTY_JOB_IO_BOUND },
-	{ "tuya_write_double", 3, nif_tuya_write_double, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_write_number", 3, nif_tuya_write_number, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_write_commit", 1, nif_tuya_write_commit, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_write_abort", 1, nif_tuya_write_abort, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_set_bool", 3, nif_tuya_set_bool, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_set_int", 3, nif_tuya_set_int, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_set_str", 3, nif_tuya_set_str, ERL_NIF_DIRTY_JOB_IO_BOUND },
-	{ "tuya_set_double", 3, nif_tuya_set_double, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_set_number", 3, nif_tuya_set_number, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_frame_build", 4, nif_tuya_frame_build, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_frame_decode", 2, nif_tuya_frame_decode, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_send", 2, nif_tuya_send, ERL_NIF_DIRTY_JOB_IO_BOUND },

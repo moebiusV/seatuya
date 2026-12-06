@@ -12,8 +12,14 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
   calls' signatures, no twins.
   - A call that can fail returns TUYA_OK or a negative TUYA_ERR_*
     (tuya_errstr names it, tuya_errno gives a handle's last).
-  - Every string returned belongs to the handle or is static: nothing is
-    the caller's to free, and tuya_free_string is gone.
+  - Every string comes out through a const char ** output and belongs to
+    the handle or is static: nothing is the caller's to free, and
+    tuya_free_string is gone.  The output is always set ("" when there is
+    nothing) and the return value says why, TUYA_ERR_ABSENT being the code
+    for "not set"; no call returns NULL for "absent" (the author,
+    2026-07-24: int status codes, not NULL).  tuya_conf_load and
+    tuya_conf_load_tinytuya return a code and put the handle into an out
+    argument; tuya_conf_error and tuya_conf_get follow the same rule.
   - Handles: tuya_open(&d, id, host, key, "3.5") connects and negotiates;
     tuya_new, tuya_set_credentials and tuya_connect do it a step at a
     time; tuya_free.  The protocol is a string.  tuya_reconnect,
@@ -22,7 +28,8 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
     retries (tuya_set_timeout, tuya_set_retry).
   - Data points: tuya_refresh, then the tuya_dp_* accessors by index, or
     tuya_status_json for the device's answer as it sent it; tuya_ping.
-  - Writes: tuya_set_bool, _int, _str and _double for one data point;
+  - Writes: tuya_set_bool, _int, _str and _number (a number given as JSON
+    text: no floating point crosses the interface) for one data point;
     tuya_write_begin ... tuya_write_commit for several in one frame.
   - Raw frames: tuya_frame_build, tuya_frame_decode, tuya_send, tuya_recv,
     tuya_recv_frame, a wire trace (tuya_set_trace), and the 3.4/3.5
@@ -42,7 +49,7 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
     tuya_build_message, tuya_decode_message, tuya_generate_payload
     (tuya_frame_build, tuya_frame_decode), tuya_receive (tuya_recv_frame),
     tuya_set_value_bool, _int, _string, _float, tuya_turn_on, _off
-    (tuya_set_bool, _int, _str, _double), tuya_status (tuya_refresh),
+    (tuya_set_bool, _int, _str, _number), tuya_status (tuya_refresh),
     tuya_heartbeat (tuya_ping), tuya_free_string, and the constant
     TUYA_RECOMMENDED_BUFSIZE.
   - tuya_set_credentials returns a status code and refuses a local key

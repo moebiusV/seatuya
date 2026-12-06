@@ -34,6 +34,7 @@ local({
   F$TUYA_ERR_DEVICE <- -11L
   F$TUYA_ERR_NOSPACE <- -12L
   F$TUYA_ERR_AGAIN <- -13L
+  F$TUYA_ERR_ABSENT <- -14L
   F$Err <- c(
     OK = 0L,
     ERR_INVAL = -1L,
@@ -48,7 +49,8 @@ local({
     ERR_SESSION = -10L,
     ERR_DEVICE = -11L,
     ERR_NOSPACE = -12L,
-    ERR_AGAIN = -13L
+    ERR_AGAIN = -13L,
+    ERR_ABSENT = -14L
   )
 
   # enum tuya_command
@@ -251,7 +253,7 @@ local({
   F$tuya_protocol_parse <- function(s)
     .Call("seatuya_ffi_tuya_protocol_parse", s)
 
-  # the name of a protocol version, "3.3"
+  # the name of a protocol version, "3.3", into *out
   F$tuya_protocol_name <- function(p)
     .Call("seatuya_ffi_tuya_protocol_name", p)
 
@@ -277,15 +279,15 @@ local({
   F$tuya_set_credentials <- function(dev, device_id, local_key)
     .Call("seatuya_ffi_tuya_set_credentials", dev, device_id, local_key)
 
-  # the device id
+  # the device id, into *out
   F$tuya_device_id <- function(dev)
     .Call("seatuya_ffi_tuya_device_id", dev)
 
-  # the local key
+  # the local key, into *out
   F$tuya_local_key <- function(dev)
     .Call("seatuya_ffi_tuya_local_key", dev)
 
-  # the host it connects to
+  # the host it connects to, into *out
   F$tuya_host <- function(dev)
     .Call("seatuya_ffi_tuya_host", dev)
 
@@ -397,11 +399,11 @@ local({
   F$tuya_dp_int_at <- function(dev, i)
     .Call("seatuya_ffi_tuya_dp_int_at", dev, i)
 
-  # the value at position i as text
+  # the value at position i as text, into *out
   F$tuya_dp_str_at <- function(dev, i)
     .Call("seatuya_ffi_tuya_dp_str_at", dev, i)
 
-  # the data points as the device sent them, JSON
+  # the data points as the device sent them, JSON, into *out
   F$tuya_status_json <- function(dev)
     .Call("seatuya_ffi_tuya_status_json", dev)
 
@@ -423,9 +425,9 @@ local({
   F$tuya_write_str <- function(dev, dp, value)
     .Call("seatuya_ffi_tuya_write_str", dev, dp, value)
 
-  # add a number with a fraction to the batch
-  F$tuya_write_double <- function(dev, dp, value)
-    .Call("seatuya_ffi_tuya_write_double", dev, dp, value)
+  # add a number, given as text, to the batch
+  F$tuya_write_number <- function(dev, dp, text)
+    .Call("seatuya_ffi_tuya_write_number", dev, dp, text)
 
   # send the batch in one frame and keep the answer
   F$tuya_write_commit <- function(dev)
@@ -447,9 +449,9 @@ local({
   F$tuya_set_str <- function(dev, dp, value)
     .Call("seatuya_ffi_tuya_set_str", dev, dp, value)
 
-  # write one number with a fraction
-  F$tuya_set_double <- function(dev, dp, value)
-    .Call("seatuya_ffi_tuya_set_double", dev, dp, value)
+  # write one number, given as text
+  F$tuya_set_number <- function(dev, dp, text)
+    .Call("seatuya_ffi_tuya_set_number", dev, dp, text)
 
   # ---- Raw frames ----
 
@@ -501,19 +503,19 @@ local({
 
   # ---- Configuration files ----
 
-  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
   F$tuya_conf_load <- function(path)
     .Call("seatuya_ffi_tuya_conf_load", path)
 
-  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
   F$tuya_conf_load_tinytuya <- function(path)
     .Call("seatuya_ffi_tuya_conf_load_tinytuya", path)
 
-  # why the file was not read, or NULL
+  # why the file was not read: the code, and the words into *out
   F$tuya_conf_error <- function(conf)
     .Call("seatuya_ffi_tuya_conf_error", conf)
 
-  # the value of KEY in [TABLE]
+  # the value of KEY in [TABLE], into *out
   F$tuya_conf_get <- function(conf, table, key)
     .Call("seatuya_ffi_tuya_conf_get", conf, table, key)
 

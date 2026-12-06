@@ -9,9 +9,11 @@ FAKEDEV=$PWD/fakedev
 export BINDINGS FAKEDEV
 ran=0 bad=0
 
+# ONLY="python rust" runs those languages alone (names as reported)
 lang() {        # NAME TOOL COMMAND...
 	name=$1 tool=$2
 	shift 2
+	case " ${ONLY:-} " in "  "|*" $name "*) ;; *) return ;; esac
 	if ! command -v "$tool" >/dev/null 2>&1; then
 		echo "SKIP: $name ($tool is not installed)"
 		return

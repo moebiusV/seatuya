@@ -27,10 +27,10 @@
 (import LIB "tuya_disconnect")
 (import LIB "tuya_set_device22" "void" "void*" "void*")
 (import LIB "tuya_is_device22")
-(import LIB "tuya_conf_load")
-(import LIB "tuya_conf_load_tinytuya")
-(import LIB "tuya_conf_error")
-(import LIB "tuya_conf_get")
+(import LIB "tuya_conf_load" "int" "char*" "void*")
+(import LIB "tuya_conf_load_tinytuya" "int" "char*" "void*")
+(import LIB "tuya_conf_error" "int" "void*" "void*")
+(import LIB "tuya_conf_get" "int" "void*" "void*" "char*" "void*")
 (import LIB "tuya_conf_free")
 
 ;; the calls imported with their C types: they return int status codes that are negative on failure, which an untyped
@@ -41,14 +41,14 @@
 (import LIB "tuya_errstr" "char*" "int")
 (import LIB "tuya_errno" "int" "void*")
 (import LIB "tuya_protocol_parse" "int" "char*" "void*")
-(import LIB "tuya_protocol_name" "void*" "int")
+(import LIB "tuya_protocol_name" "int" "int" "void*")
 (import LIB "tuya_new" "int" "void*" "char*")
 (import LIB "tuya_open" "int" "void*" "char*" "char*" "char*" "char*")
 (import LIB "tuya_free" "void" "void*")
 (import LIB "tuya_set_protocol" "int" "void*" "char*")
-(import LIB "tuya_device_id" "void*" "void*")
-(import LIB "tuya_local_key" "void*" "void*")
-(import LIB "tuya_host" "void*" "void*")
+(import LIB "tuya_device_id" "int" "void*" "void*")
+(import LIB "tuya_local_key" "int" "void*" "void*")
+(import LIB "tuya_host" "int" "void*" "void*")
 (import LIB "tuya_protocol" "int" "void*")
 (import LIB "tuya_session" "int" "void*")
 (import LIB "tuya_socket" "int" "void*")
@@ -70,19 +70,19 @@
 (import LIB "tuya_dp_id_at" "unsigned short int" "void*" "int")
 (import LIB "tuya_dp_type_at" "int" "void*" "int")
 (import LIB "tuya_dp_int_at" "int" "void*" "int")
-(import LIB "tuya_dp_str_at" "void*" "void*" "int")
-(import LIB "tuya_status_json" "void*" "void*")
+(import LIB "tuya_dp_str_at" "int" "void*" "int" "void*")
+(import LIB "tuya_status_json" "int" "void*" "void*")
 (import LIB "tuya_write_begin" "int" "void*")
 (import LIB "tuya_write_bool" "int" "void*" "unsigned short int" "int")
 (import LIB "tuya_write_int" "int" "void*" "unsigned short int" "int")
 (import LIB "tuya_write_str" "int" "void*" "unsigned short int" "char*")
-(import LIB "tuya_write_double" "int" "void*" "unsigned short int" "double")
+(import LIB "tuya_write_number" "int" "void*" "unsigned short int" "char*")
 (import LIB "tuya_write_commit" "int" "void*")
 (import LIB "tuya_write_abort" "void" "void*")
 (import LIB "tuya_set_bool" "int" "void*" "unsigned short int" "int")
 (import LIB "tuya_set_int" "int" "void*" "unsigned short int" "int")
 (import LIB "tuya_set_str" "int" "void*" "unsigned short int" "char*")
-(import LIB "tuya_set_double" "int" "void*" "unsigned short int" "double")
+(import LIB "tuya_set_number" "int" "void*" "unsigned short int" "char*")
 (import LIB "tuya_frame_build" "int" "void*" "int" "void*" "void*" "int")
 (import LIB "tuya_frame_decode" "int" "void*" "void*" "int")
 (import LIB "tuya_send" "int" "void*" "void*" "int")
@@ -245,6 +245,15 @@
 
 (define (str-or-nil ptr) (if (!= ptr 0) (get-string ptr) nil))
 
+(define (string-out f)
+  "Call F with the address of a pointer cell, as the calls that hand out a
+   string do (const char **out); the string when F returned OK, else nil.
+   The library always sets the cell to a string, \"\" when there is none."
+  (let (cell (dup "\000" 8))
+    (if (= (f (address cell)) OK)
+        (str-or-nil (first (unpack "Lu" cell)))
+        nil)))
+
 (define (protocol-parse name)
   "The protocol for \"3.1\" to \"3.5\" (PROTO_V31 ...), or nil."
   (let (cell (dup "\000" 4))
@@ -252,7 +261,7 @@
 
 (define (protocol-name p)
   "The name of a protocol, \"3.3\", or nil."
-  (str-or-nil (tuya_protocol_name p)))
+  (string-out (fn (cell) (tuya_protocol_name p cell))))
 
 (define (version-of version)
   "VERSION as the library takes it, \"3.3\" (a PROTO_* value is named)."
@@ -279,9 +288,9 @@
   (tuya_free dev))
 
 (define (set-protocol dev version) (tuya_set_protocol dev (version-of version)))
-(define (device-id dev) (str-or-nil (tuya_device_id dev)))
-(define (local-key dev) (str-or-nil (tuya_local_key dev)))
-(define (host dev) (str-or-nil (tuya_host dev)))
+(define (device-id dev) (string-out (fn (cell) (tuya_device_id dev cell))))
+(define (local-key dev) (string-out (fn (cell) (tuya_local_key dev cell))))
+(define (host dev) (string-out (fn (cell) (tuya_host dev cell))))
 (define (protocol dev) (tuya_protocol dev))
 (define (session dev) (tuya_session dev))
 (define (socket dev) (tuya_socket dev))
@@ -321,8 +330,8 @@
 (define (dp-id-at dev i) (tuya_dp_id_at dev i))
 (define (dp-type-at dev i) (tuya_dp_type_at dev i))
 (define (dp-int-at dev i) (tuya_dp_int_at dev i))
-(define (dp-str-at dev i) (str-or-nil (tuya_dp_str_at dev i)))
-(define (status-json dev) (str-or-nil (tuya_status_json dev)))
+(define (dp-str-at dev i) (string-out (fn (cell) (tuya_dp_str_at dev i cell))))
+(define (status-json dev) (string-out (fn (cell) (tuya_status_json dev cell))))
 
 (define (dp-value dev i)
   "The value at position I in its newLISP type: true/nil, an integer, a
@@ -351,19 +360,22 @@
 (define (write-bool dev dp flag) (tuya_write_bool dev dp (if flag 1 0)))
 (define (write-int dev dp n) (tuya_write_int dev dp n))
 (define (write-str dev dp str) (tuya_write_str dev dp str))
-(define (write-double dev dp x) (tuya_write_double dev dp (float x)))
+(define (number-text x)
+  "X as the text of a JSON number: the shortest that reads back as X."
+  (if (integer? x) (string x) (format "%.15g" (float x))))
+(define (write-number dev dp x) (tuya_write_number dev dp (number-text x)))
 (define (write-commit dev) (tuya_write_commit dev))
 (define (write-abort dev) (tuya_write_abort dev))
 (define (set-bool dev dp flag) (tuya_set_bool dev dp (if flag 1 0)))
 (define (set-int dev dp n) (tuya_set_int dev dp n))
 (define (set-str dev dp str) (tuya_set_str dev dp str))
-(define (set-double dev dp x) (tuya_set_double dev dp (float x)))
+(define (set-number dev dp x) (tuya_set_number dev dp (number-text x)))
 
 (define (write-one dev dp value)
   (cond
     ((or (= value true) (nil? value)) (write-bool dev dp value))
     ((string? value) (write-str dev dp value))
-    ((float? value) (write-double dev dp value))
+    ((float? value) (write-number dev dp value))
     ((integer? value) (write-int dev dp value))
     (true ERR_INVAL)))
 
@@ -442,21 +454,22 @@
 
 (define (conf-load path)
   "Read seatuya.conf (TOML) at PATH; returns a handle for conf-get, conf-error, conf-free."
-  (tuya_conf_load path))
+  (handle-out (fn (cell) (tuya_conf_load path cell) OK)))
 
 (define (conf-load-tinytuya path)
   "Read tinytuya.json at PATH; returns a handle as conf-load does."
-  (tuya_conf_load_tinytuya path))
+  (handle-out (fn (cell) (tuya_conf_load_tinytuya path cell) OK)))
 
 (define (conf-error conf)
   "nil when the file was read, else \"FILE:LINE:COL: why\"."
-  (let (ptr (tuya_conf_error conf))
-    (if (!= ptr 0) (get-string ptr) nil)))
+  (let (cell (dup "\000" 8))
+    (tuya_conf_error conf (address cell))   ; the words, "" when the file was read
+    (let (why (str-or-nil (first (unpack "Lu" cell))))
+      (if (and why (!= why "")) why nil))))
 
 (define (conf-get conf table key)
   "The value of KEY in [TABLE] (TABLE nil for tinytuya.json), or nil."
-  (let (ptr (tuya_conf_get conf (or table 0) key))
-    (if (!= ptr 0) (get-string ptr) nil)))
+  (string-out (fn (cell) (tuya_conf_get conf (or table 0) key cell))))
 
 (define (conf-free conf)
   "Free a handle from conf-load or conf-load-tinytuya."

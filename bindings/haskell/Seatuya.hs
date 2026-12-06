@@ -217,14 +217,14 @@ disconnect :: Device -> IO ()
 disconnect d = withHandle d F.tuya_disconnect
 
 deviceId :: Device -> IO String
-deviceId d = withHandle d $ fmap (fromMaybe "") . F.tuya_device_id
+deviceId d = withHandle d $ fmap snd . F.tuya_device_id
 
 host :: Device -> IO String
-host d = withHandle d $ fmap (fromMaybe "") . F.tuya_host
+host d = withHandle d $ fmap snd . F.tuya_host
 
 -- | The protocol's name, "3.5".
 protocol :: Device -> IO String
-protocol d = withHandle d $ \h -> F.tuya_protocol h >>= fmap (fromMaybe "") . F.tuya_protocol_name
+protocol d = withHandle d $ \h -> F.tuya_protocol h >>= fmap snd . F.tuya_protocol_name
 
 -- | The session's state, a TUYA_SESSION_* value.
 session :: Device -> IO Int
@@ -249,7 +249,7 @@ valueAt h i = do
     F.TUYA_VAL_JSON -> Just . VJson <$> str
     _ -> return Nothing
   where
-    str = fromMaybe "" <$> F.tuya_dp_str_at h i
+    str = snd <$> F.tuya_dp_str_at h i
     number s = case reads s of
       [(x, "")] -> VNumber x
       _ -> VJson s
@@ -289,7 +289,9 @@ write d m = withHandle d $ \h -> do
   where
     one h dp (VBool b) = F.tuya_write_bool h dp (if b then 1 else 0)
     one h dp (VInt i) = F.tuya_write_int h dp i
-    one h dp (VNumber x) = F.tuya_write_double h dp x
+    one h dp (VNumber x)
+      | isNaN x || isInfinite x = return F.TUYA_ERR_INVAL
+      | otherwise = F.tuya_write_number h dp (show x)
     one h dp (VStr s) = F.tuya_write_str h dp s
     one h dp (VJson s) = F.tuya_write_str h dp s
 
@@ -299,7 +301,9 @@ ping d = withHandle d $ check_ "ping" . F.tuya_ping
 
 -- | The last answer as the device sent it.
 statusJson :: Device -> IO (Maybe String)
-statusJson d = withHandle d F.tuya_status_json
+statusJson d = withHandle d $ \h -> do
+  (rc, s) <- F.tuya_status_json h
+  return (if rc == F.TUYA_OK then Just s else Nothing)
 
 -- frames and bytes (the lower layers)
 
@@ -352,14 +356,14 @@ trace d mf = withHandle d $ \h -> do
 -- 'closeConfig' or by the GC.
 newtype Config = Config (IORef (Maybe (ForeignPtr F.Conf)))
 
-loadWith :: (String -> IO (Ptr F.Conf)) -> Maybe FilePath -> IO Config
+loadWith :: (String -> IO (Int, Ptr F.Conf)) -> Maybe FilePath -> IO Config
 loadWith loader path = do
-  p <- loader (fromMaybe "" path)
+  (_, p) <- loader (fromMaybe "" path)
   when (p == nullPtr) $
     throwIO (SeatuyaError F.TUYA_ERR_NOMEM "seatuya.conf" "no memory for the configuration")
-  e <- F.tuya_conf_error p
-  case e of
-    Just m | not (null m) -> do
+  (ec, m) <- F.tuya_conf_error p
+  case () of
+    _ | ec /= F.TUYA_OK || not (null m) -> do
       F.tuya_conf_free p
       throwIO (SeatuyaError F.TUYA_ERR_INVAL "seatuya.conf" m)
     _ -> do
@@ -381,7 +385,9 @@ configGet (Config r) table key = do
   c <- readIORef r
   case c of
     Nothing -> return Nothing
-    Just fp -> withForeignPtr fp $ \p -> F.tuya_conf_get p table key
+    Just fp -> withForeignPtr fp $ \p -> do
+      (rc, v) <- F.tuya_conf_get p table key
+      return (if rc == F.TUYA_OK then Just v else Nothing)
 
 -- | Frees it; it may be called more than once.
 closeConfig :: Config -> IO ()

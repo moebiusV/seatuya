@@ -417,6 +417,10 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 				puts_(o, ", ");
 			sep = 1;
 			pointee(pt, sizeof pt, ar->type);
+			if (strcmp(pt, "const char *") == 0) {
+				putv(o, "C.GoString(_", ar->name, ")", NULL);
+				continue;
+			}
 			go_only(o, a, pt);
 			if (strchr(pt, '*'))
 				putv(o, "(unsafe.Pointer(_", ar->name, "))", NULL);

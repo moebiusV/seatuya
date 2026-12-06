@@ -50,6 +50,7 @@ public enum SeatuyaFFI {
     public static let TUYA_ERR_DEVICE: Int32 = -11
     public static let TUYA_ERR_NOSPACE: Int32 = -12
     public static let TUYA_ERR_AGAIN: Int32 = -13
+    public static let TUYA_ERR_ABSENT: Int32 = -14
 
     /// enum tuya_err
     public enum Err: Int32, Sendable {
@@ -67,6 +68,7 @@ public enum SeatuyaFFI {
         case errDevice = -11
         case errNospace = -12
         case errAgain = -13
+        case errAbsent = -14
     }
 
     // enum tuya_command
@@ -302,10 +304,11 @@ public enum SeatuyaFFI {
         return (r, Int32(truncatingIfNeeded: _out.rawValue))
     }
 
-    /// the name of a protocol version, "3.3"
-    public static func tuya_protocol_name(_ p: Int32) -> String? {
-        let r = _string(CSeatuya.tuya_protocol_name(.init(rawValue: .init(truncatingIfNeeded: p))))
-        return r
+    /// the name of a protocol version, "3.3", into *out
+    public static func tuya_protocol_name(_ p: Int32) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_protocol_name(.init(rawValue: .init(truncatingIfNeeded: p)), &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
     }
 
     // MARK: - Handles
@@ -341,22 +344,25 @@ public enum SeatuyaFFI {
         return r
     }
 
-    /// the device id
-    public static func tuya_device_id(_ dev: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_device_id(dev))
-        return r
+    /// the device id, into *out
+    public static func tuya_device_id(_ dev: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_device_id(dev, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
     }
 
-    /// the local key
-    public static func tuya_local_key(_ dev: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_local_key(dev))
-        return r
+    /// the local key, into *out
+    public static func tuya_local_key(_ dev: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_local_key(dev, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
     }
 
-    /// the host it connects to
-    public static func tuya_host(_ dev: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_host(dev))
-        return r
+    /// the host it connects to, into *out
+    public static func tuya_host(_ dev: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_host(dev, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
     }
 
     /// the protocol version
@@ -517,16 +523,18 @@ public enum SeatuyaFFI {
         return r
     }
 
-    /// the value at position i as text
-    public static func tuya_dp_str_at(_ dev: OpaquePointer, _ i: Int32) -> String? {
-        let r = _string(CSeatuya.tuya_dp_str_at(dev, i))
-        return r
+    /// the value at position i as text, into *out
+    public static func tuya_dp_str_at(_ dev: OpaquePointer, _ i: Int32) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_dp_str_at(dev, i, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
     }
 
-    /// the data points as the device sent them, JSON
-    public static func tuya_status_json(_ dev: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_status_json(dev))
-        return r
+    /// the data points as the device sent them, JSON, into *out
+    public static func tuya_status_json(_ dev: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_status_json(dev, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
     }
 
     // MARK: - Writing data points
@@ -555,9 +563,9 @@ public enum SeatuyaFFI {
         return r
     }
 
-    /// add a number with a fraction to the batch
-    public static func tuya_write_double(_ dev: OpaquePointer, _ dp: UInt16, _ value: Double) -> Int32 {
-        let r = CSeatuya.tuya_write_double(dev, dp, value)
+    /// add a number, given as text, to the batch
+    public static func tuya_write_number(_ dev: OpaquePointer, _ dp: UInt16, _ text: String?) -> Int32 {
+        let r = CSeatuya.tuya_write_number(dev, dp, text)
         return r
     }
 
@@ -590,9 +598,9 @@ public enum SeatuyaFFI {
         return r
     }
 
-    /// write one number with a fraction
-    public static func tuya_set_double(_ dev: OpaquePointer, _ dp: UInt16, _ value: Double) -> Int32 {
-        let r = CSeatuya.tuya_set_double(dev, dp, value)
+    /// write one number, given as text
+    public static func tuya_set_number(_ dev: OpaquePointer, _ dp: UInt16, _ text: String?) -> Int32 {
+        let r = CSeatuya.tuya_set_number(dev, dp, text)
         return r
     }
 
@@ -687,28 +695,32 @@ public enum SeatuyaFFI {
 
     // MARK: - Configuration files
 
-    /// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
-    public static func tuya_conf_load(_ path: String?) -> OpaquePointer? {
-        let r = CSeatuya.tuya_conf_load(path)
-        return r
+    /// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+    public static func tuya_conf_load(_ path: String?) -> (Int32, OpaquePointer?) {
+        var _out: OpaquePointer? = nil
+        let r = CSeatuya.tuya_conf_load(path, &_out)
+        return (r, _out)
     }
 
-    /// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
-    public static func tuya_conf_load_tinytuya(_ path: String?) -> OpaquePointer? {
-        let r = CSeatuya.tuya_conf_load_tinytuya(path)
-        return r
+    /// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+    public static func tuya_conf_load_tinytuya(_ path: String?) -> (Int32, OpaquePointer?) {
+        var _out: OpaquePointer? = nil
+        let r = CSeatuya.tuya_conf_load_tinytuya(path, &_out)
+        return (r, _out)
     }
 
-    /// why the file was not read, or NULL
-    public static func tuya_conf_error(_ conf: OpaquePointer) -> String? {
-        let r = _string(CSeatuya.tuya_conf_error(conf))
-        return r
+    /// why the file was not read: the code, and the words into *out
+    public static func tuya_conf_error(_ conf: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_conf_error(conf, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
     }
 
-    /// the value of KEY in [TABLE]
-    public static func tuya_conf_get(_ conf: OpaquePointer, _ table: String?, _ key: String?) -> String? {
-        let r = _string(CSeatuya.tuya_conf_get(conf, table, key))
-        return r
+    /// the value of KEY in [TABLE], into *out
+    public static func tuya_conf_get(_ conf: OpaquePointer, _ table: String?, _ key: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_conf_get(conf, table, key, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
     }
 
     /// free the handle

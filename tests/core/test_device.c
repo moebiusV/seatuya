@@ -35,6 +35,23 @@ static void ck_int(const char *n, long g, long w)
 	else printf("  ok   %-40s %ld\n", n, g);
 }
 
+/* a string getter's text, "" when it gave a code */
+static const char *str_of(int (*get)(const tuya_device_t *, const char **),
+    const tuya_device_t *d)
+{
+	const char *s = NULL;
+
+	get(d, &s);
+	return s;
+}
+static const char *dp_text(const tuya_device_t *d, int i)
+{
+	const char *s = NULL;
+
+	tuya_dp_str_at(d, i, &s);
+	return s;
+}
+
 static const char *KEY = "0123456789abcdef";
 static const char *DEV = "bfa1b2c3d4e5f60718293a";
 
@@ -117,8 +134,13 @@ int main(void)
 	ck_int("short key refused",
 	       tuya_set_credentials(d, DEV, "short"), TUYA_ERR_INVAL);
 	ck_int("credentials", tuya_set_credentials(d, DEV, KEY), TUYA_OK);
-	ck("device id readback", !strcmp(tuya_device_id(d), DEV));
-	ck("host unset before connect", tuya_host(d) == NULL);
+	ck("device id readback", !strcmp(str_of(tuya_device_id, d), DEV));
+	{
+		const char *h = NULL;
+
+		ck_int("host unset before connect", tuya_host(d, &h), TUYA_ERR_ABSENT);
+		ck("and is \"\"", h && !*h);
+	}
 	ck_int("fd is -1 before connect", (long)tuya_fd(d), -1L);
 	ck_int("refresh without connection",
 	       tuya_refresh(d), TUYA_ERR_STATE);
@@ -130,7 +152,7 @@ int main(void)
 	ck_int("3.22 refused: not a wire version",
 	       tuya_protocol_parse("3.22", &p), TUYA_ERR_INVAL);
 	ck_int("parse junk", tuya_protocol_parse("9.9", &p), TUYA_ERR_INVAL);
-	ck("name round trip", !strcmp(tuya_protocol_name(TUYA_PROTO_V35), "3.5"));
+	ck("name round trip", !strcmp(({ const char *n = NULL; tuya_protocol_name(TUYA_PROTO_V35, &n); n; }), "3.5"));
 	ck("errstr never null", tuya_errstr(-999) != NULL);
 	ck("crypto error names the likely cause",
 	   strstr(tuya_errstr(TUYA_ERR_CRYPTO), "local key") != NULL);
@@ -146,13 +168,18 @@ int main(void)
 		ck_int("dp 2 is int", tuya_dp_type_at(d, 1), TUYA_VAL_INT);
 		ck_int("dp 2 value", tuya_dp_int_at(d, 1), 580);
 		ck_int("dp 101 is string", tuya_dp_type_at(d, 2), TUYA_VAL_STR);
-		ck("dp 101 value", !strcmp(tuya_dp_str_at(d, 2), "auto"));
+		ck("dp 101 value", !strcmp(dp_text(d, 2), "auto"));
 		ck_int("lookup by id", tuya_dp_index(d, 107), 3);
 		ck_int("missing id", tuya_dp_index(d, 999), -1);
 		ck_int("out of range id", (long)tuya_dp_id_at(d, 99), 0L);
 		ck_int("out of range type", tuya_dp_type_at(d, 99), TUYA_VAL_NONE);
-		ck("out of range str", tuya_dp_str_at(d, 99) == NULL);
-		ck("status_json available", tuya_status_json(d) != NULL);
+		{
+			const char *o = NULL;
+
+			ck_int("out of range str", tuya_dp_str_at(d, 99, &o), TUYA_ERR_INVAL);
+			ck("and is \"\"", o && !*o);
+		}
+		ck_int("status_json available", ({ const char *j; tuya_status_json(d, &j); }), TUYA_OK);
 	}
 
 	printf("\nnumbers that are not a whole int32 keep their text\n");
@@ -163,15 +190,15 @@ int main(void)
 		ck_int("decode", tuya_frame_decode(d, f, n), TUYA_OK);
 		ck_int("count", tuya_dp_count(d), 5);
 		ck_int("2.5 is a number", tuya_dp_type_at(d, 0), TUYA_VAL_NUMBER);
-		ck("2.5 as written", !strcmp(tuya_dp_str_at(d, 0), "2.5"));
+		ck("2.5 as written", !strcmp(dp_text(d, 0), "2.5"));
 		ck_int("2.5 has no int", tuya_dp_int_at(d, 0), 0);
 		ck_int("3000000000 is a number", tuya_dp_type_at(d, 1), TUYA_VAL_NUMBER);
-		ck("3000000000 as written", !strcmp(tuya_dp_str_at(d, 1), "3000000000"));
+		ck("3000000000 as written", !strcmp(dp_text(d, 1), "3000000000"));
 		ck_int("INT32_MIN is an int", tuya_dp_type_at(d, 2), TUYA_VAL_INT);
 		ck_int("INT32_MIN", tuya_dp_int_at(d, 2), INT32_MIN);
 		ck_int("1e3 is a number", tuya_dp_type_at(d, 3), TUYA_VAL_NUMBER);
 		ck_int("-7 is an int", tuya_dp_int_at(d, 4), -7);
-		ck("-7 as text", !strcmp(tuya_dp_str_at(d, 4), "-7"));
+		ck("-7 as text", !strcmp(dp_text(d, 4), "-7"));
 	}
 
 	printf("\nnested dps (device22 style reply)\n");
@@ -455,7 +482,7 @@ int main(void)
 			{
 				char reply[256];
 				snprintf(reply, sizeof reply, "{\"dps\":{\"6\":%s}}",
-				         rl > 0 && strstr(req, "{\"6\":2.5,\"7\":-0.001,\"8\":1.23457e+08}")
+				         rl > 0 && strstr(req, "{\"6\":2.5,\"7\":-0.001,\"8\":123456789,\"10\":1e-3}")
 				         ? "true" : "false");
 				n = dev_response(reply, 0, outb);
 				send(c, outb, (size_t)n, 0);
@@ -523,11 +550,16 @@ int main(void)
 				got = setlocale(LC_NUMERIC, comma[k]);
 			printf("  (numbers written under %s)\n", got ? got : "the C locale");
 			tuya_write_begin(d);
-			ck_int("write 2.5", tuya_write_double(d, 6, 2.5), TUYA_OK);
-			ck_int("write -0.001", tuya_write_double(d, 7, -0.001), TUYA_OK);
-			ck_int("write 123456789, %g's six digits", tuya_write_double(d, 8, 123456789.0), TUYA_OK);
-			ck_int("inf refused", tuya_write_double(d, 9, HUGE_VAL), TUYA_ERR_INVAL);
-			ck_int("nan refused", tuya_write_double(d, 9, NAN), TUYA_ERR_INVAL);
+			ck_int("write 2.5", tuya_write_number(d, 6, "2.5"), TUYA_OK);
+			ck_int("write -0.001", tuya_write_number(d, 7, "-0.001"), TUYA_OK);
+			ck_int("write 123456789, every digit", tuya_write_number(d, 8, "123456789"), TUYA_OK);
+			ck_int("write 1e-3", tuya_write_number(d, 10, "1e-3"), TUYA_OK);
+			ck_int("inf refused", tuya_write_number(d, 9, "inf"), TUYA_ERR_INVAL);
+			ck_int("nan refused", tuya_write_number(d, 9, "nan"), TUYA_ERR_INVAL);
+			ck_int("a comma refused", tuya_write_number(d, 9, "2,5"), TUYA_ERR_INVAL);
+			ck_int("empty refused", tuya_write_number(d, 9, ""), TUYA_ERR_INVAL);
+			ck_int("a leading zero refused", tuya_write_number(d, 9, "012"), TUYA_ERR_INVAL);
+			ck_int("a bare point refused", tuya_write_number(d, 9, "2."), TUYA_ERR_INVAL);
 			ck_int("commit", tuya_write_commit(d), TUYA_OK);
 			ck_int("the device read them as JSON numbers, with points",
 			       tuya_dp_int_at(d, 0), 1);
@@ -537,7 +569,7 @@ int main(void)
 		ck_int("a write answered by the ack alone succeeds",
 		       tuya_set_int(d, 2, 580), TUYA_OK);
 		ck_int("and reports nothing", tuya_dp_count(d), 0);
-		ck("with an empty answer", tuya_status_json(d) == NULL);
+		ck_int("with an empty answer", ({ const char *j; tuya_status_json(d, &j); }), TUYA_ERR_ABSENT);
 
 		tuya_disconnect(d);
 		ck_int("fd gone after disconnect", (long)tuya_fd(d), -1L);

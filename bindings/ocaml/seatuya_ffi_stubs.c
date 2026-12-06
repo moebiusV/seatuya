@@ -246,15 +246,20 @@ seatuya_ffi_tuya_protocol_parse(value v_s)
 	CAMLreturn(res);
 }
 
-/* the name of a protocol version, "3.3" */
+/* the name of a protocol version, "3.3", into *out */
 CAMLprim value
 seatuya_ffi_tuya_protocol_name(value v_p)
 {
 	CAMLparam1(v_p);
 	CAMLlocal3(res, ov, sv);
 	enum tuya_protocol c_p = (enum tuya_protocol)Long_val(v_p);
-	const char *rv = tuya_protocol_name(c_p);
-	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	const char *c_out = NULL;
+	int rv = tuya_protocol_name(c_p, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
@@ -355,39 +360,54 @@ seatuya_ffi_tuya_set_credentials(value v_dev, value v_device_id, value v_local_k
 	CAMLreturn(res);
 }
 
-/* the device id */
+/* the device id, into *out */
 CAMLprim value
 seatuya_ffi_tuya_device_id(value v_dev)
 {
 	CAMLparam1(v_dev);
 	CAMLlocal3(res, ov, sv);
 	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
-	const char *rv = tuya_device_id(c_dev);
-	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	const char *c_out = NULL;
+	int rv = tuya_device_id(c_dev, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
-/* the local key */
+/* the local key, into *out */
 CAMLprim value
 seatuya_ffi_tuya_local_key(value v_dev)
 {
 	CAMLparam1(v_dev);
 	CAMLlocal3(res, ov, sv);
 	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
-	const char *rv = tuya_local_key(c_dev);
-	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	const char *c_out = NULL;
+	int rv = tuya_local_key(c_dev, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
-/* the host it connects to */
+/* the host it connects to, into *out */
 CAMLprim value
 seatuya_ffi_tuya_host(value v_dev)
 {
 	CAMLparam1(v_dev);
 	CAMLlocal3(res, ov, sv);
 	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
-	const char *rv = tuya_host(c_dev);
-	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	const char *c_out = NULL;
+	int rv = tuya_host(c_dev, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
@@ -718,7 +738,7 @@ seatuya_ffi_tuya_dp_int_at(value v_dev, value v_i)
 	CAMLreturn(res);
 }
 
-/* the value at position i as text */
+/* the value at position i as text, into *out */
 CAMLprim value
 seatuya_ffi_tuya_dp_str_at(value v_dev, value v_i)
 {
@@ -726,20 +746,30 @@ seatuya_ffi_tuya_dp_str_at(value v_dev, value v_i)
 	CAMLlocal3(res, ov, sv);
 	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
 	int c_i = (int)Long_val(v_i);
-	const char *rv = tuya_dp_str_at(c_dev, c_i);
-	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	const char *c_out = NULL;
+	int rv = tuya_dp_str_at(c_dev, c_i, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
-/* the data points as the device sent them, JSON */
+/* the data points as the device sent them, JSON, into *out */
 CAMLprim value
 seatuya_ffi_tuya_status_json(value v_dev)
 {
 	CAMLparam1(v_dev);
 	CAMLlocal3(res, ov, sv);
 	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
-	const char *rv = tuya_status_json(c_dev);
-	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	const char *c_out = NULL;
+	int rv = tuya_status_json(c_dev, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
@@ -801,16 +831,18 @@ seatuya_ffi_tuya_write_str(value v_dev, value v_dp, value v_value)
 	CAMLreturn(res);
 }
 
-/* add a number with a fraction to the batch */
+/* add a number, given as text, to the batch */
 CAMLprim value
-seatuya_ffi_tuya_write_double(value v_dev, value v_dp, value v_value)
+seatuya_ffi_tuya_write_number(value v_dev, value v_dp, value v_text)
 {
-	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLparam3(v_dev, v_dp, v_text);
 	CAMLlocal3(res, ov, sv);
 	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
 	uint16_t c_dp = (uint16_t)Long_val(v_dp);
-	double c_value = Double_val(v_value);
-	int rv = tuya_write_double(c_dev, c_dp, c_value);
+	char *c_text = str_dup(v_text);
+	int rv = tuya_write_number(c_dev, c_dp, c_text);
+	if (c_text)
+		caml_stat_free(c_text);
 	res = Val_long((long)rv);
 	CAMLreturn(res);
 }
@@ -883,16 +915,18 @@ seatuya_ffi_tuya_set_str(value v_dev, value v_dp, value v_value)
 	CAMLreturn(res);
 }
 
-/* write one number with a fraction */
+/* write one number, given as text */
 CAMLprim value
-seatuya_ffi_tuya_set_double(value v_dev, value v_dp, value v_value)
+seatuya_ffi_tuya_set_number(value v_dev, value v_dp, value v_text)
 {
-	CAMLparam3(v_dev, v_dp, v_value);
+	CAMLparam3(v_dev, v_dp, v_text);
 	CAMLlocal3(res, ov, sv);
 	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
 	uint16_t c_dp = (uint16_t)Long_val(v_dp);
-	double c_value = Double_val(v_value);
-	int rv = tuya_set_double(c_dev, c_dp, c_value);
+	char *c_text = str_dup(v_text);
+	int rv = tuya_set_number(c_dev, c_dp, c_text);
+	if (c_text)
+		caml_stat_free(c_text);
 	res = Val_long((long)rv);
 	CAMLreturn(res);
 }
@@ -1081,47 +1115,62 @@ seatuya_ffi_tuya_session_end(value v_dev, value v_in)
 
 /* ---- Configuration files ---- */
 
-/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
+/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out */
 CAMLprim value
 seatuya_ffi_tuya_conf_load(value v_path)
 {
 	CAMLparam1(v_path);
 	CAMLlocal3(res, ov, sv);
 	char *c_path = str_dup(v_path);
-	tuya_conf_t *rv = tuya_conf_load(c_path);
+	tuya_conf_t *c_out = NULL;
+	int rv = tuya_conf_load(c_path, &c_out);
 	if (c_path)
 		caml_stat_free(c_path);
-	res = wrap_tuya_conf_t(rv);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = wrap_tuya_conf_t(c_out);
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
-/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
+/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out */
 CAMLprim value
 seatuya_ffi_tuya_conf_load_tinytuya(value v_path)
 {
 	CAMLparam1(v_path);
 	CAMLlocal3(res, ov, sv);
 	char *c_path = str_dup(v_path);
-	tuya_conf_t *rv = tuya_conf_load_tinytuya(c_path);
+	tuya_conf_t *c_out = NULL;
+	int rv = tuya_conf_load_tinytuya(c_path, &c_out);
 	if (c_path)
 		caml_stat_free(c_path);
-	res = wrap_tuya_conf_t(rv);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = wrap_tuya_conf_t(c_out);
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
-/* why the file was not read, or NULL */
+/* why the file was not read: the code, and the words into *out */
 CAMLprim value
 seatuya_ffi_tuya_conf_error(value v_conf)
 {
 	CAMLparam1(v_conf);
 	CAMLlocal3(res, ov, sv);
 	tuya_conf_t *c_conf = ptr_of(v_conf, "tuya_conf_t");
-	const char *rv = tuya_conf_error(c_conf);
-	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	const char *c_out = NULL;
+	int rv = tuya_conf_error(c_conf, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 
-/* the value of KEY in [TABLE] */
+/* the value of KEY in [TABLE], into *out */
 CAMLprim value
 seatuya_ffi_tuya_conf_get(value v_conf, value v_table, value v_key)
 {
@@ -1130,12 +1179,17 @@ seatuya_ffi_tuya_conf_get(value v_conf, value v_table, value v_key)
 	tuya_conf_t *c_conf = ptr_of(v_conf, "tuya_conf_t");
 	char *c_table = str_dup(v_table);
 	char *c_key = str_dup(v_key);
-	const char *rv = tuya_conf_get(c_conf, c_table, c_key);
+	const char *c_out = NULL;
+	int rv = tuya_conf_get(c_conf, c_table, c_key, &c_out);
 	if (c_table)
 		caml_stat_free(c_table);
 	if (c_key)
 		caml_stat_free(c_key);
-	res = rv ? caml_alloc_some(caml_copy_string(rv)) : Val_none;
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
 

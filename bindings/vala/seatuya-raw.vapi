@@ -39,6 +39,8 @@ namespace Seatuya.Raw {
 	public const int TUYA_ERR_NOSPACE;
 	[CCode (cname = "TUYA_ERR_AGAIN")]
 	public const int TUYA_ERR_AGAIN;
+	[CCode (cname = "TUYA_ERR_ABSENT")]
+	public const int TUYA_ERR_ABSENT;
 	[CCode (cname = "TUYA_CMD_UDP")]
 	public const int TUYA_CMD_UDP;
 	[CCode (cname = "TUYA_CMD_AP_CONFIG")]
@@ -225,9 +227,9 @@ namespace Seatuya.Raw {
 	[CCode (cname = "tuya_protocol_parse")]
 	public int protocol_parse(string? s, int* @out);
 
-	/* the name of a protocol version, "3.3" */
+	/* the name of a protocol version, "3.3", into *out */
 	[CCode (cname = "tuya_protocol_name")]
-	public unowned string? protocol_name(int p);
+	public int protocol_name(int p, char** @out);
 
 	/* ---- Handles ---- */
 
@@ -251,17 +253,17 @@ namespace Seatuya.Raw {
 	[CCode (cname = "tuya_set_credentials")]
 	public int set_credentials(DeviceT* dev, string? device_id, string? local_key);
 
-	/* the device id */
+	/* the device id, into *out */
 	[CCode (cname = "tuya_device_id")]
-	public unowned string? device_id(DeviceT* dev);
+	public int device_id(DeviceT* dev, char** @out);
 
-	/* the local key */
+	/* the local key, into *out */
 	[CCode (cname = "tuya_local_key")]
-	public unowned string? local_key(DeviceT* dev);
+	public int local_key(DeviceT* dev, char** @out);
 
-	/* the host it connects to */
+	/* the host it connects to, into *out */
 	[CCode (cname = "tuya_host")]
-	public unowned string? host(DeviceT* dev);
+	public int host(DeviceT* dev, char** @out);
 
 	/* the protocol version */
 	[CCode (cname = "tuya_protocol")]
@@ -371,13 +373,13 @@ namespace Seatuya.Raw {
 	[CCode (cname = "tuya_dp_int_at")]
 	public int dp_int_at(DeviceT* dev, int i);
 
-	/* the value at position i as text */
+	/* the value at position i as text, into *out */
 	[CCode (cname = "tuya_dp_str_at")]
-	public unowned string? dp_str_at(DeviceT* dev, int i);
+	public int dp_str_at(DeviceT* dev, int i, char** @out);
 
-	/* the data points as the device sent them, JSON */
+	/* the data points as the device sent them, JSON, into *out */
 	[CCode (cname = "tuya_status_json")]
-	public unowned string? status_json(DeviceT* dev);
+	public int status_json(DeviceT* dev, char** @out);
 
 	/* ---- Writing data points ---- */
 
@@ -397,9 +399,9 @@ namespace Seatuya.Raw {
 	[CCode (cname = "tuya_write_str")]
 	public int write_str(DeviceT* dev, uint16 dp, string? @value);
 
-	/* add a number with a fraction to the batch */
-	[CCode (cname = "tuya_write_double")]
-	public int write_double(DeviceT* dev, uint16 dp, double @value);
+	/* add a number, given as text, to the batch */
+	[CCode (cname = "tuya_write_number")]
+	public int write_number(DeviceT* dev, uint16 dp, string? text);
 
 	/* send the batch in one frame and keep the answer */
 	[CCode (cname = "tuya_write_commit")]
@@ -421,9 +423,9 @@ namespace Seatuya.Raw {
 	[CCode (cname = "tuya_set_str")]
 	public int set_str(DeviceT* dev, uint16 dp, string? @value);
 
-	/* write one number with a fraction */
-	[CCode (cname = "tuya_set_double")]
-	public int set_double(DeviceT* dev, uint16 dp, double @value);
+	/* write one number, given as text */
+	[CCode (cname = "tuya_set_number")]
+	public int set_number(DeviceT* dev, uint16 dp, string? text);
 
 	/* ---- Raw frames ---- */
 
@@ -484,21 +486,21 @@ namespace Seatuya.Raw {
 	public struct ConfT {
 	}
 
-	/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
+	/* read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out */
 	[CCode (cname = "tuya_conf_load")]
-	public ConfT* conf_load(string? path);
+	public int conf_load(string? path, ConfT** @out);
 
-	/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
+	/* read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out */
 	[CCode (cname = "tuya_conf_load_tinytuya")]
-	public ConfT* conf_load_tinytuya(string? path);
+	public int conf_load_tinytuya(string? path, ConfT** @out);
 
-	/* why the file was not read, or NULL */
+	/* why the file was not read: the code, and the words into *out */
 	[CCode (cname = "tuya_conf_error")]
-	public unowned string? conf_error(ConfT* conf);
+	public int conf_error(ConfT* conf, char** @out);
 
-	/* the value of KEY in [TABLE] */
+	/* the value of KEY in [TABLE], into *out */
 	[CCode (cname = "tuya_conf_get")]
-	public unowned string? conf_get(ConfT* conf, string? table, string? key);
+	public int conf_get(ConfT* conf, string? table, string? key, char** @out);
 
 	/* free the handle */
 	[CCode (cname = "tuya_conf_free")]

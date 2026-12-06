@@ -42,6 +42,28 @@ class SeatuyaException extends \RuntimeException
     }
 }
 
+/**
+ * a getter's [code, CData] as a string, or null when it holds nothing
+ * @param array{0:int,1:mixed} $got
+ */
+function text(array $got): ?string
+{
+    [$rc, $out] = $got;
+    if ($rc !== 0 || $out === null) {
+        return null;
+    }
+    return \is_string($out) ? $out : \FFI::string($out);
+}
+
+/** a float as a JSON number: the shortest text that round-trips, a point in every locale; the non-finite are refused */
+function numberText(float $v): string
+{
+    if (!is_finite($v)) {
+        throw new SeatuyaException(F::TUYA_ERR_INVAL, 'number');
+    }
+    return json_encode($v, JSON_THROW_ON_ERROR);
+}
+
 /** seatuya.conf (seatuya.conf(5)), or a tinytuya.json */
 final class Config
 {
@@ -50,15 +72,19 @@ final class Config
     /** read PATH (null: the usual place) */
     public function __construct(?string $path = null, bool $tinytuya = false)
     {
-        $c = $tinytuya ? F::tuya_conf_load_tinytuya($path) : F::tuya_conf_load($path);
+        [$rc, $c] = $tinytuya ? F::tuya_conf_load_tinytuya($path) : F::tuya_conf_load($path);
         if ($c === null) {
             throw new \RuntimeException('seatuya: no memory for the configuration');
         }
         $this->c = $c;
-        $err = F::tuya_conf_error($c);
-        if ($err !== null) {
-            $this->close();
-            throw new \RuntimeException($err);
+        if ($rc !== 0) {
+            // the code and the words: the words are the error here
+            [, $words] = F::tuya_conf_error($c);
+            $err = $words === null ? '' : (\is_string($words) ? $words : \FFI::string($words));
+            if ($err !== '') {
+                $this->close();
+                throw new \RuntimeException($err);
+            }
         }
     }
 
@@ -75,7 +101,7 @@ final class Config
     /** KEY in [TABLE] (null: tinytuya.json's top level), or null */
     public function get(?string $table, string $key): ?string
     {
-        return $this->c === null ? null : F::tuya_conf_get($this->c, $table, $key);
+        return $this->c === null ? null : text(F::tuya_conf_get($this->c, $table, $key));
     }
 
     public function close(): void
@@ -124,7 +150,7 @@ final class Device implements \ArrayAccess
         ?int $timeoutMs = null,
         bool $connect = true
     ) {
-        [$rc, $h] = F::tuya_new(F::tuya_protocol_name(self::parseProtocol($version)));
+        [$rc, $h] = F::tuya_new(text(F::tuya_protocol_name(self::parseProtocol($version))));
         SeatuyaException::check($rc, 'tuya_new');
         $this->h = $h;
         try {
@@ -212,23 +238,23 @@ final class Device implements \ArrayAccess
 
     public function deviceId(): ?string
     {
-        return F::tuya_device_id($this->handle());
+        return text(F::tuya_device_id($this->handle()));
     }
 
     public function localKey(): ?string
     {
-        return F::tuya_local_key($this->handle());
+        return text(F::tuya_local_key($this->handle()));
     }
 
     public function host(): ?string
     {
-        return F::tuya_host($this->handle());
+        return text(F::tuya_host($this->handle()));
     }
 
     /** the protocol's name, "3.5" */
     public function protocol(): ?string
     {
-        return F::tuya_protocol_name(F::tuya_protocol($this->handle()));
+        return text(F::tuya_protocol_name(F::tuya_protocol($this->handle())));
     }
 
     public function session(): int
@@ -316,7 +342,7 @@ final class Device implements \ArrayAccess
                 $rc = match (true) {
                     is_bool($v) => F::tuya_write_bool($h, $dp, $v ? 1 : 0),
                     is_int($v) => F::tuya_write_int($h, $dp, $v),
-                    is_float($v) => F::tuya_write_double($h, $dp, $v),
+                    is_float($v) => F::tuya_write_number($h, $dp, numberText($v)),
                     default => F::tuya_write_str($h, $dp, (string) $v),
                 };
                 SeatuyaException::check($rc, "dp $dp");
@@ -361,7 +387,7 @@ final class Device implements \ArrayAccess
     /** the last answer as the device sent it, or null */
     public function statusJson(): ?string
     {
-        return F::tuya_status_json($this->handle());
+        return text(F::tuya_status_json($this->handle()));
     }
 
     // -- frames and bytes (the lower layers)
@@ -412,12 +438,12 @@ final class Device implements \ArrayAccess
             case F::TUYA_VAL_INT:
                 return F::tuya_dp_int_at($h, $i);
             case F::TUYA_VAL_NUMBER:
-                $s = (string) F::tuya_dp_str_at($h, $i);
+                $s = (string) text(F::tuya_dp_str_at($h, $i));
                 return preg_match('/\A-?\d+\z/', $s) ? (int) $s : (float) $s;
             case F::TUYA_VAL_JSON:
-                return json_decode((string) F::tuya_dp_str_at($h, $i), true);
+                return json_decode((string) text(F::tuya_dp_str_at($h, $i)), true);
             case F::TUYA_VAL_STR:
-                return F::tuya_dp_str_at($h, $i);
+                return text(F::tuya_dp_str_at($h, $i));
         }
         return null;
     }

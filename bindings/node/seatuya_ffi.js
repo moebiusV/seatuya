@@ -59,6 +59,7 @@ const TUYA_ERR_SESSION = -10;
 const TUYA_ERR_DEVICE = -11;
 const TUYA_ERR_NOSPACE = -12;
 const TUYA_ERR_AGAIN = -13;
+const TUYA_ERR_ABSENT = -14;
 const Err = Object.freeze({
   OK: 0,
   ERR_INVAL: -1,
@@ -74,6 +75,7 @@ const Err = Object.freeze({
   ERR_DEVICE: -11,
   ERR_NOSPACE: -12,
   ERR_AGAIN: -13,
+  ERR_ABSENT: -14,
 });
 
 // enum tuya_command
@@ -302,12 +304,13 @@ function tuya_protocol_parse(s) {
   return [r, _out[0]];
 }
 
-c.tuya_protocol_name = lib.func('const char *tuya_protocol_name(int)');
+c.tuya_protocol_name = lib.func('int tuya_protocol_name(int, _Out_ const char **)');
 
-/** the name of a protocol version, "3.3" */
+/** the name of a protocol version, "3.3", into *out */
 function tuya_protocol_name(p) {
-  let r = c.tuya_protocol_name(p);
-  return r;
+  const _out = [null];
+  let r = c.tuya_protocol_name(p, _out);
+  return [r, _out[0]];
 }
 
 // ---- Handles ----
@@ -353,28 +356,31 @@ function tuya_set_credentials(dev, device_id, local_key) {
   return r;
 }
 
-c.tuya_device_id = lib.func('const char *tuya_device_id(const tuya_device_t *)');
+c.tuya_device_id = lib.func('int tuya_device_id(const tuya_device_t *, _Out_ const char **)');
 
-/** the device id */
+/** the device id, into *out */
 function tuya_device_id(dev) {
-  let r = c.tuya_device_id(dev);
-  return r;
+  const _out = [null];
+  let r = c.tuya_device_id(dev, _out);
+  return [r, _out[0]];
 }
 
-c.tuya_local_key = lib.func('const char *tuya_local_key(const tuya_device_t *)');
+c.tuya_local_key = lib.func('int tuya_local_key(const tuya_device_t *, _Out_ const char **)');
 
-/** the local key */
+/** the local key, into *out */
 function tuya_local_key(dev) {
-  let r = c.tuya_local_key(dev);
-  return r;
+  const _out = [null];
+  let r = c.tuya_local_key(dev, _out);
+  return [r, _out[0]];
 }
 
-c.tuya_host = lib.func('const char *tuya_host(const tuya_device_t *)');
+c.tuya_host = lib.func('int tuya_host(const tuya_device_t *, _Out_ const char **)');
 
-/** the host it connects to */
+/** the host it connects to, into *out */
 function tuya_host(dev) {
-  let r = c.tuya_host(dev);
-  return r;
+  const _out = [null];
+  let r = c.tuya_host(dev, _out);
+  return [r, _out[0]];
 }
 
 c.tuya_protocol = lib.func('int tuya_protocol(const tuya_device_t *)');
@@ -584,20 +590,22 @@ function tuya_dp_int_at(dev, i) {
   return r;
 }
 
-c.tuya_dp_str_at = lib.func('const char *tuya_dp_str_at(const tuya_device_t *, int)');
+c.tuya_dp_str_at = lib.func('int tuya_dp_str_at(const tuya_device_t *, int, _Out_ const char **)');
 
-/** the value at position i as text */
+/** the value at position i as text, into *out */
 function tuya_dp_str_at(dev, i) {
-  let r = c.tuya_dp_str_at(dev, i);
-  return r;
+  const _out = [null];
+  let r = c.tuya_dp_str_at(dev, i, _out);
+  return [r, _out[0]];
 }
 
-c.tuya_status_json = lib.func('const char *tuya_status_json(const tuya_device_t *)');
+c.tuya_status_json = lib.func('int tuya_status_json(const tuya_device_t *, _Out_ const char **)');
 
-/** the data points as the device sent them, JSON */
+/** the data points as the device sent them, JSON, into *out */
 function tuya_status_json(dev) {
-  let r = c.tuya_status_json(dev);
-  return r;
+  const _out = [null];
+  let r = c.tuya_status_json(dev, _out);
+  return [r, _out[0]];
 }
 
 // ---- Writing data points ----
@@ -634,11 +642,11 @@ function tuya_write_str(dev, dp, value) {
   return r;
 }
 
-c.tuya_write_double = lib.func('int tuya_write_double(tuya_device_t *, uint16_t, double)');
+c.tuya_write_number = lib.func('int tuya_write_number(tuya_device_t *, uint16_t, const char *)');
 
-/** add a number with a fraction to the batch */
-function tuya_write_double(dev, dp, value) {
-  let r = c.tuya_write_double(dev, dp, value);
+/** add a number, given as text, to the batch */
+function tuya_write_number(dev, dp, text) {
+  let r = c.tuya_write_number(dev, dp, text);
   return r;
 }
 
@@ -681,11 +689,11 @@ function tuya_set_str(dev, dp, value) {
   return r;
 }
 
-c.tuya_set_double = lib.func('int tuya_set_double(tuya_device_t *, uint16_t, double)');
+c.tuya_set_number = lib.func('int tuya_set_number(tuya_device_t *, uint16_t, const char *)');
 
-/** write one number with a fraction */
-function tuya_set_double(dev, dp, value) {
-  let r = c.tuya_set_double(dev, dp, value);
+/** write one number, given as text */
+function tuya_set_number(dev, dp, text) {
+  let r = c.tuya_set_number(dev, dp, text);
   return r;
 }
 
@@ -790,38 +798,40 @@ function tuya_session_end(dev, in_) {
 
 // ---- Configuration files ----
 
-c.tuya_conf_load = lib.func('tuya_conf_t *tuya_conf_load(const char *)');
+c.tuya_conf_load = lib.func('int tuya_conf_load(const char *, _Out_ tuya_conf_t **)');
 
-/** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
+/** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out */
 function tuya_conf_load(path) {
-  let r = c.tuya_conf_load(path);
-  if (r === null) return null;
-  return r;
+  const _out = [null];
+  let r = c.tuya_conf_load(path, _out);
+  return [r, _out[0]];
 }
 
-c.tuya_conf_load_tinytuya = lib.func('tuya_conf_t *tuya_conf_load_tinytuya(const char *)');
+c.tuya_conf_load_tinytuya = lib.func('int tuya_conf_load_tinytuya(const char *, _Out_ tuya_conf_t **)');
 
-/** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
+/** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out */
 function tuya_conf_load_tinytuya(path) {
-  let r = c.tuya_conf_load_tinytuya(path);
-  if (r === null) return null;
-  return r;
+  const _out = [null];
+  let r = c.tuya_conf_load_tinytuya(path, _out);
+  return [r, _out[0]];
 }
 
-c.tuya_conf_error = lib.func('const char *tuya_conf_error(const tuya_conf_t *)');
+c.tuya_conf_error = lib.func('int tuya_conf_error(const tuya_conf_t *, _Out_ const char **)');
 
-/** why the file was not read, or NULL */
+/** why the file was not read: the code, and the words into *out */
 function tuya_conf_error(conf) {
-  let r = c.tuya_conf_error(conf);
-  return r;
+  const _out = [null];
+  let r = c.tuya_conf_error(conf, _out);
+  return [r, _out[0]];
 }
 
-c.tuya_conf_get = lib.func('const char *tuya_conf_get(const tuya_conf_t *, const char *, const char *)');
+c.tuya_conf_get = lib.func('int tuya_conf_get(const tuya_conf_t *, const char *, const char *, _Out_ const char **)');
 
-/** the value of KEY in [TABLE] */
+/** the value of KEY in [TABLE], into *out */
 function tuya_conf_get(conf, table, key) {
-  let r = c.tuya_conf_get(conf, table, key);
-  return r;
+  const _out = [null];
+  let r = c.tuya_conf_get(conf, table, key, _out);
+  return [r, _out[0]];
 }
 
 c.tuya_conf_free = lib.func('void tuya_conf_free(tuya_conf_t *)');
@@ -852,6 +862,7 @@ module.exports = {
   TUYA_ERR_DEVICE,
   TUYA_ERR_NOSPACE,
   TUYA_ERR_AGAIN,
+  TUYA_ERR_ABSENT,
   Err,
   tuya_errstr,
   TUYA_CMD_UDP,
@@ -971,13 +982,13 @@ module.exports = {
   tuya_write_bool,
   tuya_write_int,
   tuya_write_str,
-  tuya_write_double,
+  tuya_write_number,
   tuya_write_commit,
   tuya_write_abort,
   tuya_set_bool,
   tuya_set_int,
   tuya_set_str,
-  tuya_set_double,
+  tuya_set_number,
   TUYA_MAX_FRAME,
   tuya_frame_build,
   tuya_frame_decode,

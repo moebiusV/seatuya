@@ -66,6 +66,7 @@ class Err(IntEnum):
     ERR_DEVICE = -11
     ERR_NOSPACE = -12
     ERR_AGAIN = -13
+    ERR_ABSENT = -14
 
 
 TUYA_OK = 0
@@ -82,6 +83,7 @@ TUYA_ERR_SESSION = -10
 TUYA_ERR_DEVICE = -11
 TUYA_ERR_NOSPACE = -12
 TUYA_ERR_AGAIN = -13
+TUYA_ERR_ABSENT = -14
 
 
 class Command(IntEnum):
@@ -348,15 +350,17 @@ def tuya_protocol_parse(s):
     return r, _out.value
 
 
-lib.tuya_protocol_name.argtypes = [ctypes.c_int]
-lib.tuya_protocol_name.restype = ctypes.c_char_p
+lib.tuya_protocol_name.argtypes = [ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_protocol_name.restype = ctypes.c_int
 
 
 def tuya_protocol_name(p):
-    """the name of a protocol version, "3.3"."""
-    r = lib.tuya_protocol_name(p)
-    r = _str(r)
-    return r
+    """the name of a protocol version, "3.3", into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_protocol_name(p, ctypes.byref(_out))
+    return r, _out.value
 
 
 # ---- Handles ----
@@ -417,37 +421,43 @@ def tuya_set_credentials(dev, device_id, local_key):
     return r
 
 
-lib.tuya_device_id.argtypes = [ctypes.c_void_p]
-lib.tuya_device_id.restype = ctypes.c_char_p
+lib.tuya_device_id.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_device_id.restype = ctypes.c_int
 
 
 def tuya_device_id(dev):
-    """the device id."""
-    r = lib.tuya_device_id(dev)
-    r = _str(r)
-    return r
+    """the device id, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_device_id(dev, ctypes.byref(_out))
+    return r, _out.value
 
 
-lib.tuya_local_key.argtypes = [ctypes.c_void_p]
-lib.tuya_local_key.restype = ctypes.c_char_p
+lib.tuya_local_key.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_local_key.restype = ctypes.c_int
 
 
 def tuya_local_key(dev):
-    """the local key."""
-    r = lib.tuya_local_key(dev)
-    r = _str(r)
-    return r
+    """the local key, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_local_key(dev, ctypes.byref(_out))
+    return r, _out.value
 
 
-lib.tuya_host.argtypes = [ctypes.c_void_p]
-lib.tuya_host.restype = ctypes.c_char_p
+lib.tuya_host.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_host.restype = ctypes.c_int
 
 
 def tuya_host(dev):
-    """the host it connects to."""
-    r = lib.tuya_host(dev)
-    r = _str(r)
-    return r
+    """the host it connects to, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_host(dev, ctypes.byref(_out))
+    return r, _out.value
 
 
 lib.tuya_protocol.argtypes = [ctypes.c_void_p]
@@ -712,26 +722,30 @@ def tuya_dp_int_at(dev, i):
     return r
 
 
-lib.tuya_dp_str_at.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lib.tuya_dp_str_at.restype = ctypes.c_char_p
+lib.tuya_dp_str_at.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_dp_str_at.restype = ctypes.c_int
 
 
 def tuya_dp_str_at(dev, i):
-    """the value at position i as text."""
-    r = lib.tuya_dp_str_at(dev, i)
-    r = _str(r)
-    return r
+    """the value at position i as text, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_dp_str_at(dev, i, ctypes.byref(_out))
+    return r, _out.value
 
 
-lib.tuya_status_json.argtypes = [ctypes.c_void_p]
-lib.tuya_status_json.restype = ctypes.c_char_p
+lib.tuya_status_json.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_status_json.restype = ctypes.c_int
 
 
 def tuya_status_json(dev):
-    """the data points as the device sent them, JSON."""
-    r = lib.tuya_status_json(dev)
-    r = _str(r)
-    return r
+    """the data points as the device sent them, JSON, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_status_json(dev, ctypes.byref(_out))
+    return r, _out.value
 
 
 # ---- Writing data points ----
@@ -777,13 +791,13 @@ def tuya_write_str(dev, dp, value):
     return r
 
 
-lib.tuya_write_double.argtypes = [ctypes.c_void_p, ctypes.c_uint16, ctypes.c_double]
-lib.tuya_write_double.restype = ctypes.c_int
+lib.tuya_write_number.argtypes = [ctypes.c_void_p, ctypes.c_uint16, ctypes.c_char_p]
+lib.tuya_write_number.restype = ctypes.c_int
 
 
-def tuya_write_double(dev, dp, value):
-    """add a number with a fraction to the batch."""
-    r = lib.tuya_write_double(dev, dp, value)
+def tuya_write_number(dev, dp, text):
+    """add a number, given as text, to the batch."""
+    r = lib.tuya_write_number(dev, dp, _s(text))
     return r
 
 
@@ -836,13 +850,13 @@ def tuya_set_str(dev, dp, value):
     return r
 
 
-lib.tuya_set_double.argtypes = [ctypes.c_void_p, ctypes.c_uint16, ctypes.c_double]
-lib.tuya_set_double.restype = ctypes.c_int
+lib.tuya_set_number.argtypes = [ctypes.c_void_p, ctypes.c_uint16, ctypes.c_char_p]
+lib.tuya_set_number.restype = ctypes.c_int
 
 
-def tuya_set_double(dev, dp, value):
-    """write one number with a fraction."""
-    r = lib.tuya_set_double(dev, dp, value)
+def tuya_set_number(dev, dp, text):
+    """write one number, given as text."""
+    r = lib.tuya_set_number(dev, dp, _s(text))
     return r
 
 
@@ -978,46 +992,56 @@ def tuya_session_end(dev, in_):
 # ---- Configuration files ----
 
 
-lib.tuya_conf_load.argtypes = [ctypes.c_char_p]
-lib.tuya_conf_load.restype = ctypes.c_void_p
+lib.tuya_conf_load.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
+lib.tuya_conf_load.restype = ctypes.c_int
 
 
 def tuya_conf_load(path):
-    """read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)."""
-    r = lib.tuya_conf_load(_s(path))
-    return r
+    """read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_void_p()
+    r = lib.tuya_conf_load(_s(path), ctypes.byref(_out))
+    return r, _out.value
 
 
-lib.tuya_conf_load_tinytuya.argtypes = [ctypes.c_char_p]
-lib.tuya_conf_load_tinytuya.restype = ctypes.c_void_p
+lib.tuya_conf_load_tinytuya.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
+lib.tuya_conf_load_tinytuya.restype = ctypes.c_int
 
 
 def tuya_conf_load_tinytuya(path):
-    """read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)."""
-    r = lib.tuya_conf_load_tinytuya(_s(path))
-    return r
+    """read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_void_p()
+    r = lib.tuya_conf_load_tinytuya(_s(path), ctypes.byref(_out))
+    return r, _out.value
 
 
-lib.tuya_conf_error.argtypes = [ctypes.c_void_p]
-lib.tuya_conf_error.restype = ctypes.c_char_p
+lib.tuya_conf_error.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_conf_error.restype = ctypes.c_int
 
 
 def tuya_conf_error(conf):
-    """why the file was not read, or NULL."""
-    r = lib.tuya_conf_error(conf)
-    r = _str(r)
-    return r
+    """why the file was not read: the code, and the words into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_conf_error(conf, ctypes.byref(_out))
+    return r, _out.value
 
 
-lib.tuya_conf_get.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
-lib.tuya_conf_get.restype = ctypes.c_char_p
+lib.tuya_conf_get.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_conf_get.restype = ctypes.c_int
 
 
 def tuya_conf_get(conf, table, key):
-    """the value of KEY in [TABLE]."""
-    r = lib.tuya_conf_get(conf, _s(table), _s(key))
-    r = _str(r)
-    return r
+    """the value of KEY in [TABLE], into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_conf_get(conf, _s(table), _s(key), ctypes.byref(_out))
+    return r, _out.value
 
 
 lib.tuya_conf_free.argtypes = [ctypes.c_void_p]

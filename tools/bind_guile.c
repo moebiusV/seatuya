@@ -177,7 +177,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	for (i = 0; i < it->nargs; i++) {
 		const struct api_arg *ar = &it->args[i];
 		if (bind_is(ar, "out")) {
-			if (handle_of(a, ar->type, "**"))
+			if (strcmp(ar->type, "const char **") == 0)
+				putv(o, " (or (ptr->str (dereference-pointer (bytevector->pointer o-", ar->name, "))) \"\")", NULL);
+			else if (handle_of(a, ar->type, "**"))
 				putv(o, " (dereference-pointer (bytevector->pointer o-", ar->name, "))", NULL);
 			else
 				putv(o, " (bytevector-s32-native-ref o-", ar->name, " 0)", NULL);

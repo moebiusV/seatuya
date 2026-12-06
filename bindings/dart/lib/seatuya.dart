@@ -56,10 +56,10 @@ class Config {
   /// The file at [path] (null: the usual place); throws [StateError] with
   /// the reason when it cannot be read.
   factory Config.load([String? path, bool tinytuya = false]) {
-    final c = tinytuya ? tuya_conf_load_tinytuya(path) : tuya_conf_load(path);
+    final c = (tinytuya ? tuya_conf_load_tinytuya(path) : tuya_conf_load(path)).$2;
     if (c == nullptr) throw StateError('seatuya: no memory for the configuration');
-    final err = tuya_conf_error(c);
-    if (err != null) {
+    final (erc, err) = tuya_conf_error(c);
+    if (erc != TUYA_OK && err != null && err.isNotEmpty) {
       tuya_conf_free(c);
       throw StateError(err);
     }
@@ -67,7 +67,7 @@ class Config {
   }
 
   /// [key] in [table] (null: tinytuya.json's top level), or null.
-  String? get(String? table, String key) => _c == nullptr ? null : tuya_conf_get(_c, table, key);
+  String? get(String? table, String key) => _c == nullptr ? null : _str(tuya_conf_get(_c, table, key));
 
   /// Frees it; it may be called more than once.
   void close() {
@@ -98,7 +98,7 @@ class Device implements Finalizable {
   /// [version], unless [connect] is false.
   factory Device.open(String deviceId, String host, String localKey,
       [String version = '3.3', int port = 0, int? timeoutMs, bool connect = true]) {
-    final (rc, h) = tuya_new(tuya_protocol_name(parseProtocol(version)));
+    final (rc, h) = tuya_new(tuya_protocol_name(parseProtocol(version)).$2);
     _check(rc, 'tuya_new');
     try {
       _check(tuya_set_credentials(h, deviceId, localKey), 'credentials');
@@ -148,12 +148,12 @@ class Device implements Finalizable {
   // connection
   void reconnect() => _check(tuya_reconnect(handle), 'reconnect');
   void disconnect() => tuya_disconnect(handle);
-  String? get deviceId => tuya_device_id(handle);
-  String? get localKey => tuya_local_key(handle);
-  String? get host => tuya_host(handle);
+  String? get deviceId => _str(tuya_device_id(handle));
+  String? get localKey => _str(tuya_local_key(handle));
+  String? get host => _str(tuya_host(handle));
 
   /// The protocol's name, "3.5".
-  String? get protocol => tuya_protocol_name(tuya_protocol(handle));
+  String? get protocol => tuya_protocol_name(tuya_protocol(handle)).$2;
   int get session => tuya_session(handle);
   int get socket => tuya_socket(handle);
 
@@ -171,9 +171,9 @@ class Device implements Finalizable {
     final t = tuya_dp_type_at(h, i);
     if (t == TUYA_VAL_BOOL) return tuya_dp_int_at(h, i) != 0;
     if (t == TUYA_VAL_INT) return tuya_dp_int_at(h, i);
-    if (t == TUYA_VAL_NUMBER) return double.parse(tuya_dp_str_at(h, i) ?? 'NaN');
-    if (t == TUYA_VAL_JSON) return jsonDecode(tuya_dp_str_at(h, i) ?? 'null');
-    if (t == TUYA_VAL_STR) return tuya_dp_str_at(h, i);
+    if (t == TUYA_VAL_NUMBER) return double.parse(tuya_dp_str_at(h, i).$2 ?? 'NaN');
+    if (t == TUYA_VAL_JSON) return jsonDecode(tuya_dp_str_at(h, i).$2 ?? 'null');
+    if (t == TUYA_VAL_STR) return tuya_dp_str_at(h, i).$2;
     return null;
   }
 
@@ -213,7 +213,7 @@ class Device implements Finalizable {
         final rc = switch (v) {
           bool b => tuya_write_bool(h, dp, b ? 1 : 0),
           int n => tuya_write_int(h, dp, n),
-          double x => tuya_write_double(h, dp, x),
+          double x => x.isFinite ? tuya_write_number(h, dp, x.toString()) : TUYA_ERR_INVAL,
           String s => tuya_write_str(h, dp, s),
           _ => tuya_write_str(h, dp, jsonEncode(v)),
         };
@@ -230,7 +230,7 @@ class Device implements Finalizable {
   void ping() => _check(tuya_ping(handle), 'ping');
 
   /// The last answer as the device sent it, or null.
-  String? get statusJson => tuya_status_json(handle);
+  String? get statusJson => _str(tuya_status_json(handle));
 
   // frames and bytes (the lower layers)
 
@@ -258,3 +258,7 @@ class Device implements Finalizable {
   void trace(void Function(bool sent, Uint8List frame)? fn) =>
       tuya_set_trace(handle, fn == null ? null : (int tx, Uint8List frame) => fn(tx != 0, frame));
 }
+
+/// The string a getter put in its out slot, or null when the library has
+/// none (TUYA_ERR_ABSENT or any other failure).
+String? _str((int, String?) r) => r.$1 == TUYA_OK ? r.$2 : null;

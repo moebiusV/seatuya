@@ -97,6 +97,32 @@ private string dstr(const(char)* p)
 	return p ? p.fromStringz.idup : "";
 }
 
+// the string a getter hands out through its out slot, "" when absent
+private string got(scope int delegate(const(char)** out_) f)
+{
+	const(char)* p = null;
+	f(&p);
+	return dstr(p);
+}
+
+// a finite double as JSON number text: the shortest of %.15g to %.17g
+// that reads back the same (std.format is independent of the locale)
+private string numberText(double x)
+{
+	import std.format : format;
+	import std.math : isFinite;
+	if (!isFinite(x))
+		throw new SeatuyaException(TUYA_ERR_INVAL, "number");
+	string t;
+	foreach (prec; [15, 16, 17])
+	{
+		t = format("%.*g", prec, x);
+		if (t.to!double == x)
+			break;
+	}
+	return t;
+}
+
 private final class TraceBox
 {
 	void delegate(bool sent, const(ubyte)[] frame) dg;
@@ -190,18 +216,18 @@ struct Device
 
 	string deviceId()
 	{
-		return dstr(tuya_device_id(handle));
+		return got((o) => tuya_device_id(handle, o));
 	}
 
 	string host()
 	{
-		return dstr(tuya_host(handle));
+		return got((o) => tuya_host(handle, o));
 	}
 
 	/// the protocol's name, "3.5"
 	string protocol()
 	{
-		return dstr(tuya_protocol_name(tuya_protocol(handle)));
+		return got((o) => tuya_protocol_name(tuya_protocol(handle), o));
 	}
 
 	/// the session's state, a TUYA_SESSION_* value
@@ -223,7 +249,7 @@ struct Device
 	private static Nullable!Value valueAt(tuya_device_t* h, int i)
 	{
 		const t = tuya_dp_type_at(h, i);
-		string s() { return dstr(tuya_dp_str_at(h, i)); }
+		string s() { return got((o) => tuya_dp_str_at(h, i, o)); }
 		if (t == TUYA_VAL_BOOL)
 			return Value(tuya_dp_int_at(h, i) != 0).nullable;
 		if (t == TUYA_VAL_INT)
@@ -290,7 +316,7 @@ struct Device
 			const rc = values[dp].match!(
 				(bool b) => tuya_write_bool(d, p, b ? 1 : 0),
 				(int i) => tuya_write_int(d, p, i),
-				(double x) => tuya_write_double(d, p, x),
+				(double x) => tuya_write_number(d, p, numberText(x).toStringz),
 				(string s) => tuya_write_str(d, p, s.toStringz),
 				(Json j) => tuya_write_str(d, p, j.text.toStringz));
 			check(rc, "dp " ~ dp.to!string);
@@ -307,7 +333,7 @@ struct Device
 	/// the last answer as the device sent it, or ""
 	string statusJson()
 	{
-		return dstr(tuya_status_json(handle));
+		return got((o) => tuya_status_json(handle, o));
 	}
 
 	// frames and bytes (the lower layers)
@@ -375,11 +401,14 @@ struct Config
 	static Config load(string path = null, bool tinytuya = false)
 	{
 		Config k;
-		k.c = tinytuya ? tuya_conf_load_tinytuya(cstr(path)) : tuya_conf_load(cstr(path));
+		if (tinytuya)
+			tuya_conf_load_tinytuya(cstr(path), &k.c);
+		else
+			tuya_conf_load(cstr(path), &k.c);
 		if (!k.c)
 			throw new SeatuyaException(TUYA_ERR_NOMEM, "the configuration");
-		auto e = tuya_conf_error(k.c);
-		if (e && *e)
+		const(char)* e = null;
+		if (tuya_conf_error(k.c, &e) != TUYA_OK)
 		{
 			auto msg = dstr(e);
 			k.close();
@@ -393,8 +422,8 @@ struct Config
 	{
 		if (!c)
 			return def;
-		auto v = tuya_conf_get(c, cstr(table), key.toStringz);
-		return v ? dstr(v) : def;
+		const(char)* v = null;
+		return tuya_conf_get(c, cstr(table), key.toStringz, &v) == TUYA_OK ? dstr(v) : def;
 	}
 
 	/// frees it; it may be called more than once

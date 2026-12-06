@@ -22,13 +22,19 @@ public final class Config implements AutoCloseable {
 
     /** the file at PATH: seatuya.conf, or a tinytuya.json when TINYTUYA */
     public Config(String path, boolean tinytuya) {
-        c = tinytuya ? SeatuyaFFI.tuya_conf_load_tinytuya(path) : SeatuyaFFI.tuya_conf_load(path);
+        MemorySegment[] out = new MemorySegment[1];
+        if (tinytuya)
+            SeatuyaFFI.tuya_conf_load_tinytuya(path, out);
+        else
+            SeatuyaFFI.tuya_conf_load(path, out);
+        c = out[0];
         if (c == null)
             throw new OutOfMemoryError("seatuya: no memory for the configuration");
-        String err = SeatuyaFFI.tuya_conf_error(c);
-        if (err != null) {
+        int rc = SeatuyaFFI.tuya_conf_error(c, out);
+        if (rc != SeatuyaFFI.TUYA_OK) {
+            String err = Device.text(out);
             close();
-            throw new UncheckedIOException(new IOException(err));
+            throw new UncheckedIOException(new IOException(err == null || err.isEmpty() ? SeatuyaFFI.tuya_errstr(rc) : err));
         }
     }
 
@@ -36,7 +42,9 @@ public final class Config implements AutoCloseable {
     public String get(String table, String key) {
         if (c == null)
             throw new IllegalStateException("closed");
-        return SeatuyaFFI.tuya_conf_get(c, table, key);
+        MemorySegment[] out = new MemorySegment[1];
+        int rc = SeatuyaFFI.tuya_conf_get(c, table, key, out);
+        return rc == SeatuyaFFI.TUYA_OK ? Device.text(out) : null;
     }
 
     @Override

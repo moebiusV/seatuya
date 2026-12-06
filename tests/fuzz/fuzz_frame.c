@@ -165,9 +165,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 		tuya_frame_decode(d, frame, n);
 		for (int i = 0; i < tuya_dp_count(d); i++) {
 			(void)tuya_dp_id_at(d, i);
-			(void)tuya_dp_str_at(d, i);
+			{ const char *t; (void)tuya_dp_str_at(d, i, &t); }
 		}
-		(void)tuya_status_json(d);
+		{ const char *t; (void)tuya_status_json(d, &t); }
 		tuya_free(d);
 		break;
 	}

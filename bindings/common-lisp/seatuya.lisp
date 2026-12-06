@@ -92,11 +92,14 @@ unless CONNECT is NIL; TIMEOUT-MS NIL keeps the default"
 
 (defun device-reconnect (d) (check "reconnect" (tuya-reconnect (handle d))) (values))
 (defun device-disconnect (d) (tuya-disconnect (handle d)))
-(defun device-id (d) (or (tuya-device-id (handle d)) ""))
-(defun device-host (d) (or (tuya-host (handle d)) ""))
+(defun got (rc s)
+  "a string a call hands out: its text, \"\" when the code says it is not there"
+  (if (= rc +tuya-ok+) s ""))
+(defun device-id (d) (multiple-value-call #'got (tuya-device-id (handle d))))
+(defun device-host (d) (multiple-value-call #'got (tuya-host (handle d))))
 (defun device-protocol (d)
   "the protocol's name, \"3.5\""
-  (or (tuya-protocol-name (tuya-protocol (handle d))) ""))
+  (multiple-value-call #'got (tuya-protocol-name (tuya-protocol (handle d)))))
 (defun device-session (d)
   "the session's state, a +TUYA-SESSION-*+ value"
   (tuya-session (handle d)))
@@ -106,7 +109,7 @@ unless CONNECT is NIL; TIMEOUT-MS NIL keeps the default"
 (defun value-at (h i)
   "the value at position I, and T; or NIL and NIL for none"
   (let ((ty (tuya-dp-type-at h i))
-        (str (lambda () (or (tuya-dp-str-at h i) ""))))
+        (str (lambda () (multiple-value-call #'got (tuya-dp-str-at h i)))))
     (cond ((= ty +tuya-val-bool+) (values (/= (tuya-dp-int-at h i) 0) t))
           ((= ty +tuya-val-int+) (values (tuya-dp-int-at h i) t))
           ((= ty +tuya-val-number+)
@@ -147,7 +150,8 @@ unless CONNECT is NIL; TIMEOUT-MS NIL keeps the default"
                (check (format nil "dp ~d" dp)
                       (cond ((or (eq v t) (null v)) (tuya-write-bool h dp (if v 1 0)))
                             ((integerp v) (tuya-write-int h dp v))
-                            ((realp v) (tuya-write-double h dp (float v 1d0)))
+                            ((realp v) (tuya-write-number h dp (let ((*read-default-float-format* 'double-float))
+                                                               (prin1-to-string (float v 1d0)))))
                             ((stringp v) (tuya-write-str h dp v))
                             ((and (consp v) (eq (car v) :json)) (tuya-write-str h dp (cadr v)))
                             (t +tuya-err-inval+)))))
@@ -167,7 +171,8 @@ unless CONNECT is NIL; TIMEOUT-MS NIL keeps the default"
 
 (defun status-json (d)
   "the last answer as the device sent it, or NIL"
-  (tuya-status-json (handle d)))
+  (multiple-value-bind (rc s) (tuya-status-json (handle d))
+    (and (= rc +tuya-ok+) s)))
 
 ;;; frames and bytes (the lower layers): (unsigned-byte 8) vectors
 
@@ -205,10 +210,10 @@ in FN goes no further."
 (defun load-config (&key path tinytuya)
   "the file at PATH (NIL: the usual place); a SEATUYA-ERROR says why it cannot
 be read"
-  (let ((c (if tinytuya (tuya-conf-load-tinytuya path) (tuya-conf-load path))))
+  (let ((c (nth-value 1 (if tinytuya (tuya-conf-load-tinytuya path) (tuya-conf-load path)))))
     (when (cffi:null-pointer-p c)
       (error 'seatuya-error :code +tuya-err-nomem+ :what "the configuration"))
-    (let ((e (tuya-conf-error c)))
+    (let ((e (nth-value 1 (tuya-conf-error c))))
       (when (and e (plusp (length e)))
         (tuya-conf-free c)
         (error 'seatuya-error :code +tuya-err-inval+ :what e)))
@@ -216,7 +221,9 @@ be read"
 
 (defun config-get (c table key)
   "KEY in [TABLE] (NIL: tinytuya.json's top level), or NIL"
-  (and (car c) (tuya-conf-get (car c) table key)))
+  (and (car c)
+       (multiple-value-bind (rc s) (tuya-conf-get (car c) table key)
+         (and (= rc +tuya-ok+) s))))
 
 (defun close-config (c)
   "frees it; it may be called more than once"

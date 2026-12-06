@@ -35,6 +35,7 @@
 (define TUYA_ERR_DEVICE -11)
 (define TUYA_ERR_NOSPACE -12)
 (define TUYA_ERR_AGAIN -13)
+(define TUYA_ERR_ABSENT -14)
 (define TUYA_CMD_UDP 0)
 (define TUYA_CMD_AP_CONFIG 1)
 (define TUYA_CMD_ACTIVE 2)
@@ -150,9 +151,9 @@
 (define-seatuya tuya_protocol_parse
   (_fun (s : _string/utf-8) (out : (_ptr o _int)) -> (result : _int) -> (values result out)))
 
-;; the name of a protocol version, "3.3"
+;; the name of a protocol version, "3.3", into *out
 (define-seatuya tuya_protocol_name
-  (_fun (p : _int) -> (result : _string/utf-8)))
+  (_fun (p : _int) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
 ;; ---- Handles ----
 
@@ -176,17 +177,17 @@
 (define-seatuya tuya_set_credentials
   (_fun (dev : _tuya_device_t) (device_id : _string/utf-8) (local_key : _string/utf-8) -> (result : _int)))
 
-;; the device id
+;; the device id, into *out
 (define-seatuya tuya_device_id
-  (_fun (dev : _tuya_device_t) -> (result : _string/utf-8)))
+  (_fun (dev : _tuya_device_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
-;; the local key
+;; the local key, into *out
 (define-seatuya tuya_local_key
-  (_fun (dev : _tuya_device_t) -> (result : _string/utf-8)))
+  (_fun (dev : _tuya_device_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
-;; the host it connects to
+;; the host it connects to, into *out
 (define-seatuya tuya_host
-  (_fun (dev : _tuya_device_t) -> (result : _string/utf-8)))
+  (_fun (dev : _tuya_device_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
 ;; the protocol version
 (define-seatuya tuya_protocol
@@ -296,13 +297,13 @@
 (define-seatuya tuya_dp_int_at
   (_fun (dev : _tuya_device_t) (i : _int) -> (result : _int)))
 
-;; the value at position i as text
+;; the value at position i as text, into *out
 (define-seatuya tuya_dp_str_at
-  (_fun (dev : _tuya_device_t) (i : _int) -> (result : _string/utf-8)))
+  (_fun (dev : _tuya_device_t) (i : _int) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
-;; the data points as the device sent them, JSON
+;; the data points as the device sent them, JSON, into *out
 (define-seatuya tuya_status_json
-  (_fun (dev : _tuya_device_t) -> (result : _string/utf-8)))
+  (_fun (dev : _tuya_device_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
 ;; ---- Writing data points ----
 
@@ -322,9 +323,9 @@
 (define-seatuya tuya_write_str
   (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _string/utf-8) -> (result : _int)))
 
-;; add a number with a fraction to the batch
-(define-seatuya tuya_write_double
-  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _double) -> (result : _int)))
+;; add a number, given as text, to the batch
+(define-seatuya tuya_write_number
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (text : _string/utf-8) -> (result : _int)))
 
 ;; send the batch in one frame and keep the answer
 (define-seatuya tuya_write_commit
@@ -346,9 +347,9 @@
 (define-seatuya tuya_set_str
   (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _string/utf-8) -> (result : _int)))
 
-;; write one number with a fraction
-(define-seatuya tuya_set_double
-  (_fun (dev : _tuya_device_t) (dp : _uint16) (value : _double) -> (result : _int)))
+;; write one number, given as text
+(define-seatuya tuya_set_number
+  (_fun (dev : _tuya_device_t) (dp : _uint16) (text : _string/utf-8) -> (result : _int)))
 
 ;; ---- Raw frames ----
 
@@ -400,21 +401,21 @@
 
 ;; ---- Configuration files ----
 
-;; read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+;; read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
 (define-seatuya tuya_conf_load
-  (_fun (path : _string/utf-8) -> (result : _tuya_conf_t)))
+  (_fun (path : _string/utf-8) (out : (_ptr o _tuya_conf_t)) -> (result : _int) -> (values result out)))
 
-;; read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+;; read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
 (define-seatuya tuya_conf_load_tinytuya
-  (_fun (path : _string/utf-8) -> (result : _tuya_conf_t)))
+  (_fun (path : _string/utf-8) (out : (_ptr o _tuya_conf_t)) -> (result : _int) -> (values result out)))
 
-;; why the file was not read, or NULL
+;; why the file was not read: the code, and the words into *out
 (define-seatuya tuya_conf_error
-  (_fun (conf : _tuya_conf_t) -> (result : _string/utf-8)))
+  (_fun (conf : _tuya_conf_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
-;; the value of KEY in [TABLE]
+;; the value of KEY in [TABLE], into *out
 (define-seatuya tuya_conf_get
-  (_fun (conf : _tuya_conf_t) (table : _string/utf-8) (key : _string/utf-8) -> (result : _string/utf-8)))
+  (_fun (conf : _tuya_conf_t) (table : _string/utf-8) (key : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
 ;; free the handle
 (define-seatuya tuya_conf_free

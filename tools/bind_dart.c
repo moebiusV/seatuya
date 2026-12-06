@@ -70,6 +70,7 @@ ty(struct out *o, const struct api *a, const char *t, int native)
 		{ "double", "Double", "double" },
 		{ "bool", "Bool", "bool" },
 		{ "const char *", "Pointer<Uint8>", "Pointer<Uint8>" },
+		{ "const char **", "Pointer<Pointer<Uint8>>", "Pointer<Pointer<Uint8>>" },
 		{ "char *", "Pointer<Uint8>", "Pointer<Uint8>" },
 		{ "void *", "Pointer<Void>", "Pointer<Void>" },
 		{ "unsigned char *", "Pointer<Uint8>", "Pointer<Uint8>" },
@@ -253,7 +254,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 			return fail(err, errlen, it->name, it->returns);
 	} else if (none && nout == 1) {
 		for (i = 0; i < it->nargs; i++)
-			if (bind_is(&it->args[i], "out"))
+			if (bind_is(&it->args[i], "out") && strcmp(it->args[i].type, "const char **") == 0)
+				puts_(o, "String?");
+			else if (bind_is(&it->args[i], "out"))
 				ty(o, a, it->args[i].type, 0);
 			else if (bind_is(&it->args[i], "buffer") || bind_is(&it->args[i], "frame"))
 				puts_(o, "Uint8List");
@@ -272,7 +275,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 				continue;
 			puts_(o, sep ? ", " : "");
 			sep = 1;
-			if (bind_is(ar, "out") && (h = handle_of(a, ar->type, "**"))) {
+			if (bind_is(ar, "out") && strcmp(ar->type, "const char **") == 0) {
+				puts_(o, "String?");
+			} else if (bind_is(ar, "out") && (h = handle_of(a, ar->type, "**"))) {
 				puts_(o, "Pointer<");
 				hclass(o, h);
 				puts_(o, ">");
@@ -313,7 +318,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		const char *n = ar->name;
 		const struct api_item *h;
 		if (bind_is(ar, "out")) {
-			if ((h = handle_of(a, ar->type, "**"))) {
+			if (strcmp(ar->type, "const char **") == 0) {
+				putv(o, "  final _", n, " = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());\n", NULL);
+			} else if ((h = handle_of(a, ar->type, "**"))) {
 				putv(o, "  final _", n, " = _alloc<Pointer<", NULL);
 				hclass(o, h);
 				puts_(o, ">>(sizeOf<Pointer<Void>>());\n");
@@ -436,7 +443,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 					continue;
 				puts_(o, sep ? ", " : "");
 				sep = 1;
-				if (bind_is(ar, "out"))
+				if (bind_is(ar, "out") && strcmp(ar->type, "const char **") == 0)
+					putv(o, "_str(_", n, ".value)", NULL);
+				else if (bind_is(ar, "out"))
 					putv(o, "_", n, ".value", NULL);
 				else
 					putv(o, "Uint8List.fromList(_", n, ".asTypedList(r > 0 ? r : 0))", NULL);

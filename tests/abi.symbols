@@ -44,9 +44,9 @@ tuya_session_end
 tuya_set_bool
 tuya_set_credentials
 tuya_set_device22
-tuya_set_double
 tuya_set_int
 tuya_set_nonblocking
+tuya_set_number
 tuya_set_poll_dps
 tuya_set_protocol
 tuya_set_retry
@@ -62,6 +62,6 @@ tuya_write_abort
 tuya_write_begin
 tuya_write_bool
 tuya_write_commit
-tuya_write_double
 tuya_write_int
+tuya_write_number
 tuya_write_str

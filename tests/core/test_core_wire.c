@@ -124,7 +124,10 @@ static void one_version(const char *fake, const char *v,
 	ck_int(v, "refresh", tuya_refresh(d), TUYA_OK);
 	ck_int(v, "dp 1 is false", dp_int(d, 1), 0);
 	ck_int(v, "dp 2 is 0", dp_int(d, 2), 0);
-	s = tuya_dp_index(d, 3) < 0 ? NULL : tuya_dp_str_at(d, tuya_dp_index(d, 3));
+	s = NULL;
+	if (tuya_dp_index(d, 3) >= 0 &&
+	    tuya_dp_str_at(d, tuya_dp_index(d, 3), &s) != TUYA_OK)
+		s = NULL;
 	ck_int(v, "dp 3 is hello", s && strcmp(s, "hello") == 0, 1);
 
 	ck_int(v, "set bool", tuya_set_bool(d, 1, 1), TUYA_OK);
@@ -132,7 +135,7 @@ static void one_version(const char *fake, const char *v,
 	ck_int(v, "set int", tuya_set_int(d, 2, 580), TUYA_OK);
 	ck_int(v, "dp 2 now 580", dp_int(d, 2), 580);
 	ck_int(v, "set str", tuya_set_str(d, 3, "a\"b"), TUYA_OK);
-	ck_int(v, "set double", tuya_set_double(d, 4, 2.5), TUYA_OK);
+	ck_int(v, "set number", tuya_set_number(d, 4, "2.5"), TUYA_OK);
 
 	tuya_write_begin(d);
 	tuya_write_bool(d, 1, 0);

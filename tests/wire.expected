@@ -27,7 +27,7 @@ set_bool 1 true: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":true},"t":17648000
 set_int 2 42: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"2":42},"t":1764800000}
 set_str 3 world: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"3":"world"},"t":1764800000}
 set_bool 1 false: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false},"t":1764800000}
-set_double 4 2.5: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"4":2.5},"t":1764800000}
+set_number 4 2.5: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"4":2.5},"t":1764800000}
 set_bool 1 false (turn_off): {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false},"t":1764800000}
 ping: OK
 refresh again: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}
@@ -113,7 +113,7 @@ set_bool 1 true: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":true},"t":17648000
 set_int 2 42: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"2":42},"t":1764800000}
 set_str 3 world: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"3":"world"},"t":1764800000}
 set_bool 1 false: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false},"t":1764800000}
-set_double 4 2.5: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"4":2.5},"t":1764800000}
+set_number 4 2.5: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"4":2.5},"t":1764800000}
 set_bool 1 false (turn_off): {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false},"t":1764800000}
 ping: OK
 refresh again: {"devId":"bfa1b2c3d4e5f60718293a","dps":{"1":false,"2":42,"3":"world","4":2.5}}
@@ -199,7 +199,7 @@ set_bool 1 true: {"protocol":4,"t":1764800000,"data":{"dps":{"1":true}}}
 set_int 2 42: {"protocol":4,"t":1764800000,"data":{"dps":{"2":42}}}
 set_str 3 world: {"protocol":4,"t":1764800000,"data":{"dps":{"3":"world"}}}
 set_bool 1 false: {"protocol":4,"t":1764800000,"data":{"dps":{"1":false}}}
-set_double 4 2.5: {"protocol":4,"t":1764800000,"data":{"dps":{"4":2.5}}}
+set_number 4 2.5: {"protocol":4,"t":1764800000,"data":{"dps":{"4":2.5}}}
 set_bool 1 false (turn_off): {"protocol":4,"t":1764800000,"data":{"dps":{"1":false}}}
 ping: OK
 refresh again: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}
@@ -275,7 +275,7 @@ set_bool 1 true: {"protocol":4,"t":1764800000,"data":{"dps":{"1":true}}}
 set_int 2 42: {"protocol":4,"t":1764800000,"data":{"dps":{"2":42}}}
 set_str 3 world: {"protocol":4,"t":1764800000,"data":{"dps":{"3":"world"}}}
 set_bool 1 false: {"protocol":4,"t":1764800000,"data":{"dps":{"1":false}}}
-set_double 4 2.5: {"protocol":4,"t":1764800000,"data":{"dps":{"4":2.5}}}
+set_number 4 2.5: {"protocol":4,"t":1764800000,"data":{"dps":{"4":2.5}}}
 set_bool 1 false (turn_off): {"protocol":4,"t":1764800000,"data":{"dps":{"1":false}}}
 ping: OK
 refresh again: {"dps":{"1":false,"2":42,"3":"world","4":2.5}}

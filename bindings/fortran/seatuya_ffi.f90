@@ -34,6 +34,7 @@ module seatuya_ffi
   integer, parameter, public :: TUYA_ERR_DEVICE = -11
   integer, parameter, public :: TUYA_ERR_NOSPACE = -12
   integer, parameter, public :: TUYA_ERR_AGAIN = -13
+  integer, parameter, public :: TUYA_ERR_ABSENT = -14
 
   ! enum tuya_command
   integer, parameter, public :: TUYA_CMD_UDP = 0
@@ -178,13 +179,13 @@ module seatuya_ffi
   public :: tuya_write_bool
   public :: tuya_write_int
   public :: tuya_write_str
-  public :: tuya_write_double
+  public :: tuya_write_number
   public :: tuya_write_commit
   public :: tuya_write_abort
   public :: tuya_set_bool
   public :: tuya_set_int
   public :: tuya_set_str
-  public :: tuya_set_double
+  public :: tuya_set_number
   public :: tuya_frame_build
   public :: tuya_frame_decode
   public :: tuya_send
@@ -231,11 +232,12 @@ module seatuya_ffi
       integer(c_int), intent(out) :: out
       integer(c_int) :: r
     end function c_tuya_protocol_parse
-    function c_tuya_protocol_name(p) &
+    function c_tuya_protocol_name(p, out) &
         bind(C, name="tuya_protocol_name") result(r)
       import
       integer(c_int), value :: p
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_protocol_name
     function c_tuya_new(out, version) &
         bind(C, name="tuya_new") result(r)
@@ -274,23 +276,26 @@ module seatuya_ffi
       type(c_ptr), value :: local_key
       integer(c_int) :: r
     end function c_tuya_set_credentials
-    function c_tuya_device_id(dev) &
+    function c_tuya_device_id(dev, out) &
         bind(C, name="tuya_device_id") result(r)
       import
       type(c_ptr), value :: dev
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_device_id
-    function c_tuya_local_key(dev) &
+    function c_tuya_local_key(dev, out) &
         bind(C, name="tuya_local_key") result(r)
       import
       type(c_ptr), value :: dev
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_local_key
-    function c_tuya_host(dev) &
+    function c_tuya_host(dev, out) &
         bind(C, name="tuya_host") result(r)
       import
       type(c_ptr), value :: dev
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_host
     function c_tuya_protocol(dev) &
         bind(C, name="tuya_protocol") result(r)
@@ -453,18 +458,20 @@ module seatuya_ffi
       integer(c_int), value :: i
       integer(c_int32_t) :: r
     end function c_tuya_dp_int_at
-    function c_tuya_dp_str_at(dev, i) &
+    function c_tuya_dp_str_at(dev, i, out) &
         bind(C, name="tuya_dp_str_at") result(r)
       import
       type(c_ptr), value :: dev
       integer(c_int), value :: i
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_dp_str_at
-    function c_tuya_status_json(dev) &
+    function c_tuya_status_json(dev, out) &
         bind(C, name="tuya_status_json") result(r)
       import
       type(c_ptr), value :: dev
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_status_json
     function c_tuya_write_begin(dev) &
         bind(C, name="tuya_write_begin") result(r)
@@ -496,14 +503,14 @@ module seatuya_ffi
       type(c_ptr), value :: value
       integer(c_int) :: r
     end function c_tuya_write_str
-    function c_tuya_write_double(dev, dp, value) &
-        bind(C, name="tuya_write_double") result(r)
+    function c_tuya_write_number(dev, dp, text) &
+        bind(C, name="tuya_write_number") result(r)
       import
       type(c_ptr), value :: dev
       integer(c_int16_t), value :: dp
-      real(c_double), value :: value
+      type(c_ptr), value :: text
       integer(c_int) :: r
-    end function c_tuya_write_double
+    end function c_tuya_write_number
     function c_tuya_write_commit(dev) &
         bind(C, name="tuya_write_commit") result(r)
       import
@@ -539,14 +546,14 @@ module seatuya_ffi
       type(c_ptr), value :: value
       integer(c_int) :: r
     end function c_tuya_set_str
-    function c_tuya_set_double(dev, dp, value) &
-        bind(C, name="tuya_set_double") result(r)
+    function c_tuya_set_number(dev, dp, text) &
+        bind(C, name="tuya_set_number") result(r)
       import
       type(c_ptr), value :: dev
       integer(c_int16_t), value :: dp
-      real(c_double), value :: value
+      type(c_ptr), value :: text
       integer(c_int) :: r
-    end function c_tuya_set_double
+    end function c_tuya_set_number
     function c_tuya_frame_build(dev, cmd, payload, out, cap) &
         bind(C, name="tuya_frame_build") result(r)
       import
@@ -631,31 +638,35 @@ module seatuya_ffi
       integer(c_int), value :: len
       integer(c_int) :: r
     end function c_tuya_session_end
-    function c_tuya_conf_load(path) &
+    function c_tuya_conf_load(path, out) &
         bind(C, name="tuya_conf_load") result(r)
       import
       type(c_ptr), value :: path
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_conf_load
-    function c_tuya_conf_load_tinytuya(path) &
+    function c_tuya_conf_load_tinytuya(path, out) &
         bind(C, name="tuya_conf_load_tinytuya") result(r)
       import
       type(c_ptr), value :: path
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_conf_load_tinytuya
-    function c_tuya_conf_error(conf) &
+    function c_tuya_conf_error(conf, out) &
         bind(C, name="tuya_conf_error") result(r)
       import
       type(c_ptr), value :: conf
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_conf_error
-    function c_tuya_conf_get(conf, table, key) &
+    function c_tuya_conf_get(conf, table, key, out) &
         bind(C, name="tuya_conf_get") result(r)
       import
       type(c_ptr), value :: conf
       type(c_ptr), value :: table
       type(c_ptr), value :: key
-      type(c_ptr) :: r
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
     end function c_tuya_conf_get
     subroutine c_tuya_conf_free(conf) &
         bind(C, name="tuya_conf_free")
@@ -775,11 +786,14 @@ contains
     out = int(o_out)
   end function tuya_protocol_parse
 
-  !> the name of a protocol version, "3.3"
-  function tuya_protocol_name(p) result(res)
+  !> the name of a protocol version, "3.3", into *out
+  function tuya_protocol_name(p, out) result(res)
     integer, intent(in) :: p
-    character(len=:), allocatable :: res
-    res = fstr(c_tuya_protocol_name(int(p, c_int)))
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_protocol_name(int(p, c_int), o_out))
+    out = fstr(o_out)
   end function tuya_protocol_name
 
   ! ---- Handles ----
@@ -844,25 +858,34 @@ contains
           cptr(local_key, s_local_key)))
   end function tuya_set_credentials
 
-  !> the device id
-  function tuya_device_id(dev) result(res)
+  !> the device id, into *out
+  function tuya_device_id(dev, out) result(res)
     type(c_ptr), intent(in) :: dev
-    character(len=:), allocatable :: res
-    res = fstr(c_tuya_device_id(dev))
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_device_id(dev, o_out))
+    out = fstr(o_out)
   end function tuya_device_id
 
-  !> the local key
-  function tuya_local_key(dev) result(res)
+  !> the local key, into *out
+  function tuya_local_key(dev, out) result(res)
     type(c_ptr), intent(in) :: dev
-    character(len=:), allocatable :: res
-    res = fstr(c_tuya_local_key(dev))
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_local_key(dev, o_out))
+    out = fstr(o_out)
   end function tuya_local_key
 
-  !> the host it connects to
-  function tuya_host(dev) result(res)
+  !> the host it connects to, into *out
+  function tuya_host(dev, out) result(res)
     type(c_ptr), intent(in) :: dev
-    character(len=:), allocatable :: res
-    res = fstr(c_tuya_host(dev))
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_host(dev, o_out))
+    out = fstr(o_out)
   end function tuya_host
 
   !> the protocol version
@@ -1065,19 +1088,25 @@ contains
     res = int(c_tuya_dp_int_at(dev, int(i, c_int)))
   end function tuya_dp_int_at
 
-  !> the value at position i as text
-  function tuya_dp_str_at(dev, i) result(res)
+  !> the value at position i as text, into *out
+  function tuya_dp_str_at(dev, i, out) result(res)
     type(c_ptr), intent(in) :: dev
     integer, intent(in) :: i
-    character(len=:), allocatable :: res
-    res = fstr(c_tuya_dp_str_at(dev, int(i, c_int)))
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_dp_str_at(dev, int(i, c_int), o_out))
+    out = fstr(o_out)
   end function tuya_dp_str_at
 
-  !> the data points as the device sent them, JSON
-  function tuya_status_json(dev) result(res)
+  !> the data points as the device sent them, JSON, into *out
+  function tuya_status_json(dev, out) result(res)
     type(c_ptr), intent(in) :: dev
-    character(len=:), allocatable :: res
-    res = fstr(c_tuya_status_json(dev))
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_status_json(dev, o_out))
+    out = fstr(o_out)
   end function tuya_status_json
 
   ! ---- Writing data points ----
@@ -1118,14 +1147,16 @@ contains
     res = int(c_tuya_write_str(dev, u16(dp), cptr(value, s_value)))
   end function tuya_write_str
 
-  !> add a number with a fraction to the batch
-  function tuya_write_double(dev, dp, value) result(res)
+  !> add a number, given as text, to the batch
+  function tuya_write_number(dev, dp, text) result(res)
     type(c_ptr), intent(in) :: dev
     integer, intent(in) :: dp
-    real(c_double), intent(in) :: value
+    character(len=*), intent(in) :: text
     integer :: res
-    res = int(c_tuya_write_double(dev, u16(dp), value))
-  end function tuya_write_double
+    character(kind=c_char), allocatable, target :: s_text(:)
+    call to_c(text, s_text)
+    res = int(c_tuya_write_number(dev, u16(dp), cptr(text, s_text)))
+  end function tuya_write_number
 
   !> send the batch in one frame and keep the answer
   function tuya_write_commit(dev) result(res)
@@ -1169,14 +1200,16 @@ contains
     res = int(c_tuya_set_str(dev, u16(dp), cptr(value, s_value)))
   end function tuya_set_str
 
-  !> write one number with a fraction
-  function tuya_set_double(dev, dp, value) result(res)
+  !> write one number, given as text
+  function tuya_set_number(dev, dp, text) result(res)
     type(c_ptr), intent(in) :: dev
     integer, intent(in) :: dp
-    real(c_double), intent(in) :: value
+    character(len=*), intent(in) :: text
     integer :: res
-    res = int(c_tuya_set_double(dev, u16(dp), value))
-  end function tuya_set_double
+    character(kind=c_char), allocatable, target :: s_text(:)
+    call to_c(text, s_text)
+    res = int(c_tuya_set_number(dev, u16(dp), cptr(text, s_text)))
+  end function tuya_set_number
 
   ! ---- Raw frames ----
 
@@ -1278,42 +1311,50 @@ contains
 
   ! ---- Configuration files ----
 
-  !> read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
-  function tuya_conf_load(path) result(res)
+  !> read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+  function tuya_conf_load(path, out) result(res)
     character(len=*), intent(in) :: path
-    type(c_ptr) :: res
+    type(c_ptr), intent(out) :: out
+    integer :: res
     character(kind=c_char), allocatable, target :: s_path(:)
     call to_c(path, s_path)
-    res = c_tuya_conf_load(cptr(path, s_path))
+    res = int(c_tuya_conf_load(cptr(path, s_path), out))
   end function tuya_conf_load
 
-  !> read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
-  function tuya_conf_load_tinytuya(path) result(res)
+  !> read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+  function tuya_conf_load_tinytuya(path, out) result(res)
     character(len=*), intent(in) :: path
-    type(c_ptr) :: res
+    type(c_ptr), intent(out) :: out
+    integer :: res
     character(kind=c_char), allocatable, target :: s_path(:)
     call to_c(path, s_path)
-    res = c_tuya_conf_load_tinytuya(cptr(path, s_path))
+    res = int(c_tuya_conf_load_tinytuya(cptr(path, s_path), out))
   end function tuya_conf_load_tinytuya
 
-  !> why the file was not read, or NULL
-  function tuya_conf_error(conf) result(res)
+  !> why the file was not read: the code, and the words into *out
+  function tuya_conf_error(conf, out) result(res)
     type(c_ptr), intent(in) :: conf
-    character(len=:), allocatable :: res
-    res = fstr(c_tuya_conf_error(conf))
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_conf_error(conf, o_out))
+    out = fstr(o_out)
   end function tuya_conf_error
 
-  !> the value of KEY in [TABLE]
-  function tuya_conf_get(conf, table, key) result(res)
+  !> the value of KEY in [TABLE], into *out
+  function tuya_conf_get(conf, table, key, out) result(res)
     type(c_ptr), intent(in) :: conf
     character(len=*), intent(in) :: table
     character(len=*), intent(in) :: key
-    character(len=:), allocatable :: res
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
     character(kind=c_char), allocatable, target :: s_table(:)
     character(kind=c_char), allocatable, target :: s_key(:)
+    type(c_ptr) :: o_out
     call to_c(table, s_table)
     call to_c(key, s_key)
-    res = fstr(c_tuya_conf_get(conf, cptr(table, s_table), cptr(key, s_key)))
+    res = int(c_tuya_conf_get(conf, cptr(table, s_table), cptr(key, s_key), o_out))
+    out = fstr(o_out)
   end function tuya_conf_get
 
   !> free the handle

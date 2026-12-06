@@ -28,6 +28,7 @@ export const TUYA_ERR_SESSION: -10;
 export const TUYA_ERR_DEVICE: -11;
 export const TUYA_ERR_NOSPACE: -12;
 export const TUYA_ERR_AGAIN: -13;
+export const TUYA_ERR_ABSENT: -14;
 export const Err: Readonly<{
   OK: 0;
   ERR_INVAL: -1;
@@ -43,6 +44,7 @@ export const Err: Readonly<{
   ERR_DEVICE: -11;
   ERR_NOSPACE: -12;
   ERR_AGAIN: -13;
+  ERR_ABSENT: -14;
 }>;
 
 // enum tuya_command
@@ -244,8 +246,8 @@ export function tuya_errstr(err: number): string | null;
 /** a protocol version from its name, "3.1" to "3.5" */
 export function tuya_protocol_parse(s: string | null): [number, number];
 
-/** the name of a protocol version, "3.3" */
-export function tuya_protocol_name(p: number): string | null;
+/** the name of a protocol version, "3.3", into *out */
+export function tuya_protocol_name(p: number): [number, string | null];
 
 // ---- Handles ----
 
@@ -264,14 +266,14 @@ export function tuya_set_protocol(dev: Pointer | null, version: string | null): 
 /** set the device id and local key */
 export function tuya_set_credentials(dev: Pointer | null, device_id: string | null, local_key: string | null): number;
 
-/** the device id */
-export function tuya_device_id(dev: Pointer | null): string | null;
+/** the device id, into *out */
+export function tuya_device_id(dev: Pointer | null): [number, string | null];
 
-/** the local key */
-export function tuya_local_key(dev: Pointer | null): string | null;
+/** the local key, into *out */
+export function tuya_local_key(dev: Pointer | null): [number, string | null];
 
-/** the host it connects to */
-export function tuya_host(dev: Pointer | null): string | null;
+/** the host it connects to, into *out */
+export function tuya_host(dev: Pointer | null): [number, string | null];
 
 /** the protocol version */
 export function tuya_protocol(dev: Pointer | null): number;
@@ -356,11 +358,11 @@ export function tuya_dp_type_at(dev: Pointer | null, i: number): number;
 /** the value at position i, a bool or int */
 export function tuya_dp_int_at(dev: Pointer | null, i: number): number;
 
-/** the value at position i as text */
-export function tuya_dp_str_at(dev: Pointer | null, i: number): string | null;
+/** the value at position i as text, into *out */
+export function tuya_dp_str_at(dev: Pointer | null, i: number): [number, string | null];
 
-/** the data points as the device sent them, JSON */
-export function tuya_status_json(dev: Pointer | null): string | null;
+/** the data points as the device sent them, JSON, into *out */
+export function tuya_status_json(dev: Pointer | null): [number, string | null];
 
 // ---- Writing data points ----
 
@@ -376,8 +378,8 @@ export function tuya_write_int(dev: Pointer | null, dp: number, value: number): 
 /** add a string to the batch */
 export function tuya_write_str(dev: Pointer | null, dp: number, value: string | null): number;
 
-/** add a number with a fraction to the batch */
-export function tuya_write_double(dev: Pointer | null, dp: number, value: number): number;
+/** add a number, given as text, to the batch */
+export function tuya_write_number(dev: Pointer | null, dp: number, text: string | null): number;
 
 /** send the batch in one frame and keep the answer */
 export function tuya_write_commit(dev: Pointer | null): number;
@@ -394,8 +396,8 @@ export function tuya_set_int(dev: Pointer | null, dp: number, value: number): nu
 /** write one string */
 export function tuya_set_str(dev: Pointer | null, dp: number, value: string | null): number;
 
-/** write one number with a fraction */
-export function tuya_set_double(dev: Pointer | null, dp: number, value: number): number;
+/** write one number, given as text */
+export function tuya_set_number(dev: Pointer | null, dp: number, text: string | null): number;
 
 // ---- Raw frames ----
 
@@ -436,17 +438,17 @@ export function tuya_session_end(dev: Pointer | null, in_: Buffer | Uint8Array |
 
 // ---- Configuration files ----
 
-/** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) */
-export function tuya_conf_load(path: string | null): Pointer | null;
+/** read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out */
+export function tuya_conf_load(path: string | null): [number, Pointer | null];
 
-/** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) */
-export function tuya_conf_load_tinytuya(path: string | null): Pointer | null;
+/** read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out */
+export function tuya_conf_load_tinytuya(path: string | null): [number, Pointer | null];
 
-/** why the file was not read, or NULL */
-export function tuya_conf_error(conf: Pointer | null): string | null;
+/** why the file was not read: the code, and the words into *out */
+export function tuya_conf_error(conf: Pointer | null): [number, string | null];
 
-/** the value of KEY in [TABLE] */
-export function tuya_conf_get(conf: Pointer | null, table: string | null, key: string | null): string | null;
+/** the value of KEY in [TABLE], into *out */
+export function tuya_conf_get(conf: Pointer | null, table: string | null, key: string | null): [number, string | null];
 
 /** free the handle */
 export function tuya_conf_free(conf: Pointer | null): void;

@@ -223,7 +223,8 @@ static const char *
 otype(const struct api_arg *ar)
 {
 	if (bind_is(ar, "out"))
-		return strstr(ar->type, "**") ? "OpaquePointer?" : "Int32";
+		return strcmp(ar->type, "const char **") == 0 ? "String"
+		    : strstr(ar->type, "**") ? "OpaquePointer?" : "Int32";
 	return "[UInt8]";
 }
 
@@ -392,7 +393,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		const struct api_arg *ar = &it->args[i];
 		const char *n = ar->name;
 		if (bind_is(ar, "out")) {
-			if (strstr(ar->type, "**"))
+			if (strcmp(ar->type, "const char **") == 0)
+				putv(o, "        var _", n, ": UnsafePointer<CChar>? = nil\n", NULL);
+			else if (strstr(ar->type, "**"))
 				putv(o, "        var _", n, ": OpaquePointer? = nil\n", NULL);
 			else if (strncmp(ar->type, "enum ", 5) == 0) {
 				size_t l = strlen(ar->type);
@@ -523,7 +526,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 			puts_(o, sep ? ", " : "");
 			sep = 1;
 			if (bind_is(ar, "out")) {
-				if (strstr(ar->type, "**") || strncmp(ar->type, "enum ", 5) != 0)
+				if (strcmp(ar->type, "const char **") == 0)
+					putv(o, "_", n, ".map { String(cString: $0) } ?? \"\"", NULL);
+				else if (strstr(ar->type, "**") || strncmp(ar->type, "enum ", 5) != 0)
 					putv(o, "_", n, NULL);
 				else
 					putv(o, "Int32(truncatingIfNeeded: _", n, ".rawValue)", NULL);

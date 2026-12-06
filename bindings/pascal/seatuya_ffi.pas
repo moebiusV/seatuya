@@ -32,6 +32,7 @@ const
   TUYA_ERR_DEVICE = -11;
   TUYA_ERR_NOSPACE = -12;
   TUYA_ERR_AGAIN = -13;
+  TUYA_ERR_ABSENT = -14;
   TUYA_CMD_UDP = 0;
   TUYA_CMD_AP_CONFIG = 1;
   TUYA_CMD_ACTIVE = 2;
@@ -151,8 +152,8 @@ function tuya_errstr(err: cint): PChar; cdecl; external name 'tuya_errstr';
 { a protocol version from its name, "3.1" to "3.5" }
 function tuya_protocol_parse(s: PChar; out_: Pcint): cint; cdecl; external name 'tuya_protocol_parse';
 
-{ the name of a protocol version, "3.3" }
-function tuya_protocol_name(p: cint): PChar; cdecl; external name 'tuya_protocol_name';
+{ the name of a protocol version, "3.3", into *out }
+function tuya_protocol_name(p: cint; out_: PPChar): cint; cdecl; external name 'tuya_protocol_name';
 
 { ---- Handles ---- }
 
@@ -171,14 +172,14 @@ function tuya_set_protocol(dev: Ptuya_device_t; version: PChar): cint; cdecl; ex
 { set the device id and local key }
 function tuya_set_credentials(dev: Ptuya_device_t; device_id: PChar; local_key: PChar): cint; cdecl; external name 'tuya_set_credentials';
 
-{ the device id }
-function tuya_device_id(dev: Ptuya_device_t): PChar; cdecl; external name 'tuya_device_id';
+{ the device id, into *out }
+function tuya_device_id(dev: Ptuya_device_t; out_: PPChar): cint; cdecl; external name 'tuya_device_id';
 
-{ the local key }
-function tuya_local_key(dev: Ptuya_device_t): PChar; cdecl; external name 'tuya_local_key';
+{ the local key, into *out }
+function tuya_local_key(dev: Ptuya_device_t; out_: PPChar): cint; cdecl; external name 'tuya_local_key';
 
-{ the host it connects to }
-function tuya_host(dev: Ptuya_device_t): PChar; cdecl; external name 'tuya_host';
+{ the host it connects to, into *out }
+function tuya_host(dev: Ptuya_device_t; out_: PPChar): cint; cdecl; external name 'tuya_host';
 
 { the protocol version }
 function tuya_protocol(dev: Ptuya_device_t): cint; cdecl; external name 'tuya_protocol';
@@ -263,11 +264,11 @@ function tuya_dp_type_at(dev: Ptuya_device_t; i: cint): cint; cdecl; external na
 { the value at position i, a bool or int }
 function tuya_dp_int_at(dev: Ptuya_device_t; i: cint): cint; cdecl; external name 'tuya_dp_int_at';
 
-{ the value at position i as text }
-function tuya_dp_str_at(dev: Ptuya_device_t; i: cint): PChar; cdecl; external name 'tuya_dp_str_at';
+{ the value at position i as text, into *out }
+function tuya_dp_str_at(dev: Ptuya_device_t; i: cint; out_: PPChar): cint; cdecl; external name 'tuya_dp_str_at';
 
-{ the data points as the device sent them, JSON }
-function tuya_status_json(dev: Ptuya_device_t): PChar; cdecl; external name 'tuya_status_json';
+{ the data points as the device sent them, JSON, into *out }
+function tuya_status_json(dev: Ptuya_device_t; out_: PPChar): cint; cdecl; external name 'tuya_status_json';
 
 { ---- Writing data points ---- }
 
@@ -283,8 +284,8 @@ function tuya_write_int(dev: Ptuya_device_t; dp: UInt16; value: cint): cint; cde
 { add a string to the batch }
 function tuya_write_str(dev: Ptuya_device_t; dp: UInt16; value: PChar): cint; cdecl; external name 'tuya_write_str';
 
-{ add a number with a fraction to the batch }
-function tuya_write_double(dev: Ptuya_device_t; dp: UInt16; value: Double): cint; cdecl; external name 'tuya_write_double';
+{ add a number, given as text, to the batch }
+function tuya_write_number(dev: Ptuya_device_t; dp: UInt16; text: PChar): cint; cdecl; external name 'tuya_write_number';
 
 { send the batch in one frame and keep the answer }
 function tuya_write_commit(dev: Ptuya_device_t): cint; cdecl; external name 'tuya_write_commit';
@@ -301,8 +302,8 @@ function tuya_set_int(dev: Ptuya_device_t; dp: UInt16; value: cint): cint; cdecl
 { write one string }
 function tuya_set_str(dev: Ptuya_device_t; dp: UInt16; value: PChar): cint; cdecl; external name 'tuya_set_str';
 
-{ write one number with a fraction }
-function tuya_set_double(dev: Ptuya_device_t; dp: UInt16; value: Double): cint; cdecl; external name 'tuya_set_double';
+{ write one number, given as text }
+function tuya_set_number(dev: Ptuya_device_t; dp: UInt16; text: PChar): cint; cdecl; external name 'tuya_set_number';
 
 { ---- Raw frames ---- }
 
@@ -343,17 +344,17 @@ function tuya_session_end(dev: Ptuya_device_t; in_: PByte; len: cint): cint; cde
 
 { ---- Configuration files ---- }
 
-{ read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf) }
-function tuya_conf_load(path: PChar): Ptuya_conf_t; cdecl; external name 'tuya_conf_load';
+{ read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out }
+function tuya_conf_load(path: PChar; out_: PPtuya_conf_t): cint; cdecl; external name 'tuya_conf_load';
 
-{ read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory) }
-function tuya_conf_load_tinytuya(path: PChar): Ptuya_conf_t; cdecl; external name 'tuya_conf_load_tinytuya';
+{ read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out }
+function tuya_conf_load_tinytuya(path: PChar; out_: PPtuya_conf_t): cint; cdecl; external name 'tuya_conf_load_tinytuya';
 
-{ why the file was not read, or NULL }
-function tuya_conf_error(conf: Ptuya_conf_t): PChar; cdecl; external name 'tuya_conf_error';
+{ why the file was not read: the code, and the words into *out }
+function tuya_conf_error(conf: Ptuya_conf_t; out_: PPChar): cint; cdecl; external name 'tuya_conf_error';
 
-{ the value of KEY in [TABLE] }
-function tuya_conf_get(conf: Ptuya_conf_t; table: PChar; key: PChar): PChar; cdecl; external name 'tuya_conf_get';
+{ the value of KEY in [TABLE], into *out }
+function tuya_conf_get(conf: Ptuya_conf_t; table: PChar; key: PChar; out_: PPChar): cint; cdecl; external name 'tuya_conf_get';
 
 { free the handle }
 procedure tuya_conf_free(conf: Ptuya_conf_t); cdecl; external name 'tuya_conf_free';

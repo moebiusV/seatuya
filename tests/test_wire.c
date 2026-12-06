@@ -85,12 +85,30 @@ rc(const char *what, int r)
 	printf("%s: %s\n", what, r == TUYA_OK ? "OK" : tuya_errstr(r));
 }
 
+/* a string getter's text; NULL when it gave a code instead, as the
+   getters that returned NULL did, so the golden text stays as it was */
+static const char *
+text(int r, const char *s)
+{
+	return r == TUYA_OK ? s : NULL;
+}
+
+static void
+show_got(const char *what, int (*get)(const tuya_device_t *, const char **),
+    const tuya_device_t *d)
+{
+	const char *s = NULL;
+	int r = get(d, &s);
+
+	show(what, text(r, s));
+}
+
 /* a round trip: the device's answer as it sent it, or the failure */
 static void
 answer(const char *what, tuya_device_t *d, int r)
 {
 	if (r == TUYA_OK)
-		show(what, tuya_status_json(d));
+		show_got(what, tuya_status_json, d);
 	else
 		rc(what, r);
 }
@@ -195,8 +213,8 @@ one_version(const char *fake, const char *version, const char *logdir)
 	num("session", tuya_session(d));
 	num("socket", tuya_socket(d));
 	rc("set_credentials", tuya_set_credentials(d, DEV, KEY));
-	show("device_id", tuya_device_id(d));
-	show("local_key", tuya_local_key(d));
+	show_got("device_id", tuya_device_id, d);
+	show_got("local_key", tuya_local_key, d);
 	rc("set_retry", tuya_set_retry(d, 3, 50));
 	num("retry_limit", tuya_retry_limit(d));
 	num("retry_delay", tuya_retry_delay(d));
@@ -204,7 +222,7 @@ one_version(const char *fake, const char *version, const char *logdir)
 
 	rc("connect", tuya_connect(d, "127.0.0.1", 0));
 	yesno("fd >= 0", tuya_fd(d) >= 0);
-	show("host", tuya_host(d));
+	show_got("host", tuya_host, d);
 	num("socket", tuya_socket(d));
 	num("session", tuya_session(d));
 
@@ -213,7 +231,7 @@ one_version(const char *fake, const char *version, const char *logdir)
 	answer("set_int 2 42", d, tuya_set_int(d, 2, 42));
 	answer("set_str 3 world", d, tuya_set_str(d, 3, "world"));
 	answer("set_bool 1 false", d, tuya_set_bool(d, 1, 0));
-	answer("set_double 4 2.5", d, tuya_set_double(d, 4, 2.5));
+	answer("set_number 4 2.5", d, tuya_set_number(d, 4, "2.5"));
 	answer("set_bool 1 false (turn_off)", d, tuya_set_bool(d, 1, 0));
 	rc("ping", tuya_ping(d));
 	answer("refresh again", d, tuya_refresh(d));
@@ -280,15 +298,22 @@ main(int argc, char **argv)
 
 	/* the configuration reader, on one file */
 	{
-		tuya_conf_t *c = tuya_conf_load(argv[2]);
-		show("conf_error", tuya_conf_error(c));
-		show("conf_get sousvide ip", tuya_conf_get(c, "sousvide", "ip"));
-		show("conf_get sousvide version",
-		    tuya_conf_get(c, "sousvide", "version"));
-		show("conf_get none", tuya_conf_get(c, "nosuch", "key"));
+		tuya_conf_t *c = NULL;
+		const char *s = NULL;
+		int r;
+
+		tuya_conf_load(argv[2], &c);
+		r = tuya_conf_error(c, &s);
+		show("conf_error", r == TUYA_OK ? NULL : s);
+		r = tuya_conf_get(c, "sousvide", "ip", &s);
+		show("conf_get sousvide ip", text(r, s));
+		r = tuya_conf_get(c, "sousvide", "version", &s);
+		show("conf_get sousvide version", text(r, s));
+		r = tuya_conf_get(c, "nosuch", "key", &s);
+		show("conf_get none", text(r, s));
 		tuya_conf_free(c);
-		c = tuya_conf_load_tinytuya("/nonexistent/tinytuya.json");
-		show("conf_load_tinytuya, no file: error", tuya_conf_error(c)
+		r = tuya_conf_load_tinytuya("/nonexistent/tinytuya.json", &c);
+		show("conf_load_tinytuya, no file: error", r == TUYA_ERR_IO
 		    ? "an error" : NULL);
 		tuya_conf_free(c);
 	}

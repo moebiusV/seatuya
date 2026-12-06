@@ -24,6 +24,7 @@ import "C"
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"runtime"
 	"sort"
 	"strconv"
@@ -90,7 +91,8 @@ func Open(deviceID, host, localKey, version string, opts ...Options) (*Device, e
 	if err != nil {
 		return nil, err
 	}
-	rc, h := raw.New(raw.ProtocolName(p))
+	_, pname := raw.ProtocolName(p)
+	rc, h := raw.New(pname)
 	if err := check(rc, "tuya_new"); err != nil {
 		return nil, err
 	}
@@ -148,16 +150,19 @@ func (d *Device) Close() {
 func (d *Device) Handle() raw.Device { return d.raw() }
 
 // DeviceID is the device's id.
-func (d *Device) DeviceID() string { return raw.DeviceId(d.raw()) }
+func (d *Device) DeviceID() string { _, s := raw.DeviceId(d.raw()); return s }
 
 // LocalKey is the device's local key.
-func (d *Device) LocalKey() string { return raw.LocalKey(d.raw()) }
+func (d *Device) LocalKey() string { _, s := raw.LocalKey(d.raw()); return s }
 
 // Host is the host it connects to.
-func (d *Device) Host() string { return raw.Host(d.raw()) }
+func (d *Device) Host() string { _, s := raw.Host(d.raw()); return s }
 
 // ProtocolName is the protocol's name, "3.5".
-func (d *Device) ProtocolName() string { return raw.ProtocolName(raw.Protocol(d.raw())) }
+func (d *Device) ProtocolName() string {
+	_, s := raw.ProtocolName(raw.Protocol(d.raw()))
+	return s
+}
 
 // Session is the session's state.
 func (d *Device) Session() int { return raw.Session(d.raw()) }
@@ -251,7 +256,12 @@ func (d *Device) write(pairs [][2]any) error {
 		case int:
 			rc = raw.WriteInt(h, dp, v)
 		case float64:
-			rc = raw.WriteDouble(h, dp, v)
+			if math.IsNaN(v) || math.IsInf(v, 0) {
+				rc = raw.TUYA_ERR_INVAL
+			} else {
+				// the shortest text that reads back the same, a point in every locale
+				rc = raw.WriteNumber(h, dp, strconv.FormatFloat(v, 'g', -1, 64))
+			}
 		case string:
 			rc = raw.WriteStr(h, dp, v)
 		default:
@@ -269,7 +279,7 @@ func (d *Device) write(pairs [][2]any) error {
 func (d *Device) Ping() error { return check(raw.Ping(d.raw()), "ping") }
 
 // StatusJSON is the last answer as the device sent it.
-func (d *Device) StatusJSON() string { return raw.StatusJson(d.raw()) }
+func (d *Device) StatusJSON() string { _, s := raw.StatusJson(d.raw()); return s }
 
 // FrameBuild is an encrypted frame for CMD, with PAYLOAD (nil: the
 // command's own).
@@ -325,7 +335,7 @@ func valueAt(h raw.Device, i int) any {
 	case raw.TUYA_VAL_INT:
 		return raw.DpIntAt(h, i)
 	case raw.TUYA_VAL_NUMBER:
-		s := raw.DpStrAt(h, i)
+		_, s := raw.DpStrAt(h, i)
 		if n, err := strconv.ParseInt(s, 10, 64); err == nil {
 			return int(n)
 		}
@@ -333,12 +343,14 @@ func valueAt(h raw.Device, i int) any {
 		return f
 	case raw.TUYA_VAL_JSON:
 		var v any
-		if json.Unmarshal([]byte(raw.DpStrAt(h, i)), &v) == nil {
+		_, s := raw.DpStrAt(h, i)
+		if json.Unmarshal([]byte(s), &v) == nil {
 			return v
 		}
-		return raw.DpStrAt(h, i)
+		return s
 	case raw.TUYA_VAL_STR:
-		return raw.DpStrAt(h, i)
+		_, s := raw.DpStrAt(h, i)
+		return s
 	}
 	return nil
 }
@@ -362,15 +374,16 @@ func loadConfig(path string, tinytuya bool) (*Config, error) {
 	}
 	var c *C.tuya_conf_t
 	if tinytuya {
-		c = C.tuya_conf_load_tinytuya(cp)
+		C.tuya_conf_load_tinytuya(cp, &c)
 	} else {
-		c = C.tuya_conf_load(cp)
+		C.tuya_conf_load(cp, &c)
 	}
 	if c == nil {
 		return nil, fmt.Errorf("seatuya: no memory for the configuration")
 	}
 	cfg := &Config{raw.Conf(unsafe.Pointer(c))}
-	if e := C.tuya_conf_error(c); e != nil {
+	var e *C.char
+	if C.tuya_conf_error(c, &e) != C.TUYA_OK {
 		err := fmt.Errorf("%s", C.GoString(e))
 		cfg.Close()
 		return nil, err
@@ -387,8 +400,8 @@ func (c *Config) Get(table, key string) string {
 	}
 	ck := C.CString(key)
 	defer C.free(unsafe.Pointer(ck))
-	v := C.tuya_conf_get((*C.tuya_conf_t)(unsafe.Pointer(c.c)), ct, ck)
-	if v == nil {
+	var v *C.char
+	if C.tuya_conf_get((*C.tuya_conf_t)(unsafe.Pointer(c.c)), ct, ck, &v) != C.TUYA_OK {
 		return ""
 	}
 	return C.GoString(v)

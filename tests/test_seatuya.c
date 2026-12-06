@@ -2,6 +2,19 @@
 #include <string.h>
 #include <seatuya.h>
 
+/* a string getter's text ("" when it gave a code instead) and its code */
+static const char *
+str_of(int (*get)(const tuya_device_t *, const char **),
+    const tuya_device_t *d, int *rc)
+{
+	const char *s = NULL;
+	int r = get(d, &s);
+
+	if (rc != NULL)
+		*rc = r;
+	return s;
+}
+
 static int failures = 0;
 
 static void
@@ -42,8 +55,13 @@ test_new_free(void)
 		check(what, tuya_new(&dev, vs[i].name) == TUYA_OK && dev != NULL);
 		if (dev) {
 			check("its protocol", tuya_protocol(dev) == vs[i].p);
-			check("its name", strcmp(tuya_protocol_name(
-			    tuya_protocol(dev)), vs[i].name) == 0);
+			{
+				const char *nm = NULL;
+
+				check("its name", tuya_protocol_name(
+				    tuya_protocol(dev), &nm) == TUYA_OK &&
+				    strcmp(nm, vs[i].name) == 0);
+			}
 			tuya_free(dev);
 		}
 	}
@@ -105,22 +123,30 @@ test_credentials(void)
 	}
 
 	/* No credentials initially */
-	check("device_id initially NULL", tuya_device_id(dev) == NULL);
-	check("local_key initially NULL", tuya_local_key(dev) == NULL);
-	check("host initially NULL", tuya_host(dev) == NULL);
+	{
+		int rc;
+		const char *s;
+
+		s = str_of(tuya_device_id, dev, &rc);
+		check("device_id initially absent, \"\"", rc == TUYA_ERR_ABSENT && s && !*s);
+		s = str_of(tuya_local_key, dev, &rc);
+		check("local_key initially absent, \"\"", rc == TUYA_ERR_ABSENT && s && !*s);
+		s = str_of(tuya_host, dev, &rc);
+		check("host initially absent, \"\"", rc == TUYA_ERR_ABSENT && s && !*s);
+	}
 
 	/* a local key is an AES-128 key: 16 characters */
 	check("set returns OK",
 	      tuya_set_credentials(dev, "test_dev_id", "test_local_key16") == TUYA_OK);
 	check("device_id set correctly",
-	      strcmp(tuya_device_id(dev), "test_dev_id") == 0);
+	      strcmp(str_of(tuya_device_id, dev, NULL), "test_dev_id") == 0);
 	check("local_key set correctly",
-	      strcmp(tuya_local_key(dev), "test_local_key16") == 0);
+	      strcmp(str_of(tuya_local_key, dev, NULL), "test_local_key16") == 0);
 
 	tuya_set_credentials(dev, "new_id", "new_key_16_chars");
-	check("device_id updated", strcmp(tuya_device_id(dev), "new_id") == 0);
+	check("device_id updated", strcmp(str_of(tuya_device_id, dev, NULL), "new_id") == 0);
 	check("local_key updated",
-	      strcmp(tuya_local_key(dev), "new_key_16_chars") == 0);
+	      strcmp(str_of(tuya_local_key, dev, NULL), "new_key_16_chars") == 0);
 
 	/* Refused, and the credentials kept: a key no device could use, a
 	   missing one, an id too long */
@@ -132,9 +158,9 @@ test_credentials(void)
 	      tuya_set_credentials(dev, "0123456789abcdef0123456789abcdef",
 	                           "new_key_16_chars") == TUYA_ERR_INVAL);
 	check("errno INVAL", tuya_errno(dev) == TUYA_ERR_INVAL);
-	check("device_id kept", strcmp(tuya_device_id(dev), "new_id") == 0);
+	check("device_id kept", strcmp(str_of(tuya_device_id, dev, NULL), "new_id") == 0);
 	check("local_key kept",
-	      strcmp(tuya_local_key(dev), "new_key_16_chars") == 0);
+	      strcmp(str_of(tuya_local_key, dev, NULL), "new_key_16_chars") == 0);
 
 	tuya_free(dev);
 }
@@ -156,8 +182,10 @@ test_not_connected(void)
 	      tuya_set_int(dev, 1, 42) == TUYA_ERR_STATE);
 	check("set_str, not connected: ERR_STATE",
 	      tuya_set_str(dev, 1, "test") == TUYA_ERR_STATE);
-	check("set_double, not connected: ERR_STATE",
-	      tuya_set_double(dev, 1, 3.14) == TUYA_ERR_STATE);
+	check("set_number, not connected: ERR_STATE",
+	      tuya_set_number(dev, 1, "3.14") == TUYA_ERR_STATE);
+	check("set_number, text that is no number: INVAL",
+	      tuya_set_number(dev, 1, "3,14") == TUYA_ERR_INVAL);
 	check("ping, not connected: ERR_STATE",
 	      tuya_ping(dev) == TUYA_ERR_STATE);
 	check("reconnect without a host: ERR_STATE",
@@ -200,7 +228,12 @@ test_null_safety(void)
 	check("reconnect_rc(NULL): INVAL",
 	      tuya_reconnect(NULL) == TUYA_ERR_INVAL);
 	check("fd(NULL) is -1", tuya_fd(NULL) == -1);
-	check("device_id(NULL) is NULL", tuya_device_id(NULL) == NULL);
+	{
+		int rc;
+		const char *s = str_of(tuya_device_id, NULL, &rc);
+
+		check("device_id(NULL): STATE and \"\"", rc == TUYA_ERR_STATE && s && !*s);
+	}
 	check("is_device22(NULL) is false", !tuya_is_device22(NULL));
 	check("frame_build(NULL): INVAL",
 	      tuya_frame_build(NULL, TUYA_CMD_DP_QUERY, "{}", NULL, 0)

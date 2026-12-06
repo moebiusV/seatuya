@@ -168,24 +168,40 @@
 (define (device-reconnect! d) (check (tuya_reconnect (live d)) "reconnect") (void))
 (define (device-disconnect! d) (tuya_disconnect (live d)) (void))
 
-(define (device-id d) (let ([h (device-h d)]) (if h (or (tuya_device_id h) "") "")))
-(define (device-host d) (let ([h (device-h d)]) (if h (or (tuya_host h) "") "")))
+(define (text-of rc s) (or s ""))   ; the library gives "" when absent
+
+(define (device-id d)
+  (let ([h (device-h d)]) (if h (call-with-values (lambda () (tuya_device_id h)) text-of) "")))
+(define (device-host d)
+  (let ([h (device-h d)]) (if h (call-with-values (lambda () (tuya_host h)) text-of) "")))
 (define (device-protocol d)
-  (let ([h (device-h d)]) (if h (or (tuya_protocol_name (tuya_protocol h)) "") "")))
+  (let ([h (device-h d)])
+    (if h (call-with-values (lambda () (tuya_protocol_name (tuya_protocol h))) text-of) "")))
 (define (device-session d) (let ([h (device-h d)]) (if h (tuya_session h) -1)))
 (define (device-connected? d) (let ([h (device-h d)]) (and h (>= (tuya_fd h) 0))))
 (define (device-established? d) (= (device-session d) TUYA_SESSION_ESTABLISHED))
-(define (device-status-json d) (let ([h (device-h d)]) (and h (tuya_status_json h))))
+(define (device-status-json d)
+  (let ([h (device-h d)])
+    (and h (call-with-values (lambda () (tuya_status_json h))
+                             (lambda (rc s) (and (= rc TUYA_OK) s))))))
+
+;; the value at position I as text
+(define (dp-str h i) (call-with-values (lambda () (tuya_dp_str_at h i)) text-of))
+
+;; a flonum as a JSON number: the shortest text that reads back the same,
+;; a point whatever the locale; #f for +inf.0, -inf.0 and +nan.0
+(define (flonum->json-text x)
+  (and (not (or (= x +inf.0) (= x -inf.0) (not (= x x)))) (number->string x)))
 
 ;; the value at position I, or #f with the second value #f when there is none
 (define (value-at h i)
   (define t (tuya_dp_type_at h i))
   (cond [(= t TUYA_VAL_BOOL) (values (not (zero? (tuya_dp_int_at h i))) #t)]
         [(= t TUYA_VAL_INT) (values (tuya_dp_int_at h i) #t)]
-        [(= t TUYA_VAL_STR) (values (or (tuya_dp_str_at h i) "") #t)]
-        [(= t TUYA_VAL_JSON) (values (json (or (tuya_dp_str_at h i) "")) #t)]
+        [(= t TUYA_VAL_STR) (values (dp-str h i) #t)]
+        [(= t TUYA_VAL_JSON) (values (json (dp-str h i)) #t)]
         [(= t TUYA_VAL_NUMBER)
-         (let* ([s (or (tuya_dp_str_at h i) "")]
+         (let* ([s (dp-str h i)]
                 [n (string->number s 10)])
            (values (cond [(not n) (json s)]
                          [(exact-integer? n) n]
@@ -228,7 +244,8 @@
       (define v (cdr p))
       (check (cond [(boolean? v) (tuya_write_bool h dp (if v 1 0))]
                    [(exact-integer? v) (tuya_write_int h dp v)]
-                   [(flonum? v) (tuya_write_double h dp v)]
+                   [(flonum? v) (let ([t (flonum->json-text v)])
+                                  (if t (tuya_write_number h dp t) TUYA_ERR_INVAL))]
                    [(json? v) (tuya_write_str h dp (json-text v))]
                    [else (tuya_write_str h dp v)])
              (format "dp ~a" dp))))
@@ -289,12 +306,12 @@
 ;; the file at PATH (#f: the usual place); raises when it cannot be read
 (define (config-open [path #f] #:tinytuya? [tinytuya? #f])
   (define p (and path (path->string* path)))
-  (define c (if tinytuya? (tuya_conf_load_tinytuya p) (tuya_conf_load p)))
+  (define-values (rc c) (if tinytuya? (tuya_conf_load_tinytuya p) (tuya_conf_load p)))
   (unless c (fail TUYA_ERR_NOMEM "the configuration"))
   (define cfg (config c))
   (register-finalizer cfg config-close!)
-  (define e (tuya_conf_error c))
-  (when (and e (not (string=? e "")))
+  (define-values (erc e) (tuya_conf_error c))
+  (when (or (not (= erc TUYA_OK)) (and e (not (string=? e ""))))
     (config-close! cfg)
     (raise (exn:fail:seatuya:config e (current-continuation-marks))))
   cfg)
@@ -304,7 +321,8 @@
 ;; KEY in [TABLE] (#f: tinytuya.json's top level), or DEFAULT (#f)
 (define (config-ref cfg table key [default #f])
   (define c (config-c cfg))
-  (or (and c (tuya_conf_get c table key)) default))
+  (or (and c (let-values ([(rc v) (tuya_conf_get c table key)]) (and (= rc TUYA_OK) v)))
+      default))
 
 ;; frees it; it may be called more than once
 (define (config-close! cfg)

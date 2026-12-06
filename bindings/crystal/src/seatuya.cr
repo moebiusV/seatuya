@@ -94,6 +94,14 @@ module Seatuya
     p.null? ? nil : String.new(p)
   end
 
+  # the string a getter put into a slot: nil when the library says absent
+  # (TUYA_ERR_ABSENT; the string is then ""), any other failure raises
+  protected def self.got(rc : Int32, p : Pointer(UInt8), what : String? = nil) : String?
+    return nil if rc == Raw::TUYA_ERR_ABSENT
+    check(rc, what)
+    str(p)
+  end
+
   # the C callback: the Proc kept as its ctx, called with the frame copied
   TRAMPOLINE = ->(ctx : Void*, tx : Int32, buf : UInt8*, len : Int32) do
     begin
@@ -196,16 +204,16 @@ module Seatuya
     end
 
     def device_id : String
-      Seatuya.str(LibSeatuya.tuya_device_id(to_unsafe)) || ""
+      (rc = LibSeatuya.tuya_device_id(to_unsafe, out p); Seatuya.got(rc, p, "device_id")) || ""
     end
 
     def host : String
-      Seatuya.str(LibSeatuya.tuya_host(to_unsafe)) || ""
+      (rc = LibSeatuya.tuya_host(to_unsafe, out p); Seatuya.got(rc, p, "host")) || ""
     end
 
     # the protocol's name, "3.5"
     def protocol : String
-      Seatuya.str(LibSeatuya.tuya_protocol_name(LibSeatuya.tuya_protocol(to_unsafe))) || ""
+      (rc = LibSeatuya.tuya_protocol_name(LibSeatuya.tuya_protocol(to_unsafe), out p); Seatuya.got(rc, p, "protocol")) || ""
     end
 
     # the session's state, a LibSeatuya constant Seatuya::Raw::TUYA_SESSION_*
@@ -221,14 +229,20 @@ module Seatuya
       session == Raw::TUYA_SESSION_ESTABLISHED
     end
 
+    # the data point at position i as text, nil when absent
+    private def dp_str(h, i : Int32) : String?
+      rc = LibSeatuya.tuya_dp_str_at(h, i, out p)
+      Seatuya.got(rc, p, "dp")
+    end
+
     private def value_at(h, i : Int32) : Value?
       case LibSeatuya.tuya_dp_type_at(h, i)
       when Raw::TUYA_VAL_BOOL   then LibSeatuya.tuya_dp_int_at(h, i) != 0
       when Raw::TUYA_VAL_INT    then LibSeatuya.tuya_dp_int_at(h, i)
-      when Raw::TUYA_VAL_STR    then Seatuya.str(LibSeatuya.tuya_dp_str_at(h, i)) || ""
-      when Raw::TUYA_VAL_JSON   then Json.new(Seatuya.str(LibSeatuya.tuya_dp_str_at(h, i)) || "")
+      when Raw::TUYA_VAL_STR    then dp_str(h, i) || ""
+      when Raw::TUYA_VAL_JSON   then Json.new(dp_str(h, i) || "")
       when Raw::TUYA_VAL_NUMBER
-        s = Seatuya.str(LibSeatuya.tuya_dp_str_at(h, i)) || ""
+        s = dp_str(h, i) || ""
         (s.to_i32? || s.to_f64?) || Json.new(s)
       end
     end
@@ -280,7 +294,7 @@ module Seatuya
           rc = case v = values[dp]
                in Bool    then LibSeatuya.tuya_write_bool(h, dp.to_u16, v ? 1 : 0)
                in Int32   then LibSeatuya.tuya_write_int(h, dp.to_u16, v)
-               in Float64 then LibSeatuya.tuya_write_double(h, dp.to_u16, v)
+               in Float64 then LibSeatuya.tuya_write_number(h, dp.to_u16, (v.finite? ? v.to_s : "nan").to_unsafe)
                in String  then LibSeatuya.tuya_write_str(h, dp.to_u16, v.to_unsafe)
                in Json    then LibSeatuya.tuya_write_str(h, dp.to_u16, v.text.to_unsafe)
                end
@@ -300,7 +314,8 @@ module Seatuya
 
     # the last answer as the device sent it, or nil
     def status_json : String?
-      Seatuya.str(LibSeatuya.tuya_status_json(to_unsafe))
+      rc = LibSeatuya.tuya_status_json(to_unsafe, out p)
+      Seatuya.got(rc, p, "status")
     end
 
     # frames and bytes (the lower layers)
@@ -354,10 +369,12 @@ module Seatuya
 
     # the file at path (nil: the usual place); raises when it cannot be read
     def self.load(path : String? = nil, tinytuya : Bool = false) : Config
-      c = tinytuya ? LibSeatuya.tuya_conf_load_tinytuya(Seatuya.cstr(path)) : LibSeatuya.tuya_conf_load(Seatuya.cstr(path))
+      c = Pointer(LibSeatuya::ConfT).null
+      tinytuya ? LibSeatuya.tuya_conf_load_tinytuya(Seatuya.cstr(path), pointerof(c)) : LibSeatuya.tuya_conf_load(Seatuya.cstr(path), pointerof(c))
       raise Error.new(Reason::NoMem.value, "the configuration") if c.null?
       cfg = new(c)
-      if (e = Seatuya.str(LibSeatuya.tuya_conf_error(c))) && !e.empty?
+      LibSeatuya.tuya_conf_error(c, out ep)
+      if (e = Seatuya.str(ep)) && !e.empty?
         cfg.close
         raise ConfigError.new(e)
       end
@@ -381,7 +398,8 @@ module Seatuya
     # key in [table] (nil: tinytuya.json's top level), or nil
     def get(table : String?, key : String) : String?
       return nil if @c.null?
-      Seatuya.str(LibSeatuya.tuya_conf_get(@c, Seatuya.cstr(table), key.to_unsafe))
+      rc = LibSeatuya.tuya_conf_get(@c, Seatuya.cstr(table), key.to_unsafe, out p)
+      Seatuya.got(rc, p, "conf")
     end
 
     # frees it; it may be called more than once

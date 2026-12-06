@@ -33,6 +33,7 @@
    #:+tuya-err-device+
    #:+tuya-err-nospace+
    #:+tuya-err-again+
+   #:+tuya-err-absent+
    #:tuya-errstr
    #:+tuya-cmd-udp+
    #:+tuya-cmd-ap-config+
@@ -146,13 +147,13 @@
    #:tuya-write-bool
    #:tuya-write-int
    #:tuya-write-str
-   #:tuya-write-double
+   #:tuya-write-number
    #:tuya-write-commit
    #:tuya-write-abort
    #:tuya-set-bool
    #:tuya-set-int
    #:tuya-set-str
-   #:tuya-set-double
+   #:tuya-set-number
    #:+tuya-max-frame+
    #:tuya-frame-build
    #:tuya-frame-decode
@@ -238,6 +239,7 @@
 (defconstant +tuya-err-device+ -11)
 (defconstant +tuya-err-nospace+ -12)
 (defconstant +tuya-err-again+ -13)
+(defconstant +tuya-err-absent+ -14)
 
 ;; enum tuya_command
 (defconstant +tuya-cmd-udp+ 0)
@@ -387,13 +389,15 @@
       (let ((rv (%tuya-protocol-parse s-s o-out)))
         (values rv (cffi:mem-ref o-out :int))))))
 
-(cffi:defcfun ("tuya_protocol_name" %tuya-protocol-name) :pointer
-  (p :int))
+(cffi:defcfun ("tuya_protocol_name" %tuya-protocol-name) :int
+  (p :int)
+  (out :pointer))
 
 (defun tuya-protocol-name (p)
-  "the name of a protocol version, \"3.3\""
-  (let ((rv (%tuya-protocol-name p)))
-    (ptr-string rv)))
+  "the name of a protocol version, \"3.3\", into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-protocol-name p o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
 
 ;;; ---- Handles ----
 
@@ -456,29 +460,35 @@
       (let ((rv (%tuya-set-credentials dev s-device-id s-local-key)))
         rv))))
 
-(cffi:defcfun ("tuya_device_id" %tuya-device-id) :pointer
-  (dev :pointer))
+(cffi:defcfun ("tuya_device_id" %tuya-device-id) :int
+  (dev :pointer)
+  (out :pointer))
 
 (defun tuya-device-id (dev)
-  "the device id"
-  (let ((rv (%tuya-device-id dev)))
-    (ptr-string rv)))
+  "the device id, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-device-id dev o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
 
-(cffi:defcfun ("tuya_local_key" %tuya-local-key) :pointer
-  (dev :pointer))
+(cffi:defcfun ("tuya_local_key" %tuya-local-key) :int
+  (dev :pointer)
+  (out :pointer))
 
 (defun tuya-local-key (dev)
-  "the local key"
-  (let ((rv (%tuya-local-key dev)))
-    (ptr-string rv)))
+  "the local key, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-local-key dev o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
 
-(cffi:defcfun ("tuya_host" %tuya-host) :pointer
-  (dev :pointer))
+(cffi:defcfun ("tuya_host" %tuya-host) :int
+  (dev :pointer)
+  (out :pointer))
 
 (defun tuya-host (dev)
-  "the host it connects to"
-  (let ((rv (%tuya-host dev)))
-    (ptr-string rv)))
+  "the host it connects to, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-host dev o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
 
 (cffi:defcfun ("tuya_protocol" %tuya-protocol) :int
   (dev :pointer))
@@ -706,22 +716,26 @@
   (let ((rv (%tuya-dp-int-at dev i)))
     rv))
 
-(cffi:defcfun ("tuya_dp_str_at" %tuya-dp-str-at) :pointer
+(cffi:defcfun ("tuya_dp_str_at" %tuya-dp-str-at) :int
   (dev :pointer)
-  (i :int))
+  (i :int)
+  (out :pointer))
 
 (defun tuya-dp-str-at (dev i)
-  "the value at position i as text"
-  (let ((rv (%tuya-dp-str-at dev i)))
-    (ptr-string rv)))
+  "the value at position i as text, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-dp-str-at dev i o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
 
-(cffi:defcfun ("tuya_status_json" %tuya-status-json) :pointer
-  (dev :pointer))
+(cffi:defcfun ("tuya_status_json" %tuya-status-json) :int
+  (dev :pointer)
+  (out :pointer))
 
 (defun tuya-status-json (dev)
-  "the data points as the device sent them, JSON"
-  (let ((rv (%tuya-status-json dev)))
-    (ptr-string rv)))
+  "the data points as the device sent them, JSON, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-status-json dev o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
 
 ;;; ---- Writing data points ----
 
@@ -764,15 +778,16 @@
     (let ((rv (%tuya-write-str dev dp s-value)))
       rv)))
 
-(cffi:defcfun ("tuya_write_double" %tuya-write-double) :int
+(cffi:defcfun ("tuya_write_number" %tuya-write-number) :int
   (dev :pointer)
   (dp :uint16)
-  (value :double))
+  (text :pointer))
 
-(defun tuya-write-double (dev dp value)
-  "add a number with a fraction to the batch"
-  (let ((rv (%tuya-write-double dev dp value)))
-    rv))
+(defun tuya-write-number (dev dp text)
+  "add a number, given as text, to the batch"
+  (with-cstr (s-text text)
+    (let ((rv (%tuya-write-number dev dp s-text)))
+      rv)))
 
 (cffi:defcfun ("tuya_write_commit" %tuya-write-commit) :int
   (dev :pointer))
@@ -822,15 +837,16 @@
     (let ((rv (%tuya-set-str dev dp s-value)))
       rv)))
 
-(cffi:defcfun ("tuya_set_double" %tuya-set-double) :int
+(cffi:defcfun ("tuya_set_number" %tuya-set-number) :int
   (dev :pointer)
   (dp :uint16)
-  (value :double))
+  (text :pointer))
 
-(defun tuya-set-double (dev dp value)
-  "write one number with a fraction"
-  (let ((rv (%tuya-set-double dev dp value)))
-    rv))
+(defun tuya-set-number (dev dp text)
+  "write one number, given as text"
+  (with-cstr (s-text text)
+    (let ((rv (%tuya-set-number dev dp s-text)))
+      rv)))
 
 ;;; ---- Raw frames ----
 
@@ -955,43 +971,51 @@
 
 ;;; ---- Configuration files ----
 
-(cffi:defcfun ("tuya_conf_load" %tuya-conf-load) :pointer
-  (path :pointer))
+(cffi:defcfun ("tuya_conf_load" %tuya-conf-load) :int
+  (path :pointer)
+  (out :pointer))
 
 (defun tuya-conf-load (path)
-  "read seatuya.conf at PATH (NULL or \"\": $XDG_CONFIG_HOME/seatuya/seatuya.conf)"
+  "read seatuya.conf at PATH (NULL or \"\": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out"
   (with-cstr (s-path path)
-    (let ((rv (%tuya-conf-load s-path)))
-      rv)))
+    (cffi:with-foreign-object (o-out :pointer)
+      (let ((rv (%tuya-conf-load s-path o-out)))
+        (values rv (cffi:mem-ref o-out :pointer))))))
 
-(cffi:defcfun ("tuya_conf_load_tinytuya" %tuya-conf-load-tinytuya) :pointer
-  (path :pointer))
+(cffi:defcfun ("tuya_conf_load_tinytuya" %tuya-conf-load-tinytuya) :int
+  (path :pointer)
+  (out :pointer))
 
 (defun tuya-conf-load-tinytuya (path)
-  "read tinytuya.json at PATH (NULL or \"\": tinytuya.json in the current directory)"
+  "read tinytuya.json at PATH (NULL or \"\": tinytuya.json in the current directory), a handle into *out"
   (with-cstr (s-path path)
-    (let ((rv (%tuya-conf-load-tinytuya s-path)))
-      rv)))
+    (cffi:with-foreign-object (o-out :pointer)
+      (let ((rv (%tuya-conf-load-tinytuya s-path o-out)))
+        (values rv (cffi:mem-ref o-out :pointer))))))
 
-(cffi:defcfun ("tuya_conf_error" %tuya-conf-error) :pointer
-  (conf :pointer))
+(cffi:defcfun ("tuya_conf_error" %tuya-conf-error) :int
+  (conf :pointer)
+  (out :pointer))
 
 (defun tuya-conf-error (conf)
-  "why the file was not read, or NULL"
-  (let ((rv (%tuya-conf-error conf)))
-    (ptr-string rv)))
+  "why the file was not read: the code, and the words into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-conf-error conf o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
 
-(cffi:defcfun ("tuya_conf_get" %tuya-conf-get) :pointer
+(cffi:defcfun ("tuya_conf_get" %tuya-conf-get) :int
   (conf :pointer)
   (table :pointer)
-  (key :pointer))
+  (key :pointer)
+  (out :pointer))
 
 (defun tuya-conf-get (conf table key)
-  "the value of KEY in [TABLE]"
+  "the value of KEY in [TABLE], into *out"
   (with-cstr (s-table table)
     (with-cstr (s-key key)
-      (let ((rv (%tuya-conf-get conf s-table s-key)))
-        (ptr-string rv)))))
+      (cffi:with-foreign-object (o-out :pointer)
+        (let ((rv (%tuya-conf-get conf s-table s-key o-out)))
+          (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))))
 
 (cffi:defcfun ("tuya_conf_free" %tuya-conf-free) :void
   (conf :pointer))

@@ -76,6 +76,8 @@ pattern TUYA_ERR_NOSPACE :: Int
 pattern TUYA_ERR_NOSPACE = -12
 pattern TUYA_ERR_AGAIN :: Int
 pattern TUYA_ERR_AGAIN = -13
+pattern TUYA_ERR_ABSENT :: Int
+pattern TUYA_ERR_ABSENT = -14
 
 -- enum tuya_command
 pattern TUYA_CMD_UDP :: Int
@@ -294,14 +296,16 @@ tuya_protocol_parse s =
     o_out <- fromIntegral <$> peek c_out
     return ((fromIntegral rv), o_out)
 
--- | the name of a protocol version, "3.3"
-foreign import ccall "tuya_protocol_name" c_tuya_protocol_name :: CInt -> IO CString
-tuya_protocol_name :: Int -> IO (Maybe String)
+-- | the name of a protocol version, "3.3", into *out
+foreign import ccall "tuya_protocol_name" c_tuya_protocol_name :: CInt -> (Ptr CString) -> IO CInt
+tuya_protocol_name :: Int -> IO (Int, String)
 tuya_protocol_name p =
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_protocol_name (fromIntegral p)
-    sv <- peekMaybeStr rv
-    return sv
+    poke c_out nullPtr
+    rv <- c_tuya_protocol_name (fromIntegral p) c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
 
 -- ---- Handles ----
 
@@ -359,32 +363,38 @@ tuya_set_credentials dev device_id local_key =
     rv <- c_tuya_set_credentials dev c_device_id c_local_key
     return (fromIntegral rv)
 
--- | the device id
-foreign import ccall "tuya_device_id" c_tuya_device_id :: (Ptr Device) -> IO CString
-tuya_device_id :: (Ptr Device) -> IO (Maybe String)
+-- | the device id, into *out
+foreign import ccall "tuya_device_id" c_tuya_device_id :: (Ptr Device) -> (Ptr CString) -> IO CInt
+tuya_device_id :: (Ptr Device) -> IO (Int, String)
 tuya_device_id dev =
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_device_id dev
-    sv <- peekMaybeStr rv
-    return sv
+    poke c_out nullPtr
+    rv <- c_tuya_device_id dev c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
 
--- | the local key
-foreign import ccall "tuya_local_key" c_tuya_local_key :: (Ptr Device) -> IO CString
-tuya_local_key :: (Ptr Device) -> IO (Maybe String)
+-- | the local key, into *out
+foreign import ccall "tuya_local_key" c_tuya_local_key :: (Ptr Device) -> (Ptr CString) -> IO CInt
+tuya_local_key :: (Ptr Device) -> IO (Int, String)
 tuya_local_key dev =
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_local_key dev
-    sv <- peekMaybeStr rv
-    return sv
+    poke c_out nullPtr
+    rv <- c_tuya_local_key dev c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
 
--- | the host it connects to
-foreign import ccall "tuya_host" c_tuya_host :: (Ptr Device) -> IO CString
-tuya_host :: (Ptr Device) -> IO (Maybe String)
+-- | the host it connects to, into *out
+foreign import ccall "tuya_host" c_tuya_host :: (Ptr Device) -> (Ptr CString) -> IO CInt
+tuya_host :: (Ptr Device) -> IO (Int, String)
 tuya_host dev =
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_host dev
-    sv <- peekMaybeStr rv
-    return sv
+    poke c_out nullPtr
+    rv <- c_tuya_host dev c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
 
 -- | the protocol version
 foreign import ccall "tuya_protocol" c_tuya_protocol :: (Ptr Device) -> IO CInt
@@ -597,23 +607,27 @@ tuya_dp_int_at dev i =
     rv <- c_tuya_dp_int_at dev (fromIntegral i)
     return (fromIntegral rv)
 
--- | the value at position i as text
-foreign import ccall "tuya_dp_str_at" c_tuya_dp_str_at :: (Ptr Device) -> CInt -> IO CString
-tuya_dp_str_at :: (Ptr Device) -> Int -> IO (Maybe String)
+-- | the value at position i as text, into *out
+foreign import ccall "tuya_dp_str_at" c_tuya_dp_str_at :: (Ptr Device) -> CInt -> (Ptr CString) -> IO CInt
+tuya_dp_str_at :: (Ptr Device) -> Int -> IO (Int, String)
 tuya_dp_str_at dev i =
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_dp_str_at dev (fromIntegral i)
-    sv <- peekMaybeStr rv
-    return sv
+    poke c_out nullPtr
+    rv <- c_tuya_dp_str_at dev (fromIntegral i) c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
 
--- | the data points as the device sent them, JSON
-foreign import ccall "tuya_status_json" c_tuya_status_json :: (Ptr Device) -> IO CString
-tuya_status_json :: (Ptr Device) -> IO (Maybe String)
+-- | the data points as the device sent them, JSON, into *out
+foreign import ccall "tuya_status_json" c_tuya_status_json :: (Ptr Device) -> (Ptr CString) -> IO CInt
+tuya_status_json :: (Ptr Device) -> IO (Int, String)
 tuya_status_json dev =
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_status_json dev
-    sv <- peekMaybeStr rv
-    return sv
+    poke c_out nullPtr
+    rv <- c_tuya_status_json dev c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
 
 -- ---- Writing data points ----
 
@@ -650,12 +664,13 @@ tuya_write_str dev dp value =
     rv <- c_tuya_write_str dev (fromIntegral dp) c_value
     return (fromIntegral rv)
 
--- | add a number with a fraction to the batch
-foreign import ccall "tuya_write_double" c_tuya_write_double :: (Ptr Device) -> Word16 -> CDouble -> IO CInt
-tuya_write_double :: (Ptr Device) -> Int -> Double -> IO Int
-tuya_write_double dev dp value =
+-- | add a number, given as text, to the batch
+foreign import ccall "tuya_write_number" c_tuya_write_number :: (Ptr Device) -> Word16 -> CString -> IO CInt
+tuya_write_number :: (Ptr Device) -> Int -> String -> IO Int
+tuya_write_number dev dp text =
+  withStr text $ \c_text ->
   do
-    rv <- c_tuya_write_double dev (fromIntegral dp) (realToFrac value)
+    rv <- c_tuya_write_number dev (fromIntegral dp) c_text
     return (fromIntegral rv)
 
 -- | send the batch in one frame and keep the answer
@@ -699,12 +714,13 @@ tuya_set_str dev dp value =
     rv <- c_tuya_set_str dev (fromIntegral dp) c_value
     return (fromIntegral rv)
 
--- | write one number with a fraction
-foreign import ccall "tuya_set_double" c_tuya_set_double :: (Ptr Device) -> Word16 -> CDouble -> IO CInt
-tuya_set_double :: (Ptr Device) -> Int -> Double -> IO Int
-tuya_set_double dev dp value =
+-- | write one number, given as text
+foreign import ccall "tuya_set_number" c_tuya_set_number :: (Ptr Device) -> Word16 -> CString -> IO CInt
+tuya_set_number :: (Ptr Device) -> Int -> String -> IO Int
+tuya_set_number dev dp text =
+  withStr text $ \c_text ->
   do
-    rv <- c_tuya_set_double dev (fromIntegral dp) (realToFrac value)
+    rv <- c_tuya_set_number dev (fromIntegral dp) c_text
     return (fromIntegral rv)
 
 -- ---- Raw frames ----
@@ -812,43 +828,53 @@ tuya_session_end dev in_ =
 
 -- ---- Configuration files ----
 
--- | read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
-foreign import ccall "tuya_conf_load" c_tuya_conf_load :: CString -> IO (Ptr Conf)
-tuya_conf_load :: String -> IO (Ptr Conf)
+-- | read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+foreign import ccall "tuya_conf_load" c_tuya_conf_load :: CString -> (Ptr (Ptr Conf)) -> IO CInt
+tuya_conf_load :: String -> IO (Int, (Ptr Conf))
 tuya_conf_load path =
   withStr path $ \c_path ->
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_conf_load c_path
-    return rv
+    poke c_out nullPtr
+    rv <- c_tuya_conf_load c_path c_out
+    o_out <- peek c_out
+    return ((fromIntegral rv), o_out)
 
--- | read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
-foreign import ccall "tuya_conf_load_tinytuya" c_tuya_conf_load_tinytuya :: CString -> IO (Ptr Conf)
-tuya_conf_load_tinytuya :: String -> IO (Ptr Conf)
+-- | read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+foreign import ccall "tuya_conf_load_tinytuya" c_tuya_conf_load_tinytuya :: CString -> (Ptr (Ptr Conf)) -> IO CInt
+tuya_conf_load_tinytuya :: String -> IO (Int, (Ptr Conf))
 tuya_conf_load_tinytuya path =
   withStr path $ \c_path ->
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_conf_load_tinytuya c_path
-    return rv
+    poke c_out nullPtr
+    rv <- c_tuya_conf_load_tinytuya c_path c_out
+    o_out <- peek c_out
+    return ((fromIntegral rv), o_out)
 
--- | why the file was not read, or NULL
-foreign import ccall "tuya_conf_error" c_tuya_conf_error :: (Ptr Conf) -> IO CString
-tuya_conf_error :: (Ptr Conf) -> IO (Maybe String)
+-- | why the file was not read: the code, and the words into *out
+foreign import ccall "tuya_conf_error" c_tuya_conf_error :: (Ptr Conf) -> (Ptr CString) -> IO CInt
+tuya_conf_error :: (Ptr Conf) -> IO (Int, String)
 tuya_conf_error conf =
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_conf_error conf
-    sv <- peekMaybeStr rv
-    return sv
+    poke c_out nullPtr
+    rv <- c_tuya_conf_error conf c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
 
--- | the value of KEY in [TABLE]
-foreign import ccall "tuya_conf_get" c_tuya_conf_get :: (Ptr Conf) -> CString -> CString -> IO CString
-tuya_conf_get :: (Ptr Conf) -> String -> String -> IO (Maybe String)
+-- | the value of KEY in [TABLE], into *out
+foreign import ccall "tuya_conf_get" c_tuya_conf_get :: (Ptr Conf) -> CString -> CString -> (Ptr CString) -> IO CInt
+tuya_conf_get :: (Ptr Conf) -> String -> String -> IO (Int, String)
 tuya_conf_get conf table key =
   withStr table $ \c_table ->
   withStr key $ \c_key ->
+  alloca $ \c_out ->
   do
-    rv <- c_tuya_conf_get conf c_table c_key
-    sv <- peekMaybeStr rv
-    return sv
+    poke c_out nullPtr
+    rv <- c_tuya_conf_get conf c_table c_key c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
 
 -- | free the handle
 foreign import ccall "tuya_conf_free" c_tuya_conf_free :: (Ptr Conf) -> IO ()

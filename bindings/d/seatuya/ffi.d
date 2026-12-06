@@ -41,6 +41,7 @@ enum int TUYA_ERR_SESSION = -10;
 enum int TUYA_ERR_DEVICE = -11;
 enum int TUYA_ERR_NOSPACE = -12;
 enum int TUYA_ERR_AGAIN = -13;
+enum int TUYA_ERR_ABSENT = -14;
 
 /// the words for a status code
 const(char)* tuya_errstr(int err);
@@ -142,8 +143,8 @@ enum int TUYA_DEFAULT_RETRY_DELAY_MS = 100;
 /// a protocol version from its name, "3.1" to "3.5"
 int tuya_protocol_parse(const(char)* s, int* out_);
 
-/// the name of a protocol version, "3.3"
-const(char)* tuya_protocol_name(int p);
+/// the name of a protocol version, "3.3", into *out
+int tuya_protocol_name(int p, const(char)** out_);
 
 // ---- Handles ----
 
@@ -162,14 +163,14 @@ int tuya_set_protocol(tuya_device_t* dev, const(char)* version_);
 /// set the device id and local key
 int tuya_set_credentials(tuya_device_t* dev, const(char)* device_id, const(char)* local_key);
 
-/// the device id
-const(char)* tuya_device_id(const(tuya_device_t)* dev);
+/// the device id, into *out
+int tuya_device_id(const(tuya_device_t)* dev, const(char)** out_);
 
-/// the local key
-const(char)* tuya_local_key(const(tuya_device_t)* dev);
+/// the local key, into *out
+int tuya_local_key(const(tuya_device_t)* dev, const(char)** out_);
 
-/// the host it connects to
-const(char)* tuya_host(const(tuya_device_t)* dev);
+/// the host it connects to, into *out
+int tuya_host(const(tuya_device_t)* dev, const(char)** out_);
 
 /// the protocol version
 int tuya_protocol(const(tuya_device_t)* dev);
@@ -264,11 +265,11 @@ int tuya_dp_type_at(const(tuya_device_t)* dev, int i);
 /// the value at position i, a bool or int
 int tuya_dp_int_at(const(tuya_device_t)* dev, int i);
 
-/// the value at position i as text
-const(char)* tuya_dp_str_at(const(tuya_device_t)* dev, int i);
+/// the value at position i as text, into *out
+int tuya_dp_str_at(const(tuya_device_t)* dev, int i, const(char)** out_);
 
-/// the data points as the device sent them, JSON
-const(char)* tuya_status_json(const(tuya_device_t)* dev);
+/// the data points as the device sent them, JSON, into *out
+int tuya_status_json(const(tuya_device_t)* dev, const(char)** out_);
 
 // ---- Writing data points ----
 
@@ -284,8 +285,8 @@ int tuya_write_int(tuya_device_t* dev, ushort dp, int value);
 /// add a string to the batch
 int tuya_write_str(tuya_device_t* dev, ushort dp, const(char)* value);
 
-/// add a number with a fraction to the batch
-int tuya_write_double(tuya_device_t* dev, ushort dp, double value);
+/// add a number, given as text, to the batch
+int tuya_write_number(tuya_device_t* dev, ushort dp, const(char)* text);
 
 /// send the batch in one frame and keep the answer
 int tuya_write_commit(tuya_device_t* dev);
@@ -302,8 +303,8 @@ int tuya_set_int(tuya_device_t* dev, ushort dp, int value);
 /// write one string
 int tuya_set_str(tuya_device_t* dev, ushort dp, const(char)* value);
 
-/// write one number with a fraction
-int tuya_set_double(tuya_device_t* dev, ushort dp, double value);
+/// write one number, given as text
+int tuya_set_number(tuya_device_t* dev, ushort dp, const(char)* text);
 
 // ---- Raw frames ----
 
@@ -349,17 +350,17 @@ int tuya_session_end(tuya_device_t* dev, const(ubyte)* in_, int len);
 /// an opaque handle
 struct tuya_conf_t;
 
-/// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
-tuya_conf_t* tuya_conf_load(const(char)* path);
+/// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+int tuya_conf_load(const(char)* path, tuya_conf_t** out_);
 
-/// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
-tuya_conf_t* tuya_conf_load_tinytuya(const(char)* path);
+/// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+int tuya_conf_load_tinytuya(const(char)* path, tuya_conf_t** out_);
 
-/// why the file was not read, or NULL
-const(char)* tuya_conf_error(const(tuya_conf_t)* conf);
+/// why the file was not read: the code, and the words into *out
+int tuya_conf_error(const(tuya_conf_t)* conf, const(char)** out_);
 
-/// the value of KEY in [TABLE]
-const(char)* tuya_conf_get(const(tuya_conf_t)* conf, const(char)* table, const(char)* key);
+/// the value of KEY in [TABLE], into *out
+int tuya_conf_get(const(tuya_conf_t)* conf, const(char)* table, const(char)* key, const(char)** out_);
 
 /// free the handle
 void tuya_conf_free(tuya_conf_t* conf);

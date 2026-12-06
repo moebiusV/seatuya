@@ -240,13 +240,15 @@ tuya_device_t *d;
 if (tuya_open(&d, device_id, "192.168.1.50", local_key, "3.4") != TUYA_OK)
         return 1;
 
+const char *json;
+
 /* turn on switch (data point 1); the device's answer, as it sent it */
-if (tuya_set_bool(d, 1, 1) == TUYA_OK)
-        printf("%s\n", tuya_status_json(d));
+if (tuya_set_bool(d, 1, 1) == TUYA_OK && tuya_status_json(d, &json) == TUYA_OK)
+        printf("%s\n", json);
 
 /* query all data points */
-if (tuya_refresh(d) == TUYA_OK)
-        printf("%s\n", tuya_status_json(d));
+if (tuya_refresh(d) == TUYA_OK && tuya_status_json(d, &json) == TUYA_OK)
+        printf("%s\n", json);
 
 tuya_free(d);   /* every string it gave goes with it */
 ```
@@ -304,7 +306,7 @@ int n = tuya_frame_build(d, TUYA_CMD_CONTROL, "{\"1\":true}", buf, sizeof buf);
 tuya_send(d, buf, n);
 n = tuya_recv_frame(d, buf, sizeof buf, 0);
 tuya_frame_decode(d, buf, n);
-/* tuya_status_json(d) is the device's reply as it sent it;
+/* tuya_status_json(d, &json) gives the device's reply as it sent it;
    the tuya_dp_* accessors read its data points */
 ```
 
@@ -426,9 +428,9 @@ seatuya -- just change the syntax.
 | `d.set_value(dp, value)` | `tuya_set_bool(d, dp, val)` | `(d:set-value dp val)` |
 | | `tuya_set_int(d, dp, val)` | *(type auto-detected)* |
 | | `tuya_set_str(d, dp, val)` | |
-| | `tuya_set_double(d, dp, val)` | |
+| | `tuya_set_number(d, dp, "2.5")` (a number as text) | |
 | `d.set_multiple_values(...)` | `tuya_write_begin`, `tuya_write_*`, `tuya_write_commit` | *(use tuya:write-begin ... directly)* |
-| `d.status()` | `tuya_refresh(d)`, then `tuya_status_json(d)` or the `tuya_dp_*` accessors | `(d:status)` |
+| `d.status()` | `tuya_refresh(d)`, then `tuya_status_json(d, &s)` or the `tuya_dp_*` accessors | `(d:status)` |
 | `d.heartbeat()` | `tuya_ping(d)` | `(d:heartbeat)` |
 | *(retry in transport layer)* | `tuya_reconnect(d)` | `(d:reconnect)` |
 
@@ -441,10 +443,10 @@ newLISP methods return the device's answer as JSON text, or nil;
 
 | tinytuya (Python) | seatuya (C) | seatuya (newLISP) |
 |--------------------|-------------|---------------------|
-| `d.id` | `tuya_device_id(d)` | `d:id` |
-| `d.local_key` | `tuya_local_key(d)` | `d:local-key` |
-| `d.address` | `tuya_host(d)` | `d:host` |
-| `d.version` | `tuya_protocol_name(tuya_protocol(d))` | `d:version` |
+| `d.id` | `tuya_device_id(d, &s)` | `d:id` |
+| `d.local_key` | `tuya_local_key(d, &s)` | `d:local-key` |
+| `d.address` | `tuya_host(d, &s)` | `d:host` |
+| `d.version` | `tuya_protocol_name(tuya_protocol(d), &s)` | `d:version` |
 | *(n/a)* | `tuya_session(d)` | `(tuya:session d:handle)` |
 | *(n/a)* | `tuya_socket(d)` | `(tuya:socket d:handle)` |
 | *(n/a)* | `tuya_errno(d)` | `(tuya:errno d:handle)` |
