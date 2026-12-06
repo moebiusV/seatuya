@@ -38,3 +38,11 @@ the same device, and `handle()` gives the C handle for any C call.
 `tests/bindings/test_cpp.cpp`, built and run by `make check` when a C++
 compiler is found, drives the binding against the pretend device
 `tests/fakedev` in protocols 3.3 and 3.5.
+
+## Compilers
+
+C++17.  `value` is a `std::variant<monostate, bool, int32_t, double, std::string>`,
+and a string literal must make a `std::string` of it, not a `bool`: that is the
+variant converting constructor of P0608R3, in GCC 10 and later (libstdc++) and
+Clang 10 and later.  An older compiler turns `value("x")` into `true`; the test
+`string literal is a string` in tests/bindings/test_cpp.cpp fails there.
