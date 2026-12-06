@@ -116,6 +116,7 @@ jobs:
         run: make -j"$(nproc)"
       - name: static PIE
         run: |
+          make -C tests test_seatuya
           file tests/test_seatuya
           file tests/test_seatuya | grep -q 'static-pie linked'
       - name: make check (C)
@@ -125,23 +126,29 @@ jobs:
         run: cat tests/test-suite.log || true
 
   no-autotools:
-    name: committed configure, no autotools (Alpine)
+    name: release tarball, built with no autotools (Alpine)
     runs-on: ubuntu-latest
     container: alpine:latest
     steps:
       - name: tools
-        run: apk add --no-cache build-base linux-headers git
+        run: apk add --no-cache build-base linux-headers git autoconf automake libtool
       - uses: actions/checkout@v4
-      - name: configure and make, without autoreconf
+      - name: make the tarball (the one step that needs autotools)
+        run: |
+          ./configure
+          make dist
+          mkdir /tmp/rel && tar -xzf seatuya-*.tar.gz -C /tmp/rel
+      - name: take the autotools away
+        run: apk del autoconf automake libtool
+      - name: configure and make from the tarball
         run: |
           ! command -v autoconf
-          ./configure
-          make -j"$(nproc)"
+          cd /tmp/rel/seatuya-* && ./configure && make -j"$(nproc)"
       - name: make check (C)
-        run: make -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
+        run: cd /tmp/rel/seatuya-* && make -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
       - name: logs
         if: failure()
-        run: cat tests/test-suite.log || true
+        run: cat /tmp/rel/seatuya-*/tests/test-suite.log || true
 
   openbsd:
     name: OpenBSD, built and run
