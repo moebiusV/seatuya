@@ -420,9 +420,9 @@ else
 fi
 
 # Erlang: the NIF with -Wall -Wextra -Werror, the modules with -Werror
-# +warn_missing_spec, the example and the test
-erlang_() {
-	ed=$TMPDIR_BIND/erlang
+# +warn_missing_spec, into DIR/priv and DIR/ebin
+erlang_build() {
+	ed=$1
 	rm -rf "$ed" && mkdir -p "$ed/ebin" "$ed/priv" || return 1
 	erts=$(erl -noshell -eval 'io:format("~s/erts-~s/include", [code:root_dir(), erlang:system_info(version)])' \
 	    -s init stop) || return 1
@@ -430,12 +430,28 @@ erlang_() {
 	    "$BINDINGS/erlang/c_src/seatuya_nif.c" -o "$ed/priv/seatuya_nif.so" \
 	    "$SEATUYA_LIB" -Wl,-rpath,"$LIBDIR" || return 1
 	erlc -Werror +warn_missing_spec -I "$BINDINGS/erlang/include" -o "$ed/ebin" \
-	    "$BINDINGS"/erlang/src/*.erl || return 1
+	    "$BINDINGS"/erlang/src/*.erl
+}
+
+# Erlang: the binding, the example and the test
+erlang_() {
+	ed=$TMPDIR_BIND/erlang
+	erlang_build "$ed" || return 1
 	erlc -Werror -I "$BINDINGS/erlang/include" -o "$ed/ebin" "$BINDINGS/erlang/example.erl" \
 	    "$srcdir/bindings/test_erlang.erl" || return 1
 	SEATUYA_NIF="$ed/priv/seatuya_nif.so" erl -noshell -pa "$ed/ebin" -s test_erlang main
 }
 lang erlang erlc erlang_
+
+# Elixir: over the Erlang binding, its modules with --warnings-as-errors
+elixir_() {
+	xd=$TMPDIR_BIND/elixir
+	erlang_build "$xd" || return 1
+	elixirc --warnings-as-errors -pa "$xd/ebin" -o "$xd/ebin" "$BINDINGS/elixir/lib/seatuya.ex" \
+	    "$BINDINGS/elixir/lib/seatuya/config.ex" || return 1
+	SEATUYA_NIF="$xd/priv/seatuya_nif.so" elixir -pa "$xd/ebin" "$srcdir/bindings/test_elixir.exs"
+}
+lang elixir elixirc elixir_
 
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
