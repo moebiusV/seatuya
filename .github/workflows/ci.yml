@@ -116,8 +116,8 @@ jobs:
         run: make -j"$(nproc)"
       - name: static PIE
         run: |
-          file examples/tuyaprobe
-          file examples/tuyaprobe | grep -q 'static-pie linked'
+          file tests/test_seatuya
+          file tests/test_seatuya | grep -q 'static-pie linked'
       - name: make check (C)
         run: make -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
       - name: logs

@@ -140,7 +140,6 @@ ABI that any language can call.
 |------|-------------|
 | `seatuya-wizard` | cloud wizard (libtls backend) |
 | `seatuya-wizard-openssl` | cloud wizard (OpenSSL backend) |
-| `tuyaprobe` | transport-level diagnostic: determines whether anything reads port 6668 |
 | `tuyascan` | zero-dependency UDP broadcast scanner (also cross-compiles for Windows) |
 
 **Example programs (newLISP):**

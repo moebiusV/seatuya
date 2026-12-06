@@ -1,0 +1,9 @@
+The attic: kept, not built, not installed, not shipped.  Moved here on the
+author's word (2026-12-06) "unless we find later we needed them": bring a
+file back if it turns out to be needed.
+
+resolve-mac.sh   a shell script that parsed seatuya.conf with grep and sed
+                 (POLICIES 2.6 and 2.8) and read a file name that is not
+                 the real one
+tuyaprobe.c      the transport-level prober of a mute device, with its manual
+tuyaprobe.1      page; it read a key file by hand (POLICIES 2.8)
