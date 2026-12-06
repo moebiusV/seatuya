@@ -1,0 +1,353 @@
+# lib.cr -- the raw layer of seatuya's Crystal binding: the lib LibSeatuya.
+# Made by tools/genapi from api/seatuya.api (make api): do not edit.
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+#
+# Every call of libseatuya (seatuya(3)) as a fun, with the C types as
+# Crystal spells them: a string is UInt8* (String#to_unsafe, or
+# String.new), a handle a pointer to an opaque struct, an enum an Int32
+# with its members as constants of Seatuya::Raw.  Nothing is converted
+# or freed for you: the idiomatic layer is the module Seatuya.
+
+module Seatuya
+  # the constants and enum members of seatuya.h
+  module Raw
+    TUYA_OK = 0
+    TUYA_ERR_INVAL = -1
+    TUYA_ERR_NOMEM = -2
+    TUYA_ERR_STATE = -3
+    TUYA_ERR_RESOLVE = -4
+    TUYA_ERR_CONNECT = -5
+    TUYA_ERR_TIMEOUT = -6
+    TUYA_ERR_IO = -7
+    TUYA_ERR_PROTOCOL = -8
+    TUYA_ERR_CRYPTO = -9
+    TUYA_ERR_SESSION = -10
+    TUYA_ERR_DEVICE = -11
+    TUYA_ERR_NOSPACE = -12
+    TUYA_ERR_AGAIN = -13
+    TUYA_CMD_UDP = 0
+    TUYA_CMD_AP_CONFIG = 1
+    TUYA_CMD_ACTIVE = 2
+    TUYA_CMD_BIND = 3
+    TUYA_CMD_RENAME_GW = 4
+    TUYA_CMD_RENAME_DEVICE = 5
+    TUYA_CMD_UNBIND = 6
+    TUYA_CMD_CONTROL = 7
+    TUYA_CMD_STATUS = 8
+    TUYA_CMD_HEART_BEAT = 9
+    TUYA_CMD_DP_QUERY = 10
+    TUYA_CMD_QUERY_WIFI = 11
+    TUYA_CMD_TOKEN_BIND = 12
+    TUYA_CMD_CONTROL_NEW = 13
+    TUYA_CMD_ENABLE_WIFI = 14
+    TUYA_CMD_DP_QUERY_NEW = 16
+    TUYA_CMD_SCENE_EXECUTE = 17
+    TUYA_CMD_UPDATEDPS = 18
+    TUYA_CMD_UDP_NEW = 19
+    TUYA_CMD_AP_CONFIG_NEW = 20
+    TUYA_CMD_GET_LOCAL_TIME = 28
+    TUYA_CMD_WEATHER_OPEN = 32
+    TUYA_CMD_WEATHER_DATA = 33
+    TUYA_CMD_STATE_UPLOAD_SYN = 34
+    TUYA_CMD_STATE_UPLOAD_SYN_RECV = 35
+    TUYA_CMD_HEART_BEAT_STOP = 37
+    TUYA_CMD_STREAM_TRANS = 38
+    TUYA_CMD_GET_WIFI_STATUS = 43
+    TUYA_CMD_WIFI_CONNECT_TEST = 44
+    TUYA_CMD_GET_MAC = 45
+    TUYA_CMD_GET_IR_STATUS = 46
+    TUYA_CMD_IR_TX_RX_TEST = 47
+    TUYA_CMD_LAN_GW_ACTIVE = 240
+    TUYA_CMD_LAN_SUB_DEV_REQUEST = 241
+    TUYA_CMD_LAN_DELETE_SUB_DEV = 242
+    TUYA_CMD_LAN_REPORT_SUB_DEV = 243
+    TUYA_CMD_LAN_SCENE = 244
+    TUYA_CMD_LAN_PUBLISH_CLOUD_CONFIG = 245
+    TUYA_CMD_LAN_PUBLISH_APP_CONFIG = 246
+    TUYA_CMD_LAN_EXPORT_APP_CONFIG = 247
+    TUYA_CMD_LAN_PUBLISH_SCENE_PANEL = 248
+    TUYA_CMD_LAN_REMOVE_GW = 249
+    TUYA_CMD_LAN_CHECK_GW_UPDATE = 250
+    TUYA_CMD_LAN_GW_UPDATE = 251
+    TUYA_CMD_LAN_SET_GW_CHANNEL = 252
+    TUYA_PROTO_V31 = 0
+    TUYA_PROTO_V33 = 1
+    TUYA_PROTO_V34 = 2
+    TUYA_PROTO_V35 = 3
+    TUYA_SESSION_INVALID = 0
+    TUYA_SESSION_STARTING = 1
+    TUYA_SESSION_FINALIZING = 2
+    TUYA_SESSION_ESTABLISHED = 3
+    TUYA_SOCK_NO_SUCH_HOST = 0
+    TUYA_SOCK_NO_SOCK_AVAIL = 1
+    TUYA_SOCK_FAILED = 2
+    TUYA_SOCK_DISCONNECTED = 3
+    TUYA_SOCK_CONNECTING = 4
+    TUYA_SOCK_CONNECTED = 5
+    TUYA_SOCK_READY = 6
+    TUYA_SOCK_RECEIVING = 7
+    TUYA_DEFAULT_PORT = 6668
+    TUYA_DEFAULT_RETRY_LIMIT = 5
+    TUYA_DEFAULT_RETRY_DELAY_MS = 100
+    TUYA_DEFAULT_TIMEOUT_MS = 1000
+    TUYA_VAL_NONE = 0
+    TUYA_VAL_BOOL = 1
+    TUYA_VAL_INT = 2
+    TUYA_VAL_STR = 3
+    TUYA_VAL_JSON = 4
+    TUYA_VAL_NUMBER = 5
+    TUYA_MAX_FRAME = 4096
+  end
+end
+
+@[Link("seatuya")]
+lib LibSeatuya
+
+  # ---- Version ----
+
+  # the library's version, "0.2.0"
+  fun tuya_version() : UInt8*
+
+  # the ABI generation, raised only when a symbol changes meaning or goes
+  fun tuya_abi_version() : Int32
+
+  # ---- Status codes ----
+
+  # the words for a status code
+  fun tuya_errstr(err : Int32) : UInt8*
+
+  # ---- Rules ----
+
+  # ---- Tuya command types ----
+
+  # ---- Protocol versions ----
+
+  # ---- Session state ----
+
+  # ---- Socket state ----
+
+  # ---- Opaque device handle ----
+
+  # an opaque handle
+  type DeviceT = Void
+
+  # ---- Constants ----
+
+  # ---- Protocol names ----
+
+  # a protocol version from its name, "3.1" to "3.5"
+  fun tuya_protocol_parse(s : UInt8*, out_ : Int32*) : Int32
+
+  # the name of a protocol version, "3.3"
+  fun tuya_protocol_name(p : Int32) : UInt8*
+
+  # ---- Handles ----
+
+  # a new handle, not connected, into *out
+  fun tuya_new(out_ : DeviceT**, version : UInt8*) : Int32
+
+  # a new handle into *out, its credentials set, connected and negotiated
+  fun tuya_open(out_ : DeviceT**, device_id : UInt8*, host : UInt8*, local_key : UInt8*, version : UInt8*) : Int32
+
+  # disconnect and free a handle
+  fun tuya_free(dev : DeviceT*)
+
+  # change the protocol of a handle that is not connected
+  fun tuya_set_protocol(dev : DeviceT*, version : UInt8*) : Int32
+
+  # set the device id and local key
+  fun tuya_set_credentials(dev : DeviceT*, device_id : UInt8*, local_key : UInt8*) : Int32
+
+  # the device id
+  fun tuya_device_id(dev : DeviceT*) : UInt8*
+
+  # the local key
+  fun tuya_local_key(dev : DeviceT*) : UInt8*
+
+  # the host it connects to
+  fun tuya_host(dev : DeviceT*) : UInt8*
+
+  # the protocol version
+  fun tuya_protocol(dev : DeviceT*) : Int32
+
+  # the state of the session
+  fun tuya_session(dev : DeviceT*) : Int32
+
+  # the state of the socket
+  fun tuya_socket(dev : DeviceT*) : Int32
+
+  # the status code of the handle's last failing call, TUYA_OK when it succeeded
+  fun tuya_errno(dev : DeviceT*) : Int32
+
+  # ---- Connection ----
+
+  # connect to a host and port and negotiate the session
+  fun tuya_connect(dev : DeviceT*, host : UInt8*, port : Int32) : Int32
+
+  # carry on a non-blocking connect
+  fun tuya_connect_resume(dev : DeviceT*) : Int32
+
+  # close the connection
+  fun tuya_disconnect(dev : DeviceT*)
+
+  # reconnect to the same host, with a status code
+  fun tuya_reconnect(dev : DeviceT*) : Int32
+
+  # the socket, for an event loop; -1 when not connected
+  fun tuya_fd(dev : DeviceT*) : Int64
+
+  # ---- Timing and retry ----
+
+  # the deadline of a round trip, in milliseconds
+  fun tuya_set_timeout(dev : DeviceT*, ms : Int32) : Int32
+
+  # how often, and how far apart, a failed exchange is retried
+  fun tuya_set_retry(dev : DeviceT*, limit : Int32, delay_ms : Int32) : Int32
+
+  # the deadline of a round trip, in milliseconds
+  fun tuya_timeout(dev : DeviceT*) : Int32
+
+  # how often a failed exchange is retried
+  fun tuya_retry_limit(dev : DeviceT*) : Int32
+
+  # the milliseconds between retries
+  fun tuya_retry_delay(dev : DeviceT*) : Int32
+
+  # non-blocking mode on (1) or off (0)
+  fun tuya_set_nonblocking(dev : DeviceT*, enable : Int32) : Int32
+
+  # ---- device22 ----
+
+  # the data points a device22 status query asks for
+  fun tuya_set_poll_dps(dev : DeviceT*, dps : UInt16*, n : Int32) : Int32
+
+  # poll the data points named (device22 mode), or stop with NULL
+  fun tuya_set_device22(dev : DeviceT*, null_dps_json : UInt8*)
+
+  # whether device22 mode is on
+  fun tuya_is_device22(dev : DeviceT*) : Bool
+
+  # ---- Data points ----
+
+  # ask the device for its data points and keep them on the handle
+  fun tuya_refresh(dev : DeviceT*) : Int32
+
+  # a heartbeat: whether the device answers
+  fun tuya_ping(dev : DeviceT*) : Int32
+
+  # how many data points the handle holds
+  fun tuya_dp_count(dev : DeviceT*) : Int32
+
+  # the position of data point dp, or -1
+  fun tuya_dp_index(dev : DeviceT*, dp : UInt16) : Int32
+
+  # the id of the data point at position i
+  fun tuya_dp_id_at(dev : DeviceT*, i : Int32) : UInt16
+
+  # the kind of the value at position i, enum tuya_value_type
+  fun tuya_dp_type_at(dev : DeviceT*, i : Int32) : Int32
+
+  # the value at position i, a bool or int
+  fun tuya_dp_int_at(dev : DeviceT*, i : Int32) : Int32
+
+  # the value at position i as text
+  fun tuya_dp_str_at(dev : DeviceT*, i : Int32) : UInt8*
+
+  # the data points as the device sent them, JSON
+  fun tuya_status_json(dev : DeviceT*) : UInt8*
+
+  # ---- Writing data points ----
+
+  # open a batch of writes
+  fun tuya_write_begin(dev : DeviceT*) : Int32
+
+  # add a bool (0 or 1) to the batch
+  fun tuya_write_bool(dev : DeviceT*, dp : UInt16, value : Int32) : Int32
+
+  # add an integer to the batch
+  fun tuya_write_int(dev : DeviceT*, dp : UInt16, value : Int32) : Int32
+
+  # add a string to the batch
+  fun tuya_write_str(dev : DeviceT*, dp : UInt16, value : UInt8*) : Int32
+
+  # add a number with a fraction to the batch
+  fun tuya_write_double(dev : DeviceT*, dp : UInt16, value : Float64) : Int32
+
+  # send the batch in one frame and keep the answer
+  fun tuya_write_commit(dev : DeviceT*) : Int32
+
+  # drop the batch
+  fun tuya_write_abort(dev : DeviceT*)
+
+  # write one bool (0 or 1)
+  fun tuya_set_bool(dev : DeviceT*, dp : UInt16, value : Int32) : Int32
+
+  # write one integer
+  fun tuya_set_int(dev : DeviceT*, dp : UInt16, value : Int32) : Int32
+
+  # write one string
+  fun tuya_set_str(dev : DeviceT*, dp : UInt16, value : UInt8*) : Int32
+
+  # write one number with a fraction
+  fun tuya_set_double(dev : DeviceT*, dp : UInt16, value : Float64) : Int32
+
+  # ---- Raw frames ----
+
+  # an encrypted frame for a command, into the caller's buffer
+  fun tuya_frame_build(dev : DeviceT*, cmd : Int32, payload : UInt8*, out_ : UInt8*, cap : Int32) : Int32
+
+  # decrypt a received frame and keep its data points
+  fun tuya_frame_decode(dev : DeviceT*, in_ : UInt8*, len : Int32) : Int32
+
+  # send bytes as they are
+  fun tuya_send(dev : DeviceT*, buf : UInt8*, len : Int32) : Int32
+
+  # receive what bytes there are
+  fun tuya_recv(dev : DeviceT*, buf : UInt8*, cap : Int32) : Int32
+
+  # receive one whole frame
+  fun tuya_recv_frame(dev : DeviceT*, buf : UInt8*, cap : Int32, minsize : Int32) : Int32
+
+  # 1 when a receive would not wait
+  fun tuya_readable(dev : DeviceT*) : Int32
+
+  # 1 when a send would not wait
+  fun tuya_writable(dev : DeviceT*) : Int32
+
+  # told of each frame sent or received
+  alias TraceFn = (Void*, Int32, UInt8*, Int32) -> Void
+
+  # a function told of every frame, for debugging
+  fun tuya_set_trace(dev : DeviceT*, cb : TraceFn, ctx : Void*)
+
+  # ---- The handshake, step by step ----
+
+  # connect to a host and port without the handshake
+  fun tuya_connect_tcp(dev : DeviceT*, host : UInt8*, port : Int32) : Int32
+
+  # send the handshake's opening frame
+  fun tuya_session_begin(dev : DeviceT*) : Int32
+
+  # check the device's answer and send the closing frame
+  fun tuya_session_end(dev : DeviceT*, in_ : UInt8*, len : Int32) : Int32
+
+  # ---- Configuration files ----
+
+  # an opaque handle
+  type ConfT = Void
+
+  # read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf)
+  fun tuya_conf_load(path : UInt8*) : ConfT*
+
+  # read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory)
+  fun tuya_conf_load_tinytuya(path : UInt8*) : ConfT*
+
+  # why the file was not read, or NULL
+  fun tuya_conf_error(conf : ConfT*) : UInt8*
+
+  # the value of KEY in [TABLE]
+  fun tuya_conf_get(conf : ConfT*, table : UInt8*, key : UInt8*) : UInt8*
+
+  # free the handle
+  fun tuya_conf_free(conf : ConfT*)
+end

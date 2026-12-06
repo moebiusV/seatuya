@@ -1,6 +1,6 @@
 0.2.0 (unreleased)
 ------------------
-seatuya is now C alone, with one API and bindings generated for twenty-eight
+seatuya is now C alone, with one API and bindings generated for twenty-nine
 languages.  The library's ABI changed: it is libseatuya.so.2, and
 tuya_abi_version() is 2.  ChangeLog has the steps.
 
@@ -68,6 +68,7 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
   the Erlang binding, with an idiomatic module of its own.  Clojure runs
   on the Java binding, as plain data over its classes, and Scala on it
   too, with a sealed type for values and for the reasons a call fails.
+  Crystal's raw layer is a lib block with the constants in a module.
   Haskell needs GHC alone (foreign import ccall), OCaml ocamlopt alone
   (C stubs genapi writes), Tcl a stubs- built extension genapi writes,
   Guile nothing but (system foreign), Fortran nothing but iso_c_binding.

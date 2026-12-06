@@ -1,0 +1,9 @@
+# shard.yml -- the Crystal binding of libseatuya: libseatuya through lib
+# bindings.  Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+name: seatuya
+version: 0.2.0
+description: Local control of Tuya devices, over libseatuya
+authors:
+  - David Walther
+crystal: ">= 1.0.0"
+license: ISC

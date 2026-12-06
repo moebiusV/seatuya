@@ -483,6 +483,18 @@ else
 	lang scala scalac scala_
 fi
 
+# Crystal: the binding and the test compiled with --warnings all
+# --error-on-warnings
+crystal_() {
+	cd_=$TMPDIR_BIND/crystal
+	rm -rf "$cd_" && mkdir -p "$cd_" || return 1
+	CRYSTAL_PATH="$BINDINGS/crystal/src:$(crystal env CRYSTAL_PATH)" crystal build --warnings all \
+	    --error-on-warnings "$srcdir/bindings/test_crystal.cr" -o "$cd_/test" \
+	    --link-flags "-L$LIBDIR -Wl,-rpath,$LIBDIR" || return 1
+	"$cd_/test"
+}
+lang crystal crystal crystal_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else
