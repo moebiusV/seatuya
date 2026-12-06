@@ -169,6 +169,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/clojure/Makefile
                  bindings/scala/Makefile
                  bindings/crystal/Makefile
+                 bindings/pascal/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

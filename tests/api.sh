@@ -33,7 +33,7 @@ for b in python=bindings/python/seatuya_ffi.py cpp=bindings/cpp/seatuya_gen.hpp 
     fortran=bindings/fortran/seatuya_ffi.f90 d=bindings/d/seatuya/ffi.d \
     cl=bindings/common-lisp/seatuya-ffi.lisp erlnif=bindings/erlang/c_src/seatuya_nif.c \
     erlang=bindings/erlang/src/seatuya_nif.erl erlhrl=bindings/erlang/include/seatuya.hrl \
-    crystal=bindings/crystal/src/seatuya/lib.cr; do
+    crystal=bindings/crystal/src/seatuya/lib.cr pascal=bindings/pascal/seatuya_ffi.pas; do
 	file=${b#*=}
 	"$GENAPI" -b "${b%%=*}=$tmp.bind" "$srcdir/api/seatuya.api" > /dev/null || exit 1
 	if cmp -s "$tmp.bind" "$srcdir/$file"; then

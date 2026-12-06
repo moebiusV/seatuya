@@ -495,6 +495,17 @@ crystal_() {
 }
 lang crystal crystal crystal_
 
+# Free Pascal: the binding and the test compiled with warnings as errors
+pascal_() {
+	pd_=$TMPDIR_BIND/pascal
+	rm -rf "$pd_" && mkdir -p "$pd_" || return 1
+	fpc -Mobjfpc -Sew -vew -FU"$pd_" -FE"$pd_" -Fu"$BINDINGS/pascal" -Fl"$LIBDIR" \
+	    -k-rpath="$LIBDIR" "$srcdir/bindings/test_pascal.pas" >"$pd_/build.log" 2>&1 \
+	    || { cat "$pd_/build.log"; return 1; }
+	"$pd_/test_pascal"
+}
+lang pascal fpc pascal_
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else
