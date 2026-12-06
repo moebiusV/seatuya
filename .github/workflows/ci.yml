@@ -177,7 +177,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-multilib libc6-dev-i386 autoconf automake libtool pkg-config
       - name: build
-        run: autoreconf -fi && ./configure --host=i686-linux-gnu CC="gcc -m32" && make -j"$(nproc)"
+        run: autoreconf -fi && ./configure --host=i686-linux-gnu CC="gcc -m32" --without-openssl --without-libtls && make -j"$(nproc)"
       - name: make check (C)
         run: make check
       - name: logs
@@ -241,13 +241,13 @@ jobs:
         with:
           name: tarball
       - name: unpack
-        run: tar -xzf seatuya-*.tar.gz
+        run: mkdir rel && tar -xzf seatuya-*.tar.gz -C rel
       - uses: vmactions/freebsd-vm@v1
         with:
           usesh: true
           prepare: pkg install -y gmake
           run: |
-            cd seatuya-*
+            cd rel/seatuya-*
             ./configure MAKE=gmake
             gmake -j2
             gmake check || { cat tests/test-suite.log; exit 1; }
@@ -277,13 +277,13 @@ jobs:
         with:
           name: tarball
       - name: unpack
-        run: tar -xzf seatuya-*.tar.gz
+        run: mkdir rel && tar -xzf seatuya-*.tar.gz -C rel
       - uses: vmactions/netbsd-vm@v1
         with:
           usesh: true
           prepare: pkg_add gmake
           run: |
-            cd seatuya-*
+            cd rel/seatuya-*
             ./configure MAKE=gmake
             gmake -j2
             gmake check || { cat tests/test-suite.log; exit 1; }
@@ -297,13 +297,13 @@ jobs:
         with:
           name: tarball
       - name: unpack
-        run: tar -xzf seatuya-*.tar.gz
+        run: mkdir rel && tar -xzf seatuya-*.tar.gz -C rel
       - uses: vmactions/omnios-vm@v1
         with:
           usesh: true
           prepare: pkg install build-essential gnu-make
           run: |
-            cd seatuya-*
+            cd rel/seatuya-*
             ./configure MAKE=gmake
             gmake -j2
             gmake check || { cat tests/test-suite.log; exit 1; }

@@ -14,7 +14,17 @@
 
 # under make check, with no arguments: the source and the built library
 src=${1:-${srcdir:-.}/..} lib=${2:-../src/.libs/libseatuya.so} mode=$3
-[ -f "$src/include/seatuya.h" ] && [ -f "$lib" ] || { echo "usage: abi.sh SRCDIR LIBRARY [update]" >&2; exit 2; }
+[ -f "$src/include/seatuya.h" ] || { echo "usage: abi.sh SRCDIR LIBRARY [update]" >&2; exit 2; }
+# the built shared library, whatever the system names it (libseatuya.so,
+# libseatuya.so.2.0 on OpenBSD, libseatuya.dylib on macOS); none: a static build
+resolve_lib() {
+	d=$(dirname "$1")
+	for f in "$1" "$d"/libseatuya.so.[0-9]* "$d"/libseatuya.dylib "$d"/libseatuya.[0-9]*.dylib; do
+		if [ -f "$f" ]; then echo "$f"; return 0; fi
+	done
+	return 1
+}
+lib=$(resolve_lib "$lib") || { echo "abi.sh: no shared library (a static build)"; exit 77; }
 : "${CC:=cc}"
 command -v nm > /dev/null 2>&1 || { echo "abi.sh: no nm"; exit 77; }
 
@@ -29,7 +39,11 @@ decls() {
 }
 
 syms() {
-	nm -D --defined-only "$lib" | awk '$3 ~ /^tuya_/ { print $3 }' | LC_ALL=C sort
+	# GNU nm reads the dynamic table; the BSDs' and macOS's read the symbol table
+	# (macOS puts an underscore before each name)
+	{ nm -D --defined-only "$lib" 2> /dev/null | awk '$3 ~ /^tuya_/ { print $3 }'
+	  nm -g "$lib" 2> /dev/null | awk '$2 ~ /^[TDBR]$/ { n = $3; sub(/^_/, "", n); if (n ~ /^tuya_/) print n }'
+	} | LC_ALL=C sort -u
 }
 
 tmp=$(mktemp -d) || exit 1

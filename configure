@@ -815,6 +815,7 @@ with_aix_soname
 with_gnu_ld
 with_sysroot
 enable_libtool_lock
+with_openssl
 with_libtls
 '
       ac_precious_vars='build_alias
@@ -1483,6 +1484,7 @@ Optional Packages:
   --with-gnu-ld           assume the C compiler uses GNU ld [default=no]
   --with-sysroot[=DIR]    Search for dependent libraries within DIR (or the
                           compiler's sysroot if not specified).
+  --without-openssl       do not build seatuya-wizard-openssl
   --with-libtls           use libtls instead of OpenSSL BIO for HTTPS in
                           seatuya-wizard
 
@@ -14367,6 +14369,18 @@ CC=$lt_save_CC
 # The library needs no crypto library: the C core carries its own AES,
 # SHA-256 and MD5 (src/core/vendor).  Only the wizard's HTTPS uses one.
 
+# Check whether --with-openssl was given.
+if test ${with_openssl+y}
+then :
+  withval=$with_openssl; with_openssl=$withval
+else case e in #(
+  e) with_openssl=auto ;;
+esac
+fi
+
+have_openssl=no
+if test "x$with_openssl" != "xno"; then
+
 
 
 
@@ -14568,6 +14582,7 @@ else
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
 printf "%s\n" "yes" >&6; }
         have_openssl=yes
+fi
 fi
  if test "x$have_openssl" = "xyes"; then
   HAVE_OPENSSL_TRUE=

@@ -59,7 +59,14 @@ LT_INIT
 # ---------- OpenSSL (optional, for seatuya-wizard-openssl only) ----------
 # The library needs no crypto library: the C core carries its own AES,
 # SHA-256 and MD5 (src/core/vendor).  Only the wizard's HTTPS uses one.
-PKG_CHECK_MODULES([OPENSSL], [openssl], [have_openssl=yes], [have_openssl=no])
+AC_ARG_WITH([openssl],
+    [AS_HELP_STRING([--without-openssl], [do not build seatuya-wizard-openssl])],
+    [with_openssl=$withval],
+    [with_openssl=auto])
+have_openssl=no
+if test "x$with_openssl" != "xno"; then
+    PKG_CHECK_MODULES([OPENSSL], [openssl], [have_openssl=yes], [have_openssl=no])
+fi
 AM_CONDITIONAL([HAVE_OPENSSL], [test "x$have_openssl" = "xyes"])
 
 # ---------- libtls (optional, for seatuya-wizard) ----------

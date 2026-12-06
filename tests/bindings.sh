@@ -27,11 +27,23 @@ lang() {        # NAME TOOL COMMAND...
 	fi
 }
 
+# the built shared library, whatever the system names it (libseatuya.so,
+# libseatuya.so.2.0 on OpenBSD, libseatuya.dylib on macOS); none: a static build
+resolve_lib() {
+	d=$(dirname "$1")
+	for f in "$1" "$d"/libseatuya.so.[0-9]* "$d"/libseatuya.dylib "$d"/libseatuya.[0-9]*.dylib; do
+		if [ -f "$f" ]; then echo "$f"; return 0; fi
+	done
+	return 1
+}
+
 # the scratch a test may write in (logs, a seatuya.conf, a build)
 TMPDIR_BIND=$PWD/bindings.tmp
 rm -rf "$TMPDIR_BIND" && mkdir -p "$TMPDIR_BIND/inc/seatuya" || exit 1
 cp "$srcdir/../include/seatuya.h" "$TMPDIR_BIND/inc/seatuya/" || exit 1
 export TMPDIR_BIND
+SEATUYA_LIB=$(resolve_lib "$SEATUYA_LIB") || { echo "SKIP: no shared library (a static build)"; exit 77; }
+export SEATUYA_LIB
 LIBDIR=$(dirname "$SEATUYA_LIB")
 
 lang python python3 python3 -I "$srcdir/bindings/test_python.py"

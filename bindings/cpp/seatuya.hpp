@@ -17,7 +17,8 @@
 #define SEATUYA_HPP
 
 #include <cstdint>
-#include <charconv>
+#include <cstdio>
+#include <cstdlib>
 #include <cmath>
 #include <functional>
 #include <initializer_list>
@@ -71,9 +72,18 @@ inline std::string number_text(double x)
 {
 	if (!std::isfinite(x))
 		throw error(TUYA_ERR_INVAL, "number");
+	// the fewest digits that read back the same (std::to_chars for double is
+	// not in every libstdc++); the locale's decimal comma becomes a point
 	char buf[64];
-	auto r = std::to_chars(buf, buf + sizeof buf, x);
-	return std::string(buf, r.ptr);
+	for (int prec = 1; prec <= 17; prec++) {
+		std::snprintf(buf, sizeof buf, "%.*g", prec, x);
+		if (std::strtod(buf, nullptr) == x)
+			break;
+	}
+	for (char *p = buf; *p; p++)
+		if (*p == ',')
+			*p = '.';
+	return std::string(buf);
 }
 }  // namespace detail
 
