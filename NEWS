@@ -4,6 +4,18 @@ seatuya is now C alone, with one API and bindings generated for thirty-one
 languages.  The library's ABI changed: it is libseatuya.so.2, and
 tuya_abi_version() is 2.  ChangeLog has the steps.
 
+- Repository policy (POLICIES, carried out 2026-12-06): configure,
+  config.h.in and build-aux are committed, so building needs no autotools;
+  man pages for seatuya-wizard(1), tuyaprobe(1), tuyascan(1), genapi(1);
+  packaging templates for Void, Homebrew and DragonFly; every C target is
+  C17; the macros NS(), TUYA_SOCK_INVALID, HAVE_CONFIG_H and
+  TUYASCAN_NO_MAIN are gone; every file has its ISC header; VERSIONING.md
+  (semver on seatuya.h); doc/tinytuya-mapping.md; in newLISP,
+  set-multiple-values, set-timer and set-temperature-f; the wizards keep
+  tinytuya.json and devices.json under $XDG_CONFIG_HOME/seatuya, written
+  by temporary name and rename, mode 0600.  Rust: handle() is the unsafe
+  raw_handle() and a panic in a trace closure no longer unwinds into C;
+  Racket: a semaphore per device.
 - C, needing libc alone: the protocol core is C17 (AES, GCM, HMAC,
   SHA-256, MD5 and CRC32 vendored); tuyapp, C++, jsoncpp, pthreads and
   OpenSSL are gone from the library.  The licence is ISC.  OpenSSL is
