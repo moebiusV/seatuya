@@ -26,7 +26,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "api.h"
 #include "out.h"
@@ -268,8 +267,9 @@ spill(const struct out *o, const char *path)
 
 	if (tmp == NULL)
 		return -1;
-	snprintf(tmp, n, "%s.tmp%ld", path, (long)getpid());
-	if ((fp = fopen(tmp, "wx")) == NULL) {
+	/* one writer (make runs this once), so a fixed name; a stale one is overwritten */
+	snprintf(tmp, n, "%s.tmp", path);
+	if ((fp = fopen(tmp, "w")) == NULL) {
 		free(tmp);
 		return -1;
 	}
@@ -295,22 +295,28 @@ main(int argc, char **argv)
 	struct api a = { 0 };
 	struct out o = { 0 }, so = { 0 };
 	char *text;
-	int opt, rc = 0;
+	int i, rc = 0;
 
-	while ((opt = getopt(argc, argv, "o:s:b:")) != -1) {
-		if (opt == 'o')
-			outpath = optarg;
-		else if (opt == 's')
-			sympath = optarg;
-		else if (opt == 'b' && nbinds < sizeof binds / sizeof *binds
-		    && strchr(optarg, '='))
-			binds[nbinds++] = optarg;
+	/* -o FILE, -s FILE, -b NAME=FILE, then the one input; by hand, so no
+	   system's getopt (and the feature macros it wants) is needed */
+	for (i = 1; i < argc && argv[i][0] == '-' && argv[i][1] != '\0'; i += 2) {
+		const char *arg = argv[i][2] != '\0' || i + 1 >= argc ? NULL : argv[i + 1];
+
+		if (arg == NULL)
+			goto usage;
+		if (argv[i][1] == 'o' && argv[i][2] == '\0')
+			outpath = arg;
+		else if (argv[i][1] == 's' && argv[i][2] == '\0')
+			sympath = arg;
+		else if (argv[i][1] == 'b' && argv[i][2] == '\0'
+		    && nbinds < sizeof binds / sizeof *binds && strchr(arg, '='))
+			binds[nbinds++] = arg;
 		else
 			goto usage;
 	}
-	if (optind + 1 != argc)
+	if (i + 1 != argc)
 		goto usage;
-	in = argv[optind];
+	in = argv[i];
 
 	if ((text = slurp(in)) == NULL) {
 		fprintf(stderr, "genapi: %s: %s\n", in, strerror(errno));
