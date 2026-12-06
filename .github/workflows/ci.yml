@@ -131,7 +131,7 @@ jobs:
     container: alpine:latest
     steps:
       - name: tools
-        run: apk add --no-cache build-base linux-headers git autoconf automake libtool pkgconf
+        run: apk add --no-cache build-base linux-headers git autoconf automake libtool pkgconf tar gzip
       - uses: actions/checkout@v4
       - name: make the tarball (the one step that needs autotools)
         run: |
