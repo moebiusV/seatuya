@@ -49,6 +49,8 @@ syms() {
 	# (macOS puts an underscore before each name)
 	{ nm -D --defined-only "$lib" 2> /dev/null | awk '$3 ~ /^tuya_/ { print $3 }'
 	  nm -g "$lib" 2> /dev/null | awk '$2 ~ /^[TDBR]$/ { n = $3; sub(/^_/, "", n); if (n ~ /^tuya_/) print n }'
+	  # POSIX format (name, type, value): Solaris and illumos
+	  nm -gP "$lib" 2> /dev/null | awk '$2 ~ /^[TDBR]$/ { n = $1; sub(/^_/, "", n); if (n ~ /^tuya_/) print n }'
 	} | LC_ALL=C sort -u
 }
 
