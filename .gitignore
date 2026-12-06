@@ -1,13 +1,10 @@
-# Autotools generated
+# Autotools generated (configure, config.h.in and build-aux/ are tracked: POLICIES 1.8)
 /aclocal.m4
 /autom4te.cache/
-/build-aux/
 /config.h
-/config.h.in
 /config.h.in~
 /config.log
 /config.status
-/configure
 /libtool
 /m4/
 /stamp-h1
