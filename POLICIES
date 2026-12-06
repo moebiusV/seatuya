@@ -171,8 +171,8 @@ earlier one only where it says so; both are kept here, the old one marked
      thing (tuya_open, tuya_free, tuya_refresh, tuya_connect ...).  The API
      is stable once released:
      bindings and generated classes depend on it (2026-12-03); versioning
-     details tbd (filsys's VERSIONING.md is the model: semver on the
-     installed header).  The merge, call by call: seatuya2's docs/api-merge.md
+     is VERSIONING.md (semver on the installed header, after filsys's;
+     written 2026-12-06).  The merge, call by call: seatuya2's docs/api-merge.md
      (accepted 2026-12-03, with tuya_create always returning a handle and
      the error read with tuya_get_last_error; both calls went on 2026-12-04
      under 3.9, for tuya_open and tuya_errno).

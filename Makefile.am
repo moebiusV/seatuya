@@ -2,7 +2,7 @@
 SUBDIRS = include src tests examples bindings
 ACLOCAL_AMFLAGS = -I m4
 
-EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES \
+EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES VERSIONING.md \
 	tools/install-binding-toolchains.sh \
 	README.distributions \
 	seatuya.lsp \
