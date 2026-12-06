@@ -16,6 +16,7 @@
 
 #include <arpa/inet.h>
 #include <ctype.h>
+#include <errno.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <openssl/evp.h>
@@ -26,6 +27,7 @@
 #include <string.h>
 #include <sys/select.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
@@ -818,6 +820,82 @@ udp_discover(struct tuya_device *devices, int count, int capacity,
 }
 
 /* ------------------------------------------------------------------ */
+/*  Where the files live (POLICIES 6.5, XDG Base Directory)           */
+/* ------------------------------------------------------------------ */
+
+/*
+ * $XDG_CONFIG_HOME/seatuya/NAME, or ~/.config/seatuya/NAME when
+ * XDG_CONFIG_HOME is unset, empty or not absolute.  False when HOME is
+ * needed and unset, or the path does not fit.
+ */
+static bool
+config_path(char *out, size_t cap, const char *name)
+{
+	const char *xdg = getenv("XDG_CONFIG_HOME"), *home = getenv("HOME");
+	int n;
+
+	if (xdg && xdg[0] == '/')
+		n = snprintf(out, cap, "%s/seatuya/%s", xdg, name);
+	else if (home && home[0])
+		n = snprintf(out, cap, "%s/.config/seatuya/%s", home, name);
+	else
+		return false;
+	return n > 0 && (size_t)n < cap;
+}
+
+/* mkdir -p of the directory part of PATH, mode 0700 (the files hold keys) */
+static void
+make_parent_dirs(const char *path)
+{
+	char dir[512];
+	size_t i;
+
+	if (snprintf(dir, sizeof dir, "%s", path) >= (int)sizeof dir)
+		return;
+	for (i = 1; dir[i]; i++) {
+		if (dir[i] != '/')
+			continue;
+		dir[i] = '\0';
+		(void)mkdir(dir, 0700);
+		dir[i] = '/';
+	}
+}
+
+/*
+ * A file is written under a temporary name in its own directory, mode 0600,
+ * and renamed into place when complete (POLICIES 6.6): a crash leaves the
+ * old file, never half of a new one.
+ */
+static FILE *
+write_begin(const char *path, char *tmp, size_t cap)
+{
+	int fd;
+
+	if (snprintf(tmp, cap, "%s.XXXXXX", path) >= (int)cap) {
+		errno = ENAMETOOLONG;
+		return NULL;
+	}
+	make_parent_dirs(path);
+	fd = mkstemp(tmp);
+	if (fd < 0)
+		return NULL;
+	return fdopen(fd, "w");
+}
+
+static bool
+write_end(FILE *fp, const char *tmp, const char *path)
+{
+	bool ok = fflush(fp) == 0 && ferror(fp) == 0;
+
+	ok = fclose(fp) == 0 && ok;
+	if (ok && rename(tmp, path) != 0)
+		ok = false;
+	if (!ok)
+		(void)unlink(tmp);
+	return ok;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Config file I/O                                                   */
 /* ------------------------------------------------------------------ */
 
@@ -853,7 +931,8 @@ load_config(const char *path, struct tuya_cloud *cloud)
 static void
 save_config(const char *path, struct tuya_cloud *cloud)
 {
-	FILE *fp = fopen(path, "w");
+	char tmp[600];
+	FILE *fp = write_begin(path, tmp, sizeof tmp);
 	if (!fp) {
 		fprintf(stderr, "error: cannot write %s: ", path);
 		perror(NULL);
@@ -865,14 +944,18 @@ save_config(const char *path, struct tuya_cloud *cloud)
 	fprintf(fp, "    \"apiRegion\": \"%s\",\n", cloud->api_region);
 	fprintf(fp, "    \"apiDeviceID\": \"%s\"\n", cloud->api_device_id);
 	fprintf(fp, "}\n");
-	fclose(fp);
+	if (!write_end(fp, tmp, path)) {
+		fprintf(stderr, "error: cannot write %s: %s\n", path, strerror(errno));
+		return;
+	}
 	printf(">> Configuration saved to %s\n", path);
 }
 
 static void
 save_devices(const char *path, struct tuya_device *devices, int count)
 {
-	FILE *fp = fopen(path, "w");
+	char tmp[600];
+	FILE *fp = write_begin(path, tmp, sizeof tmp);
 	if (!fp) {
 		fprintf(stderr, "error: cannot write %s: ", path);
 		perror(NULL);
@@ -895,7 +978,10 @@ save_devices(const char *path, struct tuya_device *devices, int count)
 		fprintf(fp, "\n    }%s\n", (i < count - 1) ? "," : "");
 	}
 	fprintf(fp, "]\n");
-	fclose(fp);
+	if (!write_end(fp, tmp, path)) {
+		fprintf(stderr, "error: cannot write %s: %s\n", path, strerror(errno));
+		return;
+	}
 	printf(">> %d device(s) saved to %s\n", count, path);
 }
 
@@ -955,8 +1041,9 @@ usage(const char *prog)
 	    "  -s SECRET   API Secret\n"
 	    "  -r REGION   Region (us, eu, cn, in, sg, us-e, eu-w)\n"
 	    "  -i DEVID    Any registered Device ID\n"
-	    "  -c FILE     Credentials file  (default: tinytuya.json)\n"
-	    "  -o FILE     Device list output (default: devices.json)\n"
+	    "  -c FILE     Credentials file  (default: $XDG_CONFIG_HOME/seatuya/tinytuya.json,\n"
+	    "              or ./tinytuya.json when only that exists)\n"
+	    "  -o FILE     Device list output (default: $XDG_CONFIG_HOME/seatuya/devices.json)\n"
 	    "  -t SECS     UDP scan timeout   (default: 8)\n"
 	    "  -N          No cloud (scan only)\n"
 	    "  -y          Assume yes\n"
@@ -973,8 +1060,8 @@ usage(const char *prog)
 int
 wizard_main(int argc, char *argv[])
 {
-	char config_file[512] = "tinytuya.json";
-	char device_file[512] = "devices.json";
+	char config_file[512] = "";
+	char device_file[512] = "";
 	int scan_timeout = 8;
 	bool no_cloud = false;
 	bool assume_yes = false;
@@ -1005,6 +1092,17 @@ wizard_main(int argc, char *argv[])
 			return (opt == 'h') ? 0 : 1;
 		}
 	}
+
+	/* defaults: the XDG place; a tinytuya.json in the current directory (where
+	 * tinytuya keeps it) is still read when the XDG one does not exist */
+	if (!config_file[0]) {
+		if (!config_path(config_file, sizeof config_file, "tinytuya.json"))
+			snprintf(config_file, sizeof config_file, "tinytuya.json");
+		else if (access(config_file, F_OK) != 0 && access("tinytuya.json", F_OK) == 0)
+			snprintf(config_file, sizeof config_file, "tinytuya.json");
+	}
+	if (!device_file[0] && !config_path(device_file, sizeof device_file, "devices.json"))
+		snprintf(device_file, sizeof device_file, "devices.json");
 
 	printf("seatuya setup wizard [%s]\n\n", tuya_version());
 

@@ -3,6 +3,18 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* POLICIES 1.2, 1.3, 1.5, 1.6, 1.8, 2.1-2.5, 3.1a, 3.4, 3.8, 6.5 carried
+	  out: configure, config.h.in and build-aux tracked; man pages for
+	  seatuya-wizard, tuyaprobe, tuyascan, genapi; Void, Homebrew and
+	  DragonFly packaging; README's three points and linked languages; ISC
+	  headers; NS(), TUYA_SOCK_INVALID, HAVE_CONFIG_H and TUYASCAN_NO_MAIN
+	  gone, JSMN_STATIC in config.h; -std=c17 for every C target;
+	  VERSIONING.md; doc/tinytuya-mapping.md with set-multiple-values,
+	  set-timer and set-temperature-f in newLISP; the wizards read and write
+	  tinytuya.json and devices.json under $XDG_CONFIG_HOME/seatuya (a
+	  tinytuya.json in the current directory still works), by a temporary
+	  name and rename, mode 0600.
+
 	* int status codes, not NULL, and no double (POLICIES 3.2, 3.3): see
 	  NEWS.  TUYA_ERR_ABSENT; the string getters and the conf calls give
 	  their strings and handles through outputs; tuya_write_number and

@@ -55,11 +55,14 @@ Any device id registered in the Tuya app of the account.
 .TP
 .BI \-c " file"
 The credentials file (default
-.IR tinytuya.json ).
+.IR $XDG_CONFIG_HOME/seatuya/tinytuya.json ,
+or
+.I tinytuya.json
+in the current directory when only that exists, where tinytuya keeps it).
 .TP
 .BI \-o " file"
 The device list written (default
-.IR devices.json ).
+.IR $XDG_CONFIG_HOME/seatuya/devices.json ).
 .TP
 .BI \-t " secs"
 How long the UDP scan listens (default 8).
@@ -81,11 +84,15 @@ Issue a shadow property set, for example
 .BR '{"temp_set":500}' .
 .SH FILES
 .TP
-.I tinytuya.json
+.I $XDG_CONFIG_HOME/seatuya/tinytuya.json
 The cloud credentials, read and written; see
 .BR tinytuya.json (5).
+.I $XDG_CONFIG_HOME
+is ~/.config when it is unset, empty or not an absolute path.
+The directory is made with mode 0700, each file is written to a temporary
+name with mode 0600 and renamed into place.
 .TP
-.I devices.json
+.I $XDG_CONFIG_HOME/seatuya/devices.json
 The device list written, with each device's id, name, local key, address
 and version.
 .SH EXIT STATUS

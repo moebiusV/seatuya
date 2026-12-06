@@ -288,6 +288,39 @@
       devices)))
 
 ;; ----------------------------------------------------------------
+;;  Where the files live (POLICIES 6.5, XDG Base Directory)
+;; ----------------------------------------------------------------
+
+(define (config-path name)
+  "$XDG_CONFIG_HOME/seatuya/NAME, or ~/.config/seatuya/NAME when XDG_CONFIG_HOME
+   is unset, empty or not absolute; plain NAME when HOME is unset too."
+  (let (xdg (env "XDG_CONFIG_HOME") home (env "HOME"))
+    (cond ((and xdg (starts-with xdg "/")) (string xdg "/seatuya/" name))
+          ((and home (!= home "")) (string home "/.config/seatuya/" name))
+          (true name))))
+
+(define (make-parents path)
+  "mkdir -p the directory part of PATH, mode 0700 (the files hold keys)."
+  (let (dir "")
+    (dolist (part (clean empty? (parse path "/")))
+      (when (< $idx (- (length (clean empty? (parse path "/"))) 1))
+        (set 'dir (string dir "/" part))
+        (unless (directory? dir) (make-dir dir 0700))))))
+
+(define (write-private path text)
+  "Write TEXT to PATH through a temporary name and rename, mode 0600 where
+   chmod can be reached.  True when it was written."
+  (let (tmp (string path ".tmp"))
+    (make-parents path)
+    (and (write-file tmp text)
+         (begin
+           (dolist (lib '("libc.so.6" "libc.so.7" "libc.so" "libc.dylib"))
+             (unless (and (primitive? chmod) true)
+               (catch (import lib "chmod") 'r)))
+           (if (primitive? chmod) (chmod tmp 0600))
+           (rename-file tmp path)))))
+
+;; ----------------------------------------------------------------
 ;;  Config file I/O
 ;; ----------------------------------------------------------------
 
@@ -310,39 +343,35 @@
         cfg))))
 
 (define (save-config path cloud)
-  (let (fp (open path "w"))
-    (unless fp
-      (println "error: cannot write " path)
-      (throw nil))
-    (write fp "{\n")
-    (write fp (format "    \"apiKey\": \"%s\",\n" (cloud "api_key")))
-    (write fp (format "    \"apiSecret\": \"%s\",\n" (cloud "api_secret")))
-    (write fp (format "    \"apiRegion\": \"%s\",\n" (cloud "api_region")))
-    (write fp (format "    \"apiDeviceID\": \"%s\"\n" (cloud "api_device_id")))
-    (write fp "}\n")
-    (close fp)
-    (println ">> Configuration saved to " path)))
+  (unless (write-private path
+            (string "{\n"
+                    (format "    \"apiKey\": \"%s\",\n" (cloud "api_key"))
+                    (format "    \"apiSecret\": \"%s\",\n" (cloud "api_secret"))
+                    (format "    \"apiRegion\": \"%s\",\n" (cloud "api_region"))
+                    (format "    \"apiDeviceID\": \"%s\"\n" (cloud "api_device_id"))
+                    "}\n"))
+    (println "error: cannot write " path)
+    (throw nil))
+  (println ">> Configuration saved to " path))
 
 (define (save-devices path devices)
-  (let (fp (open path "w"))
-    (unless fp
+  (let (text "[\n")
+    (dolist (d devices)
+      (extend text "    {\n"
+        (format "        \"id\": \"%s\",\n" (lookup "id" d))
+        (format "        \"name\": \"%s\",\n" (lookup "name" d))
+        (format "        \"key\": \"%s\",\n" (lookup "key" d))
+        (format "        \"product_id\": \"%s\",\n" (lookup "product_id" d))
+        (format "        \"sub\": %s" (if (lookup "sub" d) "true" "false")))
+      (when (!= (lookup "ip" d) "")
+        (extend text (format ",\n        \"ip\": \"%s\"" (lookup "ip" d)))
+        (when (!= (lookup "version" d) "")
+          (extend text (format ",\n        \"version\": \"%s\"" (lookup "version" d)))))
+      (extend text "\n    }" (if (< $idx (- (length devices) 1)) "," "") "\n"))
+    (extend text "]\n")
+    (unless (write-private path text)
       (println "error: cannot write " path)
       (throw nil))
-    (write fp "[\n")
-    (dolist (d devices)
-      (write fp "    {\n")
-      (write fp (format "        \"id\": \"%s\",\n" (lookup "id" d)))
-      (write fp (format "        \"name\": \"%s\",\n" (lookup "name" d)))
-      (write fp (format "        \"key\": \"%s\",\n" (lookup "key" d)))
-      (write fp (format "        \"product_id\": \"%s\",\n" (lookup "product_id" d)))
-      (write fp (format "        \"sub\": %s" (if (lookup "sub" d) "true" "false")))
-      (when (!= (lookup "ip" d) "")
-        (write fp (format ",\n        \"ip\": \"%s\"" (lookup "ip" d)))
-        (when (!= (lookup "version" d) "")
-          (write fp (format ",\n        \"version\": \"%s\"" (lookup "version" d)))))
-      (write fp (string "\n    }" (if (< $idx (- (length devices) 1)) "," "") "\n")))
-    (write fp "]\n")
-    (close fp)
     (println (format ">> %d device(s) saved to %s" (length devices) path))))
 
 ;; ----------------------------------------------------------------
@@ -374,8 +403,8 @@
                      '("api_secret" "")
                      '("api_region" "")
                      '("api_device_id" "")
-                     '("config_file" "tinytuya.json")
-                     '("device_file" "devices.json")
+                     (list "config_file" "")
+                     (list "device_file" "")
                      '("scan_timeout" 8)
                      '("no_cloud" nil)
                      '("assume_yes" nil)
@@ -406,8 +435,9 @@
                     "\n  -s SECRET   API Secret"
                     "\n  -r REGION   Region (us, eu, cn, in, sg, us-e, eu-w)"
                     "\n  -i DEVID    Any registered Device ID"
-                    "\n  -c FILE     Credentials file  (default: tinytuya.json)"
-                    "\n  -o FILE     Device list output (default: devices.json)"
+                    "\n  -c FILE     Credentials file  (default: $XDG_CONFIG_HOME/seatuya/tinytuya.json,"
+                    "\n              or ./tinytuya.json when only that exists)"
+                    "\n  -o FILE     Device list output (default: $XDG_CONFIG_HOME/seatuya/devices.json)"
                     "\n  -t SECS     UDP scan timeout   (default: 8)"
                     "\n  -N          No cloud (scan only)"
                     "\n  -y          Assume yes")
@@ -429,6 +459,14 @@
          timeout     (lookup "scan_timeout" cloud)
          no-cloud    (lookup "no_cloud" cloud)
          assume-yes  (lookup "assume_yes" cloud))
+
+    ;; defaults: the XDG place; a tinytuya.json in the current directory (where
+    ;; tinytuya keeps it) is still read when the XDG one does not exist
+    (when (= config-file "")
+      (set 'config-file (config-path "tinytuya.json"))
+      (when (and (not (file? config-file)) (file? "tinytuya.json"))
+        (set 'config-file "tinytuya.json")))
+    (when (= device-file "") (set 'device-file (config-path "devices.json")))
 
     (println (format "seatuya setup wizard [%s]\n" (tuya:version)))
 
