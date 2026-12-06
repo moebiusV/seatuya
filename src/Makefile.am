@@ -73,7 +73,7 @@ libseatuya_la_LDFLAGS = -version-info 2:0:0 \
 EXTRA_DIST += seatuya.sym
 if NETBSD_VERSION_SCRIPT
 libseatuya_la_LDFLAGS += -Wl,--version-script=seatuya.ver
-libseatuya_la_DEPENDENCIES = seatuya.ver
+EXTRA_libseatuya_la_DEPENDENCIES = seatuya.ver
 seatuya.ver: $(srcdir)/seatuya.sym
 	{ echo '{ global:'; sed 's/$$/;/' $(srcdir)/seatuya.sym; echo 'local: *; };'; } > $@
 CLEANFILES = seatuya.ver

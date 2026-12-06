@@ -39,7 +39,7 @@ command -v nm > /dev/null 2>&1 || { echo "abi.sh: no nm"; exit 77; }
 # statement per line, spaces collapsed
 decls() {
 	grep -v '^[[:space:]]*#[[:space:]]*include' "$src/include/seatuya.h" |
-	    $CC -E -P -x c - 2> /dev/null |
+	    $CC -E -P -x c - |
 	    tr '\n\t' '  ' | sed 's/;/;\
 /g' | sed 's/  */ /g; s/^ //; s/ $//; s/ *\([(),]\) */\1/g' | grep -v '^$'
 }
@@ -56,7 +56,7 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -r "$tmp"' EXIT
 decls > "$tmp/decls"
 syms > "$tmp/syms"
-[ -s "$tmp/decls" ] || { echo "abi.sh: no declarations read"; exit 1; }
+[ -s "$tmp/decls" ] || { echo "abi.sh: no declarations read (CC=$CC, src=$src)"; exit 1; }
 
 if [ "$mode" = update ]; then
 	cp "$tmp/decls" "$src/tests/abi.decls"
