@@ -63,9 +63,21 @@ AC_ARG_WITH([openssl],
     [AS_HELP_STRING([--without-openssl], [do not build seatuya-wizard-openssl])],
     [with_openssl=$withval],
     [with_openssl=auto])
+# pkg-config is a convenience, not a requirement: without it the wizard looks for
+# the libraries by name, and without them it is not built
+PKG_PROG_PKG_CONFIG
 have_openssl=no
 if test "x$with_openssl" != "xno"; then
-    PKG_CHECK_MODULES([OPENSSL], [openssl], [have_openssl=yes], [have_openssl=no])
+    if test -n "$PKG_CONFIG"; then
+        PKG_CHECK_MODULES([OPENSSL], [openssl], [have_openssl=yes], [have_openssl=no])
+    else
+        AC_CHECK_HEADER([openssl/ssl.h],
+            [AC_CHECK_LIB([ssl], [SSL_new],
+                [have_openssl=yes; OPENSSL_CFLAGS=; OPENSSL_LIBS="-lssl -lcrypto"],
+                [], [-lcrypto])])
+        AC_SUBST([OPENSSL_CFLAGS])
+        AC_SUBST([OPENSSL_LIBS])
+    fi
 fi
 AM_CONDITIONAL([HAVE_OPENSSL], [test "x$have_openssl" = "xyes"])
 
@@ -79,11 +91,22 @@ AC_ARG_WITH([libtls],
 
 use_libtls=no
 if test "x$with_libtls" != "xno"; then
-    PKG_CHECK_MODULES([LIBTLS], [libtls], [use_libtls=yes], [
-        if test "x$with_libtls" = "xyes"; then
+    if test -n "$PKG_CONFIG"; then
+        PKG_CHECK_MODULES([LIBTLS], [libtls], [use_libtls=yes], [
+            if test "x$with_libtls" = "xyes"; then
+                AC_MSG_ERROR([libtls requested but not found])
+            fi
+        ])
+    else
+        AC_CHECK_HEADER([tls.h],
+            [AC_CHECK_LIB([tls], [tls_init],
+                [use_libtls=yes; LIBTLS_CFLAGS=; LIBTLS_LIBS="-ltls"])])
+        AC_SUBST([LIBTLS_CFLAGS])
+        AC_SUBST([LIBTLS_LIBS])
+        if test "x$use_libtls" != "xyes" && test "x$with_libtls" = "xyes"; then
             AC_MSG_ERROR([libtls requested but not found])
         fi
-    ])
+    fi
 fi
 AM_CONDITIONAL([USE_LIBTLS], [test "x$use_libtls" = "xyes"])
 if test "x$use_libtls" = "xyes"; then

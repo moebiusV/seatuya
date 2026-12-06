@@ -178,8 +178,10 @@ jobs:
           sudo apt-get install -y gcc-multilib libc6-dev-i386 autoconf automake libtool pkg-config
       - name: build
         run: autoreconf -fi && ./configure --host=i686-linux-gnu CC="gcc -m32" --without-openssl --without-libtls && make -j"$(nproc)"
+      # the C tests: the interpreters and compilers of the bindings are 64-bit
+      # and cannot load a 32-bit library
       - name: make check (C)
-        run: make check
+        run: make -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh abi.sh"
       - name: logs
         if: failure()
         run: cat tests/test-suite.log || true

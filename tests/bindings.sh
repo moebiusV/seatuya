@@ -18,6 +18,10 @@ lang() {        # NAME TOOL COMMAND...
 		echo "SKIP: $name ($tool is not installed)"
 		return
 	fi
+	if [ "$tool" = dotnet ] && ! dotnet --list-runtimes 2>/dev/null | grep -q .; then
+		echo "SKIP: $name (no .NET runtime is installed)"
+		return
+	fi
 	ran=$((ran + 1))
 	if "$@"; then
 		echo "PASS: $name"
@@ -45,6 +49,9 @@ export TMPDIR_BIND
 SEATUYA_LIB=$(resolve_lib "$SEATUYA_LIB") || { echo "SKIP: no shared library (a static build)"; exit 77; }
 export SEATUYA_LIB
 LIBDIR=$(dirname "$SEATUYA_LIB")
+# macOS: an install name that is an absolute path (/usr/local/lib/...) ignores rpath
+DYLD_LIBRARY_PATH=$LIBDIR${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}
+export DYLD_LIBRARY_PATH
 
 lang python python3 python3 -I "$srcdir/bindings/test_python.py"
 

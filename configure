@@ -14378,8 +14378,8 @@ else case e in #(
 esac
 fi
 
-have_openssl=no
-if test "x$with_openssl" != "xno"; then
+# pkg-config is a convenience, not a requirement: without it the wizard looks for
+# the libraries by name, and without them it is not built
 
 
 
@@ -14512,6 +14512,9 @@ printf "%s\n" "no" >&6; }
 		PKG_CONFIG=""
 	fi
 fi
+have_openssl=no
+if test "x$with_openssl" != "xno"; then
+    if test -n "$PKG_CONFIG"; then
 
 pkg_failed=no
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for openssl" >&5
@@ -14583,6 +14586,63 @@ else
 printf "%s\n" "yes" >&6; }
         have_openssl=yes
 fi
+    else
+        ac_fn_c_check_header_compile "$LINENO" "openssl/ssl.h" "ac_cv_header_openssl_ssl_h" "$ac_includes_default"
+if test "x$ac_cv_header_openssl_ssl_h" = xyes
+then :
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for SSL_new in -lssl" >&5
+printf %s "checking for SSL_new in -lssl... " >&6; }
+if test ${ac_cv_lib_ssl_SSL_new+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) ac_check_lib_save_LIBS=$LIBS
+LIBS="-lssl -lcrypto $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.
+   The 'extern "C"' is for builds by C++ compilers;
+   although this is not generally supported in C code supporting it here
+   has little cost and some practical benefit (sr 110532).  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char SSL_new (void);
+int
+main (void)
+{
+return SSL_new ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"
+then :
+  ac_cv_lib_ssl_SSL_new=yes
+else case e in #(
+  e) ac_cv_lib_ssl_SSL_new=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS ;;
+esac
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_ssl_SSL_new" >&5
+printf "%s\n" "$ac_cv_lib_ssl_SSL_new" >&6; }
+if test "x$ac_cv_lib_ssl_SSL_new" = xyes
+then :
+  have_openssl=yes; OPENSSL_CFLAGS=; OPENSSL_LIBS="-lssl -lcrypto"
+fi
+
+fi
+
+
+
+    fi
 fi
  if test "x$have_openssl" = "xyes"; then
   HAVE_OPENSSL_TRUE=
@@ -14608,6 +14668,7 @@ fi
 
 use_libtls=no
 if test "x$with_libtls" != "xno"; then
+    if test -n "$PKG_CONFIG"; then
 
 pkg_failed=no
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for libtls" >&5
@@ -14668,17 +14729,17 @@ fi
         echo "$LIBTLS_PKG_ERRORS" >&5
 
 
-        if test "x$with_libtls" = "xyes"; then
-            as_fn_error $? "libtls requested but not found" "$LINENO" 5
-        fi
+            if test "x$with_libtls" = "xyes"; then
+                as_fn_error $? "libtls requested but not found" "$LINENO" 5
+            fi
 
 elif test $pkg_failed = untried; then
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
 printf "%s\n" "no" >&6; }
 
-        if test "x$with_libtls" = "xyes"; then
-            as_fn_error $? "libtls requested but not found" "$LINENO" 5
-        fi
+            if test "x$with_libtls" = "xyes"; then
+                as_fn_error $? "libtls requested but not found" "$LINENO" 5
+            fi
 
 else
         LIBTLS_CFLAGS=$pkg_cv_LIBTLS_CFLAGS
@@ -14687,6 +14748,66 @@ else
 printf "%s\n" "yes" >&6; }
         use_libtls=yes
 fi
+    else
+        ac_fn_c_check_header_compile "$LINENO" "tls.h" "ac_cv_header_tls_h" "$ac_includes_default"
+if test "x$ac_cv_header_tls_h" = xyes
+then :
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for tls_init in -ltls" >&5
+printf %s "checking for tls_init in -ltls... " >&6; }
+if test ${ac_cv_lib_tls_tls_init+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) ac_check_lib_save_LIBS=$LIBS
+LIBS="-ltls  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.
+   The 'extern "C"' is for builds by C++ compilers;
+   although this is not generally supported in C code supporting it here
+   has little cost and some practical benefit (sr 110532).  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char tls_init (void);
+int
+main (void)
+{
+return tls_init ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"
+then :
+  ac_cv_lib_tls_tls_init=yes
+else case e in #(
+  e) ac_cv_lib_tls_tls_init=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS ;;
+esac
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_tls_tls_init" >&5
+printf "%s\n" "$ac_cv_lib_tls_tls_init" >&6; }
+if test "x$ac_cv_lib_tls_tls_init" = xyes
+then :
+  use_libtls=yes; LIBTLS_CFLAGS=; LIBTLS_LIBS="-ltls"
+fi
+
+fi
+
+
+
+        if test "x$use_libtls" != "xyes" && test "x$with_libtls" = "xyes"; then
+            as_fn_error $? "libtls requested but not found" "$LINENO" 5
+        fi
+    fi
 fi
  if test "x$use_libtls" = "xyes"; then
   USE_LIBTLS_TRUE=

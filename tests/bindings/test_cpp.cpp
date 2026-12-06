@@ -25,9 +25,9 @@ template <class A, class B>
 void check(const std::string &name, const A &got, const B &want)
 {
 	if (got == want) {
-		std::cout << "PASS: " << name << "\n";
+		std::cout << "PASS: " << name << std::endl;
 	} else {
-		std::cout << "FAIL: " << name << "\n";
+		std::cout << "FAIL: " << name << std::endl;
 		failed++;
 	}
 }
