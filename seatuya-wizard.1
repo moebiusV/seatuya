@@ -1,0 +1,101 @@
+.\" seatuya-wizard.1 -- Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+.TH SEATUYA-WIZARD 1 "December 2026" "seatuya 0.2.0" "seatuya"
+.SH NAME
+seatuya-wizard \- fetch Tuya devices and local keys from the cloud and find their addresses
+.SH SYNOPSIS
+.B seatuya-wizard
+.RB [ \-NySM ]
+.RB [ \-k
+.IR key ]
+.RB [ \-s
+.IR secret ]
+.RB [ \-r
+.IR region ]
+.RB [ \-i
+.IR deviceid ]
+.RB [ \-c
+.IR file ]
+.RB [ \-o
+.IR file ]
+.RB [ \-t
+.IR secs ]
+.RB [ \-I
+.IR json ]
+.SH DESCRIPTION
+.B seatuya-wizard
+is seatuya's version of tinytuya's setup wizard.
+It asks the Tuya Cloud API for the devices of an account and their local
+keys, then listens on the local network for the UDP broadcasts the devices
+make, to learn their addresses and protocol versions, and writes the result
+as a device list.
+.PP
+It is built in two forms: with libtls (the name above) or with OpenSSL
+.RB ( seatuya-wizard-openssl ),
+whichever the build found.
+.PP
+The cloud credentials are kept in a
+.I tinytuya.json
+(see
+.BR tinytuya.json (5)).
+Options on the command line fill in what the file lacks, and the wizard
+asks for the rest.
+.SH OPTIONS
+.TP
+.BI \-k " key"
+The API key.
+.TP
+.BI \-s " secret"
+The API secret.
+.TP
+.BI \-r " region"
+The region: us, eu, cn, in, sg, us\-e or eu\-w.
+.TP
+.BI \-i " deviceid"
+Any device id registered in the Tuya app of the account.
+.TP
+.BI \-c " file"
+The credentials file (default
+.IR tinytuya.json ).
+.TP
+.BI \-o " file"
+The device list written (default
+.IR devices.json ).
+.TP
+.BI \-t " secs"
+How long the UDP scan listens (default 8).
+.TP
+.B \-N
+No cloud: scan the network only.
+.TP
+.B \-y
+Assume yes to every question.
+.TP
+.B \-S
+Query the thing-model shadow properties (v2.0 API).
+.TP
+.B \-M
+Query the thing-model schema (v2.0 API).
+.TP
+.BI \-I " json"
+Issue a shadow property set, for example
+.BR '{"temp_set":500}' .
+.SH FILES
+.TP
+.I tinytuya.json
+The cloud credentials, read and written; see
+.BR tinytuya.json (5).
+.TP
+.I devices.json
+The device list written, with each device's id, name, local key, address
+and version.
+.SH EXIT STATUS
+0 when the wizard finished, 1 on a bad option, an unreadable
+credentials file or a failed authentication.
+.SH SECURITY
+The files hold the account's API secret and every device's local key:
+keep them private, and do not publish them.
+.SH SEE ALSO
+.BR seatuya (3),
+.BR seatuya.conf (5),
+.BR tinytuya.json (5),
+.BR tuyascan (1)

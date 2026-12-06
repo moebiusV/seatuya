@@ -1,0 +1,64 @@
+.\" genapi.1 -- Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+.TH GENAPI 1 "December 2026" "seatuya 0.2.0" "seatuya"
+.SH NAME
+genapi \- make seatuya's header, export list and language bindings from its API description
+.SH SYNOPSIS
+.B genapi
+.RB [ \-o
+.IR output ]
+.RB [ \-s
+.IR symbols ]
+.RB [ \-b
+.IR lang=file ]...
+.I api
+.SH DESCRIPTION
+.B genapi
+reads the one description of seatuya's interface,
+.I api/seatuya.api
+(see
+.BR seatuya.api (5)),
+and writes what is made from it: the C header
+.IR include/seatuya.h ,
+the linker's export list
+.IR src/seatuya.sym ,
+and the raw layer of each language binding, so that no header and no
+binding is edited by hand (POLICIES 3.11).
+The description is read by a parser that hbnf generates from
+.IR grammars/seatuya.api.hbnf .
+.PP
+Without
+.B \-b
+it writes the header to
+.I output
+(standard output when
+.B \-o
+is not given).
+It is run by
+.B make api
+in the source tree, which also lists every language and its file; the
+test suite checks that what is committed is what the description makes.
+.SH OPTIONS
+.TP
+.BI \-o " output"
+Write the C header here.
+.TP
+.BI \-s " symbols"
+Write the list of exported symbols here.
+.TP
+.BI \-b " lang=file"
+Write the raw layer of language
+.I lang
+to
+.IR file ;
+repeat the option for each language, up to 64.
+.I lang
+is one of: python, cpp, rust, ruby, js, ts, java, csharp, go, php,
+swift, lua, perl, r, dart, ada, haskell, ocaml, tcl, guile, fortran, d,
+cl, erlang, crystal, pascal, vala and racket, with the extra files some of
+them need (gocb, swiftshim, rc, adabody, ocamlc, erlnif, erlhrl).
+.SH EXIT STATUS
+0 on success, 1 when the description is wrong or a language cannot express
+a call, with a message naming the call.
+.SH SEE ALSO
+.BR seatuya (3),
+.BR seatuya.api (5)

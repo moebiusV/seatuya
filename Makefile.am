@@ -84,6 +84,9 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES \
 	dist/slackware/seatuya.info
 
 dist_man_MANS = seatuya.3 seatuya.conf.5 tinytuya.json.5 seatuya.api.5
+# the programs are built in the tree and not installed, so their pages are
+# shipped and not installed either
+EXTRA_DIST += seatuya-wizard.1 tuyaprobe.1 tuyascan.1 genapi.1
 
 # tools/genapi writes include/seatuya.h from api/seatuya.api, the one description of the API
 # (seatuya.api(5)), with the parser hbnf made from grammars/seatuya.api.hbnf (committed, so hbnf

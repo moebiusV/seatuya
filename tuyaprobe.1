@@ -1,0 +1,72 @@
+.\" tuyaprobe.1 -- Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+.TH TUYAPROBE 1 "December 2026" "seatuya 0.2.0" "seatuya"
+.SH NAME
+tuyaprobe \- find out what is behind the port of a Tuya device that never answers
+.SH SYNOPSIS
+.B tuyaprobe
+.B \-i
+.I ip
+.RB [ \-p
+.I port
+|
+.B \-P
+.IR p1,p2,... ]
+.RB [ \-d
+.IR device_id ]
+.RB [ \-k
+.IR keyfile ]
+.RB [ \-t
+.IR secs ]
+.SH DESCRIPTION
+A Tuya device that accepts TCP connections on port 6668 but answers no
+frame has one of two things behind the port: an application that reads the
+frames and silently drops them (a wrong key or protocol version: keep
+looking), or no application at all (the firmware's local command handler is
+absent).
+Both look the same to seatuya and tinytuya.
+.B tuyaprobe
+tells them apart by the TCP window: it shrinks its send buffer and writes
+junk with a send timeout.
+If nothing reads the other end, the device's receive buffer fills and
+the writes stall; if an application drains the socket they go on.
+.PP
+Its phases are: (1) the connect time; (2) the read-consumption test, which
+decides; (3) a protocol frame for each version on a fresh connection, with
+a hexdump of anything received (needs
+.B \-d
+and
+.BR \-k );
+(4) the idle lifecycle: does the device close an idle connection?
+Phase 3 uses seatuya's handshake calls
+.RB ( tuya_connect_tcp (),
+.BR tuya_session_begin (),
+.BR tuya_session_end ())
+step by step, so a silent device, one that answers and one that answers
+but shows the key is wrong can be told apart.
+.SH OPTIONS
+.TP
+.BI \-i " ip"
+The device's address (required).
+.TP
+.BI \-p " port"
+Probe one TCP port.
+.TP
+.BI \-P " list"
+Probe a comma-separated list of ports (default 6668,6669).
+.TP
+.BI \-d " device_id"
+The device id; enables phase 3.
+.TP
+.BI \-k " keyfile"
+A file whose first line is the local key.
+.TP
+.BI \-t " secs"
+How long to wait for each frame (default 5).
+.SH EXIT STATUS
+0 when the probe ran, 1 on a bad option or when it could not start.
+.SH SECURITY
+The key file holds a local key: keep it private.
+.SH SEE ALSO
+.BR seatuya (3),
+.BR seatuya-wizard (1),
+.BR tuyascan (1)
