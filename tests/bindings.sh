@@ -467,6 +467,22 @@ else
 	lang clojure clojure clojure_
 fi
 
+# Scala: over the Java binding (compiled with -Werror first); this one and
+# the test with -Xfatal-warnings -deprecation -feature -unchecked -Xlint
+scala_() {
+	sd=$TMPDIR_BIND/scala
+	rm -rf "$sd" && mkdir -p "$sd" || return 1
+	javac -Xlint:all,-restricted -Werror -d "$sd" "$BINDINGS"/java/org/seatuya/*.java || return 1
+	scalac -cp "$sd" -d "$sd" -deprecation -feature -unchecked -Xfatal-warnings -Xlint \
+	    "$BINDINGS"/scala/seatuya/*.scala "$srcdir/bindings/TestScala.scala" || return 1
+	JAVA_TOOL_OPTIONS=--enable-native-access=ALL-UNNAMED scala -cp "$sd" TestScala
+}
+if command -v javac >/dev/null 2>&1 && [ "$(javac -version 2>&1 | sed 's/^javac \([0-9]*\).*/\1/')" -lt 22 ]; then
+	echo "SKIP: scala (the Java binding needs Java 22 or later)"
+else
+	lang scala scalac scala_
+fi
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else
