@@ -135,6 +135,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: make the tarball (the one step that needs autotools)
         run: |
+          autoreconf -fi
           ./configure
           make dist
           mkdir /tmp/rel && tar -xzf seatuya-*.tar.gz -C /tmp/rel
