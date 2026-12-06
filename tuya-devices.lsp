@@ -1,3 +1,4 @@
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ; tuya-devices.lsp -- Context-based device classes for Tuya devices
 ;
 ; Convenience layer over seatuya.lsp.  TuyaDevice is the base class

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * fuzz_frame.c -- a libFuzzer target for what the core reads off the
  * network: tuya_frame_size, the decoders of 3.1, 3.3, 3.4 and 3.5, the

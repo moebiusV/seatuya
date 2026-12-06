@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * genapi -- write include/seatuya.h, and the library's export list, from
  * api/seatuya.api, the one description of seatuya's API (seatuya.api(5)).
@@ -153,6 +154,7 @@ header(struct out *o, const struct api *a)
 {
 	size_t i;
 
+	puts_(o, "/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */\n");
 	puts_(o, "#ifndef ");
 	puts_(o, a->guard);
 	puts_(o, "\n#define ");

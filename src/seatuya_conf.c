@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * seatuya_conf.c -- the parser of seatuya.conf (see seatuya.conf(5)).
  *

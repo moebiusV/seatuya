@@ -1,3 +1,4 @@
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 SUBDIRS = include src tests examples bindings
 ACLOCAL_AMFLAGS = -I m4
 

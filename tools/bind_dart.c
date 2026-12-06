@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_dart.c -- genapi's writer of the raw layer of the Dart binding,
  * bindings/dart/lib/seatuya_ffi.dart: every call of the description

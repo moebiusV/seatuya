@@ -1,4 +1,5 @@
 #! /bin/sh
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 # regen-parsers.sh -- regenerate src/seatuya_conf.c and src/tinytuya_conf.c, the parsers of
 # seatuya.conf and tinytuya.json, from grammars/seatuya.conf.hbnf and grammars/tinytuya.json.hbnf;
 # and tools/seatuya_api.c, tools/genapi's parser of api/seatuya.api, from grammars/seatuya.api.hbnf.

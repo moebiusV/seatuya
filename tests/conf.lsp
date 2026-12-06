@@ -1,3 +1,4 @@
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ; conf.lsp -- tuya:conf-* in seatuya.lsp give, over newLISP's FFI, what
 ; libseatuya's tuya_conf_* give (tests/conf_test.c checks those).
 ; Run by make check with SEATUYA_LIB and SEATUYA_LSP_DIR set.

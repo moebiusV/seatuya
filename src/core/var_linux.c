@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * Platform variants for Linux (and WSL, which is a Linux kernel).
  * No conditional compilation: configure selects this file.

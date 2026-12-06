@@ -1,3 +1,4 @@
+dnl Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 AC_PREREQ([2.69])
 AC_INIT([seatuya], [0.2.0], [david@clearbrookdistillery.com])
 AC_CONFIG_SRCDIR([src/core/device.c])

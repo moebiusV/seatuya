@@ -1,4 +1,5 @@
 #!/usr/bin/env newlisp
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ;
 ; sousvide-ramp.lsp — Ramp an Inkbird sous vide from one temperature to another.
 ;

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * tinytuya_conf.c -- the parser of tinytuya.json (see tinytuya.json(5)).
  *

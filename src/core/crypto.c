@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * seatuya crypto.  See seatuya_crypto.h for scope and provenance.
  *

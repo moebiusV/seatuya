@@ -1,3 +1,4 @@
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ; crypto.lsp — Complete newLISP wrapper for OpenSSL/LibreSSL libcrypto.
 ;
 ; Drop-in replacement for the built-in crypto.lsp with these improvements:

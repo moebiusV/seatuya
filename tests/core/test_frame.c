@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 #include "config.h"  /* first: the feature-test macros configure chose */
 #include "seatuya_frame.h"
 #include "seatuya_crypto.h"

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * test_wire -- every call of seatuya's API, on the wire, against
  * tests/fake/fakedev.c (a pretend device on 127.0.0.1:6668), in protocols 3.1,

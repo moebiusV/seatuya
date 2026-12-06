@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * Device-layer tests.  The network path is exercised against a forked
  * child acting as a Tuya 3.3 device on loopback: a real socket, real

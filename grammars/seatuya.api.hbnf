@@ -1,3 +1,4 @@
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ; seatuya.api -- the description of seatuya's API, as an hbnf grammar.  seatuya.api(5) says the
 ; same.  api/seatuya.api is the one such file; tools/genapi writes include/seatuya.h and every
 ; language's binding from it.

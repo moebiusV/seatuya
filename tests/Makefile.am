@@ -1,3 +1,4 @@
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 check_PROGRAMS = test_seatuya conf_test
 
 test_seatuya_SOURCES = test_seatuya.c

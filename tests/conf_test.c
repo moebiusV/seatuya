@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * conf_test.c -- the readers of seatuya.conf and tinytuya.json (seatuya.h:
  * tuya_conf_*).  Each FILE.conf or FILE.json in $srcdir/conf is read, and what

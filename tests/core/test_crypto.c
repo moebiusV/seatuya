@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /* Vectors: FIPS-197, FIPS-180-4, RFC 1321, RFC 4231, NIST GCM spec. */
 #include "config.h"  /* first: the feature-test macros configure chose */
 #include "seatuya_crypto.h"

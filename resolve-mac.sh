@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 # Resolve MAC address to IP via ARP table.
 # Usage: resolve-mac.sh <config-file>
 # Reads mac= from [sousvide] section, updates ip= in place.

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_ada.c -- genapi's writers of the raw layer of the Ada binding, the
  * package Seatuya_FFI: its spec, bindings/ada/seatuya_ffi.ads (writer

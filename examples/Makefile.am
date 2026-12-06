@@ -1,3 +1,4 @@
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 AM_LDFLAGS = -Wl,-rpath,$(abs_top_builddir)/src/.libs
 
 noinst_PROGRAMS = tuyaprobe

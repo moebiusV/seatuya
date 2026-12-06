@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_erlang.c -- genapi's writers of the raw layer of the Erlang
  * binding, which Elixir uses as it is:

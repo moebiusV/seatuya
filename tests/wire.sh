@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 # wire.sh -- every call of the API, on the wire, against the fake
 # device (tests/fake/fakedev.c), compared with tests/wire.expected.  See
 # test_wire.c for what it pins and why.

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 # api/seatuya.api -- seatuya's API, the one description that
 # include/seatuya.h and every language's binding are generated from by
 # tools/genapi.  Its format is seatuya.api(5), and its grammar

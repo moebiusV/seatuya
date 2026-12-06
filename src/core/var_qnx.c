@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * Platform variants for QNX Neutrino 7.0 and later.
  * No conditional compilation: configure selects this file.

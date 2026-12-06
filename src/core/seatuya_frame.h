@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 #ifndef SEATUYA_FRAME_H
 #define SEATUYA_FRAME_H
 

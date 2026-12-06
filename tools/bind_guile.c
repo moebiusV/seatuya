@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_guile.c -- genapi's writer of the raw layer of the Guile binding,
  * bindings/guile/seatuya/ffi.scm (writer "guile"): the module (seatuya

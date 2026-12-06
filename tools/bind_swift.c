@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_swift.c -- genapi's writer of the raw layer of the Swift binding,
  * bindings/swift/Seatuya/SeatuyaFFI.swift: the namespace SeatuyaFFI, one

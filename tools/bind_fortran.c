@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_fortran.c -- genapi's writer of the raw layer of the Fortran
  * binding, bindings/fortran/seatuya_ffi.f90 (writer "fortran"): the module

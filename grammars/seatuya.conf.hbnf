@@ -1,3 +1,4 @@
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ; seatuya.conf -- the devices' credentials, as an hbnf grammar.  seatuya.conf(5) says the same.
 ;
 ; This is the source of src/seatuya_conf.c, which was generated from it by the hbnf parser

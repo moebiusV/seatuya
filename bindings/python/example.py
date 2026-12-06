@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 """example.py -- the Python binding, read-only: connect, read the data
 points, close.  Set TUYA_DEVICE_ID, TUYA_LOCAL_KEY, TUYA_IP and
 TUYA_VERSION, or TUYA_CONF_NAME for a device in seatuya.conf."""

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * tuyaprobe -- ground-truth prober for a mute Tuya device.
  *

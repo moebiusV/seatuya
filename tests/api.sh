@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 # api.sh -- include/seatuya.h is exactly what tools/genapi makes of
 # api/seatuya.api, and genapi reads tests/api/*.api as it should.  The header is never edited by hand: change the
 # description and run make api (POLICIES 3.11).

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * fakedev -- a pretend Tuya device on 127.0.0.1:6668, for seatuya's tests.
  *

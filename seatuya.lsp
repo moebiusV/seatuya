@@ -1,3 +1,4 @@
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ; seatuya.lsp -- newLISP module for the seatuya Tuya device library
 ;
 ; Usage:

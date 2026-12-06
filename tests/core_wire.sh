@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 # core_wire.sh -- the C core against the fake device in 3.1, 3.3, 3.4 and
 # 3.5 (core/test_core_wire.c): it passes when every call works and the
 # fake, which speaks as real devices do, finds nothing to NOTE or call BAD.

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * test_core_wire -- the C core against the fake device (tests/fake), in
  * 3.1, 3.3, 3.4 and 3.5: connect (negotiating where the version does),

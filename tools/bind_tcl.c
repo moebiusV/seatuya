@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_tcl.c -- genapi's writer of the raw layer of the Tcl binding,
  * bindings/tcl/seatuya_ffi.c (writer "tcl"): a Tcl extension, the package

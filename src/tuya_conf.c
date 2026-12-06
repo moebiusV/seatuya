@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * tuya_conf.c -- seatuya.conf and tinytuya.json: the handle, its values and
  * its error, for the parsers that hbnf generates (seatuya_conf.c,

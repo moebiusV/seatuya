@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * tuya_unquote.c -- the values of TOML's and JSON's string tokens, for the
  * parsers hbnf generates: the library's (seatuya.conf, tinytuya.json) and

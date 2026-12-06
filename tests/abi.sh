@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 # abi.sh -- pins seatuya's interface: every declaration in
 # include/seatuya.h (prototypes, enums and their values, typedefs), one
 # statement per line, and the tuya_* symbols libseatuya.so exports.

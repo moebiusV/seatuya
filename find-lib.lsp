@@ -1,3 +1,4 @@
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ; find-lib.lsp — Shared library discovery for newLISP FFI modules.
 ;
 ; Searches known directories for a shared library by base name,

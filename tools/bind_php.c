@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_php.c -- genapi's writer of the raw layer of the PHP binding,
  * bindings/php/SeatuyaFFI.php: the class SeatuyaFFI, every call of the

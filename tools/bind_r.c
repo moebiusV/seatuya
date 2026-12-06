@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_r.c -- genapi's writers of the raw layer of the R binding, two
  * files: bindings/r/seatuya_ffi.c (writer "rc"), the .Call glue, one C

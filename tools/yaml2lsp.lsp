@@ -1,4 +1,5 @@
 #!/usr/bin/env newlisp
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ;; yaml2lsp.lsp — Convert tuya-local YAMLs to newLISP device class stubs
 
 (setq PROJECT-ROOT (real-path (string (or (env "SEATUYA_HOME") (real-path ".")))))

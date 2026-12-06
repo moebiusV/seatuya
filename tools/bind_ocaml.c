@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_ocaml.c -- genapi's writers of the raw layer of the OCaml binding,
  * two files: bindings/ocaml/seatuya_ffi_stubs.c (writer "ocamlc"), the C

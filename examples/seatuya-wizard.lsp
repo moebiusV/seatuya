@@ -1,4 +1,5 @@
 #!/usr/bin/env newlisp
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ;
 ; seatuya-wizard.lsp — Setup wizard for Tuya devices (clone of tinytuya wizard).
 ;

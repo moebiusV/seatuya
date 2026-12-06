@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 #ifndef TUYA_CONF_INTERNAL_H
 #define TUYA_CONF_INTERNAL_H
 

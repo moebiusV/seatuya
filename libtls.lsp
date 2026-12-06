@@ -1,3 +1,4 @@
+; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 ; libtls.lsp — newLISP module wrapping libtls (LibreSSL/libretls).
 ;
 ; Provides HTTPS client functionality via the libtls API.

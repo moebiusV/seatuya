@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * Seatuya.h -- the Objective-C binding of libseatuya: Foundation classes
  * over the C API.  Objective-C is C, so the raw layer is seatuya.h itself

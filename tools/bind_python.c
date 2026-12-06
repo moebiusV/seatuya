@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * bind_python.c -- genapi's writer of the raw layer of the Python binding,
  * bindings/python/seatuya_ffi.py: every call, enum and constant of the

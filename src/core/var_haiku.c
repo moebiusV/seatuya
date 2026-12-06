@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * Platform variants for Haiku (the BeOS-compatible open-source OS).
  * No conditional compilation: configure selects this file.

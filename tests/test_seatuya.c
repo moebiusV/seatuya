@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 #include <stdio.h>
 #include <string.h>
 #include <seatuya.h>
