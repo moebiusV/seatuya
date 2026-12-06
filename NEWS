@@ -1,6 +1,6 @@
 0.2.0 (unreleased)
 ------------------
-seatuya is now C alone, with one API and bindings generated for twenty-six
+seatuya is now C alone, with one API and bindings generated for twenty-seven
 languages.  The library's ABI changed: it is libseatuya.so.2, and
 tuya_abi_version() is 2.  ChangeLog has the steps.
 
@@ -65,12 +65,13 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
   with its module and a header of macros: handles are resources with a
   mutex, freed by the garbage collector when forgotten, every call on a
   dirty I/O scheduler, the trace a message to a process.  Elixir runs on
-  the Erlang binding, with an idiomatic module of its own.  Haskell
-  needs GHC alone (foreign import ccall), OCaml ocamlopt alone (C stubs
-  genapi writes), Tcl a stubs- built extension genapi writes, Guile
-  nothing but (system foreign), Fortran nothing but iso_c_binding.  The
-  53 old bindings, never built or tested, are gone; the other languages
-  come back generated.
+  the Erlang binding, with an idiomatic module of its own.  Clojure runs
+  on the Java binding, as plain data over its classes.  Haskell needs
+  GHC alone (foreign import ccall), OCaml ocamlopt alone (C stubs genapi
+  writes), Tcl a stubs- built extension genapi writes, Guile nothing but
+  (system foreign), Fortran nothing but iso_c_binding.  The 53 old
+  bindings, never built or tested, are gone; the other languages come
+  back generated.
 - newLISP: seatuya.lsp wraps the single API; tuya-devices.lsp's classes
   keep their methods and still return the device's answer as JSON.
 - Tests: make check needs no network: a fake device in 3.1 to 3.5

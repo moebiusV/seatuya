@@ -166,6 +166,7 @@ AC_CONFIG_FILES([Makefile
                  bindings/common-lisp/Makefile
                  bindings/erlang/Makefile
                  bindings/elixir/Makefile
+                 bindings/clojure/Makefile
                  src/Makefile
                  include/Makefile
                  tests/Makefile

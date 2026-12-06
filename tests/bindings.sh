@@ -453,6 +453,20 @@ elixir_() {
 }
 lang elixir elixirc elixir_
 
+# Clojure: over the Java binding, which is compiled with -Werror first
+clojure_() {
+	cd_=$TMPDIR_BIND/clojure
+	rm -rf "$cd_" && mkdir -p "$cd_" || return 1
+	javac -Xlint:all,-restricted -Werror -d "$cd_" "$BINDINGS"/java/org/seatuya/*.java || return 1
+	JAVA_TOOL_OPTIONS=--enable-native-access=ALL-UNNAMED \
+	    clojure -cp "$cd_:$BINDINGS/clojure/src" "$srcdir/bindings/test_clojure.clj"
+}
+if command -v javac >/dev/null 2>&1 && [ "$(javac -version 2>&1 | sed 's/^javac \([0-9]*\).*/\1/')" -lt 22 ]; then
+	echo "SKIP: clojure (the Java binding needs Java 22 or later)"
+else
+	lang clojure clojure clojure_
+fi
+
 if command -v php >/dev/null 2>&1 && ! php -m 2>/dev/null | grep -qx FFI; then
 	echo "SKIP: php (its FFI extension is not installed)"
 else

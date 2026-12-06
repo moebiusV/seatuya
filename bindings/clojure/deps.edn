@@ -1,0 +1,6 @@
+;; deps.edn -- the Clojure binding of libseatuya.  The Java binding's classes
+;; (bindings/java, compiled) go on the classpath with it: -Sdeps or an alias.
+;; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+{:paths ["src"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.0"}}
+ :aliases {:run {:jvm-opts ["--enable-native-access=ALL-UNNAMED"]}}}
