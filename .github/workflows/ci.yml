@@ -215,7 +215,7 @@ jobs:
           run: |
             autoreconf -fi
             ./configure
-            make -j2
+            make
             make check || { cat tests/test-suite.log; exit 1; }
 
   macos:
