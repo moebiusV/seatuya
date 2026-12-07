@@ -214,6 +214,14 @@ free_tuya_conf_t(void *p)
 	tuya_conf_free(p);
 }
 
+static ErlNifResourceType *rt_tuya_obj_t;
+
+static void
+free_tuya_obj_t(void *p)
+{
+	tuya_obj_free(p);
+}
+
 /* told of each frame sent or received: {tuya_trace_fn, Handle, Args...} to the pid,
    from within the call that holds the handle */
 static void
@@ -3954,6 +3962,2017 @@ done:
 	return result;
 }
 
+/* ---- Device classes ---- */
+
+/* tuya_obj_open -- an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) */
+static ERL_NIF_TERM
+nif_tuya_obj_open(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	tuya_obj_t *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_obj_open(c_dev, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = res_new(env, rt_tuya_obj_t, c_out, free_tuya_obj_t);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_obj_free -- free the handle */
+static ERL_NIF_TERM
+nif_tuya_obj_free(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (locked->p)
+		tuya_obj_free(locked->p);
+	locked->p = NULL;
+	locked->has_pid = 0;
+	result = enif_make_atom(env, "ok");
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_obj_role_dp -- obj role dp (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_obj_role_dp(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_role = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_role))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_obj_role_dp(c_o, c_role);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_obj_has_role -- obj has role (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_obj_has_role(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_role = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_role))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_obj_has_role(c_o, c_role);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_is -- is (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_is(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_stem = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_stem))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_is(c_o, c_stem);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_obj_get_num -- obj get num (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_obj_get_num(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_role = NULL;
+	double rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_role))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_obj_get_num(c_o, c_role);
+	result = enif_make_double(env, rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_obj_get_bool -- obj get bool (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_obj_get_bool(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_role = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_role))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_obj_get_bool(c_o, c_role);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_switchable_on -- switchable on (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_switchable_on(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_switchable_on(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_switchable_off -- switchable off (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_switchable_off(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_switchable_off(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_switchable_toggle -- switchable toggle (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_switchable_toggle(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_switchable_toggle(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_switchable_is_on -- switchable is on (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_switchable_is_on(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_switchable_is_on(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_dimmable_set_percent -- dimmable set percent (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_dimmable_set_percent(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int i_pct = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_pct))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_dimmable_set_percent(c_o, (int)i_pct);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_dimmable_get_percent -- dimmable get percent (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_dimmable_get_percent(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_dimmable_get_percent(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_mode_set -- mode set (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_mode_set(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_role = NULL;
+	const char *c_mode = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_role))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_mode))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_mode_set(c_o, c_role, c_mode);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_climate_set_temp -- climate set temp (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_climate_set_temp(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	double c_celsius = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!double_of(env, argv[1], &c_celsius))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_climate_set_temp(c_o, c_celsius);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_climate_get_temp -- climate get temp (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_climate_get_temp(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	double rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_climate_get_temp(c_o);
+	result = enif_make_double(env, rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_climate_set_mode -- climate set mode (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_climate_set_mode(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_mode = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_mode))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_climate_set_mode(c_o, c_mode);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_climate_set_preset -- climate set preset (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_climate_set_preset(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_preset = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_preset))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_climate_set_preset(c_o, c_preset);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_bulb_on -- bulb on (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_bulb_on(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_bulb_on(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_bulb_off -- bulb off (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_bulb_off(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_bulb_off(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_bulb_set_brightness -- bulb set brightness (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_bulb_set_brightness(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int i_pct = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_pct))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_bulb_set_brightness(c_o, (int)i_pct);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_bulb_set_color_temp -- bulb set color temp (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_bulb_set_color_temp(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int i_pct = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_pct))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_bulb_set_color_temp(c_o, (int)i_pct);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_outlet_on -- outlet on (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_outlet_on(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_outlet_on(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_outlet_off -- outlet off (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_outlet_off(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_outlet_off(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_outlet_power_w -- outlet power w (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_outlet_power_w(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	double rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_outlet_power_w(c_o);
+	result = enif_make_double(env, rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_outlet_energy_kwh -- outlet energy kwh (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_outlet_energy_kwh(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	double rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_outlet_energy_kwh(c_o);
+	result = enif_make_double(env, rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cover_open -- cover open (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_cover_open(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_cover_open(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cover_close -- cover close (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_cover_close(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_cover_close(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cover_stop -- cover stop (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_cover_stop(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_cover_stop(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cover_set_position -- cover set position (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_cover_set_position(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int i_pct = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_pct))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_cover_set_position(c_o, (int)i_pct);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cover_get_position -- cover get position (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_cover_get_position(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_cover_get_position(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_fan_on -- fan on (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_fan_on(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_fan_on(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_fan_off -- fan off (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_fan_off(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_fan_off(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_fan_set_speed -- fan set speed (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_fan_set_speed(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int i_pct = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_pct))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_fan_set_speed(c_o, (int)i_pct);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_fan_set_preset -- fan set preset (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_fan_set_preset(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_preset = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_preset))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_fan_set_preset(c_o, c_preset);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_humidifier_on -- humidifier on (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_humidifier_on(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_humidifier_on(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_humidifier_off -- humidifier off (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_humidifier_off(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_humidifier_off(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_humidifier_set_target -- humidifier set target (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_humidifier_set_target(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int i_rh = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_rh))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_humidifier_set_target(c_o, (int)i_rh);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_humidifier_set_mode -- humidifier set mode (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_humidifier_set_mode(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_mode = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_mode))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_humidifier_set_mode(c_o, c_mode);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_vacuum_start -- vacuum start (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_vacuum_start(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_vacuum_start(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_vacuum_stop -- vacuum stop (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_vacuum_stop(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_vacuum_stop(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_vacuum_return_to_base -- vacuum return to base (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_vacuum_return_to_base(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_vacuum_return_to_base(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_lock_unlock -- lock unlock (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_lock_unlock(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_lock_unlock(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_lock_is_locked -- lock is locked (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_lock_is_locked(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_lock_is_locked(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_water_heater_on -- water heater on (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_water_heater_on(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_water_heater_on(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_water_heater_off -- water heater off (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_water_heater_off(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_water_heater_off(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_water_heater_set_temp -- water heater set temp (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_water_heater_set_temp(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	double c_celsius = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!double_of(env, argv[1], &c_celsius))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_water_heater_set_temp(c_o, c_celsius);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_water_heater_get_temp -- water heater get temp (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_water_heater_get_temp(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	double rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_water_heater_get_temp(c_o);
+	result = enif_make_double(env, rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_valve_open -- valve open (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_valve_open(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_valve_open(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_valve_close -- valve close (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_valve_close(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_valve_close(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_siren_on -- siren on (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_siren_on(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_siren_on(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_siren_off -- siren off (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_siren_off(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_siren_off(c_o);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_siren_set_volume -- siren set volume (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_siren_set_volume(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	int i_pct = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_pct))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_siren_set_volume(c_o, (int)i_pct);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_siren_set_tone -- siren set tone (seatuya_class(3)) */
+static ERL_NIF_TERM
+nif_tuya_siren_set_tone(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_o;
+	tuya_obj_t *c_o = NULL;
+	const char *c_tone = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_obj_t, (void **)&r_o))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_tone))
+		goto bad;
+	enif_mutex_lock(r_o->mu);
+	locked = r_o;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_o = locked->p;
+	rv = tuya_siren_set_tone(c_o, c_tone);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
 static ErlNifFunc funcs[] = {
 	{ "tuya_version", 0, nif_tuya_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_abi_version", 0, nif_tuya_abi_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
@@ -4049,6 +6068,60 @@ static ErlNifFunc funcs[] = {
 	{ "tuya_prop_set_int", 4, nif_tuya_prop_set_int, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_prop_set_float", 4, nif_tuya_prop_set_float, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_prop_set_bool", 4, nif_tuya_prop_set_bool, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_obj_open", 1, nif_tuya_obj_open, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_obj_free", 1, nif_tuya_obj_free, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_obj_role_dp", 2, nif_tuya_obj_role_dp, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_obj_has_role", 2, nif_tuya_obj_has_role, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_is", 2, nif_tuya_is, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_obj_get_num", 2, nif_tuya_obj_get_num, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_obj_get_bool", 2, nif_tuya_obj_get_bool, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_switchable_on", 1, nif_tuya_switchable_on, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_switchable_off", 1, nif_tuya_switchable_off, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_switchable_toggle", 1, nif_tuya_switchable_toggle, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_switchable_is_on", 1, nif_tuya_switchable_is_on, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_dimmable_set_percent", 2, nif_tuya_dimmable_set_percent, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_dimmable_get_percent", 1, nif_tuya_dimmable_get_percent, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_mode_set", 3, nif_tuya_mode_set, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_climate_set_temp", 2, nif_tuya_climate_set_temp, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_climate_get_temp", 1, nif_tuya_climate_get_temp, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_climate_set_mode", 2, nif_tuya_climate_set_mode, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_climate_set_preset", 2, nif_tuya_climate_set_preset, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_bulb_on", 1, nif_tuya_bulb_on, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_bulb_off", 1, nif_tuya_bulb_off, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_bulb_set_brightness", 2, nif_tuya_bulb_set_brightness, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_bulb_set_color_temp", 2, nif_tuya_bulb_set_color_temp, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_outlet_on", 1, nif_tuya_outlet_on, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_outlet_off", 1, nif_tuya_outlet_off, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_outlet_power_w", 1, nif_tuya_outlet_power_w, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_outlet_energy_kwh", 1, nif_tuya_outlet_energy_kwh, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cover_open", 1, nif_tuya_cover_open, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cover_close", 1, nif_tuya_cover_close, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cover_stop", 1, nif_tuya_cover_stop, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cover_set_position", 2, nif_tuya_cover_set_position, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cover_get_position", 1, nif_tuya_cover_get_position, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_fan_on", 1, nif_tuya_fan_on, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_fan_off", 1, nif_tuya_fan_off, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_fan_set_speed", 2, nif_tuya_fan_set_speed, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_fan_set_preset", 2, nif_tuya_fan_set_preset, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_humidifier_on", 1, nif_tuya_humidifier_on, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_humidifier_off", 1, nif_tuya_humidifier_off, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_humidifier_set_target", 2, nif_tuya_humidifier_set_target, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_humidifier_set_mode", 2, nif_tuya_humidifier_set_mode, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_vacuum_start", 1, nif_tuya_vacuum_start, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_vacuum_stop", 1, nif_tuya_vacuum_stop, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_vacuum_return_to_base", 1, nif_tuya_vacuum_return_to_base, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_lock_unlock", 1, nif_tuya_lock_unlock, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_lock_is_locked", 1, nif_tuya_lock_is_locked, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_water_heater_on", 1, nif_tuya_water_heater_on, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_water_heater_off", 1, nif_tuya_water_heater_off, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_water_heater_set_temp", 2, nif_tuya_water_heater_set_temp, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_water_heater_get_temp", 1, nif_tuya_water_heater_get_temp, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_valve_open", 1, nif_tuya_valve_open, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_valve_close", 1, nif_tuya_valve_close, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_siren_on", 1, nif_tuya_siren_on, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_siren_off", 1, nif_tuya_siren_off, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_siren_set_volume", 2, nif_tuya_siren_set_volume, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_siren_set_tone", 2, nif_tuya_siren_set_tone, ERL_NIF_DIRTY_JOB_IO_BOUND },
 };
 
 /* the resource types, made when the library is loaded */
@@ -4061,6 +6134,9 @@ load(ErlNifEnv *env, void **priv, ERL_NIF_TERM info)
 	    ERL_NIF_RT_CREATE, NULL)))
 		return 1;
 	if (!(rt_tuya_conf_t = enif_open_resource_type(env, NULL, "tuya_conf_t", res_dtor,
+	    ERL_NIF_RT_CREATE, NULL)))
+		return 1;
+	if (!(rt_tuya_obj_t = enif_open_resource_type(env, NULL, "tuya_obj_t", res_dtor,
 	    ERL_NIF_RT_CREATE, NULL)))
 		return 1;
 	return 0;

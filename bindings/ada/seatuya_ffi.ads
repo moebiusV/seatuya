@@ -245,6 +245,11 @@ package Seatuya_FFI is
    type Tuya_Conf_Ptr is access all Tuya_Conf
      with Convention => C;
 
+   --  tuya_obj_t, a handle
+   type Tuya_Obj is limited private;
+   type Tuya_Obj_Ptr is access all Tuya_Obj
+     with Convention => C;
+
    --  ---- Version ----
 
    function C_tuya_version
@@ -1443,10 +1448,596 @@ package Seatuya_FFI is
       Value : Integer)
       return Integer;
 
+   --  ---- Device classes ----
+
+   function C_tuya_obj_open
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : access Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_obj_open";
+
+   --  an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+   function Tuya_Obj_Open
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out Tuya_Obj_Ptr)
+      return Integer;
+
+   procedure C_tuya_obj_free
+     (O : Tuya_Obj_Ptr)
+     with Import, Convention => C, External_Name => "tuya_obj_free";
+
+   --  free the handle
+   procedure Tuya_Obj_Free
+     (O : Tuya_Obj_Ptr);
+
+   function C_tuya_obj_role_dp
+     (O : Tuya_Obj_Ptr;
+      Role : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_obj_role_dp";
+
+   --  obj role dp (seatuya_class(3))
+   function Tuya_Obj_Role_Dp
+     (O : Tuya_Obj_Ptr;
+      Role : String)
+      return Integer;
+
+   function C_tuya_obj_has_role
+     (O : Tuya_Obj_Ptr;
+      Role : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_obj_has_role";
+
+   --  obj has role (seatuya_class(3))
+   function Tuya_Obj_Has_Role
+     (O : Tuya_Obj_Ptr;
+      Role : String)
+      return Integer;
+
+   function C_tuya_is
+     (O : Tuya_Obj_Ptr;
+      Stem : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_is";
+
+   --  is (seatuya_class(3))
+   function Tuya_Is
+     (O : Tuya_Obj_Ptr;
+      Stem : String)
+      return Integer;
+
+   function C_tuya_obj_get_num
+     (O : Tuya_Obj_Ptr;
+      Role : CS.chars_ptr)
+      return C.double
+     with Import, Convention => C, External_Name => "tuya_obj_get_num";
+
+   --  obj get num (seatuya_class(3))
+   function Tuya_Obj_Get_Num
+     (O : Tuya_Obj_Ptr;
+      Role : String)
+      return Long_Float;
+
+   function C_tuya_obj_get_bool
+     (O : Tuya_Obj_Ptr;
+      Role : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_obj_get_bool";
+
+   --  obj get bool (seatuya_class(3))
+   function Tuya_Obj_Get_Bool
+     (O : Tuya_Obj_Ptr;
+      Role : String)
+      return Integer;
+
+   function C_tuya_switchable_on
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_switchable_on";
+
+   --  switchable on (seatuya_class(3))
+   function Tuya_Switchable_On
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_switchable_off
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_switchable_off";
+
+   --  switchable off (seatuya_class(3))
+   function Tuya_Switchable_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_switchable_toggle
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_switchable_toggle";
+
+   --  switchable toggle (seatuya_class(3))
+   function Tuya_Switchable_Toggle
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_switchable_is_on
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_switchable_is_on";
+
+   --  switchable is on (seatuya_class(3))
+   function Tuya_Switchable_Is_On
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_dimmable_set_percent
+     (O : Tuya_Obj_Ptr;
+      Pct : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_dimmable_set_percent";
+
+   --  dimmable set percent (seatuya_class(3))
+   function Tuya_Dimmable_Set_Percent
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer;
+
+   function C_tuya_dimmable_get_percent
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_dimmable_get_percent";
+
+   --  dimmable get percent (seatuya_class(3))
+   function Tuya_Dimmable_Get_Percent
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_mode_set
+     (O : Tuya_Obj_Ptr;
+      Role : CS.chars_ptr;
+      Mode : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_mode_set";
+
+   --  mode set (seatuya_class(3))
+   function Tuya_Mode_Set
+     (O : Tuya_Obj_Ptr;
+      Role : String;
+      Mode : String)
+      return Integer;
+
+   function C_tuya_climate_set_temp
+     (O : Tuya_Obj_Ptr;
+      Celsius : C.double)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_climate_set_temp";
+
+   --  climate set temp (seatuya_class(3))
+   function Tuya_Climate_Set_Temp
+     (O : Tuya_Obj_Ptr;
+      Celsius : Long_Float)
+      return Integer;
+
+   function C_tuya_climate_get_temp
+     (O : Tuya_Obj_Ptr)
+      return C.double
+     with Import, Convention => C, External_Name => "tuya_climate_get_temp";
+
+   --  climate get temp (seatuya_class(3))
+   function Tuya_Climate_Get_Temp
+     (O : Tuya_Obj_Ptr)
+      return Long_Float;
+
+   function C_tuya_climate_set_mode
+     (O : Tuya_Obj_Ptr;
+      Mode : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_climate_set_mode";
+
+   --  climate set mode (seatuya_class(3))
+   function Tuya_Climate_Set_Mode
+     (O : Tuya_Obj_Ptr;
+      Mode : String)
+      return Integer;
+
+   function C_tuya_climate_set_preset
+     (O : Tuya_Obj_Ptr;
+      Preset : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_climate_set_preset";
+
+   --  climate set preset (seatuya_class(3))
+   function Tuya_Climate_Set_Preset
+     (O : Tuya_Obj_Ptr;
+      Preset : String)
+      return Integer;
+
+   function C_tuya_bulb_on
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_bulb_on";
+
+   --  bulb on (seatuya_class(3))
+   function Tuya_Bulb_On
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_bulb_off
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_bulb_off";
+
+   --  bulb off (seatuya_class(3))
+   function Tuya_Bulb_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_bulb_set_brightness
+     (O : Tuya_Obj_Ptr;
+      Pct : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_bulb_set_brightness";
+
+   --  bulb set brightness (seatuya_class(3))
+   function Tuya_Bulb_Set_Brightness
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer;
+
+   function C_tuya_bulb_set_color_temp
+     (O : Tuya_Obj_Ptr;
+      Pct : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_bulb_set_color_temp";
+
+   --  bulb set color temp (seatuya_class(3))
+   function Tuya_Bulb_Set_Color_Temp
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer;
+
+   function C_tuya_outlet_on
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_outlet_on";
+
+   --  outlet on (seatuya_class(3))
+   function Tuya_Outlet_On
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_outlet_off
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_outlet_off";
+
+   --  outlet off (seatuya_class(3))
+   function Tuya_Outlet_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_outlet_power_w
+     (O : Tuya_Obj_Ptr)
+      return C.double
+     with Import, Convention => C, External_Name => "tuya_outlet_power_w";
+
+   --  outlet power w (seatuya_class(3))
+   function Tuya_Outlet_Power_W
+     (O : Tuya_Obj_Ptr)
+      return Long_Float;
+
+   function C_tuya_outlet_energy_kwh
+     (O : Tuya_Obj_Ptr)
+      return C.double
+     with Import, Convention => C, External_Name => "tuya_outlet_energy_kwh";
+
+   --  outlet energy kwh (seatuya_class(3))
+   function Tuya_Outlet_Energy_Kwh
+     (O : Tuya_Obj_Ptr)
+      return Long_Float;
+
+   function C_tuya_cover_open
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cover_open";
+
+   --  cover open (seatuya_class(3))
+   function Tuya_Cover_Open
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_cover_close
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cover_close";
+
+   --  cover close (seatuya_class(3))
+   function Tuya_Cover_Close
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_cover_stop
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cover_stop";
+
+   --  cover stop (seatuya_class(3))
+   function Tuya_Cover_Stop
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_cover_set_position
+     (O : Tuya_Obj_Ptr;
+      Pct : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cover_set_position";
+
+   --  cover set position (seatuya_class(3))
+   function Tuya_Cover_Set_Position
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer;
+
+   function C_tuya_cover_get_position
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cover_get_position";
+
+   --  cover get position (seatuya_class(3))
+   function Tuya_Cover_Get_Position
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_fan_on
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_fan_on";
+
+   --  fan on (seatuya_class(3))
+   function Tuya_Fan_On
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_fan_off
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_fan_off";
+
+   --  fan off (seatuya_class(3))
+   function Tuya_Fan_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_fan_set_speed
+     (O : Tuya_Obj_Ptr;
+      Pct : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_fan_set_speed";
+
+   --  fan set speed (seatuya_class(3))
+   function Tuya_Fan_Set_Speed
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer;
+
+   function C_tuya_fan_set_preset
+     (O : Tuya_Obj_Ptr;
+      Preset : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_fan_set_preset";
+
+   --  fan set preset (seatuya_class(3))
+   function Tuya_Fan_Set_Preset
+     (O : Tuya_Obj_Ptr;
+      Preset : String)
+      return Integer;
+
+   function C_tuya_humidifier_on
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_humidifier_on";
+
+   --  humidifier on (seatuya_class(3))
+   function Tuya_Humidifier_On
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_humidifier_off
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_humidifier_off";
+
+   --  humidifier off (seatuya_class(3))
+   function Tuya_Humidifier_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_humidifier_set_target
+     (O : Tuya_Obj_Ptr;
+      Rh : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_humidifier_set_target";
+
+   --  humidifier set target (seatuya_class(3))
+   function Tuya_Humidifier_Set_Target
+     (O : Tuya_Obj_Ptr;
+      Rh : Integer)
+      return Integer;
+
+   function C_tuya_humidifier_set_mode
+     (O : Tuya_Obj_Ptr;
+      Mode : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_humidifier_set_mode";
+
+   --  humidifier set mode (seatuya_class(3))
+   function Tuya_Humidifier_Set_Mode
+     (O : Tuya_Obj_Ptr;
+      Mode : String)
+      return Integer;
+
+   function C_tuya_vacuum_start
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_vacuum_start";
+
+   --  vacuum start (seatuya_class(3))
+   function Tuya_Vacuum_Start
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_vacuum_stop
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_vacuum_stop";
+
+   --  vacuum stop (seatuya_class(3))
+   function Tuya_Vacuum_Stop
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_vacuum_return_to_base
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_vacuum_return_to_base";
+
+   --  vacuum return to base (seatuya_class(3))
+   function Tuya_Vacuum_Return_To_Base
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_lock_unlock
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_lock_unlock";
+
+   --  lock unlock (seatuya_class(3))
+   function Tuya_Lock_Unlock
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_lock_is_locked
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_lock_is_locked";
+
+   --  lock is locked (seatuya_class(3))
+   function Tuya_Lock_Is_Locked
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_water_heater_on
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_water_heater_on";
+
+   --  water heater on (seatuya_class(3))
+   function Tuya_Water_Heater_On
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_water_heater_off
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_water_heater_off";
+
+   --  water heater off (seatuya_class(3))
+   function Tuya_Water_Heater_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_water_heater_set_temp
+     (O : Tuya_Obj_Ptr;
+      Celsius : C.double)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_water_heater_set_temp";
+
+   --  water heater set temp (seatuya_class(3))
+   function Tuya_Water_Heater_Set_Temp
+     (O : Tuya_Obj_Ptr;
+      Celsius : Long_Float)
+      return Integer;
+
+   function C_tuya_water_heater_get_temp
+     (O : Tuya_Obj_Ptr)
+      return C.double
+     with Import, Convention => C, External_Name => "tuya_water_heater_get_temp";
+
+   --  water heater get temp (seatuya_class(3))
+   function Tuya_Water_Heater_Get_Temp
+     (O : Tuya_Obj_Ptr)
+      return Long_Float;
+
+   function C_tuya_valve_open
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_valve_open";
+
+   --  valve open (seatuya_class(3))
+   function Tuya_Valve_Open
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_valve_close
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_valve_close";
+
+   --  valve close (seatuya_class(3))
+   function Tuya_Valve_Close
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_siren_on
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_siren_on";
+
+   --  siren on (seatuya_class(3))
+   function Tuya_Siren_On
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_siren_off
+     (O : Tuya_Obj_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_siren_off";
+
+   --  siren off (seatuya_class(3))
+   function Tuya_Siren_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer;
+
+   function C_tuya_siren_set_volume
+     (O : Tuya_Obj_Ptr;
+      Pct : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_siren_set_volume";
+
+   --  siren set volume (seatuya_class(3))
+   function Tuya_Siren_Set_Volume
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer;
+
+   function C_tuya_siren_set_tone
+     (O : Tuya_Obj_Ptr;
+      Tone : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_siren_set_tone";
+
+   --  siren set tone (seatuya_class(3))
+   function Tuya_Siren_Set_Tone
+     (O : Tuya_Obj_Ptr;
+      Tone : String)
+      return Integer;
+
 private
 
    type Tuya_Device is null record;
 
    type Tuya_Conf is null record;
+
+   type Tuya_Obj is null record;
 
 end Seatuya_FFI;

@@ -161,6 +161,17 @@ fin_tuya_conf_free(SEXP s)
 	tuya_conf_free(p);
 }
 
+static void
+fin_tuya_obj_free(SEXP s)
+{
+	void *p = R_ExternalPtrAddr(s);
+	if (!p)
+		return;
+	R_ClearExternalPtr(s);
+	R_SetExternalPtrProtected(s, R_NilValue);
+	tuya_obj_free(p);
+}
+
 /* told of each frame sent or received: calls the R function;
    an error in it is reported and goes no further */
 static void
@@ -1486,6 +1497,581 @@ SEXP seatuya_ffi_tuya_prop_set_bool(SEXP s_dev, SEXP s_ent, SEXP s_prop, SEXP s_
 	const char *c_prop = str_of(s_prop, "prop");
 	int c_value = (int)int_of(s_value, "value");
 	int r = tuya_prop_set_bool(c_dev, c_ent, c_prop, c_value);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* ---- Device classes ---- */
+
+/* an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) */
+SEXP seatuya_ffi_tuya_obj_open(SEXP s_dev)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	tuya_obj_t *c_out = NULL;
+	int r = tuya_obj_open(c_dev, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, wrap(c_out, "tuya_obj_t", fin_tuya_obj_free));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* free the handle */
+SEXP seatuya_ffi_tuya_obj_free(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 1);
+	if (!c_o)
+		return R_NilValue;
+	tuya_obj_free(c_o);
+	R_ClearExternalPtr(s_o);
+	R_SetExternalPtrProtected(s_o, R_NilValue);
+	SEXP v = PROTECT(R_NilValue);
+	UNPROTECT(1);
+	return v;
+}
+
+/* obj role dp (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_obj_role_dp(SEXP s_o, SEXP s_role)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_role = str_of(s_role, "role");
+	int r = tuya_obj_role_dp(c_o, c_role);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* obj has role (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_obj_has_role(SEXP s_o, SEXP s_role)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_role = str_of(s_role, "role");
+	int r = tuya_obj_has_role(c_o, c_role);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* is (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_is(SEXP s_o, SEXP s_stem)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_stem = str_of(s_stem, "stem");
+	int r = tuya_is(c_o, c_stem);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* obj get num (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_obj_get_num(SEXP s_o, SEXP s_role)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_role = str_of(s_role, "role");
+	double r = tuya_obj_get_num(c_o, c_role);
+	SEXP v = PROTECT(Rf_ScalarReal((double)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* obj get bool (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_obj_get_bool(SEXP s_o, SEXP s_role)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_role = str_of(s_role, "role");
+	int r = tuya_obj_get_bool(c_o, c_role);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* switchable on (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_switchable_on(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_switchable_on(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* switchable off (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_switchable_off(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_switchable_off(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* switchable toggle (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_switchable_toggle(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_switchable_toggle(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* switchable is on (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_switchable_is_on(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_switchable_is_on(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* dimmable set percent (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_dimmable_set_percent(SEXP s_o, SEXP s_pct)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int c_pct = (int)int_of(s_pct, "pct");
+	int r = tuya_dimmable_set_percent(c_o, c_pct);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* dimmable get percent (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_dimmable_get_percent(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_dimmable_get_percent(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* mode set (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_mode_set(SEXP s_o, SEXP s_role, SEXP s_mode)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_role = str_of(s_role, "role");
+	const char *c_mode = str_of(s_mode, "mode");
+	int r = tuya_mode_set(c_o, c_role, c_mode);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* climate set temp (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_climate_set_temp(SEXP s_o, SEXP s_celsius)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	double c_celsius = real_of(s_celsius, "celsius");
+	int r = tuya_climate_set_temp(c_o, c_celsius);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* climate get temp (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_climate_get_temp(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	double r = tuya_climate_get_temp(c_o);
+	SEXP v = PROTECT(Rf_ScalarReal((double)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* climate set mode (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_climate_set_mode(SEXP s_o, SEXP s_mode)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_mode = str_of(s_mode, "mode");
+	int r = tuya_climate_set_mode(c_o, c_mode);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* climate set preset (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_climate_set_preset(SEXP s_o, SEXP s_preset)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_preset = str_of(s_preset, "preset");
+	int r = tuya_climate_set_preset(c_o, c_preset);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* bulb on (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_bulb_on(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_bulb_on(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* bulb off (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_bulb_off(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_bulb_off(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* bulb set brightness (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_bulb_set_brightness(SEXP s_o, SEXP s_pct)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int c_pct = (int)int_of(s_pct, "pct");
+	int r = tuya_bulb_set_brightness(c_o, c_pct);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* bulb set color temp (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_bulb_set_color_temp(SEXP s_o, SEXP s_pct)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int c_pct = (int)int_of(s_pct, "pct");
+	int r = tuya_bulb_set_color_temp(c_o, c_pct);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* outlet on (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_outlet_on(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_outlet_on(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* outlet off (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_outlet_off(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_outlet_off(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* outlet power w (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_outlet_power_w(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	double r = tuya_outlet_power_w(c_o);
+	SEXP v = PROTECT(Rf_ScalarReal((double)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* outlet energy kwh (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_outlet_energy_kwh(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	double r = tuya_outlet_energy_kwh(c_o);
+	SEXP v = PROTECT(Rf_ScalarReal((double)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* cover open (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_cover_open(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_cover_open(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* cover close (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_cover_close(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_cover_close(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* cover stop (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_cover_stop(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_cover_stop(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* cover set position (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_cover_set_position(SEXP s_o, SEXP s_pct)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int c_pct = (int)int_of(s_pct, "pct");
+	int r = tuya_cover_set_position(c_o, c_pct);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* cover get position (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_cover_get_position(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_cover_get_position(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* fan on (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_fan_on(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_fan_on(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* fan off (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_fan_off(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_fan_off(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* fan set speed (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_fan_set_speed(SEXP s_o, SEXP s_pct)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int c_pct = (int)int_of(s_pct, "pct");
+	int r = tuya_fan_set_speed(c_o, c_pct);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* fan set preset (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_fan_set_preset(SEXP s_o, SEXP s_preset)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_preset = str_of(s_preset, "preset");
+	int r = tuya_fan_set_preset(c_o, c_preset);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* humidifier on (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_humidifier_on(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_humidifier_on(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* humidifier off (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_humidifier_off(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_humidifier_off(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* humidifier set target (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_humidifier_set_target(SEXP s_o, SEXP s_rh)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int c_rh = (int)int_of(s_rh, "rh");
+	int r = tuya_humidifier_set_target(c_o, c_rh);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* humidifier set mode (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_humidifier_set_mode(SEXP s_o, SEXP s_mode)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_mode = str_of(s_mode, "mode");
+	int r = tuya_humidifier_set_mode(c_o, c_mode);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* vacuum start (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_vacuum_start(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_vacuum_start(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* vacuum stop (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_vacuum_stop(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_vacuum_stop(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* vacuum return to base (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_vacuum_return_to_base(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_vacuum_return_to_base(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* lock unlock (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_lock_unlock(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_lock_unlock(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* lock is locked (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_lock_is_locked(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_lock_is_locked(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* water heater on (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_water_heater_on(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_water_heater_on(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* water heater off (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_water_heater_off(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_water_heater_off(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* water heater set temp (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_water_heater_set_temp(SEXP s_o, SEXP s_celsius)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	double c_celsius = real_of(s_celsius, "celsius");
+	int r = tuya_water_heater_set_temp(c_o, c_celsius);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* water heater get temp (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_water_heater_get_temp(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	double r = tuya_water_heater_get_temp(c_o);
+	SEXP v = PROTECT(Rf_ScalarReal((double)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* valve open (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_valve_open(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_valve_open(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* valve close (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_valve_close(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_valve_close(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* siren on (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_siren_on(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_siren_on(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* siren off (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_siren_off(SEXP s_o)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int r = tuya_siren_off(c_o);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* siren set volume (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_siren_set_volume(SEXP s_o, SEXP s_pct)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	int c_pct = (int)int_of(s_pct, "pct");
+	int r = tuya_siren_set_volume(c_o, c_pct);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* siren set tone (seatuya_class(3)) */
+SEXP seatuya_ffi_tuya_siren_set_tone(SEXP s_o, SEXP s_tone)
+{
+	tuya_obj_t *c_o = handle_of(s_o, "tuya_obj_t", 0);
+	const char *c_tone = str_of(s_tone, "tone");
+	int r = tuya_siren_set_tone(c_o, c_tone);
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	UNPROTECT(1);
 	return v;

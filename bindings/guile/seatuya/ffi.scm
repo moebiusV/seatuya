@@ -71,7 +71,25 @@
             tuya_prop_at tuya_prop_info tuya_get tuya_set tuya_set_preview
             tuya_entity_error tuya_prop_has_value tuya_prop_int
             tuya_prop_float tuya_prop_bool tuya_prop_set_int
-            tuya_prop_set_float tuya_prop_set_bool))
+            tuya_prop_set_float tuya_prop_set_bool tuya_obj_open tuya_obj_free
+            tuya_obj_role_dp tuya_obj_has_role tuya_is tuya_obj_get_num
+            tuya_obj_get_bool tuya_switchable_on tuya_switchable_off
+            tuya_switchable_toggle tuya_switchable_is_on
+            tuya_dimmable_set_percent tuya_dimmable_get_percent tuya_mode_set
+            tuya_climate_set_temp tuya_climate_get_temp tuya_climate_set_mode
+            tuya_climate_set_preset tuya_bulb_on tuya_bulb_off
+            tuya_bulb_set_brightness tuya_bulb_set_color_temp tuya_outlet_on
+            tuya_outlet_off tuya_outlet_power_w tuya_outlet_energy_kwh
+            tuya_cover_open tuya_cover_close tuya_cover_stop
+            tuya_cover_set_position tuya_cover_get_position tuya_fan_on
+            tuya_fan_off tuya_fan_set_speed tuya_fan_set_preset
+            tuya_humidifier_on tuya_humidifier_off tuya_humidifier_set_target
+            tuya_humidifier_set_mode tuya_vacuum_start tuya_vacuum_stop
+            tuya_vacuum_return_to_base tuya_lock_unlock tuya_lock_is_locked
+            tuya_water_heater_on tuya_water_heater_off
+            tuya_water_heater_set_temp tuya_water_heater_get_temp
+            tuya_valve_open tuya_valve_close tuya_siren_on tuya_siren_off
+            tuya_siren_set_volume tuya_siren_set_tone))
 
 (define lib (dynamic-link (or (getenv "SEATUYA_LIB") "libseatuya.so.2")))
 
@@ -913,4 +931,343 @@
   (let* ((s-ent (str->ptr ent))
          (s-prop (str->ptr prop))
          (rv (%tuya_prop_set_bool dev s-ent s-prop value)))
+    rv))
+
+;; ---- Device classes ----
+
+;; an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+(define %tuya_obj_open (fn "tuya_obj_open" int (list '* '*)))
+(define (tuya_obj_open dev)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_obj_open dev (bytevector->pointer o-out))))
+    (values rv (dereference-pointer (bytevector->pointer o-out)))))
+
+;; free the handle
+(define %tuya_obj_free (fn "tuya_obj_free" void (list '*)))
+(define (tuya_obj_free o)
+  (let* ((rv (%tuya_obj_free o)))
+    *unspecified*))
+
+;; obj role dp (seatuya_class(3))
+(define %tuya_obj_role_dp (fn "tuya_obj_role_dp" int (list '* '*)))
+(define (tuya_obj_role_dp o role)
+  (let* ((s-role (str->ptr role))
+         (rv (%tuya_obj_role_dp o s-role)))
+    rv))
+
+;; obj has role (seatuya_class(3))
+(define %tuya_obj_has_role (fn "tuya_obj_has_role" int (list '* '*)))
+(define (tuya_obj_has_role o role)
+  (let* ((s-role (str->ptr role))
+         (rv (%tuya_obj_has_role o s-role)))
+    rv))
+
+;; is (seatuya_class(3))
+(define %tuya_is (fn "tuya_is" int (list '* '*)))
+(define (tuya_is o stem)
+  (let* ((s-stem (str->ptr stem))
+         (rv (%tuya_is o s-stem)))
+    rv))
+
+;; obj get num (seatuya_class(3))
+(define %tuya_obj_get_num (fn "tuya_obj_get_num" double (list '* '*)))
+(define (tuya_obj_get_num o role)
+  (let* ((s-role (str->ptr role))
+         (rv (%tuya_obj_get_num o s-role)))
+    rv))
+
+;; obj get bool (seatuya_class(3))
+(define %tuya_obj_get_bool (fn "tuya_obj_get_bool" int (list '* '*)))
+(define (tuya_obj_get_bool o role)
+  (let* ((s-role (str->ptr role))
+         (rv (%tuya_obj_get_bool o s-role)))
+    rv))
+
+;; switchable on (seatuya_class(3))
+(define %tuya_switchable_on (fn "tuya_switchable_on" int (list '*)))
+(define (tuya_switchable_on o)
+  (let* ((rv (%tuya_switchable_on o)))
+    rv))
+
+;; switchable off (seatuya_class(3))
+(define %tuya_switchable_off (fn "tuya_switchable_off" int (list '*)))
+(define (tuya_switchable_off o)
+  (let* ((rv (%tuya_switchable_off o)))
+    rv))
+
+;; switchable toggle (seatuya_class(3))
+(define %tuya_switchable_toggle (fn "tuya_switchable_toggle" int (list '*)))
+(define (tuya_switchable_toggle o)
+  (let* ((rv (%tuya_switchable_toggle o)))
+    rv))
+
+;; switchable is on (seatuya_class(3))
+(define %tuya_switchable_is_on (fn "tuya_switchable_is_on" int (list '*)))
+(define (tuya_switchable_is_on o)
+  (let* ((rv (%tuya_switchable_is_on o)))
+    rv))
+
+;; dimmable set percent (seatuya_class(3))
+(define %tuya_dimmable_set_percent (fn "tuya_dimmable_set_percent" int (list '* int)))
+(define (tuya_dimmable_set_percent o pct)
+  (let* ((rv (%tuya_dimmable_set_percent o pct)))
+    rv))
+
+;; dimmable get percent (seatuya_class(3))
+(define %tuya_dimmable_get_percent (fn "tuya_dimmable_get_percent" int (list '*)))
+(define (tuya_dimmable_get_percent o)
+  (let* ((rv (%tuya_dimmable_get_percent o)))
+    rv))
+
+;; mode set (seatuya_class(3))
+(define %tuya_mode_set (fn "tuya_mode_set" int (list '* '* '*)))
+(define (tuya_mode_set o role mode)
+  (let* ((s-role (str->ptr role))
+         (s-mode (str->ptr mode))
+         (rv (%tuya_mode_set o s-role s-mode)))
+    rv))
+
+;; climate set temp (seatuya_class(3))
+(define %tuya_climate_set_temp (fn "tuya_climate_set_temp" int (list '* double)))
+(define (tuya_climate_set_temp o celsius)
+  (let* ((rv (%tuya_climate_set_temp o celsius)))
+    rv))
+
+;; climate get temp (seatuya_class(3))
+(define %tuya_climate_get_temp (fn "tuya_climate_get_temp" double (list '*)))
+(define (tuya_climate_get_temp o)
+  (let* ((rv (%tuya_climate_get_temp o)))
+    rv))
+
+;; climate set mode (seatuya_class(3))
+(define %tuya_climate_set_mode (fn "tuya_climate_set_mode" int (list '* '*)))
+(define (tuya_climate_set_mode o mode)
+  (let* ((s-mode (str->ptr mode))
+         (rv (%tuya_climate_set_mode o s-mode)))
+    rv))
+
+;; climate set preset (seatuya_class(3))
+(define %tuya_climate_set_preset (fn "tuya_climate_set_preset" int (list '* '*)))
+(define (tuya_climate_set_preset o preset)
+  (let* ((s-preset (str->ptr preset))
+         (rv (%tuya_climate_set_preset o s-preset)))
+    rv))
+
+;; bulb on (seatuya_class(3))
+(define %tuya_bulb_on (fn "tuya_bulb_on" int (list '*)))
+(define (tuya_bulb_on o)
+  (let* ((rv (%tuya_bulb_on o)))
+    rv))
+
+;; bulb off (seatuya_class(3))
+(define %tuya_bulb_off (fn "tuya_bulb_off" int (list '*)))
+(define (tuya_bulb_off o)
+  (let* ((rv (%tuya_bulb_off o)))
+    rv))
+
+;; bulb set brightness (seatuya_class(3))
+(define %tuya_bulb_set_brightness (fn "tuya_bulb_set_brightness" int (list '* int)))
+(define (tuya_bulb_set_brightness o pct)
+  (let* ((rv (%tuya_bulb_set_brightness o pct)))
+    rv))
+
+;; bulb set color temp (seatuya_class(3))
+(define %tuya_bulb_set_color_temp (fn "tuya_bulb_set_color_temp" int (list '* int)))
+(define (tuya_bulb_set_color_temp o pct)
+  (let* ((rv (%tuya_bulb_set_color_temp o pct)))
+    rv))
+
+;; outlet on (seatuya_class(3))
+(define %tuya_outlet_on (fn "tuya_outlet_on" int (list '*)))
+(define (tuya_outlet_on o)
+  (let* ((rv (%tuya_outlet_on o)))
+    rv))
+
+;; outlet off (seatuya_class(3))
+(define %tuya_outlet_off (fn "tuya_outlet_off" int (list '*)))
+(define (tuya_outlet_off o)
+  (let* ((rv (%tuya_outlet_off o)))
+    rv))
+
+;; outlet power w (seatuya_class(3))
+(define %tuya_outlet_power_w (fn "tuya_outlet_power_w" double (list '*)))
+(define (tuya_outlet_power_w o)
+  (let* ((rv (%tuya_outlet_power_w o)))
+    rv))
+
+;; outlet energy kwh (seatuya_class(3))
+(define %tuya_outlet_energy_kwh (fn "tuya_outlet_energy_kwh" double (list '*)))
+(define (tuya_outlet_energy_kwh o)
+  (let* ((rv (%tuya_outlet_energy_kwh o)))
+    rv))
+
+;; cover open (seatuya_class(3))
+(define %tuya_cover_open (fn "tuya_cover_open" int (list '*)))
+(define (tuya_cover_open o)
+  (let* ((rv (%tuya_cover_open o)))
+    rv))
+
+;; cover close (seatuya_class(3))
+(define %tuya_cover_close (fn "tuya_cover_close" int (list '*)))
+(define (tuya_cover_close o)
+  (let* ((rv (%tuya_cover_close o)))
+    rv))
+
+;; cover stop (seatuya_class(3))
+(define %tuya_cover_stop (fn "tuya_cover_stop" int (list '*)))
+(define (tuya_cover_stop o)
+  (let* ((rv (%tuya_cover_stop o)))
+    rv))
+
+;; cover set position (seatuya_class(3))
+(define %tuya_cover_set_position (fn "tuya_cover_set_position" int (list '* int)))
+(define (tuya_cover_set_position o pct)
+  (let* ((rv (%tuya_cover_set_position o pct)))
+    rv))
+
+;; cover get position (seatuya_class(3))
+(define %tuya_cover_get_position (fn "tuya_cover_get_position" int (list '*)))
+(define (tuya_cover_get_position o)
+  (let* ((rv (%tuya_cover_get_position o)))
+    rv))
+
+;; fan on (seatuya_class(3))
+(define %tuya_fan_on (fn "tuya_fan_on" int (list '*)))
+(define (tuya_fan_on o)
+  (let* ((rv (%tuya_fan_on o)))
+    rv))
+
+;; fan off (seatuya_class(3))
+(define %tuya_fan_off (fn "tuya_fan_off" int (list '*)))
+(define (tuya_fan_off o)
+  (let* ((rv (%tuya_fan_off o)))
+    rv))
+
+;; fan set speed (seatuya_class(3))
+(define %tuya_fan_set_speed (fn "tuya_fan_set_speed" int (list '* int)))
+(define (tuya_fan_set_speed o pct)
+  (let* ((rv (%tuya_fan_set_speed o pct)))
+    rv))
+
+;; fan set preset (seatuya_class(3))
+(define %tuya_fan_set_preset (fn "tuya_fan_set_preset" int (list '* '*)))
+(define (tuya_fan_set_preset o preset)
+  (let* ((s-preset (str->ptr preset))
+         (rv (%tuya_fan_set_preset o s-preset)))
+    rv))
+
+;; humidifier on (seatuya_class(3))
+(define %tuya_humidifier_on (fn "tuya_humidifier_on" int (list '*)))
+(define (tuya_humidifier_on o)
+  (let* ((rv (%tuya_humidifier_on o)))
+    rv))
+
+;; humidifier off (seatuya_class(3))
+(define %tuya_humidifier_off (fn "tuya_humidifier_off" int (list '*)))
+(define (tuya_humidifier_off o)
+  (let* ((rv (%tuya_humidifier_off o)))
+    rv))
+
+;; humidifier set target (seatuya_class(3))
+(define %tuya_humidifier_set_target (fn "tuya_humidifier_set_target" int (list '* int)))
+(define (tuya_humidifier_set_target o rh)
+  (let* ((rv (%tuya_humidifier_set_target o rh)))
+    rv))
+
+;; humidifier set mode (seatuya_class(3))
+(define %tuya_humidifier_set_mode (fn "tuya_humidifier_set_mode" int (list '* '*)))
+(define (tuya_humidifier_set_mode o mode)
+  (let* ((s-mode (str->ptr mode))
+         (rv (%tuya_humidifier_set_mode o s-mode)))
+    rv))
+
+;; vacuum start (seatuya_class(3))
+(define %tuya_vacuum_start (fn "tuya_vacuum_start" int (list '*)))
+(define (tuya_vacuum_start o)
+  (let* ((rv (%tuya_vacuum_start o)))
+    rv))
+
+;; vacuum stop (seatuya_class(3))
+(define %tuya_vacuum_stop (fn "tuya_vacuum_stop" int (list '*)))
+(define (tuya_vacuum_stop o)
+  (let* ((rv (%tuya_vacuum_stop o)))
+    rv))
+
+;; vacuum return to base (seatuya_class(3))
+(define %tuya_vacuum_return_to_base (fn "tuya_vacuum_return_to_base" int (list '*)))
+(define (tuya_vacuum_return_to_base o)
+  (let* ((rv (%tuya_vacuum_return_to_base o)))
+    rv))
+
+;; lock unlock (seatuya_class(3))
+(define %tuya_lock_unlock (fn "tuya_lock_unlock" int (list '*)))
+(define (tuya_lock_unlock o)
+  (let* ((rv (%tuya_lock_unlock o)))
+    rv))
+
+;; lock is locked (seatuya_class(3))
+(define %tuya_lock_is_locked (fn "tuya_lock_is_locked" int (list '*)))
+(define (tuya_lock_is_locked o)
+  (let* ((rv (%tuya_lock_is_locked o)))
+    rv))
+
+;; water heater on (seatuya_class(3))
+(define %tuya_water_heater_on (fn "tuya_water_heater_on" int (list '*)))
+(define (tuya_water_heater_on o)
+  (let* ((rv (%tuya_water_heater_on o)))
+    rv))
+
+;; water heater off (seatuya_class(3))
+(define %tuya_water_heater_off (fn "tuya_water_heater_off" int (list '*)))
+(define (tuya_water_heater_off o)
+  (let* ((rv (%tuya_water_heater_off o)))
+    rv))
+
+;; water heater set temp (seatuya_class(3))
+(define %tuya_water_heater_set_temp (fn "tuya_water_heater_set_temp" int (list '* double)))
+(define (tuya_water_heater_set_temp o celsius)
+  (let* ((rv (%tuya_water_heater_set_temp o celsius)))
+    rv))
+
+;; water heater get temp (seatuya_class(3))
+(define %tuya_water_heater_get_temp (fn "tuya_water_heater_get_temp" double (list '*)))
+(define (tuya_water_heater_get_temp o)
+  (let* ((rv (%tuya_water_heater_get_temp o)))
+    rv))
+
+;; valve open (seatuya_class(3))
+(define %tuya_valve_open (fn "tuya_valve_open" int (list '*)))
+(define (tuya_valve_open o)
+  (let* ((rv (%tuya_valve_open o)))
+    rv))
+
+;; valve close (seatuya_class(3))
+(define %tuya_valve_close (fn "tuya_valve_close" int (list '*)))
+(define (tuya_valve_close o)
+  (let* ((rv (%tuya_valve_close o)))
+    rv))
+
+;; siren on (seatuya_class(3))
+(define %tuya_siren_on (fn "tuya_siren_on" int (list '*)))
+(define (tuya_siren_on o)
+  (let* ((rv (%tuya_siren_on o)))
+    rv))
+
+;; siren off (seatuya_class(3))
+(define %tuya_siren_off (fn "tuya_siren_off" int (list '*)))
+(define (tuya_siren_off o)
+  (let* ((rv (%tuya_siren_off o)))
+    rv))
+
+;; siren set volume (seatuya_class(3))
+(define %tuya_siren_set_volume (fn "tuya_siren_set_volume" int (list '* int)))
+(define (tuya_siren_set_volume o pct)
+  (let* ((rv (%tuya_siren_set_volume o pct)))
+    rv))
+
+;; siren set tone (seatuya_class(3))
+(define %tuya_siren_set_tone (fn "tuya_siren_set_tone" int (list '* '*)))
+(define (tuya_siren_set_tone o tone)
+  (let* ((s-tone (str->ptr tone))
+         (rv (%tuya_siren_set_tone o s-tone)))
     rv))

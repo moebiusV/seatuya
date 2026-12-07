@@ -447,3 +447,170 @@ int tuya_prop_set_float(tuya_device_t* dev, const(char)* ent, const(char)* prop,
 
 /// set a property to 0 or 1, by the rules of the model
 int tuya_prop_set_bool(tuya_device_t* dev, const(char)* ent, const(char)* prop, int value);
+
+// ---- Device classes ----
+
+/// an opaque handle
+struct tuya_obj_t;
+
+/// an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+int tuya_obj_open(tuya_device_t* dev, tuya_obj_t** out_);
+
+/// free the handle
+void tuya_obj_free(tuya_obj_t* o);
+
+/// obj role dp (seatuya_class(3))
+int tuya_obj_role_dp(const(tuya_obj_t)* o, const(char)* role);
+
+/// obj has role (seatuya_class(3))
+int tuya_obj_has_role(const(tuya_obj_t)* o, const(char)* role);
+
+/// is (seatuya_class(3))
+int tuya_is(const(tuya_obj_t)* o, const(char)* stem);
+
+/// obj get num (seatuya_class(3))
+double tuya_obj_get_num(tuya_obj_t* o, const(char)* role);
+
+/// obj get bool (seatuya_class(3))
+int tuya_obj_get_bool(tuya_obj_t* o, const(char)* role);
+
+/// switchable on (seatuya_class(3))
+int tuya_switchable_on(tuya_obj_t* o);
+
+/// switchable off (seatuya_class(3))
+int tuya_switchable_off(tuya_obj_t* o);
+
+/// switchable toggle (seatuya_class(3))
+int tuya_switchable_toggle(tuya_obj_t* o);
+
+/// switchable is on (seatuya_class(3))
+int tuya_switchable_is_on(tuya_obj_t* o);
+
+/// dimmable set percent (seatuya_class(3))
+int tuya_dimmable_set_percent(tuya_obj_t* o, int pct);
+
+/// dimmable get percent (seatuya_class(3))
+int tuya_dimmable_get_percent(tuya_obj_t* o);
+
+/// mode set (seatuya_class(3))
+int tuya_mode_set(tuya_obj_t* o, const(char)* role, const(char)* mode);
+
+/// climate set temp (seatuya_class(3))
+int tuya_climate_set_temp(tuya_obj_t* o, double celsius);
+
+/// climate get temp (seatuya_class(3))
+double tuya_climate_get_temp(tuya_obj_t* o);
+
+/// climate set mode (seatuya_class(3))
+int tuya_climate_set_mode(tuya_obj_t* o, const(char)* mode);
+
+/// climate set preset (seatuya_class(3))
+int tuya_climate_set_preset(tuya_obj_t* o, const(char)* preset);
+
+/// bulb on (seatuya_class(3))
+int tuya_bulb_on(tuya_obj_t* o);
+
+/// bulb off (seatuya_class(3))
+int tuya_bulb_off(tuya_obj_t* o);
+
+/// bulb set brightness (seatuya_class(3))
+int tuya_bulb_set_brightness(tuya_obj_t* o, int pct);
+
+/// bulb set color temp (seatuya_class(3))
+int tuya_bulb_set_color_temp(tuya_obj_t* o, int pct);
+
+/// outlet on (seatuya_class(3))
+int tuya_outlet_on(tuya_obj_t* o);
+
+/// outlet off (seatuya_class(3))
+int tuya_outlet_off(tuya_obj_t* o);
+
+/// outlet power w (seatuya_class(3))
+double tuya_outlet_power_w(tuya_obj_t* o);
+
+/// outlet energy kwh (seatuya_class(3))
+double tuya_outlet_energy_kwh(tuya_obj_t* o);
+
+/// cover open (seatuya_class(3))
+int tuya_cover_open(tuya_obj_t* o);
+
+/// cover close (seatuya_class(3))
+int tuya_cover_close(tuya_obj_t* o);
+
+/// cover stop (seatuya_class(3))
+int tuya_cover_stop(tuya_obj_t* o);
+
+/// cover set position (seatuya_class(3))
+int tuya_cover_set_position(tuya_obj_t* o, int pct);
+
+/// cover get position (seatuya_class(3))
+int tuya_cover_get_position(tuya_obj_t* o);
+
+/// fan on (seatuya_class(3))
+int tuya_fan_on(tuya_obj_t* o);
+
+/// fan off (seatuya_class(3))
+int tuya_fan_off(tuya_obj_t* o);
+
+/// fan set speed (seatuya_class(3))
+int tuya_fan_set_speed(tuya_obj_t* o, int pct);
+
+/// fan set preset (seatuya_class(3))
+int tuya_fan_set_preset(tuya_obj_t* o, const(char)* preset);
+
+/// humidifier on (seatuya_class(3))
+int tuya_humidifier_on(tuya_obj_t* o);
+
+/// humidifier off (seatuya_class(3))
+int tuya_humidifier_off(tuya_obj_t* o);
+
+/// humidifier set target (seatuya_class(3))
+int tuya_humidifier_set_target(tuya_obj_t* o, int rh);
+
+/// humidifier set mode (seatuya_class(3))
+int tuya_humidifier_set_mode(tuya_obj_t* o, const(char)* mode);
+
+/// vacuum start (seatuya_class(3))
+int tuya_vacuum_start(tuya_obj_t* o);
+
+/// vacuum stop (seatuya_class(3))
+int tuya_vacuum_stop(tuya_obj_t* o);
+
+/// vacuum return to base (seatuya_class(3))
+int tuya_vacuum_return_to_base(tuya_obj_t* o);
+
+/// lock unlock (seatuya_class(3))
+int tuya_lock_unlock(tuya_obj_t* o);
+
+/// lock is locked (seatuya_class(3))
+int tuya_lock_is_locked(tuya_obj_t* o);
+
+/// water heater on (seatuya_class(3))
+int tuya_water_heater_on(tuya_obj_t* o);
+
+/// water heater off (seatuya_class(3))
+int tuya_water_heater_off(tuya_obj_t* o);
+
+/// water heater set temp (seatuya_class(3))
+int tuya_water_heater_set_temp(tuya_obj_t* o, double celsius);
+
+/// water heater get temp (seatuya_class(3))
+double tuya_water_heater_get_temp(tuya_obj_t* o);
+
+/// valve open (seatuya_class(3))
+int tuya_valve_open(tuya_obj_t* o);
+
+/// valve close (seatuya_class(3))
+int tuya_valve_close(tuya_obj_t* o);
+
+/// siren on (seatuya_class(3))
+int tuya_siren_on(tuya_obj_t* o);
+
+/// siren off (seatuya_class(3))
+int tuya_siren_off(tuya_obj_t* o);
+
+/// siren set volume (seatuya_class(3))
+int tuya_siren_set_volume(tuya_obj_t* o, int pct);
+
+/// siren set tone (seatuya_class(3))
+int tuya_siren_set_tone(tuya_obj_t* o, const(char)* tone);

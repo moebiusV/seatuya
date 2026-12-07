@@ -114,6 +114,7 @@
 ;; told of each frame sent or received
 (define _tuya_trace_fn (_fun _pointer _int _pointer _int -> _void))
 (define _tuya_conf_t (_cpointer/null 'tuya_conf_t))
+(define _tuya_obj_t (_cpointer/null 'tuya_obj_t))
 
 ;; ---- Version ----
 
@@ -530,3 +531,221 @@
 ;; set a property to 0 or 1, by the rules of the model
 (define-seatuya tuya_prop_set_bool
   (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) (value : _int) -> (result : _int)))
+
+;; ---- Device classes ----
+
+;; an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+(define-seatuya tuya_obj_open
+  (_fun (dev : _tuya_device_t) (out : (_ptr o _tuya_obj_t)) -> (result : _int) -> (values result out)))
+
+;; free the handle
+(define-seatuya tuya_obj_free
+  (_fun (o : _tuya_obj_t) -> (result : _void)))
+
+;; obj role dp (seatuya_class(3))
+(define-seatuya tuya_obj_role_dp
+  (_fun (o : _tuya_obj_t) (role : _string/utf-8) -> (result : _int)))
+
+;; obj has role (seatuya_class(3))
+(define-seatuya tuya_obj_has_role
+  (_fun (o : _tuya_obj_t) (role : _string/utf-8) -> (result : _int)))
+
+;; is (seatuya_class(3))
+(define-seatuya tuya_is
+  (_fun (o : _tuya_obj_t) (stem : _string/utf-8) -> (result : _int)))
+
+;; obj get num (seatuya_class(3))
+(define-seatuya tuya_obj_get_num
+  (_fun (o : _tuya_obj_t) (role : _string/utf-8) -> (result : _double)))
+
+;; obj get bool (seatuya_class(3))
+(define-seatuya tuya_obj_get_bool
+  (_fun (o : _tuya_obj_t) (role : _string/utf-8) -> (result : _int)))
+
+;; switchable on (seatuya_class(3))
+(define-seatuya tuya_switchable_on
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; switchable off (seatuya_class(3))
+(define-seatuya tuya_switchable_off
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; switchable toggle (seatuya_class(3))
+(define-seatuya tuya_switchable_toggle
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; switchable is on (seatuya_class(3))
+(define-seatuya tuya_switchable_is_on
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; dimmable set percent (seatuya_class(3))
+(define-seatuya tuya_dimmable_set_percent
+  (_fun (o : _tuya_obj_t) (pct : _int) -> (result : _int)))
+
+;; dimmable get percent (seatuya_class(3))
+(define-seatuya tuya_dimmable_get_percent
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; mode set (seatuya_class(3))
+(define-seatuya tuya_mode_set
+  (_fun (o : _tuya_obj_t) (role : _string/utf-8) (mode : _string/utf-8) -> (result : _int)))
+
+;; climate set temp (seatuya_class(3))
+(define-seatuya tuya_climate_set_temp
+  (_fun (o : _tuya_obj_t) (celsius : _double) -> (result : _int)))
+
+;; climate get temp (seatuya_class(3))
+(define-seatuya tuya_climate_get_temp
+  (_fun (o : _tuya_obj_t) -> (result : _double)))
+
+;; climate set mode (seatuya_class(3))
+(define-seatuya tuya_climate_set_mode
+  (_fun (o : _tuya_obj_t) (mode : _string/utf-8) -> (result : _int)))
+
+;; climate set preset (seatuya_class(3))
+(define-seatuya tuya_climate_set_preset
+  (_fun (o : _tuya_obj_t) (preset : _string/utf-8) -> (result : _int)))
+
+;; bulb on (seatuya_class(3))
+(define-seatuya tuya_bulb_on
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; bulb off (seatuya_class(3))
+(define-seatuya tuya_bulb_off
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; bulb set brightness (seatuya_class(3))
+(define-seatuya tuya_bulb_set_brightness
+  (_fun (o : _tuya_obj_t) (pct : _int) -> (result : _int)))
+
+;; bulb set color temp (seatuya_class(3))
+(define-seatuya tuya_bulb_set_color_temp
+  (_fun (o : _tuya_obj_t) (pct : _int) -> (result : _int)))
+
+;; outlet on (seatuya_class(3))
+(define-seatuya tuya_outlet_on
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; outlet off (seatuya_class(3))
+(define-seatuya tuya_outlet_off
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; outlet power w (seatuya_class(3))
+(define-seatuya tuya_outlet_power_w
+  (_fun (o : _tuya_obj_t) -> (result : _double)))
+
+;; outlet energy kwh (seatuya_class(3))
+(define-seatuya tuya_outlet_energy_kwh
+  (_fun (o : _tuya_obj_t) -> (result : _double)))
+
+;; cover open (seatuya_class(3))
+(define-seatuya tuya_cover_open
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; cover close (seatuya_class(3))
+(define-seatuya tuya_cover_close
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; cover stop (seatuya_class(3))
+(define-seatuya tuya_cover_stop
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; cover set position (seatuya_class(3))
+(define-seatuya tuya_cover_set_position
+  (_fun (o : _tuya_obj_t) (pct : _int) -> (result : _int)))
+
+;; cover get position (seatuya_class(3))
+(define-seatuya tuya_cover_get_position
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; fan on (seatuya_class(3))
+(define-seatuya tuya_fan_on
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; fan off (seatuya_class(3))
+(define-seatuya tuya_fan_off
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; fan set speed (seatuya_class(3))
+(define-seatuya tuya_fan_set_speed
+  (_fun (o : _tuya_obj_t) (pct : _int) -> (result : _int)))
+
+;; fan set preset (seatuya_class(3))
+(define-seatuya tuya_fan_set_preset
+  (_fun (o : _tuya_obj_t) (preset : _string/utf-8) -> (result : _int)))
+
+;; humidifier on (seatuya_class(3))
+(define-seatuya tuya_humidifier_on
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; humidifier off (seatuya_class(3))
+(define-seatuya tuya_humidifier_off
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; humidifier set target (seatuya_class(3))
+(define-seatuya tuya_humidifier_set_target
+  (_fun (o : _tuya_obj_t) (rh : _int) -> (result : _int)))
+
+;; humidifier set mode (seatuya_class(3))
+(define-seatuya tuya_humidifier_set_mode
+  (_fun (o : _tuya_obj_t) (mode : _string/utf-8) -> (result : _int)))
+
+;; vacuum start (seatuya_class(3))
+(define-seatuya tuya_vacuum_start
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; vacuum stop (seatuya_class(3))
+(define-seatuya tuya_vacuum_stop
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; vacuum return to base (seatuya_class(3))
+(define-seatuya tuya_vacuum_return_to_base
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; lock unlock (seatuya_class(3))
+(define-seatuya tuya_lock_unlock
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; lock is locked (seatuya_class(3))
+(define-seatuya tuya_lock_is_locked
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; water heater on (seatuya_class(3))
+(define-seatuya tuya_water_heater_on
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; water heater off (seatuya_class(3))
+(define-seatuya tuya_water_heater_off
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; water heater set temp (seatuya_class(3))
+(define-seatuya tuya_water_heater_set_temp
+  (_fun (o : _tuya_obj_t) (celsius : _double) -> (result : _int)))
+
+;; water heater get temp (seatuya_class(3))
+(define-seatuya tuya_water_heater_get_temp
+  (_fun (o : _tuya_obj_t) -> (result : _double)))
+
+;; valve open (seatuya_class(3))
+(define-seatuya tuya_valve_open
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; valve close (seatuya_class(3))
+(define-seatuya tuya_valve_close
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; siren on (seatuya_class(3))
+(define-seatuya tuya_siren_on
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; siren off (seatuya_class(3))
+(define-seatuya tuya_siren_off
+  (_fun (o : _tuya_obj_t) -> (result : _int)))
+
+;; siren set volume (seatuya_class(3))
+(define-seatuya tuya_siren_set_volume
+  (_fun (o : _tuya_obj_t) (pct : _int) -> (result : _int)))
+
+;; siren set tone (seatuya_class(3))
+(define-seatuya tuya_siren_set_tone
+  (_fun (o : _tuya_obj_t) (tone : _string/utf-8) -> (result : _int)))

@@ -38,6 +38,9 @@ type Device unsafe.Pointer
 // Conf is a tuya_conf_t *, opaque.
 type Conf unsafe.Pointer
 
+// Obj is a tuya_obj_t *, opaque.
+type Obj unsafe.Pointer
+
 func bytesPtr(b []byte) *C.uchar {
 	if len(b) == 0 {
 		return nil
@@ -1092,5 +1095,355 @@ func PropSetBool(dev Device, ent string, prop string, value int) int {
 	_prop := C.CString(prop)
 	defer C.free(unsafe.Pointer(_prop))
 	r := C.tuya_prop_set_bool((*C.tuya_device_t)(dev), _ent, _prop, C.int(value))
+	return int(r)
+}
+
+// ---- Device classes ----
+
+// ObjOpen is tuya_obj_open: an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none).
+func ObjOpen(dev Device) (int, Obj) {
+	var _out *C.tuya_obj_t
+	r := C.tuya_obj_open((*C.tuya_device_t)(dev), &_out)
+	return int(r), Obj(unsafe.Pointer(_out))
+}
+
+// ObjFree is tuya_obj_free: free the handle.
+func ObjFree(o Obj) {
+	C.tuya_obj_free((*C.tuya_obj_t)(o))
+}
+
+// ObjRoleDp is tuya_obj_role_dp: obj role dp (seatuya_class(3)).
+func ObjRoleDp(o Obj, role string) int {
+	_role := C.CString(role)
+	defer C.free(unsafe.Pointer(_role))
+	r := C.tuya_obj_role_dp((*C.tuya_obj_t)(o), _role)
+	return int(r)
+}
+
+// ObjHasRole is tuya_obj_has_role: obj has role (seatuya_class(3)).
+func ObjHasRole(o Obj, role string) int {
+	_role := C.CString(role)
+	defer C.free(unsafe.Pointer(_role))
+	r := C.tuya_obj_has_role((*C.tuya_obj_t)(o), _role)
+	return int(r)
+}
+
+// Is is tuya_is: is (seatuya_class(3)).
+func Is(o Obj, stem string) int {
+	_stem := C.CString(stem)
+	defer C.free(unsafe.Pointer(_stem))
+	r := C.tuya_is((*C.tuya_obj_t)(o), _stem)
+	return int(r)
+}
+
+// ObjGetNum is tuya_obj_get_num: obj get num (seatuya_class(3)).
+func ObjGetNum(o Obj, role string) float64 {
+	_role := C.CString(role)
+	defer C.free(unsafe.Pointer(_role))
+	r := C.tuya_obj_get_num((*C.tuya_obj_t)(o), _role)
+	return float64(r)
+}
+
+// ObjGetBool is tuya_obj_get_bool: obj get bool (seatuya_class(3)).
+func ObjGetBool(o Obj, role string) int {
+	_role := C.CString(role)
+	defer C.free(unsafe.Pointer(_role))
+	r := C.tuya_obj_get_bool((*C.tuya_obj_t)(o), _role)
+	return int(r)
+}
+
+// SwitchableOn is tuya_switchable_on: switchable on (seatuya_class(3)).
+func SwitchableOn(o Obj) int {
+	r := C.tuya_switchable_on((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// SwitchableOff is tuya_switchable_off: switchable off (seatuya_class(3)).
+func SwitchableOff(o Obj) int {
+	r := C.tuya_switchable_off((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// SwitchableToggle is tuya_switchable_toggle: switchable toggle (seatuya_class(3)).
+func SwitchableToggle(o Obj) int {
+	r := C.tuya_switchable_toggle((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// SwitchableIsOn is tuya_switchable_is_on: switchable is on (seatuya_class(3)).
+func SwitchableIsOn(o Obj) int {
+	r := C.tuya_switchable_is_on((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// DimmableSetPercent is tuya_dimmable_set_percent: dimmable set percent (seatuya_class(3)).
+func DimmableSetPercent(o Obj, pct int) int {
+	r := C.tuya_dimmable_set_percent((*C.tuya_obj_t)(o), C.int(pct))
+	return int(r)
+}
+
+// DimmableGetPercent is tuya_dimmable_get_percent: dimmable get percent (seatuya_class(3)).
+func DimmableGetPercent(o Obj) int {
+	r := C.tuya_dimmable_get_percent((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// ModeSet is tuya_mode_set: mode set (seatuya_class(3)).
+func ModeSet(o Obj, role string, mode string) int {
+	_role := C.CString(role)
+	defer C.free(unsafe.Pointer(_role))
+	_mode := C.CString(mode)
+	defer C.free(unsafe.Pointer(_mode))
+	r := C.tuya_mode_set((*C.tuya_obj_t)(o), _role, _mode)
+	return int(r)
+}
+
+// ClimateSetTemp is tuya_climate_set_temp: climate set temp (seatuya_class(3)).
+func ClimateSetTemp(o Obj, celsius float64) int {
+	r := C.tuya_climate_set_temp((*C.tuya_obj_t)(o), C.double(celsius))
+	return int(r)
+}
+
+// ClimateGetTemp is tuya_climate_get_temp: climate get temp (seatuya_class(3)).
+func ClimateGetTemp(o Obj) float64 {
+	r := C.tuya_climate_get_temp((*C.tuya_obj_t)(o))
+	return float64(r)
+}
+
+// ClimateSetMode is tuya_climate_set_mode: climate set mode (seatuya_class(3)).
+func ClimateSetMode(o Obj, mode string) int {
+	_mode := C.CString(mode)
+	defer C.free(unsafe.Pointer(_mode))
+	r := C.tuya_climate_set_mode((*C.tuya_obj_t)(o), _mode)
+	return int(r)
+}
+
+// ClimateSetPreset is tuya_climate_set_preset: climate set preset (seatuya_class(3)).
+func ClimateSetPreset(o Obj, preset string) int {
+	_preset := C.CString(preset)
+	defer C.free(unsafe.Pointer(_preset))
+	r := C.tuya_climate_set_preset((*C.tuya_obj_t)(o), _preset)
+	return int(r)
+}
+
+// BulbOn is tuya_bulb_on: bulb on (seatuya_class(3)).
+func BulbOn(o Obj) int {
+	r := C.tuya_bulb_on((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// BulbOff is tuya_bulb_off: bulb off (seatuya_class(3)).
+func BulbOff(o Obj) int {
+	r := C.tuya_bulb_off((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// BulbSetBrightness is tuya_bulb_set_brightness: bulb set brightness (seatuya_class(3)).
+func BulbSetBrightness(o Obj, pct int) int {
+	r := C.tuya_bulb_set_brightness((*C.tuya_obj_t)(o), C.int(pct))
+	return int(r)
+}
+
+// BulbSetColorTemp is tuya_bulb_set_color_temp: bulb set color temp (seatuya_class(3)).
+func BulbSetColorTemp(o Obj, pct int) int {
+	r := C.tuya_bulb_set_color_temp((*C.tuya_obj_t)(o), C.int(pct))
+	return int(r)
+}
+
+// OutletOn is tuya_outlet_on: outlet on (seatuya_class(3)).
+func OutletOn(o Obj) int {
+	r := C.tuya_outlet_on((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// OutletOff is tuya_outlet_off: outlet off (seatuya_class(3)).
+func OutletOff(o Obj) int {
+	r := C.tuya_outlet_off((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// OutletPowerW is tuya_outlet_power_w: outlet power w (seatuya_class(3)).
+func OutletPowerW(o Obj) float64 {
+	r := C.tuya_outlet_power_w((*C.tuya_obj_t)(o))
+	return float64(r)
+}
+
+// OutletEnergyKwh is tuya_outlet_energy_kwh: outlet energy kwh (seatuya_class(3)).
+func OutletEnergyKwh(o Obj) float64 {
+	r := C.tuya_outlet_energy_kwh((*C.tuya_obj_t)(o))
+	return float64(r)
+}
+
+// CoverOpen is tuya_cover_open: cover open (seatuya_class(3)).
+func CoverOpen(o Obj) int {
+	r := C.tuya_cover_open((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// CoverClose is tuya_cover_close: cover close (seatuya_class(3)).
+func CoverClose(o Obj) int {
+	r := C.tuya_cover_close((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// CoverStop is tuya_cover_stop: cover stop (seatuya_class(3)).
+func CoverStop(o Obj) int {
+	r := C.tuya_cover_stop((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// CoverSetPosition is tuya_cover_set_position: cover set position (seatuya_class(3)).
+func CoverSetPosition(o Obj, pct int) int {
+	r := C.tuya_cover_set_position((*C.tuya_obj_t)(o), C.int(pct))
+	return int(r)
+}
+
+// CoverGetPosition is tuya_cover_get_position: cover get position (seatuya_class(3)).
+func CoverGetPosition(o Obj) int {
+	r := C.tuya_cover_get_position((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// FanOn is tuya_fan_on: fan on (seatuya_class(3)).
+func FanOn(o Obj) int {
+	r := C.tuya_fan_on((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// FanOff is tuya_fan_off: fan off (seatuya_class(3)).
+func FanOff(o Obj) int {
+	r := C.tuya_fan_off((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// FanSetSpeed is tuya_fan_set_speed: fan set speed (seatuya_class(3)).
+func FanSetSpeed(o Obj, pct int) int {
+	r := C.tuya_fan_set_speed((*C.tuya_obj_t)(o), C.int(pct))
+	return int(r)
+}
+
+// FanSetPreset is tuya_fan_set_preset: fan set preset (seatuya_class(3)).
+func FanSetPreset(o Obj, preset string) int {
+	_preset := C.CString(preset)
+	defer C.free(unsafe.Pointer(_preset))
+	r := C.tuya_fan_set_preset((*C.tuya_obj_t)(o), _preset)
+	return int(r)
+}
+
+// HumidifierOn is tuya_humidifier_on: humidifier on (seatuya_class(3)).
+func HumidifierOn(o Obj) int {
+	r := C.tuya_humidifier_on((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// HumidifierOff is tuya_humidifier_off: humidifier off (seatuya_class(3)).
+func HumidifierOff(o Obj) int {
+	r := C.tuya_humidifier_off((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// HumidifierSetTarget is tuya_humidifier_set_target: humidifier set target (seatuya_class(3)).
+func HumidifierSetTarget(o Obj, rh int) int {
+	r := C.tuya_humidifier_set_target((*C.tuya_obj_t)(o), C.int(rh))
+	return int(r)
+}
+
+// HumidifierSetMode is tuya_humidifier_set_mode: humidifier set mode (seatuya_class(3)).
+func HumidifierSetMode(o Obj, mode string) int {
+	_mode := C.CString(mode)
+	defer C.free(unsafe.Pointer(_mode))
+	r := C.tuya_humidifier_set_mode((*C.tuya_obj_t)(o), _mode)
+	return int(r)
+}
+
+// VacuumStart is tuya_vacuum_start: vacuum start (seatuya_class(3)).
+func VacuumStart(o Obj) int {
+	r := C.tuya_vacuum_start((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// VacuumStop is tuya_vacuum_stop: vacuum stop (seatuya_class(3)).
+func VacuumStop(o Obj) int {
+	r := C.tuya_vacuum_stop((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// VacuumReturnToBase is tuya_vacuum_return_to_base: vacuum return to base (seatuya_class(3)).
+func VacuumReturnToBase(o Obj) int {
+	r := C.tuya_vacuum_return_to_base((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// LockUnlock is tuya_lock_unlock: lock unlock (seatuya_class(3)).
+func LockUnlock(o Obj) int {
+	r := C.tuya_lock_unlock((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// LockIsLocked is tuya_lock_is_locked: lock is locked (seatuya_class(3)).
+func LockIsLocked(o Obj) int {
+	r := C.tuya_lock_is_locked((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// WaterHeaterOn is tuya_water_heater_on: water heater on (seatuya_class(3)).
+func WaterHeaterOn(o Obj) int {
+	r := C.tuya_water_heater_on((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// WaterHeaterOff is tuya_water_heater_off: water heater off (seatuya_class(3)).
+func WaterHeaterOff(o Obj) int {
+	r := C.tuya_water_heater_off((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// WaterHeaterSetTemp is tuya_water_heater_set_temp: water heater set temp (seatuya_class(3)).
+func WaterHeaterSetTemp(o Obj, celsius float64) int {
+	r := C.tuya_water_heater_set_temp((*C.tuya_obj_t)(o), C.double(celsius))
+	return int(r)
+}
+
+// WaterHeaterGetTemp is tuya_water_heater_get_temp: water heater get temp (seatuya_class(3)).
+func WaterHeaterGetTemp(o Obj) float64 {
+	r := C.tuya_water_heater_get_temp((*C.tuya_obj_t)(o))
+	return float64(r)
+}
+
+// ValveOpen is tuya_valve_open: valve open (seatuya_class(3)).
+func ValveOpen(o Obj) int {
+	r := C.tuya_valve_open((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// ValveClose is tuya_valve_close: valve close (seatuya_class(3)).
+func ValveClose(o Obj) int {
+	r := C.tuya_valve_close((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// SirenOn is tuya_siren_on: siren on (seatuya_class(3)).
+func SirenOn(o Obj) int {
+	r := C.tuya_siren_on((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// SirenOff is tuya_siren_off: siren off (seatuya_class(3)).
+func SirenOff(o Obj) int {
+	r := C.tuya_siren_off((*C.tuya_obj_t)(o))
+	return int(r)
+}
+
+// SirenSetVolume is tuya_siren_set_volume: siren set volume (seatuya_class(3)).
+func SirenSetVolume(o Obj, pct int) int {
+	r := C.tuya_siren_set_volume((*C.tuya_obj_t)(o), C.int(pct))
+	return int(r)
+}
+
+// SirenSetTone is tuya_siren_set_tone: siren set tone (seatuya_class(3)).
+func SirenSetTone(o Obj, tone string) int {
+	_tone := C.CString(tone)
+	defer C.free(unsafe.Pointer(_tone))
+	r := C.tuya_siren_set_tone((*C.tuya_obj_t)(o), _tone)
 	return int(r)
 }

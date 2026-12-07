@@ -615,4 +615,227 @@ namespace Seatuya.Raw {
 	/* set a property to 0 or 1, by the rules of the model */
 	[CCode (cname = "tuya_prop_set_bool")]
 	public int prop_set_bool(DeviceT* dev, string? ent, string? prop, int @value);
+
+	/* ---- Device classes ---- */
+
+	/* an opaque handle */
+	[CCode (cname = "tuya_obj_t", has_type_id = false)]
+	public struct ObjT {
+	}
+
+	/* an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) */
+	[CCode (cname = "tuya_obj_open")]
+	public int obj_open(DeviceT* dev, ObjT** @out);
+
+	/* free the handle */
+	[CCode (cname = "tuya_obj_free")]
+	public void obj_free(ObjT* o);
+
+	/* obj role dp (seatuya_class(3)) */
+	[CCode (cname = "tuya_obj_role_dp")]
+	public int obj_role_dp(ObjT* o, string? role);
+
+	/* obj has role (seatuya_class(3)) */
+	[CCode (cname = "tuya_obj_has_role")]
+	public int obj_has_role(ObjT* o, string? role);
+
+	/* is (seatuya_class(3)) */
+	[CCode (cname = "tuya_is")]
+	public int @is(ObjT* o, string? stem);
+
+	/* obj get num (seatuya_class(3)) */
+	[CCode (cname = "tuya_obj_get_num")]
+	public double obj_get_num(ObjT* o, string? role);
+
+	/* obj get bool (seatuya_class(3)) */
+	[CCode (cname = "tuya_obj_get_bool")]
+	public int obj_get_bool(ObjT* o, string? role);
+
+	/* switchable on (seatuya_class(3)) */
+	[CCode (cname = "tuya_switchable_on")]
+	public int switchable_on(ObjT* o);
+
+	/* switchable off (seatuya_class(3)) */
+	[CCode (cname = "tuya_switchable_off")]
+	public int switchable_off(ObjT* o);
+
+	/* switchable toggle (seatuya_class(3)) */
+	[CCode (cname = "tuya_switchable_toggle")]
+	public int switchable_toggle(ObjT* o);
+
+	/* switchable is on (seatuya_class(3)) */
+	[CCode (cname = "tuya_switchable_is_on")]
+	public int switchable_is_on(ObjT* o);
+
+	/* dimmable set percent (seatuya_class(3)) */
+	[CCode (cname = "tuya_dimmable_set_percent")]
+	public int dimmable_set_percent(ObjT* o, int pct);
+
+	/* dimmable get percent (seatuya_class(3)) */
+	[CCode (cname = "tuya_dimmable_get_percent")]
+	public int dimmable_get_percent(ObjT* o);
+
+	/* mode set (seatuya_class(3)) */
+	[CCode (cname = "tuya_mode_set")]
+	public int mode_set(ObjT* o, string? role, string? mode);
+
+	/* climate set temp (seatuya_class(3)) */
+	[CCode (cname = "tuya_climate_set_temp")]
+	public int climate_set_temp(ObjT* o, double celsius);
+
+	/* climate get temp (seatuya_class(3)) */
+	[CCode (cname = "tuya_climate_get_temp")]
+	public double climate_get_temp(ObjT* o);
+
+	/* climate set mode (seatuya_class(3)) */
+	[CCode (cname = "tuya_climate_set_mode")]
+	public int climate_set_mode(ObjT* o, string? mode);
+
+	/* climate set preset (seatuya_class(3)) */
+	[CCode (cname = "tuya_climate_set_preset")]
+	public int climate_set_preset(ObjT* o, string? preset);
+
+	/* bulb on (seatuya_class(3)) */
+	[CCode (cname = "tuya_bulb_on")]
+	public int bulb_on(ObjT* o);
+
+	/* bulb off (seatuya_class(3)) */
+	[CCode (cname = "tuya_bulb_off")]
+	public int bulb_off(ObjT* o);
+
+	/* bulb set brightness (seatuya_class(3)) */
+	[CCode (cname = "tuya_bulb_set_brightness")]
+	public int bulb_set_brightness(ObjT* o, int pct);
+
+	/* bulb set color temp (seatuya_class(3)) */
+	[CCode (cname = "tuya_bulb_set_color_temp")]
+	public int bulb_set_color_temp(ObjT* o, int pct);
+
+	/* outlet on (seatuya_class(3)) */
+	[CCode (cname = "tuya_outlet_on")]
+	public int outlet_on(ObjT* o);
+
+	/* outlet off (seatuya_class(3)) */
+	[CCode (cname = "tuya_outlet_off")]
+	public int outlet_off(ObjT* o);
+
+	/* outlet power w (seatuya_class(3)) */
+	[CCode (cname = "tuya_outlet_power_w")]
+	public double outlet_power_w(ObjT* o);
+
+	/* outlet energy kwh (seatuya_class(3)) */
+	[CCode (cname = "tuya_outlet_energy_kwh")]
+	public double outlet_energy_kwh(ObjT* o);
+
+	/* cover open (seatuya_class(3)) */
+	[CCode (cname = "tuya_cover_open")]
+	public int cover_open(ObjT* o);
+
+	/* cover close (seatuya_class(3)) */
+	[CCode (cname = "tuya_cover_close")]
+	public int cover_close(ObjT* o);
+
+	/* cover stop (seatuya_class(3)) */
+	[CCode (cname = "tuya_cover_stop")]
+	public int cover_stop(ObjT* o);
+
+	/* cover set position (seatuya_class(3)) */
+	[CCode (cname = "tuya_cover_set_position")]
+	public int cover_set_position(ObjT* o, int pct);
+
+	/* cover get position (seatuya_class(3)) */
+	[CCode (cname = "tuya_cover_get_position")]
+	public int cover_get_position(ObjT* o);
+
+	/* fan on (seatuya_class(3)) */
+	[CCode (cname = "tuya_fan_on")]
+	public int fan_on(ObjT* o);
+
+	/* fan off (seatuya_class(3)) */
+	[CCode (cname = "tuya_fan_off")]
+	public int fan_off(ObjT* o);
+
+	/* fan set speed (seatuya_class(3)) */
+	[CCode (cname = "tuya_fan_set_speed")]
+	public int fan_set_speed(ObjT* o, int pct);
+
+	/* fan set preset (seatuya_class(3)) */
+	[CCode (cname = "tuya_fan_set_preset")]
+	public int fan_set_preset(ObjT* o, string? preset);
+
+	/* humidifier on (seatuya_class(3)) */
+	[CCode (cname = "tuya_humidifier_on")]
+	public int humidifier_on(ObjT* o);
+
+	/* humidifier off (seatuya_class(3)) */
+	[CCode (cname = "tuya_humidifier_off")]
+	public int humidifier_off(ObjT* o);
+
+	/* humidifier set target (seatuya_class(3)) */
+	[CCode (cname = "tuya_humidifier_set_target")]
+	public int humidifier_set_target(ObjT* o, int rh);
+
+	/* humidifier set mode (seatuya_class(3)) */
+	[CCode (cname = "tuya_humidifier_set_mode")]
+	public int humidifier_set_mode(ObjT* o, string? mode);
+
+	/* vacuum start (seatuya_class(3)) */
+	[CCode (cname = "tuya_vacuum_start")]
+	public int vacuum_start(ObjT* o);
+
+	/* vacuum stop (seatuya_class(3)) */
+	[CCode (cname = "tuya_vacuum_stop")]
+	public int vacuum_stop(ObjT* o);
+
+	/* vacuum return to base (seatuya_class(3)) */
+	[CCode (cname = "tuya_vacuum_return_to_base")]
+	public int vacuum_return_to_base(ObjT* o);
+
+	/* lock unlock (seatuya_class(3)) */
+	[CCode (cname = "tuya_lock_unlock")]
+	public int lock_unlock(ObjT* o);
+
+	/* lock is locked (seatuya_class(3)) */
+	[CCode (cname = "tuya_lock_is_locked")]
+	public int lock_is_locked(ObjT* o);
+
+	/* water heater on (seatuya_class(3)) */
+	[CCode (cname = "tuya_water_heater_on")]
+	public int water_heater_on(ObjT* o);
+
+	/* water heater off (seatuya_class(3)) */
+	[CCode (cname = "tuya_water_heater_off")]
+	public int water_heater_off(ObjT* o);
+
+	/* water heater set temp (seatuya_class(3)) */
+	[CCode (cname = "tuya_water_heater_set_temp")]
+	public int water_heater_set_temp(ObjT* o, double celsius);
+
+	/* water heater get temp (seatuya_class(3)) */
+	[CCode (cname = "tuya_water_heater_get_temp")]
+	public double water_heater_get_temp(ObjT* o);
+
+	/* valve open (seatuya_class(3)) */
+	[CCode (cname = "tuya_valve_open")]
+	public int valve_open(ObjT* o);
+
+	/* valve close (seatuya_class(3)) */
+	[CCode (cname = "tuya_valve_close")]
+	public int valve_close(ObjT* o);
+
+	/* siren on (seatuya_class(3)) */
+	[CCode (cname = "tuya_siren_on")]
+	public int siren_on(ObjT* o);
+
+	/* siren off (seatuya_class(3)) */
+	[CCode (cname = "tuya_siren_off")]
+	public int siren_off(ObjT* o);
+
+	/* siren set volume (seatuya_class(3)) */
+	[CCode (cname = "tuya_siren_set_volume")]
+	public int siren_set_volume(ObjT* o, int pct);
+
+	/* siren set tone (seatuya_class(3)) */
+	[CCode (cname = "tuya_siren_set_tone")]
+	public int siren_set_tone(ObjT* o, string? tone);
 }

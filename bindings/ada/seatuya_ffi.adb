@@ -1314,4 +1314,591 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Prop_Set_Bool;
 
+   --  ---- Device classes ----
+
+   function Tuya_Obj_Open
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out Tuya_Obj_Ptr)
+      return Integer
+   is
+      O_Out : aliased Tuya_Obj_Ptr;
+      R : constant C.int :=
+        C_tuya_obj_open (Dev, O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Obj_Open;
+
+   procedure Tuya_Obj_Free
+     (O : Tuya_Obj_Ptr)
+   is
+   begin
+      C_tuya_obj_free (O);
+   end Tuya_Obj_Free;
+
+   function Tuya_Obj_Role_Dp
+     (O : Tuya_Obj_Ptr;
+      Role : String)
+      return Integer
+   is
+      S_Role : CS.chars_ptr := New_C (Role);
+      R : constant C.int :=
+        C_tuya_obj_role_dp (O, S_Role);
+   begin
+      CS.Free (S_Role);
+      return Integer (R);
+   end Tuya_Obj_Role_Dp;
+
+   function Tuya_Obj_Has_Role
+     (O : Tuya_Obj_Ptr;
+      Role : String)
+      return Integer
+   is
+      S_Role : CS.chars_ptr := New_C (Role);
+      R : constant C.int :=
+        C_tuya_obj_has_role (O, S_Role);
+   begin
+      CS.Free (S_Role);
+      return Integer (R);
+   end Tuya_Obj_Has_Role;
+
+   function Tuya_Is
+     (O : Tuya_Obj_Ptr;
+      Stem : String)
+      return Integer
+   is
+      S_Stem : CS.chars_ptr := New_C (Stem);
+      R : constant C.int :=
+        C_tuya_is (O, S_Stem);
+   begin
+      CS.Free (S_Stem);
+      return Integer (R);
+   end Tuya_Is;
+
+   function Tuya_Obj_Get_Num
+     (O : Tuya_Obj_Ptr;
+      Role : String)
+      return Long_Float
+   is
+      S_Role : CS.chars_ptr := New_C (Role);
+      R : constant C.double :=
+        C_tuya_obj_get_num (O, S_Role);
+   begin
+      CS.Free (S_Role);
+      return Long_Float (R);
+   end Tuya_Obj_Get_Num;
+
+   function Tuya_Obj_Get_Bool
+     (O : Tuya_Obj_Ptr;
+      Role : String)
+      return Integer
+   is
+      S_Role : CS.chars_ptr := New_C (Role);
+      R : constant C.int :=
+        C_tuya_obj_get_bool (O, S_Role);
+   begin
+      CS.Free (S_Role);
+      return Integer (R);
+   end Tuya_Obj_Get_Bool;
+
+   function Tuya_Switchable_On
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_switchable_on (O);
+   begin
+      return Integer (R);
+   end Tuya_Switchable_On;
+
+   function Tuya_Switchable_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_switchable_off (O);
+   begin
+      return Integer (R);
+   end Tuya_Switchable_Off;
+
+   function Tuya_Switchable_Toggle
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_switchable_toggle (O);
+   begin
+      return Integer (R);
+   end Tuya_Switchable_Toggle;
+
+   function Tuya_Switchable_Is_On
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_switchable_is_on (O);
+   begin
+      return Integer (R);
+   end Tuya_Switchable_Is_On;
+
+   function Tuya_Dimmable_Set_Percent
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_dimmable_set_percent (O, C.int (Pct));
+   begin
+      return Integer (R);
+   end Tuya_Dimmable_Set_Percent;
+
+   function Tuya_Dimmable_Get_Percent
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_dimmable_get_percent (O);
+   begin
+      return Integer (R);
+   end Tuya_Dimmable_Get_Percent;
+
+   function Tuya_Mode_Set
+     (O : Tuya_Obj_Ptr;
+      Role : String;
+      Mode : String)
+      return Integer
+   is
+      S_Role : CS.chars_ptr := New_C (Role);
+      S_Mode : CS.chars_ptr := New_C (Mode);
+      R : constant C.int :=
+        C_tuya_mode_set (O, S_Role, S_Mode);
+   begin
+      CS.Free (S_Role);
+      CS.Free (S_Mode);
+      return Integer (R);
+   end Tuya_Mode_Set;
+
+   function Tuya_Climate_Set_Temp
+     (O : Tuya_Obj_Ptr;
+      Celsius : Long_Float)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_climate_set_temp (O, C.double (Celsius));
+   begin
+      return Integer (R);
+   end Tuya_Climate_Set_Temp;
+
+   function Tuya_Climate_Get_Temp
+     (O : Tuya_Obj_Ptr)
+      return Long_Float
+   is
+      R : constant C.double :=
+        C_tuya_climate_get_temp (O);
+   begin
+      return Long_Float (R);
+   end Tuya_Climate_Get_Temp;
+
+   function Tuya_Climate_Set_Mode
+     (O : Tuya_Obj_Ptr;
+      Mode : String)
+      return Integer
+   is
+      S_Mode : CS.chars_ptr := New_C (Mode);
+      R : constant C.int :=
+        C_tuya_climate_set_mode (O, S_Mode);
+   begin
+      CS.Free (S_Mode);
+      return Integer (R);
+   end Tuya_Climate_Set_Mode;
+
+   function Tuya_Climate_Set_Preset
+     (O : Tuya_Obj_Ptr;
+      Preset : String)
+      return Integer
+   is
+      S_Preset : CS.chars_ptr := New_C (Preset);
+      R : constant C.int :=
+        C_tuya_climate_set_preset (O, S_Preset);
+   begin
+      CS.Free (S_Preset);
+      return Integer (R);
+   end Tuya_Climate_Set_Preset;
+
+   function Tuya_Bulb_On
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_bulb_on (O);
+   begin
+      return Integer (R);
+   end Tuya_Bulb_On;
+
+   function Tuya_Bulb_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_bulb_off (O);
+   begin
+      return Integer (R);
+   end Tuya_Bulb_Off;
+
+   function Tuya_Bulb_Set_Brightness
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_bulb_set_brightness (O, C.int (Pct));
+   begin
+      return Integer (R);
+   end Tuya_Bulb_Set_Brightness;
+
+   function Tuya_Bulb_Set_Color_Temp
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_bulb_set_color_temp (O, C.int (Pct));
+   begin
+      return Integer (R);
+   end Tuya_Bulb_Set_Color_Temp;
+
+   function Tuya_Outlet_On
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_outlet_on (O);
+   begin
+      return Integer (R);
+   end Tuya_Outlet_On;
+
+   function Tuya_Outlet_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_outlet_off (O);
+   begin
+      return Integer (R);
+   end Tuya_Outlet_Off;
+
+   function Tuya_Outlet_Power_W
+     (O : Tuya_Obj_Ptr)
+      return Long_Float
+   is
+      R : constant C.double :=
+        C_tuya_outlet_power_w (O);
+   begin
+      return Long_Float (R);
+   end Tuya_Outlet_Power_W;
+
+   function Tuya_Outlet_Energy_Kwh
+     (O : Tuya_Obj_Ptr)
+      return Long_Float
+   is
+      R : constant C.double :=
+        C_tuya_outlet_energy_kwh (O);
+   begin
+      return Long_Float (R);
+   end Tuya_Outlet_Energy_Kwh;
+
+   function Tuya_Cover_Open
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_cover_open (O);
+   begin
+      return Integer (R);
+   end Tuya_Cover_Open;
+
+   function Tuya_Cover_Close
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_cover_close (O);
+   begin
+      return Integer (R);
+   end Tuya_Cover_Close;
+
+   function Tuya_Cover_Stop
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_cover_stop (O);
+   begin
+      return Integer (R);
+   end Tuya_Cover_Stop;
+
+   function Tuya_Cover_Set_Position
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_cover_set_position (O, C.int (Pct));
+   begin
+      return Integer (R);
+   end Tuya_Cover_Set_Position;
+
+   function Tuya_Cover_Get_Position
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_cover_get_position (O);
+   begin
+      return Integer (R);
+   end Tuya_Cover_Get_Position;
+
+   function Tuya_Fan_On
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_fan_on (O);
+   begin
+      return Integer (R);
+   end Tuya_Fan_On;
+
+   function Tuya_Fan_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_fan_off (O);
+   begin
+      return Integer (R);
+   end Tuya_Fan_Off;
+
+   function Tuya_Fan_Set_Speed
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_fan_set_speed (O, C.int (Pct));
+   begin
+      return Integer (R);
+   end Tuya_Fan_Set_Speed;
+
+   function Tuya_Fan_Set_Preset
+     (O : Tuya_Obj_Ptr;
+      Preset : String)
+      return Integer
+   is
+      S_Preset : CS.chars_ptr := New_C (Preset);
+      R : constant C.int :=
+        C_tuya_fan_set_preset (O, S_Preset);
+   begin
+      CS.Free (S_Preset);
+      return Integer (R);
+   end Tuya_Fan_Set_Preset;
+
+   function Tuya_Humidifier_On
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_humidifier_on (O);
+   begin
+      return Integer (R);
+   end Tuya_Humidifier_On;
+
+   function Tuya_Humidifier_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_humidifier_off (O);
+   begin
+      return Integer (R);
+   end Tuya_Humidifier_Off;
+
+   function Tuya_Humidifier_Set_Target
+     (O : Tuya_Obj_Ptr;
+      Rh : Integer)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_humidifier_set_target (O, C.int (Rh));
+   begin
+      return Integer (R);
+   end Tuya_Humidifier_Set_Target;
+
+   function Tuya_Humidifier_Set_Mode
+     (O : Tuya_Obj_Ptr;
+      Mode : String)
+      return Integer
+   is
+      S_Mode : CS.chars_ptr := New_C (Mode);
+      R : constant C.int :=
+        C_tuya_humidifier_set_mode (O, S_Mode);
+   begin
+      CS.Free (S_Mode);
+      return Integer (R);
+   end Tuya_Humidifier_Set_Mode;
+
+   function Tuya_Vacuum_Start
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_vacuum_start (O);
+   begin
+      return Integer (R);
+   end Tuya_Vacuum_Start;
+
+   function Tuya_Vacuum_Stop
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_vacuum_stop (O);
+   begin
+      return Integer (R);
+   end Tuya_Vacuum_Stop;
+
+   function Tuya_Vacuum_Return_To_Base
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_vacuum_return_to_base (O);
+   begin
+      return Integer (R);
+   end Tuya_Vacuum_Return_To_Base;
+
+   function Tuya_Lock_Unlock
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_lock_unlock (O);
+   begin
+      return Integer (R);
+   end Tuya_Lock_Unlock;
+
+   function Tuya_Lock_Is_Locked
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_lock_is_locked (O);
+   begin
+      return Integer (R);
+   end Tuya_Lock_Is_Locked;
+
+   function Tuya_Water_Heater_On
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_water_heater_on (O);
+   begin
+      return Integer (R);
+   end Tuya_Water_Heater_On;
+
+   function Tuya_Water_Heater_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_water_heater_off (O);
+   begin
+      return Integer (R);
+   end Tuya_Water_Heater_Off;
+
+   function Tuya_Water_Heater_Set_Temp
+     (O : Tuya_Obj_Ptr;
+      Celsius : Long_Float)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_water_heater_set_temp (O, C.double (Celsius));
+   begin
+      return Integer (R);
+   end Tuya_Water_Heater_Set_Temp;
+
+   function Tuya_Water_Heater_Get_Temp
+     (O : Tuya_Obj_Ptr)
+      return Long_Float
+   is
+      R : constant C.double :=
+        C_tuya_water_heater_get_temp (O);
+   begin
+      return Long_Float (R);
+   end Tuya_Water_Heater_Get_Temp;
+
+   function Tuya_Valve_Open
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_valve_open (O);
+   begin
+      return Integer (R);
+   end Tuya_Valve_Open;
+
+   function Tuya_Valve_Close
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_valve_close (O);
+   begin
+      return Integer (R);
+   end Tuya_Valve_Close;
+
+   function Tuya_Siren_On
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_siren_on (O);
+   begin
+      return Integer (R);
+   end Tuya_Siren_On;
+
+   function Tuya_Siren_Off
+     (O : Tuya_Obj_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_siren_off (O);
+   begin
+      return Integer (R);
+   end Tuya_Siren_Off;
+
+   function Tuya_Siren_Set_Volume
+     (O : Tuya_Obj_Ptr;
+      Pct : Integer)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_siren_set_volume (O, C.int (Pct));
+   begin
+      return Integer (R);
+   end Tuya_Siren_Set_Volume;
+
+   function Tuya_Siren_Set_Tone
+     (O : Tuya_Obj_Ptr;
+      Tone : String)
+      return Integer
+   is
+      S_Tone : CS.chars_ptr := New_C (Tone);
+      R : constant C.int :=
+        C_tuya_siren_set_tone (O, S_Tone);
+   begin
+      CS.Free (S_Tone);
+      return Integer (R);
+   end Tuya_Siren_Set_Tone;
+
 end Seatuya_FFI;

@@ -229,6 +229,60 @@ module seatuya_ffi
   public :: tuya_prop_set_int
   public :: tuya_prop_set_float
   public :: tuya_prop_set_bool
+  public :: tuya_obj_open
+  public :: tuya_obj_free
+  public :: tuya_obj_role_dp
+  public :: tuya_obj_has_role
+  public :: tuya_is
+  public :: tuya_obj_get_num
+  public :: tuya_obj_get_bool
+  public :: tuya_switchable_on
+  public :: tuya_switchable_off
+  public :: tuya_switchable_toggle
+  public :: tuya_switchable_is_on
+  public :: tuya_dimmable_set_percent
+  public :: tuya_dimmable_get_percent
+  public :: tuya_mode_set
+  public :: tuya_climate_set_temp
+  public :: tuya_climate_get_temp
+  public :: tuya_climate_set_mode
+  public :: tuya_climate_set_preset
+  public :: tuya_bulb_on
+  public :: tuya_bulb_off
+  public :: tuya_bulb_set_brightness
+  public :: tuya_bulb_set_color_temp
+  public :: tuya_outlet_on
+  public :: tuya_outlet_off
+  public :: tuya_outlet_power_w
+  public :: tuya_outlet_energy_kwh
+  public :: tuya_cover_open
+  public :: tuya_cover_close
+  public :: tuya_cover_stop
+  public :: tuya_cover_set_position
+  public :: tuya_cover_get_position
+  public :: tuya_fan_on
+  public :: tuya_fan_off
+  public :: tuya_fan_set_speed
+  public :: tuya_fan_set_preset
+  public :: tuya_humidifier_on
+  public :: tuya_humidifier_off
+  public :: tuya_humidifier_set_target
+  public :: tuya_humidifier_set_mode
+  public :: tuya_vacuum_start
+  public :: tuya_vacuum_stop
+  public :: tuya_vacuum_return_to_base
+  public :: tuya_lock_unlock
+  public :: tuya_lock_is_locked
+  public :: tuya_water_heater_on
+  public :: tuya_water_heater_off
+  public :: tuya_water_heater_set_temp
+  public :: tuya_water_heater_get_temp
+  public :: tuya_valve_open
+  public :: tuya_valve_close
+  public :: tuya_siren_on
+  public :: tuya_siren_off
+  public :: tuya_siren_set_volume
+  public :: tuya_siren_set_tone
 
   interface
     function c_strlen(s) bind(C, name="strlen") result(r)
@@ -913,6 +967,351 @@ module seatuya_ffi
       integer(c_int), value :: value
       integer(c_int) :: r
     end function c_tuya_prop_set_bool
+    function c_tuya_obj_open(dev, out) &
+        bind(C, name="tuya_obj_open") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_obj_open
+    subroutine c_tuya_obj_free(o) &
+        bind(C, name="tuya_obj_free")
+      import
+      type(c_ptr), value :: o
+    end subroutine c_tuya_obj_free
+    function c_tuya_obj_role_dp(o, role) &
+        bind(C, name="tuya_obj_role_dp") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: role
+      integer(c_int) :: r
+    end function c_tuya_obj_role_dp
+    function c_tuya_obj_has_role(o, role) &
+        bind(C, name="tuya_obj_has_role") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: role
+      integer(c_int) :: r
+    end function c_tuya_obj_has_role
+    function c_tuya_is(o, stem) &
+        bind(C, name="tuya_is") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: stem
+      integer(c_int) :: r
+    end function c_tuya_is
+    function c_tuya_obj_get_num(o, role) &
+        bind(C, name="tuya_obj_get_num") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: role
+      real(c_double) :: r
+    end function c_tuya_obj_get_num
+    function c_tuya_obj_get_bool(o, role) &
+        bind(C, name="tuya_obj_get_bool") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: role
+      integer(c_int) :: r
+    end function c_tuya_obj_get_bool
+    function c_tuya_switchable_on(o) &
+        bind(C, name="tuya_switchable_on") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_switchable_on
+    function c_tuya_switchable_off(o) &
+        bind(C, name="tuya_switchable_off") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_switchable_off
+    function c_tuya_switchable_toggle(o) &
+        bind(C, name="tuya_switchable_toggle") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_switchable_toggle
+    function c_tuya_switchable_is_on(o) &
+        bind(C, name="tuya_switchable_is_on") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_switchable_is_on
+    function c_tuya_dimmable_set_percent(o, pct) &
+        bind(C, name="tuya_dimmable_set_percent") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int), value :: pct
+      integer(c_int) :: r
+    end function c_tuya_dimmable_set_percent
+    function c_tuya_dimmable_get_percent(o) &
+        bind(C, name="tuya_dimmable_get_percent") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_dimmable_get_percent
+    function c_tuya_mode_set(o, role, mode) &
+        bind(C, name="tuya_mode_set") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: role
+      type(c_ptr), value :: mode
+      integer(c_int) :: r
+    end function c_tuya_mode_set
+    function c_tuya_climate_set_temp(o, celsius) &
+        bind(C, name="tuya_climate_set_temp") result(r)
+      import
+      type(c_ptr), value :: o
+      real(c_double), value :: celsius
+      integer(c_int) :: r
+    end function c_tuya_climate_set_temp
+    function c_tuya_climate_get_temp(o) &
+        bind(C, name="tuya_climate_get_temp") result(r)
+      import
+      type(c_ptr), value :: o
+      real(c_double) :: r
+    end function c_tuya_climate_get_temp
+    function c_tuya_climate_set_mode(o, mode) &
+        bind(C, name="tuya_climate_set_mode") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: mode
+      integer(c_int) :: r
+    end function c_tuya_climate_set_mode
+    function c_tuya_climate_set_preset(o, preset) &
+        bind(C, name="tuya_climate_set_preset") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: preset
+      integer(c_int) :: r
+    end function c_tuya_climate_set_preset
+    function c_tuya_bulb_on(o) &
+        bind(C, name="tuya_bulb_on") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_bulb_on
+    function c_tuya_bulb_off(o) &
+        bind(C, name="tuya_bulb_off") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_bulb_off
+    function c_tuya_bulb_set_brightness(o, pct) &
+        bind(C, name="tuya_bulb_set_brightness") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int), value :: pct
+      integer(c_int) :: r
+    end function c_tuya_bulb_set_brightness
+    function c_tuya_bulb_set_color_temp(o, pct) &
+        bind(C, name="tuya_bulb_set_color_temp") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int), value :: pct
+      integer(c_int) :: r
+    end function c_tuya_bulb_set_color_temp
+    function c_tuya_outlet_on(o) &
+        bind(C, name="tuya_outlet_on") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_outlet_on
+    function c_tuya_outlet_off(o) &
+        bind(C, name="tuya_outlet_off") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_outlet_off
+    function c_tuya_outlet_power_w(o) &
+        bind(C, name="tuya_outlet_power_w") result(r)
+      import
+      type(c_ptr), value :: o
+      real(c_double) :: r
+    end function c_tuya_outlet_power_w
+    function c_tuya_outlet_energy_kwh(o) &
+        bind(C, name="tuya_outlet_energy_kwh") result(r)
+      import
+      type(c_ptr), value :: o
+      real(c_double) :: r
+    end function c_tuya_outlet_energy_kwh
+    function c_tuya_cover_open(o) &
+        bind(C, name="tuya_cover_open") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_cover_open
+    function c_tuya_cover_close(o) &
+        bind(C, name="tuya_cover_close") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_cover_close
+    function c_tuya_cover_stop(o) &
+        bind(C, name="tuya_cover_stop") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_cover_stop
+    function c_tuya_cover_set_position(o, pct) &
+        bind(C, name="tuya_cover_set_position") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int), value :: pct
+      integer(c_int) :: r
+    end function c_tuya_cover_set_position
+    function c_tuya_cover_get_position(o) &
+        bind(C, name="tuya_cover_get_position") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_cover_get_position
+    function c_tuya_fan_on(o) &
+        bind(C, name="tuya_fan_on") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_fan_on
+    function c_tuya_fan_off(o) &
+        bind(C, name="tuya_fan_off") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_fan_off
+    function c_tuya_fan_set_speed(o, pct) &
+        bind(C, name="tuya_fan_set_speed") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int), value :: pct
+      integer(c_int) :: r
+    end function c_tuya_fan_set_speed
+    function c_tuya_fan_set_preset(o, preset) &
+        bind(C, name="tuya_fan_set_preset") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: preset
+      integer(c_int) :: r
+    end function c_tuya_fan_set_preset
+    function c_tuya_humidifier_on(o) &
+        bind(C, name="tuya_humidifier_on") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_humidifier_on
+    function c_tuya_humidifier_off(o) &
+        bind(C, name="tuya_humidifier_off") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_humidifier_off
+    function c_tuya_humidifier_set_target(o, rh) &
+        bind(C, name="tuya_humidifier_set_target") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int), value :: rh
+      integer(c_int) :: r
+    end function c_tuya_humidifier_set_target
+    function c_tuya_humidifier_set_mode(o, mode) &
+        bind(C, name="tuya_humidifier_set_mode") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: mode
+      integer(c_int) :: r
+    end function c_tuya_humidifier_set_mode
+    function c_tuya_vacuum_start(o) &
+        bind(C, name="tuya_vacuum_start") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_vacuum_start
+    function c_tuya_vacuum_stop(o) &
+        bind(C, name="tuya_vacuum_stop") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_vacuum_stop
+    function c_tuya_vacuum_return_to_base(o) &
+        bind(C, name="tuya_vacuum_return_to_base") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_vacuum_return_to_base
+    function c_tuya_lock_unlock(o) &
+        bind(C, name="tuya_lock_unlock") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_lock_unlock
+    function c_tuya_lock_is_locked(o) &
+        bind(C, name="tuya_lock_is_locked") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_lock_is_locked
+    function c_tuya_water_heater_on(o) &
+        bind(C, name="tuya_water_heater_on") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_water_heater_on
+    function c_tuya_water_heater_off(o) &
+        bind(C, name="tuya_water_heater_off") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_water_heater_off
+    function c_tuya_water_heater_set_temp(o, celsius) &
+        bind(C, name="tuya_water_heater_set_temp") result(r)
+      import
+      type(c_ptr), value :: o
+      real(c_double), value :: celsius
+      integer(c_int) :: r
+    end function c_tuya_water_heater_set_temp
+    function c_tuya_water_heater_get_temp(o) &
+        bind(C, name="tuya_water_heater_get_temp") result(r)
+      import
+      type(c_ptr), value :: o
+      real(c_double) :: r
+    end function c_tuya_water_heater_get_temp
+    function c_tuya_valve_open(o) &
+        bind(C, name="tuya_valve_open") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_valve_open
+    function c_tuya_valve_close(o) &
+        bind(C, name="tuya_valve_close") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_valve_close
+    function c_tuya_siren_on(o) &
+        bind(C, name="tuya_siren_on") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_siren_on
+    function c_tuya_siren_off(o) &
+        bind(C, name="tuya_siren_off") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int) :: r
+    end function c_tuya_siren_off
+    function c_tuya_siren_set_volume(o, pct) &
+        bind(C, name="tuya_siren_set_volume") result(r)
+      import
+      type(c_ptr), value :: o
+      integer(c_int), value :: pct
+      integer(c_int) :: r
+    end function c_tuya_siren_set_volume
+    function c_tuya_siren_set_tone(o, tone) &
+        bind(C, name="tuya_siren_set_tone") result(r)
+      import
+      type(c_ptr), value :: o
+      type(c_ptr), value :: tone
+      integer(c_int) :: r
+    end function c_tuya_siren_set_tone
   end interface
 
 contains
@@ -1950,5 +2349,430 @@ contains
     res = int(c_tuya_prop_set_bool(dev, cptr(ent, s_ent), cptr(prop, s_prop), &
           int(value, c_int)))
   end function tuya_prop_set_bool
+
+  ! ---- Device classes ----
+
+  !> an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+  function tuya_obj_open(dev, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    type(c_ptr), intent(out) :: out
+    integer :: res
+    res = int(c_tuya_obj_open(dev, out))
+  end function tuya_obj_open
+
+  !> free the handle
+  subroutine tuya_obj_free(o)
+    type(c_ptr), intent(in) :: o
+    call c_tuya_obj_free(o)
+  end subroutine tuya_obj_free
+
+  !> obj role dp (seatuya_class(3))
+  function tuya_obj_role_dp(o, role) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: role
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_role(:)
+    call to_c(role, s_role)
+    res = int(c_tuya_obj_role_dp(o, cptr(role, s_role)))
+  end function tuya_obj_role_dp
+
+  !> obj has role (seatuya_class(3))
+  function tuya_obj_has_role(o, role) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: role
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_role(:)
+    call to_c(role, s_role)
+    res = int(c_tuya_obj_has_role(o, cptr(role, s_role)))
+  end function tuya_obj_has_role
+
+  !> is (seatuya_class(3))
+  function tuya_is(o, stem) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: stem
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_stem(:)
+    call to_c(stem, s_stem)
+    res = int(c_tuya_is(o, cptr(stem, s_stem)))
+  end function tuya_is
+
+  !> obj get num (seatuya_class(3))
+  function tuya_obj_get_num(o, role) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: role
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_role(:)
+    call to_c(role, s_role)
+    res = int(c_tuya_obj_get_num(o, cptr(role, s_role)))
+  end function tuya_obj_get_num
+
+  !> obj get bool (seatuya_class(3))
+  function tuya_obj_get_bool(o, role) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: role
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_role(:)
+    call to_c(role, s_role)
+    res = int(c_tuya_obj_get_bool(o, cptr(role, s_role)))
+  end function tuya_obj_get_bool
+
+  !> switchable on (seatuya_class(3))
+  function tuya_switchable_on(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_switchable_on(o))
+  end function tuya_switchable_on
+
+  !> switchable off (seatuya_class(3))
+  function tuya_switchable_off(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_switchable_off(o))
+  end function tuya_switchable_off
+
+  !> switchable toggle (seatuya_class(3))
+  function tuya_switchable_toggle(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_switchable_toggle(o))
+  end function tuya_switchable_toggle
+
+  !> switchable is on (seatuya_class(3))
+  function tuya_switchable_is_on(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_switchable_is_on(o))
+  end function tuya_switchable_is_on
+
+  !> dimmable set percent (seatuya_class(3))
+  function tuya_dimmable_set_percent(o, pct) result(res)
+    type(c_ptr), intent(in) :: o
+    integer, intent(in) :: pct
+    integer :: res
+    res = int(c_tuya_dimmable_set_percent(o, int(pct, c_int)))
+  end function tuya_dimmable_set_percent
+
+  !> dimmable get percent (seatuya_class(3))
+  function tuya_dimmable_get_percent(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_dimmable_get_percent(o))
+  end function tuya_dimmable_get_percent
+
+  !> mode set (seatuya_class(3))
+  function tuya_mode_set(o, role, mode) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: role
+    character(len=*), intent(in) :: mode
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_role(:)
+    character(kind=c_char), allocatable, target :: s_mode(:)
+    call to_c(role, s_role)
+    call to_c(mode, s_mode)
+    res = int(c_tuya_mode_set(o, cptr(role, s_role), cptr(mode, s_mode)))
+  end function tuya_mode_set
+
+  !> climate set temp (seatuya_class(3))
+  function tuya_climate_set_temp(o, celsius) result(res)
+    type(c_ptr), intent(in) :: o
+    real(c_double), intent(in) :: celsius
+    integer :: res
+    res = int(c_tuya_climate_set_temp(o, celsius))
+  end function tuya_climate_set_temp
+
+  !> climate get temp (seatuya_class(3))
+  function tuya_climate_get_temp(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_climate_get_temp(o))
+  end function tuya_climate_get_temp
+
+  !> climate set mode (seatuya_class(3))
+  function tuya_climate_set_mode(o, mode) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: mode
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_mode(:)
+    call to_c(mode, s_mode)
+    res = int(c_tuya_climate_set_mode(o, cptr(mode, s_mode)))
+  end function tuya_climate_set_mode
+
+  !> climate set preset (seatuya_class(3))
+  function tuya_climate_set_preset(o, preset) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: preset
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_preset(:)
+    call to_c(preset, s_preset)
+    res = int(c_tuya_climate_set_preset(o, cptr(preset, s_preset)))
+  end function tuya_climate_set_preset
+
+  !> bulb on (seatuya_class(3))
+  function tuya_bulb_on(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_bulb_on(o))
+  end function tuya_bulb_on
+
+  !> bulb off (seatuya_class(3))
+  function tuya_bulb_off(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_bulb_off(o))
+  end function tuya_bulb_off
+
+  !> bulb set brightness (seatuya_class(3))
+  function tuya_bulb_set_brightness(o, pct) result(res)
+    type(c_ptr), intent(in) :: o
+    integer, intent(in) :: pct
+    integer :: res
+    res = int(c_tuya_bulb_set_brightness(o, int(pct, c_int)))
+  end function tuya_bulb_set_brightness
+
+  !> bulb set color temp (seatuya_class(3))
+  function tuya_bulb_set_color_temp(o, pct) result(res)
+    type(c_ptr), intent(in) :: o
+    integer, intent(in) :: pct
+    integer :: res
+    res = int(c_tuya_bulb_set_color_temp(o, int(pct, c_int)))
+  end function tuya_bulb_set_color_temp
+
+  !> outlet on (seatuya_class(3))
+  function tuya_outlet_on(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_outlet_on(o))
+  end function tuya_outlet_on
+
+  !> outlet off (seatuya_class(3))
+  function tuya_outlet_off(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_outlet_off(o))
+  end function tuya_outlet_off
+
+  !> outlet power w (seatuya_class(3))
+  function tuya_outlet_power_w(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_outlet_power_w(o))
+  end function tuya_outlet_power_w
+
+  !> outlet energy kwh (seatuya_class(3))
+  function tuya_outlet_energy_kwh(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_outlet_energy_kwh(o))
+  end function tuya_outlet_energy_kwh
+
+  !> cover open (seatuya_class(3))
+  function tuya_cover_open(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_cover_open(o))
+  end function tuya_cover_open
+
+  !> cover close (seatuya_class(3))
+  function tuya_cover_close(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_cover_close(o))
+  end function tuya_cover_close
+
+  !> cover stop (seatuya_class(3))
+  function tuya_cover_stop(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_cover_stop(o))
+  end function tuya_cover_stop
+
+  !> cover set position (seatuya_class(3))
+  function tuya_cover_set_position(o, pct) result(res)
+    type(c_ptr), intent(in) :: o
+    integer, intent(in) :: pct
+    integer :: res
+    res = int(c_tuya_cover_set_position(o, int(pct, c_int)))
+  end function tuya_cover_set_position
+
+  !> cover get position (seatuya_class(3))
+  function tuya_cover_get_position(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_cover_get_position(o))
+  end function tuya_cover_get_position
+
+  !> fan on (seatuya_class(3))
+  function tuya_fan_on(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_fan_on(o))
+  end function tuya_fan_on
+
+  !> fan off (seatuya_class(3))
+  function tuya_fan_off(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_fan_off(o))
+  end function tuya_fan_off
+
+  !> fan set speed (seatuya_class(3))
+  function tuya_fan_set_speed(o, pct) result(res)
+    type(c_ptr), intent(in) :: o
+    integer, intent(in) :: pct
+    integer :: res
+    res = int(c_tuya_fan_set_speed(o, int(pct, c_int)))
+  end function tuya_fan_set_speed
+
+  !> fan set preset (seatuya_class(3))
+  function tuya_fan_set_preset(o, preset) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: preset
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_preset(:)
+    call to_c(preset, s_preset)
+    res = int(c_tuya_fan_set_preset(o, cptr(preset, s_preset)))
+  end function tuya_fan_set_preset
+
+  !> humidifier on (seatuya_class(3))
+  function tuya_humidifier_on(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_humidifier_on(o))
+  end function tuya_humidifier_on
+
+  !> humidifier off (seatuya_class(3))
+  function tuya_humidifier_off(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_humidifier_off(o))
+  end function tuya_humidifier_off
+
+  !> humidifier set target (seatuya_class(3))
+  function tuya_humidifier_set_target(o, rh) result(res)
+    type(c_ptr), intent(in) :: o
+    integer, intent(in) :: rh
+    integer :: res
+    res = int(c_tuya_humidifier_set_target(o, int(rh, c_int)))
+  end function tuya_humidifier_set_target
+
+  !> humidifier set mode (seatuya_class(3))
+  function tuya_humidifier_set_mode(o, mode) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: mode
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_mode(:)
+    call to_c(mode, s_mode)
+    res = int(c_tuya_humidifier_set_mode(o, cptr(mode, s_mode)))
+  end function tuya_humidifier_set_mode
+
+  !> vacuum start (seatuya_class(3))
+  function tuya_vacuum_start(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_vacuum_start(o))
+  end function tuya_vacuum_start
+
+  !> vacuum stop (seatuya_class(3))
+  function tuya_vacuum_stop(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_vacuum_stop(o))
+  end function tuya_vacuum_stop
+
+  !> vacuum return to base (seatuya_class(3))
+  function tuya_vacuum_return_to_base(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_vacuum_return_to_base(o))
+  end function tuya_vacuum_return_to_base
+
+  !> lock unlock (seatuya_class(3))
+  function tuya_lock_unlock(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_lock_unlock(o))
+  end function tuya_lock_unlock
+
+  !> lock is locked (seatuya_class(3))
+  function tuya_lock_is_locked(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_lock_is_locked(o))
+  end function tuya_lock_is_locked
+
+  !> water heater on (seatuya_class(3))
+  function tuya_water_heater_on(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_water_heater_on(o))
+  end function tuya_water_heater_on
+
+  !> water heater off (seatuya_class(3))
+  function tuya_water_heater_off(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_water_heater_off(o))
+  end function tuya_water_heater_off
+
+  !> water heater set temp (seatuya_class(3))
+  function tuya_water_heater_set_temp(o, celsius) result(res)
+    type(c_ptr), intent(in) :: o
+    real(c_double), intent(in) :: celsius
+    integer :: res
+    res = int(c_tuya_water_heater_set_temp(o, celsius))
+  end function tuya_water_heater_set_temp
+
+  !> water heater get temp (seatuya_class(3))
+  function tuya_water_heater_get_temp(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_water_heater_get_temp(o))
+  end function tuya_water_heater_get_temp
+
+  !> valve open (seatuya_class(3))
+  function tuya_valve_open(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_valve_open(o))
+  end function tuya_valve_open
+
+  !> valve close (seatuya_class(3))
+  function tuya_valve_close(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_valve_close(o))
+  end function tuya_valve_close
+
+  !> siren on (seatuya_class(3))
+  function tuya_siren_on(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_siren_on(o))
+  end function tuya_siren_on
+
+  !> siren off (seatuya_class(3))
+  function tuya_siren_off(o) result(res)
+    type(c_ptr), intent(in) :: o
+    integer :: res
+    res = int(c_tuya_siren_off(o))
+  end function tuya_siren_off
+
+  !> siren set volume (seatuya_class(3))
+  function tuya_siren_set_volume(o, pct) result(res)
+    type(c_ptr), intent(in) :: o
+    integer, intent(in) :: pct
+    integer :: res
+    res = int(c_tuya_siren_set_volume(o, int(pct, c_int)))
+  end function tuya_siren_set_volume
+
+  !> siren set tone (seatuya_class(3))
+  function tuya_siren_set_tone(o, tone) result(res)
+    type(c_ptr), intent(in) :: o
+    character(len=*), intent(in) :: tone
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_tone(:)
+    call to_c(tone, s_tone)
+    res = int(c_tuya_siren_set_tone(o, cptr(tone, s_tone)))
+  end function tuya_siren_set_tone
 
 end module seatuya_ffi

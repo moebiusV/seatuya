@@ -22,6 +22,9 @@ type trace_fn = int -> string -> unit
 (** tuya_conf_t, a handle *)
 type conf
 
+(** tuya_obj_t, a handle *)
+type obj
+
 (* enum tuya_err *)
 let tuya_ok = 0
 let tuya_err_inval = (-1)
@@ -541,3 +544,221 @@ external tuya_prop_set_float : device -> string -> string -> float -> int
 (** set a property to 0 or 1, by the rules of the model *)
 external tuya_prop_set_bool : device -> string -> string -> int -> int
   = "seatuya_ffi_tuya_prop_set_bool"
+
+(* ---- Device classes ---- *)
+
+(** an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) *)
+external tuya_obj_open : device -> int * obj
+  = "seatuya_ffi_tuya_obj_open"
+
+(** free the handle *)
+external tuya_obj_free : obj -> unit
+  = "seatuya_ffi_tuya_obj_free"
+
+(** obj role dp (seatuya_class(3)) *)
+external tuya_obj_role_dp : obj -> string -> int
+  = "seatuya_ffi_tuya_obj_role_dp"
+
+(** obj has role (seatuya_class(3)) *)
+external tuya_obj_has_role : obj -> string -> int
+  = "seatuya_ffi_tuya_obj_has_role"
+
+(** is (seatuya_class(3)) *)
+external tuya_is : obj -> string -> int
+  = "seatuya_ffi_tuya_is"
+
+(** obj get num (seatuya_class(3)) *)
+external tuya_obj_get_num : obj -> string -> float
+  = "seatuya_ffi_tuya_obj_get_num"
+
+(** obj get bool (seatuya_class(3)) *)
+external tuya_obj_get_bool : obj -> string -> int
+  = "seatuya_ffi_tuya_obj_get_bool"
+
+(** switchable on (seatuya_class(3)) *)
+external tuya_switchable_on : obj -> int
+  = "seatuya_ffi_tuya_switchable_on"
+
+(** switchable off (seatuya_class(3)) *)
+external tuya_switchable_off : obj -> int
+  = "seatuya_ffi_tuya_switchable_off"
+
+(** switchable toggle (seatuya_class(3)) *)
+external tuya_switchable_toggle : obj -> int
+  = "seatuya_ffi_tuya_switchable_toggle"
+
+(** switchable is on (seatuya_class(3)) *)
+external tuya_switchable_is_on : obj -> int
+  = "seatuya_ffi_tuya_switchable_is_on"
+
+(** dimmable set percent (seatuya_class(3)) *)
+external tuya_dimmable_set_percent : obj -> int -> int
+  = "seatuya_ffi_tuya_dimmable_set_percent"
+
+(** dimmable get percent (seatuya_class(3)) *)
+external tuya_dimmable_get_percent : obj -> int
+  = "seatuya_ffi_tuya_dimmable_get_percent"
+
+(** mode set (seatuya_class(3)) *)
+external tuya_mode_set : obj -> string -> string -> int
+  = "seatuya_ffi_tuya_mode_set"
+
+(** climate set temp (seatuya_class(3)) *)
+external tuya_climate_set_temp : obj -> float -> int
+  = "seatuya_ffi_tuya_climate_set_temp"
+
+(** climate get temp (seatuya_class(3)) *)
+external tuya_climate_get_temp : obj -> float
+  = "seatuya_ffi_tuya_climate_get_temp"
+
+(** climate set mode (seatuya_class(3)) *)
+external tuya_climate_set_mode : obj -> string -> int
+  = "seatuya_ffi_tuya_climate_set_mode"
+
+(** climate set preset (seatuya_class(3)) *)
+external tuya_climate_set_preset : obj -> string -> int
+  = "seatuya_ffi_tuya_climate_set_preset"
+
+(** bulb on (seatuya_class(3)) *)
+external tuya_bulb_on : obj -> int
+  = "seatuya_ffi_tuya_bulb_on"
+
+(** bulb off (seatuya_class(3)) *)
+external tuya_bulb_off : obj -> int
+  = "seatuya_ffi_tuya_bulb_off"
+
+(** bulb set brightness (seatuya_class(3)) *)
+external tuya_bulb_set_brightness : obj -> int -> int
+  = "seatuya_ffi_tuya_bulb_set_brightness"
+
+(** bulb set color temp (seatuya_class(3)) *)
+external tuya_bulb_set_color_temp : obj -> int -> int
+  = "seatuya_ffi_tuya_bulb_set_color_temp"
+
+(** outlet on (seatuya_class(3)) *)
+external tuya_outlet_on : obj -> int
+  = "seatuya_ffi_tuya_outlet_on"
+
+(** outlet off (seatuya_class(3)) *)
+external tuya_outlet_off : obj -> int
+  = "seatuya_ffi_tuya_outlet_off"
+
+(** outlet power w (seatuya_class(3)) *)
+external tuya_outlet_power_w : obj -> float
+  = "seatuya_ffi_tuya_outlet_power_w"
+
+(** outlet energy kwh (seatuya_class(3)) *)
+external tuya_outlet_energy_kwh : obj -> float
+  = "seatuya_ffi_tuya_outlet_energy_kwh"
+
+(** cover open (seatuya_class(3)) *)
+external tuya_cover_open : obj -> int
+  = "seatuya_ffi_tuya_cover_open"
+
+(** cover close (seatuya_class(3)) *)
+external tuya_cover_close : obj -> int
+  = "seatuya_ffi_tuya_cover_close"
+
+(** cover stop (seatuya_class(3)) *)
+external tuya_cover_stop : obj -> int
+  = "seatuya_ffi_tuya_cover_stop"
+
+(** cover set position (seatuya_class(3)) *)
+external tuya_cover_set_position : obj -> int -> int
+  = "seatuya_ffi_tuya_cover_set_position"
+
+(** cover get position (seatuya_class(3)) *)
+external tuya_cover_get_position : obj -> int
+  = "seatuya_ffi_tuya_cover_get_position"
+
+(** fan on (seatuya_class(3)) *)
+external tuya_fan_on : obj -> int
+  = "seatuya_ffi_tuya_fan_on"
+
+(** fan off (seatuya_class(3)) *)
+external tuya_fan_off : obj -> int
+  = "seatuya_ffi_tuya_fan_off"
+
+(** fan set speed (seatuya_class(3)) *)
+external tuya_fan_set_speed : obj -> int -> int
+  = "seatuya_ffi_tuya_fan_set_speed"
+
+(** fan set preset (seatuya_class(3)) *)
+external tuya_fan_set_preset : obj -> string -> int
+  = "seatuya_ffi_tuya_fan_set_preset"
+
+(** humidifier on (seatuya_class(3)) *)
+external tuya_humidifier_on : obj -> int
+  = "seatuya_ffi_tuya_humidifier_on"
+
+(** humidifier off (seatuya_class(3)) *)
+external tuya_humidifier_off : obj -> int
+  = "seatuya_ffi_tuya_humidifier_off"
+
+(** humidifier set target (seatuya_class(3)) *)
+external tuya_humidifier_set_target : obj -> int -> int
+  = "seatuya_ffi_tuya_humidifier_set_target"
+
+(** humidifier set mode (seatuya_class(3)) *)
+external tuya_humidifier_set_mode : obj -> string -> int
+  = "seatuya_ffi_tuya_humidifier_set_mode"
+
+(** vacuum start (seatuya_class(3)) *)
+external tuya_vacuum_start : obj -> int
+  = "seatuya_ffi_tuya_vacuum_start"
+
+(** vacuum stop (seatuya_class(3)) *)
+external tuya_vacuum_stop : obj -> int
+  = "seatuya_ffi_tuya_vacuum_stop"
+
+(** vacuum return to base (seatuya_class(3)) *)
+external tuya_vacuum_return_to_base : obj -> int
+  = "seatuya_ffi_tuya_vacuum_return_to_base"
+
+(** lock unlock (seatuya_class(3)) *)
+external tuya_lock_unlock : obj -> int
+  = "seatuya_ffi_tuya_lock_unlock"
+
+(** lock is locked (seatuya_class(3)) *)
+external tuya_lock_is_locked : obj -> int
+  = "seatuya_ffi_tuya_lock_is_locked"
+
+(** water heater on (seatuya_class(3)) *)
+external tuya_water_heater_on : obj -> int
+  = "seatuya_ffi_tuya_water_heater_on"
+
+(** water heater off (seatuya_class(3)) *)
+external tuya_water_heater_off : obj -> int
+  = "seatuya_ffi_tuya_water_heater_off"
+
+(** water heater set temp (seatuya_class(3)) *)
+external tuya_water_heater_set_temp : obj -> float -> int
+  = "seatuya_ffi_tuya_water_heater_set_temp"
+
+(** water heater get temp (seatuya_class(3)) *)
+external tuya_water_heater_get_temp : obj -> float
+  = "seatuya_ffi_tuya_water_heater_get_temp"
+
+(** valve open (seatuya_class(3)) *)
+external tuya_valve_open : obj -> int
+  = "seatuya_ffi_tuya_valve_open"
+
+(** valve close (seatuya_class(3)) *)
+external tuya_valve_close : obj -> int
+  = "seatuya_ffi_tuya_valve_close"
+
+(** siren on (seatuya_class(3)) *)
+external tuya_siren_on : obj -> int
+  = "seatuya_ffi_tuya_siren_on"
+
+(** siren off (seatuya_class(3)) *)
+external tuya_siren_off : obj -> int
+  = "seatuya_ffi_tuya_siren_off"
+
+(** siren set volume (seatuya_class(3)) *)
+external tuya_siren_set_volume : obj -> int -> int
+  = "seatuya_ffi_tuya_siren_set_volume"
+
+(** siren set tone (seatuya_class(3)) *)
+external tuya_siren_set_tone : obj -> string -> int
+  = "seatuya_ffi_tuya_siren_set_tone"

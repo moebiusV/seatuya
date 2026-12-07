@@ -1,12 +1,12 @@
 .\" Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 .TH SEATUYA_CLASS 3 "December 2026" "seatuya 0.2.0" "Library Functions Manual"
 .SH NAME
-seatuya_class \- the class layer: a device by role, over the catalogue (C only)
+seatuya_class \- the class layer: a device by role
 .SH SYNOPSIS
 .nf
 .B #include <seatuya/seatuya_class.h>
 .PP
-.B cc prog.c \-lseatuya_class \-lseatuya_catalog \-lseatuya \-lm
+.B cc prog.c \-lseatuya_catalog \-lseatuya \-lm
 .fi
 .SH DESCRIPTION
 The class layer binds a live device handle
@@ -23,17 +23,32 @@ data point plays which role, with its scale, range, unit and the labels of its
 values.  The names follow tinytuya where it has an equivalent
 .RB ( OutletDevice ", " BulbDevice ", " CoverDevice ", " ClimateDevice ).
 .PP
-This layer is for C programs for now.  Some of its calls pass a structure by
-value or take a hook, which the interface of
-.BR seatuya (3)
-does not allow, so it is not yet in the description the language bindings
-are made from; its verbs are to move there as calls on an opaque object handle
-with int and double arguments.  Meanwhile a program in another language uses
-the entity calls of
-.BR seatuya (3)
-.RB ( tuya_get ", " tuya_set ", " tuya_prop_float ", " tuya_prop_set_float
-and the others), which read and write the same data by tuya-local's own rules.
+The class layer is part of
+.BR libseatuya ,
+and the calls a binding can make (the verbs, the roles, the object itself)
+are in the description the language bindings are made from, with the
+signatures given here:
+.B tuya_obj_open
+makes the object of a device that has a model read at run time (a
+.B .device
+file, see
+.BR seatuya\-device (5)),
+so every language has it.  The object keeps the device alive: the handle
+the caller frees is not the last use while an object holds one.  A C program
+that has a compiled catalogue entry makes the object with
+.B tuya_obj_new
+instead; the calls that pass a
+.B tuya_value_t
+or a catalogue pointer (the generic role calls, the codec, the bitfields)
+are C only and are not in the description, because some languages cannot
+pass a structure by value.
 .SS Objects
+.TP
+.BI "int tuya_obj_open(tuya_device_t *" dev ", tuya_obj_t **" out ");"
+The object of a device that has a model (\fBTUYA_ERR_STATE\fP when it has none), into
+.IR out .
+Free it with
+.BR tuya_obj_free ().
 .TP
 .BI "tuya_obj_t *tuya_obj_new(tuya_device_t *" dev ", const tuya_cat_device_t *" cat ");"
 Bind a device to a catalogue entry.  The class is inferred from the entry's

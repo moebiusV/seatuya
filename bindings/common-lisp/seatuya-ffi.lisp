@@ -197,7 +197,61 @@
    #:tuya-prop-bool
    #:tuya-prop-set-int
    #:tuya-prop-set-float
-   #:tuya-prop-set-bool))
+   #:tuya-prop-set-bool
+   #:tuya-obj-open
+   #:tuya-obj-free
+   #:tuya-obj-role-dp
+   #:tuya-obj-has-role
+   #:tuya-is
+   #:tuya-obj-get-num
+   #:tuya-obj-get-bool
+   #:tuya-switchable-on
+   #:tuya-switchable-off
+   #:tuya-switchable-toggle
+   #:tuya-switchable-is-on
+   #:tuya-dimmable-set-percent
+   #:tuya-dimmable-get-percent
+   #:tuya-mode-set
+   #:tuya-climate-set-temp
+   #:tuya-climate-get-temp
+   #:tuya-climate-set-mode
+   #:tuya-climate-set-preset
+   #:tuya-bulb-on
+   #:tuya-bulb-off
+   #:tuya-bulb-set-brightness
+   #:tuya-bulb-set-color-temp
+   #:tuya-outlet-on
+   #:tuya-outlet-off
+   #:tuya-outlet-power-w
+   #:tuya-outlet-energy-kwh
+   #:tuya-cover-open
+   #:tuya-cover-close
+   #:tuya-cover-stop
+   #:tuya-cover-set-position
+   #:tuya-cover-get-position
+   #:tuya-fan-on
+   #:tuya-fan-off
+   #:tuya-fan-set-speed
+   #:tuya-fan-set-preset
+   #:tuya-humidifier-on
+   #:tuya-humidifier-off
+   #:tuya-humidifier-set-target
+   #:tuya-humidifier-set-mode
+   #:tuya-vacuum-start
+   #:tuya-vacuum-stop
+   #:tuya-vacuum-return-to-base
+   #:tuya-lock-unlock
+   #:tuya-lock-is-locked
+   #:tuya-water-heater-on
+   #:tuya-water-heater-off
+   #:tuya-water-heater-set-temp
+   #:tuya-water-heater-get-temp
+   #:tuya-valve-open
+   #:tuya-valve-close
+   #:tuya-siren-on
+   #:tuya-siren-off
+   #:tuya-siren-set-volume
+   #:tuya-siren-set-tone))
 
 (in-package #:seatuya-ffi)
 
@@ -1371,3 +1425,473 @@
     (with-cstr (s-prop prop)
       (let ((rv (%tuya-prop-set-bool dev s-ent s-prop value)))
         rv))))
+
+;;; ---- Device classes ----
+
+(cffi:defcfun ("tuya_obj_open" %tuya-obj-open) :int
+  (dev :pointer)
+  (out :pointer))
+
+(defun tuya-obj-open (dev)
+  "an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-obj-open dev o-out)))
+      (values rv (cffi:mem-ref o-out :pointer)))))
+
+(cffi:defcfun ("tuya_obj_free" %tuya-obj-free) :void
+  (o :pointer))
+
+(defun tuya-obj-free (o)
+  "free the handle"
+  (let ((rv (%tuya-obj-free o)))
+    (declare (ignore rv))
+    (values)))
+
+(cffi:defcfun ("tuya_obj_role_dp" %tuya-obj-role-dp) :int
+  (o :pointer)
+  (role :pointer))
+
+(defun tuya-obj-role-dp (o role)
+  "obj role dp (seatuya_class(3))"
+  (with-cstr (s-role role)
+    (let ((rv (%tuya-obj-role-dp o s-role)))
+      rv)))
+
+(cffi:defcfun ("tuya_obj_has_role" %tuya-obj-has-role) :int
+  (o :pointer)
+  (role :pointer))
+
+(defun tuya-obj-has-role (o role)
+  "obj has role (seatuya_class(3))"
+  (with-cstr (s-role role)
+    (let ((rv (%tuya-obj-has-role o s-role)))
+      rv)))
+
+(cffi:defcfun ("tuya_is" %tuya-is) :int
+  (o :pointer)
+  (stem :pointer))
+
+(defun tuya-is (o stem)
+  "is (seatuya_class(3))"
+  (with-cstr (s-stem stem)
+    (let ((rv (%tuya-is o s-stem)))
+      rv)))
+
+(cffi:defcfun ("tuya_obj_get_num" %tuya-obj-get-num) :double
+  (o :pointer)
+  (role :pointer))
+
+(defun tuya-obj-get-num (o role)
+  "obj get num (seatuya_class(3))"
+  (with-cstr (s-role role)
+    (let ((rv (%tuya-obj-get-num o s-role)))
+      rv)))
+
+(cffi:defcfun ("tuya_obj_get_bool" %tuya-obj-get-bool) :int
+  (o :pointer)
+  (role :pointer))
+
+(defun tuya-obj-get-bool (o role)
+  "obj get bool (seatuya_class(3))"
+  (with-cstr (s-role role)
+    (let ((rv (%tuya-obj-get-bool o s-role)))
+      rv)))
+
+(cffi:defcfun ("tuya_switchable_on" %tuya-switchable-on) :int
+  (o :pointer))
+
+(defun tuya-switchable-on (o)
+  "switchable on (seatuya_class(3))"
+  (let ((rv (%tuya-switchable-on o)))
+    rv))
+
+(cffi:defcfun ("tuya_switchable_off" %tuya-switchable-off) :int
+  (o :pointer))
+
+(defun tuya-switchable-off (o)
+  "switchable off (seatuya_class(3))"
+  (let ((rv (%tuya-switchable-off o)))
+    rv))
+
+(cffi:defcfun ("tuya_switchable_toggle" %tuya-switchable-toggle) :int
+  (o :pointer))
+
+(defun tuya-switchable-toggle (o)
+  "switchable toggle (seatuya_class(3))"
+  (let ((rv (%tuya-switchable-toggle o)))
+    rv))
+
+(cffi:defcfun ("tuya_switchable_is_on" %tuya-switchable-is-on) :int
+  (o :pointer))
+
+(defun tuya-switchable-is-on (o)
+  "switchable is on (seatuya_class(3))"
+  (let ((rv (%tuya-switchable-is-on o)))
+    rv))
+
+(cffi:defcfun ("tuya_dimmable_set_percent" %tuya-dimmable-set-percent) :int
+  (o :pointer)
+  (pct :int))
+
+(defun tuya-dimmable-set-percent (o pct)
+  "dimmable set percent (seatuya_class(3))"
+  (let ((rv (%tuya-dimmable-set-percent o pct)))
+    rv))
+
+(cffi:defcfun ("tuya_dimmable_get_percent" %tuya-dimmable-get-percent) :int
+  (o :pointer))
+
+(defun tuya-dimmable-get-percent (o)
+  "dimmable get percent (seatuya_class(3))"
+  (let ((rv (%tuya-dimmable-get-percent o)))
+    rv))
+
+(cffi:defcfun ("tuya_mode_set" %tuya-mode-set) :int
+  (o :pointer)
+  (role :pointer)
+  (mode :pointer))
+
+(defun tuya-mode-set (o role mode)
+  "mode set (seatuya_class(3))"
+  (with-cstr (s-role role)
+    (with-cstr (s-mode mode)
+      (let ((rv (%tuya-mode-set o s-role s-mode)))
+        rv))))
+
+(cffi:defcfun ("tuya_climate_set_temp" %tuya-climate-set-temp) :int
+  (o :pointer)
+  (celsius :double))
+
+(defun tuya-climate-set-temp (o celsius)
+  "climate set temp (seatuya_class(3))"
+  (let ((rv (%tuya-climate-set-temp o celsius)))
+    rv))
+
+(cffi:defcfun ("tuya_climate_get_temp" %tuya-climate-get-temp) :double
+  (o :pointer))
+
+(defun tuya-climate-get-temp (o)
+  "climate get temp (seatuya_class(3))"
+  (let ((rv (%tuya-climate-get-temp o)))
+    rv))
+
+(cffi:defcfun ("tuya_climate_set_mode" %tuya-climate-set-mode) :int
+  (o :pointer)
+  (mode :pointer))
+
+(defun tuya-climate-set-mode (o mode)
+  "climate set mode (seatuya_class(3))"
+  (with-cstr (s-mode mode)
+    (let ((rv (%tuya-climate-set-mode o s-mode)))
+      rv)))
+
+(cffi:defcfun ("tuya_climate_set_preset" %tuya-climate-set-preset) :int
+  (o :pointer)
+  (preset :pointer))
+
+(defun tuya-climate-set-preset (o preset)
+  "climate set preset (seatuya_class(3))"
+  (with-cstr (s-preset preset)
+    (let ((rv (%tuya-climate-set-preset o s-preset)))
+      rv)))
+
+(cffi:defcfun ("tuya_bulb_on" %tuya-bulb-on) :int
+  (o :pointer))
+
+(defun tuya-bulb-on (o)
+  "bulb on (seatuya_class(3))"
+  (let ((rv (%tuya-bulb-on o)))
+    rv))
+
+(cffi:defcfun ("tuya_bulb_off" %tuya-bulb-off) :int
+  (o :pointer))
+
+(defun tuya-bulb-off (o)
+  "bulb off (seatuya_class(3))"
+  (let ((rv (%tuya-bulb-off o)))
+    rv))
+
+(cffi:defcfun ("tuya_bulb_set_brightness" %tuya-bulb-set-brightness) :int
+  (o :pointer)
+  (pct :int))
+
+(defun tuya-bulb-set-brightness (o pct)
+  "bulb set brightness (seatuya_class(3))"
+  (let ((rv (%tuya-bulb-set-brightness o pct)))
+    rv))
+
+(cffi:defcfun ("tuya_bulb_set_color_temp" %tuya-bulb-set-color-temp) :int
+  (o :pointer)
+  (pct :int))
+
+(defun tuya-bulb-set-color-temp (o pct)
+  "bulb set color temp (seatuya_class(3))"
+  (let ((rv (%tuya-bulb-set-color-temp o pct)))
+    rv))
+
+(cffi:defcfun ("tuya_outlet_on" %tuya-outlet-on) :int
+  (o :pointer))
+
+(defun tuya-outlet-on (o)
+  "outlet on (seatuya_class(3))"
+  (let ((rv (%tuya-outlet-on o)))
+    rv))
+
+(cffi:defcfun ("tuya_outlet_off" %tuya-outlet-off) :int
+  (o :pointer))
+
+(defun tuya-outlet-off (o)
+  "outlet off (seatuya_class(3))"
+  (let ((rv (%tuya-outlet-off o)))
+    rv))
+
+(cffi:defcfun ("tuya_outlet_power_w" %tuya-outlet-power-w) :double
+  (o :pointer))
+
+(defun tuya-outlet-power-w (o)
+  "outlet power w (seatuya_class(3))"
+  (let ((rv (%tuya-outlet-power-w o)))
+    rv))
+
+(cffi:defcfun ("tuya_outlet_energy_kwh" %tuya-outlet-energy-kwh) :double
+  (o :pointer))
+
+(defun tuya-outlet-energy-kwh (o)
+  "outlet energy kwh (seatuya_class(3))"
+  (let ((rv (%tuya-outlet-energy-kwh o)))
+    rv))
+
+(cffi:defcfun ("tuya_cover_open" %tuya-cover-open) :int
+  (o :pointer))
+
+(defun tuya-cover-open (o)
+  "cover open (seatuya_class(3))"
+  (let ((rv (%tuya-cover-open o)))
+    rv))
+
+(cffi:defcfun ("tuya_cover_close" %tuya-cover-close) :int
+  (o :pointer))
+
+(defun tuya-cover-close (o)
+  "cover close (seatuya_class(3))"
+  (let ((rv (%tuya-cover-close o)))
+    rv))
+
+(cffi:defcfun ("tuya_cover_stop" %tuya-cover-stop) :int
+  (o :pointer))
+
+(defun tuya-cover-stop (o)
+  "cover stop (seatuya_class(3))"
+  (let ((rv (%tuya-cover-stop o)))
+    rv))
+
+(cffi:defcfun ("tuya_cover_set_position" %tuya-cover-set-position) :int
+  (o :pointer)
+  (pct :int))
+
+(defun tuya-cover-set-position (o pct)
+  "cover set position (seatuya_class(3))"
+  (let ((rv (%tuya-cover-set-position o pct)))
+    rv))
+
+(cffi:defcfun ("tuya_cover_get_position" %tuya-cover-get-position) :int
+  (o :pointer))
+
+(defun tuya-cover-get-position (o)
+  "cover get position (seatuya_class(3))"
+  (let ((rv (%tuya-cover-get-position o)))
+    rv))
+
+(cffi:defcfun ("tuya_fan_on" %tuya-fan-on) :int
+  (o :pointer))
+
+(defun tuya-fan-on (o)
+  "fan on (seatuya_class(3))"
+  (let ((rv (%tuya-fan-on o)))
+    rv))
+
+(cffi:defcfun ("tuya_fan_off" %tuya-fan-off) :int
+  (o :pointer))
+
+(defun tuya-fan-off (o)
+  "fan off (seatuya_class(3))"
+  (let ((rv (%tuya-fan-off o)))
+    rv))
+
+(cffi:defcfun ("tuya_fan_set_speed" %tuya-fan-set-speed) :int
+  (o :pointer)
+  (pct :int))
+
+(defun tuya-fan-set-speed (o pct)
+  "fan set speed (seatuya_class(3))"
+  (let ((rv (%tuya-fan-set-speed o pct)))
+    rv))
+
+(cffi:defcfun ("tuya_fan_set_preset" %tuya-fan-set-preset) :int
+  (o :pointer)
+  (preset :pointer))
+
+(defun tuya-fan-set-preset (o preset)
+  "fan set preset (seatuya_class(3))"
+  (with-cstr (s-preset preset)
+    (let ((rv (%tuya-fan-set-preset o s-preset)))
+      rv)))
+
+(cffi:defcfun ("tuya_humidifier_on" %tuya-humidifier-on) :int
+  (o :pointer))
+
+(defun tuya-humidifier-on (o)
+  "humidifier on (seatuya_class(3))"
+  (let ((rv (%tuya-humidifier-on o)))
+    rv))
+
+(cffi:defcfun ("tuya_humidifier_off" %tuya-humidifier-off) :int
+  (o :pointer))
+
+(defun tuya-humidifier-off (o)
+  "humidifier off (seatuya_class(3))"
+  (let ((rv (%tuya-humidifier-off o)))
+    rv))
+
+(cffi:defcfun ("tuya_humidifier_set_target" %tuya-humidifier-set-target) :int
+  (o :pointer)
+  (rh :int))
+
+(defun tuya-humidifier-set-target (o rh)
+  "humidifier set target (seatuya_class(3))"
+  (let ((rv (%tuya-humidifier-set-target o rh)))
+    rv))
+
+(cffi:defcfun ("tuya_humidifier_set_mode" %tuya-humidifier-set-mode) :int
+  (o :pointer)
+  (mode :pointer))
+
+(defun tuya-humidifier-set-mode (o mode)
+  "humidifier set mode (seatuya_class(3))"
+  (with-cstr (s-mode mode)
+    (let ((rv (%tuya-humidifier-set-mode o s-mode)))
+      rv)))
+
+(cffi:defcfun ("tuya_vacuum_start" %tuya-vacuum-start) :int
+  (o :pointer))
+
+(defun tuya-vacuum-start (o)
+  "vacuum start (seatuya_class(3))"
+  (let ((rv (%tuya-vacuum-start o)))
+    rv))
+
+(cffi:defcfun ("tuya_vacuum_stop" %tuya-vacuum-stop) :int
+  (o :pointer))
+
+(defun tuya-vacuum-stop (o)
+  "vacuum stop (seatuya_class(3))"
+  (let ((rv (%tuya-vacuum-stop o)))
+    rv))
+
+(cffi:defcfun ("tuya_vacuum_return_to_base" %tuya-vacuum-return-to-base) :int
+  (o :pointer))
+
+(defun tuya-vacuum-return-to-base (o)
+  "vacuum return to base (seatuya_class(3))"
+  (let ((rv (%tuya-vacuum-return-to-base o)))
+    rv))
+
+(cffi:defcfun ("tuya_lock_unlock" %tuya-lock-unlock) :int
+  (o :pointer))
+
+(defun tuya-lock-unlock (o)
+  "lock unlock (seatuya_class(3))"
+  (let ((rv (%tuya-lock-unlock o)))
+    rv))
+
+(cffi:defcfun ("tuya_lock_is_locked" %tuya-lock-is-locked) :int
+  (o :pointer))
+
+(defun tuya-lock-is-locked (o)
+  "lock is locked (seatuya_class(3))"
+  (let ((rv (%tuya-lock-is-locked o)))
+    rv))
+
+(cffi:defcfun ("tuya_water_heater_on" %tuya-water-heater-on) :int
+  (o :pointer))
+
+(defun tuya-water-heater-on (o)
+  "water heater on (seatuya_class(3))"
+  (let ((rv (%tuya-water-heater-on o)))
+    rv))
+
+(cffi:defcfun ("tuya_water_heater_off" %tuya-water-heater-off) :int
+  (o :pointer))
+
+(defun tuya-water-heater-off (o)
+  "water heater off (seatuya_class(3))"
+  (let ((rv (%tuya-water-heater-off o)))
+    rv))
+
+(cffi:defcfun ("tuya_water_heater_set_temp" %tuya-water-heater-set-temp) :int
+  (o :pointer)
+  (celsius :double))
+
+(defun tuya-water-heater-set-temp (o celsius)
+  "water heater set temp (seatuya_class(3))"
+  (let ((rv (%tuya-water-heater-set-temp o celsius)))
+    rv))
+
+(cffi:defcfun ("tuya_water_heater_get_temp" %tuya-water-heater-get-temp) :double
+  (o :pointer))
+
+(defun tuya-water-heater-get-temp (o)
+  "water heater get temp (seatuya_class(3))"
+  (let ((rv (%tuya-water-heater-get-temp o)))
+    rv))
+
+(cffi:defcfun ("tuya_valve_open" %tuya-valve-open) :int
+  (o :pointer))
+
+(defun tuya-valve-open (o)
+  "valve open (seatuya_class(3))"
+  (let ((rv (%tuya-valve-open o)))
+    rv))
+
+(cffi:defcfun ("tuya_valve_close" %tuya-valve-close) :int
+  (o :pointer))
+
+(defun tuya-valve-close (o)
+  "valve close (seatuya_class(3))"
+  (let ((rv (%tuya-valve-close o)))
+    rv))
+
+(cffi:defcfun ("tuya_siren_on" %tuya-siren-on) :int
+  (o :pointer))
+
+(defun tuya-siren-on (o)
+  "siren on (seatuya_class(3))"
+  (let ((rv (%tuya-siren-on o)))
+    rv))
+
+(cffi:defcfun ("tuya_siren_off" %tuya-siren-off) :int
+  (o :pointer))
+
+(defun tuya-siren-off (o)
+  "siren off (seatuya_class(3))"
+  (let ((rv (%tuya-siren-off o)))
+    rv))
+
+(cffi:defcfun ("tuya_siren_set_volume" %tuya-siren-set-volume) :int
+  (o :pointer)
+  (pct :int))
+
+(defun tuya-siren-set-volume (o pct)
+  "siren set volume (seatuya_class(3))"
+  (let ((rv (%tuya-siren-set-volume o pct)))
+    rv))
+
+(cffi:defcfun ("tuya_siren_set_tone" %tuya-siren-set-tone) :int
+  (o :pointer)
+  (tone :pointer))
+
+(defun tuya-siren-set-tone (o tone)
+  "siren set tone (seatuya_class(3))"
+  (with-cstr (s-tone tone)
+    (let ((rv (%tuya-siren-set-tone o s-tone)))
+      rv)))

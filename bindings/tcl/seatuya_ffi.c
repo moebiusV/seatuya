@@ -2168,6 +2168,1030 @@ cmd_tuya_prop_set_bool(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *con
 	return TCL_OK;
 }
 
+/* ---- Device classes ---- */
+
+/* tuya_obj_open -- an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) */
+static int
+cmd_tuya_obj_open(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	tuya_obj_t *c_out = NULL;
+	int rv = tuya_obj_open(c_dev, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, name_of(interp, "tuya_obj_t", c_out));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_obj_free -- free the handle */
+static int
+cmd_tuya_obj_free(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 1);
+	if (!e_o)
+		return TCL_ERROR;
+	if (e_o->p)
+		tuya_obj_free(e_o->p);
+	forget(interp, objv[1]);
+	return TCL_OK;
+}
+
+/* tuya_obj_role_dp -- obj role dp (seatuya_class(3)) */
+static int
+cmd_tuya_obj_role_dp(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o role");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_role = str_of(objv[2]);
+	int rv = tuya_obj_role_dp(c_o, c_role);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_obj_has_role -- obj has role (seatuya_class(3)) */
+static int
+cmd_tuya_obj_has_role(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o role");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_role = str_of(objv[2]);
+	int rv = tuya_obj_has_role(c_o, c_role);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_is -- is (seatuya_class(3)) */
+static int
+cmd_tuya_is(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o stem");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_stem = str_of(objv[2]);
+	int rv = tuya_is(c_o, c_stem);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_obj_get_num -- obj get num (seatuya_class(3)) */
+static int
+cmd_tuya_obj_get_num(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o role");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_role = str_of(objv[2]);
+	double rv = tuya_obj_get_num(c_o, c_role);
+	Tcl_SetObjResult(interp, Tcl_NewDoubleObj(rv));
+	return TCL_OK;
+}
+
+/* tuya_obj_get_bool -- obj get bool (seatuya_class(3)) */
+static int
+cmd_tuya_obj_get_bool(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o role");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_role = str_of(objv[2]);
+	int rv = tuya_obj_get_bool(c_o, c_role);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_switchable_on -- switchable on (seatuya_class(3)) */
+static int
+cmd_tuya_switchable_on(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_switchable_on(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_switchable_off -- switchable off (seatuya_class(3)) */
+static int
+cmd_tuya_switchable_off(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_switchable_off(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_switchable_toggle -- switchable toggle (seatuya_class(3)) */
+static int
+cmd_tuya_switchable_toggle(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_switchable_toggle(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_switchable_is_on -- switchable is on (seatuya_class(3)) */
+static int
+cmd_tuya_switchable_is_on(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_switchable_is_on(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_dimmable_set_percent -- dimmable set percent (seatuya_class(3)) */
+static int
+cmd_tuya_dimmable_set_percent(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o pct");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int i_pct;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_pct) != TCL_OK)
+		return TCL_ERROR;
+	int c_pct = (int)i_pct;
+	int rv = tuya_dimmable_set_percent(c_o, c_pct);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_dimmable_get_percent -- dimmable get percent (seatuya_class(3)) */
+static int
+cmd_tuya_dimmable_get_percent(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_dimmable_get_percent(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_mode_set -- mode set (seatuya_class(3)) */
+static int
+cmd_tuya_mode_set(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o role mode");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_role = str_of(objv[2]);
+	const char *c_mode = str_of(objv[3]);
+	int rv = tuya_mode_set(c_o, c_role, c_mode);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_climate_set_temp -- climate set temp (seatuya_class(3)) */
+static int
+cmd_tuya_climate_set_temp(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o celsius");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	double c_celsius;
+	if (Tcl_GetDoubleFromObj(interp, objv[2], &c_celsius) != TCL_OK)
+		return TCL_ERROR;
+	int rv = tuya_climate_set_temp(c_o, c_celsius);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_climate_get_temp -- climate get temp (seatuya_class(3)) */
+static int
+cmd_tuya_climate_get_temp(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	double rv = tuya_climate_get_temp(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewDoubleObj(rv));
+	return TCL_OK;
+}
+
+/* tuya_climate_set_mode -- climate set mode (seatuya_class(3)) */
+static int
+cmd_tuya_climate_set_mode(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o mode");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_mode = str_of(objv[2]);
+	int rv = tuya_climate_set_mode(c_o, c_mode);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_climate_set_preset -- climate set preset (seatuya_class(3)) */
+static int
+cmd_tuya_climate_set_preset(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o preset");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_preset = str_of(objv[2]);
+	int rv = tuya_climate_set_preset(c_o, c_preset);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_bulb_on -- bulb on (seatuya_class(3)) */
+static int
+cmd_tuya_bulb_on(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_bulb_on(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_bulb_off -- bulb off (seatuya_class(3)) */
+static int
+cmd_tuya_bulb_off(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_bulb_off(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_bulb_set_brightness -- bulb set brightness (seatuya_class(3)) */
+static int
+cmd_tuya_bulb_set_brightness(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o pct");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int i_pct;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_pct) != TCL_OK)
+		return TCL_ERROR;
+	int c_pct = (int)i_pct;
+	int rv = tuya_bulb_set_brightness(c_o, c_pct);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_bulb_set_color_temp -- bulb set color temp (seatuya_class(3)) */
+static int
+cmd_tuya_bulb_set_color_temp(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o pct");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int i_pct;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_pct) != TCL_OK)
+		return TCL_ERROR;
+	int c_pct = (int)i_pct;
+	int rv = tuya_bulb_set_color_temp(c_o, c_pct);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_outlet_on -- outlet on (seatuya_class(3)) */
+static int
+cmd_tuya_outlet_on(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_outlet_on(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_outlet_off -- outlet off (seatuya_class(3)) */
+static int
+cmd_tuya_outlet_off(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_outlet_off(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_outlet_power_w -- outlet power w (seatuya_class(3)) */
+static int
+cmd_tuya_outlet_power_w(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	double rv = tuya_outlet_power_w(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewDoubleObj(rv));
+	return TCL_OK;
+}
+
+/* tuya_outlet_energy_kwh -- outlet energy kwh (seatuya_class(3)) */
+static int
+cmd_tuya_outlet_energy_kwh(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	double rv = tuya_outlet_energy_kwh(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewDoubleObj(rv));
+	return TCL_OK;
+}
+
+/* tuya_cover_open -- cover open (seatuya_class(3)) */
+static int
+cmd_tuya_cover_open(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_cover_open(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_cover_close -- cover close (seatuya_class(3)) */
+static int
+cmd_tuya_cover_close(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_cover_close(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_cover_stop -- cover stop (seatuya_class(3)) */
+static int
+cmd_tuya_cover_stop(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_cover_stop(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_cover_set_position -- cover set position (seatuya_class(3)) */
+static int
+cmd_tuya_cover_set_position(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o pct");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int i_pct;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_pct) != TCL_OK)
+		return TCL_ERROR;
+	int c_pct = (int)i_pct;
+	int rv = tuya_cover_set_position(c_o, c_pct);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_cover_get_position -- cover get position (seatuya_class(3)) */
+static int
+cmd_tuya_cover_get_position(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_cover_get_position(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_fan_on -- fan on (seatuya_class(3)) */
+static int
+cmd_tuya_fan_on(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_fan_on(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_fan_off -- fan off (seatuya_class(3)) */
+static int
+cmd_tuya_fan_off(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_fan_off(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_fan_set_speed -- fan set speed (seatuya_class(3)) */
+static int
+cmd_tuya_fan_set_speed(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o pct");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int i_pct;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_pct) != TCL_OK)
+		return TCL_ERROR;
+	int c_pct = (int)i_pct;
+	int rv = tuya_fan_set_speed(c_o, c_pct);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_fan_set_preset -- fan set preset (seatuya_class(3)) */
+static int
+cmd_tuya_fan_set_preset(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o preset");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_preset = str_of(objv[2]);
+	int rv = tuya_fan_set_preset(c_o, c_preset);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_humidifier_on -- humidifier on (seatuya_class(3)) */
+static int
+cmd_tuya_humidifier_on(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_humidifier_on(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_humidifier_off -- humidifier off (seatuya_class(3)) */
+static int
+cmd_tuya_humidifier_off(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_humidifier_off(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_humidifier_set_target -- humidifier set target (seatuya_class(3)) */
+static int
+cmd_tuya_humidifier_set_target(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o rh");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int i_rh;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_rh) != TCL_OK)
+		return TCL_ERROR;
+	int c_rh = (int)i_rh;
+	int rv = tuya_humidifier_set_target(c_o, c_rh);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_humidifier_set_mode -- humidifier set mode (seatuya_class(3)) */
+static int
+cmd_tuya_humidifier_set_mode(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o mode");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_mode = str_of(objv[2]);
+	int rv = tuya_humidifier_set_mode(c_o, c_mode);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_vacuum_start -- vacuum start (seatuya_class(3)) */
+static int
+cmd_tuya_vacuum_start(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_vacuum_start(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_vacuum_stop -- vacuum stop (seatuya_class(3)) */
+static int
+cmd_tuya_vacuum_stop(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_vacuum_stop(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_vacuum_return_to_base -- vacuum return to base (seatuya_class(3)) */
+static int
+cmd_tuya_vacuum_return_to_base(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_vacuum_return_to_base(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_lock_unlock -- lock unlock (seatuya_class(3)) */
+static int
+cmd_tuya_lock_unlock(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_lock_unlock(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_lock_is_locked -- lock is locked (seatuya_class(3)) */
+static int
+cmd_tuya_lock_is_locked(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_lock_is_locked(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_water_heater_on -- water heater on (seatuya_class(3)) */
+static int
+cmd_tuya_water_heater_on(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_water_heater_on(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_water_heater_off -- water heater off (seatuya_class(3)) */
+static int
+cmd_tuya_water_heater_off(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_water_heater_off(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_water_heater_set_temp -- water heater set temp (seatuya_class(3)) */
+static int
+cmd_tuya_water_heater_set_temp(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o celsius");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	double c_celsius;
+	if (Tcl_GetDoubleFromObj(interp, objv[2], &c_celsius) != TCL_OK)
+		return TCL_ERROR;
+	int rv = tuya_water_heater_set_temp(c_o, c_celsius);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_water_heater_get_temp -- water heater get temp (seatuya_class(3)) */
+static int
+cmd_tuya_water_heater_get_temp(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	double rv = tuya_water_heater_get_temp(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewDoubleObj(rv));
+	return TCL_OK;
+}
+
+/* tuya_valve_open -- valve open (seatuya_class(3)) */
+static int
+cmd_tuya_valve_open(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_valve_open(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_valve_close -- valve close (seatuya_class(3)) */
+static int
+cmd_tuya_valve_close(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_valve_close(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_siren_on -- siren on (seatuya_class(3)) */
+static int
+cmd_tuya_siren_on(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_siren_on(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_siren_off -- siren off (seatuya_class(3)) */
+static int
+cmd_tuya_siren_off(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int rv = tuya_siren_off(c_o);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_siren_set_volume -- siren set volume (seatuya_class(3)) */
+static int
+cmd_tuya_siren_set_volume(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o pct");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	int i_pct;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_pct) != TCL_OK)
+		return TCL_ERROR;
+	int c_pct = (int)i_pct;
+	int rv = tuya_siren_set_volume(c_o, c_pct);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_siren_set_tone -- siren set tone (seatuya_class(3)) */
+static int
+cmd_tuya_siren_set_tone(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "o tone");
+		return TCL_ERROR;
+	}
+	struct entry *e_o = entry_of(interp, objv[1], "tuya_obj_t", 0);
+	if (!e_o)
+		return TCL_ERROR;
+	tuya_obj_t *c_o = e_o->p;
+	const char *c_tone = str_of(objv[2]);
+	int rv = tuya_siren_set_tone(c_o, c_tone);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
 /* the interpreter is deleted: its handles are freed, then the table */
 static void
 table_free(ClientData cd, Tcl_Interp *interp)
@@ -2183,6 +3207,8 @@ table_free(ClientData cd, Tcl_Interp *interp)
 			tuya_free(e->p);
 		if (e->p && strcmp(e->type, "tuya_conf_t") == 0)
 			tuya_conf_free(e->p);
+		if (e->p && strcmp(e->type, "tuya_obj_t") == 0)
+			tuya_obj_free(e->p);
 		if (e->cb)
 			Tcl_DecrRefCount(e->cb);
 		ckfree((char *)e);
@@ -2386,5 +3412,59 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_set_int", cmd_tuya_prop_set_int, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_set_float", cmd_tuya_prop_set_float, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_set_bool", cmd_tuya_prop_set_bool, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_obj_open", cmd_tuya_obj_open, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_obj_free", cmd_tuya_obj_free, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_obj_role_dp", cmd_tuya_obj_role_dp, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_obj_has_role", cmd_tuya_obj_has_role, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_is", cmd_tuya_is, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_obj_get_num", cmd_tuya_obj_get_num, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_obj_get_bool", cmd_tuya_obj_get_bool, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_switchable_on", cmd_tuya_switchable_on, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_switchable_off", cmd_tuya_switchable_off, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_switchable_toggle", cmd_tuya_switchable_toggle, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_switchable_is_on", cmd_tuya_switchable_is_on, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_dimmable_set_percent", cmd_tuya_dimmable_set_percent, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_dimmable_get_percent", cmd_tuya_dimmable_get_percent, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_mode_set", cmd_tuya_mode_set, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_climate_set_temp", cmd_tuya_climate_set_temp, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_climate_get_temp", cmd_tuya_climate_get_temp, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_climate_set_mode", cmd_tuya_climate_set_mode, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_climate_set_preset", cmd_tuya_climate_set_preset, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_bulb_on", cmd_tuya_bulb_on, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_bulb_off", cmd_tuya_bulb_off, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_bulb_set_brightness", cmd_tuya_bulb_set_brightness, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_bulb_set_color_temp", cmd_tuya_bulb_set_color_temp, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_outlet_on", cmd_tuya_outlet_on, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_outlet_off", cmd_tuya_outlet_off, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_outlet_power_w", cmd_tuya_outlet_power_w, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_outlet_energy_kwh", cmd_tuya_outlet_energy_kwh, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cover_open", cmd_tuya_cover_open, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cover_close", cmd_tuya_cover_close, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cover_stop", cmd_tuya_cover_stop, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cover_set_position", cmd_tuya_cover_set_position, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cover_get_position", cmd_tuya_cover_get_position, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_fan_on", cmd_tuya_fan_on, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_fan_off", cmd_tuya_fan_off, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_fan_set_speed", cmd_tuya_fan_set_speed, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_fan_set_preset", cmd_tuya_fan_set_preset, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_humidifier_on", cmd_tuya_humidifier_on, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_humidifier_off", cmd_tuya_humidifier_off, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_humidifier_set_target", cmd_tuya_humidifier_set_target, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_humidifier_set_mode", cmd_tuya_humidifier_set_mode, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_vacuum_start", cmd_tuya_vacuum_start, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_vacuum_stop", cmd_tuya_vacuum_stop, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_vacuum_return_to_base", cmd_tuya_vacuum_return_to_base, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_lock_unlock", cmd_tuya_lock_unlock, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_lock_is_locked", cmd_tuya_lock_is_locked, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_water_heater_on", cmd_tuya_water_heater_on, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_water_heater_off", cmd_tuya_water_heater_off, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_water_heater_set_temp", cmd_tuya_water_heater_set_temp, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_water_heater_get_temp", cmd_tuya_water_heater_get_temp, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_valve_open", cmd_tuya_valve_open, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_valve_close", cmd_tuya_valve_close, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_siren_on", cmd_tuya_siren_on, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_siren_off", cmd_tuya_siren_off, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_siren_set_volume", cmd_tuya_siren_set_volume, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_siren_set_tone", cmd_tuya_siren_set_tone, NULL, NULL);
 	return Tcl_PkgProvide(interp, "seatuya_ffi", tuya_version());
 }

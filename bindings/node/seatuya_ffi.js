@@ -44,6 +44,8 @@ koffi.opaque('tuya_device_t');
 
 koffi.opaque('tuya_conf_t');
 
+koffi.opaque('tuya_obj_t');
+
 // enum tuya_err
 const TUYA_OK = 0;
 const TUYA_ERR_INVAL = -1;
@@ -1072,6 +1074,440 @@ function tuya_prop_set_bool(dev, ent, prop, value) {
   return r;
 }
 
+// ---- Device classes ----
+
+c.tuya_obj_open = lib.func('int tuya_obj_open(tuya_device_t *, _Out_ tuya_obj_t **)');
+
+/** an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) */
+function tuya_obj_open(dev) {
+  const _out = [null];
+  let r = c.tuya_obj_open(dev, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_obj_free = lib.func('void tuya_obj_free(tuya_obj_t *)');
+
+/** free the handle */
+function tuya_obj_free(o) {
+  c.tuya_obj_free(o);
+}
+
+c.tuya_obj_role_dp = lib.func('int tuya_obj_role_dp(const tuya_obj_t *, const char *)');
+
+/** obj role dp (seatuya_class(3)) */
+function tuya_obj_role_dp(o, role) {
+  let r = c.tuya_obj_role_dp(o, role);
+  return r;
+}
+
+c.tuya_obj_has_role = lib.func('int tuya_obj_has_role(const tuya_obj_t *, const char *)');
+
+/** obj has role (seatuya_class(3)) */
+function tuya_obj_has_role(o, role) {
+  let r = c.tuya_obj_has_role(o, role);
+  return r;
+}
+
+c.tuya_is = lib.func('int tuya_is(const tuya_obj_t *, const char *)');
+
+/** is (seatuya_class(3)) */
+function tuya_is(o, stem) {
+  let r = c.tuya_is(o, stem);
+  return r;
+}
+
+c.tuya_obj_get_num = lib.func('double tuya_obj_get_num(tuya_obj_t *, const char *)');
+
+/** obj get num (seatuya_class(3)) */
+function tuya_obj_get_num(o, role) {
+  let r = c.tuya_obj_get_num(o, role);
+  return r;
+}
+
+c.tuya_obj_get_bool = lib.func('int tuya_obj_get_bool(tuya_obj_t *, const char *)');
+
+/** obj get bool (seatuya_class(3)) */
+function tuya_obj_get_bool(o, role) {
+  let r = c.tuya_obj_get_bool(o, role);
+  return r;
+}
+
+c.tuya_switchable_on = lib.func('int tuya_switchable_on(tuya_obj_t *)');
+
+/** switchable on (seatuya_class(3)) */
+function tuya_switchable_on(o) {
+  let r = c.tuya_switchable_on(o);
+  return r;
+}
+
+c.tuya_switchable_off = lib.func('int tuya_switchable_off(tuya_obj_t *)');
+
+/** switchable off (seatuya_class(3)) */
+function tuya_switchable_off(o) {
+  let r = c.tuya_switchable_off(o);
+  return r;
+}
+
+c.tuya_switchable_toggle = lib.func('int tuya_switchable_toggle(tuya_obj_t *)');
+
+/** switchable toggle (seatuya_class(3)) */
+function tuya_switchable_toggle(o) {
+  let r = c.tuya_switchable_toggle(o);
+  return r;
+}
+
+c.tuya_switchable_is_on = lib.func('int tuya_switchable_is_on(tuya_obj_t *)');
+
+/** switchable is on (seatuya_class(3)) */
+function tuya_switchable_is_on(o) {
+  let r = c.tuya_switchable_is_on(o);
+  return r;
+}
+
+c.tuya_dimmable_set_percent = lib.func('int tuya_dimmable_set_percent(tuya_obj_t *, int)');
+
+/** dimmable set percent (seatuya_class(3)) */
+function tuya_dimmable_set_percent(o, pct) {
+  let r = c.tuya_dimmable_set_percent(o, pct);
+  return r;
+}
+
+c.tuya_dimmable_get_percent = lib.func('int tuya_dimmable_get_percent(tuya_obj_t *)');
+
+/** dimmable get percent (seatuya_class(3)) */
+function tuya_dimmable_get_percent(o) {
+  let r = c.tuya_dimmable_get_percent(o);
+  return r;
+}
+
+c.tuya_mode_set = lib.func('int tuya_mode_set(tuya_obj_t *, const char *, const char *)');
+
+/** mode set (seatuya_class(3)) */
+function tuya_mode_set(o, role, mode) {
+  let r = c.tuya_mode_set(o, role, mode);
+  return r;
+}
+
+c.tuya_climate_set_temp = lib.func('int tuya_climate_set_temp(tuya_obj_t *, double)');
+
+/** climate set temp (seatuya_class(3)) */
+function tuya_climate_set_temp(o, celsius) {
+  let r = c.tuya_climate_set_temp(o, celsius);
+  return r;
+}
+
+c.tuya_climate_get_temp = lib.func('double tuya_climate_get_temp(tuya_obj_t *)');
+
+/** climate get temp (seatuya_class(3)) */
+function tuya_climate_get_temp(o) {
+  let r = c.tuya_climate_get_temp(o);
+  return r;
+}
+
+c.tuya_climate_set_mode = lib.func('int tuya_climate_set_mode(tuya_obj_t *, const char *)');
+
+/** climate set mode (seatuya_class(3)) */
+function tuya_climate_set_mode(o, mode) {
+  let r = c.tuya_climate_set_mode(o, mode);
+  return r;
+}
+
+c.tuya_climate_set_preset = lib.func('int tuya_climate_set_preset(tuya_obj_t *, const char *)');
+
+/** climate set preset (seatuya_class(3)) */
+function tuya_climate_set_preset(o, preset) {
+  let r = c.tuya_climate_set_preset(o, preset);
+  return r;
+}
+
+c.tuya_bulb_on = lib.func('int tuya_bulb_on(tuya_obj_t *)');
+
+/** bulb on (seatuya_class(3)) */
+function tuya_bulb_on(o) {
+  let r = c.tuya_bulb_on(o);
+  return r;
+}
+
+c.tuya_bulb_off = lib.func('int tuya_bulb_off(tuya_obj_t *)');
+
+/** bulb off (seatuya_class(3)) */
+function tuya_bulb_off(o) {
+  let r = c.tuya_bulb_off(o);
+  return r;
+}
+
+c.tuya_bulb_set_brightness = lib.func('int tuya_bulb_set_brightness(tuya_obj_t *, int)');
+
+/** bulb set brightness (seatuya_class(3)) */
+function tuya_bulb_set_brightness(o, pct) {
+  let r = c.tuya_bulb_set_brightness(o, pct);
+  return r;
+}
+
+c.tuya_bulb_set_color_temp = lib.func('int tuya_bulb_set_color_temp(tuya_obj_t *, int)');
+
+/** bulb set color temp (seatuya_class(3)) */
+function tuya_bulb_set_color_temp(o, pct) {
+  let r = c.tuya_bulb_set_color_temp(o, pct);
+  return r;
+}
+
+c.tuya_outlet_on = lib.func('int tuya_outlet_on(tuya_obj_t *)');
+
+/** outlet on (seatuya_class(3)) */
+function tuya_outlet_on(o) {
+  let r = c.tuya_outlet_on(o);
+  return r;
+}
+
+c.tuya_outlet_off = lib.func('int tuya_outlet_off(tuya_obj_t *)');
+
+/** outlet off (seatuya_class(3)) */
+function tuya_outlet_off(o) {
+  let r = c.tuya_outlet_off(o);
+  return r;
+}
+
+c.tuya_outlet_power_w = lib.func('double tuya_outlet_power_w(tuya_obj_t *)');
+
+/** outlet power w (seatuya_class(3)) */
+function tuya_outlet_power_w(o) {
+  let r = c.tuya_outlet_power_w(o);
+  return r;
+}
+
+c.tuya_outlet_energy_kwh = lib.func('double tuya_outlet_energy_kwh(tuya_obj_t *)');
+
+/** outlet energy kwh (seatuya_class(3)) */
+function tuya_outlet_energy_kwh(o) {
+  let r = c.tuya_outlet_energy_kwh(o);
+  return r;
+}
+
+c.tuya_cover_open = lib.func('int tuya_cover_open(tuya_obj_t *)');
+
+/** cover open (seatuya_class(3)) */
+function tuya_cover_open(o) {
+  let r = c.tuya_cover_open(o);
+  return r;
+}
+
+c.tuya_cover_close = lib.func('int tuya_cover_close(tuya_obj_t *)');
+
+/** cover close (seatuya_class(3)) */
+function tuya_cover_close(o) {
+  let r = c.tuya_cover_close(o);
+  return r;
+}
+
+c.tuya_cover_stop = lib.func('int tuya_cover_stop(tuya_obj_t *)');
+
+/** cover stop (seatuya_class(3)) */
+function tuya_cover_stop(o) {
+  let r = c.tuya_cover_stop(o);
+  return r;
+}
+
+c.tuya_cover_set_position = lib.func('int tuya_cover_set_position(tuya_obj_t *, int)');
+
+/** cover set position (seatuya_class(3)) */
+function tuya_cover_set_position(o, pct) {
+  let r = c.tuya_cover_set_position(o, pct);
+  return r;
+}
+
+c.tuya_cover_get_position = lib.func('int tuya_cover_get_position(tuya_obj_t *)');
+
+/** cover get position (seatuya_class(3)) */
+function tuya_cover_get_position(o) {
+  let r = c.tuya_cover_get_position(o);
+  return r;
+}
+
+c.tuya_fan_on = lib.func('int tuya_fan_on(tuya_obj_t *)');
+
+/** fan on (seatuya_class(3)) */
+function tuya_fan_on(o) {
+  let r = c.tuya_fan_on(o);
+  return r;
+}
+
+c.tuya_fan_off = lib.func('int tuya_fan_off(tuya_obj_t *)');
+
+/** fan off (seatuya_class(3)) */
+function tuya_fan_off(o) {
+  let r = c.tuya_fan_off(o);
+  return r;
+}
+
+c.tuya_fan_set_speed = lib.func('int tuya_fan_set_speed(tuya_obj_t *, int)');
+
+/** fan set speed (seatuya_class(3)) */
+function tuya_fan_set_speed(o, pct) {
+  let r = c.tuya_fan_set_speed(o, pct);
+  return r;
+}
+
+c.tuya_fan_set_preset = lib.func('int tuya_fan_set_preset(tuya_obj_t *, const char *)');
+
+/** fan set preset (seatuya_class(3)) */
+function tuya_fan_set_preset(o, preset) {
+  let r = c.tuya_fan_set_preset(o, preset);
+  return r;
+}
+
+c.tuya_humidifier_on = lib.func('int tuya_humidifier_on(tuya_obj_t *)');
+
+/** humidifier on (seatuya_class(3)) */
+function tuya_humidifier_on(o) {
+  let r = c.tuya_humidifier_on(o);
+  return r;
+}
+
+c.tuya_humidifier_off = lib.func('int tuya_humidifier_off(tuya_obj_t *)');
+
+/** humidifier off (seatuya_class(3)) */
+function tuya_humidifier_off(o) {
+  let r = c.tuya_humidifier_off(o);
+  return r;
+}
+
+c.tuya_humidifier_set_target = lib.func('int tuya_humidifier_set_target(tuya_obj_t *, int)');
+
+/** humidifier set target (seatuya_class(3)) */
+function tuya_humidifier_set_target(o, rh) {
+  let r = c.tuya_humidifier_set_target(o, rh);
+  return r;
+}
+
+c.tuya_humidifier_set_mode = lib.func('int tuya_humidifier_set_mode(tuya_obj_t *, const char *)');
+
+/** humidifier set mode (seatuya_class(3)) */
+function tuya_humidifier_set_mode(o, mode) {
+  let r = c.tuya_humidifier_set_mode(o, mode);
+  return r;
+}
+
+c.tuya_vacuum_start = lib.func('int tuya_vacuum_start(tuya_obj_t *)');
+
+/** vacuum start (seatuya_class(3)) */
+function tuya_vacuum_start(o) {
+  let r = c.tuya_vacuum_start(o);
+  return r;
+}
+
+c.tuya_vacuum_stop = lib.func('int tuya_vacuum_stop(tuya_obj_t *)');
+
+/** vacuum stop (seatuya_class(3)) */
+function tuya_vacuum_stop(o) {
+  let r = c.tuya_vacuum_stop(o);
+  return r;
+}
+
+c.tuya_vacuum_return_to_base = lib.func('int tuya_vacuum_return_to_base(tuya_obj_t *)');
+
+/** vacuum return to base (seatuya_class(3)) */
+function tuya_vacuum_return_to_base(o) {
+  let r = c.tuya_vacuum_return_to_base(o);
+  return r;
+}
+
+c.tuya_lock_unlock = lib.func('int tuya_lock_unlock(tuya_obj_t *)');
+
+/** lock unlock (seatuya_class(3)) */
+function tuya_lock_unlock(o) {
+  let r = c.tuya_lock_unlock(o);
+  return r;
+}
+
+c.tuya_lock_is_locked = lib.func('int tuya_lock_is_locked(tuya_obj_t *)');
+
+/** lock is locked (seatuya_class(3)) */
+function tuya_lock_is_locked(o) {
+  let r = c.tuya_lock_is_locked(o);
+  return r;
+}
+
+c.tuya_water_heater_on = lib.func('int tuya_water_heater_on(tuya_obj_t *)');
+
+/** water heater on (seatuya_class(3)) */
+function tuya_water_heater_on(o) {
+  let r = c.tuya_water_heater_on(o);
+  return r;
+}
+
+c.tuya_water_heater_off = lib.func('int tuya_water_heater_off(tuya_obj_t *)');
+
+/** water heater off (seatuya_class(3)) */
+function tuya_water_heater_off(o) {
+  let r = c.tuya_water_heater_off(o);
+  return r;
+}
+
+c.tuya_water_heater_set_temp = lib.func('int tuya_water_heater_set_temp(tuya_obj_t *, double)');
+
+/** water heater set temp (seatuya_class(3)) */
+function tuya_water_heater_set_temp(o, celsius) {
+  let r = c.tuya_water_heater_set_temp(o, celsius);
+  return r;
+}
+
+c.tuya_water_heater_get_temp = lib.func('double tuya_water_heater_get_temp(tuya_obj_t *)');
+
+/** water heater get temp (seatuya_class(3)) */
+function tuya_water_heater_get_temp(o) {
+  let r = c.tuya_water_heater_get_temp(o);
+  return r;
+}
+
+c.tuya_valve_open = lib.func('int tuya_valve_open(tuya_obj_t *)');
+
+/** valve open (seatuya_class(3)) */
+function tuya_valve_open(o) {
+  let r = c.tuya_valve_open(o);
+  return r;
+}
+
+c.tuya_valve_close = lib.func('int tuya_valve_close(tuya_obj_t *)');
+
+/** valve close (seatuya_class(3)) */
+function tuya_valve_close(o) {
+  let r = c.tuya_valve_close(o);
+  return r;
+}
+
+c.tuya_siren_on = lib.func('int tuya_siren_on(tuya_obj_t *)');
+
+/** siren on (seatuya_class(3)) */
+function tuya_siren_on(o) {
+  let r = c.tuya_siren_on(o);
+  return r;
+}
+
+c.tuya_siren_off = lib.func('int tuya_siren_off(tuya_obj_t *)');
+
+/** siren off (seatuya_class(3)) */
+function tuya_siren_off(o) {
+  let r = c.tuya_siren_off(o);
+  return r;
+}
+
+c.tuya_siren_set_volume = lib.func('int tuya_siren_set_volume(tuya_obj_t *, int)');
+
+/** siren set volume (seatuya_class(3)) */
+function tuya_siren_set_volume(o, pct) {
+  let r = c.tuya_siren_set_volume(o, pct);
+  return r;
+}
+
+c.tuya_siren_set_tone = lib.func('int tuya_siren_set_tone(tuya_obj_t *, const char *)');
+
+/** siren set tone (seatuya_class(3)) */
+function tuya_siren_set_tone(o, tone) {
+  let r = c.tuya_siren_set_tone(o, tone);
+  return r;
+}
+
 module.exports = {
   koffi,
   lib,
@@ -1264,4 +1700,58 @@ module.exports = {
   tuya_prop_set_int,
   tuya_prop_set_float,
   tuya_prop_set_bool,
+  tuya_obj_open,
+  tuya_obj_free,
+  tuya_obj_role_dp,
+  tuya_obj_has_role,
+  tuya_is,
+  tuya_obj_get_num,
+  tuya_obj_get_bool,
+  tuya_switchable_on,
+  tuya_switchable_off,
+  tuya_switchable_toggle,
+  tuya_switchable_is_on,
+  tuya_dimmable_set_percent,
+  tuya_dimmable_get_percent,
+  tuya_mode_set,
+  tuya_climate_set_temp,
+  tuya_climate_get_temp,
+  tuya_climate_set_mode,
+  tuya_climate_set_preset,
+  tuya_bulb_on,
+  tuya_bulb_off,
+  tuya_bulb_set_brightness,
+  tuya_bulb_set_color_temp,
+  tuya_outlet_on,
+  tuya_outlet_off,
+  tuya_outlet_power_w,
+  tuya_outlet_energy_kwh,
+  tuya_cover_open,
+  tuya_cover_close,
+  tuya_cover_stop,
+  tuya_cover_set_position,
+  tuya_cover_get_position,
+  tuya_fan_on,
+  tuya_fan_off,
+  tuya_fan_set_speed,
+  tuya_fan_set_preset,
+  tuya_humidifier_on,
+  tuya_humidifier_off,
+  tuya_humidifier_set_target,
+  tuya_humidifier_set_mode,
+  tuya_vacuum_start,
+  tuya_vacuum_stop,
+  tuya_vacuum_return_to_base,
+  tuya_lock_unlock,
+  tuya_lock_is_locked,
+  tuya_water_heater_on,
+  tuya_water_heater_off,
+  tuya_water_heater_set_temp,
+  tuya_water_heater_get_temp,
+  tuya_valve_open,
+  tuya_valve_close,
+  tuya_siren_on,
+  tuya_siren_off,
+  tuya_siren_set_volume,
+  tuya_siren_set_tone,
 };

@@ -1183,4 +1183,493 @@ sub tuya_prop_set_bool {
     return ($r);
 }
 
+# ---- Device classes ----
+
+$ffi->attach([tuya_obj_open => 'c_tuya_obj_open'] => ['opaque', 'opaque*'] => 'sint32');
+
+# an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+sub tuya_obj_open {
+    my ($dev) = @_;
+    my $_out;
+    my $r = c_tuya_obj_open($dev, \$_out);
+    return ($r, $_out);
+}
+
+$ffi->attach([tuya_obj_free => 'c_tuya_obj_free'] => ['opaque'] => 'void');
+
+# free the handle
+sub tuya_obj_free {
+    my ($o) = @_;
+    c_tuya_obj_free($o);
+    return;
+}
+
+$ffi->attach([tuya_obj_role_dp => 'c_tuya_obj_role_dp'] => ['opaque', 'string'] => 'sint32');
+
+# obj role dp (seatuya_class(3))
+sub tuya_obj_role_dp {
+    my ($o, $role) = @_;
+    my $r = c_tuya_obj_role_dp($o, $role);
+    return ($r);
+}
+
+$ffi->attach([tuya_obj_has_role => 'c_tuya_obj_has_role'] => ['opaque', 'string'] => 'sint32');
+
+# obj has role (seatuya_class(3))
+sub tuya_obj_has_role {
+    my ($o, $role) = @_;
+    my $r = c_tuya_obj_has_role($o, $role);
+    return ($r);
+}
+
+$ffi->attach([tuya_is => 'c_tuya_is'] => ['opaque', 'string'] => 'sint32');
+
+# is (seatuya_class(3))
+sub tuya_is {
+    my ($o, $stem) = @_;
+    my $r = c_tuya_is($o, $stem);
+    return ($r);
+}
+
+$ffi->attach([tuya_obj_get_num => 'c_tuya_obj_get_num'] => ['opaque', 'string'] => 'double');
+
+# obj get num (seatuya_class(3))
+sub tuya_obj_get_num {
+    my ($o, $role) = @_;
+    my $r = c_tuya_obj_get_num($o, $role);
+    return ($r);
+}
+
+$ffi->attach([tuya_obj_get_bool => 'c_tuya_obj_get_bool'] => ['opaque', 'string'] => 'sint32');
+
+# obj get bool (seatuya_class(3))
+sub tuya_obj_get_bool {
+    my ($o, $role) = @_;
+    my $r = c_tuya_obj_get_bool($o, $role);
+    return ($r);
+}
+
+$ffi->attach([tuya_switchable_on => 'c_tuya_switchable_on'] => ['opaque'] => 'sint32');
+
+# switchable on (seatuya_class(3))
+sub tuya_switchable_on {
+    my ($o) = @_;
+    my $r = c_tuya_switchable_on($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_switchable_off => 'c_tuya_switchable_off'] => ['opaque'] => 'sint32');
+
+# switchable off (seatuya_class(3))
+sub tuya_switchable_off {
+    my ($o) = @_;
+    my $r = c_tuya_switchable_off($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_switchable_toggle => 'c_tuya_switchable_toggle'] => ['opaque'] => 'sint32');
+
+# switchable toggle (seatuya_class(3))
+sub tuya_switchable_toggle {
+    my ($o) = @_;
+    my $r = c_tuya_switchable_toggle($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_switchable_is_on => 'c_tuya_switchable_is_on'] => ['opaque'] => 'sint32');
+
+# switchable is on (seatuya_class(3))
+sub tuya_switchable_is_on {
+    my ($o) = @_;
+    my $r = c_tuya_switchable_is_on($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_dimmable_set_percent => 'c_tuya_dimmable_set_percent'] => ['opaque', 'sint32'] => 'sint32');
+
+# dimmable set percent (seatuya_class(3))
+sub tuya_dimmable_set_percent {
+    my ($o, $pct) = @_;
+    my $r = c_tuya_dimmable_set_percent($o, $pct);
+    return ($r);
+}
+
+$ffi->attach([tuya_dimmable_get_percent => 'c_tuya_dimmable_get_percent'] => ['opaque'] => 'sint32');
+
+# dimmable get percent (seatuya_class(3))
+sub tuya_dimmable_get_percent {
+    my ($o) = @_;
+    my $r = c_tuya_dimmable_get_percent($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_mode_set => 'c_tuya_mode_set'] => ['opaque', 'string', 'string'] => 'sint32');
+
+# mode set (seatuya_class(3))
+sub tuya_mode_set {
+    my ($o, $role, $mode) = @_;
+    my $r = c_tuya_mode_set($o, $role, $mode);
+    return ($r);
+}
+
+$ffi->attach([tuya_climate_set_temp => 'c_tuya_climate_set_temp'] => ['opaque', 'double'] => 'sint32');
+
+# climate set temp (seatuya_class(3))
+sub tuya_climate_set_temp {
+    my ($o, $celsius) = @_;
+    my $r = c_tuya_climate_set_temp($o, $celsius);
+    return ($r);
+}
+
+$ffi->attach([tuya_climate_get_temp => 'c_tuya_climate_get_temp'] => ['opaque'] => 'double');
+
+# climate get temp (seatuya_class(3))
+sub tuya_climate_get_temp {
+    my ($o) = @_;
+    my $r = c_tuya_climate_get_temp($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_climate_set_mode => 'c_tuya_climate_set_mode'] => ['opaque', 'string'] => 'sint32');
+
+# climate set mode (seatuya_class(3))
+sub tuya_climate_set_mode {
+    my ($o, $mode) = @_;
+    my $r = c_tuya_climate_set_mode($o, $mode);
+    return ($r);
+}
+
+$ffi->attach([tuya_climate_set_preset => 'c_tuya_climate_set_preset'] => ['opaque', 'string'] => 'sint32');
+
+# climate set preset (seatuya_class(3))
+sub tuya_climate_set_preset {
+    my ($o, $preset) = @_;
+    my $r = c_tuya_climate_set_preset($o, $preset);
+    return ($r);
+}
+
+$ffi->attach([tuya_bulb_on => 'c_tuya_bulb_on'] => ['opaque'] => 'sint32');
+
+# bulb on (seatuya_class(3))
+sub tuya_bulb_on {
+    my ($o) = @_;
+    my $r = c_tuya_bulb_on($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_bulb_off => 'c_tuya_bulb_off'] => ['opaque'] => 'sint32');
+
+# bulb off (seatuya_class(3))
+sub tuya_bulb_off {
+    my ($o) = @_;
+    my $r = c_tuya_bulb_off($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_bulb_set_brightness => 'c_tuya_bulb_set_brightness'] => ['opaque', 'sint32'] => 'sint32');
+
+# bulb set brightness (seatuya_class(3))
+sub tuya_bulb_set_brightness {
+    my ($o, $pct) = @_;
+    my $r = c_tuya_bulb_set_brightness($o, $pct);
+    return ($r);
+}
+
+$ffi->attach([tuya_bulb_set_color_temp => 'c_tuya_bulb_set_color_temp'] => ['opaque', 'sint32'] => 'sint32');
+
+# bulb set color temp (seatuya_class(3))
+sub tuya_bulb_set_color_temp {
+    my ($o, $pct) = @_;
+    my $r = c_tuya_bulb_set_color_temp($o, $pct);
+    return ($r);
+}
+
+$ffi->attach([tuya_outlet_on => 'c_tuya_outlet_on'] => ['opaque'] => 'sint32');
+
+# outlet on (seatuya_class(3))
+sub tuya_outlet_on {
+    my ($o) = @_;
+    my $r = c_tuya_outlet_on($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_outlet_off => 'c_tuya_outlet_off'] => ['opaque'] => 'sint32');
+
+# outlet off (seatuya_class(3))
+sub tuya_outlet_off {
+    my ($o) = @_;
+    my $r = c_tuya_outlet_off($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_outlet_power_w => 'c_tuya_outlet_power_w'] => ['opaque'] => 'double');
+
+# outlet power w (seatuya_class(3))
+sub tuya_outlet_power_w {
+    my ($o) = @_;
+    my $r = c_tuya_outlet_power_w($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_outlet_energy_kwh => 'c_tuya_outlet_energy_kwh'] => ['opaque'] => 'double');
+
+# outlet energy kwh (seatuya_class(3))
+sub tuya_outlet_energy_kwh {
+    my ($o) = @_;
+    my $r = c_tuya_outlet_energy_kwh($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_cover_open => 'c_tuya_cover_open'] => ['opaque'] => 'sint32');
+
+# cover open (seatuya_class(3))
+sub tuya_cover_open {
+    my ($o) = @_;
+    my $r = c_tuya_cover_open($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_cover_close => 'c_tuya_cover_close'] => ['opaque'] => 'sint32');
+
+# cover close (seatuya_class(3))
+sub tuya_cover_close {
+    my ($o) = @_;
+    my $r = c_tuya_cover_close($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_cover_stop => 'c_tuya_cover_stop'] => ['opaque'] => 'sint32');
+
+# cover stop (seatuya_class(3))
+sub tuya_cover_stop {
+    my ($o) = @_;
+    my $r = c_tuya_cover_stop($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_cover_set_position => 'c_tuya_cover_set_position'] => ['opaque', 'sint32'] => 'sint32');
+
+# cover set position (seatuya_class(3))
+sub tuya_cover_set_position {
+    my ($o, $pct) = @_;
+    my $r = c_tuya_cover_set_position($o, $pct);
+    return ($r);
+}
+
+$ffi->attach([tuya_cover_get_position => 'c_tuya_cover_get_position'] => ['opaque'] => 'sint32');
+
+# cover get position (seatuya_class(3))
+sub tuya_cover_get_position {
+    my ($o) = @_;
+    my $r = c_tuya_cover_get_position($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_fan_on => 'c_tuya_fan_on'] => ['opaque'] => 'sint32');
+
+# fan on (seatuya_class(3))
+sub tuya_fan_on {
+    my ($o) = @_;
+    my $r = c_tuya_fan_on($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_fan_off => 'c_tuya_fan_off'] => ['opaque'] => 'sint32');
+
+# fan off (seatuya_class(3))
+sub tuya_fan_off {
+    my ($o) = @_;
+    my $r = c_tuya_fan_off($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_fan_set_speed => 'c_tuya_fan_set_speed'] => ['opaque', 'sint32'] => 'sint32');
+
+# fan set speed (seatuya_class(3))
+sub tuya_fan_set_speed {
+    my ($o, $pct) = @_;
+    my $r = c_tuya_fan_set_speed($o, $pct);
+    return ($r);
+}
+
+$ffi->attach([tuya_fan_set_preset => 'c_tuya_fan_set_preset'] => ['opaque', 'string'] => 'sint32');
+
+# fan set preset (seatuya_class(3))
+sub tuya_fan_set_preset {
+    my ($o, $preset) = @_;
+    my $r = c_tuya_fan_set_preset($o, $preset);
+    return ($r);
+}
+
+$ffi->attach([tuya_humidifier_on => 'c_tuya_humidifier_on'] => ['opaque'] => 'sint32');
+
+# humidifier on (seatuya_class(3))
+sub tuya_humidifier_on {
+    my ($o) = @_;
+    my $r = c_tuya_humidifier_on($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_humidifier_off => 'c_tuya_humidifier_off'] => ['opaque'] => 'sint32');
+
+# humidifier off (seatuya_class(3))
+sub tuya_humidifier_off {
+    my ($o) = @_;
+    my $r = c_tuya_humidifier_off($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_humidifier_set_target => 'c_tuya_humidifier_set_target'] => ['opaque', 'sint32'] => 'sint32');
+
+# humidifier set target (seatuya_class(3))
+sub tuya_humidifier_set_target {
+    my ($o, $rh) = @_;
+    my $r = c_tuya_humidifier_set_target($o, $rh);
+    return ($r);
+}
+
+$ffi->attach([tuya_humidifier_set_mode => 'c_tuya_humidifier_set_mode'] => ['opaque', 'string'] => 'sint32');
+
+# humidifier set mode (seatuya_class(3))
+sub tuya_humidifier_set_mode {
+    my ($o, $mode) = @_;
+    my $r = c_tuya_humidifier_set_mode($o, $mode);
+    return ($r);
+}
+
+$ffi->attach([tuya_vacuum_start => 'c_tuya_vacuum_start'] => ['opaque'] => 'sint32');
+
+# vacuum start (seatuya_class(3))
+sub tuya_vacuum_start {
+    my ($o) = @_;
+    my $r = c_tuya_vacuum_start($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_vacuum_stop => 'c_tuya_vacuum_stop'] => ['opaque'] => 'sint32');
+
+# vacuum stop (seatuya_class(3))
+sub tuya_vacuum_stop {
+    my ($o) = @_;
+    my $r = c_tuya_vacuum_stop($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_vacuum_return_to_base => 'c_tuya_vacuum_return_to_base'] => ['opaque'] => 'sint32');
+
+# vacuum return to base (seatuya_class(3))
+sub tuya_vacuum_return_to_base {
+    my ($o) = @_;
+    my $r = c_tuya_vacuum_return_to_base($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_lock_unlock => 'c_tuya_lock_unlock'] => ['opaque'] => 'sint32');
+
+# lock unlock (seatuya_class(3))
+sub tuya_lock_unlock {
+    my ($o) = @_;
+    my $r = c_tuya_lock_unlock($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_lock_is_locked => 'c_tuya_lock_is_locked'] => ['opaque'] => 'sint32');
+
+# lock is locked (seatuya_class(3))
+sub tuya_lock_is_locked {
+    my ($o) = @_;
+    my $r = c_tuya_lock_is_locked($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_water_heater_on => 'c_tuya_water_heater_on'] => ['opaque'] => 'sint32');
+
+# water heater on (seatuya_class(3))
+sub tuya_water_heater_on {
+    my ($o) = @_;
+    my $r = c_tuya_water_heater_on($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_water_heater_off => 'c_tuya_water_heater_off'] => ['opaque'] => 'sint32');
+
+# water heater off (seatuya_class(3))
+sub tuya_water_heater_off {
+    my ($o) = @_;
+    my $r = c_tuya_water_heater_off($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_water_heater_set_temp => 'c_tuya_water_heater_set_temp'] => ['opaque', 'double'] => 'sint32');
+
+# water heater set temp (seatuya_class(3))
+sub tuya_water_heater_set_temp {
+    my ($o, $celsius) = @_;
+    my $r = c_tuya_water_heater_set_temp($o, $celsius);
+    return ($r);
+}
+
+$ffi->attach([tuya_water_heater_get_temp => 'c_tuya_water_heater_get_temp'] => ['opaque'] => 'double');
+
+# water heater get temp (seatuya_class(3))
+sub tuya_water_heater_get_temp {
+    my ($o) = @_;
+    my $r = c_tuya_water_heater_get_temp($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_valve_open => 'c_tuya_valve_open'] => ['opaque'] => 'sint32');
+
+# valve open (seatuya_class(3))
+sub tuya_valve_open {
+    my ($o) = @_;
+    my $r = c_tuya_valve_open($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_valve_close => 'c_tuya_valve_close'] => ['opaque'] => 'sint32');
+
+# valve close (seatuya_class(3))
+sub tuya_valve_close {
+    my ($o) = @_;
+    my $r = c_tuya_valve_close($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_siren_on => 'c_tuya_siren_on'] => ['opaque'] => 'sint32');
+
+# siren on (seatuya_class(3))
+sub tuya_siren_on {
+    my ($o) = @_;
+    my $r = c_tuya_siren_on($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_siren_off => 'c_tuya_siren_off'] => ['opaque'] => 'sint32');
+
+# siren off (seatuya_class(3))
+sub tuya_siren_off {
+    my ($o) = @_;
+    my $r = c_tuya_siren_off($o);
+    return ($r);
+}
+
+$ffi->attach([tuya_siren_set_volume => 'c_tuya_siren_set_volume'] => ['opaque', 'sint32'] => 'sint32');
+
+# siren set volume (seatuya_class(3))
+sub tuya_siren_set_volume {
+    my ($o, $pct) = @_;
+    my $r = c_tuya_siren_set_volume($o, $pct);
+    return ($r);
+}
+
+$ffi->attach([tuya_siren_set_tone => 'c_tuya_siren_set_tone'] => ['opaque', 'string'] => 'sint32');
+
+# siren set tone (seatuya_class(3))
+sub tuya_siren_set_tone {
+    my ($o, $tone) = @_;
+    my $r = c_tuya_siren_set_tone($o, $tone);
+    return ($r);
+}
+
 1;

@@ -123,6 +123,61 @@ int tuya_prop_bool(tuya_device_t *dev, const char *ent, const char *prop);
 int tuya_prop_set_int(tuya_device_t *dev, const char *ent, const char *prop, int32_t value);
 int tuya_prop_set_float(tuya_device_t *dev, const char *ent, const char *prop, double value);
 int tuya_prop_set_bool(tuya_device_t *dev, const char *ent, const char *prop, int value);
+typedef struct tuya_obj tuya_obj_t;
+int tuya_obj_open(tuya_device_t *dev, tuya_obj_t **out);
+void tuya_obj_free(tuya_obj_t *o);
+int tuya_obj_role_dp(const tuya_obj_t *o, const char *role);
+int tuya_obj_has_role(const tuya_obj_t *o, const char *role);
+int tuya_is(const tuya_obj_t *o, const char *stem);
+double tuya_obj_get_num(tuya_obj_t *o, const char *role);
+int tuya_obj_get_bool(tuya_obj_t *o, const char *role);
+int tuya_switchable_on(tuya_obj_t *o);
+int tuya_switchable_off(tuya_obj_t *o);
+int tuya_switchable_toggle(tuya_obj_t *o);
+int tuya_switchable_is_on(tuya_obj_t *o);
+int tuya_dimmable_set_percent(tuya_obj_t *o, int pct);
+int tuya_dimmable_get_percent(tuya_obj_t *o);
+int tuya_mode_set(tuya_obj_t *o, const char *role, const char *mode);
+int tuya_climate_set_temp(tuya_obj_t *o, double celsius);
+double tuya_climate_get_temp(tuya_obj_t *o);
+int tuya_climate_set_mode(tuya_obj_t *o, const char *mode);
+int tuya_climate_set_preset(tuya_obj_t *o, const char *preset);
+int tuya_bulb_on(tuya_obj_t *o);
+int tuya_bulb_off(tuya_obj_t *o);
+int tuya_bulb_set_brightness(tuya_obj_t *o, int pct);
+int tuya_bulb_set_color_temp(tuya_obj_t *o, int pct);
+int tuya_outlet_on(tuya_obj_t *o);
+int tuya_outlet_off(tuya_obj_t *o);
+double tuya_outlet_power_w(tuya_obj_t *o);
+double tuya_outlet_energy_kwh(tuya_obj_t *o);
+int tuya_cover_open(tuya_obj_t *o);
+int tuya_cover_close(tuya_obj_t *o);
+int tuya_cover_stop(tuya_obj_t *o);
+int tuya_cover_set_position(tuya_obj_t *o, int pct);
+int tuya_cover_get_position(tuya_obj_t *o);
+int tuya_fan_on(tuya_obj_t *o);
+int tuya_fan_off(tuya_obj_t *o);
+int tuya_fan_set_speed(tuya_obj_t *o, int pct);
+int tuya_fan_set_preset(tuya_obj_t *o, const char *preset);
+int tuya_humidifier_on(tuya_obj_t *o);
+int tuya_humidifier_off(tuya_obj_t *o);
+int tuya_humidifier_set_target(tuya_obj_t *o, int rh);
+int tuya_humidifier_set_mode(tuya_obj_t *o, const char *mode);
+int tuya_vacuum_start(tuya_obj_t *o);
+int tuya_vacuum_stop(tuya_obj_t *o);
+int tuya_vacuum_return_to_base(tuya_obj_t *o);
+int tuya_lock_unlock(tuya_obj_t *o);
+int tuya_lock_is_locked(tuya_obj_t *o);
+int tuya_water_heater_on(tuya_obj_t *o);
+int tuya_water_heater_off(tuya_obj_t *o);
+int tuya_water_heater_set_temp(tuya_obj_t *o, double celsius);
+double tuya_water_heater_get_temp(tuya_obj_t *o);
+int tuya_valve_open(tuya_obj_t *o);
+int tuya_valve_close(tuya_obj_t *o);
+int tuya_siren_on(tuya_obj_t *o);
+int tuya_siren_off(tuya_obj_t *o);
+int tuya_siren_set_volume(tuya_obj_t *o, int pct);
+int tuya_siren_set_tone(tuya_obj_t *o, const char *tone);
 ]]
 
 local F = {}
@@ -995,6 +1050,332 @@ end
 -- set a property to 0 or 1, by the rules of the model
 function F.tuya_prop_set_bool(dev, ent, prop, value)
   local r = C.tuya_prop_set_bool(dev, ent, prop, value)
+  return r
+end
+
+-- ---- Device classes ----
+
+-- an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+function F.tuya_obj_open(dev)
+  local _out = ffi.new("tuya_obj_t *[1]")
+  local r = C.tuya_obj_open(dev, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- free the handle
+function F.tuya_obj_free(o)
+  C.tuya_obj_free(o)
+end
+
+-- obj role dp (seatuya_class(3))
+function F.tuya_obj_role_dp(o, role)
+  local r = C.tuya_obj_role_dp(o, role)
+  return r
+end
+
+-- obj has role (seatuya_class(3))
+function F.tuya_obj_has_role(o, role)
+  local r = C.tuya_obj_has_role(o, role)
+  return r
+end
+
+-- is (seatuya_class(3))
+function F.tuya_is(o, stem)
+  local r = C.tuya_is(o, stem)
+  return r
+end
+
+-- obj get num (seatuya_class(3))
+function F.tuya_obj_get_num(o, role)
+  local r = C.tuya_obj_get_num(o, role)
+  return r
+end
+
+-- obj get bool (seatuya_class(3))
+function F.tuya_obj_get_bool(o, role)
+  local r = C.tuya_obj_get_bool(o, role)
+  return r
+end
+
+-- switchable on (seatuya_class(3))
+function F.tuya_switchable_on(o)
+  local r = C.tuya_switchable_on(o)
+  return r
+end
+
+-- switchable off (seatuya_class(3))
+function F.tuya_switchable_off(o)
+  local r = C.tuya_switchable_off(o)
+  return r
+end
+
+-- switchable toggle (seatuya_class(3))
+function F.tuya_switchable_toggle(o)
+  local r = C.tuya_switchable_toggle(o)
+  return r
+end
+
+-- switchable is on (seatuya_class(3))
+function F.tuya_switchable_is_on(o)
+  local r = C.tuya_switchable_is_on(o)
+  return r
+end
+
+-- dimmable set percent (seatuya_class(3))
+function F.tuya_dimmable_set_percent(o, pct)
+  local r = C.tuya_dimmable_set_percent(o, pct)
+  return r
+end
+
+-- dimmable get percent (seatuya_class(3))
+function F.tuya_dimmable_get_percent(o)
+  local r = C.tuya_dimmable_get_percent(o)
+  return r
+end
+
+-- mode set (seatuya_class(3))
+function F.tuya_mode_set(o, role, mode)
+  local r = C.tuya_mode_set(o, role, mode)
+  return r
+end
+
+-- climate set temp (seatuya_class(3))
+function F.tuya_climate_set_temp(o, celsius)
+  local r = C.tuya_climate_set_temp(o, celsius)
+  return r
+end
+
+-- climate get temp (seatuya_class(3))
+function F.tuya_climate_get_temp(o)
+  local r = C.tuya_climate_get_temp(o)
+  return r
+end
+
+-- climate set mode (seatuya_class(3))
+function F.tuya_climate_set_mode(o, mode)
+  local r = C.tuya_climate_set_mode(o, mode)
+  return r
+end
+
+-- climate set preset (seatuya_class(3))
+function F.tuya_climate_set_preset(o, preset)
+  local r = C.tuya_climate_set_preset(o, preset)
+  return r
+end
+
+-- bulb on (seatuya_class(3))
+function F.tuya_bulb_on(o)
+  local r = C.tuya_bulb_on(o)
+  return r
+end
+
+-- bulb off (seatuya_class(3))
+function F.tuya_bulb_off(o)
+  local r = C.tuya_bulb_off(o)
+  return r
+end
+
+-- bulb set brightness (seatuya_class(3))
+function F.tuya_bulb_set_brightness(o, pct)
+  local r = C.tuya_bulb_set_brightness(o, pct)
+  return r
+end
+
+-- bulb set color temp (seatuya_class(3))
+function F.tuya_bulb_set_color_temp(o, pct)
+  local r = C.tuya_bulb_set_color_temp(o, pct)
+  return r
+end
+
+-- outlet on (seatuya_class(3))
+function F.tuya_outlet_on(o)
+  local r = C.tuya_outlet_on(o)
+  return r
+end
+
+-- outlet off (seatuya_class(3))
+function F.tuya_outlet_off(o)
+  local r = C.tuya_outlet_off(o)
+  return r
+end
+
+-- outlet power w (seatuya_class(3))
+function F.tuya_outlet_power_w(o)
+  local r = C.tuya_outlet_power_w(o)
+  return r
+end
+
+-- outlet energy kwh (seatuya_class(3))
+function F.tuya_outlet_energy_kwh(o)
+  local r = C.tuya_outlet_energy_kwh(o)
+  return r
+end
+
+-- cover open (seatuya_class(3))
+function F.tuya_cover_open(o)
+  local r = C.tuya_cover_open(o)
+  return r
+end
+
+-- cover close (seatuya_class(3))
+function F.tuya_cover_close(o)
+  local r = C.tuya_cover_close(o)
+  return r
+end
+
+-- cover stop (seatuya_class(3))
+function F.tuya_cover_stop(o)
+  local r = C.tuya_cover_stop(o)
+  return r
+end
+
+-- cover set position (seatuya_class(3))
+function F.tuya_cover_set_position(o, pct)
+  local r = C.tuya_cover_set_position(o, pct)
+  return r
+end
+
+-- cover get position (seatuya_class(3))
+function F.tuya_cover_get_position(o)
+  local r = C.tuya_cover_get_position(o)
+  return r
+end
+
+-- fan on (seatuya_class(3))
+function F.tuya_fan_on(o)
+  local r = C.tuya_fan_on(o)
+  return r
+end
+
+-- fan off (seatuya_class(3))
+function F.tuya_fan_off(o)
+  local r = C.tuya_fan_off(o)
+  return r
+end
+
+-- fan set speed (seatuya_class(3))
+function F.tuya_fan_set_speed(o, pct)
+  local r = C.tuya_fan_set_speed(o, pct)
+  return r
+end
+
+-- fan set preset (seatuya_class(3))
+function F.tuya_fan_set_preset(o, preset)
+  local r = C.tuya_fan_set_preset(o, preset)
+  return r
+end
+
+-- humidifier on (seatuya_class(3))
+function F.tuya_humidifier_on(o)
+  local r = C.tuya_humidifier_on(o)
+  return r
+end
+
+-- humidifier off (seatuya_class(3))
+function F.tuya_humidifier_off(o)
+  local r = C.tuya_humidifier_off(o)
+  return r
+end
+
+-- humidifier set target (seatuya_class(3))
+function F.tuya_humidifier_set_target(o, rh)
+  local r = C.tuya_humidifier_set_target(o, rh)
+  return r
+end
+
+-- humidifier set mode (seatuya_class(3))
+function F.tuya_humidifier_set_mode(o, mode)
+  local r = C.tuya_humidifier_set_mode(o, mode)
+  return r
+end
+
+-- vacuum start (seatuya_class(3))
+function F.tuya_vacuum_start(o)
+  local r = C.tuya_vacuum_start(o)
+  return r
+end
+
+-- vacuum stop (seatuya_class(3))
+function F.tuya_vacuum_stop(o)
+  local r = C.tuya_vacuum_stop(o)
+  return r
+end
+
+-- vacuum return to base (seatuya_class(3))
+function F.tuya_vacuum_return_to_base(o)
+  local r = C.tuya_vacuum_return_to_base(o)
+  return r
+end
+
+-- lock unlock (seatuya_class(3))
+function F.tuya_lock_unlock(o)
+  local r = C.tuya_lock_unlock(o)
+  return r
+end
+
+-- lock is locked (seatuya_class(3))
+function F.tuya_lock_is_locked(o)
+  local r = C.tuya_lock_is_locked(o)
+  return r
+end
+
+-- water heater on (seatuya_class(3))
+function F.tuya_water_heater_on(o)
+  local r = C.tuya_water_heater_on(o)
+  return r
+end
+
+-- water heater off (seatuya_class(3))
+function F.tuya_water_heater_off(o)
+  local r = C.tuya_water_heater_off(o)
+  return r
+end
+
+-- water heater set temp (seatuya_class(3))
+function F.tuya_water_heater_set_temp(o, celsius)
+  local r = C.tuya_water_heater_set_temp(o, celsius)
+  return r
+end
+
+-- water heater get temp (seatuya_class(3))
+function F.tuya_water_heater_get_temp(o)
+  local r = C.tuya_water_heater_get_temp(o)
+  return r
+end
+
+-- valve open (seatuya_class(3))
+function F.tuya_valve_open(o)
+  local r = C.tuya_valve_open(o)
+  return r
+end
+
+-- valve close (seatuya_class(3))
+function F.tuya_valve_close(o)
+  local r = C.tuya_valve_close(o)
+  return r
+end
+
+-- siren on (seatuya_class(3))
+function F.tuya_siren_on(o)
+  local r = C.tuya_siren_on(o)
+  return r
+end
+
+-- siren off (seatuya_class(3))
+function F.tuya_siren_off(o)
+  local r = C.tuya_siren_off(o)
+  return r
+end
+
+-- siren set volume (seatuya_class(3))
+function F.tuya_siren_set_volume(o, pct)
+  local r = C.tuya_siren_set_volume(o, pct)
+  return r
+end
+
+-- siren set tone (seatuya_class(3))
+function F.tuya_siren_set_tone(o, tone)
+  local r = C.tuya_siren_set_tone(o, tone)
   return r
 end
 

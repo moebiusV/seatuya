@@ -702,6 +702,352 @@ impl Drop for ConfHandle {
     fn drop(&mut self) { unsafe { sys::tuya_conf_free(self.p.as_ptr()) } }
 }
 
+/// tuya_obj_t: owns the C handle and frees it when dropped.  One thread at a
+/// time: it is neither Send nor Sync.
+pub struct ObjHandle {
+    p: NonNull<sys::tuya_obj_t>,
+}
+
+impl ObjHandle {
+    fn from_raw(p: NonNull<sys::tuya_obj_t>) -> Self {
+        ObjHandle {
+            p,
+        }
+    }
+
+    /// The raw pointer, for seatuya::sys's calls.  It belongs to this handle:
+    /// using it after the handle is dropped, on two threads, or to free what
+    /// the handle keeps is the caller's to answer for.
+    pub fn as_ptr(&self) -> *mut sys::tuya_obj_t { self.p.as_ptr() }
+
+    /// an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+    pub fn open(dev: &DeviceHandle) -> Opened<Self> {
+        let mut o_out: *mut sys::tuya_obj_t = ptr::null_mut();
+        let rc = unsafe { sys::tuya_obj_open(dev.p.as_ptr(), &mut o_out) };
+        let h = NonNull::new(o_out).map(|p| ObjHandle::from_raw(p));
+        match (check(rc, "open"), h) {
+            (Ok(_), Some(h)) => Ok(h),
+            (Ok(_), None) => Err((StatusError::new(sys::TUYA_ERR_NOMEM, "open"), None)),
+            (Err(e), h) => Err((e, h)),
+        }
+    }
+
+    /// obj role dp (seatuya_class(3))
+    pub fn role_dp(&self, role: &str) -> Status<i32> {
+        let c_role = cstr(role)?;
+        Ok(unsafe { sys::tuya_obj_role_dp(self.p.as_ptr(), c_role.as_ptr()) })
+    }
+
+    /// obj has role (seatuya_class(3))
+    pub fn has_role(&self, role: &str) -> Status<i32> {
+        let c_role = cstr(role)?;
+        Ok(unsafe { sys::tuya_obj_has_role(self.p.as_ptr(), c_role.as_ptr()) })
+    }
+
+    /// is (seatuya_class(3))
+    pub fn is(&self, stem: &str) -> Status<i32> {
+        let c_stem = cstr(stem)?;
+        Ok(unsafe { sys::tuya_is(self.p.as_ptr(), c_stem.as_ptr()) })
+    }
+
+    /// obj get num (seatuya_class(3))
+    pub fn get_num(&self, role: &str) -> Status<f64> {
+        let c_role = cstr(role)?;
+        Ok(unsafe { sys::tuya_obj_get_num(self.p.as_ptr(), c_role.as_ptr()) })
+    }
+
+    /// obj get bool (seatuya_class(3))
+    pub fn get_bool(&self, role: &str) -> Status<i32> {
+        let c_role = cstr(role)?;
+        Ok(unsafe { sys::tuya_obj_get_bool(self.p.as_ptr(), c_role.as_ptr()) })
+    }
+
+    /// switchable on (seatuya_class(3))
+    pub fn switchable_on(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_switchable_on(self.p.as_ptr()) }, "switchable_on")?;
+        Ok(())
+    }
+
+    /// switchable off (seatuya_class(3))
+    pub fn switchable_off(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_switchable_off(self.p.as_ptr()) }, "switchable_off")?;
+        Ok(())
+    }
+
+    /// switchable toggle (seatuya_class(3))
+    pub fn switchable_toggle(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_switchable_toggle(self.p.as_ptr()) }, "switchable_toggle")?;
+        Ok(())
+    }
+
+    /// switchable is on (seatuya_class(3))
+    pub fn switchable_is_on(&self) -> i32 {
+        unsafe { sys::tuya_switchable_is_on(self.p.as_ptr()) }
+    }
+
+    /// dimmable set percent (seatuya_class(3))
+    pub fn dimmable_set_percent(&self, pct: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_dimmable_set_percent(self.p.as_ptr(), pct) }, "dimmable_set_percent")?;
+        Ok(())
+    }
+
+    /// dimmable get percent (seatuya_class(3))
+    pub fn dimmable_get_percent(&self) -> i32 {
+        unsafe { sys::tuya_dimmable_get_percent(self.p.as_ptr()) }
+    }
+
+    /// mode set (seatuya_class(3))
+    pub fn mode_set(&self, role: &str, mode: &str) -> Status<()> {
+        let c_role = cstr(role)?;
+        let c_mode = cstr(mode)?;
+        let _ = check(unsafe { sys::tuya_mode_set(self.p.as_ptr(), c_role.as_ptr(), c_mode.as_ptr()) }, "mode_set")?;
+        Ok(())
+    }
+
+    /// climate set temp (seatuya_class(3))
+    pub fn climate_set_temp(&self, celsius: f64) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_climate_set_temp(self.p.as_ptr(), celsius) }, "climate_set_temp")?;
+        Ok(())
+    }
+
+    /// climate get temp (seatuya_class(3))
+    pub fn climate_get_temp(&self) -> f64 {
+        unsafe { sys::tuya_climate_get_temp(self.p.as_ptr()) }
+    }
+
+    /// climate set mode (seatuya_class(3))
+    pub fn climate_set_mode(&self, mode: &str) -> Status<()> {
+        let c_mode = cstr(mode)?;
+        let _ = check(unsafe { sys::tuya_climate_set_mode(self.p.as_ptr(), c_mode.as_ptr()) }, "climate_set_mode")?;
+        Ok(())
+    }
+
+    /// climate set preset (seatuya_class(3))
+    pub fn climate_set_preset(&self, preset: &str) -> Status<()> {
+        let c_preset = cstr(preset)?;
+        let _ = check(unsafe { sys::tuya_climate_set_preset(self.p.as_ptr(), c_preset.as_ptr()) }, "climate_set_preset")?;
+        Ok(())
+    }
+
+    /// bulb on (seatuya_class(3))
+    pub fn bulb_on(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_bulb_on(self.p.as_ptr()) }, "bulb_on")?;
+        Ok(())
+    }
+
+    /// bulb off (seatuya_class(3))
+    pub fn bulb_off(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_bulb_off(self.p.as_ptr()) }, "bulb_off")?;
+        Ok(())
+    }
+
+    /// bulb set brightness (seatuya_class(3))
+    pub fn bulb_set_brightness(&self, pct: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_bulb_set_brightness(self.p.as_ptr(), pct) }, "bulb_set_brightness")?;
+        Ok(())
+    }
+
+    /// bulb set color temp (seatuya_class(3))
+    pub fn bulb_set_color_temp(&self, pct: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_bulb_set_color_temp(self.p.as_ptr(), pct) }, "bulb_set_color_temp")?;
+        Ok(())
+    }
+
+    /// outlet on (seatuya_class(3))
+    pub fn outlet_on(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_outlet_on(self.p.as_ptr()) }, "outlet_on")?;
+        Ok(())
+    }
+
+    /// outlet off (seatuya_class(3))
+    pub fn outlet_off(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_outlet_off(self.p.as_ptr()) }, "outlet_off")?;
+        Ok(())
+    }
+
+    /// outlet power w (seatuya_class(3))
+    pub fn outlet_power_w(&self) -> f64 {
+        unsafe { sys::tuya_outlet_power_w(self.p.as_ptr()) }
+    }
+
+    /// outlet energy kwh (seatuya_class(3))
+    pub fn outlet_energy_kwh(&self) -> f64 {
+        unsafe { sys::tuya_outlet_energy_kwh(self.p.as_ptr()) }
+    }
+
+    /// cover open (seatuya_class(3))
+    pub fn cover_open(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_cover_open(self.p.as_ptr()) }, "cover_open")?;
+        Ok(())
+    }
+
+    /// cover close (seatuya_class(3))
+    pub fn cover_close(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_cover_close(self.p.as_ptr()) }, "cover_close")?;
+        Ok(())
+    }
+
+    /// cover stop (seatuya_class(3))
+    pub fn cover_stop(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_cover_stop(self.p.as_ptr()) }, "cover_stop")?;
+        Ok(())
+    }
+
+    /// cover set position (seatuya_class(3))
+    pub fn cover_set_position(&self, pct: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_cover_set_position(self.p.as_ptr(), pct) }, "cover_set_position")?;
+        Ok(())
+    }
+
+    /// cover get position (seatuya_class(3))
+    pub fn cover_get_position(&self) -> i32 {
+        unsafe { sys::tuya_cover_get_position(self.p.as_ptr()) }
+    }
+
+    /// fan on (seatuya_class(3))
+    pub fn fan_on(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_fan_on(self.p.as_ptr()) }, "fan_on")?;
+        Ok(())
+    }
+
+    /// fan off (seatuya_class(3))
+    pub fn fan_off(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_fan_off(self.p.as_ptr()) }, "fan_off")?;
+        Ok(())
+    }
+
+    /// fan set speed (seatuya_class(3))
+    pub fn fan_set_speed(&self, pct: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_fan_set_speed(self.p.as_ptr(), pct) }, "fan_set_speed")?;
+        Ok(())
+    }
+
+    /// fan set preset (seatuya_class(3))
+    pub fn fan_set_preset(&self, preset: &str) -> Status<()> {
+        let c_preset = cstr(preset)?;
+        let _ = check(unsafe { sys::tuya_fan_set_preset(self.p.as_ptr(), c_preset.as_ptr()) }, "fan_set_preset")?;
+        Ok(())
+    }
+
+    /// humidifier on (seatuya_class(3))
+    pub fn humidifier_on(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_humidifier_on(self.p.as_ptr()) }, "humidifier_on")?;
+        Ok(())
+    }
+
+    /// humidifier off (seatuya_class(3))
+    pub fn humidifier_off(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_humidifier_off(self.p.as_ptr()) }, "humidifier_off")?;
+        Ok(())
+    }
+
+    /// humidifier set target (seatuya_class(3))
+    pub fn humidifier_set_target(&self, rh: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_humidifier_set_target(self.p.as_ptr(), rh) }, "humidifier_set_target")?;
+        Ok(())
+    }
+
+    /// humidifier set mode (seatuya_class(3))
+    pub fn humidifier_set_mode(&self, mode: &str) -> Status<()> {
+        let c_mode = cstr(mode)?;
+        let _ = check(unsafe { sys::tuya_humidifier_set_mode(self.p.as_ptr(), c_mode.as_ptr()) }, "humidifier_set_mode")?;
+        Ok(())
+    }
+
+    /// vacuum start (seatuya_class(3))
+    pub fn vacuum_start(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_vacuum_start(self.p.as_ptr()) }, "vacuum_start")?;
+        Ok(())
+    }
+
+    /// vacuum stop (seatuya_class(3))
+    pub fn vacuum_stop(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_vacuum_stop(self.p.as_ptr()) }, "vacuum_stop")?;
+        Ok(())
+    }
+
+    /// vacuum return to base (seatuya_class(3))
+    pub fn vacuum_return_to_base(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_vacuum_return_to_base(self.p.as_ptr()) }, "vacuum_return_to_base")?;
+        Ok(())
+    }
+
+    /// lock unlock (seatuya_class(3))
+    pub fn lock_unlock(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_lock_unlock(self.p.as_ptr()) }, "lock_unlock")?;
+        Ok(())
+    }
+
+    /// lock is locked (seatuya_class(3))
+    pub fn lock_is_locked(&self) -> i32 {
+        unsafe { sys::tuya_lock_is_locked(self.p.as_ptr()) }
+    }
+
+    /// water heater on (seatuya_class(3))
+    pub fn water_heater_on(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_water_heater_on(self.p.as_ptr()) }, "water_heater_on")?;
+        Ok(())
+    }
+
+    /// water heater off (seatuya_class(3))
+    pub fn water_heater_off(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_water_heater_off(self.p.as_ptr()) }, "water_heater_off")?;
+        Ok(())
+    }
+
+    /// water heater set temp (seatuya_class(3))
+    pub fn water_heater_set_temp(&self, celsius: f64) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_water_heater_set_temp(self.p.as_ptr(), celsius) }, "water_heater_set_temp")?;
+        Ok(())
+    }
+
+    /// water heater get temp (seatuya_class(3))
+    pub fn water_heater_get_temp(&self) -> f64 {
+        unsafe { sys::tuya_water_heater_get_temp(self.p.as_ptr()) }
+    }
+
+    /// valve open (seatuya_class(3))
+    pub fn valve_open(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_valve_open(self.p.as_ptr()) }, "valve_open")?;
+        Ok(())
+    }
+
+    /// valve close (seatuya_class(3))
+    pub fn valve_close(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_valve_close(self.p.as_ptr()) }, "valve_close")?;
+        Ok(())
+    }
+
+    /// siren on (seatuya_class(3))
+    pub fn siren_on(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_siren_on(self.p.as_ptr()) }, "siren_on")?;
+        Ok(())
+    }
+
+    /// siren off (seatuya_class(3))
+    pub fn siren_off(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_siren_off(self.p.as_ptr()) }, "siren_off")?;
+        Ok(())
+    }
+
+    /// siren set volume (seatuya_class(3))
+    pub fn siren_set_volume(&self, pct: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_siren_set_volume(self.p.as_ptr(), pct) }, "siren_set_volume")?;
+        Ok(())
+    }
+
+    /// siren set tone (seatuya_class(3))
+    pub fn siren_set_tone(&self, tone: &str) -> Status<()> {
+        let c_tone = cstr(tone)?;
+        let _ = check(unsafe { sys::tuya_siren_set_tone(self.p.as_ptr(), c_tone.as_ptr()) }, "siren_set_tone")?;
+        Ok(())
+    }
+}
+
+impl Drop for ObjHandle {
+    fn drop(&mut self) { unsafe { sys::tuya_obj_free(self.p.as_ptr()) } }
+}
+
 // ---- the calls that need no handle ----
 
 /// the library's version, "0.2.0"

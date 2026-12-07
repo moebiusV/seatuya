@@ -235,7 +235,7 @@ import-tuya-local: tools/tuyalocal2dev
 	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db
 .PHONY: import-tuya-local
 
-EXTRA_DIST += tests/model/test_locale.c src/class/class.c src/class/bitfield.c src/class/codec.c tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
+EXTRA_DIST += tests/model/test_locale.c tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
 	research/2026-12-03-entity src/model/catbuild.c src/model/catbuild.h src/model/catalog.c tools/gencat.c gencat.1 tests/test_catalog.c \
 	src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
 	src/model/device_kw.h src/model/hbnf_tape.h src/model/device_parse.c \
@@ -283,37 +283,26 @@ tests/test_catalog: tests/test_catalog.c libseatuya_catalog.a
 	$(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -o $@ $(srcdir)/tests/test_catalog.c libseatuya_catalog.a
 tests/test_model: tests/model/test_model.c libseatuya_catalog.a $(MODEL_LIBS)
 	$(MODEL_CC) -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_model.c libseatuya_catalog.a $(MODEL_LIBS) -lm
-# The class layer (seatuya_class.h): a program's view of a device by role, "turn on", "set the
-# temperature", over the catalogue.  C only (it passes structs and floating point, which the FFI
-# API does not); an archive beside the catalogue's, linked before it:
-#     cc prog.c -lseatuya_class -lseatuya_catalog -lseatuya -lm
+# The class layer (seatuya_class.h) is in libseatuya itself (src/class/): a program's view of a
+# device by role, "turn on", "set the temperature".  Its calls that a binding can make are in
+# api/seatuya.api (seatuya.h); the rest (those that pass a tuya_value_t or a catalogue pointer) are
+# C only and exported by src/seatuya_c.sym.  CLASS_CC builds its tests.
 CLASS_CC = $(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -I$(srcdir)/src/core
-class_class.o: src/class/class.c include/seatuya_class.h include/seatuya_catalog.h include/seatuya_codec.h
-	$(CLASS_CC) -c $(srcdir)/src/class/class.c -o $@
-class_bitfield.o: src/class/bitfield.c include/seatuya_class.h include/seatuya_catalog.h
-	$(CLASS_CC) -c $(srcdir)/src/class/bitfield.c -o $@
-class_codec.o: src/class/codec.c include/seatuya_codec.h include/seatuya_catalog.h
-	$(CLASS_CC) -c $(srcdir)/src/class/codec.c -o $@
-libseatuya_class.a: class_class.o class_bitfield.o class_codec.o
-	@$(RM) $@
-	$(AR) rc $@ class_class.o class_bitfield.o class_codec.o
-	$(RANLIB) $@
-tests/test_class: tests/class/test_class.c libseatuya_class.a libseatuya_catalog.a $(MODEL_LIBS)
-	$(CLASS_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -o $@ $(srcdir)/tests/class/test_class.c libseatuya_class.a libseatuya_catalog.a $(MODEL_LIBS) -lm
-tests/test_codec: tests/class/test_codec.c libseatuya_class.a libseatuya_catalog.a $(MODEL_LIBS)
-	$(CLASS_CC) -o $@ $(srcdir)/tests/class/test_codec.c libseatuya_class.a libseatuya_catalog.a $(MODEL_LIBS) -lm
-tests/test_bf: tests/class/test_bf.c libseatuya_class.a libseatuya_catalog.a $(MODEL_LIBS)
-	$(CLASS_CC) -o $@ $(srcdir)/tests/class/test_bf.c libseatuya_class.a libseatuya_catalog.a $(MODEL_LIBS) -lm
-check_DATA += libseatuya_catalog.a libseatuya_class.a tests/test_catalog tests/test_model tests/test_codec tests/test_bf tests/test_class
+tests/test_class: tests/class/test_class.c libseatuya_catalog.a $(MODEL_LIBS)
+	$(CLASS_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -o $@ $(srcdir)/tests/class/test_class.c libseatuya_catalog.a $(MODEL_LIBS) -lm
+tests/test_codec: tests/class/test_codec.c libseatuya_catalog.a $(MODEL_LIBS)
+	$(CLASS_CC) -o $@ $(srcdir)/tests/class/test_codec.c libseatuya_catalog.a $(MODEL_LIBS) -lm
+tests/test_bf: tests/class/test_bf.c libseatuya_catalog.a $(MODEL_LIBS)
+	$(CLASS_CC) -o $@ $(srcdir)/tests/class/test_bf.c libseatuya_catalog.a $(MODEL_LIBS) -lm
+check_DATA += libseatuya_catalog.a tests/test_catalog tests/test_model tests/test_codec tests/test_bf tests/test_class
 TESTS += tests/test_catalog tests/test_model tests/test_codec tests/test_bf tests/test_class
-all-local: libseatuya_catalog.a libseatuya_class.a
+all-local: libseatuya_catalog.a
 install-exec-local:
 	$(MKDIR_P) $(DESTDIR)$(libdir)
 	$(INSTALL_DATA) libseatuya_catalog.a $(DESTDIR)$(libdir)/libseatuya_catalog.a
-	$(INSTALL_DATA) libseatuya_class.a $(DESTDIR)$(libdir)/libseatuya_class.a
 uninstall-local:
-	$(RM) $(DESTDIR)$(libdir)/libseatuya_catalog.a $(DESTDIR)$(libdir)/libseatuya_class.a
-CLEANFILES += tools/gencat tests/test_catalog tests/test_model tests/test_codec tests/test_bf tests/test_class libseatuya_catalog.a libseatuya_class.a catalog.o model_cat.o class_class.o class_bitfield.o class_codec.o
+	$(RM) $(DESTDIR)$(libdir)/libseatuya_catalog.a
+CLEANFILES += tools/gencat tests/test_catalog tests/test_model tests/test_codec tests/test_bf tests/test_class libseatuya_catalog.a catalog.o model_cat.o
 clean-local:
 	$(RM) -r catalog.d
 endif

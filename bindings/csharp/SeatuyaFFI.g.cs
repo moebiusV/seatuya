@@ -1485,4 +1485,581 @@ public static unsafe partial class SeatuyaFFI
             return r;
         }
     }
+
+    // ---- Device classes ----
+
+    [LibraryImport(Lib, EntryPoint = "tuya_obj_open")]
+    private static partial int c_tuya_obj_open(nint dev, nint* @out);
+
+    /// <summary>an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)</summary>
+    public static int tuya_obj_open(nint dev, out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_obj_open(dev, &_out);
+        @out = _out;
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_obj_free")]
+    private static partial void c_tuya_obj_free(nint o);
+
+    /// <summary>free the handle</summary>
+    public static void tuya_obj_free(nint o)
+    {
+        c_tuya_obj_free(o);
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_obj_role_dp")]
+    private static partial int c_tuya_obj_role_dp(nint o, byte* role);
+
+    /// <summary>obj role dp (seatuya_class(3))</summary>
+    public static int tuya_obj_role_dp(nint o, string? role)
+    {
+        fixed (byte* _role = Utf8(role))
+        {
+            var r = c_tuya_obj_role_dp(o, _role);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_obj_has_role")]
+    private static partial int c_tuya_obj_has_role(nint o, byte* role);
+
+    /// <summary>obj has role (seatuya_class(3))</summary>
+    public static int tuya_obj_has_role(nint o, string? role)
+    {
+        fixed (byte* _role = Utf8(role))
+        {
+            var r = c_tuya_obj_has_role(o, _role);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_is")]
+    private static partial int c_tuya_is(nint o, byte* stem);
+
+    /// <summary>is (seatuya_class(3))</summary>
+    public static int tuya_is(nint o, string? stem)
+    {
+        fixed (byte* _stem = Utf8(stem))
+        {
+            var r = c_tuya_is(o, _stem);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_obj_get_num")]
+    private static partial double c_tuya_obj_get_num(nint o, byte* role);
+
+    /// <summary>obj get num (seatuya_class(3))</summary>
+    public static double tuya_obj_get_num(nint o, string? role)
+    {
+        fixed (byte* _role = Utf8(role))
+        {
+            var r = c_tuya_obj_get_num(o, _role);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_obj_get_bool")]
+    private static partial int c_tuya_obj_get_bool(nint o, byte* role);
+
+    /// <summary>obj get bool (seatuya_class(3))</summary>
+    public static int tuya_obj_get_bool(nint o, string? role)
+    {
+        fixed (byte* _role = Utf8(role))
+        {
+            var r = c_tuya_obj_get_bool(o, _role);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_switchable_on")]
+    private static partial int c_tuya_switchable_on(nint o);
+
+    /// <summary>switchable on (seatuya_class(3))</summary>
+    public static int tuya_switchable_on(nint o)
+    {
+        var r = c_tuya_switchable_on(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_switchable_off")]
+    private static partial int c_tuya_switchable_off(nint o);
+
+    /// <summary>switchable off (seatuya_class(3))</summary>
+    public static int tuya_switchable_off(nint o)
+    {
+        var r = c_tuya_switchable_off(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_switchable_toggle")]
+    private static partial int c_tuya_switchable_toggle(nint o);
+
+    /// <summary>switchable toggle (seatuya_class(3))</summary>
+    public static int tuya_switchable_toggle(nint o)
+    {
+        var r = c_tuya_switchable_toggle(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_switchable_is_on")]
+    private static partial int c_tuya_switchable_is_on(nint o);
+
+    /// <summary>switchable is on (seatuya_class(3))</summary>
+    public static int tuya_switchable_is_on(nint o)
+    {
+        var r = c_tuya_switchable_is_on(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_dimmable_set_percent")]
+    private static partial int c_tuya_dimmable_set_percent(nint o, int pct);
+
+    /// <summary>dimmable set percent (seatuya_class(3))</summary>
+    public static int tuya_dimmable_set_percent(nint o, int pct)
+    {
+        var r = c_tuya_dimmable_set_percent(o, pct);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_dimmable_get_percent")]
+    private static partial int c_tuya_dimmable_get_percent(nint o);
+
+    /// <summary>dimmable get percent (seatuya_class(3))</summary>
+    public static int tuya_dimmable_get_percent(nint o)
+    {
+        var r = c_tuya_dimmable_get_percent(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_mode_set")]
+    private static partial int c_tuya_mode_set(nint o, byte* role, byte* mode);
+
+    /// <summary>mode set (seatuya_class(3))</summary>
+    public static int tuya_mode_set(nint o, string? role, string? mode)
+    {
+        fixed (byte* _role = Utf8(role))
+        fixed (byte* _mode = Utf8(mode))
+        {
+            var r = c_tuya_mode_set(o, _role, _mode);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_climate_set_temp")]
+    private static partial int c_tuya_climate_set_temp(nint o, double celsius);
+
+    /// <summary>climate set temp (seatuya_class(3))</summary>
+    public static int tuya_climate_set_temp(nint o, double celsius)
+    {
+        var r = c_tuya_climate_set_temp(o, celsius);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_climate_get_temp")]
+    private static partial double c_tuya_climate_get_temp(nint o);
+
+    /// <summary>climate get temp (seatuya_class(3))</summary>
+    public static double tuya_climate_get_temp(nint o)
+    {
+        var r = c_tuya_climate_get_temp(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_climate_set_mode")]
+    private static partial int c_tuya_climate_set_mode(nint o, byte* mode);
+
+    /// <summary>climate set mode (seatuya_class(3))</summary>
+    public static int tuya_climate_set_mode(nint o, string? mode)
+    {
+        fixed (byte* _mode = Utf8(mode))
+        {
+            var r = c_tuya_climate_set_mode(o, _mode);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_climate_set_preset")]
+    private static partial int c_tuya_climate_set_preset(nint o, byte* preset);
+
+    /// <summary>climate set preset (seatuya_class(3))</summary>
+    public static int tuya_climate_set_preset(nint o, string? preset)
+    {
+        fixed (byte* _preset = Utf8(preset))
+        {
+            var r = c_tuya_climate_set_preset(o, _preset);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_bulb_on")]
+    private static partial int c_tuya_bulb_on(nint o);
+
+    /// <summary>bulb on (seatuya_class(3))</summary>
+    public static int tuya_bulb_on(nint o)
+    {
+        var r = c_tuya_bulb_on(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_bulb_off")]
+    private static partial int c_tuya_bulb_off(nint o);
+
+    /// <summary>bulb off (seatuya_class(3))</summary>
+    public static int tuya_bulb_off(nint o)
+    {
+        var r = c_tuya_bulb_off(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_bulb_set_brightness")]
+    private static partial int c_tuya_bulb_set_brightness(nint o, int pct);
+
+    /// <summary>bulb set brightness (seatuya_class(3))</summary>
+    public static int tuya_bulb_set_brightness(nint o, int pct)
+    {
+        var r = c_tuya_bulb_set_brightness(o, pct);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_bulb_set_color_temp")]
+    private static partial int c_tuya_bulb_set_color_temp(nint o, int pct);
+
+    /// <summary>bulb set color temp (seatuya_class(3))</summary>
+    public static int tuya_bulb_set_color_temp(nint o, int pct)
+    {
+        var r = c_tuya_bulb_set_color_temp(o, pct);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_outlet_on")]
+    private static partial int c_tuya_outlet_on(nint o);
+
+    /// <summary>outlet on (seatuya_class(3))</summary>
+    public static int tuya_outlet_on(nint o)
+    {
+        var r = c_tuya_outlet_on(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_outlet_off")]
+    private static partial int c_tuya_outlet_off(nint o);
+
+    /// <summary>outlet off (seatuya_class(3))</summary>
+    public static int tuya_outlet_off(nint o)
+    {
+        var r = c_tuya_outlet_off(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_outlet_power_w")]
+    private static partial double c_tuya_outlet_power_w(nint o);
+
+    /// <summary>outlet power w (seatuya_class(3))</summary>
+    public static double tuya_outlet_power_w(nint o)
+    {
+        var r = c_tuya_outlet_power_w(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_outlet_energy_kwh")]
+    private static partial double c_tuya_outlet_energy_kwh(nint o);
+
+    /// <summary>outlet energy kwh (seatuya_class(3))</summary>
+    public static double tuya_outlet_energy_kwh(nint o)
+    {
+        var r = c_tuya_outlet_energy_kwh(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cover_open")]
+    private static partial int c_tuya_cover_open(nint o);
+
+    /// <summary>cover open (seatuya_class(3))</summary>
+    public static int tuya_cover_open(nint o)
+    {
+        var r = c_tuya_cover_open(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cover_close")]
+    private static partial int c_tuya_cover_close(nint o);
+
+    /// <summary>cover close (seatuya_class(3))</summary>
+    public static int tuya_cover_close(nint o)
+    {
+        var r = c_tuya_cover_close(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cover_stop")]
+    private static partial int c_tuya_cover_stop(nint o);
+
+    /// <summary>cover stop (seatuya_class(3))</summary>
+    public static int tuya_cover_stop(nint o)
+    {
+        var r = c_tuya_cover_stop(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cover_set_position")]
+    private static partial int c_tuya_cover_set_position(nint o, int pct);
+
+    /// <summary>cover set position (seatuya_class(3))</summary>
+    public static int tuya_cover_set_position(nint o, int pct)
+    {
+        var r = c_tuya_cover_set_position(o, pct);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cover_get_position")]
+    private static partial int c_tuya_cover_get_position(nint o);
+
+    /// <summary>cover get position (seatuya_class(3))</summary>
+    public static int tuya_cover_get_position(nint o)
+    {
+        var r = c_tuya_cover_get_position(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_fan_on")]
+    private static partial int c_tuya_fan_on(nint o);
+
+    /// <summary>fan on (seatuya_class(3))</summary>
+    public static int tuya_fan_on(nint o)
+    {
+        var r = c_tuya_fan_on(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_fan_off")]
+    private static partial int c_tuya_fan_off(nint o);
+
+    /// <summary>fan off (seatuya_class(3))</summary>
+    public static int tuya_fan_off(nint o)
+    {
+        var r = c_tuya_fan_off(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_fan_set_speed")]
+    private static partial int c_tuya_fan_set_speed(nint o, int pct);
+
+    /// <summary>fan set speed (seatuya_class(3))</summary>
+    public static int tuya_fan_set_speed(nint o, int pct)
+    {
+        var r = c_tuya_fan_set_speed(o, pct);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_fan_set_preset")]
+    private static partial int c_tuya_fan_set_preset(nint o, byte* preset);
+
+    /// <summary>fan set preset (seatuya_class(3))</summary>
+    public static int tuya_fan_set_preset(nint o, string? preset)
+    {
+        fixed (byte* _preset = Utf8(preset))
+        {
+            var r = c_tuya_fan_set_preset(o, _preset);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_humidifier_on")]
+    private static partial int c_tuya_humidifier_on(nint o);
+
+    /// <summary>humidifier on (seatuya_class(3))</summary>
+    public static int tuya_humidifier_on(nint o)
+    {
+        var r = c_tuya_humidifier_on(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_humidifier_off")]
+    private static partial int c_tuya_humidifier_off(nint o);
+
+    /// <summary>humidifier off (seatuya_class(3))</summary>
+    public static int tuya_humidifier_off(nint o)
+    {
+        var r = c_tuya_humidifier_off(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_humidifier_set_target")]
+    private static partial int c_tuya_humidifier_set_target(nint o, int rh);
+
+    /// <summary>humidifier set target (seatuya_class(3))</summary>
+    public static int tuya_humidifier_set_target(nint o, int rh)
+    {
+        var r = c_tuya_humidifier_set_target(o, rh);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_humidifier_set_mode")]
+    private static partial int c_tuya_humidifier_set_mode(nint o, byte* mode);
+
+    /// <summary>humidifier set mode (seatuya_class(3))</summary>
+    public static int tuya_humidifier_set_mode(nint o, string? mode)
+    {
+        fixed (byte* _mode = Utf8(mode))
+        {
+            var r = c_tuya_humidifier_set_mode(o, _mode);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_vacuum_start")]
+    private static partial int c_tuya_vacuum_start(nint o);
+
+    /// <summary>vacuum start (seatuya_class(3))</summary>
+    public static int tuya_vacuum_start(nint o)
+    {
+        var r = c_tuya_vacuum_start(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_vacuum_stop")]
+    private static partial int c_tuya_vacuum_stop(nint o);
+
+    /// <summary>vacuum stop (seatuya_class(3))</summary>
+    public static int tuya_vacuum_stop(nint o)
+    {
+        var r = c_tuya_vacuum_stop(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_vacuum_return_to_base")]
+    private static partial int c_tuya_vacuum_return_to_base(nint o);
+
+    /// <summary>vacuum return to base (seatuya_class(3))</summary>
+    public static int tuya_vacuum_return_to_base(nint o)
+    {
+        var r = c_tuya_vacuum_return_to_base(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_lock_unlock")]
+    private static partial int c_tuya_lock_unlock(nint o);
+
+    /// <summary>lock unlock (seatuya_class(3))</summary>
+    public static int tuya_lock_unlock(nint o)
+    {
+        var r = c_tuya_lock_unlock(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_lock_is_locked")]
+    private static partial int c_tuya_lock_is_locked(nint o);
+
+    /// <summary>lock is locked (seatuya_class(3))</summary>
+    public static int tuya_lock_is_locked(nint o)
+    {
+        var r = c_tuya_lock_is_locked(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_water_heater_on")]
+    private static partial int c_tuya_water_heater_on(nint o);
+
+    /// <summary>water heater on (seatuya_class(3))</summary>
+    public static int tuya_water_heater_on(nint o)
+    {
+        var r = c_tuya_water_heater_on(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_water_heater_off")]
+    private static partial int c_tuya_water_heater_off(nint o);
+
+    /// <summary>water heater off (seatuya_class(3))</summary>
+    public static int tuya_water_heater_off(nint o)
+    {
+        var r = c_tuya_water_heater_off(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_water_heater_set_temp")]
+    private static partial int c_tuya_water_heater_set_temp(nint o, double celsius);
+
+    /// <summary>water heater set temp (seatuya_class(3))</summary>
+    public static int tuya_water_heater_set_temp(nint o, double celsius)
+    {
+        var r = c_tuya_water_heater_set_temp(o, celsius);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_water_heater_get_temp")]
+    private static partial double c_tuya_water_heater_get_temp(nint o);
+
+    /// <summary>water heater get temp (seatuya_class(3))</summary>
+    public static double tuya_water_heater_get_temp(nint o)
+    {
+        var r = c_tuya_water_heater_get_temp(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_valve_open")]
+    private static partial int c_tuya_valve_open(nint o);
+
+    /// <summary>valve open (seatuya_class(3))</summary>
+    public static int tuya_valve_open(nint o)
+    {
+        var r = c_tuya_valve_open(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_valve_close")]
+    private static partial int c_tuya_valve_close(nint o);
+
+    /// <summary>valve close (seatuya_class(3))</summary>
+    public static int tuya_valve_close(nint o)
+    {
+        var r = c_tuya_valve_close(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_siren_on")]
+    private static partial int c_tuya_siren_on(nint o);
+
+    /// <summary>siren on (seatuya_class(3))</summary>
+    public static int tuya_siren_on(nint o)
+    {
+        var r = c_tuya_siren_on(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_siren_off")]
+    private static partial int c_tuya_siren_off(nint o);
+
+    /// <summary>siren off (seatuya_class(3))</summary>
+    public static int tuya_siren_off(nint o)
+    {
+        var r = c_tuya_siren_off(o);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_siren_set_volume")]
+    private static partial int c_tuya_siren_set_volume(nint o, int pct);
+
+    /// <summary>siren set volume (seatuya_class(3))</summary>
+    public static int tuya_siren_set_volume(nint o, int pct)
+    {
+        var r = c_tuya_siren_set_volume(o, pct);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_siren_set_tone")]
+    private static partial int c_tuya_siren_set_tone(nint o, byte* tone);
+
+    /// <summary>siren set tone (seatuya_class(3))</summary>
+    public static int tuya_siren_set_tone(nint o, string? tone)
+    {
+        fixed (byte* _tone = Utf8(tone))
+        {
+            var r = c_tuya_siren_set_tone(o, _tone);
+            return r;
+        }
+    }
 }

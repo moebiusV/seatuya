@@ -434,4 +434,171 @@ lib LibSeatuya
 
   # set a property to 0 or 1, by the rules of the model
   fun tuya_prop_set_bool(dev : DeviceT*, ent : UInt8*, prop : UInt8*, value : Int32) : Int32
+
+  # ---- Device classes ----
+
+  # an opaque handle
+  type ObjT = Void
+
+  # an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+  fun tuya_obj_open(dev : DeviceT*, out_ : ObjT**) : Int32
+
+  # free the handle
+  fun tuya_obj_free(o : ObjT*)
+
+  # obj role dp (seatuya_class(3))
+  fun tuya_obj_role_dp(o : ObjT*, role : UInt8*) : Int32
+
+  # obj has role (seatuya_class(3))
+  fun tuya_obj_has_role(o : ObjT*, role : UInt8*) : Int32
+
+  # is (seatuya_class(3))
+  fun tuya_is(o : ObjT*, stem : UInt8*) : Int32
+
+  # obj get num (seatuya_class(3))
+  fun tuya_obj_get_num(o : ObjT*, role : UInt8*) : Float64
+
+  # obj get bool (seatuya_class(3))
+  fun tuya_obj_get_bool(o : ObjT*, role : UInt8*) : Int32
+
+  # switchable on (seatuya_class(3))
+  fun tuya_switchable_on(o : ObjT*) : Int32
+
+  # switchable off (seatuya_class(3))
+  fun tuya_switchable_off(o : ObjT*) : Int32
+
+  # switchable toggle (seatuya_class(3))
+  fun tuya_switchable_toggle(o : ObjT*) : Int32
+
+  # switchable is on (seatuya_class(3))
+  fun tuya_switchable_is_on(o : ObjT*) : Int32
+
+  # dimmable set percent (seatuya_class(3))
+  fun tuya_dimmable_set_percent(o : ObjT*, pct : Int32) : Int32
+
+  # dimmable get percent (seatuya_class(3))
+  fun tuya_dimmable_get_percent(o : ObjT*) : Int32
+
+  # mode set (seatuya_class(3))
+  fun tuya_mode_set(o : ObjT*, role : UInt8*, mode : UInt8*) : Int32
+
+  # climate set temp (seatuya_class(3))
+  fun tuya_climate_set_temp(o : ObjT*, celsius : Float64) : Int32
+
+  # climate get temp (seatuya_class(3))
+  fun tuya_climate_get_temp(o : ObjT*) : Float64
+
+  # climate set mode (seatuya_class(3))
+  fun tuya_climate_set_mode(o : ObjT*, mode : UInt8*) : Int32
+
+  # climate set preset (seatuya_class(3))
+  fun tuya_climate_set_preset(o : ObjT*, preset : UInt8*) : Int32
+
+  # bulb on (seatuya_class(3))
+  fun tuya_bulb_on(o : ObjT*) : Int32
+
+  # bulb off (seatuya_class(3))
+  fun tuya_bulb_off(o : ObjT*) : Int32
+
+  # bulb set brightness (seatuya_class(3))
+  fun tuya_bulb_set_brightness(o : ObjT*, pct : Int32) : Int32
+
+  # bulb set color temp (seatuya_class(3))
+  fun tuya_bulb_set_color_temp(o : ObjT*, pct : Int32) : Int32
+
+  # outlet on (seatuya_class(3))
+  fun tuya_outlet_on(o : ObjT*) : Int32
+
+  # outlet off (seatuya_class(3))
+  fun tuya_outlet_off(o : ObjT*) : Int32
+
+  # outlet power w (seatuya_class(3))
+  fun tuya_outlet_power_w(o : ObjT*) : Float64
+
+  # outlet energy kwh (seatuya_class(3))
+  fun tuya_outlet_energy_kwh(o : ObjT*) : Float64
+
+  # cover open (seatuya_class(3))
+  fun tuya_cover_open(o : ObjT*) : Int32
+
+  # cover close (seatuya_class(3))
+  fun tuya_cover_close(o : ObjT*) : Int32
+
+  # cover stop (seatuya_class(3))
+  fun tuya_cover_stop(o : ObjT*) : Int32
+
+  # cover set position (seatuya_class(3))
+  fun tuya_cover_set_position(o : ObjT*, pct : Int32) : Int32
+
+  # cover get position (seatuya_class(3))
+  fun tuya_cover_get_position(o : ObjT*) : Int32
+
+  # fan on (seatuya_class(3))
+  fun tuya_fan_on(o : ObjT*) : Int32
+
+  # fan off (seatuya_class(3))
+  fun tuya_fan_off(o : ObjT*) : Int32
+
+  # fan set speed (seatuya_class(3))
+  fun tuya_fan_set_speed(o : ObjT*, pct : Int32) : Int32
+
+  # fan set preset (seatuya_class(3))
+  fun tuya_fan_set_preset(o : ObjT*, preset : UInt8*) : Int32
+
+  # humidifier on (seatuya_class(3))
+  fun tuya_humidifier_on(o : ObjT*) : Int32
+
+  # humidifier off (seatuya_class(3))
+  fun tuya_humidifier_off(o : ObjT*) : Int32
+
+  # humidifier set target (seatuya_class(3))
+  fun tuya_humidifier_set_target(o : ObjT*, rh : Int32) : Int32
+
+  # humidifier set mode (seatuya_class(3))
+  fun tuya_humidifier_set_mode(o : ObjT*, mode : UInt8*) : Int32
+
+  # vacuum start (seatuya_class(3))
+  fun tuya_vacuum_start(o : ObjT*) : Int32
+
+  # vacuum stop (seatuya_class(3))
+  fun tuya_vacuum_stop(o : ObjT*) : Int32
+
+  # vacuum return to base (seatuya_class(3))
+  fun tuya_vacuum_return_to_base(o : ObjT*) : Int32
+
+  # lock unlock (seatuya_class(3))
+  fun tuya_lock_unlock(o : ObjT*) : Int32
+
+  # lock is locked (seatuya_class(3))
+  fun tuya_lock_is_locked(o : ObjT*) : Int32
+
+  # water heater on (seatuya_class(3))
+  fun tuya_water_heater_on(o : ObjT*) : Int32
+
+  # water heater off (seatuya_class(3))
+  fun tuya_water_heater_off(o : ObjT*) : Int32
+
+  # water heater set temp (seatuya_class(3))
+  fun tuya_water_heater_set_temp(o : ObjT*, celsius : Float64) : Int32
+
+  # water heater get temp (seatuya_class(3))
+  fun tuya_water_heater_get_temp(o : ObjT*) : Float64
+
+  # valve open (seatuya_class(3))
+  fun tuya_valve_open(o : ObjT*) : Int32
+
+  # valve close (seatuya_class(3))
+  fun tuya_valve_close(o : ObjT*) : Int32
+
+  # siren on (seatuya_class(3))
+  fun tuya_siren_on(o : ObjT*) : Int32
+
+  # siren off (seatuya_class(3))
+  fun tuya_siren_off(o : ObjT*) : Int32
+
+  # siren set volume (seatuya_class(3))
+  fun tuya_siren_set_volume(o : ObjT*, pct : Int32) : Int32
+
+  # siren set tone (seatuya_class(3))
+  fun tuya_siren_set_tone(o : ObjT*, tone : UInt8*) : Int32
 end

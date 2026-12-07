@@ -632,4 +632,222 @@ local({
   # set a property to 0 or 1, by the rules of the model
   F$tuya_prop_set_bool <- function(dev, ent, prop, value)
     .Call("seatuya_ffi_tuya_prop_set_bool", dev, ent, prop, value)
+
+  # ---- Device classes ----
+
+  # an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+  F$tuya_obj_open <- function(dev)
+    .Call("seatuya_ffi_tuya_obj_open", dev)
+
+  # free the handle
+  F$tuya_obj_free <- function(o)
+    .Call("seatuya_ffi_tuya_obj_free", o)
+
+  # obj role dp (seatuya_class(3))
+  F$tuya_obj_role_dp <- function(o, role)
+    .Call("seatuya_ffi_tuya_obj_role_dp", o, role)
+
+  # obj has role (seatuya_class(3))
+  F$tuya_obj_has_role <- function(o, role)
+    .Call("seatuya_ffi_tuya_obj_has_role", o, role)
+
+  # is (seatuya_class(3))
+  F$tuya_is <- function(o, stem)
+    .Call("seatuya_ffi_tuya_is", o, stem)
+
+  # obj get num (seatuya_class(3))
+  F$tuya_obj_get_num <- function(o, role)
+    .Call("seatuya_ffi_tuya_obj_get_num", o, role)
+
+  # obj get bool (seatuya_class(3))
+  F$tuya_obj_get_bool <- function(o, role)
+    .Call("seatuya_ffi_tuya_obj_get_bool", o, role)
+
+  # switchable on (seatuya_class(3))
+  F$tuya_switchable_on <- function(o)
+    .Call("seatuya_ffi_tuya_switchable_on", o)
+
+  # switchable off (seatuya_class(3))
+  F$tuya_switchable_off <- function(o)
+    .Call("seatuya_ffi_tuya_switchable_off", o)
+
+  # switchable toggle (seatuya_class(3))
+  F$tuya_switchable_toggle <- function(o)
+    .Call("seatuya_ffi_tuya_switchable_toggle", o)
+
+  # switchable is on (seatuya_class(3))
+  F$tuya_switchable_is_on <- function(o)
+    .Call("seatuya_ffi_tuya_switchable_is_on", o)
+
+  # dimmable set percent (seatuya_class(3))
+  F$tuya_dimmable_set_percent <- function(o, pct)
+    .Call("seatuya_ffi_tuya_dimmable_set_percent", o, pct)
+
+  # dimmable get percent (seatuya_class(3))
+  F$tuya_dimmable_get_percent <- function(o)
+    .Call("seatuya_ffi_tuya_dimmable_get_percent", o)
+
+  # mode set (seatuya_class(3))
+  F$tuya_mode_set <- function(o, role, mode)
+    .Call("seatuya_ffi_tuya_mode_set", o, role, mode)
+
+  # climate set temp (seatuya_class(3))
+  F$tuya_climate_set_temp <- function(o, celsius)
+    .Call("seatuya_ffi_tuya_climate_set_temp", o, celsius)
+
+  # climate get temp (seatuya_class(3))
+  F$tuya_climate_get_temp <- function(o)
+    .Call("seatuya_ffi_tuya_climate_get_temp", o)
+
+  # climate set mode (seatuya_class(3))
+  F$tuya_climate_set_mode <- function(o, mode)
+    .Call("seatuya_ffi_tuya_climate_set_mode", o, mode)
+
+  # climate set preset (seatuya_class(3))
+  F$tuya_climate_set_preset <- function(o, preset)
+    .Call("seatuya_ffi_tuya_climate_set_preset", o, preset)
+
+  # bulb on (seatuya_class(3))
+  F$tuya_bulb_on <- function(o)
+    .Call("seatuya_ffi_tuya_bulb_on", o)
+
+  # bulb off (seatuya_class(3))
+  F$tuya_bulb_off <- function(o)
+    .Call("seatuya_ffi_tuya_bulb_off", o)
+
+  # bulb set brightness (seatuya_class(3))
+  F$tuya_bulb_set_brightness <- function(o, pct)
+    .Call("seatuya_ffi_tuya_bulb_set_brightness", o, pct)
+
+  # bulb set color temp (seatuya_class(3))
+  F$tuya_bulb_set_color_temp <- function(o, pct)
+    .Call("seatuya_ffi_tuya_bulb_set_color_temp", o, pct)
+
+  # outlet on (seatuya_class(3))
+  F$tuya_outlet_on <- function(o)
+    .Call("seatuya_ffi_tuya_outlet_on", o)
+
+  # outlet off (seatuya_class(3))
+  F$tuya_outlet_off <- function(o)
+    .Call("seatuya_ffi_tuya_outlet_off", o)
+
+  # outlet power w (seatuya_class(3))
+  F$tuya_outlet_power_w <- function(o)
+    .Call("seatuya_ffi_tuya_outlet_power_w", o)
+
+  # outlet energy kwh (seatuya_class(3))
+  F$tuya_outlet_energy_kwh <- function(o)
+    .Call("seatuya_ffi_tuya_outlet_energy_kwh", o)
+
+  # cover open (seatuya_class(3))
+  F$tuya_cover_open <- function(o)
+    .Call("seatuya_ffi_tuya_cover_open", o)
+
+  # cover close (seatuya_class(3))
+  F$tuya_cover_close <- function(o)
+    .Call("seatuya_ffi_tuya_cover_close", o)
+
+  # cover stop (seatuya_class(3))
+  F$tuya_cover_stop <- function(o)
+    .Call("seatuya_ffi_tuya_cover_stop", o)
+
+  # cover set position (seatuya_class(3))
+  F$tuya_cover_set_position <- function(o, pct)
+    .Call("seatuya_ffi_tuya_cover_set_position", o, pct)
+
+  # cover get position (seatuya_class(3))
+  F$tuya_cover_get_position <- function(o)
+    .Call("seatuya_ffi_tuya_cover_get_position", o)
+
+  # fan on (seatuya_class(3))
+  F$tuya_fan_on <- function(o)
+    .Call("seatuya_ffi_tuya_fan_on", o)
+
+  # fan off (seatuya_class(3))
+  F$tuya_fan_off <- function(o)
+    .Call("seatuya_ffi_tuya_fan_off", o)
+
+  # fan set speed (seatuya_class(3))
+  F$tuya_fan_set_speed <- function(o, pct)
+    .Call("seatuya_ffi_tuya_fan_set_speed", o, pct)
+
+  # fan set preset (seatuya_class(3))
+  F$tuya_fan_set_preset <- function(o, preset)
+    .Call("seatuya_ffi_tuya_fan_set_preset", o, preset)
+
+  # humidifier on (seatuya_class(3))
+  F$tuya_humidifier_on <- function(o)
+    .Call("seatuya_ffi_tuya_humidifier_on", o)
+
+  # humidifier off (seatuya_class(3))
+  F$tuya_humidifier_off <- function(o)
+    .Call("seatuya_ffi_tuya_humidifier_off", o)
+
+  # humidifier set target (seatuya_class(3))
+  F$tuya_humidifier_set_target <- function(o, rh)
+    .Call("seatuya_ffi_tuya_humidifier_set_target", o, rh)
+
+  # humidifier set mode (seatuya_class(3))
+  F$tuya_humidifier_set_mode <- function(o, mode)
+    .Call("seatuya_ffi_tuya_humidifier_set_mode", o, mode)
+
+  # vacuum start (seatuya_class(3))
+  F$tuya_vacuum_start <- function(o)
+    .Call("seatuya_ffi_tuya_vacuum_start", o)
+
+  # vacuum stop (seatuya_class(3))
+  F$tuya_vacuum_stop <- function(o)
+    .Call("seatuya_ffi_tuya_vacuum_stop", o)
+
+  # vacuum return to base (seatuya_class(3))
+  F$tuya_vacuum_return_to_base <- function(o)
+    .Call("seatuya_ffi_tuya_vacuum_return_to_base", o)
+
+  # lock unlock (seatuya_class(3))
+  F$tuya_lock_unlock <- function(o)
+    .Call("seatuya_ffi_tuya_lock_unlock", o)
+
+  # lock is locked (seatuya_class(3))
+  F$tuya_lock_is_locked <- function(o)
+    .Call("seatuya_ffi_tuya_lock_is_locked", o)
+
+  # water heater on (seatuya_class(3))
+  F$tuya_water_heater_on <- function(o)
+    .Call("seatuya_ffi_tuya_water_heater_on", o)
+
+  # water heater off (seatuya_class(3))
+  F$tuya_water_heater_off <- function(o)
+    .Call("seatuya_ffi_tuya_water_heater_off", o)
+
+  # water heater set temp (seatuya_class(3))
+  F$tuya_water_heater_set_temp <- function(o, celsius)
+    .Call("seatuya_ffi_tuya_water_heater_set_temp", o, celsius)
+
+  # water heater get temp (seatuya_class(3))
+  F$tuya_water_heater_get_temp <- function(o)
+    .Call("seatuya_ffi_tuya_water_heater_get_temp", o)
+
+  # valve open (seatuya_class(3))
+  F$tuya_valve_open <- function(o)
+    .Call("seatuya_ffi_tuya_valve_open", o)
+
+  # valve close (seatuya_class(3))
+  F$tuya_valve_close <- function(o)
+    .Call("seatuya_ffi_tuya_valve_close", o)
+
+  # siren on (seatuya_class(3))
+  F$tuya_siren_on <- function(o)
+    .Call("seatuya_ffi_tuya_siren_on", o)
+
+  # siren off (seatuya_class(3))
+  F$tuya_siren_off <- function(o)
+    .Call("seatuya_ffi_tuya_siren_off", o)
+
+  # siren set volume (seatuya_class(3))
+  F$tuya_siren_set_volume <- function(o, pct)
+    .Call("seatuya_ffi_tuya_siren_set_volume", o, pct)
+
+  # siren set tone (seatuya_class(3))
+  F$tuya_siren_set_tone <- function(o, tone)
+    .Call("seatuya_ffi_tuya_siren_set_tone", o, tone)
 })

@@ -160,6 +160,33 @@ wrap_tuya_conf_t(tuya_conf_t *p)
 	return v;
 }
 
+/* a tuya_obj_t: freed by the GC unless tuya_obj_free has freed it */
+static void
+fin_tuya_obj_t(value v)
+{
+	struct box *b = Data_custom_val(v);
+	if (b->p)
+		tuya_obj_free(b->p);
+	b->p = NULL;
+	drop(b);
+}
+
+static struct custom_operations ops_tuya_obj_t = {
+	"seatuya.tuya_obj_t", fin_tuya_obj_t, custom_compare_default,
+	custom_hash_default, custom_serialize_default, custom_deserialize_default,
+	custom_compare_ext_default, custom_fixed_length_default,
+};
+
+static value
+wrap_tuya_obj_t(tuya_obj_t *p)
+{
+	value v = caml_alloc_custom(&ops_tuya_obj_t, sizeof(struct box), 0, 1);
+	struct box *b = Data_custom_val(v);
+	b->p = p;
+	b->root = NULL;
+	return v;
+}
+
 /* told of each frame sent or received: calls the OCaml function;
    an exception it raises goes no further */
 static void
@@ -1707,6 +1734,709 @@ seatuya_ffi_tuya_prop_set_bool(value v_dev, value v_ent, value v_prop, value v_v
 		caml_stat_free(c_ent);
 	if (c_prop)
 		caml_stat_free(c_prop);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* ---- Device classes ---- */
+
+/* an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) */
+CAMLprim value
+seatuya_ffi_tuya_obj_open(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	tuya_obj_t *c_out = NULL;
+	int rv = tuya_obj_open(c_dev, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = wrap_tuya_obj_t(c_out);
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* free the handle */
+CAMLprim value
+seatuya_ffi_tuya_obj_free(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	struct box *b_o = Data_custom_val(v_o);
+	if (!b_o->p)
+		CAMLreturn(Val_unit);
+	tuya_obj_free(b_o->p);
+	b_o->p = NULL;
+	drop(b_o);
+	CAMLreturn(Val_unit);
+}
+
+/* obj role dp (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_obj_role_dp(value v_o, value v_role)
+{
+	CAMLparam2(v_o, v_role);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_role = str_dup(v_role);
+	int rv = tuya_obj_role_dp(c_o, c_role);
+	if (c_role)
+		caml_stat_free(c_role);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* obj has role (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_obj_has_role(value v_o, value v_role)
+{
+	CAMLparam2(v_o, v_role);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_role = str_dup(v_role);
+	int rv = tuya_obj_has_role(c_o, c_role);
+	if (c_role)
+		caml_stat_free(c_role);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* is (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_is(value v_o, value v_stem)
+{
+	CAMLparam2(v_o, v_stem);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_stem = str_dup(v_stem);
+	int rv = tuya_is(c_o, c_stem);
+	if (c_stem)
+		caml_stat_free(c_stem);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* obj get num (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_obj_get_num(value v_o, value v_role)
+{
+	CAMLparam2(v_o, v_role);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_role = str_dup(v_role);
+	double rv = tuya_obj_get_num(c_o, c_role);
+	if (c_role)
+		caml_stat_free(c_role);
+	res = caml_copy_double(rv);
+	CAMLreturn(res);
+}
+
+/* obj get bool (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_obj_get_bool(value v_o, value v_role)
+{
+	CAMLparam2(v_o, v_role);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_role = str_dup(v_role);
+	int rv = tuya_obj_get_bool(c_o, c_role);
+	if (c_role)
+		caml_stat_free(c_role);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* switchable on (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_switchable_on(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_switchable_on(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* switchable off (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_switchable_off(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_switchable_off(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* switchable toggle (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_switchable_toggle(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_switchable_toggle(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* switchable is on (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_switchable_is_on(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_switchable_is_on(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* dimmable set percent (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_dimmable_set_percent(value v_o, value v_pct)
+{
+	CAMLparam2(v_o, v_pct);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int c_pct = (int)Long_val(v_pct);
+	int rv = tuya_dimmable_set_percent(c_o, c_pct);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* dimmable get percent (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_dimmable_get_percent(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_dimmable_get_percent(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* mode set (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_mode_set(value v_o, value v_role, value v_mode)
+{
+	CAMLparam3(v_o, v_role, v_mode);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_role = str_dup(v_role);
+	char *c_mode = str_dup(v_mode);
+	int rv = tuya_mode_set(c_o, c_role, c_mode);
+	if (c_role)
+		caml_stat_free(c_role);
+	if (c_mode)
+		caml_stat_free(c_mode);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* climate set temp (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_climate_set_temp(value v_o, value v_celsius)
+{
+	CAMLparam2(v_o, v_celsius);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	double c_celsius = Double_val(v_celsius);
+	int rv = tuya_climate_set_temp(c_o, c_celsius);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* climate get temp (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_climate_get_temp(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	double rv = tuya_climate_get_temp(c_o);
+	res = caml_copy_double(rv);
+	CAMLreturn(res);
+}
+
+/* climate set mode (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_climate_set_mode(value v_o, value v_mode)
+{
+	CAMLparam2(v_o, v_mode);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_mode = str_dup(v_mode);
+	int rv = tuya_climate_set_mode(c_o, c_mode);
+	if (c_mode)
+		caml_stat_free(c_mode);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* climate set preset (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_climate_set_preset(value v_o, value v_preset)
+{
+	CAMLparam2(v_o, v_preset);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_preset = str_dup(v_preset);
+	int rv = tuya_climate_set_preset(c_o, c_preset);
+	if (c_preset)
+		caml_stat_free(c_preset);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* bulb on (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_bulb_on(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_bulb_on(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* bulb off (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_bulb_off(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_bulb_off(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* bulb set brightness (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_bulb_set_brightness(value v_o, value v_pct)
+{
+	CAMLparam2(v_o, v_pct);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int c_pct = (int)Long_val(v_pct);
+	int rv = tuya_bulb_set_brightness(c_o, c_pct);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* bulb set color temp (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_bulb_set_color_temp(value v_o, value v_pct)
+{
+	CAMLparam2(v_o, v_pct);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int c_pct = (int)Long_val(v_pct);
+	int rv = tuya_bulb_set_color_temp(c_o, c_pct);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* outlet on (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_outlet_on(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_outlet_on(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* outlet off (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_outlet_off(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_outlet_off(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* outlet power w (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_outlet_power_w(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	double rv = tuya_outlet_power_w(c_o);
+	res = caml_copy_double(rv);
+	CAMLreturn(res);
+}
+
+/* outlet energy kwh (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_outlet_energy_kwh(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	double rv = tuya_outlet_energy_kwh(c_o);
+	res = caml_copy_double(rv);
+	CAMLreturn(res);
+}
+
+/* cover open (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_cover_open(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_cover_open(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* cover close (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_cover_close(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_cover_close(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* cover stop (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_cover_stop(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_cover_stop(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* cover set position (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_cover_set_position(value v_o, value v_pct)
+{
+	CAMLparam2(v_o, v_pct);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int c_pct = (int)Long_val(v_pct);
+	int rv = tuya_cover_set_position(c_o, c_pct);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* cover get position (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_cover_get_position(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_cover_get_position(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* fan on (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_fan_on(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_fan_on(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* fan off (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_fan_off(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_fan_off(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* fan set speed (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_fan_set_speed(value v_o, value v_pct)
+{
+	CAMLparam2(v_o, v_pct);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int c_pct = (int)Long_val(v_pct);
+	int rv = tuya_fan_set_speed(c_o, c_pct);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* fan set preset (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_fan_set_preset(value v_o, value v_preset)
+{
+	CAMLparam2(v_o, v_preset);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_preset = str_dup(v_preset);
+	int rv = tuya_fan_set_preset(c_o, c_preset);
+	if (c_preset)
+		caml_stat_free(c_preset);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* humidifier on (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_humidifier_on(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_humidifier_on(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* humidifier off (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_humidifier_off(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_humidifier_off(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* humidifier set target (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_humidifier_set_target(value v_o, value v_rh)
+{
+	CAMLparam2(v_o, v_rh);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int c_rh = (int)Long_val(v_rh);
+	int rv = tuya_humidifier_set_target(c_o, c_rh);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* humidifier set mode (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_humidifier_set_mode(value v_o, value v_mode)
+{
+	CAMLparam2(v_o, v_mode);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_mode = str_dup(v_mode);
+	int rv = tuya_humidifier_set_mode(c_o, c_mode);
+	if (c_mode)
+		caml_stat_free(c_mode);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* vacuum start (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_vacuum_start(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_vacuum_start(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* vacuum stop (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_vacuum_stop(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_vacuum_stop(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* vacuum return to base (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_vacuum_return_to_base(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_vacuum_return_to_base(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* lock unlock (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_lock_unlock(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_lock_unlock(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* lock is locked (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_lock_is_locked(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_lock_is_locked(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* water heater on (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_water_heater_on(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_water_heater_on(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* water heater off (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_water_heater_off(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_water_heater_off(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* water heater set temp (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_water_heater_set_temp(value v_o, value v_celsius)
+{
+	CAMLparam2(v_o, v_celsius);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	double c_celsius = Double_val(v_celsius);
+	int rv = tuya_water_heater_set_temp(c_o, c_celsius);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* water heater get temp (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_water_heater_get_temp(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	double rv = tuya_water_heater_get_temp(c_o);
+	res = caml_copy_double(rv);
+	CAMLreturn(res);
+}
+
+/* valve open (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_valve_open(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_valve_open(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* valve close (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_valve_close(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_valve_close(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* siren on (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_siren_on(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_siren_on(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* siren off (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_siren_off(value v_o)
+{
+	CAMLparam1(v_o);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int rv = tuya_siren_off(c_o);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* siren set volume (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_siren_set_volume(value v_o, value v_pct)
+{
+	CAMLparam2(v_o, v_pct);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	int c_pct = (int)Long_val(v_pct);
+	int rv = tuya_siren_set_volume(c_o, c_pct);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* siren set tone (seatuya_class(3)) */
+CAMLprim value
+seatuya_ffi_tuya_siren_set_tone(value v_o, value v_tone)
+{
+	CAMLparam2(v_o, v_tone);
+	CAMLlocal3(res, ov, sv);
+	tuya_obj_t *c_o = ptr_of(v_o, "tuya_obj_t");
+	char *c_tone = str_dup(v_tone);
+	int rv = tuya_siren_set_tone(c_o, c_tone);
+	if (c_tone)
+		caml_stat_free(c_tone);
 	res = Val_long((long)rv);
 	CAMLreturn(res);
 }

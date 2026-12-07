@@ -11,6 +11,9 @@
  */
 #include "config.h"  /* first: the feature-test macros configure chose */
 #include "seatuya_class.h"
+#include "sa.h"
+#include "device_link.h"
+#include "entity_internal.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -24,6 +27,7 @@ dp_text(const tuya_device_t *dev, int idx)
 }
 
 struct tuya_obj {
+	int                       retained;   /* holds a use of the device: tuya_obj_open */
 	tuya_device_t            *dev;
 	const tuya_cat_device_t  *cat;
 	tuya_class_t              cls;
@@ -86,7 +90,29 @@ tuya_obj_t *tuya_obj_new(tuya_device_t *dev, const tuya_cat_device_t *cat)
 	o->dev = dev; o->cat = cat; o->cls = class_of(cat);
 	return o;
 }
-void tuya_obj_free(tuya_obj_t *o) { free(o); }
+void tuya_obj_free(tuya_obj_t *o)
+{
+	if (!o) return;
+	if (o->retained) tuya_free(o->dev);
+	free(o);
+}
+
+/* the object of a device that has a model (tuya_set_model, tuya_use_model): the FFI way,
+ * no catalogue pointer; the model is the registry's and outlives the object */
+int tuya_obj_open(tuya_device_t *dev, tuya_obj_t **out)
+{
+	const tuya_model_t *m;
+	if (!out) return TUYA_ERR_INVAL;
+	*out = NULL;
+	if (!dev) return TUYA_ERR_STATE;
+	m = tuya_mi_device(dev);
+	if (!m) return TUYA_ERR_STATE;
+	*out = tuya_obj_new(dev, m);
+	if (!*out) return TUYA_ERR_NOMEM;
+	(*out)->retained = 1;
+	tuya_device_retain(dev);   /* the object may outlive the handle the caller frees */
+	return TUYA_OK;
+}
 tuya_class_t tuya_obj_class(const tuya_obj_t *o) { return o ? o->cls : TUYA_CLASS_UNKNOWN; }
 tuya_device_t *tuya_obj_device(const tuya_obj_t *o) { return o ? o->dev : NULL; }
 const tuya_cat_device_t *tuya_obj_cat(const tuya_obj_t *o) { return o ? o->cat : NULL; }

@@ -67,7 +67,7 @@ libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libmodel.la libmodel_dev.
 MODEL_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/core -I$(srcdir)/model
 libmodel_la_SOURCES = model/devmodel.c model/devmodel.h model/catbuild.c model/catbuild.h \
 	model/catalog.c model/entity.c model/entity_api.c model/entity_internal.h model/model.c \
-	model/compiled_none.c
+	model/compiled_none.c class/class.c class/bitfield.c class/codec.c
 libmodel_la_CPPFLAGS = $(MODEL_CPPFLAGS)
 libmodel_la_CFLAGS = -std=c17
 libmodel_dev_la_SOURCES = model/devfile.c model/devfile.h model/device_kw.h \
@@ -85,12 +85,18 @@ libmodel_dev_la_CFLAGS = -std=c17 -Dparse_text=tuya_device_parse_text -Wno-unuse
 # libtool says: added, CURRENT+1 and AGE+1; removed or changed, CURRENT+1
 # and AGE to 0.
 libseatuya_la_LDFLAGS = -version-info 2:0:0 \
-	-export-symbols $(srcdir)/seatuya.sym
-EXTRA_DIST += seatuya.sym
+	-export-symbols seatuya_all.sym
+EXTRA_DIST += seatuya.sym seatuya_c.sym
+# what the library exports: the API's calls (seatuya.sym) and the class layer's C-only calls
+# (seatuya_c.sym: they pass a tuya_value_t or a catalogue pointer, which the API does not)
+seatuya_all.sym: $(srcdir)/seatuya.sym $(srcdir)/seatuya_c.sym
+	cat $(srcdir)/seatuya.sym $(srcdir)/seatuya_c.sym > $@
+EXTRA_libseatuya_la_DEPENDENCIES = seatuya_all.sym
+CLEANFILES = seatuya_all.sym
 if NETBSD_VERSION_SCRIPT
 libseatuya_la_LDFLAGS += -Wl,--version-script=seatuya.ver
-EXTRA_libseatuya_la_DEPENDENCIES = seatuya.ver
-seatuya.ver: $(srcdir)/seatuya.sym
-	{ echo '{ global:'; sed 's/$$/;/' $(srcdir)/seatuya.sym; echo 'local: *; };'; } > $@
-CLEANFILES = seatuya.ver
+EXTRA_libseatuya_la_DEPENDENCIES += seatuya.ver
+seatuya.ver: seatuya_all.sym
+	{ echo '{ global:'; sed 's/$$/;/' seatuya_all.sym; echo 'local: *; };'; } > $@
+CLEANFILES += seatuya.ver
 endif

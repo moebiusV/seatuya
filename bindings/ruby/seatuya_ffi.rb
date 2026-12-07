@@ -1071,4 +1071,439 @@ module SeatuyaFFI
     r = c_tuya_prop_set_bool(dev, ent, prop, value)
     r
   end
+
+  # ---- Device classes ----
+
+  attach_function :c_tuya_obj_open, :tuya_obj_open, [:pointer, :pointer], :int
+
+  # an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+  def self.tuya_obj_open(dev)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_obj_open(dev, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer)]
+  end
+
+  attach_function :c_tuya_obj_free, :tuya_obj_free, [:pointer], :void
+
+  # free the handle
+  def self.tuya_obj_free(o)
+    r = c_tuya_obj_free(o)
+    nil
+  end
+
+  attach_function :c_tuya_obj_role_dp, :tuya_obj_role_dp, [:pointer, :string], :int
+
+  # obj role dp (seatuya_class(3))
+  def self.tuya_obj_role_dp(o, role)
+    r = c_tuya_obj_role_dp(o, role)
+    r
+  end
+
+  attach_function :c_tuya_obj_has_role, :tuya_obj_has_role, [:pointer, :string], :int
+
+  # obj has role (seatuya_class(3))
+  def self.tuya_obj_has_role(o, role)
+    r = c_tuya_obj_has_role(o, role)
+    r
+  end
+
+  attach_function :c_tuya_is, :tuya_is, [:pointer, :string], :int
+
+  # is (seatuya_class(3))
+  def self.tuya_is(o, stem)
+    r = c_tuya_is(o, stem)
+    r
+  end
+
+  attach_function :c_tuya_obj_get_num, :tuya_obj_get_num, [:pointer, :string], :double
+
+  # obj get num (seatuya_class(3))
+  def self.tuya_obj_get_num(o, role)
+    r = c_tuya_obj_get_num(o, role)
+    r
+  end
+
+  attach_function :c_tuya_obj_get_bool, :tuya_obj_get_bool, [:pointer, :string], :int
+
+  # obj get bool (seatuya_class(3))
+  def self.tuya_obj_get_bool(o, role)
+    r = c_tuya_obj_get_bool(o, role)
+    r
+  end
+
+  attach_function :c_tuya_switchable_on, :tuya_switchable_on, [:pointer], :int
+
+  # switchable on (seatuya_class(3))
+  def self.tuya_switchable_on(o)
+    r = c_tuya_switchable_on(o)
+    r
+  end
+
+  attach_function :c_tuya_switchable_off, :tuya_switchable_off, [:pointer], :int
+
+  # switchable off (seatuya_class(3))
+  def self.tuya_switchable_off(o)
+    r = c_tuya_switchable_off(o)
+    r
+  end
+
+  attach_function :c_tuya_switchable_toggle, :tuya_switchable_toggle, [:pointer], :int
+
+  # switchable toggle (seatuya_class(3))
+  def self.tuya_switchable_toggle(o)
+    r = c_tuya_switchable_toggle(o)
+    r
+  end
+
+  attach_function :c_tuya_switchable_is_on, :tuya_switchable_is_on, [:pointer], :int
+
+  # switchable is on (seatuya_class(3))
+  def self.tuya_switchable_is_on(o)
+    r = c_tuya_switchable_is_on(o)
+    r
+  end
+
+  attach_function :c_tuya_dimmable_set_percent, :tuya_dimmable_set_percent, [:pointer, :int], :int
+
+  # dimmable set percent (seatuya_class(3))
+  def self.tuya_dimmable_set_percent(o, pct)
+    r = c_tuya_dimmable_set_percent(o, pct)
+    r
+  end
+
+  attach_function :c_tuya_dimmable_get_percent, :tuya_dimmable_get_percent, [:pointer], :int
+
+  # dimmable get percent (seatuya_class(3))
+  def self.tuya_dimmable_get_percent(o)
+    r = c_tuya_dimmable_get_percent(o)
+    r
+  end
+
+  attach_function :c_tuya_mode_set, :tuya_mode_set, [:pointer, :string, :string], :int
+
+  # mode set (seatuya_class(3))
+  def self.tuya_mode_set(o, role, mode)
+    r = c_tuya_mode_set(o, role, mode)
+    r
+  end
+
+  attach_function :c_tuya_climate_set_temp, :tuya_climate_set_temp, [:pointer, :double], :int
+
+  # climate set temp (seatuya_class(3))
+  def self.tuya_climate_set_temp(o, celsius)
+    r = c_tuya_climate_set_temp(o, celsius)
+    r
+  end
+
+  attach_function :c_tuya_climate_get_temp, :tuya_climate_get_temp, [:pointer], :double
+
+  # climate get temp (seatuya_class(3))
+  def self.tuya_climate_get_temp(o)
+    r = c_tuya_climate_get_temp(o)
+    r
+  end
+
+  attach_function :c_tuya_climate_set_mode, :tuya_climate_set_mode, [:pointer, :string], :int
+
+  # climate set mode (seatuya_class(3))
+  def self.tuya_climate_set_mode(o, mode)
+    r = c_tuya_climate_set_mode(o, mode)
+    r
+  end
+
+  attach_function :c_tuya_climate_set_preset, :tuya_climate_set_preset, [:pointer, :string], :int
+
+  # climate set preset (seatuya_class(3))
+  def self.tuya_climate_set_preset(o, preset)
+    r = c_tuya_climate_set_preset(o, preset)
+    r
+  end
+
+  attach_function :c_tuya_bulb_on, :tuya_bulb_on, [:pointer], :int
+
+  # bulb on (seatuya_class(3))
+  def self.tuya_bulb_on(o)
+    r = c_tuya_bulb_on(o)
+    r
+  end
+
+  attach_function :c_tuya_bulb_off, :tuya_bulb_off, [:pointer], :int
+
+  # bulb off (seatuya_class(3))
+  def self.tuya_bulb_off(o)
+    r = c_tuya_bulb_off(o)
+    r
+  end
+
+  attach_function :c_tuya_bulb_set_brightness, :tuya_bulb_set_brightness, [:pointer, :int], :int
+
+  # bulb set brightness (seatuya_class(3))
+  def self.tuya_bulb_set_brightness(o, pct)
+    r = c_tuya_bulb_set_brightness(o, pct)
+    r
+  end
+
+  attach_function :c_tuya_bulb_set_color_temp, :tuya_bulb_set_color_temp, [:pointer, :int], :int
+
+  # bulb set color temp (seatuya_class(3))
+  def self.tuya_bulb_set_color_temp(o, pct)
+    r = c_tuya_bulb_set_color_temp(o, pct)
+    r
+  end
+
+  attach_function :c_tuya_outlet_on, :tuya_outlet_on, [:pointer], :int
+
+  # outlet on (seatuya_class(3))
+  def self.tuya_outlet_on(o)
+    r = c_tuya_outlet_on(o)
+    r
+  end
+
+  attach_function :c_tuya_outlet_off, :tuya_outlet_off, [:pointer], :int
+
+  # outlet off (seatuya_class(3))
+  def self.tuya_outlet_off(o)
+    r = c_tuya_outlet_off(o)
+    r
+  end
+
+  attach_function :c_tuya_outlet_power_w, :tuya_outlet_power_w, [:pointer], :double
+
+  # outlet power w (seatuya_class(3))
+  def self.tuya_outlet_power_w(o)
+    r = c_tuya_outlet_power_w(o)
+    r
+  end
+
+  attach_function :c_tuya_outlet_energy_kwh, :tuya_outlet_energy_kwh, [:pointer], :double
+
+  # outlet energy kwh (seatuya_class(3))
+  def self.tuya_outlet_energy_kwh(o)
+    r = c_tuya_outlet_energy_kwh(o)
+    r
+  end
+
+  attach_function :c_tuya_cover_open, :tuya_cover_open, [:pointer], :int
+
+  # cover open (seatuya_class(3))
+  def self.tuya_cover_open(o)
+    r = c_tuya_cover_open(o)
+    r
+  end
+
+  attach_function :c_tuya_cover_close, :tuya_cover_close, [:pointer], :int
+
+  # cover close (seatuya_class(3))
+  def self.tuya_cover_close(o)
+    r = c_tuya_cover_close(o)
+    r
+  end
+
+  attach_function :c_tuya_cover_stop, :tuya_cover_stop, [:pointer], :int
+
+  # cover stop (seatuya_class(3))
+  def self.tuya_cover_stop(o)
+    r = c_tuya_cover_stop(o)
+    r
+  end
+
+  attach_function :c_tuya_cover_set_position, :tuya_cover_set_position, [:pointer, :int], :int
+
+  # cover set position (seatuya_class(3))
+  def self.tuya_cover_set_position(o, pct)
+    r = c_tuya_cover_set_position(o, pct)
+    r
+  end
+
+  attach_function :c_tuya_cover_get_position, :tuya_cover_get_position, [:pointer], :int
+
+  # cover get position (seatuya_class(3))
+  def self.tuya_cover_get_position(o)
+    r = c_tuya_cover_get_position(o)
+    r
+  end
+
+  attach_function :c_tuya_fan_on, :tuya_fan_on, [:pointer], :int
+
+  # fan on (seatuya_class(3))
+  def self.tuya_fan_on(o)
+    r = c_tuya_fan_on(o)
+    r
+  end
+
+  attach_function :c_tuya_fan_off, :tuya_fan_off, [:pointer], :int
+
+  # fan off (seatuya_class(3))
+  def self.tuya_fan_off(o)
+    r = c_tuya_fan_off(o)
+    r
+  end
+
+  attach_function :c_tuya_fan_set_speed, :tuya_fan_set_speed, [:pointer, :int], :int
+
+  # fan set speed (seatuya_class(3))
+  def self.tuya_fan_set_speed(o, pct)
+    r = c_tuya_fan_set_speed(o, pct)
+    r
+  end
+
+  attach_function :c_tuya_fan_set_preset, :tuya_fan_set_preset, [:pointer, :string], :int
+
+  # fan set preset (seatuya_class(3))
+  def self.tuya_fan_set_preset(o, preset)
+    r = c_tuya_fan_set_preset(o, preset)
+    r
+  end
+
+  attach_function :c_tuya_humidifier_on, :tuya_humidifier_on, [:pointer], :int
+
+  # humidifier on (seatuya_class(3))
+  def self.tuya_humidifier_on(o)
+    r = c_tuya_humidifier_on(o)
+    r
+  end
+
+  attach_function :c_tuya_humidifier_off, :tuya_humidifier_off, [:pointer], :int
+
+  # humidifier off (seatuya_class(3))
+  def self.tuya_humidifier_off(o)
+    r = c_tuya_humidifier_off(o)
+    r
+  end
+
+  attach_function :c_tuya_humidifier_set_target, :tuya_humidifier_set_target, [:pointer, :int], :int
+
+  # humidifier set target (seatuya_class(3))
+  def self.tuya_humidifier_set_target(o, rh)
+    r = c_tuya_humidifier_set_target(o, rh)
+    r
+  end
+
+  attach_function :c_tuya_humidifier_set_mode, :tuya_humidifier_set_mode, [:pointer, :string], :int
+
+  # humidifier set mode (seatuya_class(3))
+  def self.tuya_humidifier_set_mode(o, mode)
+    r = c_tuya_humidifier_set_mode(o, mode)
+    r
+  end
+
+  attach_function :c_tuya_vacuum_start, :tuya_vacuum_start, [:pointer], :int
+
+  # vacuum start (seatuya_class(3))
+  def self.tuya_vacuum_start(o)
+    r = c_tuya_vacuum_start(o)
+    r
+  end
+
+  attach_function :c_tuya_vacuum_stop, :tuya_vacuum_stop, [:pointer], :int
+
+  # vacuum stop (seatuya_class(3))
+  def self.tuya_vacuum_stop(o)
+    r = c_tuya_vacuum_stop(o)
+    r
+  end
+
+  attach_function :c_tuya_vacuum_return_to_base, :tuya_vacuum_return_to_base, [:pointer], :int
+
+  # vacuum return to base (seatuya_class(3))
+  def self.tuya_vacuum_return_to_base(o)
+    r = c_tuya_vacuum_return_to_base(o)
+    r
+  end
+
+  attach_function :c_tuya_lock_unlock, :tuya_lock_unlock, [:pointer], :int
+
+  # lock unlock (seatuya_class(3))
+  def self.tuya_lock_unlock(o)
+    r = c_tuya_lock_unlock(o)
+    r
+  end
+
+  attach_function :c_tuya_lock_is_locked, :tuya_lock_is_locked, [:pointer], :int
+
+  # lock is locked (seatuya_class(3))
+  def self.tuya_lock_is_locked(o)
+    r = c_tuya_lock_is_locked(o)
+    r
+  end
+
+  attach_function :c_tuya_water_heater_on, :tuya_water_heater_on, [:pointer], :int
+
+  # water heater on (seatuya_class(3))
+  def self.tuya_water_heater_on(o)
+    r = c_tuya_water_heater_on(o)
+    r
+  end
+
+  attach_function :c_tuya_water_heater_off, :tuya_water_heater_off, [:pointer], :int
+
+  # water heater off (seatuya_class(3))
+  def self.tuya_water_heater_off(o)
+    r = c_tuya_water_heater_off(o)
+    r
+  end
+
+  attach_function :c_tuya_water_heater_set_temp, :tuya_water_heater_set_temp, [:pointer, :double], :int
+
+  # water heater set temp (seatuya_class(3))
+  def self.tuya_water_heater_set_temp(o, celsius)
+    r = c_tuya_water_heater_set_temp(o, celsius)
+    r
+  end
+
+  attach_function :c_tuya_water_heater_get_temp, :tuya_water_heater_get_temp, [:pointer], :double
+
+  # water heater get temp (seatuya_class(3))
+  def self.tuya_water_heater_get_temp(o)
+    r = c_tuya_water_heater_get_temp(o)
+    r
+  end
+
+  attach_function :c_tuya_valve_open, :tuya_valve_open, [:pointer], :int
+
+  # valve open (seatuya_class(3))
+  def self.tuya_valve_open(o)
+    r = c_tuya_valve_open(o)
+    r
+  end
+
+  attach_function :c_tuya_valve_close, :tuya_valve_close, [:pointer], :int
+
+  # valve close (seatuya_class(3))
+  def self.tuya_valve_close(o)
+    r = c_tuya_valve_close(o)
+    r
+  end
+
+  attach_function :c_tuya_siren_on, :tuya_siren_on, [:pointer], :int
+
+  # siren on (seatuya_class(3))
+  def self.tuya_siren_on(o)
+    r = c_tuya_siren_on(o)
+    r
+  end
+
+  attach_function :c_tuya_siren_off, :tuya_siren_off, [:pointer], :int
+
+  # siren off (seatuya_class(3))
+  def self.tuya_siren_off(o)
+    r = c_tuya_siren_off(o)
+    r
+  end
+
+  attach_function :c_tuya_siren_set_volume, :tuya_siren_set_volume, [:pointer, :int], :int
+
+  # siren set volume (seatuya_class(3))
+  def self.tuya_siren_set_volume(o, pct)
+    r = c_tuya_siren_set_volume(o, pct)
+    r
+  end
+
+  attach_function :c_tuya_siren_set_tone, :tuya_siren_set_tone, [:pointer, :string], :int
+
+  # siren set tone (seatuya_class(3))
+  def self.tuya_siren_set_tone(o, tone)
+    r = c_tuya_siren_set_tone(o, tone)
+    r
+  end
 end

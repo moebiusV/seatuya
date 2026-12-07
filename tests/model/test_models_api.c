@@ -9,6 +9,7 @@
 #include "seatuya.h"
 #include "sa.h"
 #include "entity_internal.h"
+#include "seatuya_class.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -107,6 +108,22 @@ main(void)
 	ci("set_bool no such", tuya_prop_set_bool(dev, "climate", "nope", 1), TUYA_ERR_INVAL);
 	ci("why", tuya_entity_error(dev, &s), TUYA_OK);
 	ci("  says something", *s != '\0', 1);
+	/* an object by role, over the model read at run time */
+	{
+		tuya_obj_t *o = NULL;
+		ci("obj_open", tuya_obj_open(dev, &o), TUYA_OK);
+		ci("  a handle", o != NULL, 1);
+		ci("has_role", tuya_obj_has_role(o, "hvac_mode"), 1);
+		ci("no such role", tuya_obj_has_role(o, "nope"), 0);
+		ci("set_temp offline", tuya_climate_set_temp(o, 60.5), TUYA_ERR_STATE);
+		/* the object keeps the device: the caller's free does not end it */
+		tuya_free(dev);
+		ci("after the device handle is freed", tuya_switchable_is_on(o), -1);
+		tuya_obj_free(o);
+		dev = NULL;
+		ci("no handle: obj_open", tuya_obj_open(NULL, &o), TUYA_ERR_STATE);
+		ci("  out is NULL", o == NULL, 1);
+	}
 	tuya_free(dev);
 
 	printf("%d checks, %d failures\n", ran, failed);

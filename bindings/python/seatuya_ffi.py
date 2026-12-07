@@ -1363,3 +1363,548 @@ def tuya_prop_set_bool(dev, ent, prop, value):
     """set a property to 0 or 1, by the rules of the model."""
     r = lib.tuya_prop_set_bool(dev, _s(ent), _s(prop), value)
     return r
+
+
+# ---- Device classes ----
+
+
+lib.tuya_obj_open.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
+lib.tuya_obj_open.restype = ctypes.c_int
+
+
+def tuya_obj_open(dev):
+    """an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none).
+
+    Returns (result, out)."""
+    _out = ctypes.c_void_p()
+    r = lib.tuya_obj_open(dev, ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_obj_free.argtypes = [ctypes.c_void_p]
+lib.tuya_obj_free.restype = None
+
+
+def tuya_obj_free(o):
+    """free the handle."""
+    r = lib.tuya_obj_free(o)
+
+
+lib.tuya_obj_role_dp.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_obj_role_dp.restype = ctypes.c_int
+
+
+def tuya_obj_role_dp(o, role):
+    """obj role dp (seatuya_class(3))."""
+    r = lib.tuya_obj_role_dp(o, _s(role))
+    return r
+
+
+lib.tuya_obj_has_role.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_obj_has_role.restype = ctypes.c_int
+
+
+def tuya_obj_has_role(o, role):
+    """obj has role (seatuya_class(3))."""
+    r = lib.tuya_obj_has_role(o, _s(role))
+    return r
+
+
+lib.tuya_is.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_is.restype = ctypes.c_int
+
+
+def tuya_is(o, stem):
+    """is (seatuya_class(3))."""
+    r = lib.tuya_is(o, _s(stem))
+    return r
+
+
+lib.tuya_obj_get_num.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_obj_get_num.restype = ctypes.c_double
+
+
+def tuya_obj_get_num(o, role):
+    """obj get num (seatuya_class(3))."""
+    r = lib.tuya_obj_get_num(o, _s(role))
+    return r
+
+
+lib.tuya_obj_get_bool.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_obj_get_bool.restype = ctypes.c_int
+
+
+def tuya_obj_get_bool(o, role):
+    """obj get bool (seatuya_class(3))."""
+    r = lib.tuya_obj_get_bool(o, _s(role))
+    return r
+
+
+lib.tuya_switchable_on.argtypes = [ctypes.c_void_p]
+lib.tuya_switchable_on.restype = ctypes.c_int
+
+
+def tuya_switchable_on(o):
+    """switchable on (seatuya_class(3))."""
+    r = lib.tuya_switchable_on(o)
+    return r
+
+
+lib.tuya_switchable_off.argtypes = [ctypes.c_void_p]
+lib.tuya_switchable_off.restype = ctypes.c_int
+
+
+def tuya_switchable_off(o):
+    """switchable off (seatuya_class(3))."""
+    r = lib.tuya_switchable_off(o)
+    return r
+
+
+lib.tuya_switchable_toggle.argtypes = [ctypes.c_void_p]
+lib.tuya_switchable_toggle.restype = ctypes.c_int
+
+
+def tuya_switchable_toggle(o):
+    """switchable toggle (seatuya_class(3))."""
+    r = lib.tuya_switchable_toggle(o)
+    return r
+
+
+lib.tuya_switchable_is_on.argtypes = [ctypes.c_void_p]
+lib.tuya_switchable_is_on.restype = ctypes.c_int
+
+
+def tuya_switchable_is_on(o):
+    """switchable is on (seatuya_class(3))."""
+    r = lib.tuya_switchable_is_on(o)
+    return r
+
+
+lib.tuya_dimmable_set_percent.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_dimmable_set_percent.restype = ctypes.c_int
+
+
+def tuya_dimmable_set_percent(o, pct):
+    """dimmable set percent (seatuya_class(3))."""
+    r = lib.tuya_dimmable_set_percent(o, pct)
+    return r
+
+
+lib.tuya_dimmable_get_percent.argtypes = [ctypes.c_void_p]
+lib.tuya_dimmable_get_percent.restype = ctypes.c_int
+
+
+def tuya_dimmable_get_percent(o):
+    """dimmable get percent (seatuya_class(3))."""
+    r = lib.tuya_dimmable_get_percent(o)
+    return r
+
+
+lib.tuya_mode_set.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_mode_set.restype = ctypes.c_int
+
+
+def tuya_mode_set(o, role, mode):
+    """mode set (seatuya_class(3))."""
+    r = lib.tuya_mode_set(o, _s(role), _s(mode))
+    return r
+
+
+lib.tuya_climate_set_temp.argtypes = [ctypes.c_void_p, ctypes.c_double]
+lib.tuya_climate_set_temp.restype = ctypes.c_int
+
+
+def tuya_climate_set_temp(o, celsius):
+    """climate set temp (seatuya_class(3))."""
+    r = lib.tuya_climate_set_temp(o, celsius)
+    return r
+
+
+lib.tuya_climate_get_temp.argtypes = [ctypes.c_void_p]
+lib.tuya_climate_get_temp.restype = ctypes.c_double
+
+
+def tuya_climate_get_temp(o):
+    """climate get temp (seatuya_class(3))."""
+    r = lib.tuya_climate_get_temp(o)
+    return r
+
+
+lib.tuya_climate_set_mode.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_climate_set_mode.restype = ctypes.c_int
+
+
+def tuya_climate_set_mode(o, mode):
+    """climate set mode (seatuya_class(3))."""
+    r = lib.tuya_climate_set_mode(o, _s(mode))
+    return r
+
+
+lib.tuya_climate_set_preset.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_climate_set_preset.restype = ctypes.c_int
+
+
+def tuya_climate_set_preset(o, preset):
+    """climate set preset (seatuya_class(3))."""
+    r = lib.tuya_climate_set_preset(o, _s(preset))
+    return r
+
+
+lib.tuya_bulb_on.argtypes = [ctypes.c_void_p]
+lib.tuya_bulb_on.restype = ctypes.c_int
+
+
+def tuya_bulb_on(o):
+    """bulb on (seatuya_class(3))."""
+    r = lib.tuya_bulb_on(o)
+    return r
+
+
+lib.tuya_bulb_off.argtypes = [ctypes.c_void_p]
+lib.tuya_bulb_off.restype = ctypes.c_int
+
+
+def tuya_bulb_off(o):
+    """bulb off (seatuya_class(3))."""
+    r = lib.tuya_bulb_off(o)
+    return r
+
+
+lib.tuya_bulb_set_brightness.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_bulb_set_brightness.restype = ctypes.c_int
+
+
+def tuya_bulb_set_brightness(o, pct):
+    """bulb set brightness (seatuya_class(3))."""
+    r = lib.tuya_bulb_set_brightness(o, pct)
+    return r
+
+
+lib.tuya_bulb_set_color_temp.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_bulb_set_color_temp.restype = ctypes.c_int
+
+
+def tuya_bulb_set_color_temp(o, pct):
+    """bulb set color temp (seatuya_class(3))."""
+    r = lib.tuya_bulb_set_color_temp(o, pct)
+    return r
+
+
+lib.tuya_outlet_on.argtypes = [ctypes.c_void_p]
+lib.tuya_outlet_on.restype = ctypes.c_int
+
+
+def tuya_outlet_on(o):
+    """outlet on (seatuya_class(3))."""
+    r = lib.tuya_outlet_on(o)
+    return r
+
+
+lib.tuya_outlet_off.argtypes = [ctypes.c_void_p]
+lib.tuya_outlet_off.restype = ctypes.c_int
+
+
+def tuya_outlet_off(o):
+    """outlet off (seatuya_class(3))."""
+    r = lib.tuya_outlet_off(o)
+    return r
+
+
+lib.tuya_outlet_power_w.argtypes = [ctypes.c_void_p]
+lib.tuya_outlet_power_w.restype = ctypes.c_double
+
+
+def tuya_outlet_power_w(o):
+    """outlet power w (seatuya_class(3))."""
+    r = lib.tuya_outlet_power_w(o)
+    return r
+
+
+lib.tuya_outlet_energy_kwh.argtypes = [ctypes.c_void_p]
+lib.tuya_outlet_energy_kwh.restype = ctypes.c_double
+
+
+def tuya_outlet_energy_kwh(o):
+    """outlet energy kwh (seatuya_class(3))."""
+    r = lib.tuya_outlet_energy_kwh(o)
+    return r
+
+
+lib.tuya_cover_open.argtypes = [ctypes.c_void_p]
+lib.tuya_cover_open.restype = ctypes.c_int
+
+
+def tuya_cover_open(o):
+    """cover open (seatuya_class(3))."""
+    r = lib.tuya_cover_open(o)
+    return r
+
+
+lib.tuya_cover_close.argtypes = [ctypes.c_void_p]
+lib.tuya_cover_close.restype = ctypes.c_int
+
+
+def tuya_cover_close(o):
+    """cover close (seatuya_class(3))."""
+    r = lib.tuya_cover_close(o)
+    return r
+
+
+lib.tuya_cover_stop.argtypes = [ctypes.c_void_p]
+lib.tuya_cover_stop.restype = ctypes.c_int
+
+
+def tuya_cover_stop(o):
+    """cover stop (seatuya_class(3))."""
+    r = lib.tuya_cover_stop(o)
+    return r
+
+
+lib.tuya_cover_set_position.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_cover_set_position.restype = ctypes.c_int
+
+
+def tuya_cover_set_position(o, pct):
+    """cover set position (seatuya_class(3))."""
+    r = lib.tuya_cover_set_position(o, pct)
+    return r
+
+
+lib.tuya_cover_get_position.argtypes = [ctypes.c_void_p]
+lib.tuya_cover_get_position.restype = ctypes.c_int
+
+
+def tuya_cover_get_position(o):
+    """cover get position (seatuya_class(3))."""
+    r = lib.tuya_cover_get_position(o)
+    return r
+
+
+lib.tuya_fan_on.argtypes = [ctypes.c_void_p]
+lib.tuya_fan_on.restype = ctypes.c_int
+
+
+def tuya_fan_on(o):
+    """fan on (seatuya_class(3))."""
+    r = lib.tuya_fan_on(o)
+    return r
+
+
+lib.tuya_fan_off.argtypes = [ctypes.c_void_p]
+lib.tuya_fan_off.restype = ctypes.c_int
+
+
+def tuya_fan_off(o):
+    """fan off (seatuya_class(3))."""
+    r = lib.tuya_fan_off(o)
+    return r
+
+
+lib.tuya_fan_set_speed.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_fan_set_speed.restype = ctypes.c_int
+
+
+def tuya_fan_set_speed(o, pct):
+    """fan set speed (seatuya_class(3))."""
+    r = lib.tuya_fan_set_speed(o, pct)
+    return r
+
+
+lib.tuya_fan_set_preset.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_fan_set_preset.restype = ctypes.c_int
+
+
+def tuya_fan_set_preset(o, preset):
+    """fan set preset (seatuya_class(3))."""
+    r = lib.tuya_fan_set_preset(o, _s(preset))
+    return r
+
+
+lib.tuya_humidifier_on.argtypes = [ctypes.c_void_p]
+lib.tuya_humidifier_on.restype = ctypes.c_int
+
+
+def tuya_humidifier_on(o):
+    """humidifier on (seatuya_class(3))."""
+    r = lib.tuya_humidifier_on(o)
+    return r
+
+
+lib.tuya_humidifier_off.argtypes = [ctypes.c_void_p]
+lib.tuya_humidifier_off.restype = ctypes.c_int
+
+
+def tuya_humidifier_off(o):
+    """humidifier off (seatuya_class(3))."""
+    r = lib.tuya_humidifier_off(o)
+    return r
+
+
+lib.tuya_humidifier_set_target.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_humidifier_set_target.restype = ctypes.c_int
+
+
+def tuya_humidifier_set_target(o, rh):
+    """humidifier set target (seatuya_class(3))."""
+    r = lib.tuya_humidifier_set_target(o, rh)
+    return r
+
+
+lib.tuya_humidifier_set_mode.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_humidifier_set_mode.restype = ctypes.c_int
+
+
+def tuya_humidifier_set_mode(o, mode):
+    """humidifier set mode (seatuya_class(3))."""
+    r = lib.tuya_humidifier_set_mode(o, _s(mode))
+    return r
+
+
+lib.tuya_vacuum_start.argtypes = [ctypes.c_void_p]
+lib.tuya_vacuum_start.restype = ctypes.c_int
+
+
+def tuya_vacuum_start(o):
+    """vacuum start (seatuya_class(3))."""
+    r = lib.tuya_vacuum_start(o)
+    return r
+
+
+lib.tuya_vacuum_stop.argtypes = [ctypes.c_void_p]
+lib.tuya_vacuum_stop.restype = ctypes.c_int
+
+
+def tuya_vacuum_stop(o):
+    """vacuum stop (seatuya_class(3))."""
+    r = lib.tuya_vacuum_stop(o)
+    return r
+
+
+lib.tuya_vacuum_return_to_base.argtypes = [ctypes.c_void_p]
+lib.tuya_vacuum_return_to_base.restype = ctypes.c_int
+
+
+def tuya_vacuum_return_to_base(o):
+    """vacuum return to base (seatuya_class(3))."""
+    r = lib.tuya_vacuum_return_to_base(o)
+    return r
+
+
+lib.tuya_lock_unlock.argtypes = [ctypes.c_void_p]
+lib.tuya_lock_unlock.restype = ctypes.c_int
+
+
+def tuya_lock_unlock(o):
+    """lock unlock (seatuya_class(3))."""
+    r = lib.tuya_lock_unlock(o)
+    return r
+
+
+lib.tuya_lock_is_locked.argtypes = [ctypes.c_void_p]
+lib.tuya_lock_is_locked.restype = ctypes.c_int
+
+
+def tuya_lock_is_locked(o):
+    """lock is locked (seatuya_class(3))."""
+    r = lib.tuya_lock_is_locked(o)
+    return r
+
+
+lib.tuya_water_heater_on.argtypes = [ctypes.c_void_p]
+lib.tuya_water_heater_on.restype = ctypes.c_int
+
+
+def tuya_water_heater_on(o):
+    """water heater on (seatuya_class(3))."""
+    r = lib.tuya_water_heater_on(o)
+    return r
+
+
+lib.tuya_water_heater_off.argtypes = [ctypes.c_void_p]
+lib.tuya_water_heater_off.restype = ctypes.c_int
+
+
+def tuya_water_heater_off(o):
+    """water heater off (seatuya_class(3))."""
+    r = lib.tuya_water_heater_off(o)
+    return r
+
+
+lib.tuya_water_heater_set_temp.argtypes = [ctypes.c_void_p, ctypes.c_double]
+lib.tuya_water_heater_set_temp.restype = ctypes.c_int
+
+
+def tuya_water_heater_set_temp(o, celsius):
+    """water heater set temp (seatuya_class(3))."""
+    r = lib.tuya_water_heater_set_temp(o, celsius)
+    return r
+
+
+lib.tuya_water_heater_get_temp.argtypes = [ctypes.c_void_p]
+lib.tuya_water_heater_get_temp.restype = ctypes.c_double
+
+
+def tuya_water_heater_get_temp(o):
+    """water heater get temp (seatuya_class(3))."""
+    r = lib.tuya_water_heater_get_temp(o)
+    return r
+
+
+lib.tuya_valve_open.argtypes = [ctypes.c_void_p]
+lib.tuya_valve_open.restype = ctypes.c_int
+
+
+def tuya_valve_open(o):
+    """valve open (seatuya_class(3))."""
+    r = lib.tuya_valve_open(o)
+    return r
+
+
+lib.tuya_valve_close.argtypes = [ctypes.c_void_p]
+lib.tuya_valve_close.restype = ctypes.c_int
+
+
+def tuya_valve_close(o):
+    """valve close (seatuya_class(3))."""
+    r = lib.tuya_valve_close(o)
+    return r
+
+
+lib.tuya_siren_on.argtypes = [ctypes.c_void_p]
+lib.tuya_siren_on.restype = ctypes.c_int
+
+
+def tuya_siren_on(o):
+    """siren on (seatuya_class(3))."""
+    r = lib.tuya_siren_on(o)
+    return r
+
+
+lib.tuya_siren_off.argtypes = [ctypes.c_void_p]
+lib.tuya_siren_off.restype = ctypes.c_int
+
+
+def tuya_siren_off(o):
+    """siren off (seatuya_class(3))."""
+    r = lib.tuya_siren_off(o)
+    return r
+
+
+lib.tuya_siren_set_volume.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_siren_set_volume.restype = ctypes.c_int
+
+
+def tuya_siren_set_volume(o, pct):
+    """siren set volume (seatuya_class(3))."""
+    r = lib.tuya_siren_set_volume(o, pct)
+    return r
+
+
+lib.tuya_siren_set_tone.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_siren_set_tone.restype = ctypes.c_int
+
+
+def tuya_siren_set_tone(o, tone):
+    """siren set tone (seatuya_class(3))."""
+    r = lib.tuya_siren_set_tone(o, _s(tone))
+    return r

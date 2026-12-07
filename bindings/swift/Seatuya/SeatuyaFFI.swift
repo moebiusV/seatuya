@@ -904,4 +904,330 @@ public enum SeatuyaFFI {
         let r = CSeatuya.tuya_prop_set_bool(dev, ent, prop, value)
         return r
     }
+
+    // MARK: - Device classes
+
+    /// an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+    public static func tuya_obj_open(_ dev: OpaquePointer) -> (Int32, OpaquePointer?) {
+        var _out: OpaquePointer? = nil
+        let r = CSeatuya.tuya_obj_open(dev, &_out)
+        return (r, _out)
+    }
+
+    /// free the handle
+    public static func tuya_obj_free(_ o: OpaquePointer) {
+        CSeatuya.tuya_obj_free(o)
+    }
+
+    /// obj role dp (seatuya_class(3))
+    public static func tuya_obj_role_dp(_ o: OpaquePointer, _ role: String?) -> Int32 {
+        let r = CSeatuya.tuya_obj_role_dp(o, role)
+        return r
+    }
+
+    /// obj has role (seatuya_class(3))
+    public static func tuya_obj_has_role(_ o: OpaquePointer, _ role: String?) -> Int32 {
+        let r = CSeatuya.tuya_obj_has_role(o, role)
+        return r
+    }
+
+    /// is (seatuya_class(3))
+    public static func tuya_is(_ o: OpaquePointer, _ stem: String?) -> Int32 {
+        let r = CSeatuya.tuya_is(o, stem)
+        return r
+    }
+
+    /// obj get num (seatuya_class(3))
+    public static func tuya_obj_get_num(_ o: OpaquePointer, _ role: String?) -> Double {
+        let r = CSeatuya.tuya_obj_get_num(o, role)
+        return r
+    }
+
+    /// obj get bool (seatuya_class(3))
+    public static func tuya_obj_get_bool(_ o: OpaquePointer, _ role: String?) -> Int32 {
+        let r = CSeatuya.tuya_obj_get_bool(o, role)
+        return r
+    }
+
+    /// switchable on (seatuya_class(3))
+    public static func tuya_switchable_on(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_switchable_on(o)
+        return r
+    }
+
+    /// switchable off (seatuya_class(3))
+    public static func tuya_switchable_off(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_switchable_off(o)
+        return r
+    }
+
+    /// switchable toggle (seatuya_class(3))
+    public static func tuya_switchable_toggle(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_switchable_toggle(o)
+        return r
+    }
+
+    /// switchable is on (seatuya_class(3))
+    public static func tuya_switchable_is_on(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_switchable_is_on(o)
+        return r
+    }
+
+    /// dimmable set percent (seatuya_class(3))
+    public static func tuya_dimmable_set_percent(_ o: OpaquePointer, _ pct: Int32) -> Int32 {
+        let r = CSeatuya.tuya_dimmable_set_percent(o, pct)
+        return r
+    }
+
+    /// dimmable get percent (seatuya_class(3))
+    public static func tuya_dimmable_get_percent(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_dimmable_get_percent(o)
+        return r
+    }
+
+    /// mode set (seatuya_class(3))
+    public static func tuya_mode_set(_ o: OpaquePointer, _ role: String?, _ mode: String?) -> Int32 {
+        let r = CSeatuya.tuya_mode_set(o, role, mode)
+        return r
+    }
+
+    /// climate set temp (seatuya_class(3))
+    public static func tuya_climate_set_temp(_ o: OpaquePointer, _ celsius: Double) -> Int32 {
+        let r = CSeatuya.tuya_climate_set_temp(o, celsius)
+        return r
+    }
+
+    /// climate get temp (seatuya_class(3))
+    public static func tuya_climate_get_temp(_ o: OpaquePointer) -> Double {
+        let r = CSeatuya.tuya_climate_get_temp(o)
+        return r
+    }
+
+    /// climate set mode (seatuya_class(3))
+    public static func tuya_climate_set_mode(_ o: OpaquePointer, _ mode: String?) -> Int32 {
+        let r = CSeatuya.tuya_climate_set_mode(o, mode)
+        return r
+    }
+
+    /// climate set preset (seatuya_class(3))
+    public static func tuya_climate_set_preset(_ o: OpaquePointer, _ preset: String?) -> Int32 {
+        let r = CSeatuya.tuya_climate_set_preset(o, preset)
+        return r
+    }
+
+    /// bulb on (seatuya_class(3))
+    public static func tuya_bulb_on(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_bulb_on(o)
+        return r
+    }
+
+    /// bulb off (seatuya_class(3))
+    public static func tuya_bulb_off(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_bulb_off(o)
+        return r
+    }
+
+    /// bulb set brightness (seatuya_class(3))
+    public static func tuya_bulb_set_brightness(_ o: OpaquePointer, _ pct: Int32) -> Int32 {
+        let r = CSeatuya.tuya_bulb_set_brightness(o, pct)
+        return r
+    }
+
+    /// bulb set color temp (seatuya_class(3))
+    public static func tuya_bulb_set_color_temp(_ o: OpaquePointer, _ pct: Int32) -> Int32 {
+        let r = CSeatuya.tuya_bulb_set_color_temp(o, pct)
+        return r
+    }
+
+    /// outlet on (seatuya_class(3))
+    public static func tuya_outlet_on(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_outlet_on(o)
+        return r
+    }
+
+    /// outlet off (seatuya_class(3))
+    public static func tuya_outlet_off(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_outlet_off(o)
+        return r
+    }
+
+    /// outlet power w (seatuya_class(3))
+    public static func tuya_outlet_power_w(_ o: OpaquePointer) -> Double {
+        let r = CSeatuya.tuya_outlet_power_w(o)
+        return r
+    }
+
+    /// outlet energy kwh (seatuya_class(3))
+    public static func tuya_outlet_energy_kwh(_ o: OpaquePointer) -> Double {
+        let r = CSeatuya.tuya_outlet_energy_kwh(o)
+        return r
+    }
+
+    /// cover open (seatuya_class(3))
+    public static func tuya_cover_open(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_cover_open(o)
+        return r
+    }
+
+    /// cover close (seatuya_class(3))
+    public static func tuya_cover_close(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_cover_close(o)
+        return r
+    }
+
+    /// cover stop (seatuya_class(3))
+    public static func tuya_cover_stop(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_cover_stop(o)
+        return r
+    }
+
+    /// cover set position (seatuya_class(3))
+    public static func tuya_cover_set_position(_ o: OpaquePointer, _ pct: Int32) -> Int32 {
+        let r = CSeatuya.tuya_cover_set_position(o, pct)
+        return r
+    }
+
+    /// cover get position (seatuya_class(3))
+    public static func tuya_cover_get_position(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_cover_get_position(o)
+        return r
+    }
+
+    /// fan on (seatuya_class(3))
+    public static func tuya_fan_on(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_fan_on(o)
+        return r
+    }
+
+    /// fan off (seatuya_class(3))
+    public static func tuya_fan_off(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_fan_off(o)
+        return r
+    }
+
+    /// fan set speed (seatuya_class(3))
+    public static func tuya_fan_set_speed(_ o: OpaquePointer, _ pct: Int32) -> Int32 {
+        let r = CSeatuya.tuya_fan_set_speed(o, pct)
+        return r
+    }
+
+    /// fan set preset (seatuya_class(3))
+    public static func tuya_fan_set_preset(_ o: OpaquePointer, _ preset: String?) -> Int32 {
+        let r = CSeatuya.tuya_fan_set_preset(o, preset)
+        return r
+    }
+
+    /// humidifier on (seatuya_class(3))
+    public static func tuya_humidifier_on(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_humidifier_on(o)
+        return r
+    }
+
+    /// humidifier off (seatuya_class(3))
+    public static func tuya_humidifier_off(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_humidifier_off(o)
+        return r
+    }
+
+    /// humidifier set target (seatuya_class(3))
+    public static func tuya_humidifier_set_target(_ o: OpaquePointer, _ rh: Int32) -> Int32 {
+        let r = CSeatuya.tuya_humidifier_set_target(o, rh)
+        return r
+    }
+
+    /// humidifier set mode (seatuya_class(3))
+    public static func tuya_humidifier_set_mode(_ o: OpaquePointer, _ mode: String?) -> Int32 {
+        let r = CSeatuya.tuya_humidifier_set_mode(o, mode)
+        return r
+    }
+
+    /// vacuum start (seatuya_class(3))
+    public static func tuya_vacuum_start(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_vacuum_start(o)
+        return r
+    }
+
+    /// vacuum stop (seatuya_class(3))
+    public static func tuya_vacuum_stop(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_vacuum_stop(o)
+        return r
+    }
+
+    /// vacuum return to base (seatuya_class(3))
+    public static func tuya_vacuum_return_to_base(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_vacuum_return_to_base(o)
+        return r
+    }
+
+    /// lock unlock (seatuya_class(3))
+    public static func tuya_lock_unlock(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_lock_unlock(o)
+        return r
+    }
+
+    /// lock is locked (seatuya_class(3))
+    public static func tuya_lock_is_locked(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_lock_is_locked(o)
+        return r
+    }
+
+    /// water heater on (seatuya_class(3))
+    public static func tuya_water_heater_on(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_water_heater_on(o)
+        return r
+    }
+
+    /// water heater off (seatuya_class(3))
+    public static func tuya_water_heater_off(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_water_heater_off(o)
+        return r
+    }
+
+    /// water heater set temp (seatuya_class(3))
+    public static func tuya_water_heater_set_temp(_ o: OpaquePointer, _ celsius: Double) -> Int32 {
+        let r = CSeatuya.tuya_water_heater_set_temp(o, celsius)
+        return r
+    }
+
+    /// water heater get temp (seatuya_class(3))
+    public static func tuya_water_heater_get_temp(_ o: OpaquePointer) -> Double {
+        let r = CSeatuya.tuya_water_heater_get_temp(o)
+        return r
+    }
+
+    /// valve open (seatuya_class(3))
+    public static func tuya_valve_open(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_valve_open(o)
+        return r
+    }
+
+    /// valve close (seatuya_class(3))
+    public static func tuya_valve_close(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_valve_close(o)
+        return r
+    }
+
+    /// siren on (seatuya_class(3))
+    public static func tuya_siren_on(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_siren_on(o)
+        return r
+    }
+
+    /// siren off (seatuya_class(3))
+    public static func tuya_siren_off(_ o: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_siren_off(o)
+        return r
+    }
+
+    /// siren set volume (seatuya_class(3))
+    public static func tuya_siren_set_volume(_ o: OpaquePointer, _ pct: Int32) -> Int32 {
+        let r = CSeatuya.tuya_siren_set_volume(o, pct)
+        return r
+    }
+
+    /// siren set tone (seatuya_class(3))
+    public static func tuya_siren_set_tone(_ o: OpaquePointer, _ tone: String?) -> Int32 {
+        let r = CSeatuya.tuya_siren_set_tone(o, tone)
+        return r
+    }
 }

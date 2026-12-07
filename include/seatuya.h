@@ -764,6 +764,79 @@ int tuya_prop_set_bool(tuya_device_t *dev, const char *ent, const char *prop,
                        int value);
 
 
+/* ------------------------------------------------------------------ */
+/*  Device classes                                                    */
+/* ------------------------------------------------------------------ */
+typedef struct tuya_obj tuya_obj_t;
+
+/*
+ * A device seen by role (seatuya_class(3)): an object made from a device
+ * that has a model, and verbs that hide the data point numbers, "turn on",
+ * "set the temperature", one set for each kind of entity (switchable,
+ * dimmable, climate, bulb, outlet, cover, fan, humidifier, vacuum, lock,
+ * water heater, valve, siren).  They return what tuya_set returns
+ * (TUYA_OK or a negative code) and the readers give a value, -1 or NaN
+ * where the device has none.  The names and signatures are the class
+ * layer's own; a C program that has a catalogue entry makes the object
+ * with tuya_obj_new instead (seatuya_class.h), and the calls that pass a
+ * tuya_value_t or a catalogue pointer are C only.
+ */
+int tuya_obj_open(tuya_device_t *dev, tuya_obj_t **out);
+void tuya_obj_free(tuya_obj_t *o);
+int tuya_obj_role_dp(const tuya_obj_t *o, const char *role);
+int tuya_obj_has_role(const tuya_obj_t *o, const char *role);
+int tuya_is(const tuya_obj_t *o, const char *stem);
+double tuya_obj_get_num(tuya_obj_t *o, const char *role);
+int tuya_obj_get_bool(tuya_obj_t *o, const char *role);
+int tuya_switchable_on(tuya_obj_t *o);
+int tuya_switchable_off(tuya_obj_t *o);
+int tuya_switchable_toggle(tuya_obj_t *o);
+int tuya_switchable_is_on(tuya_obj_t *o);
+int tuya_dimmable_set_percent(tuya_obj_t *o, int pct);
+int tuya_dimmable_get_percent(tuya_obj_t *o);
+int tuya_mode_set(tuya_obj_t *o, const char *role, const char *mode);
+int tuya_climate_set_temp(tuya_obj_t *o, double celsius);
+double tuya_climate_get_temp(tuya_obj_t *o);
+int tuya_climate_set_mode(tuya_obj_t *o, const char *mode);
+int tuya_climate_set_preset(tuya_obj_t *o, const char *preset);
+int tuya_bulb_on(tuya_obj_t *o);
+int tuya_bulb_off(tuya_obj_t *o);
+int tuya_bulb_set_brightness(tuya_obj_t *o, int pct);
+int tuya_bulb_set_color_temp(tuya_obj_t *o, int pct);
+int tuya_outlet_on(tuya_obj_t *o);
+int tuya_outlet_off(tuya_obj_t *o);
+double tuya_outlet_power_w(tuya_obj_t *o);
+double tuya_outlet_energy_kwh(tuya_obj_t *o);
+int tuya_cover_open(tuya_obj_t *o);
+int tuya_cover_close(tuya_obj_t *o);
+int tuya_cover_stop(tuya_obj_t *o);
+int tuya_cover_set_position(tuya_obj_t *o, int pct);
+int tuya_cover_get_position(tuya_obj_t *o);
+int tuya_fan_on(tuya_obj_t *o);
+int tuya_fan_off(tuya_obj_t *o);
+int tuya_fan_set_speed(tuya_obj_t *o, int pct);
+int tuya_fan_set_preset(tuya_obj_t *o, const char *preset);
+int tuya_humidifier_on(tuya_obj_t *o);
+int tuya_humidifier_off(tuya_obj_t *o);
+int tuya_humidifier_set_target(tuya_obj_t *o, int rh);
+int tuya_humidifier_set_mode(tuya_obj_t *o, const char *mode);
+int tuya_vacuum_start(tuya_obj_t *o);
+int tuya_vacuum_stop(tuya_obj_t *o);
+int tuya_vacuum_return_to_base(tuya_obj_t *o);
+int tuya_lock_unlock(tuya_obj_t *o);
+int tuya_lock_is_locked(tuya_obj_t *o);
+int tuya_water_heater_on(tuya_obj_t *o);
+int tuya_water_heater_off(tuya_obj_t *o);
+int tuya_water_heater_set_temp(tuya_obj_t *o, double celsius);
+double tuya_water_heater_get_temp(tuya_obj_t *o);
+int tuya_valve_open(tuya_obj_t *o);
+int tuya_valve_close(tuya_obj_t *o);
+int tuya_siren_on(tuya_obj_t *o);
+int tuya_siren_off(tuya_obj_t *o);
+int tuya_siren_set_volume(tuya_obj_t *o, int pct);
+int tuya_siren_set_tone(tuya_obj_t *o, const char *tone);
+
+
 #ifdef __cplusplus
 }
 #endif

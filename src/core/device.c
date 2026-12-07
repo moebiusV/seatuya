@@ -44,6 +44,7 @@ struct tuya_dp {
 };
 
 struct tuya_device {
+	unsigned refs;       /* handles that use it: tuya_free lets go of one (an object keeps one) */
 	/* configuration */
 	char        device_id[32];
 	char        local_key[17];
@@ -204,6 +205,7 @@ int tuya_new(tuya_device_t **out, const char *version)
 
 	if (tuya_plat_init() != TUYA_OK) { free(d); return TUYA_ERR_STATE; }
 
+	d->refs           = 1;
 	d->proto          = proto;
 	d->sock           = TUYA_SOCK_INVALID;
 	d->sockstate      = TUYA_SOCK_DISCONNECTED;
@@ -215,9 +217,15 @@ int tuya_new(tuya_device_t **out, const char *version)
 	return TUYA_OK;
 }
 
+void tuya_device_retain(tuya_device_t *d)
+{
+	if (d) d->refs++;
+}
+
 void tuya_free(tuya_device_t *d)
 {
 	if (!d) return;
+	if (d->refs > 1) { d->refs--; return; }
 	if (d->connected) tuya_disconnect(d);
 	/* the key is the only secret here; do not leave it in freed memory */
 	memset(d->local_key, 0, sizeof d->local_key);

@@ -535,3 +535,167 @@ export function tuya_prop_set_float(dev: Pointer | null, ent: string | null, pro
 
 /** set a property to 0 or 1, by the rules of the model */
 export function tuya_prop_set_bool(dev: Pointer | null, ent: string | null, prop: string | null, value: number): number;
+
+// ---- Device classes ----
+
+/** an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) */
+export function tuya_obj_open(dev: Pointer | null): [number, Pointer | null];
+
+/** free the handle */
+export function tuya_obj_free(o: Pointer | null): void;
+
+/** obj role dp (seatuya_class(3)) */
+export function tuya_obj_role_dp(o: Pointer | null, role: string | null): number;
+
+/** obj has role (seatuya_class(3)) */
+export function tuya_obj_has_role(o: Pointer | null, role: string | null): number;
+
+/** is (seatuya_class(3)) */
+export function tuya_is(o: Pointer | null, stem: string | null): number;
+
+/** obj get num (seatuya_class(3)) */
+export function tuya_obj_get_num(o: Pointer | null, role: string | null): number;
+
+/** obj get bool (seatuya_class(3)) */
+export function tuya_obj_get_bool(o: Pointer | null, role: string | null): number;
+
+/** switchable on (seatuya_class(3)) */
+export function tuya_switchable_on(o: Pointer | null): number;
+
+/** switchable off (seatuya_class(3)) */
+export function tuya_switchable_off(o: Pointer | null): number;
+
+/** switchable toggle (seatuya_class(3)) */
+export function tuya_switchable_toggle(o: Pointer | null): number;
+
+/** switchable is on (seatuya_class(3)) */
+export function tuya_switchable_is_on(o: Pointer | null): number;
+
+/** dimmable set percent (seatuya_class(3)) */
+export function tuya_dimmable_set_percent(o: Pointer | null, pct: number): number;
+
+/** dimmable get percent (seatuya_class(3)) */
+export function tuya_dimmable_get_percent(o: Pointer | null): number;
+
+/** mode set (seatuya_class(3)) */
+export function tuya_mode_set(o: Pointer | null, role: string | null, mode: string | null): number;
+
+/** climate set temp (seatuya_class(3)) */
+export function tuya_climate_set_temp(o: Pointer | null, celsius: number): number;
+
+/** climate get temp (seatuya_class(3)) */
+export function tuya_climate_get_temp(o: Pointer | null): number;
+
+/** climate set mode (seatuya_class(3)) */
+export function tuya_climate_set_mode(o: Pointer | null, mode: string | null): number;
+
+/** climate set preset (seatuya_class(3)) */
+export function tuya_climate_set_preset(o: Pointer | null, preset: string | null): number;
+
+/** bulb on (seatuya_class(3)) */
+export function tuya_bulb_on(o: Pointer | null): number;
+
+/** bulb off (seatuya_class(3)) */
+export function tuya_bulb_off(o: Pointer | null): number;
+
+/** bulb set brightness (seatuya_class(3)) */
+export function tuya_bulb_set_brightness(o: Pointer | null, pct: number): number;
+
+/** bulb set color temp (seatuya_class(3)) */
+export function tuya_bulb_set_color_temp(o: Pointer | null, pct: number): number;
+
+/** outlet on (seatuya_class(3)) */
+export function tuya_outlet_on(o: Pointer | null): number;
+
+/** outlet off (seatuya_class(3)) */
+export function tuya_outlet_off(o: Pointer | null): number;
+
+/** outlet power w (seatuya_class(3)) */
+export function tuya_outlet_power_w(o: Pointer | null): number;
+
+/** outlet energy kwh (seatuya_class(3)) */
+export function tuya_outlet_energy_kwh(o: Pointer | null): number;
+
+/** cover open (seatuya_class(3)) */
+export function tuya_cover_open(o: Pointer | null): number;
+
+/** cover close (seatuya_class(3)) */
+export function tuya_cover_close(o: Pointer | null): number;
+
+/** cover stop (seatuya_class(3)) */
+export function tuya_cover_stop(o: Pointer | null): number;
+
+/** cover set position (seatuya_class(3)) */
+export function tuya_cover_set_position(o: Pointer | null, pct: number): number;
+
+/** cover get position (seatuya_class(3)) */
+export function tuya_cover_get_position(o: Pointer | null): number;
+
+/** fan on (seatuya_class(3)) */
+export function tuya_fan_on(o: Pointer | null): number;
+
+/** fan off (seatuya_class(3)) */
+export function tuya_fan_off(o: Pointer | null): number;
+
+/** fan set speed (seatuya_class(3)) */
+export function tuya_fan_set_speed(o: Pointer | null, pct: number): number;
+
+/** fan set preset (seatuya_class(3)) */
+export function tuya_fan_set_preset(o: Pointer | null, preset: string | null): number;
+
+/** humidifier on (seatuya_class(3)) */
+export function tuya_humidifier_on(o: Pointer | null): number;
+
+/** humidifier off (seatuya_class(3)) */
+export function tuya_humidifier_off(o: Pointer | null): number;
+
+/** humidifier set target (seatuya_class(3)) */
+export function tuya_humidifier_set_target(o: Pointer | null, rh: number): number;
+
+/** humidifier set mode (seatuya_class(3)) */
+export function tuya_humidifier_set_mode(o: Pointer | null, mode: string | null): number;
+
+/** vacuum start (seatuya_class(3)) */
+export function tuya_vacuum_start(o: Pointer | null): number;
+
+/** vacuum stop (seatuya_class(3)) */
+export function tuya_vacuum_stop(o: Pointer | null): number;
+
+/** vacuum return to base (seatuya_class(3)) */
+export function tuya_vacuum_return_to_base(o: Pointer | null): number;
+
+/** lock unlock (seatuya_class(3)) */
+export function tuya_lock_unlock(o: Pointer | null): number;
+
+/** lock is locked (seatuya_class(3)) */
+export function tuya_lock_is_locked(o: Pointer | null): number;
+
+/** water heater on (seatuya_class(3)) */
+export function tuya_water_heater_on(o: Pointer | null): number;
+
+/** water heater off (seatuya_class(3)) */
+export function tuya_water_heater_off(o: Pointer | null): number;
+
+/** water heater set temp (seatuya_class(3)) */
+export function tuya_water_heater_set_temp(o: Pointer | null, celsius: number): number;
+
+/** water heater get temp (seatuya_class(3)) */
+export function tuya_water_heater_get_temp(o: Pointer | null): number;
+
+/** valve open (seatuya_class(3)) */
+export function tuya_valve_open(o: Pointer | null): number;
+
+/** valve close (seatuya_class(3)) */
+export function tuya_valve_close(o: Pointer | null): number;
+
+/** siren on (seatuya_class(3)) */
+export function tuya_siren_on(o: Pointer | null): number;
+
+/** siren off (seatuya_class(3)) */
+export function tuya_siren_off(o: Pointer | null): number;
+
+/** siren set volume (seatuya_class(3)) */
+export function tuya_siren_set_volume(o: Pointer | null, pct: number): number;
+
+/** siren set tone (seatuya_class(3)) */
+export function tuya_siren_set_tone(o: Pointer | null, tone: string | null): number;

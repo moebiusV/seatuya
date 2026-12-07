@@ -74,6 +74,7 @@
 
 (define (handle-device-t/c p) (and p (cpointer-has-tag? p 'tuya_device_t)))
 (define (handle-conf-t/c p) (and p (cpointer-has-tag? p 'tuya_conf_t)))
+(define (handle-obj-t/c p) (and p (cpointer-has-tag? p 'tuya_obj_t)))
 (define keep-set-trace (make-hash))
 
 ;; ---- Version ----
@@ -651,6 +652,278 @@
   (check (tuya_prop_set_bool dev s-ent s-prop value) "prop-set-bool")
   (void))
 
+;; ---- Device classes ----
+
+;; an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+(define (obj-open dev)
+  (define-values (rc out) (tuya_obj_open dev))
+  (made rc out "obj-open" tuya_obj_free))
+
+;; free the handle
+(define (obj-free o)
+  (define key (cast o _pointer _intptr))
+  (tuya_obj_free o)
+  (void))
+
+;; obj role dp (seatuya_class(3))
+(define (obj-role-dp o role)
+  (define s-role (cs role))
+  (tuya_obj_role_dp o s-role))
+
+;; obj has role (seatuya_class(3))
+(define (obj-has-role o role)
+  (define s-role (cs role))
+  (tuya_obj_has_role o s-role))
+
+;; is (seatuya_class(3))
+(define (is o stem)
+  (define s-stem (cs stem))
+  (tuya_is o s-stem))
+
+;; obj get num (seatuya_class(3))
+(define (obj-get-num o role)
+  (define s-role (cs role))
+  (tuya_obj_get_num o s-role))
+
+;; obj get bool (seatuya_class(3))
+(define (obj-get-bool o role)
+  (define s-role (cs role))
+  (tuya_obj_get_bool o s-role))
+
+;; switchable on (seatuya_class(3))
+(define (switchable-on o)
+  (check (tuya_switchable_on o) "switchable-on")
+  (void))
+
+;; switchable off (seatuya_class(3))
+(define (switchable-off o)
+  (check (tuya_switchable_off o) "switchable-off")
+  (void))
+
+;; switchable toggle (seatuya_class(3))
+(define (switchable-toggle o)
+  (check (tuya_switchable_toggle o) "switchable-toggle")
+  (void))
+
+;; switchable is on (seatuya_class(3))
+(define (switchable-is-on o)
+  (tuya_switchable_is_on o))
+
+;; dimmable set percent (seatuya_class(3))
+(define (dimmable-set-percent o pct)
+  (check (tuya_dimmable_set_percent o pct) "dimmable-set-percent")
+  (void))
+
+;; dimmable get percent (seatuya_class(3))
+(define (dimmable-get-percent o)
+  (tuya_dimmable_get_percent o))
+
+;; mode set (seatuya_class(3))
+(define (mode-set o role mode)
+  (define s-role (cs role))
+  (define s-mode (cs mode))
+  (check (tuya_mode_set o s-role s-mode) "mode-set")
+  (void))
+
+;; climate set temp (seatuya_class(3))
+(define (climate-set-temp o celsius)
+  (check (tuya_climate_set_temp o celsius) "climate-set-temp")
+  (void))
+
+;; climate get temp (seatuya_class(3))
+(define (climate-get-temp o)
+  (tuya_climate_get_temp o))
+
+;; climate set mode (seatuya_class(3))
+(define (climate-set-mode o mode)
+  (define s-mode (cs mode))
+  (check (tuya_climate_set_mode o s-mode) "climate-set-mode")
+  (void))
+
+;; climate set preset (seatuya_class(3))
+(define (climate-set-preset o preset)
+  (define s-preset (cs preset))
+  (check (tuya_climate_set_preset o s-preset) "climate-set-preset")
+  (void))
+
+;; bulb on (seatuya_class(3))
+(define (bulb-on o)
+  (check (tuya_bulb_on o) "bulb-on")
+  (void))
+
+;; bulb off (seatuya_class(3))
+(define (bulb-off o)
+  (check (tuya_bulb_off o) "bulb-off")
+  (void))
+
+;; bulb set brightness (seatuya_class(3))
+(define (bulb-set-brightness o pct)
+  (check (tuya_bulb_set_brightness o pct) "bulb-set-brightness")
+  (void))
+
+;; bulb set color temp (seatuya_class(3))
+(define (bulb-set-color-temp o pct)
+  (check (tuya_bulb_set_color_temp o pct) "bulb-set-color-temp")
+  (void))
+
+;; outlet on (seatuya_class(3))
+(define (outlet-on o)
+  (check (tuya_outlet_on o) "outlet-on")
+  (void))
+
+;; outlet off (seatuya_class(3))
+(define (outlet-off o)
+  (check (tuya_outlet_off o) "outlet-off")
+  (void))
+
+;; outlet power w (seatuya_class(3))
+(define (outlet-power-w o)
+  (tuya_outlet_power_w o))
+
+;; outlet energy kwh (seatuya_class(3))
+(define (outlet-energy-kwh o)
+  (tuya_outlet_energy_kwh o))
+
+;; cover open (seatuya_class(3))
+(define (cover-open o)
+  (check (tuya_cover_open o) "cover-open")
+  (void))
+
+;; cover close (seatuya_class(3))
+(define (cover-close o)
+  (check (tuya_cover_close o) "cover-close")
+  (void))
+
+;; cover stop (seatuya_class(3))
+(define (cover-stop o)
+  (check (tuya_cover_stop o) "cover-stop")
+  (void))
+
+;; cover set position (seatuya_class(3))
+(define (cover-set-position o pct)
+  (check (tuya_cover_set_position o pct) "cover-set-position")
+  (void))
+
+;; cover get position (seatuya_class(3))
+(define (cover-get-position o)
+  (tuya_cover_get_position o))
+
+;; fan on (seatuya_class(3))
+(define (fan-on o)
+  (check (tuya_fan_on o) "fan-on")
+  (void))
+
+;; fan off (seatuya_class(3))
+(define (fan-off o)
+  (check (tuya_fan_off o) "fan-off")
+  (void))
+
+;; fan set speed (seatuya_class(3))
+(define (fan-set-speed o pct)
+  (check (tuya_fan_set_speed o pct) "fan-set-speed")
+  (void))
+
+;; fan set preset (seatuya_class(3))
+(define (fan-set-preset o preset)
+  (define s-preset (cs preset))
+  (check (tuya_fan_set_preset o s-preset) "fan-set-preset")
+  (void))
+
+;; humidifier on (seatuya_class(3))
+(define (humidifier-on o)
+  (check (tuya_humidifier_on o) "humidifier-on")
+  (void))
+
+;; humidifier off (seatuya_class(3))
+(define (humidifier-off o)
+  (check (tuya_humidifier_off o) "humidifier-off")
+  (void))
+
+;; humidifier set target (seatuya_class(3))
+(define (humidifier-set-target o rh)
+  (check (tuya_humidifier_set_target o rh) "humidifier-set-target")
+  (void))
+
+;; humidifier set mode (seatuya_class(3))
+(define (humidifier-set-mode o mode)
+  (define s-mode (cs mode))
+  (check (tuya_humidifier_set_mode o s-mode) "humidifier-set-mode")
+  (void))
+
+;; vacuum start (seatuya_class(3))
+(define (vacuum-start o)
+  (check (tuya_vacuum_start o) "vacuum-start")
+  (void))
+
+;; vacuum stop (seatuya_class(3))
+(define (vacuum-stop o)
+  (check (tuya_vacuum_stop o) "vacuum-stop")
+  (void))
+
+;; vacuum return to base (seatuya_class(3))
+(define (vacuum-return-to-base o)
+  (check (tuya_vacuum_return_to_base o) "vacuum-return-to-base")
+  (void))
+
+;; lock unlock (seatuya_class(3))
+(define (lock-unlock o)
+  (check (tuya_lock_unlock o) "lock-unlock")
+  (void))
+
+;; lock is locked (seatuya_class(3))
+(define (lock-is-locked o)
+  (tuya_lock_is_locked o))
+
+;; water heater on (seatuya_class(3))
+(define (water-heater-on o)
+  (check (tuya_water_heater_on o) "water-heater-on")
+  (void))
+
+;; water heater off (seatuya_class(3))
+(define (water-heater-off o)
+  (check (tuya_water_heater_off o) "water-heater-off")
+  (void))
+
+;; water heater set temp (seatuya_class(3))
+(define (water-heater-set-temp o celsius)
+  (check (tuya_water_heater_set_temp o celsius) "water-heater-set-temp")
+  (void))
+
+;; water heater get temp (seatuya_class(3))
+(define (water-heater-get-temp o)
+  (tuya_water_heater_get_temp o))
+
+;; valve open (seatuya_class(3))
+(define (valve-open o)
+  (check (tuya_valve_open o) "valve-open")
+  (void))
+
+;; valve close (seatuya_class(3))
+(define (valve-close o)
+  (check (tuya_valve_close o) "valve-close")
+  (void))
+
+;; siren on (seatuya_class(3))
+(define (siren-on o)
+  (check (tuya_siren_on o) "siren-on")
+  (void))
+
+;; siren off (seatuya_class(3))
+(define (siren-off o)
+  (check (tuya_siren_off o) "siren-off")
+  (void))
+
+;; siren set volume (seatuya_class(3))
+(define (siren-set-volume o pct)
+  (check (tuya_siren_set_volume o pct) "siren-set-volume")
+  (void))
+
+;; siren set tone (seatuya_class(3))
+(define (siren-set-tone o tone)
+  (define s-tone (cs tone))
+  (check (tuya_siren_set_tone o s-tone) "siren-set-tone")
+  (void))
+
 (provide (struct-out exn:fail:seatuya)
          (rename-out [fail seatuya-fail])
          (contract-out
@@ -747,4 +1020,58 @@
           [prop-bool (-> handle-device-t/c string? string? any)]
           [prop-set-int (-> handle-device-t/c string? string? exact-integer? any)]
           [prop-set-float (-> handle-device-t/c string? string? real? any)]
-          [prop-set-bool (-> handle-device-t/c string? string? exact-integer? any)]))
+          [prop-set-bool (-> handle-device-t/c string? string? exact-integer? any)]
+          [obj-open (-> handle-device-t/c any)]
+          [obj-free (-> handle-obj-t/c any)]
+          [obj-role-dp (-> handle-obj-t/c string? any)]
+          [obj-has-role (-> handle-obj-t/c string? any)]
+          [is (-> handle-obj-t/c string? any)]
+          [obj-get-num (-> handle-obj-t/c string? any)]
+          [obj-get-bool (-> handle-obj-t/c string? any)]
+          [switchable-on (-> handle-obj-t/c any)]
+          [switchable-off (-> handle-obj-t/c any)]
+          [switchable-toggle (-> handle-obj-t/c any)]
+          [switchable-is-on (-> handle-obj-t/c any)]
+          [dimmable-set-percent (-> handle-obj-t/c exact-integer? any)]
+          [dimmable-get-percent (-> handle-obj-t/c any)]
+          [mode-set (-> handle-obj-t/c string? string? any)]
+          [climate-set-temp (-> handle-obj-t/c real? any)]
+          [climate-get-temp (-> handle-obj-t/c any)]
+          [climate-set-mode (-> handle-obj-t/c string? any)]
+          [climate-set-preset (-> handle-obj-t/c string? any)]
+          [bulb-on (-> handle-obj-t/c any)]
+          [bulb-off (-> handle-obj-t/c any)]
+          [bulb-set-brightness (-> handle-obj-t/c exact-integer? any)]
+          [bulb-set-color-temp (-> handle-obj-t/c exact-integer? any)]
+          [outlet-on (-> handle-obj-t/c any)]
+          [outlet-off (-> handle-obj-t/c any)]
+          [outlet-power-w (-> handle-obj-t/c any)]
+          [outlet-energy-kwh (-> handle-obj-t/c any)]
+          [cover-open (-> handle-obj-t/c any)]
+          [cover-close (-> handle-obj-t/c any)]
+          [cover-stop (-> handle-obj-t/c any)]
+          [cover-set-position (-> handle-obj-t/c exact-integer? any)]
+          [cover-get-position (-> handle-obj-t/c any)]
+          [fan-on (-> handle-obj-t/c any)]
+          [fan-off (-> handle-obj-t/c any)]
+          [fan-set-speed (-> handle-obj-t/c exact-integer? any)]
+          [fan-set-preset (-> handle-obj-t/c string? any)]
+          [humidifier-on (-> handle-obj-t/c any)]
+          [humidifier-off (-> handle-obj-t/c any)]
+          [humidifier-set-target (-> handle-obj-t/c exact-integer? any)]
+          [humidifier-set-mode (-> handle-obj-t/c string? any)]
+          [vacuum-start (-> handle-obj-t/c any)]
+          [vacuum-stop (-> handle-obj-t/c any)]
+          [vacuum-return-to-base (-> handle-obj-t/c any)]
+          [lock-unlock (-> handle-obj-t/c any)]
+          [lock-is-locked (-> handle-obj-t/c any)]
+          [water-heater-on (-> handle-obj-t/c any)]
+          [water-heater-off (-> handle-obj-t/c any)]
+          [water-heater-set-temp (-> handle-obj-t/c real? any)]
+          [water-heater-get-temp (-> handle-obj-t/c any)]
+          [valve-open (-> handle-obj-t/c any)]
+          [valve-close (-> handle-obj-t/c any)]
+          [siren-on (-> handle-obj-t/c any)]
+          [siren-off (-> handle-obj-t/c any)]
+          [siren-set-volume (-> handle-obj-t/c exact-integer? any)]
+          [siren-set-tone (-> handle-obj-t/c string? any)]))

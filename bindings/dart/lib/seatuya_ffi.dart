@@ -309,6 +309,9 @@ typedef tuya_trace_fn_native = Void Function(Pointer<Void>, Int32, Pointer<Uint8
 /// tuya_conf_t, a handle
 final class TuyaConf extends Opaque {}
 
+/// tuya_obj_t, a handle
+final class TuyaObj extends Opaque {}
+
 // ---- Version ----
 
 final Pointer<Uint8> Function() c_tuya_version = seatuyaLib.lookupFunction<Pointer<Uint8> Function(), Pointer<Uint8> Function()>('tuya_version');
@@ -1449,5 +1452,500 @@ int tuya_prop_set_bool(Pointer<TuyaDevice> dev, String? ent, String? prop, int v
   } finally {
     _free(_ent);
     _free(_prop);
+  }
+}
+
+// ---- Device classes ----
+
+final int Function(Pointer<TuyaDevice>, Pointer<Pointer<TuyaObj>>) c_tuya_obj_open = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Pointer<TuyaObj>>), int Function(Pointer<TuyaDevice>, Pointer<Pointer<TuyaObj>>)>('tuya_obj_open');
+
+/// an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+(int value, Pointer<TuyaObj> out) tuya_obj_open(Pointer<TuyaDevice> dev) {
+  final _out = _alloc<Pointer<TuyaObj>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_obj_open(dev, _out);
+    return (r, _out.value);
+  } finally {
+    _free(_out);
+  }
+}
+
+final void Function(Pointer<TuyaObj>) c_tuya_obj_free = seatuyaLib.lookupFunction<Void Function(Pointer<TuyaObj>), void Function(Pointer<TuyaObj>)>('tuya_obj_free');
+
+/// free the handle
+void tuya_obj_free(Pointer<TuyaObj> o) {
+  c_tuya_obj_free(o);
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_obj_role_dp = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_obj_role_dp');
+
+/// obj role dp (seatuya_class(3))
+int tuya_obj_role_dp(Pointer<TuyaObj> o, String? role) {
+  final _role = _cstr(role);
+  try {
+    final r = c_tuya_obj_role_dp(o, _role);
+    return r;
+  } finally {
+    _free(_role);
+  }
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_obj_has_role = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_obj_has_role');
+
+/// obj has role (seatuya_class(3))
+int tuya_obj_has_role(Pointer<TuyaObj> o, String? role) {
+  final _role = _cstr(role);
+  try {
+    final r = c_tuya_obj_has_role(o, _role);
+    return r;
+  } finally {
+    _free(_role);
+  }
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_is = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_is');
+
+/// is (seatuya_class(3))
+int tuya_is(Pointer<TuyaObj> o, String? stem) {
+  final _stem = _cstr(stem);
+  try {
+    final r = c_tuya_is(o, _stem);
+    return r;
+  } finally {
+    _free(_stem);
+  }
+}
+
+final double Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_obj_get_num = seatuyaLib.lookupFunction<Double Function(Pointer<TuyaObj>, Pointer<Uint8>), double Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_obj_get_num');
+
+/// obj get num (seatuya_class(3))
+double tuya_obj_get_num(Pointer<TuyaObj> o, String? role) {
+  final _role = _cstr(role);
+  try {
+    final r = c_tuya_obj_get_num(o, _role);
+    return r;
+  } finally {
+    _free(_role);
+  }
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_obj_get_bool = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_obj_get_bool');
+
+/// obj get bool (seatuya_class(3))
+int tuya_obj_get_bool(Pointer<TuyaObj> o, String? role) {
+  final _role = _cstr(role);
+  try {
+    final r = c_tuya_obj_get_bool(o, _role);
+    return r;
+  } finally {
+    _free(_role);
+  }
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_switchable_on = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_switchable_on');
+
+/// switchable on (seatuya_class(3))
+int tuya_switchable_on(Pointer<TuyaObj> o) {
+  final r = c_tuya_switchable_on(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_switchable_off = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_switchable_off');
+
+/// switchable off (seatuya_class(3))
+int tuya_switchable_off(Pointer<TuyaObj> o) {
+  final r = c_tuya_switchable_off(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_switchable_toggle = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_switchable_toggle');
+
+/// switchable toggle (seatuya_class(3))
+int tuya_switchable_toggle(Pointer<TuyaObj> o) {
+  final r = c_tuya_switchable_toggle(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_switchable_is_on = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_switchable_is_on');
+
+/// switchable is on (seatuya_class(3))
+int tuya_switchable_is_on(Pointer<TuyaObj> o) {
+  final r = c_tuya_switchable_is_on(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, int) c_tuya_dimmable_set_percent = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Int32), int Function(Pointer<TuyaObj>, int)>('tuya_dimmable_set_percent');
+
+/// dimmable set percent (seatuya_class(3))
+int tuya_dimmable_set_percent(Pointer<TuyaObj> o, int pct) {
+  final r = c_tuya_dimmable_set_percent(o, pct);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_dimmable_get_percent = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_dimmable_get_percent');
+
+/// dimmable get percent (seatuya_class(3))
+int tuya_dimmable_get_percent(Pointer<TuyaObj> o) {
+  final r = c_tuya_dimmable_get_percent(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_mode_set = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_mode_set');
+
+/// mode set (seatuya_class(3))
+int tuya_mode_set(Pointer<TuyaObj> o, String? role, String? mode) {
+  final _role = _cstr(role);
+  final _mode = _cstr(mode);
+  try {
+    final r = c_tuya_mode_set(o, _role, _mode);
+    return r;
+  } finally {
+    _free(_role);
+    _free(_mode);
+  }
+}
+
+final int Function(Pointer<TuyaObj>, double) c_tuya_climate_set_temp = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Double), int Function(Pointer<TuyaObj>, double)>('tuya_climate_set_temp');
+
+/// climate set temp (seatuya_class(3))
+int tuya_climate_set_temp(Pointer<TuyaObj> o, double celsius) {
+  final r = c_tuya_climate_set_temp(o, celsius);
+  return r;
+}
+
+final double Function(Pointer<TuyaObj>) c_tuya_climate_get_temp = seatuyaLib.lookupFunction<Double Function(Pointer<TuyaObj>), double Function(Pointer<TuyaObj>)>('tuya_climate_get_temp');
+
+/// climate get temp (seatuya_class(3))
+double tuya_climate_get_temp(Pointer<TuyaObj> o) {
+  final r = c_tuya_climate_get_temp(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_climate_set_mode = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_climate_set_mode');
+
+/// climate set mode (seatuya_class(3))
+int tuya_climate_set_mode(Pointer<TuyaObj> o, String? mode) {
+  final _mode = _cstr(mode);
+  try {
+    final r = c_tuya_climate_set_mode(o, _mode);
+    return r;
+  } finally {
+    _free(_mode);
+  }
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_climate_set_preset = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_climate_set_preset');
+
+/// climate set preset (seatuya_class(3))
+int tuya_climate_set_preset(Pointer<TuyaObj> o, String? preset) {
+  final _preset = _cstr(preset);
+  try {
+    final r = c_tuya_climate_set_preset(o, _preset);
+    return r;
+  } finally {
+    _free(_preset);
+  }
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_bulb_on = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_bulb_on');
+
+/// bulb on (seatuya_class(3))
+int tuya_bulb_on(Pointer<TuyaObj> o) {
+  final r = c_tuya_bulb_on(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_bulb_off = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_bulb_off');
+
+/// bulb off (seatuya_class(3))
+int tuya_bulb_off(Pointer<TuyaObj> o) {
+  final r = c_tuya_bulb_off(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, int) c_tuya_bulb_set_brightness = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Int32), int Function(Pointer<TuyaObj>, int)>('tuya_bulb_set_brightness');
+
+/// bulb set brightness (seatuya_class(3))
+int tuya_bulb_set_brightness(Pointer<TuyaObj> o, int pct) {
+  final r = c_tuya_bulb_set_brightness(o, pct);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, int) c_tuya_bulb_set_color_temp = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Int32), int Function(Pointer<TuyaObj>, int)>('tuya_bulb_set_color_temp');
+
+/// bulb set color temp (seatuya_class(3))
+int tuya_bulb_set_color_temp(Pointer<TuyaObj> o, int pct) {
+  final r = c_tuya_bulb_set_color_temp(o, pct);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_outlet_on = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_outlet_on');
+
+/// outlet on (seatuya_class(3))
+int tuya_outlet_on(Pointer<TuyaObj> o) {
+  final r = c_tuya_outlet_on(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_outlet_off = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_outlet_off');
+
+/// outlet off (seatuya_class(3))
+int tuya_outlet_off(Pointer<TuyaObj> o) {
+  final r = c_tuya_outlet_off(o);
+  return r;
+}
+
+final double Function(Pointer<TuyaObj>) c_tuya_outlet_power_w = seatuyaLib.lookupFunction<Double Function(Pointer<TuyaObj>), double Function(Pointer<TuyaObj>)>('tuya_outlet_power_w');
+
+/// outlet power w (seatuya_class(3))
+double tuya_outlet_power_w(Pointer<TuyaObj> o) {
+  final r = c_tuya_outlet_power_w(o);
+  return r;
+}
+
+final double Function(Pointer<TuyaObj>) c_tuya_outlet_energy_kwh = seatuyaLib.lookupFunction<Double Function(Pointer<TuyaObj>), double Function(Pointer<TuyaObj>)>('tuya_outlet_energy_kwh');
+
+/// outlet energy kwh (seatuya_class(3))
+double tuya_outlet_energy_kwh(Pointer<TuyaObj> o) {
+  final r = c_tuya_outlet_energy_kwh(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_cover_open = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_cover_open');
+
+/// cover open (seatuya_class(3))
+int tuya_cover_open(Pointer<TuyaObj> o) {
+  final r = c_tuya_cover_open(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_cover_close = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_cover_close');
+
+/// cover close (seatuya_class(3))
+int tuya_cover_close(Pointer<TuyaObj> o) {
+  final r = c_tuya_cover_close(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_cover_stop = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_cover_stop');
+
+/// cover stop (seatuya_class(3))
+int tuya_cover_stop(Pointer<TuyaObj> o) {
+  final r = c_tuya_cover_stop(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, int) c_tuya_cover_set_position = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Int32), int Function(Pointer<TuyaObj>, int)>('tuya_cover_set_position');
+
+/// cover set position (seatuya_class(3))
+int tuya_cover_set_position(Pointer<TuyaObj> o, int pct) {
+  final r = c_tuya_cover_set_position(o, pct);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_cover_get_position = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_cover_get_position');
+
+/// cover get position (seatuya_class(3))
+int tuya_cover_get_position(Pointer<TuyaObj> o) {
+  final r = c_tuya_cover_get_position(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_fan_on = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_fan_on');
+
+/// fan on (seatuya_class(3))
+int tuya_fan_on(Pointer<TuyaObj> o) {
+  final r = c_tuya_fan_on(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_fan_off = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_fan_off');
+
+/// fan off (seatuya_class(3))
+int tuya_fan_off(Pointer<TuyaObj> o) {
+  final r = c_tuya_fan_off(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, int) c_tuya_fan_set_speed = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Int32), int Function(Pointer<TuyaObj>, int)>('tuya_fan_set_speed');
+
+/// fan set speed (seatuya_class(3))
+int tuya_fan_set_speed(Pointer<TuyaObj> o, int pct) {
+  final r = c_tuya_fan_set_speed(o, pct);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_fan_set_preset = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_fan_set_preset');
+
+/// fan set preset (seatuya_class(3))
+int tuya_fan_set_preset(Pointer<TuyaObj> o, String? preset) {
+  final _preset = _cstr(preset);
+  try {
+    final r = c_tuya_fan_set_preset(o, _preset);
+    return r;
+  } finally {
+    _free(_preset);
+  }
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_humidifier_on = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_humidifier_on');
+
+/// humidifier on (seatuya_class(3))
+int tuya_humidifier_on(Pointer<TuyaObj> o) {
+  final r = c_tuya_humidifier_on(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_humidifier_off = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_humidifier_off');
+
+/// humidifier off (seatuya_class(3))
+int tuya_humidifier_off(Pointer<TuyaObj> o) {
+  final r = c_tuya_humidifier_off(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, int) c_tuya_humidifier_set_target = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Int32), int Function(Pointer<TuyaObj>, int)>('tuya_humidifier_set_target');
+
+/// humidifier set target (seatuya_class(3))
+int tuya_humidifier_set_target(Pointer<TuyaObj> o, int rh) {
+  final r = c_tuya_humidifier_set_target(o, rh);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_humidifier_set_mode = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_humidifier_set_mode');
+
+/// humidifier set mode (seatuya_class(3))
+int tuya_humidifier_set_mode(Pointer<TuyaObj> o, String? mode) {
+  final _mode = _cstr(mode);
+  try {
+    final r = c_tuya_humidifier_set_mode(o, _mode);
+    return r;
+  } finally {
+    _free(_mode);
+  }
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_vacuum_start = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_vacuum_start');
+
+/// vacuum start (seatuya_class(3))
+int tuya_vacuum_start(Pointer<TuyaObj> o) {
+  final r = c_tuya_vacuum_start(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_vacuum_stop = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_vacuum_stop');
+
+/// vacuum stop (seatuya_class(3))
+int tuya_vacuum_stop(Pointer<TuyaObj> o) {
+  final r = c_tuya_vacuum_stop(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_vacuum_return_to_base = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_vacuum_return_to_base');
+
+/// vacuum return to base (seatuya_class(3))
+int tuya_vacuum_return_to_base(Pointer<TuyaObj> o) {
+  final r = c_tuya_vacuum_return_to_base(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_lock_unlock = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_lock_unlock');
+
+/// lock unlock (seatuya_class(3))
+int tuya_lock_unlock(Pointer<TuyaObj> o) {
+  final r = c_tuya_lock_unlock(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_lock_is_locked = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_lock_is_locked');
+
+/// lock is locked (seatuya_class(3))
+int tuya_lock_is_locked(Pointer<TuyaObj> o) {
+  final r = c_tuya_lock_is_locked(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_water_heater_on = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_water_heater_on');
+
+/// water heater on (seatuya_class(3))
+int tuya_water_heater_on(Pointer<TuyaObj> o) {
+  final r = c_tuya_water_heater_on(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_water_heater_off = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_water_heater_off');
+
+/// water heater off (seatuya_class(3))
+int tuya_water_heater_off(Pointer<TuyaObj> o) {
+  final r = c_tuya_water_heater_off(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, double) c_tuya_water_heater_set_temp = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Double), int Function(Pointer<TuyaObj>, double)>('tuya_water_heater_set_temp');
+
+/// water heater set temp (seatuya_class(3))
+int tuya_water_heater_set_temp(Pointer<TuyaObj> o, double celsius) {
+  final r = c_tuya_water_heater_set_temp(o, celsius);
+  return r;
+}
+
+final double Function(Pointer<TuyaObj>) c_tuya_water_heater_get_temp = seatuyaLib.lookupFunction<Double Function(Pointer<TuyaObj>), double Function(Pointer<TuyaObj>)>('tuya_water_heater_get_temp');
+
+/// water heater get temp (seatuya_class(3))
+double tuya_water_heater_get_temp(Pointer<TuyaObj> o) {
+  final r = c_tuya_water_heater_get_temp(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_valve_open = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_valve_open');
+
+/// valve open (seatuya_class(3))
+int tuya_valve_open(Pointer<TuyaObj> o) {
+  final r = c_tuya_valve_open(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_valve_close = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_valve_close');
+
+/// valve close (seatuya_class(3))
+int tuya_valve_close(Pointer<TuyaObj> o) {
+  final r = c_tuya_valve_close(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_siren_on = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_siren_on');
+
+/// siren on (seatuya_class(3))
+int tuya_siren_on(Pointer<TuyaObj> o) {
+  final r = c_tuya_siren_on(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>) c_tuya_siren_off = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>), int Function(Pointer<TuyaObj>)>('tuya_siren_off');
+
+/// siren off (seatuya_class(3))
+int tuya_siren_off(Pointer<TuyaObj> o) {
+  final r = c_tuya_siren_off(o);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, int) c_tuya_siren_set_volume = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Int32), int Function(Pointer<TuyaObj>, int)>('tuya_siren_set_volume');
+
+/// siren set volume (seatuya_class(3))
+int tuya_siren_set_volume(Pointer<TuyaObj> o, int pct) {
+  final r = c_tuya_siren_set_volume(o, pct);
+  return r;
+}
+
+final int Function(Pointer<TuyaObj>, Pointer<Uint8>) c_tuya_siren_set_tone = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaObj>, Pointer<Uint8>), int Function(Pointer<TuyaObj>, Pointer<Uint8>)>('tuya_siren_set_tone');
+
+/// siren set tone (seatuya_class(3))
+int tuya_siren_set_tone(Pointer<TuyaObj> o, String? tone) {
+  final _tone = _cstr(tone);
+  try {
+    final r = c_tuya_siren_set_tone(o, _tone);
+    return r;
+  } finally {
+    _free(_tone);
   }
 }

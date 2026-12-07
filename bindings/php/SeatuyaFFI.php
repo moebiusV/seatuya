@@ -232,6 +232,61 @@ int tuya_prop_bool(tuya_device_t *dev, const char *ent, const char *prop);
 int tuya_prop_set_int(tuya_device_t *dev, const char *ent, const char *prop, int32_t value);
 int tuya_prop_set_float(tuya_device_t *dev, const char *ent, const char *prop, double value);
 int tuya_prop_set_bool(tuya_device_t *dev, const char *ent, const char *prop, int value);
+typedef struct tuya_obj tuya_obj_t;
+int tuya_obj_open(tuya_device_t *dev, tuya_obj_t **out);
+void tuya_obj_free(tuya_obj_t *o);
+int tuya_obj_role_dp(const tuya_obj_t *o, const char *role);
+int tuya_obj_has_role(const tuya_obj_t *o, const char *role);
+int tuya_is(const tuya_obj_t *o, const char *stem);
+double tuya_obj_get_num(tuya_obj_t *o, const char *role);
+int tuya_obj_get_bool(tuya_obj_t *o, const char *role);
+int tuya_switchable_on(tuya_obj_t *o);
+int tuya_switchable_off(tuya_obj_t *o);
+int tuya_switchable_toggle(tuya_obj_t *o);
+int tuya_switchable_is_on(tuya_obj_t *o);
+int tuya_dimmable_set_percent(tuya_obj_t *o, int pct);
+int tuya_dimmable_get_percent(tuya_obj_t *o);
+int tuya_mode_set(tuya_obj_t *o, const char *role, const char *mode);
+int tuya_climate_set_temp(tuya_obj_t *o, double celsius);
+double tuya_climate_get_temp(tuya_obj_t *o);
+int tuya_climate_set_mode(tuya_obj_t *o, const char *mode);
+int tuya_climate_set_preset(tuya_obj_t *o, const char *preset);
+int tuya_bulb_on(tuya_obj_t *o);
+int tuya_bulb_off(tuya_obj_t *o);
+int tuya_bulb_set_brightness(tuya_obj_t *o, int pct);
+int tuya_bulb_set_color_temp(tuya_obj_t *o, int pct);
+int tuya_outlet_on(tuya_obj_t *o);
+int tuya_outlet_off(tuya_obj_t *o);
+double tuya_outlet_power_w(tuya_obj_t *o);
+double tuya_outlet_energy_kwh(tuya_obj_t *o);
+int tuya_cover_open(tuya_obj_t *o);
+int tuya_cover_close(tuya_obj_t *o);
+int tuya_cover_stop(tuya_obj_t *o);
+int tuya_cover_set_position(tuya_obj_t *o, int pct);
+int tuya_cover_get_position(tuya_obj_t *o);
+int tuya_fan_on(tuya_obj_t *o);
+int tuya_fan_off(tuya_obj_t *o);
+int tuya_fan_set_speed(tuya_obj_t *o, int pct);
+int tuya_fan_set_preset(tuya_obj_t *o, const char *preset);
+int tuya_humidifier_on(tuya_obj_t *o);
+int tuya_humidifier_off(tuya_obj_t *o);
+int tuya_humidifier_set_target(tuya_obj_t *o, int rh);
+int tuya_humidifier_set_mode(tuya_obj_t *o, const char *mode);
+int tuya_vacuum_start(tuya_obj_t *o);
+int tuya_vacuum_stop(tuya_obj_t *o);
+int tuya_vacuum_return_to_base(tuya_obj_t *o);
+int tuya_lock_unlock(tuya_obj_t *o);
+int tuya_lock_is_locked(tuya_obj_t *o);
+int tuya_water_heater_on(tuya_obj_t *o);
+int tuya_water_heater_off(tuya_obj_t *o);
+int tuya_water_heater_set_temp(tuya_obj_t *o, double celsius);
+double tuya_water_heater_get_temp(tuya_obj_t *o);
+int tuya_valve_open(tuya_obj_t *o);
+int tuya_valve_close(tuya_obj_t *o);
+int tuya_siren_on(tuya_obj_t *o);
+int tuya_siren_off(tuya_obj_t *o);
+int tuya_siren_set_volume(tuya_obj_t *o, int pct);
+int tuya_siren_set_tone(tuya_obj_t *o, const char *tone);
 C;
 
     /** the FFI object, made on first use */
@@ -1289,6 +1344,548 @@ C;
     {
         $f = self::ffi();
         $r = $f->tuya_prop_set_bool($dev, $ent, $prop, $value);
+        return $r;
+    }
+
+    // ---- Device classes ----
+
+    /**
+     * an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+     */
+    public static function tuya_obj_open(\FFI\CData $dev): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('tuya_obj_t *');
+        $r = $f->tuya_obj_open($dev, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * free the handle
+     */
+    public static function tuya_obj_free(\FFI\CData $o): void
+    {
+        $f = self::ffi();
+        $f->tuya_obj_free($o);
+    }
+
+    /**
+     * obj role dp (seatuya_class(3))
+     */
+    public static function tuya_obj_role_dp(\FFI\CData $o, ?string $role): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_obj_role_dp($o, $role);
+        return $r;
+    }
+
+    /**
+     * obj has role (seatuya_class(3))
+     */
+    public static function tuya_obj_has_role(\FFI\CData $o, ?string $role): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_obj_has_role($o, $role);
+        return $r;
+    }
+
+    /**
+     * is (seatuya_class(3))
+     */
+    public static function tuya_is(\FFI\CData $o, ?string $stem): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_is($o, $stem);
+        return $r;
+    }
+
+    /**
+     * obj get num (seatuya_class(3))
+     */
+    public static function tuya_obj_get_num(\FFI\CData $o, ?string $role): float
+    {
+        $f = self::ffi();
+        $r = $f->tuya_obj_get_num($o, $role);
+        return $r;
+    }
+
+    /**
+     * obj get bool (seatuya_class(3))
+     */
+    public static function tuya_obj_get_bool(\FFI\CData $o, ?string $role): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_obj_get_bool($o, $role);
+        return $r;
+    }
+
+    /**
+     * switchable on (seatuya_class(3))
+     */
+    public static function tuya_switchable_on(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_switchable_on($o);
+        return $r;
+    }
+
+    /**
+     * switchable off (seatuya_class(3))
+     */
+    public static function tuya_switchable_off(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_switchable_off($o);
+        return $r;
+    }
+
+    /**
+     * switchable toggle (seatuya_class(3))
+     */
+    public static function tuya_switchable_toggle(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_switchable_toggle($o);
+        return $r;
+    }
+
+    /**
+     * switchable is on (seatuya_class(3))
+     */
+    public static function tuya_switchable_is_on(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_switchable_is_on($o);
+        return $r;
+    }
+
+    /**
+     * dimmable set percent (seatuya_class(3))
+     */
+    public static function tuya_dimmable_set_percent(\FFI\CData $o, int $pct): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_dimmable_set_percent($o, $pct);
+        return $r;
+    }
+
+    /**
+     * dimmable get percent (seatuya_class(3))
+     */
+    public static function tuya_dimmable_get_percent(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_dimmable_get_percent($o);
+        return $r;
+    }
+
+    /**
+     * mode set (seatuya_class(3))
+     */
+    public static function tuya_mode_set(\FFI\CData $o, ?string $role, ?string $mode): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_mode_set($o, $role, $mode);
+        return $r;
+    }
+
+    /**
+     * climate set temp (seatuya_class(3))
+     */
+    public static function tuya_climate_set_temp(\FFI\CData $o, float $celsius): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_climate_set_temp($o, $celsius);
+        return $r;
+    }
+
+    /**
+     * climate get temp (seatuya_class(3))
+     */
+    public static function tuya_climate_get_temp(\FFI\CData $o): float
+    {
+        $f = self::ffi();
+        $r = $f->tuya_climate_get_temp($o);
+        return $r;
+    }
+
+    /**
+     * climate set mode (seatuya_class(3))
+     */
+    public static function tuya_climate_set_mode(\FFI\CData $o, ?string $mode): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_climate_set_mode($o, $mode);
+        return $r;
+    }
+
+    /**
+     * climate set preset (seatuya_class(3))
+     */
+    public static function tuya_climate_set_preset(\FFI\CData $o, ?string $preset): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_climate_set_preset($o, $preset);
+        return $r;
+    }
+
+    /**
+     * bulb on (seatuya_class(3))
+     */
+    public static function tuya_bulb_on(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_bulb_on($o);
+        return $r;
+    }
+
+    /**
+     * bulb off (seatuya_class(3))
+     */
+    public static function tuya_bulb_off(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_bulb_off($o);
+        return $r;
+    }
+
+    /**
+     * bulb set brightness (seatuya_class(3))
+     */
+    public static function tuya_bulb_set_brightness(\FFI\CData $o, int $pct): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_bulb_set_brightness($o, $pct);
+        return $r;
+    }
+
+    /**
+     * bulb set color temp (seatuya_class(3))
+     */
+    public static function tuya_bulb_set_color_temp(\FFI\CData $o, int $pct): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_bulb_set_color_temp($o, $pct);
+        return $r;
+    }
+
+    /**
+     * outlet on (seatuya_class(3))
+     */
+    public static function tuya_outlet_on(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_outlet_on($o);
+        return $r;
+    }
+
+    /**
+     * outlet off (seatuya_class(3))
+     */
+    public static function tuya_outlet_off(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_outlet_off($o);
+        return $r;
+    }
+
+    /**
+     * outlet power w (seatuya_class(3))
+     */
+    public static function tuya_outlet_power_w(\FFI\CData $o): float
+    {
+        $f = self::ffi();
+        $r = $f->tuya_outlet_power_w($o);
+        return $r;
+    }
+
+    /**
+     * outlet energy kwh (seatuya_class(3))
+     */
+    public static function tuya_outlet_energy_kwh(\FFI\CData $o): float
+    {
+        $f = self::ffi();
+        $r = $f->tuya_outlet_energy_kwh($o);
+        return $r;
+    }
+
+    /**
+     * cover open (seatuya_class(3))
+     */
+    public static function tuya_cover_open(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_cover_open($o);
+        return $r;
+    }
+
+    /**
+     * cover close (seatuya_class(3))
+     */
+    public static function tuya_cover_close(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_cover_close($o);
+        return $r;
+    }
+
+    /**
+     * cover stop (seatuya_class(3))
+     */
+    public static function tuya_cover_stop(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_cover_stop($o);
+        return $r;
+    }
+
+    /**
+     * cover set position (seatuya_class(3))
+     */
+    public static function tuya_cover_set_position(\FFI\CData $o, int $pct): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_cover_set_position($o, $pct);
+        return $r;
+    }
+
+    /**
+     * cover get position (seatuya_class(3))
+     */
+    public static function tuya_cover_get_position(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_cover_get_position($o);
+        return $r;
+    }
+
+    /**
+     * fan on (seatuya_class(3))
+     */
+    public static function tuya_fan_on(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_fan_on($o);
+        return $r;
+    }
+
+    /**
+     * fan off (seatuya_class(3))
+     */
+    public static function tuya_fan_off(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_fan_off($o);
+        return $r;
+    }
+
+    /**
+     * fan set speed (seatuya_class(3))
+     */
+    public static function tuya_fan_set_speed(\FFI\CData $o, int $pct): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_fan_set_speed($o, $pct);
+        return $r;
+    }
+
+    /**
+     * fan set preset (seatuya_class(3))
+     */
+    public static function tuya_fan_set_preset(\FFI\CData $o, ?string $preset): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_fan_set_preset($o, $preset);
+        return $r;
+    }
+
+    /**
+     * humidifier on (seatuya_class(3))
+     */
+    public static function tuya_humidifier_on(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_humidifier_on($o);
+        return $r;
+    }
+
+    /**
+     * humidifier off (seatuya_class(3))
+     */
+    public static function tuya_humidifier_off(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_humidifier_off($o);
+        return $r;
+    }
+
+    /**
+     * humidifier set target (seatuya_class(3))
+     */
+    public static function tuya_humidifier_set_target(\FFI\CData $o, int $rh): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_humidifier_set_target($o, $rh);
+        return $r;
+    }
+
+    /**
+     * humidifier set mode (seatuya_class(3))
+     */
+    public static function tuya_humidifier_set_mode(\FFI\CData $o, ?string $mode): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_humidifier_set_mode($o, $mode);
+        return $r;
+    }
+
+    /**
+     * vacuum start (seatuya_class(3))
+     */
+    public static function tuya_vacuum_start(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_vacuum_start($o);
+        return $r;
+    }
+
+    /**
+     * vacuum stop (seatuya_class(3))
+     */
+    public static function tuya_vacuum_stop(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_vacuum_stop($o);
+        return $r;
+    }
+
+    /**
+     * vacuum return to base (seatuya_class(3))
+     */
+    public static function tuya_vacuum_return_to_base(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_vacuum_return_to_base($o);
+        return $r;
+    }
+
+    /**
+     * lock unlock (seatuya_class(3))
+     */
+    public static function tuya_lock_unlock(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_lock_unlock($o);
+        return $r;
+    }
+
+    /**
+     * lock is locked (seatuya_class(3))
+     */
+    public static function tuya_lock_is_locked(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_lock_is_locked($o);
+        return $r;
+    }
+
+    /**
+     * water heater on (seatuya_class(3))
+     */
+    public static function tuya_water_heater_on(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_water_heater_on($o);
+        return $r;
+    }
+
+    /**
+     * water heater off (seatuya_class(3))
+     */
+    public static function tuya_water_heater_off(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_water_heater_off($o);
+        return $r;
+    }
+
+    /**
+     * water heater set temp (seatuya_class(3))
+     */
+    public static function tuya_water_heater_set_temp(\FFI\CData $o, float $celsius): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_water_heater_set_temp($o, $celsius);
+        return $r;
+    }
+
+    /**
+     * water heater get temp (seatuya_class(3))
+     */
+    public static function tuya_water_heater_get_temp(\FFI\CData $o): float
+    {
+        $f = self::ffi();
+        $r = $f->tuya_water_heater_get_temp($o);
+        return $r;
+    }
+
+    /**
+     * valve open (seatuya_class(3))
+     */
+    public static function tuya_valve_open(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_valve_open($o);
+        return $r;
+    }
+
+    /**
+     * valve close (seatuya_class(3))
+     */
+    public static function tuya_valve_close(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_valve_close($o);
+        return $r;
+    }
+
+    /**
+     * siren on (seatuya_class(3))
+     */
+    public static function tuya_siren_on(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_siren_on($o);
+        return $r;
+    }
+
+    /**
+     * siren off (seatuya_class(3))
+     */
+    public static function tuya_siren_off(\FFI\CData $o): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_siren_off($o);
+        return $r;
+    }
+
+    /**
+     * siren set volume (seatuya_class(3))
+     */
+    public static function tuya_siren_set_volume(\FFI\CData $o, int $pct): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_siren_set_volume($o, $pct);
+        return $r;
+    }
+
+    /**
+     * siren set tone (seatuya_class(3))
+     */
+    public static function tuya_siren_set_tone(\FFI\CData $o, ?string $tone): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_siren_set_tone($o, $tone);
         return $r;
     }
 }

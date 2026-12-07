@@ -1741,4 +1741,668 @@ public final class SeatuyaFFI {
             throw rethrow(t);
         }
     }
+
+    // ---- Device classes ----
+
+    private static final MethodHandle tuya_obj_open$ = down("tuya_obj_open", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) */
+    public static int tuya_obj_open(MemorySegment dev, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_obj_open$.invokeExact(nn(dev), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_obj_free$ = down("tuya_obj_free", false, FunctionDescriptor.ofVoid(ADDRESS));
+
+    /** free the handle */
+    public static void tuya_obj_free(MemorySegment o) {
+        try {
+            tuya_obj_free$.invokeExact(nn(o));
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_obj_role_dp$ = down("tuya_obj_role_dp", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** obj role dp (seatuya_class(3)) */
+    public static int tuya_obj_role_dp(MemorySegment o, String role) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _role = str(ar, role);
+            int r = (int) tuya_obj_role_dp$.invokeExact(nn(o), _role);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_obj_has_role$ = down("tuya_obj_has_role", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** obj has role (seatuya_class(3)) */
+    public static int tuya_obj_has_role(MemorySegment o, String role) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _role = str(ar, role);
+            int r = (int) tuya_obj_has_role$.invokeExact(nn(o), _role);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_is$ = down("tuya_is", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** is (seatuya_class(3)) */
+    public static int tuya_is(MemorySegment o, String stem) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _stem = str(ar, stem);
+            int r = (int) tuya_is$.invokeExact(nn(o), _stem);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_obj_get_num$ = down("tuya_obj_get_num", false, FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS, ADDRESS));
+
+    /** obj get num (seatuya_class(3)) */
+    public static double tuya_obj_get_num(MemorySegment o, String role) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _role = str(ar, role);
+            double r = (double) tuya_obj_get_num$.invokeExact(nn(o), _role);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_obj_get_bool$ = down("tuya_obj_get_bool", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** obj get bool (seatuya_class(3)) */
+    public static int tuya_obj_get_bool(MemorySegment o, String role) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _role = str(ar, role);
+            int r = (int) tuya_obj_get_bool$.invokeExact(nn(o), _role);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_switchable_on$ = down("tuya_switchable_on", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** switchable on (seatuya_class(3)) */
+    public static int tuya_switchable_on(MemorySegment o) {
+        try {
+            int r = (int) tuya_switchable_on$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_switchable_off$ = down("tuya_switchable_off", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** switchable off (seatuya_class(3)) */
+    public static int tuya_switchable_off(MemorySegment o) {
+        try {
+            int r = (int) tuya_switchable_off$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_switchable_toggle$ = down("tuya_switchable_toggle", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** switchable toggle (seatuya_class(3)) */
+    public static int tuya_switchable_toggle(MemorySegment o) {
+        try {
+            int r = (int) tuya_switchable_toggle$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_switchable_is_on$ = down("tuya_switchable_is_on", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** switchable is on (seatuya_class(3)) */
+    public static int tuya_switchable_is_on(MemorySegment o) {
+        try {
+            int r = (int) tuya_switchable_is_on$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_dimmable_set_percent$ = down("tuya_dimmable_set_percent", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /** dimmable set percent (seatuya_class(3)) */
+    public static int tuya_dimmable_set_percent(MemorySegment o, int pct) {
+        try {
+            int r = (int) tuya_dimmable_set_percent$.invokeExact(nn(o), pct);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_dimmable_get_percent$ = down("tuya_dimmable_get_percent", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** dimmable get percent (seatuya_class(3)) */
+    public static int tuya_dimmable_get_percent(MemorySegment o) {
+        try {
+            int r = (int) tuya_dimmable_get_percent$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_mode_set$ = down("tuya_mode_set", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** mode set (seatuya_class(3)) */
+    public static int tuya_mode_set(MemorySegment o, String role, String mode) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _role = str(ar, role);
+            MemorySegment _mode = str(ar, mode);
+            int r = (int) tuya_mode_set$.invokeExact(nn(o), _role, _mode);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_climate_set_temp$ = down("tuya_climate_set_temp", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE));
+
+    /** climate set temp (seatuya_class(3)) */
+    public static int tuya_climate_set_temp(MemorySegment o, double celsius) {
+        try {
+            int r = (int) tuya_climate_set_temp$.invokeExact(nn(o), celsius);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_climate_get_temp$ = down("tuya_climate_get_temp", false, FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS));
+
+    /** climate get temp (seatuya_class(3)) */
+    public static double tuya_climate_get_temp(MemorySegment o) {
+        try {
+            double r = (double) tuya_climate_get_temp$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_climate_set_mode$ = down("tuya_climate_set_mode", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** climate set mode (seatuya_class(3)) */
+    public static int tuya_climate_set_mode(MemorySegment o, String mode) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _mode = str(ar, mode);
+            int r = (int) tuya_climate_set_mode$.invokeExact(nn(o), _mode);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_climate_set_preset$ = down("tuya_climate_set_preset", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** climate set preset (seatuya_class(3)) */
+    public static int tuya_climate_set_preset(MemorySegment o, String preset) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _preset = str(ar, preset);
+            int r = (int) tuya_climate_set_preset$.invokeExact(nn(o), _preset);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_bulb_on$ = down("tuya_bulb_on", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** bulb on (seatuya_class(3)) */
+    public static int tuya_bulb_on(MemorySegment o) {
+        try {
+            int r = (int) tuya_bulb_on$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_bulb_off$ = down("tuya_bulb_off", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** bulb off (seatuya_class(3)) */
+    public static int tuya_bulb_off(MemorySegment o) {
+        try {
+            int r = (int) tuya_bulb_off$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_bulb_set_brightness$ = down("tuya_bulb_set_brightness", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /** bulb set brightness (seatuya_class(3)) */
+    public static int tuya_bulb_set_brightness(MemorySegment o, int pct) {
+        try {
+            int r = (int) tuya_bulb_set_brightness$.invokeExact(nn(o), pct);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_bulb_set_color_temp$ = down("tuya_bulb_set_color_temp", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /** bulb set color temp (seatuya_class(3)) */
+    public static int tuya_bulb_set_color_temp(MemorySegment o, int pct) {
+        try {
+            int r = (int) tuya_bulb_set_color_temp$.invokeExact(nn(o), pct);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_outlet_on$ = down("tuya_outlet_on", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** outlet on (seatuya_class(3)) */
+    public static int tuya_outlet_on(MemorySegment o) {
+        try {
+            int r = (int) tuya_outlet_on$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_outlet_off$ = down("tuya_outlet_off", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** outlet off (seatuya_class(3)) */
+    public static int tuya_outlet_off(MemorySegment o) {
+        try {
+            int r = (int) tuya_outlet_off$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_outlet_power_w$ = down("tuya_outlet_power_w", false, FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS));
+
+    /** outlet power w (seatuya_class(3)) */
+    public static double tuya_outlet_power_w(MemorySegment o) {
+        try {
+            double r = (double) tuya_outlet_power_w$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_outlet_energy_kwh$ = down("tuya_outlet_energy_kwh", false, FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS));
+
+    /** outlet energy kwh (seatuya_class(3)) */
+    public static double tuya_outlet_energy_kwh(MemorySegment o) {
+        try {
+            double r = (double) tuya_outlet_energy_kwh$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cover_open$ = down("tuya_cover_open", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** cover open (seatuya_class(3)) */
+    public static int tuya_cover_open(MemorySegment o) {
+        try {
+            int r = (int) tuya_cover_open$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cover_close$ = down("tuya_cover_close", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** cover close (seatuya_class(3)) */
+    public static int tuya_cover_close(MemorySegment o) {
+        try {
+            int r = (int) tuya_cover_close$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cover_stop$ = down("tuya_cover_stop", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** cover stop (seatuya_class(3)) */
+    public static int tuya_cover_stop(MemorySegment o) {
+        try {
+            int r = (int) tuya_cover_stop$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cover_set_position$ = down("tuya_cover_set_position", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /** cover set position (seatuya_class(3)) */
+    public static int tuya_cover_set_position(MemorySegment o, int pct) {
+        try {
+            int r = (int) tuya_cover_set_position$.invokeExact(nn(o), pct);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cover_get_position$ = down("tuya_cover_get_position", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** cover get position (seatuya_class(3)) */
+    public static int tuya_cover_get_position(MemorySegment o) {
+        try {
+            int r = (int) tuya_cover_get_position$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_fan_on$ = down("tuya_fan_on", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** fan on (seatuya_class(3)) */
+    public static int tuya_fan_on(MemorySegment o) {
+        try {
+            int r = (int) tuya_fan_on$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_fan_off$ = down("tuya_fan_off", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** fan off (seatuya_class(3)) */
+    public static int tuya_fan_off(MemorySegment o) {
+        try {
+            int r = (int) tuya_fan_off$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_fan_set_speed$ = down("tuya_fan_set_speed", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /** fan set speed (seatuya_class(3)) */
+    public static int tuya_fan_set_speed(MemorySegment o, int pct) {
+        try {
+            int r = (int) tuya_fan_set_speed$.invokeExact(nn(o), pct);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_fan_set_preset$ = down("tuya_fan_set_preset", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** fan set preset (seatuya_class(3)) */
+    public static int tuya_fan_set_preset(MemorySegment o, String preset) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _preset = str(ar, preset);
+            int r = (int) tuya_fan_set_preset$.invokeExact(nn(o), _preset);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_humidifier_on$ = down("tuya_humidifier_on", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** humidifier on (seatuya_class(3)) */
+    public static int tuya_humidifier_on(MemorySegment o) {
+        try {
+            int r = (int) tuya_humidifier_on$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_humidifier_off$ = down("tuya_humidifier_off", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** humidifier off (seatuya_class(3)) */
+    public static int tuya_humidifier_off(MemorySegment o) {
+        try {
+            int r = (int) tuya_humidifier_off$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_humidifier_set_target$ = down("tuya_humidifier_set_target", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /** humidifier set target (seatuya_class(3)) */
+    public static int tuya_humidifier_set_target(MemorySegment o, int rh) {
+        try {
+            int r = (int) tuya_humidifier_set_target$.invokeExact(nn(o), rh);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_humidifier_set_mode$ = down("tuya_humidifier_set_mode", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** humidifier set mode (seatuya_class(3)) */
+    public static int tuya_humidifier_set_mode(MemorySegment o, String mode) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _mode = str(ar, mode);
+            int r = (int) tuya_humidifier_set_mode$.invokeExact(nn(o), _mode);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_vacuum_start$ = down("tuya_vacuum_start", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** vacuum start (seatuya_class(3)) */
+    public static int tuya_vacuum_start(MemorySegment o) {
+        try {
+            int r = (int) tuya_vacuum_start$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_vacuum_stop$ = down("tuya_vacuum_stop", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** vacuum stop (seatuya_class(3)) */
+    public static int tuya_vacuum_stop(MemorySegment o) {
+        try {
+            int r = (int) tuya_vacuum_stop$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_vacuum_return_to_base$ = down("tuya_vacuum_return_to_base", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** vacuum return to base (seatuya_class(3)) */
+    public static int tuya_vacuum_return_to_base(MemorySegment o) {
+        try {
+            int r = (int) tuya_vacuum_return_to_base$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_lock_unlock$ = down("tuya_lock_unlock", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** lock unlock (seatuya_class(3)) */
+    public static int tuya_lock_unlock(MemorySegment o) {
+        try {
+            int r = (int) tuya_lock_unlock$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_lock_is_locked$ = down("tuya_lock_is_locked", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** lock is locked (seatuya_class(3)) */
+    public static int tuya_lock_is_locked(MemorySegment o) {
+        try {
+            int r = (int) tuya_lock_is_locked$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_water_heater_on$ = down("tuya_water_heater_on", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** water heater on (seatuya_class(3)) */
+    public static int tuya_water_heater_on(MemorySegment o) {
+        try {
+            int r = (int) tuya_water_heater_on$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_water_heater_off$ = down("tuya_water_heater_off", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** water heater off (seatuya_class(3)) */
+    public static int tuya_water_heater_off(MemorySegment o) {
+        try {
+            int r = (int) tuya_water_heater_off$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_water_heater_set_temp$ = down("tuya_water_heater_set_temp", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE));
+
+    /** water heater set temp (seatuya_class(3)) */
+    public static int tuya_water_heater_set_temp(MemorySegment o, double celsius) {
+        try {
+            int r = (int) tuya_water_heater_set_temp$.invokeExact(nn(o), celsius);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_water_heater_get_temp$ = down("tuya_water_heater_get_temp", false, FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS));
+
+    /** water heater get temp (seatuya_class(3)) */
+    public static double tuya_water_heater_get_temp(MemorySegment o) {
+        try {
+            double r = (double) tuya_water_heater_get_temp$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_valve_open$ = down("tuya_valve_open", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** valve open (seatuya_class(3)) */
+    public static int tuya_valve_open(MemorySegment o) {
+        try {
+            int r = (int) tuya_valve_open$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_valve_close$ = down("tuya_valve_close", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** valve close (seatuya_class(3)) */
+    public static int tuya_valve_close(MemorySegment o) {
+        try {
+            int r = (int) tuya_valve_close$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_siren_on$ = down("tuya_siren_on", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** siren on (seatuya_class(3)) */
+    public static int tuya_siren_on(MemorySegment o) {
+        try {
+            int r = (int) tuya_siren_on$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_siren_off$ = down("tuya_siren_off", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** siren off (seatuya_class(3)) */
+    public static int tuya_siren_off(MemorySegment o) {
+        try {
+            int r = (int) tuya_siren_off$.invokeExact(nn(o));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_siren_set_volume$ = down("tuya_siren_set_volume", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /** siren set volume (seatuya_class(3)) */
+    public static int tuya_siren_set_volume(MemorySegment o, int pct) {
+        try {
+            int r = (int) tuya_siren_set_volume$.invokeExact(nn(o), pct);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_siren_set_tone$ = down("tuya_siren_set_tone", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** siren set tone (seatuya_class(3)) */
+    public static int tuya_siren_set_tone(MemorySegment o, String tone) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _tone = str(ar, tone);
+            int r = (int) tuya_siren_set_tone$.invokeExact(nn(o), _tone);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
 }

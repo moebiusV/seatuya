@@ -120,6 +120,11 @@ type
   Ptuya_conf_t = ^tuya_conf_t;
   PPtuya_conf_t = ^Ptuya_conf_t;
 
+  { an opaque handle }
+  tuya_obj_t = record end;
+  Ptuya_obj_t = ^tuya_obj_t;
+  PPtuya_obj_t = ^Ptuya_obj_t;
+
 { ---- Version ---- }
 
 { the library's version, "0.2.0" }
@@ -441,6 +446,170 @@ function tuya_prop_set_float(dev: Ptuya_device_t; ent: PChar; prop: PChar; value
 
 { set a property to 0 or 1, by the rules of the model }
 function tuya_prop_set_bool(dev: Ptuya_device_t; ent: PChar; prop: PChar; value: cint): cint; cdecl; external name 'tuya_prop_set_bool';
+
+{ ---- Device classes ---- }
+
+{ an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none) }
+function tuya_obj_open(dev: Ptuya_device_t; out_: PPtuya_obj_t): cint; cdecl; external name 'tuya_obj_open';
+
+{ free the handle }
+procedure tuya_obj_free(o: Ptuya_obj_t); cdecl; external name 'tuya_obj_free';
+
+{ obj role dp (seatuya_class(3)) }
+function tuya_obj_role_dp(o: Ptuya_obj_t; role: PChar): cint; cdecl; external name 'tuya_obj_role_dp';
+
+{ obj has role (seatuya_class(3)) }
+function tuya_obj_has_role(o: Ptuya_obj_t; role: PChar): cint; cdecl; external name 'tuya_obj_has_role';
+
+{ is (seatuya_class(3)) }
+function tuya_is(o: Ptuya_obj_t; stem: PChar): cint; cdecl; external name 'tuya_is';
+
+{ obj get num (seatuya_class(3)) }
+function tuya_obj_get_num(o: Ptuya_obj_t; role: PChar): Double; cdecl; external name 'tuya_obj_get_num';
+
+{ obj get bool (seatuya_class(3)) }
+function tuya_obj_get_bool(o: Ptuya_obj_t; role: PChar): cint; cdecl; external name 'tuya_obj_get_bool';
+
+{ switchable on (seatuya_class(3)) }
+function tuya_switchable_on(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_switchable_on';
+
+{ switchable off (seatuya_class(3)) }
+function tuya_switchable_off(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_switchable_off';
+
+{ switchable toggle (seatuya_class(3)) }
+function tuya_switchable_toggle(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_switchable_toggle';
+
+{ switchable is on (seatuya_class(3)) }
+function tuya_switchable_is_on(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_switchable_is_on';
+
+{ dimmable set percent (seatuya_class(3)) }
+function tuya_dimmable_set_percent(o: Ptuya_obj_t; pct: cint): cint; cdecl; external name 'tuya_dimmable_set_percent';
+
+{ dimmable get percent (seatuya_class(3)) }
+function tuya_dimmable_get_percent(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_dimmable_get_percent';
+
+{ mode set (seatuya_class(3)) }
+function tuya_mode_set(o: Ptuya_obj_t; role: PChar; mode: PChar): cint; cdecl; external name 'tuya_mode_set';
+
+{ climate set temp (seatuya_class(3)) }
+function tuya_climate_set_temp(o: Ptuya_obj_t; celsius: Double): cint; cdecl; external name 'tuya_climate_set_temp';
+
+{ climate get temp (seatuya_class(3)) }
+function tuya_climate_get_temp(o: Ptuya_obj_t): Double; cdecl; external name 'tuya_climate_get_temp';
+
+{ climate set mode (seatuya_class(3)) }
+function tuya_climate_set_mode(o: Ptuya_obj_t; mode: PChar): cint; cdecl; external name 'tuya_climate_set_mode';
+
+{ climate set preset (seatuya_class(3)) }
+function tuya_climate_set_preset(o: Ptuya_obj_t; preset: PChar): cint; cdecl; external name 'tuya_climate_set_preset';
+
+{ bulb on (seatuya_class(3)) }
+function tuya_bulb_on(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_bulb_on';
+
+{ bulb off (seatuya_class(3)) }
+function tuya_bulb_off(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_bulb_off';
+
+{ bulb set brightness (seatuya_class(3)) }
+function tuya_bulb_set_brightness(o: Ptuya_obj_t; pct: cint): cint; cdecl; external name 'tuya_bulb_set_brightness';
+
+{ bulb set color temp (seatuya_class(3)) }
+function tuya_bulb_set_color_temp(o: Ptuya_obj_t; pct: cint): cint; cdecl; external name 'tuya_bulb_set_color_temp';
+
+{ outlet on (seatuya_class(3)) }
+function tuya_outlet_on(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_outlet_on';
+
+{ outlet off (seatuya_class(3)) }
+function tuya_outlet_off(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_outlet_off';
+
+{ outlet power w (seatuya_class(3)) }
+function tuya_outlet_power_w(o: Ptuya_obj_t): Double; cdecl; external name 'tuya_outlet_power_w';
+
+{ outlet energy kwh (seatuya_class(3)) }
+function tuya_outlet_energy_kwh(o: Ptuya_obj_t): Double; cdecl; external name 'tuya_outlet_energy_kwh';
+
+{ cover open (seatuya_class(3)) }
+function tuya_cover_open(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_cover_open';
+
+{ cover close (seatuya_class(3)) }
+function tuya_cover_close(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_cover_close';
+
+{ cover stop (seatuya_class(3)) }
+function tuya_cover_stop(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_cover_stop';
+
+{ cover set position (seatuya_class(3)) }
+function tuya_cover_set_position(o: Ptuya_obj_t; pct: cint): cint; cdecl; external name 'tuya_cover_set_position';
+
+{ cover get position (seatuya_class(3)) }
+function tuya_cover_get_position(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_cover_get_position';
+
+{ fan on (seatuya_class(3)) }
+function tuya_fan_on(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_fan_on';
+
+{ fan off (seatuya_class(3)) }
+function tuya_fan_off(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_fan_off';
+
+{ fan set speed (seatuya_class(3)) }
+function tuya_fan_set_speed(o: Ptuya_obj_t; pct: cint): cint; cdecl; external name 'tuya_fan_set_speed';
+
+{ fan set preset (seatuya_class(3)) }
+function tuya_fan_set_preset(o: Ptuya_obj_t; preset: PChar): cint; cdecl; external name 'tuya_fan_set_preset';
+
+{ humidifier on (seatuya_class(3)) }
+function tuya_humidifier_on(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_humidifier_on';
+
+{ humidifier off (seatuya_class(3)) }
+function tuya_humidifier_off(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_humidifier_off';
+
+{ humidifier set target (seatuya_class(3)) }
+function tuya_humidifier_set_target(o: Ptuya_obj_t; rh: cint): cint; cdecl; external name 'tuya_humidifier_set_target';
+
+{ humidifier set mode (seatuya_class(3)) }
+function tuya_humidifier_set_mode(o: Ptuya_obj_t; mode: PChar): cint; cdecl; external name 'tuya_humidifier_set_mode';
+
+{ vacuum start (seatuya_class(3)) }
+function tuya_vacuum_start(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_vacuum_start';
+
+{ vacuum stop (seatuya_class(3)) }
+function tuya_vacuum_stop(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_vacuum_stop';
+
+{ vacuum return to base (seatuya_class(3)) }
+function tuya_vacuum_return_to_base(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_vacuum_return_to_base';
+
+{ lock unlock (seatuya_class(3)) }
+function tuya_lock_unlock(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_lock_unlock';
+
+{ lock is locked (seatuya_class(3)) }
+function tuya_lock_is_locked(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_lock_is_locked';
+
+{ water heater on (seatuya_class(3)) }
+function tuya_water_heater_on(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_water_heater_on';
+
+{ water heater off (seatuya_class(3)) }
+function tuya_water_heater_off(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_water_heater_off';
+
+{ water heater set temp (seatuya_class(3)) }
+function tuya_water_heater_set_temp(o: Ptuya_obj_t; celsius: Double): cint; cdecl; external name 'tuya_water_heater_set_temp';
+
+{ water heater get temp (seatuya_class(3)) }
+function tuya_water_heater_get_temp(o: Ptuya_obj_t): Double; cdecl; external name 'tuya_water_heater_get_temp';
+
+{ valve open (seatuya_class(3)) }
+function tuya_valve_open(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_valve_open';
+
+{ valve close (seatuya_class(3)) }
+function tuya_valve_close(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_valve_close';
+
+{ siren on (seatuya_class(3)) }
+function tuya_siren_on(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_siren_on';
+
+{ siren off (seatuya_class(3)) }
+function tuya_siren_off(o: Ptuya_obj_t): cint; cdecl; external name 'tuya_siren_off';
+
+{ siren set volume (seatuya_class(3)) }
+function tuya_siren_set_volume(o: Ptuya_obj_t; pct: cint): cint; cdecl; external name 'tuya_siren_set_volume';
+
+{ siren set tone (seatuya_class(3)) }
+function tuya_siren_set_tone(o: Ptuya_obj_t; tone: PChar): cint; cdecl; external name 'tuya_siren_set_tone';
 
 implementation
 

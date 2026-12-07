@@ -39,4 +39,7 @@ int tuya_negotiate(tuya_device_t *dev);
 /* record ERR as the handle's last error (tuya_errno); returns ERR */
 int tuya_device_fail(tuya_device_t *dev, int err);
 
+/* a handle more uses the device (an object made by tuya_obj_open): the device is freed when the last lets go */
+void tuya_device_retain(tuya_device_t *d);
+
 #endif /* DEVICE_LINK_H */

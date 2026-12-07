@@ -387,6 +387,12 @@ pub struct tuya_conf_t {
     _private: [u8; 0],
 }
 
+/// struct tuya_obj, opaque
+#[repr(C)]
+pub struct tuya_obj_t {
+    _private: [u8; 0],
+}
+
 #[link(name = "seatuya")]
 extern "C" {
 
@@ -711,4 +717,168 @@ extern "C" {
 
     /// set a property to 0 or 1, by the rules of the model
     pub fn tuya_prop_set_bool(dev: *mut tuya_device_t, ent: *const c_char, prop: *const c_char, value: c_int) -> c_int;
+
+    // ---- Device classes ----
+
+    /// an object for a device that has a model, a handle into *out (TUYA_ERR_STATE when it has none)
+    pub fn tuya_obj_open(dev: *mut tuya_device_t, out: *mut *mut tuya_obj_t) -> c_int;
+
+    /// free the handle
+    pub fn tuya_obj_free(o: *mut tuya_obj_t);
+
+    /// obj role dp (seatuya_class(3))
+    pub fn tuya_obj_role_dp(o: *const tuya_obj_t, role: *const c_char) -> c_int;
+
+    /// obj has role (seatuya_class(3))
+    pub fn tuya_obj_has_role(o: *const tuya_obj_t, role: *const c_char) -> c_int;
+
+    /// is (seatuya_class(3))
+    pub fn tuya_is(o: *const tuya_obj_t, stem: *const c_char) -> c_int;
+
+    /// obj get num (seatuya_class(3))
+    pub fn tuya_obj_get_num(o: *mut tuya_obj_t, role: *const c_char) -> f64;
+
+    /// obj get bool (seatuya_class(3))
+    pub fn tuya_obj_get_bool(o: *mut tuya_obj_t, role: *const c_char) -> c_int;
+
+    /// switchable on (seatuya_class(3))
+    pub fn tuya_switchable_on(o: *mut tuya_obj_t) -> c_int;
+
+    /// switchable off (seatuya_class(3))
+    pub fn tuya_switchable_off(o: *mut tuya_obj_t) -> c_int;
+
+    /// switchable toggle (seatuya_class(3))
+    pub fn tuya_switchable_toggle(o: *mut tuya_obj_t) -> c_int;
+
+    /// switchable is on (seatuya_class(3))
+    pub fn tuya_switchable_is_on(o: *mut tuya_obj_t) -> c_int;
+
+    /// dimmable set percent (seatuya_class(3))
+    pub fn tuya_dimmable_set_percent(o: *mut tuya_obj_t, pct: c_int) -> c_int;
+
+    /// dimmable get percent (seatuya_class(3))
+    pub fn tuya_dimmable_get_percent(o: *mut tuya_obj_t) -> c_int;
+
+    /// mode set (seatuya_class(3))
+    pub fn tuya_mode_set(o: *mut tuya_obj_t, role: *const c_char, mode: *const c_char) -> c_int;
+
+    /// climate set temp (seatuya_class(3))
+    pub fn tuya_climate_set_temp(o: *mut tuya_obj_t, celsius: f64) -> c_int;
+
+    /// climate get temp (seatuya_class(3))
+    pub fn tuya_climate_get_temp(o: *mut tuya_obj_t) -> f64;
+
+    /// climate set mode (seatuya_class(3))
+    pub fn tuya_climate_set_mode(o: *mut tuya_obj_t, mode: *const c_char) -> c_int;
+
+    /// climate set preset (seatuya_class(3))
+    pub fn tuya_climate_set_preset(o: *mut tuya_obj_t, preset: *const c_char) -> c_int;
+
+    /// bulb on (seatuya_class(3))
+    pub fn tuya_bulb_on(o: *mut tuya_obj_t) -> c_int;
+
+    /// bulb off (seatuya_class(3))
+    pub fn tuya_bulb_off(o: *mut tuya_obj_t) -> c_int;
+
+    /// bulb set brightness (seatuya_class(3))
+    pub fn tuya_bulb_set_brightness(o: *mut tuya_obj_t, pct: c_int) -> c_int;
+
+    /// bulb set color temp (seatuya_class(3))
+    pub fn tuya_bulb_set_color_temp(o: *mut tuya_obj_t, pct: c_int) -> c_int;
+
+    /// outlet on (seatuya_class(3))
+    pub fn tuya_outlet_on(o: *mut tuya_obj_t) -> c_int;
+
+    /// outlet off (seatuya_class(3))
+    pub fn tuya_outlet_off(o: *mut tuya_obj_t) -> c_int;
+
+    /// outlet power w (seatuya_class(3))
+    pub fn tuya_outlet_power_w(o: *mut tuya_obj_t) -> f64;
+
+    /// outlet energy kwh (seatuya_class(3))
+    pub fn tuya_outlet_energy_kwh(o: *mut tuya_obj_t) -> f64;
+
+    /// cover open (seatuya_class(3))
+    pub fn tuya_cover_open(o: *mut tuya_obj_t) -> c_int;
+
+    /// cover close (seatuya_class(3))
+    pub fn tuya_cover_close(o: *mut tuya_obj_t) -> c_int;
+
+    /// cover stop (seatuya_class(3))
+    pub fn tuya_cover_stop(o: *mut tuya_obj_t) -> c_int;
+
+    /// cover set position (seatuya_class(3))
+    pub fn tuya_cover_set_position(o: *mut tuya_obj_t, pct: c_int) -> c_int;
+
+    /// cover get position (seatuya_class(3))
+    pub fn tuya_cover_get_position(o: *mut tuya_obj_t) -> c_int;
+
+    /// fan on (seatuya_class(3))
+    pub fn tuya_fan_on(o: *mut tuya_obj_t) -> c_int;
+
+    /// fan off (seatuya_class(3))
+    pub fn tuya_fan_off(o: *mut tuya_obj_t) -> c_int;
+
+    /// fan set speed (seatuya_class(3))
+    pub fn tuya_fan_set_speed(o: *mut tuya_obj_t, pct: c_int) -> c_int;
+
+    /// fan set preset (seatuya_class(3))
+    pub fn tuya_fan_set_preset(o: *mut tuya_obj_t, preset: *const c_char) -> c_int;
+
+    /// humidifier on (seatuya_class(3))
+    pub fn tuya_humidifier_on(o: *mut tuya_obj_t) -> c_int;
+
+    /// humidifier off (seatuya_class(3))
+    pub fn tuya_humidifier_off(o: *mut tuya_obj_t) -> c_int;
+
+    /// humidifier set target (seatuya_class(3))
+    pub fn tuya_humidifier_set_target(o: *mut tuya_obj_t, rh: c_int) -> c_int;
+
+    /// humidifier set mode (seatuya_class(3))
+    pub fn tuya_humidifier_set_mode(o: *mut tuya_obj_t, mode: *const c_char) -> c_int;
+
+    /// vacuum start (seatuya_class(3))
+    pub fn tuya_vacuum_start(o: *mut tuya_obj_t) -> c_int;
+
+    /// vacuum stop (seatuya_class(3))
+    pub fn tuya_vacuum_stop(o: *mut tuya_obj_t) -> c_int;
+
+    /// vacuum return to base (seatuya_class(3))
+    pub fn tuya_vacuum_return_to_base(o: *mut tuya_obj_t) -> c_int;
+
+    /// lock unlock (seatuya_class(3))
+    pub fn tuya_lock_unlock(o: *mut tuya_obj_t) -> c_int;
+
+    /// lock is locked (seatuya_class(3))
+    pub fn tuya_lock_is_locked(o: *mut tuya_obj_t) -> c_int;
+
+    /// water heater on (seatuya_class(3))
+    pub fn tuya_water_heater_on(o: *mut tuya_obj_t) -> c_int;
+
+    /// water heater off (seatuya_class(3))
+    pub fn tuya_water_heater_off(o: *mut tuya_obj_t) -> c_int;
+
+    /// water heater set temp (seatuya_class(3))
+    pub fn tuya_water_heater_set_temp(o: *mut tuya_obj_t, celsius: f64) -> c_int;
+
+    /// water heater get temp (seatuya_class(3))
+    pub fn tuya_water_heater_get_temp(o: *mut tuya_obj_t) -> f64;
+
+    /// valve open (seatuya_class(3))
+    pub fn tuya_valve_open(o: *mut tuya_obj_t) -> c_int;
+
+    /// valve close (seatuya_class(3))
+    pub fn tuya_valve_close(o: *mut tuya_obj_t) -> c_int;
+
+    /// siren on (seatuya_class(3))
+    pub fn tuya_siren_on(o: *mut tuya_obj_t) -> c_int;
+
+    /// siren off (seatuya_class(3))
+    pub fn tuya_siren_off(o: *mut tuya_obj_t) -> c_int;
+
+    /// siren set volume (seatuya_class(3))
+    pub fn tuya_siren_set_volume(o: *mut tuya_obj_t, pct: c_int) -> c_int;
+
+    /// siren set tone (seatuya_class(3))
+    pub fn tuya_siren_set_tone(o: *mut tuya_obj_t, tone: *const c_char) -> c_int;
 }

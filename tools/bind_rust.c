@@ -521,7 +521,11 @@ checked_call(struct out *o, const struct api *a, const struct api_item *it,
 			puts_(o, strcmp(r, "bytes") == 0 ? "&[u8]" : "&[u16]");
 		else if (strcmp(r, "buffer") == 0)
 			puts_(o, "&mut [u8]");
-		else if (strcmp(ar->type, "const char *") == 0)
+		else if (handle_for(a, ar->type, 1)) {
+			/* a handle that is not the receiver: borrowed for the call */
+			puts_(o, "&");
+			handle_type(o, handle_for(a, ar->type, 1));
+		} else if (strcmp(ar->type, "const char *") == 0)
 			puts_(o, ar->optional ? "Option<&str>" : "&str");
 		else if (plain_type(o, a, ar->type) != 0)
 			return fail(err, errlen, it->name, ar->type);
@@ -690,6 +694,9 @@ checked_call(struct out *o, const struct api *a, const struct api_item *it,
 			} else if (enum_for(a, ar->type, 0)) {
 				ident(&call, ar->name);
 				puts_(&call, " as c_int");
+			} else if (handle_for(a, ar->type, 1)) {
+				ident(&call, ar->name);
+				puts_(&call, ".p.as_ptr()");
 			} else {
 				ident(&call, ar->name);
 			}
@@ -947,9 +954,16 @@ bind_rust_checked(struct out *o, const struct api *a, char *err, size_t errlen)
 			int ctor = 0;
 			if (it->kind != API_CALL || is_free(a, it))
 				continue;
+			int other = 0;   /* makes a handle of another kind: that handle's constructor */
 			for (k = 0; k < it->nargs; k++)
-				if (bind_is(&it->args[k], "out") && handle_for(a, it->args[k].type, 2) == h)
-					ctor = 1;
+				if (bind_is(&it->args[k], "out") && handle_for(a, it->args[k].type, 2)) {
+					if (handle_for(a, it->args[k].type, 2) == h)
+						ctor = 1;
+					else
+						other = 1;
+				}
+			if (other)
+				continue;
 			if (!ctor && !(it->nargs && handle_for(a, it->args[0].type, 1) == h))
 				continue;
 			if (checked_call(o, a, it, h, ctor, err, errlen) != 0)
