@@ -68,7 +68,8 @@ MODEL_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/core -I$(srcdir)/model -I$(
 libmodel_la_SOURCES = model/devmodel.c model/devmodel.h model/catbuild.c model/catbuild.h \
 	model/catalog.c model/entity.c model/entity_api.c model/entity_internal.h model/model.c \
 	model/compiled_none.c class/class.c class/bitfield.c class/codec.c \
-	cloud/cloud.c cloud/cloud_internal.h cloud/https_load.c
+	cloud/cloud.c cloud/cloud_internal.h cloud/https_load.c cloud/report.c \
+	cloud/report_url.c
 libmodel_la_CPPFLAGS = $(MODEL_CPPFLAGS)
 libmodel_la_CFLAGS = -std=c17
 # HTTPS for the Tuya cloud client, a library of its own (libseatuya needs no TLS), found by

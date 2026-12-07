@@ -181,6 +181,20 @@ AC_TYPE_SIZE_T
 AC_TYPE_UINT8_T
 AC_TYPE_UINT32_T
 
+# Where reports of unknown models go (tuya_report(3)), only on the user's yes: https://HOST/PATH.
+# None by default (the author's host: details tbd); a program may set one (seatuya-report -u).
+AC_ARG_WITH([report-url],
+  [AS_HELP_STRING([--with-report-url=URL],
+     [the https:// address reports of unknown models are sent to (default: none)])],
+  [REPORT_URL=$withval], [REPORT_URL=])
+AS_IF([test "x$REPORT_URL" = xno || test "x$REPORT_URL" = xyes], [REPORT_URL=])
+AS_CASE([$REPORT_URL],
+  [''], [],
+  [*[[\\\"\ ]]*], [AC_MSG_ERROR([--with-report-url: no quote, backslash or blank allowed])],
+  [https://?*/*], [],
+  [AC_MSG_ERROR([--with-report-url: give https://HOST/PATH])])
+AC_SUBST([REPORT_URL])
+AC_CONFIG_FILES([src/cloud/report_url.c])
 AC_CONFIG_FILES([Makefile
                  bindings/Makefile
                  bindings/node/Makefile

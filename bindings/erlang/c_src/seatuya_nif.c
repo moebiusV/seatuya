@@ -6414,6 +6414,291 @@ done:
 	return result;
 }
 
+/* tuya_report_make -- make the report of a device product, the text of its .device into *out */
+static ERL_NIF_TERM
+nif_tuya_report_make(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_device_id = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_device_id))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_report_make(c_c, c_device_id, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_report_install -- write the report made where tuya_model_load finds it, the path into *out */
+static ERL_NIF_TERM
+nif_tuya_report_install(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_report_install(c_c, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_report_state -- the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code */
+static ERL_NIF_TERM
+nif_tuya_report_state(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_product_id = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_product_id))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_report_state(c_c, c_product_id);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_report_answer -- record the user's answer (1 yes, 0 no) for the report last made */
+static ERL_NIF_TERM
+nif_tuya_report_answer(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	int i_yes = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_yes))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_report_answer(c_c, (int)i_yes);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_report_send -- send the kept report of a product after a yes */
+static ERL_NIF_TERM
+nif_tuya_report_send(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_product_id = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_product_id))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_report_send(c_c, c_product_id);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_report_set_url -- the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) */
+static ERL_NIF_TERM
+nif_tuya_report_set_url(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_url = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_url))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_report_set_url(c_c, c_url);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_report_url -- the address reports go to, into *out (empty when there is none) */
+static ERL_NIF_TERM
+nif_tuya_report_url(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_report_url(c_c, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
 static ErlNifFunc funcs[] = {
 	{ "tuya_version", 0, nif_tuya_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_abi_version", 0, nif_tuya_abi_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
@@ -6573,6 +6858,13 @@ static ErlNifFunc funcs[] = {
 	{ "tuya_cloud_thing_model", 2, nif_tuya_cloud_thing_model, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_thing2dev", 4, nif_tuya_thing2dev, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_cloud_error", 1, nif_tuya_cloud_error, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_report_make", 2, nif_tuya_report_make, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_report_install", 1, nif_tuya_report_install, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_report_state", 2, nif_tuya_report_state, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_report_answer", 2, nif_tuya_report_answer, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_report_send", 2, nif_tuya_report_send, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_report_set_url", 2, nif_tuya_report_set_url, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_report_url", 1, nif_tuya_report_url, ERL_NIF_DIRTY_JOB_IO_BOUND },
 };
 
 /* the resource types, made when the library is loaded */

@@ -119,14 +119,14 @@ tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -std=c17 -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 check_PROGRAMS = tools/genapi
-check_DATA = cloud2dev tools/devfmt tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
-TESTS = tests/api.sh tests/device.sh tests/cloud2dev.sh tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
+check_DATA = cloud2dev seatuya-report seatuya-collect tests/libfake_https.la tools/devfmt tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud tests/test_report
+TESTS = tests/report.sh tests/collect.sh tests/api.sh tests/device.sh tests/cloud2dev.sh tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud tests/test_report
 TEST_EXTENSIONS = .sh
 SH_LOG_COMPILER = $(SHELL)
 AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI; \
 	SEATUYA_CLOUD_LIB=$(abs_top_builddir)/src/.libs/libseatuya_cloud.so; export SEATUYA_CLOUD_LIB; \
 	LD_LIBRARY_PATH=$(abs_top_builddir)/src/.libs:$$LD_LIBRARY_PATH; export LD_LIBRARY_PATH; \
-	CLOUD2DEV=$(abs_top_builddir)/cloud2dev; export CLOUD2DEV; CLOUD_DATA=$(abs_srcdir)/tests/cloud; export CLOUD_DATA; \
+	CLOUD2DEV=$(abs_top_builddir)/cloud2dev; export CLOUD2DEV; REPORT_PROG=$(abs_top_builddir)/seatuya-report; export REPORT_PROG; COLLECT_PROG=$(abs_top_builddir)/seatuya-collect; export COLLECT_PROG; FAKE_HTTPS=$(abs_top_builddir)/tests/.libs/libfake_https.so; export FAKE_HTTPS; REPORT_SRC=$(abs_srcdir)/tests; export REPORT_SRC; CLOUD_DATA=$(abs_srcdir)/tests/cloud; export CLOUD_DATA; \
 	DEVFMT=$(abs_top_builddir)/tools/devfmt; export DEVFMT; DEVDIR=$(abs_srcdir)/tests/device; export DEVDIR;
 # cloud2dev(1): a device's thing model from the Tuya cloud, as a .device file.  It links the
 # library's parts it needs by name (not exported from the shared library), and finds HTTPS the way
@@ -138,7 +138,38 @@ cloud2dev_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/src -I$(top_srcdir)
 cloud2dev_CFLAGS = -std=c17 -D_DEFAULT_SOURCE
 cloud2dev_LDADD = src/libmodel.la src/libmodel_dev.la src/libcloud_json.la src/libcore.la src/libseatuya.la
 dist_man_MANS += cloud2dev.1
-CLEANFILES = tools/genapi tools/devfmt tools/tuyalocal2dev tools/*.o
+
+# seatuya-report(1): finds the user's devices whose product seatuya does not know, makes their
+# models from the cloud, and sends a report only on the user's yes.  It uses only the public
+# calls of libseatuya.  seatuya-collect(8) is the CGI receiver of those reports.
+bin_PROGRAMS += seatuya-report
+seatuya_report_SOURCES = tools/seatuya-report.c
+seatuya_report_CPPFLAGS = -I$(top_srcdir)/include
+seatuya_report_CFLAGS = -std=c17 -D_DEFAULT_SOURCE
+seatuya_report_LDADD = src/libseatuya.la
+sbin_PROGRAMS = seatuya-collect
+seatuya_collect_SOURCES = src/tuya_unquote.c tools/seatuya-collect.c tools/collect.c tools/collect.h
+seatuya_collect_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/src -I$(top_srcdir)/src/core \
+	-I$(top_srcdir)/src/model -I$(top_srcdir)/src/cloud -I$(top_srcdir)/tools
+seatuya_collect_CFLAGS = -std=c17 -D_DEFAULT_SOURCE
+seatuya_collect_LDADD = src/libmodel.la src/libmodel_dev.la src/libcloud_json.la src/libcore.la src/libseatuya.la
+nodist_seatuya_collect_SOURCES = collect_dir.c
+BUILT_SOURCES = collect_dir.c
+CLEANFILES_COLLECT = collect_dir.c
+collect_dir.c: Makefile
+	printf '%s\n' '/* made by make from Makefile: seatuya-collect(8)'"'"'s directory */' \
+	    'extern const char tuya_collect_default_dir[];' \
+	    'const char tuya_collect_default_dir[] = "$(localstatedir)/lib/seatuya-collect";' > $@.tmp
+	mv $@.tmp $@
+dist_man_MANS += seatuya-report.1 seatuya-collect.8 tuya_report.3 seatuya-report.journal.5
+
+# the fake HTTPS transport the report test loads in place of libseatuya_cloud
+check_LTLIBRARIES = tests/libfake_https.la
+tests_libfake_https_la_SOURCES = tests/report/fake_https.c
+tests_libfake_https_la_CPPFLAGS = -I$(top_srcdir)/include
+tests_libfake_https_la_LDFLAGS = -module -avoid-install -shared -rpath /nowhere
+tests_libfake_https_la_LIBADD = src/libseatuya.la
+CLEANFILES = $(CLEANFILES_COLLECT) tools/genapi tools/devfmt tools/tuyalocal2dev tools/*.o
 
 api: tools/genapi
 	tools/genapi -o $(srcdir)/include/seatuya.h -s $(srcdir)/src/seatuya.sym \
@@ -248,7 +279,7 @@ import-tuya-local: tools/tuyalocal2dev
 	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db
 .PHONY: import-tuya-local
 
-EXTRA_DIST += grammars/tuya-cloud.json.hbnf src/cloud/https/cloud_tcp.c src/cloud/https/cloud_https_libtls.c src/cloud/https/cloud_https_openssl.c src/cloud/https/cloud_https_none.c tests/model/test_locale.c tests/cloud2dev.sh tests/cloud/test_cloud.c tests/cloud/isv300w.device tests/cloud/isv300w-thing-model.json tests/cloud/README tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
+EXTRA_DIST += grammars/tuya-cloud.json.hbnf src/cloud/https/cloud_tcp.c src/cloud/https/cloud_https_libtls.c src/cloud/https/cloud_https_openssl.c src/cloud/https/cloud_https_none.c tests/model/test_locale.c tests/cloud2dev.sh tests/report.sh tests/collect.sh tests/report/run.sh tests/report/fake_https.c tests/collect/run.sh tests/fuzz/fuzz_collect.c tests/cloud/test_cloud.c tests/cloud/test_report.c tuya_report.3 seatuya-report.journal.5 PRIVACY src/cloud/report_url.c.in tests/cloud/isv300w.device tests/cloud/isv300w-thing-model.json tests/cloud/README tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
 	research/2026-12-03-entity src/model/catbuild.c src/model/catbuild.h src/model/catalog.c tools/gencat.c gencat.1 tests/test_catalog.c \
 	src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
 	src/model/device_kw.h src/model/hbnf_tape.h src/model/device_parse.c \
@@ -316,9 +347,11 @@ install-exec-local:
 uninstall-local:
 	$(RM) $(DESTDIR)$(libdir)/libseatuya_catalog.a
 CLEANFILES += tools/gencat tests/test_catalog tests/test_model tests/test_codec tests/test_bf tests/test_class libseatuya_catalog.a catalog.o model_cat.o
-clean-local:
-	$(RM) -r catalog.d
 endif
+
+# catalog.d (when built) and the report and collect tests' directories
+clean-local:
+	$(RM) -r catalog.d test_report_prog.d test_collect.d
 
 # the entity layer against tuya-local's own code: research/2026-12-03-entity's oracle ran
 # tuya-local's device_config.py on made-up states; test_entity builds each model from db/ and
@@ -335,7 +368,9 @@ tests/test_locale: tests/model/test_locale.c $(MODEL_LIBS)
 # the Tuya cloud client on a fake transport (the signature, the token, the calls, tuya_thing2dev)
 tests/test_cloud: tests/cloud/test_cloud.c $(MODEL_LIBS) src/.libs/libcloud_json.a
 	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -I$(srcdir)/src/cloud -I$(srcdir)/src -o $@ $(srcdir)/tests/cloud/test_cloud.c $(srcdir)/src/tuya_unquote.c src/.libs/libmodel.a src/.libs/libcloud_json.a src/.libs/libmodel_dev.a src/.libs/libcore.a -lm $(LIBS)
-CLEANFILES += tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
+tests/test_report: tests/cloud/test_report.c $(MODEL_LIBS) src/.libs/libcloud_json.a
+	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -I$(srcdir)/src/cloud -I$(srcdir)/src -o $@ $(srcdir)/tests/cloud/test_report.c $(srcdir)/src/tuya_unquote.c src/.libs/libmodel.a src/.libs/libcloud_json.a src/.libs/libmodel_dev.a src/.libs/libcore.a -lm $(LIBS)
+CLEANFILES += tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud tests/test_report
 
 # the models, for the library to read at run time: $(datadir)/seatuya/devices (seatuya.h, "Models and
 # entities"); the library itself holds none, and a program that wants them compiled in links

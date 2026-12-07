@@ -1,0 +1,86 @@
+.TH SEATUYA-REPORT 1 2026-12-03 seatuya "User Commands"
+.SH NAME
+seatuya-report \- install the models of your devices seatuya does not know,
+and offer to send them
+.SH SYNOPSIS
+.B seatuya-report
+.RB [ \-n ]
+.RB [ \-c
+.IR tinytuya.json ]
+.RB [ \-u
+.IR https://host/path ]
+.RI [ device-id " ...]"
+.SH DESCRIPTION
+For each device of your Tuya account (or each one named),
+.B seatuya-report
+asks the Tuya cloud for its product.
+When seatuya's database has no model of that product, it fetches the
+device's model from the cloud and installs it in
+.IR $XDG_DATA_HOME/seatuya/devices ,
+so the device works with seatuya at once.
+Then it shows you, on your terminal, everything a report of that model
+would hold, and asks:
+.PP
+.RS
+Send it to help make seatuya better? [y/N]
+.RE
+.PP
+Only
+.B y
+sends it; anything else, or no answer, is no.
+You are asked once for each product: your answer is kept
+.RB ( seatuya-report.journal (5)),
+and a no is never asked again.
+A yes given while no address for reports is set is kept, and the report
+is sent by a later run that has one.
+.PP
+A report holds the product id and name, the product's category,
+seatuya's version, and the model: its data points, their types, ranges,
+units, values and labels.
+It holds no device id, local key, address, account, token or secret, nor
+the name you gave the device.
+.PP
+Without a terminal (from cron, say) nothing is asked and nothing is sent;
+the models are still installed.
+.SH OPTIONS
+.TP
+.B \-n
+never ask: install the models only.
+.TP
+.BI \-c " tinytuya.json"
+the Tuya IoT platform's access id, secret, data centre and a device of
+the account
+.RB ( apiKey ,
+.BR apiSecret ,
+.BR apiRegion ,
+.BR apiDeviceID );
+by default
+.IR $XDG_CONFIG_HOME/seatuya/tinytuya.json ,
+else
+.I tinytuya.json
+in the current directory.
+.TP
+.BI \-u " https://host/path"
+where reports are sent, in place of the one this seatuya was built with
+.RB ( "configure --with-report-url" ;
+none by default).
+.SH EXIT STATUS
+0; 1 when a device could not be handled (said on the standard error);
+2 on a bad command line.
+.SH FILES
+.TP
+.I $XDG_STATE_HOME/seatuya/report.journal
+your answers, and what was sent when
+.TP
+.I $XDG_STATE_HOME/seatuya/reports/
+the reports you said yes to
+.TP
+.I $XDG_DATA_HOME/seatuya/devices/
+the models installed
+.SH SEE ALSO
+.BR cloud2dev (1),
+.BR tuya_report (3),
+.BR seatuya-device (5),
+.BR seatuya-report.journal (5)
+.SH AUTHORS
+David Walther.

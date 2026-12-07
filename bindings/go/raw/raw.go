@@ -360,6 +360,25 @@ const TUYA_MAX_FRAME = 4096
 // TraceFn is tuya_trace_fn: told of each frame sent or received; the bytes are a copy.
 type TraceFn func(ctx unsafe.Pointer, tx int, buf []byte)
 
+// enum tuya_report_state, as C names its members
+const (
+	TUYA_REPORT_UNASKED  = 0
+	TUYA_REPORT_DECLINED = 1
+	TUYA_REPORT_ACCEPTED = 2
+	TUYA_REPORT_SENT     = 3
+)
+
+// ReportStateEnum is enum tuya_report_state.
+type ReportStateEnum int
+
+// the members of ReportStateEnum
+const (
+	ReportStateUnasked  ReportStateEnum = 0
+	ReportStateDeclined ReportStateEnum = 1
+	ReportStateAccepted ReportStateEnum = 2
+	ReportStateSent     ReportStateEnum = 3
+)
+
 // ---- Version ----
 
 // Version is tuya_version: the library's version, "0.2.0".
@@ -1544,5 +1563,58 @@ func Thing2dev(c Cloud, modelJson string, productId string, productName string) 
 func CloudError(c Cloud) (int, string) {
 	var _out *C.char
 	r := C.tuya_cloud_error((*C.tuya_cloud_t)(c), &_out)
+	return int(r), C.GoString(_out)
+}
+
+// ReportMake is tuya_report_make: make the report of a device product, the text of its .device into *out.
+func ReportMake(c Cloud, deviceId string) (int, string) {
+	_device_id := C.CString(deviceId)
+	defer C.free(unsafe.Pointer(_device_id))
+	var _out *C.char
+	r := C.tuya_report_make((*C.tuya_cloud_t)(c), _device_id, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// ReportInstall is tuya_report_install: write the report made where tuya_model_load finds it, the path into *out.
+func ReportInstall(c Cloud) (int, string) {
+	var _out *C.char
+	r := C.tuya_report_install((*C.tuya_cloud_t)(c), &_out)
+	return int(r), C.GoString(_out)
+}
+
+// ReportState is tuya_report_state: the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code.
+func ReportState(c Cloud, productId string) int {
+	_product_id := C.CString(productId)
+	defer C.free(unsafe.Pointer(_product_id))
+	r := C.tuya_report_state((*C.tuya_cloud_t)(c), _product_id)
+	return int(r)
+}
+
+// ReportAnswer is tuya_report_answer: record the user's answer (1 yes, 0 no) for the report last made.
+func ReportAnswer(c Cloud, yes int) int {
+	r := C.tuya_report_answer((*C.tuya_cloud_t)(c), C.int(yes))
+	return int(r)
+}
+
+// ReportSend is tuya_report_send: send the kept report of a product after a yes.
+func ReportSend(c Cloud, productId string) int {
+	_product_id := C.CString(productId)
+	defer C.free(unsafe.Pointer(_product_id))
+	r := C.tuya_report_send((*C.tuya_cloud_t)(c), _product_id)
+	return int(r)
+}
+
+// ReportSetUrl is tuya_report_set_url: the address reports go to, https://HOST/PATH (NULL or empty: the built-in one).
+func ReportSetUrl(c Cloud, url string) int {
+	_url := C.CString(url)
+	defer C.free(unsafe.Pointer(_url))
+	r := C.tuya_report_set_url((*C.tuya_cloud_t)(c), _url)
+	return int(r)
+}
+
+// ReportUrl is tuya_report_url: the address reports go to, into *out (empty when there is none).
+func ReportUrl(c Cloud) (int, string) {
+	var _out *C.char
+	r := C.tuya_report_url((*C.tuya_cloud_t)(c), &_out)
 	return int(r), C.GoString(_out)
 }

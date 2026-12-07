@@ -81,3 +81,12 @@ node_modules/
 /tests/test_models_api
 /tests/test_overlay
 /tests/test_cloud
+/src/cloud/report_url.c
+/cloud2dev
+/collect_dir.c
+/seatuya-collect
+/seatuya-report
+/test_collect.d/
+/test_report_prog.d/
+/test_report_prog.log
+/test_collect.log

@@ -140,9 +140,9 @@ main(int argc, char **argv)
 		tuya_conf_error(conf, &why);
 		die(why, NULL);
 	}
-	tuya_conf_get(conf, "", "apiKey", &key);
-	tuya_conf_get(conf, "", "apiSecret", &secret);
-	tuya_conf_get(conf, "", "apiRegion", &region);
+	tuya_conf_get(conf, NULL, "apiKey", &key);
+	tuya_conf_get(conf, NULL, "apiSecret", &secret);
+	tuya_conf_get(conf, NULL, "apiRegion", &region);
 	if (!*key || !*secret)
 		die(conf_path, "it gives no apiKey or apiSecret");
 	if (tuya_cloud_new(*region ? region : NULL, key, secret, &c) != TUYA_OK)

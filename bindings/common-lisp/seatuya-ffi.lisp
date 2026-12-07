@@ -261,7 +261,18 @@
    #:tuya-cloud-device-at
    #:tuya-cloud-thing-model
    #:tuya-thing2dev
-   #:tuya-cloud-error))
+   #:tuya-cloud-error
+   #:+tuya-report-unasked+
+   #:+tuya-report-declined+
+   #:+tuya-report-accepted+
+   #:+tuya-report-sent+
+   #:tuya-report-make
+   #:tuya-report-install
+   #:tuya-report-state
+   #:tuya-report-answer
+   #:tuya-report-send
+   #:tuya-report-set-url
+   #:tuya-report-url))
 
 (in-package #:seatuya-ffi)
 
@@ -418,6 +429,12 @@
 (defconstant +tuya-val-number+ 5)
 
 (defconstant +tuya-max-frame+ 4096)
+
+;; enum tuya_report_state
+(defconstant +tuya-report-unasked+ 0)
+(defconstant +tuya-report-declined+ 1)
+(defconstant +tuya-report-accepted+ 2)
+(defconstant +tuya-report-sent+ 3)
 
 ;; told of each frame sent or received: the Lisp function kept
 ;; under the ctx's address; an error in it goes no further
@@ -2029,4 +2046,75 @@
   "why the last call failed: the code, and the words into *out"
   (cffi:with-foreign-object (o-out :pointer)
     (let ((rv (%tuya-cloud-error c o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
+
+(cffi:defcfun ("tuya_report_make" %tuya-report-make) :int
+  (c :pointer)
+  (device-id :pointer)
+  (out :pointer))
+
+(defun tuya-report-make (c device-id)
+  "make the report of a device product, the text of its .device into *out"
+  (with-cstr (s-device-id device-id)
+    (cffi:with-foreign-object (o-out :pointer)
+      (let ((rv (%tuya-report-make c s-device-id o-out)))
+        (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))
+
+(cffi:defcfun ("tuya_report_install" %tuya-report-install) :int
+  (c :pointer)
+  (out :pointer))
+
+(defun tuya-report-install (c)
+  "write the report made where tuya_model_load finds it, the path into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-report-install c o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
+
+(cffi:defcfun ("tuya_report_state" %tuya-report-state) :int
+  (c :pointer)
+  (product-id :pointer))
+
+(defun tuya-report-state (c product-id)
+  "the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code"
+  (with-cstr (s-product-id product-id)
+    (let ((rv (%tuya-report-state c s-product-id)))
+      rv)))
+
+(cffi:defcfun ("tuya_report_answer" %tuya-report-answer) :int
+  (c :pointer)
+  (yes :int))
+
+(defun tuya-report-answer (c yes)
+  "record the user's answer (1 yes, 0 no) for the report last made"
+  (let ((rv (%tuya-report-answer c yes)))
+    rv))
+
+(cffi:defcfun ("tuya_report_send" %tuya-report-send) :int
+  (c :pointer)
+  (product-id :pointer))
+
+(defun tuya-report-send (c product-id)
+  "send the kept report of a product after a yes"
+  (with-cstr (s-product-id product-id)
+    (let ((rv (%tuya-report-send c s-product-id)))
+      rv)))
+
+(cffi:defcfun ("tuya_report_set_url" %tuya-report-set-url) :int
+  (c :pointer)
+  (url :pointer))
+
+(defun tuya-report-set-url (c url)
+  "the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)"
+  (with-cstr (s-url url)
+    (let ((rv (%tuya-report-set-url c s-url)))
+      rv)))
+
+(cffi:defcfun ("tuya_report_url" %tuya-report-url) :int
+  (c :pointer)
+  (out :pointer))
+
+(defun tuya-report-url (c)
+  "the address reports go to, into *out (empty when there is none)"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-report-url c o-out)))
       (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))

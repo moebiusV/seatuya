@@ -431,6 +431,34 @@ public final class SeatuyaFFI {
             FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS, JAVA_INT), a);
     }
 
+    // enum tuya_report_state
+    public static final int TUYA_REPORT_UNASKED = 0;
+    public static final int TUYA_REPORT_DECLINED = 1;
+    public static final int TUYA_REPORT_ACCEPTED = 2;
+    public static final int TUYA_REPORT_SENT = 3;
+
+    /** enum tuya_report_state */
+    public enum ReportState {
+        UNASKED(0),
+        DECLINED(1),
+        ACCEPTED(2),
+        SENT(3);
+
+        public final int value;
+
+        ReportState(int value) {
+            this.value = value;
+        }
+
+        /** the member whose value is V, or null */
+        public static ReportState of(int v) {
+            for (ReportState m : values())
+                if (m.value == v)
+                    return m;
+            return null;
+        }
+    }
+
     // ---- Version ----
 
     private static final MethodHandle tuya_version$ = down("tuya_version", false, FunctionDescriptor.of(ADDRESS));
@@ -2554,6 +2582,103 @@ public final class SeatuyaFFI {
         try (Arena ar = Arena.ofConfined()) {
             MemorySegment _out = ar.allocate(ADDRESS);
             int r = (int) tuya_cloud_error$.invokeExact(nn(c), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_report_make$ = down("tuya_report_make", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** make the report of a device product, the text of its .device into *out */
+    public static int tuya_report_make(MemorySegment c, String device_id, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _device_id = str(ar, device_id);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_report_make$.invokeExact(nn(c), _device_id, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_report_install$ = down("tuya_report_install", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** write the report made where tuya_model_load finds it, the path into *out */
+    public static int tuya_report_install(MemorySegment c, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_report_install$.invokeExact(nn(c), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_report_state$ = down("tuya_report_state", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code */
+    public static int tuya_report_state(MemorySegment c, String product_id) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _product_id = str(ar, product_id);
+            int r = (int) tuya_report_state$.invokeExact(nn(c), _product_id);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_report_answer$ = down("tuya_report_answer", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
+
+    /** record the user's answer (1 yes, 0 no) for the report last made */
+    public static int tuya_report_answer(MemorySegment c, int yes) {
+        try {
+            int r = (int) tuya_report_answer$.invokeExact(nn(c), yes);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_report_send$ = down("tuya_report_send", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** send the kept report of a product after a yes */
+    public static int tuya_report_send(MemorySegment c, String product_id) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _product_id = str(ar, product_id);
+            int r = (int) tuya_report_send$.invokeExact(nn(c), _product_id);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_report_set_url$ = down("tuya_report_set_url", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) */
+    public static int tuya_report_set_url(MemorySegment c, String url) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _url = str(ar, url);
+            int r = (int) tuya_report_set_url$.invokeExact(nn(c), _url);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_report_url$ = down("tuya_report_url", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** the address reports go to, into *out (empty when there is none) */
+    public static int tuya_report_url(MemorySegment c, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_report_url$.invokeExact(nn(c), _out);
             if (out != null && out.length > 0)
                 out[0] = ptr(_out.get(ADDRESS, 0));
             return r;

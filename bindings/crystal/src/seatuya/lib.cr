@@ -98,6 +98,10 @@ module Seatuya
     TUYA_VAL_JSON = 4
     TUYA_VAL_NUMBER = 5
     TUYA_MAX_FRAME = 4096
+    TUYA_REPORT_UNASKED = 0
+    TUYA_REPORT_DECLINED = 1
+    TUYA_REPORT_ACCEPTED = 2
+    TUYA_REPORT_SENT = 3
   end
 end
 
@@ -636,4 +640,25 @@ lib LibSeatuya
 
   # why the last call failed: the code, and the words into *out
   fun tuya_cloud_error(c : CloudT*, out_ : UInt8**) : Int32
+
+  # make the report of a device product, the text of its .device into *out
+  fun tuya_report_make(c : CloudT*, device_id : UInt8*, out_ : UInt8**) : Int32
+
+  # write the report made where tuya_model_load finds it, the path into *out
+  fun tuya_report_install(c : CloudT*, out_ : UInt8**) : Int32
+
+  # the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+  fun tuya_report_state(c : CloudT*, product_id : UInt8*) : Int32
+
+  # record the user's answer (1 yes, 0 no) for the report last made
+  fun tuya_report_answer(c : CloudT*, yes : Int32) : Int32
+
+  # send the kept report of a product after a yes
+  fun tuya_report_send(c : CloudT*, product_id : UInt8*) : Int32
+
+  # the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+  fun tuya_report_set_url(c : CloudT*, url : UInt8*) : Int32
+
+  # the address reports go to, into *out (empty when there is none)
+  fun tuya_report_url(c : CloudT*, out_ : UInt8**) : Int32
 end

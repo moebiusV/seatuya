@@ -2853,3 +2853,125 @@ args = [
   { type = "const char **", name = "out", role = "out" }
 ]
 joined = true
+
+[[item]]
+kind = "enum"
+name = "tuya_report_state"
+values = [
+  { name = "TUYA_REPORT_UNASKED", value = 0 },
+  { name = "TUYA_REPORT_DECLINED", value = 1 },
+  { name = "TUYA_REPORT_ACCEPTED", value = 2 },
+  { name = "TUYA_REPORT_SENT", value = 3 },
+]
+
+[[item]]
+kind = "comment"
+text = '''
+Reports of models seatuya does not know (tuya_report(3)).  A report is the
+text of a .device made from a device's thing model, with seatuya's version
+and the product's category: no device id, local key, address, account or
+token, nor the name the user gave the device.  It is sent only after the
+user's yes, given to tuya_report_answer, and only by tuya_report_send.
+Every answer and every send is kept in an append-only journal,
+$XDG_STATE_HOME/seatuya/report.journal (seatuya-report.journal(5)), so a
+product is asked about once.  tuya_report_make makes the report of a
+device's product and keeps it on the handle; tuya_report_install writes its
+model where tuya_model_load finds it, and gives the file's path.
+tuya_report_state is TUYA_REPORT_* for a product, or a negative code.
+tuya_report_answer records the user's answer for the report last made (a
+yes keeps the report to send); tuya_report_send sends a kept report by
+HTTPS POST to tuya_report_url, which configure --with-report-url gives, or
+tuya_report_set_url (https://HOST/PATH).
+'''
+
+[[item]]
+kind = "call"
+name = "tuya_report_make"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "make the report of a device product, the text of its .device into *out"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "device_id" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_report_install"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "write the report made where tuya_model_load finds it, the path into *out"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_report_state"
+returns = "int"
+result = "count"
+since = "0.2.0"
+summary = "the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "product_id" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_report_answer"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "record the user's answer (1 yes, 0 no) for the report last made"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "int", name = "yes" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_report_send"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "send the kept report of a product after a yes"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "product_id" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_report_set_url"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "url", role = "optional" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_report_url"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "the address reports go to, into *out (empty when there is none)"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true

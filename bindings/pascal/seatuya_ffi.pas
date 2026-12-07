@@ -105,6 +105,10 @@ const
   TUYA_VAL_JSON = 4;
   TUYA_VAL_NUMBER = 5;
   TUYA_MAX_FRAME = 4096;
+  TUYA_REPORT_UNASKED = 0;
+  TUYA_REPORT_DECLINED = 1;
+  TUYA_REPORT_ACCEPTED = 2;
+  TUYA_REPORT_SENT = 3;
 
 type
   { an opaque handle }
@@ -647,6 +651,27 @@ function tuya_thing2dev(c: Ptuya_cloud_t; model_json: PChar; product_id: PChar; 
 
 { why the last call failed: the code, and the words into *out }
 function tuya_cloud_error(c: Ptuya_cloud_t; out_: PPChar): cint; cdecl; external name 'tuya_cloud_error';
+
+{ make the report of a device product, the text of its .device into *out }
+function tuya_report_make(c: Ptuya_cloud_t; device_id: PChar; out_: PPChar): cint; cdecl; external name 'tuya_report_make';
+
+{ write the report made where tuya_model_load finds it, the path into *out }
+function tuya_report_install(c: Ptuya_cloud_t; out_: PPChar): cint; cdecl; external name 'tuya_report_install';
+
+{ the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code }
+function tuya_report_state(c: Ptuya_cloud_t; product_id: PChar): cint; cdecl; external name 'tuya_report_state';
+
+{ record the user's answer (1 yes, 0 no) for the report last made }
+function tuya_report_answer(c: Ptuya_cloud_t; yes: cint): cint; cdecl; external name 'tuya_report_answer';
+
+{ send the kept report of a product after a yes }
+function tuya_report_send(c: Ptuya_cloud_t; product_id: PChar): cint; cdecl; external name 'tuya_report_send';
+
+{ the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) }
+function tuya_report_set_url(c: Ptuya_cloud_t; url: PChar): cint; cdecl; external name 'tuya_report_set_url';
+
+{ the address reports go to, into *out (empty when there is none) }
+function tuya_report_url(c: Ptuya_cloud_t; out_: PPChar): cint; cdecl; external name 'tuya_report_url';
 
 implementation
 

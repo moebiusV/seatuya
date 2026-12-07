@@ -649,3 +649,30 @@ int tuya_thing2dev(tuya_cloud_t* c, const(char)* model_json, const(char)* produc
 
 /// why the last call failed: the code, and the words into *out
 int tuya_cloud_error(tuya_cloud_t* c, const(char)** out_);
+
+// enum tuya_report_state
+enum int TUYA_REPORT_UNASKED = 0;
+enum int TUYA_REPORT_DECLINED = 1;
+enum int TUYA_REPORT_ACCEPTED = 2;
+enum int TUYA_REPORT_SENT = 3;
+
+/// make the report of a device product, the text of its .device into *out
+int tuya_report_make(tuya_cloud_t* c, const(char)* device_id, const(char)** out_);
+
+/// write the report made where tuya_model_load finds it, the path into *out
+int tuya_report_install(tuya_cloud_t* c, const(char)** out_);
+
+/// the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+int tuya_report_state(tuya_cloud_t* c, const(char)* product_id);
+
+/// record the user's answer (1 yes, 0 no) for the report last made
+int tuya_report_answer(tuya_cloud_t* c, int yes);
+
+/// send the kept report of a product after a yes
+int tuya_report_send(tuya_cloud_t* c, const(char)* product_id);
+
+/// the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+int tuya_report_set_url(tuya_cloud_t* c, const(char)* url);
+
+/// the address reports go to, into *out (empty when there is none)
+int tuya_report_url(tuya_cloud_t* c, const(char)** out_);

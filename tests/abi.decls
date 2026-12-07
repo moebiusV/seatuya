@@ -172,3 +172,11 @@ int tuya_cloud_device_at(tuya_cloud_t *c,int i,const char *key,const char **out)
 int tuya_cloud_thing_model(tuya_cloud_t *c,const char *device_id,const char **out);
 int tuya_thing2dev(tuya_cloud_t *c,const char *model_json,const char *product_id,const char *product_name,const char **out);
 int tuya_cloud_error(tuya_cloud_t *c,const char **out);
+enum tuya_report_state { TUYA_REPORT_UNASKED = 0,TUYA_REPORT_DECLINED = 1,TUYA_REPORT_ACCEPTED = 2,TUYA_REPORT_SENT = 3 };
+int tuya_report_make(tuya_cloud_t *c,const char *device_id,const char **out);
+int tuya_report_install(tuya_cloud_t *c,const char **out);
+int tuya_report_state(tuya_cloud_t *c,const char *product_id);
+int tuya_report_answer(tuya_cloud_t *c,int yes);
+int tuya_report_send(tuya_cloud_t *c,const char *product_id);
+int tuya_report_set_url(tuya_cloud_t *c,const char *url);
+int tuya_report_url(tuya_cloud_t *c,const char **out);

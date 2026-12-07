@@ -1,0 +1,10 @@
+/*
+ * report_url.c -- made by configure from report_url.c.in: the address
+ * seatuya's reports of unknown models are sent to (tuya_report(3)),
+ * given by ./configure --with-report-url=https://HOST/PATH; "" when none
+ * was given, and then nothing is sent until a program sets one.
+ *
+ * Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+ */
+extern const char tuya_report_default_url[];
+const char tuya_report_default_url[] = "@REPORT_URL@";

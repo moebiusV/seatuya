@@ -1,0 +1,179 @@
+.TH SEATUYA-COLLECT 8 2026-12-03 seatuya "System Manager's Manual"
+.SH NAME
+seatuya-collect \- receive the reports of unknown models that seatuya's users send
+.SH SYNOPSIS
+.B seatuya-collect
+(run by a web server, as CGI)
+.SH DESCRIPTION
+.B seatuya-collect
+is the other end of
+.BR seatuya-report (1):
+it takes, by HTTPS POST, the report of a model of a product seatuya does
+not know, which a user agreed to send, checks it, and keeps it for the
+maintainer to review.
+It is a CGI program: the web server gives it the request in its
+environment
+.RB ( REQUEST_METHOD ,
+.BR CONTENT_LENGTH ,
+.BR CONTENT_TYPE )
+and the body on its standard input, and sends on what it writes.
+.PP
+A report is taken when it is a
+.B POST
+of
+.BR text/plain ,
+at most 65536 bytes, UTF-8 without NUL, and holds one model of
+.BR seatuya-device (5)
+and nothing else: of
+.BR "origin cloud" ,
+listing one product, named
+.BI cloud_ product
+for it, which seatuya's own parser reads and its catalogue builder
+accepts.
+Anything else is refused; nothing of it is kept.
+.PP
+A report taken is stored as
+.IB dir /reports/ sha256 .device\fR,
+named by the SHA-256 of its bytes: written to a new file in
+.IB dir /tmp\fR,
+synced, and linked into place, so a stored report is never replaced and
+no reader sees half of one.
+The same report sent again is not stored twice.
+Each report stored, or sent again, is a line appended to
+.IB dir /collect.journal
+under a lock (POLICIES: the events are kept); no line is ever changed.
+.PP
+Nothing about the sender is kept: not its address, not its headers.
+(The web server's own log may keep the address; configure it as you
+mean.)
+.SH ANSWERS
+.TP
+.B 201 Created
+stored; the text names its SHA-256
+.TP
+.B 200 OK
+held already
+.TP
+.B 400 Bad Request
+not a report it takes, and why; or shorter than its length
+.TP
+.B 405 Method Not Allowed
+not a POST
+.TP
+.B 411 Length Required
+.TQ
+.B 413 Content Too Large
+over 65536 bytes (the body is not read)
+.TQ
+.B 415 Unsupported Media Type
+not text/plain
+.TP
+.B 500 Internal Server Error
+it could not be stored: why is written to the standard error, the
+server's log, and not to the sender
+.SH ENVIRONMENT
+.TP
+.B SEATUYA_COLLECT_DIR
+the directory
+.I dir
+it stores in, an absolute path; by default
+.IB localstatedir /lib/seatuya-collect
+as configure set it
+.RI ( /usr/local/var/lib/seatuya-collect
+for the default prefix).
+It and its
+.I reports
+and
+.I tmp
+are made when missing (mode 750); it must be writable by the user the
+CGI runs as.
+.SH FILES
+.TP
+.IB dir /reports/ sha256 .device
+the reports, mode 640
+.TP
+.IB dir /collect.journal
+one JSON object a line:
+.BR t ,
+.BR by ,
+.B event
+.RB ( stored ,
+.BR "sent again" ),
+.BR sha256 ,
+.BR before ,
+.BR after ,
+.BR bytes ,
+.BR stem ,
+.B product
+.TP
+.IB dir /tmp/
+files being written; one left behind is from a request that was killed,
+and may be removed
+.SH EXAMPLES
+These have not yet been tried on a server; read them as a start.
+OpenBSD's
+.BR httpd (8)
+with
+.BR slowcgi (8)
+runs CGI in a chroot,
+.IR /var/www :
+link
+.B seatuya-collect
+statically, put it in
+.IR /var/www/cgi-bin ,
+and give it a directory inside the chroot:
+.PP
+.nf
+location "/seatuya/report" {
+	fastcgi socket "/run/slowcgi.sock"
+	fastcgi param SCRIPT_FILENAME "/cgi-bin/seatuya-collect"
+	fastcgi param SEATUYA_COLLECT_DIR "/seatuya-collect"
+}
+.fi
+.PP
+nginx with fcgiwrap:
+.PP
+.nf
+location = /seatuya/report {
+	include fastcgi_params;
+	fastcgi_param SCRIPT_FILENAME /usr/local/sbin/seatuya-collect;
+	fastcgi_param SEATUYA_COLLECT_DIR /var/lib/seatuya-collect;
+	fastcgi_pass unix:/run/fcgiwrap.socket;
+	client_max_body_size 64k;
+}
+.fi
+.PP
+Apache:
+.PP
+.nf
+ScriptAlias /seatuya/report /usr/local/sbin/seatuya-collect
+SetEnv SEATUYA_COLLECT_DIR /var/lib/seatuya-collect
+.fi
+.PP
+seatuya is then built to send there with
+.BR "configure --with-report-url=https://" \fIhost\fP /seatuya/report .
+.SH REVIEW
+Reports are kept, not used: each is read by the maintainer before it
+enters seatuya's database.
+To take one: read it, give the model a name in the style of
+.I db/
+(maker, model, kind), keep
+.BR "origin cloud" ,
+write it as
+.IB db/ stem .device\fR,
+run
+.BR devfmt (1)
+and
+.BR "make check" ,
+and name the report's SHA-256 in the commit that adds it (a model has
+no
+.B source
+line of its own, and a comment does not survive
+.BR devfmt ).
+The report itself stays where it is.
+.SH SEE ALSO
+.BR seatuya-report (1),
+.BR tuya_report (3),
+.BR seatuya-device (5)
+.SH AUTHORS
+David Walther.

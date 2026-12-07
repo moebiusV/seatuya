@@ -315,6 +315,20 @@ final class TuyaObj extends Opaque {}
 /// tuya_cloud_t, a handle
 final class TuyaCloud extends Opaque {}
 
+// enum tuya_report_state
+const int TUYA_REPORT_UNASKED = 0;
+const int TUYA_REPORT_DECLINED = 1;
+const int TUYA_REPORT_ACCEPTED = 2;
+const int TUYA_REPORT_SENT = 3;
+
+/// enum tuya_report_state
+abstract final class TuyaReportState {
+  static const int UNASKED = 0;
+  static const int DECLINED = 1;
+  static const int ACCEPTED = 2;
+  static const int SENT = 3;
+}
+
 // ---- Version ----
 
 final Pointer<Uint8> Function() c_tuya_version = seatuyaLib.lookupFunction<Pointer<Uint8> Function(), Pointer<Uint8> Function()>('tuya_version');
@@ -2094,6 +2108,94 @@ final int Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>) c_tuya_cloud_err
   final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
   try {
     final r = c_tuya_cloud_error(c, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_report_make = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_report_make');
+
+/// make the report of a device product, the text of its .device into *out
+(int value, String? out) tuya_report_make(Pointer<TuyaCloud> c, String? device_id) {
+  final _device_id = _cstr(device_id);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_report_make(c, _device_id, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_device_id);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>) c_tuya_report_install = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>)>('tuya_report_install');
+
+/// write the report made where tuya_model_load finds it, the path into *out
+(int value, String? out) tuya_report_install(Pointer<TuyaCloud> c) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_report_install(c, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>) c_tuya_report_state = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>)>('tuya_report_state');
+
+/// the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+int tuya_report_state(Pointer<TuyaCloud> c, String? product_id) {
+  final _product_id = _cstr(product_id);
+  try {
+    final r = c_tuya_report_state(c, _product_id);
+    return r;
+  } finally {
+    _free(_product_id);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, int) c_tuya_report_answer = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Int32), int Function(Pointer<TuyaCloud>, int)>('tuya_report_answer');
+
+/// record the user's answer (1 yes, 0 no) for the report last made
+int tuya_report_answer(Pointer<TuyaCloud> c, int yes) {
+  final r = c_tuya_report_answer(c, yes);
+  return r;
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>) c_tuya_report_send = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>)>('tuya_report_send');
+
+/// send the kept report of a product after a yes
+int tuya_report_send(Pointer<TuyaCloud> c, String? product_id) {
+  final _product_id = _cstr(product_id);
+  try {
+    final r = c_tuya_report_send(c, _product_id);
+    return r;
+  } finally {
+    _free(_product_id);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>) c_tuya_report_set_url = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>)>('tuya_report_set_url');
+
+/// the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+int tuya_report_set_url(Pointer<TuyaCloud> c, String? url) {
+  final _url = _cstr(url);
+  try {
+    final r = c_tuya_report_set_url(c, _url);
+    return r;
+  } finally {
+    _free(_url);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>) c_tuya_report_url = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>)>('tuya_report_url');
+
+/// the address reports go to, into *out (empty when there is none)
+(int value, String? out) tuya_report_url(Pointer<TuyaCloud> c) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_report_url(c, _out);
     return (r, _str(_out.value));
   } finally {
     _free(_out);

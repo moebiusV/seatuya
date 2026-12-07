@@ -3416,6 +3416,152 @@ cmd_tuya_cloud_error(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const
 	return TCL_OK;
 }
 
+/* tuya_report_make -- make the report of a device product, the text of its .device into *out */
+static int
+cmd_tuya_report_make(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c device_id");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_device_id = str_of(objv[2]);
+	const char *c_out = NULL;
+	int rv = tuya_report_make(c_c, c_device_id, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_report_install -- write the report made where tuya_model_load finds it, the path into *out */
+static int
+cmd_tuya_report_install(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_out = NULL;
+	int rv = tuya_report_install(c_c, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_report_state -- the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code */
+static int
+cmd_tuya_report_state(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c product_id");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_product_id = str_of(objv[2]);
+	int rv = tuya_report_state(c_c, c_product_id);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_report_answer -- record the user's answer (1 yes, 0 no) for the report last made */
+static int
+cmd_tuya_report_answer(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c yes");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	int i_yes;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_yes) != TCL_OK)
+		return TCL_ERROR;
+	int c_yes = (int)i_yes;
+	int rv = tuya_report_answer(c_c, c_yes);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_report_send -- send the kept report of a product after a yes */
+static int
+cmd_tuya_report_send(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c product_id");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_product_id = str_of(objv[2]);
+	int rv = tuya_report_send(c_c, c_product_id);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_report_set_url -- the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) */
+static int
+cmd_tuya_report_set_url(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c url");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_url = str_of(objv[2]);
+	int rv = tuya_report_set_url(c_c, c_url);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_report_url -- the address reports go to, into *out (empty when there is none) */
+static int
+cmd_tuya_report_url(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_out = NULL;
+	int rv = tuya_report_url(c_c, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
 /* the interpreter is deleted: its handles are freed, then the table */
 static void
 table_free(ClientData cd, Tcl_Interp *interp)
@@ -3702,5 +3848,16 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_thing_model", cmd_tuya_cloud_thing_model, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_thing2dev", cmd_tuya_thing2dev, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_error", cmd_tuya_cloud_error, NULL, NULL);
+	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_REPORT_UNASKED", NULL, Tcl_NewIntObj(0), 0);
+	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_REPORT_DECLINED", NULL, Tcl_NewIntObj(1), 0);
+	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_REPORT_ACCEPTED", NULL, Tcl_NewIntObj(2), 0);
+	Tcl_SetVar2Ex(interp, "::seatuya_ffi::TUYA_REPORT_SENT", NULL, Tcl_NewIntObj(3), 0);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_report_make", cmd_tuya_report_make, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_report_install", cmd_tuya_report_install, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_report_state", cmd_tuya_report_state, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_report_answer", cmd_tuya_report_answer, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_report_send", cmd_tuya_report_send, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_report_set_url", cmd_tuya_report_set_url, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_report_url", cmd_tuya_report_url, NULL, NULL);
 	return Tcl_PkgProvide(interp, "seatuya_ffi", tuya_version());
 }

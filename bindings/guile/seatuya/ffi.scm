@@ -92,7 +92,11 @@
             tuya_siren_set_volume tuya_siren_set_tone tuya_cloud_new
             tuya_cloud_free tuya_cloud_use_https tuya_cloud_call
             tuya_cloud_device_info tuya_cloud_devices tuya_cloud_device_at
-            tuya_cloud_thing_model tuya_thing2dev tuya_cloud_error))
+            tuya_cloud_thing_model tuya_thing2dev tuya_cloud_error
+            TUYA_REPORT_UNASKED TUYA_REPORT_DECLINED TUYA_REPORT_ACCEPTED
+            TUYA_REPORT_SENT tuya_report_make tuya_report_install
+            tuya_report_state tuya_report_answer tuya_report_send
+            tuya_report_set_url tuya_report_url))
 
 (define lib (dynamic-link (or (getenv "SEATUYA_LIB") "libseatuya.so.2")))
 
@@ -243,6 +247,12 @@
     (lambda (ctx tx buf len)
       (proc tx (ptr-bytes buf len)))
     (list '* int '* int)))
+
+;; enum tuya_report_state
+(define TUYA_REPORT_UNASKED 0)
+(define TUYA_REPORT_DECLINED 1)
+(define TUYA_REPORT_ACCEPTED 2)
+(define TUYA_REPORT_SENT 3)
 
 ;; ---- Version ----
 
@@ -1356,4 +1366,53 @@
 (define (tuya_cloud_error c)
   (let* ((o-out (make-bytevector (sizeof '*) 0))
          (rv (%tuya_cloud_error c (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; make the report of a device product, the text of its .device into *out
+(define %tuya_report_make (fn "tuya_report_make" int (list '* '* '*)))
+(define (tuya_report_make c device_id)
+  (let* ((s-device_id (str->ptr device_id))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_report_make c s-device_id (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; write the report made where tuya_model_load finds it, the path into *out
+(define %tuya_report_install (fn "tuya_report_install" int (list '* '*)))
+(define (tuya_report_install c)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_report_install c (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+(define %tuya_report_state (fn "tuya_report_state" int (list '* '*)))
+(define (tuya_report_state c product_id)
+  (let* ((s-product_id (str->ptr product_id))
+         (rv (%tuya_report_state c s-product_id)))
+    rv))
+
+;; record the user's answer (1 yes, 0 no) for the report last made
+(define %tuya_report_answer (fn "tuya_report_answer" int (list '* int)))
+(define (tuya_report_answer c yes)
+  (let* ((rv (%tuya_report_answer c yes)))
+    rv))
+
+;; send the kept report of a product after a yes
+(define %tuya_report_send (fn "tuya_report_send" int (list '* '*)))
+(define (tuya_report_send c product_id)
+  (let* ((s-product_id (str->ptr product_id))
+         (rv (%tuya_report_send c s-product_id)))
+    rv))
+
+;; the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+(define %tuya_report_set_url (fn "tuya_report_set_url" int (list '* '*)))
+(define (tuya_report_set_url c url)
+  (let* ((s-url (str->ptr url))
+         (rv (%tuya_report_set_url c s-url)))
+    rv))
+
+;; the address reports go to, into *out (empty when there is none)
+(define %tuya_report_url (fn "tuya_report_url" int (list '* '*)))
+(define (tuya_report_url c)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_report_url c (bytevector->pointer o-out))))
     (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))

@@ -2669,3 +2669,115 @@ seatuya_ffi_tuya_cloud_error(value v_c)
 	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
+
+/* make the report of a device product, the text of its .device into *out */
+CAMLprim value
+seatuya_ffi_tuya_report_make(value v_c, value v_device_id)
+{
+	CAMLparam2(v_c, v_device_id);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_device_id = str_dup(v_device_id);
+	const char *c_out = NULL;
+	int rv = tuya_report_make(c_c, c_device_id, &c_out);
+	if (c_device_id)
+		caml_stat_free(c_device_id);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* write the report made where tuya_model_load finds it, the path into *out */
+CAMLprim value
+seatuya_ffi_tuya_report_install(value v_c)
+{
+	CAMLparam1(v_c);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	const char *c_out = NULL;
+	int rv = tuya_report_install(c_c, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code */
+CAMLprim value
+seatuya_ffi_tuya_report_state(value v_c, value v_product_id)
+{
+	CAMLparam2(v_c, v_product_id);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_product_id = str_dup(v_product_id);
+	int rv = tuya_report_state(c_c, c_product_id);
+	if (c_product_id)
+		caml_stat_free(c_product_id);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* record the user's answer (1 yes, 0 no) for the report last made */
+CAMLprim value
+seatuya_ffi_tuya_report_answer(value v_c, value v_yes)
+{
+	CAMLparam2(v_c, v_yes);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	int c_yes = (int)Long_val(v_yes);
+	int rv = tuya_report_answer(c_c, c_yes);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* send the kept report of a product after a yes */
+CAMLprim value
+seatuya_ffi_tuya_report_send(value v_c, value v_product_id)
+{
+	CAMLparam2(v_c, v_product_id);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_product_id = str_dup(v_product_id);
+	int rv = tuya_report_send(c_c, c_product_id);
+	if (c_product_id)
+		caml_stat_free(c_product_id);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) */
+CAMLprim value
+seatuya_ffi_tuya_report_set_url(value v_c, value v_url)
+{
+	CAMLparam2(v_c, v_url);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_url = str_dup(v_url);
+	int rv = tuya_report_set_url(c_c, c_url);
+	if (c_url)
+		caml_stat_free(c_url);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the address reports go to, into *out (empty when there is none) */
+CAMLprim value
+seatuya_ffi_tuya_report_url(value v_c)
+{
+	CAMLparam1(v_c);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	const char *c_out = NULL;
+	int rv = tuya_report_url(c_c, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}

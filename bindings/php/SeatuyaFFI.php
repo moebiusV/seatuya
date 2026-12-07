@@ -133,6 +133,12 @@ final class SeatuyaFFI
 
     public const TUYA_MAX_FRAME = 4096;
 
+    // enum tuya_report_state
+    public const TUYA_REPORT_UNASKED = 0;
+    public const TUYA_REPORT_DECLINED = 1;
+    public const TUYA_REPORT_ACCEPTED = 2;
+    public const TUYA_REPORT_SENT = 3;
+
     /** the C declarations FFI::cdef() reads */
     private const CDEF = <<<'C'
 const char *tuya_version(void);
@@ -298,6 +304,13 @@ int tuya_cloud_device_at(tuya_cloud_t *c, int i, const char *key, const char **o
 int tuya_cloud_thing_model(tuya_cloud_t *c, const char *device_id, const char **out);
 int tuya_thing2dev(tuya_cloud_t *c, const char *model_json, const char *product_id, const char *product_name, const char **out);
 int tuya_cloud_error(tuya_cloud_t *c, const char **out);
+int tuya_report_make(tuya_cloud_t *c, const char *device_id, const char **out);
+int tuya_report_install(tuya_cloud_t *c, const char **out);
+int tuya_report_state(tuya_cloud_t *c, const char *product_id);
+int tuya_report_answer(tuya_cloud_t *c, int yes);
+int tuya_report_send(tuya_cloud_t *c, const char *product_id);
+int tuya_report_set_url(tuya_cloud_t *c, const char *url);
+int tuya_report_url(tuya_cloud_t *c, const char **out);
 C;
 
     /** the FFI object, made on first use */
@@ -2007,6 +2020,79 @@ C;
         $r = $f->tuya_cloud_error($c, \FFI::addr($_out));
         return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
+
+    /**
+     * make the report of a device product, the text of its .device into *out
+     */
+    public static function tuya_report_make(\FFI\CData $c, ?string $device_id): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_report_make($c, $device_id, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * write the report made where tuya_model_load finds it, the path into *out
+     */
+    public static function tuya_report_install(\FFI\CData $c): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_report_install($c, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+     */
+    public static function tuya_report_state(\FFI\CData $c, ?string $product_id): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_report_state($c, $product_id);
+        return $r;
+    }
+
+    /**
+     * record the user's answer (1 yes, 0 no) for the report last made
+     */
+    public static function tuya_report_answer(\FFI\CData $c, int $yes): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_report_answer($c, $yes);
+        return $r;
+    }
+
+    /**
+     * send the kept report of a product after a yes
+     */
+    public static function tuya_report_send(\FFI\CData $c, ?string $product_id): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_report_send($c, $product_id);
+        return $r;
+    }
+
+    /**
+     * the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+     */
+    public static function tuya_report_set_url(\FFI\CData $c, ?string $url): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_report_set_url($c, $url);
+        return $r;
+    }
+
+    /**
+     * the address reports go to, into *out (empty when there is none)
+     */
+    public static function tuya_report_url(\FFI\CData $c): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_report_url($c, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
 }
 
 }
@@ -2123,6 +2209,15 @@ enum ValueType: int
     case STR = 3;
     case JSON = 4;
     case NUMBER = 5;
+}
+
+/** enum tuya_report_state */
+enum ReportState: int
+{
+    case UNASKED = 0;
+    case DECLINED = 1;
+    case ACCEPTED = 2;
+    case SENT = 3;
 }
 
 }

@@ -1,0 +1,69 @@
+.TH SEATUYA-REPORT.JOURNAL 5 2026-12-03 seatuya "File Formats"
+.SH NAME
+seatuya-report.journal \- the answers given about reports, and the reports sent
+.SH SYNOPSIS
+.I $XDG_STATE_HOME/seatuya/report.journal
+.SH DESCRIPTION
+The journal keeps every event that changes the state of a report
+.RB ( tuya_report (3)):
+an answer, a send, a failed send.
+seatuya only appends to it, one line an event, and never changes or
+removes a line; a product's state is the
+.B after
+of the last line that names it, the journal read from the start.
+Removing lines is for the user, by hand, and loses the answers they held.
+.PP
+Each line is a JSON object (RFC 8259), read by the parser hbnf generated
+from
+.I grammars/tuya-cloud.json.hbnf
+.RB ( tuya-cloud.json (5)):
+.TP
+.B t
+the time, UTC, as
+.IR YYYY - MM - DD T hh : mm : ss . mmm Z
+.TP
+.B by
+what wrote it:
+.B seatuya
+and its version
+.TP
+.B product
+the product id
+.TP
+.B event
+.B yes
+or
+.B no
+(the user's answer),
+.B sent
+or
+.B send failed
+.TP
+.BR before ", " after
+the product's state before and after:
+.BR unasked ,
+.BR declined ,
+.BR accepted ,
+.B sent
+.TP
+.B sha256
+the SHA-256 of the report's text, in hex
+.TP
+.B why
+for a failed send, why
+.PP
+A line that is not such an object stops the reading, and the state of
+every product is then unknown
+.RB ( TUYA_ERR_PROTOCOL ):
+it is not guessed.
+.SH EXAMPLE
+.nf
+{"t":"2026-12-03T13:40:02.512Z","by":"seatuya 0.3.0","product":"ljrmmds82n6kln4u",
+ "event":"yes","before":"unasked","after":"accepted",
+ "sha256":"1fa63729be0c642ce9c9b0ef104faa9327d7e00ddf891fe37e22e40e5d641651"}
+.fi
+.PP
+(one line in the file).
+.SH SEE ALSO
+.BR seatuya-report (1),
+.BR tuya_report (3)

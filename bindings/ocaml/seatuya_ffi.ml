@@ -132,6 +132,12 @@ let tuya_val_number = 5
 
 let tuya_max_frame = 4096
 
+(* enum tuya_report_state *)
+let tuya_report_unasked = 0
+let tuya_report_declined = 1
+let tuya_report_accepted = 2
+let tuya_report_sent = 3
+
 (* ---- Version ---- *)
 
 (** the library's version, "0.2.0" *)
@@ -807,3 +813,31 @@ external tuya_thing2dev : cloud -> string -> string -> string -> int * string
 (** why the last call failed: the code, and the words into *out *)
 external tuya_cloud_error : cloud -> int * string
   = "seatuya_ffi_tuya_cloud_error"
+
+(** make the report of a device product, the text of its .device into *out *)
+external tuya_report_make : cloud -> string -> int * string
+  = "seatuya_ffi_tuya_report_make"
+
+(** write the report made where tuya_model_load finds it, the path into *out *)
+external tuya_report_install : cloud -> int * string
+  = "seatuya_ffi_tuya_report_install"
+
+(** the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code *)
+external tuya_report_state : cloud -> string -> int
+  = "seatuya_ffi_tuya_report_state"
+
+(** record the user's answer (1 yes, 0 no) for the report last made *)
+external tuya_report_answer : cloud -> int -> int
+  = "seatuya_ffi_tuya_report_answer"
+
+(** send the kept report of a product after a yes *)
+external tuya_report_send : cloud -> string -> int
+  = "seatuya_ffi_tuya_report_send"
+
+(** the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) *)
+external tuya_report_set_url : cloud -> string -> int
+  = "seatuya_ffi_tuya_report_set_url"
+
+(** the address reports go to, into *out (empty when there is none) *)
+external tuya_report_url : cloud -> int * string
+  = "seatuya_ffi_tuya_report_url"

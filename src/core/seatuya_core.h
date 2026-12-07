@@ -269,40 +269,6 @@ void tuya_conf_free(tuya_conf_t *conf);
 /* the Tuya cloud client is in seatuya.h (api/seatuya.api) and seatuya_cloud.h */
 
 /*
- * Reports of models seatuya does not know (tuya_report(3)).  A report is
- * the text of a .device made from a device's thing model, with seatuya's
- * version and the product's category: no device id, local key, address,
- * account or token, nor the name the user gave the device.  It is sent
- * only after the user's yes, given to tuya_report_answer(), and only by
- * tuya_report_send().  Every answer and every send is kept in an
- * append-only journal, $XDG_STATE_HOME/seatuya/report.journal
- * (seatuya-report.journal(5)), so a product is asked about once.
- *
- * tuya_report_make() makes the report of a device's product and keeps it
- * on the handle; tuya_report_install() writes its model where
- * tuya_model_load() finds it, and gives the file's path.
- * tuya_report_state() is TUYA_REPORT_* for a product, or a TUYA_ERR_*.
- * tuya_report_answer() records the user's answer for the report last
- * made (a yes keeps the report to send); tuya_report_send() sends a kept
- * report by HTTPS POST to tuya_report_url(), which configure
- * --with-report-url gives, or tuya_report_set_url() (https://HOST/PATH).
- */
-enum {
-	TUYA_REPORT_UNASKED  = 0,   /* never asked */
-	TUYA_REPORT_DECLINED = 1,   /* the user said no */
-	TUYA_REPORT_ACCEPTED = 2,   /* the user said yes; not sent yet */
-	TUYA_REPORT_SENT     = 3
-};
-
-const char *tuya_report_make(tuya_cloud_t *c, const char *device_id);
-const char *tuya_report_install(tuya_cloud_t *c);
-int tuya_report_state(tuya_cloud_t *c, const char *product);
-int tuya_report_answer(tuya_cloud_t *c, int yes);
-int tuya_report_send(tuya_cloud_t *c, const char *product);
-int tuya_report_set_url(tuya_cloud_t *c, const char *url);
-const char *tuya_report_url(tuya_cloud_t *c);
-
-/*
  * In libseatuya_cloud: HTTPS by libtls or OpenSSL (ARG is unused), and
  * tuya_cloud_use_https(c), which makes it C's transport: what a binding
  * calls, passing no function pointer.

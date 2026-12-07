@@ -1,0 +1,71 @@
+seatuya and your privacy
+========================
+
+seatuya runs on your machine and talks to your devices on your own
+network.  It sends nothing anywhere unless you tell it to.  There are
+two exceptions, both started by you, and this file says exactly what
+each sends.
+
+1. The Tuya cloud
+-----------------
+
+cloud2dev(1) and seatuya-report(1) call Tuya's own cloud (the data
+centre named in your tinytuya.json(5)), with your Tuya IoT project's
+access ID, to read a device's facts and its model.  This is the same
+call the tinytuya wizard makes.  Your access secret is never sent: each
+request is signed with it.  What Tuya keeps of these calls is Tuya's
+affair.
+
+2. Reports of models seatuya does not know
+------------------------------------------
+
+When one of your devices is a product seatuya's database lacks,
+seatuya-report(1) fetches its model from the Tuya cloud and installs it
+for you, so the device works at once.  It then shows you, in full, the
+report it would send to seatuya's maintainer, and asks once whether to
+send it.  The default is no.  Nothing is sent without your yes, and the
+answer is remembered for that product: you are not asked again.
+
+A report holds only what describes the PRODUCT:
+
+  - the product id (the same for every unit of that model), and the
+    product's name as Tuya gives it
+  - its category (a code such as "mzj")
+  - its data-point model: each data point's number, code, type, range,
+    scale, unit and values
+  - the version of seatuya that made it
+
+A report never holds:
+
+  - the device's id, its local key, or its address or MAC
+  - your Tuya account, your access ID or secret, or any token
+  - your device's name, your rooms or your home
+  - anything about the device's state: no temperatures, no settings
+
+A report is made from the model alone, so none of these can be in it.
+The test suite also searches the report it makes for the device id, the
+local key, the address, the account and owner ids, the token, the access
+ID and secret, and the name the user gave the device, and fails if one
+is found (test_report).
+
+The report goes by HTTPS POST to the address seatuya was built with
+(configure --with-report-url), or that you give it with -u.  Built
+without one, seatuya keeps your yes and the report on your machine,
+in $XDG_STATE_HOME/seatuya/reports, until there is somewhere to send it.
+(The maintainer's server is still to be chosen.)
+
+Your answers, and each report sent, are lines of a journal on your own
+machine, $XDG_STATE_HOME/seatuya/report.journal (seatuya-report.journal(5)):
+you can see at any time what you agreed to and what went out.
+
+At the other end
+----------------
+
+The receiver, seatuya-collect(8), stores each report under the SHA-256
+of its bytes, and notes in its own journal the time, the report's
+hash, its size, and the product.  It keeps nothing about the sender:
+not the address, not the request's headers.  (The web server in front
+of it may log the address, as web servers do; seatuya-collect(8) tells
+whoever runs it to configure that as they mean.)  Each report is read
+by the maintainer before its model goes into seatuya's database, where
+it is public, as every model in db/ is.

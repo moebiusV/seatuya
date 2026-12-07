@@ -255,6 +255,18 @@ package Seatuya_FFI is
    type Tuya_Cloud_Ptr is access all Tuya_Cloud
      with Convention => C;
 
+   --  enum tuya_report_state
+   TUYA_REPORT_UNASKED : constant := 0;
+   TUYA_REPORT_DECLINED : constant := 1;
+   TUYA_REPORT_ACCEPTED : constant := 2;
+   TUYA_REPORT_SENT : constant := 3;
+   package ReportState is
+      UNASKED : constant := 0;
+      DECLINED : constant := 1;
+      ACCEPTED : constant := 2;
+      SENT : constant := 3;
+   end ReportState;
+
    --  ---- Version ----
 
    function C_tuya_version
@@ -2175,6 +2187,92 @@ package Seatuya_FFI is
 
    --  why the last call failed: the code, and the words into *out
    function Tuya_Cloud_Error
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_report_make
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_report_make";
+
+   --  make the report of a device product, the text of its .device into *out
+   function Tuya_Report_Make
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_report_install
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_report_install";
+
+   --  write the report made where tuya_model_load finds it, the path into *out
+   function Tuya_Report_Install
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_report_state
+     (C_Arg : Tuya_Cloud_Ptr;
+      Product_Id : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_report_state";
+
+   --  the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+   function Tuya_Report_State
+     (C_Arg : Tuya_Cloud_Ptr;
+      Product_Id : String)
+      return Integer;
+
+   function C_tuya_report_answer
+     (C_Arg : Tuya_Cloud_Ptr;
+      Yes : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_report_answer";
+
+   --  record the user's answer (1 yes, 0 no) for the report last made
+   function Tuya_Report_Answer
+     (C_Arg : Tuya_Cloud_Ptr;
+      Yes : Integer)
+      return Integer;
+
+   function C_tuya_report_send
+     (C_Arg : Tuya_Cloud_Ptr;
+      Product_Id : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_report_send";
+
+   --  send the kept report of a product after a yes
+   function Tuya_Report_Send
+     (C_Arg : Tuya_Cloud_Ptr;
+      Product_Id : String)
+      return Integer;
+
+   function C_tuya_report_set_url
+     (C_Arg : Tuya_Cloud_Ptr;
+      Url : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_report_set_url";
+
+   --  the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+   function Tuya_Report_Set_Url
+     (C_Arg : Tuya_Cloud_Ptr;
+      Url : String)
+      return Integer;
+
+   function C_tuya_report_url
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_report_url";
+
+   --  the address reports go to, into *out (empty when there is none)
+   function Tuya_Report_Url
      (C_Arg : Tuya_Cloud_Ptr;
       Out_Arg : out CS.chars_ptr)
       return Integer;

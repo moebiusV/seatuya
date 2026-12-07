@@ -185,6 +185,14 @@ namespace Seatuya.Raw {
 	public const int TUYA_VAL_NUMBER;
 	[CCode (cname = "TUYA_MAX_FRAME")]
 	public const int TUYA_MAX_FRAME;
+	[CCode (cname = "TUYA_REPORT_UNASKED")]
+	public const int TUYA_REPORT_UNASKED;
+	[CCode (cname = "TUYA_REPORT_DECLINED")]
+	public const int TUYA_REPORT_DECLINED;
+	[CCode (cname = "TUYA_REPORT_ACCEPTED")]
+	public const int TUYA_REPORT_ACCEPTED;
+	[CCode (cname = "TUYA_REPORT_SENT")]
+	public const int TUYA_REPORT_SENT;
 
 	/* ---- Version ---- */
 
@@ -885,4 +893,32 @@ namespace Seatuya.Raw {
 	/* why the last call failed: the code, and the words into *out */
 	[CCode (cname = "tuya_cloud_error")]
 	public int cloud_error(CloudT* c, char** @out);
+
+	/* make the report of a device product, the text of its .device into *out */
+	[CCode (cname = "tuya_report_make")]
+	public int report_make(CloudT* c, string? device_id, char** @out);
+
+	/* write the report made where tuya_model_load finds it, the path into *out */
+	[CCode (cname = "tuya_report_install")]
+	public int report_install(CloudT* c, char** @out);
+
+	/* the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code */
+	[CCode (cname = "tuya_report_state")]
+	public int report_state(CloudT* c, string? product_id);
+
+	/* record the user's answer (1 yes, 0 no) for the report last made */
+	[CCode (cname = "tuya_report_answer")]
+	public int report_answer(CloudT* c, int yes);
+
+	/* send the kept report of a product after a yes */
+	[CCode (cname = "tuya_report_send")]
+	public int report_send(CloudT* c, string? product_id);
+
+	/* the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) */
+	[CCode (cname = "tuya_report_set_url")]
+	public int report_set_url(CloudT* c, string? url);
+
+	/* the address reports go to, into *out (empty when there is none) */
+	[CCode (cname = "tuya_report_url")]
+	public int report_url(CloudT* c, char** @out);
 }

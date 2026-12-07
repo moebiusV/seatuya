@@ -255,6 +255,18 @@ function _tuya_trace_fn(fn) {
   return koffi.register((ctx, tx, buf, len) => fn(ctx, tx, _copy(buf, len)), koffi.pointer('tuya_trace_fn'));
 }
 
+// enum tuya_report_state
+const TUYA_REPORT_UNASKED = 0;
+const TUYA_REPORT_DECLINED = 1;
+const TUYA_REPORT_ACCEPTED = 2;
+const TUYA_REPORT_SENT = 3;
+const ReportState = Object.freeze({
+  UNASKED: 0,
+  DECLINED: 1,
+  ACCEPTED: 2,
+  SENT: 3,
+});
+
 // ---- Version ----
 
 c.tuya_version = lib.func('const char *tuya_version()');
@@ -1598,6 +1610,65 @@ function tuya_cloud_error(c) {
   return [r, _out[0]];
 }
 
+c.tuya_report_make = lib.func('int tuya_report_make(tuya_cloud_t *, const char *, _Out_ const char **)');
+
+/** make the report of a device product, the text of its .device into *out */
+function tuya_report_make(c, device_id) {
+  const _out = [null];
+  let r = c.tuya_report_make(c, device_id, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_report_install = lib.func('int tuya_report_install(tuya_cloud_t *, _Out_ const char **)');
+
+/** write the report made where tuya_model_load finds it, the path into *out */
+function tuya_report_install(c) {
+  const _out = [null];
+  let r = c.tuya_report_install(c, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_report_state = lib.func('int tuya_report_state(tuya_cloud_t *, const char *)');
+
+/** the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code */
+function tuya_report_state(c, product_id) {
+  let r = c.tuya_report_state(c, product_id);
+  return r;
+}
+
+c.tuya_report_answer = lib.func('int tuya_report_answer(tuya_cloud_t *, int)');
+
+/** record the user's answer (1 yes, 0 no) for the report last made */
+function tuya_report_answer(c, yes) {
+  let r = c.tuya_report_answer(c, yes);
+  return r;
+}
+
+c.tuya_report_send = lib.func('int tuya_report_send(tuya_cloud_t *, const char *)');
+
+/** send the kept report of a product after a yes */
+function tuya_report_send(c, product_id) {
+  let r = c.tuya_report_send(c, product_id);
+  return r;
+}
+
+c.tuya_report_set_url = lib.func('int tuya_report_set_url(tuya_cloud_t *, const char *)');
+
+/** the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) */
+function tuya_report_set_url(c, url) {
+  let r = c.tuya_report_set_url(c, url);
+  return r;
+}
+
+c.tuya_report_url = lib.func('int tuya_report_url(tuya_cloud_t *, _Out_ const char **)');
+
+/** the address reports go to, into *out (empty when there is none) */
+function tuya_report_url(c) {
+  const _out = [null];
+  let r = c.tuya_report_url(c, _out);
+  return [r, _out[0]];
+}
+
 module.exports = {
   koffi,
   lib,
@@ -1854,4 +1925,16 @@ module.exports = {
   tuya_cloud_thing_model,
   tuya_thing2dev,
   tuya_cloud_error,
+  TUYA_REPORT_UNASKED,
+  TUYA_REPORT_DECLINED,
+  TUYA_REPORT_ACCEPTED,
+  TUYA_REPORT_SENT,
+  ReportState,
+  tuya_report_make,
+  tuya_report_install,
+  tuya_report_state,
+  tuya_report_answer,
+  tuya_report_send,
+  tuya_report_set_url,
+  tuya_report_url,
 };

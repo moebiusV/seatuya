@@ -217,6 +217,18 @@ local({
 
   F$TUYA_MAX_FRAME <- 4096L
 
+  # enum tuya_report_state
+  F$TUYA_REPORT_UNASKED <- 0L
+  F$TUYA_REPORT_DECLINED <- 1L
+  F$TUYA_REPORT_ACCEPTED <- 2L
+  F$TUYA_REPORT_SENT <- 3L
+  F$ReportState <- c(
+    UNASKED = 0L,
+    DECLINED = 1L,
+    ACCEPTED = 2L,
+    SENT = 3L
+  )
+
   # ---- Version ----
 
   # the library's version, "0.2.0"
@@ -892,4 +904,32 @@ local({
   # why the last call failed: the code, and the words into *out
   F$tuya_cloud_error <- function(c)
     .Call("seatuya_ffi_tuya_cloud_error", c)
+
+  # make the report of a device product, the text of its .device into *out
+  F$tuya_report_make <- function(c, device_id)
+    .Call("seatuya_ffi_tuya_report_make", c, device_id)
+
+  # write the report made where tuya_model_load finds it, the path into *out
+  F$tuya_report_install <- function(c)
+    .Call("seatuya_ffi_tuya_report_install", c)
+
+  # the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+  F$tuya_report_state <- function(c, product_id)
+    .Call("seatuya_ffi_tuya_report_state", c, product_id)
+
+  # record the user's answer (1 yes, 0 no) for the report last made
+  F$tuya_report_answer <- function(c, yes)
+    .Call("seatuya_ffi_tuya_report_answer", c, yes)
+
+  # send the kept report of a product after a yes
+  F$tuya_report_send <- function(c, product_id)
+    .Call("seatuya_ffi_tuya_report_send", c, product_id)
+
+  # the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+  F$tuya_report_set_url <- function(c, url)
+    .Call("seatuya_ffi_tuya_report_set_url", c, url)
+
+  # the address reports go to, into *out (empty when there is none)
+  F$tuya_report_url <- function(c)
+    .Call("seatuya_ffi_tuya_report_url", c)
 })

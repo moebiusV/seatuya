@@ -275,6 +275,20 @@ def _tuya_trace_fn(fn):
     return tuya_trace_fn(call)
 
 
+class ReportState(IntEnum):
+    """enum tuya_report_state"""
+    UNASKED = 0
+    DECLINED = 1
+    ACCEPTED = 2
+    SENT = 3
+
+
+TUYA_REPORT_UNASKED = 0
+TUYA_REPORT_DECLINED = 1
+TUYA_REPORT_ACCEPTED = 2
+TUYA_REPORT_SENT = 3
+
+
 # ---- Version ----
 
 
@@ -2030,4 +2044,83 @@ def tuya_cloud_error(c):
     Returns (result, out)."""
     _out = ctypes.c_char_p()
     r = lib.tuya_cloud_error(c, ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_report_make.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_report_make.restype = ctypes.c_int
+
+
+def tuya_report_make(c, device_id):
+    """make the report of a device product, the text of its .device into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_report_make(c, _s(device_id), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_report_install.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_report_install.restype = ctypes.c_int
+
+
+def tuya_report_install(c):
+    """write the report made where tuya_model_load finds it, the path into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_report_install(c, ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_report_state.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_report_state.restype = ctypes.c_int
+
+
+def tuya_report_state(c, product_id):
+    """the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code."""
+    r = lib.tuya_report_state(c, _s(product_id))
+    return r
+
+
+lib.tuya_report_answer.argtypes = [ctypes.c_void_p, ctypes.c_int]
+lib.tuya_report_answer.restype = ctypes.c_int
+
+
+def tuya_report_answer(c, yes):
+    """record the user's answer (1 yes, 0 no) for the report last made."""
+    r = lib.tuya_report_answer(c, yes)
+    return r
+
+
+lib.tuya_report_send.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_report_send.restype = ctypes.c_int
+
+
+def tuya_report_send(c, product_id):
+    """send the kept report of a product after a yes."""
+    r = lib.tuya_report_send(c, _s(product_id))
+    return r
+
+
+lib.tuya_report_set_url.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_report_set_url.restype = ctypes.c_int
+
+
+def tuya_report_set_url(c, url):
+    """the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)."""
+    r = lib.tuya_report_set_url(c, _s(url))
+    return r
+
+
+lib.tuya_report_url.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_report_url.restype = ctypes.c_int
+
+
+def tuya_report_url(c):
+    """the address reports go to, into *out (empty when there is none).
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_report_url(c, ctypes.byref(_out))
     return r, _out.value

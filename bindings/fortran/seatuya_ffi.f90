@@ -123,6 +123,12 @@ module seatuya_ffi
 
   integer, parameter, public :: TUYA_MAX_FRAME = 4096
 
+  ! enum tuya_report_state
+  integer, parameter, public :: TUYA_REPORT_UNASKED = 0
+  integer, parameter, public :: TUYA_REPORT_DECLINED = 1
+  integer, parameter, public :: TUYA_REPORT_ACCEPTED = 2
+  integer, parameter, public :: TUYA_REPORT_SENT = 3
+
   !> told of each frame sent or received
   abstract interface
     subroutine tuya_trace_fn(ctx, tx, buf, len) bind(C)
@@ -293,6 +299,13 @@ module seatuya_ffi
   public :: tuya_cloud_thing_model
   public :: tuya_thing2dev
   public :: tuya_cloud_error
+  public :: tuya_report_make
+  public :: tuya_report_install
+  public :: tuya_report_state
+  public :: tuya_report_answer
+  public :: tuya_report_send
+  public :: tuya_report_set_url
+  public :: tuya_report_url
 
   interface
     function c_strlen(s) bind(C, name="strlen") result(r)
@@ -1402,6 +1415,56 @@ module seatuya_ffi
       type(c_ptr), intent(out) :: out
       integer(c_int) :: r
     end function c_tuya_cloud_error
+    function c_tuya_report_make(c, device_id, out) &
+        bind(C, name="tuya_report_make") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: device_id
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_report_make
+    function c_tuya_report_install(c, out) &
+        bind(C, name="tuya_report_install") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_report_install
+    function c_tuya_report_state(c, product_id) &
+        bind(C, name="tuya_report_state") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: product_id
+      integer(c_int) :: r
+    end function c_tuya_report_state
+    function c_tuya_report_answer(c, yes) &
+        bind(C, name="tuya_report_answer") result(r)
+      import
+      type(c_ptr), value :: c
+      integer(c_int), value :: yes
+      integer(c_int) :: r
+    end function c_tuya_report_answer
+    function c_tuya_report_send(c, product_id) &
+        bind(C, name="tuya_report_send") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: product_id
+      integer(c_int) :: r
+    end function c_tuya_report_send
+    function c_tuya_report_set_url(c, url) &
+        bind(C, name="tuya_report_set_url") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: url
+      integer(c_int) :: r
+    end function c_tuya_report_set_url
+    function c_tuya_report_url(c, out) &
+        bind(C, name="tuya_report_url") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_report_url
   end interface
 
 contains
@@ -3000,5 +3063,76 @@ contains
     res = int(c_tuya_cloud_error(c, o_out))
     out = fstr(o_out)
   end function tuya_cloud_error
+
+  !> make the report of a device product, the text of its .device into *out
+  function tuya_report_make(c, device_id, out) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: device_id
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_device_id(:)
+    type(c_ptr) :: o_out
+    call to_c(device_id, s_device_id)
+    res = int(c_tuya_report_make(c, cptr(device_id, s_device_id), o_out))
+    out = fstr(o_out)
+  end function tuya_report_make
+
+  !> write the report made where tuya_model_load finds it, the path into *out
+  function tuya_report_install(c, out) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_report_install(c, o_out))
+    out = fstr(o_out)
+  end function tuya_report_install
+
+  !> the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+  function tuya_report_state(c, product_id) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: product_id
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_product_id(:)
+    call to_c(product_id, s_product_id)
+    res = int(c_tuya_report_state(c, cptr(product_id, s_product_id)))
+  end function tuya_report_state
+
+  !> record the user's answer (1 yes, 0 no) for the report last made
+  function tuya_report_answer(c, yes) result(res)
+    type(c_ptr), intent(in) :: c
+    integer, intent(in) :: yes
+    integer :: res
+    res = int(c_tuya_report_answer(c, int(yes, c_int)))
+  end function tuya_report_answer
+
+  !> send the kept report of a product after a yes
+  function tuya_report_send(c, product_id) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: product_id
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_product_id(:)
+    call to_c(product_id, s_product_id)
+    res = int(c_tuya_report_send(c, cptr(product_id, s_product_id)))
+  end function tuya_report_send
+
+  !> the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+  function tuya_report_set_url(c, url) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: url
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_url(:)
+    call to_c(url, s_url)
+    res = int(c_tuya_report_set_url(c, cptr(url, s_url)))
+  end function tuya_report_set_url
+
+  !> the address reports go to, into *out (empty when there is none)
+  function tuya_report_url(c, out) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_report_url(c, o_out))
+    out = fstr(o_out)
+  end function tuya_report_url
 
 end module seatuya_ffi

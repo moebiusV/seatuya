@@ -996,6 +996,47 @@
   (define-values (v o-out) (tuya_cloud_error c))
   (values v (or o-out "")))
 
+;; make the report of a device product, the text of its .device into *out
+(define (report-make c device-id)
+  (define s-device-id (cs device-id))
+  (define-values (rc o-out) (tuya_report_make c s-device-id))
+  (check rc "report-make")
+  (values (or o-out "")))
+
+;; write the report made where tuya_model_load finds it, the path into *out
+(define (report-install c)
+  (define-values (rc o-out) (tuya_report_install c))
+  (check rc "report-install")
+  (values (or o-out "")))
+
+;; the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+(define (report-state c product-id)
+  (define s-product-id (cs product-id))
+  (check (tuya_report_state c s-product-id) "report-state"))
+
+;; record the user's answer (1 yes, 0 no) for the report last made
+(define (report-answer c yes)
+  (check (tuya_report_answer c yes) "report-answer")
+  (void))
+
+;; send the kept report of a product after a yes
+(define (report-send c product-id)
+  (define s-product-id (cs product-id))
+  (check (tuya_report_send c s-product-id) "report-send")
+  (void))
+
+;; the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+(define (report-set-url c url)
+  (define s-url (and url (cs url)))
+  (check (tuya_report_set_url c s-url) "report-set-url")
+  (void))
+
+;; the address reports go to, into *out (empty when there is none)
+(define (report-url c)
+  (define-values (rc o-out) (tuya_report_url c))
+  (check rc "report-url")
+  (values (or o-out "")))
+
 (provide (struct-out exn:fail:seatuya)
          (rename-out [fail seatuya-fail])
          (contract-out
@@ -1156,4 +1197,11 @@
           [cloud-device-at (-> handle-cloud-t/c exact-integer? string? any)]
           [cloud-thing-model (-> handle-cloud-t/c string? any)]
           [thing2dev (-> handle-cloud-t/c string? string? (or/c #f string?) any)]
-          [cloud-error (-> handle-cloud-t/c any)]))
+          [cloud-error (-> handle-cloud-t/c any)]
+          [report-make (-> handle-cloud-t/c string? any)]
+          [report-install (-> handle-cloud-t/c any)]
+          [report-state (-> handle-cloud-t/c string? any)]
+          [report-answer (-> handle-cloud-t/c exact-integer? any)]
+          [report-send (-> handle-cloud-t/c string? any)]
+          [report-set-url (-> handle-cloud-t/c (or/c #f string?) any)]
+          [report-url (-> handle-cloud-t/c any)]))

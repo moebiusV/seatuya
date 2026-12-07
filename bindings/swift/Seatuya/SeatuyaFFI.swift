@@ -259,6 +259,20 @@ public enum SeatuyaFFI {
         Unmanaged<_TraceFnBox>.fromOpaque(ctx).takeUnretainedValue().fn(tx, Array(UnsafeBufferPointer(start: buf, count: Int(len))))
     }
 
+    // enum tuya_report_state
+    public static let TUYA_REPORT_UNASKED: Int32 = 0
+    public static let TUYA_REPORT_DECLINED: Int32 = 1
+    public static let TUYA_REPORT_ACCEPTED: Int32 = 2
+    public static let TUYA_REPORT_SENT: Int32 = 3
+
+    /// enum tuya_report_state
+    public enum ReportState: Int32, Sendable {
+        case unasked = 0
+        case declined = 1
+        case accepted = 2
+        case sent = 3
+    }
+
     // MARK: - Version
 
     /// the library's version, "0.2.0"
@@ -1296,6 +1310,51 @@ public enum SeatuyaFFI {
     public static func tuya_cloud_error(_ c: OpaquePointer) -> (Int32, String) {
         var _out: UnsafePointer<CChar>? = nil
         let r = CSeatuya.tuya_cloud_error(c, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// make the report of a device product, the text of its .device into *out
+    public static func tuya_report_make(_ c: OpaquePointer, _ device_id: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_report_make(c, device_id, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// write the report made where tuya_model_load finds it, the path into *out
+    public static func tuya_report_install(_ c: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_report_install(c, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+    public static func tuya_report_state(_ c: OpaquePointer, _ product_id: String?) -> Int32 {
+        let r = CSeatuya.tuya_report_state_of(c, product_id)
+        return r
+    }
+
+    /// record the user's answer (1 yes, 0 no) for the report last made
+    public static func tuya_report_answer(_ c: OpaquePointer, _ yes: Int32) -> Int32 {
+        let r = CSeatuya.tuya_report_answer(c, yes)
+        return r
+    }
+
+    /// send the kept report of a product after a yes
+    public static func tuya_report_send(_ c: OpaquePointer, _ product_id: String?) -> Int32 {
+        let r = CSeatuya.tuya_report_send(c, product_id)
+        return r
+    }
+
+    /// the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+    public static func tuya_report_set_url(_ c: OpaquePointer, _ url: String?) -> Int32 {
+        let r = CSeatuya.tuya_report_set_url(c, url)
+        return r
+    }
+
+    /// the address reports go to, into *out (empty when there is none)
+    public static func tuya_report_url(_ c: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_report_url(c, &_out)
         return (r, _out.map { String(cString: $0) } ?? "")
     }
 }

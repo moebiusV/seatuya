@@ -232,6 +232,18 @@ module SeatuyaFFI
     end
   end
 
+  # enum tuya_report_state
+  TUYA_REPORT_UNASKED = 0
+  TUYA_REPORT_DECLINED = 1
+  TUYA_REPORT_ACCEPTED = 2
+  TUYA_REPORT_SENT = 3
+  ReportState = {
+    UNASKED: 0,
+    DECLINED: 1,
+    ACCEPTED: 2,
+    SENT: 3,
+  }.freeze
+
   # ---- Version ----
 
   attach_function :c_tuya_version, :tuya_version, [], :string
@@ -1593,6 +1605,65 @@ module SeatuyaFFI
   def self.tuya_cloud_error(c)
     _out = FFI::MemoryPointer.new(:pointer)
     r = c_tuya_cloud_error(c, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_report_make, :tuya_report_make, [:pointer, :string, :pointer], :int
+
+  # make the report of a device product, the text of its .device into *out
+  def self.tuya_report_make(c, device_id)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_report_make(c, device_id, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_report_install, :tuya_report_install, [:pointer, :pointer], :int
+
+  # write the report made where tuya_model_load finds it, the path into *out
+  def self.tuya_report_install(c)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_report_install(c, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_report_state, :tuya_report_state, [:pointer, :string], :int
+
+  # the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+  def self.tuya_report_state(c, product_id)
+    r = c_tuya_report_state(c, product_id)
+    r
+  end
+
+  attach_function :c_tuya_report_answer, :tuya_report_answer, [:pointer, :int], :int
+
+  # record the user's answer (1 yes, 0 no) for the report last made
+  def self.tuya_report_answer(c, yes)
+    r = c_tuya_report_answer(c, yes)
+    r
+  end
+
+  attach_function :c_tuya_report_send, :tuya_report_send, [:pointer, :string], :int
+
+  # send the kept report of a product after a yes
+  def self.tuya_report_send(c, product_id)
+    r = c_tuya_report_send(c, product_id)
+    r
+  end
+
+  attach_function :c_tuya_report_set_url, :tuya_report_set_url, [:pointer, :string], :int
+
+  # the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+  def self.tuya_report_set_url(c, url)
+    r = c_tuya_report_set_url(c, url)
+    r
+  end
+
+  attach_function :c_tuya_report_url, :tuya_report_url, [:pointer, :pointer], :int
+
+  # the address reports go to, into *out (empty when there is none)
+  def self.tuya_report_url(c)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_report_url(c, _out)
     [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 end

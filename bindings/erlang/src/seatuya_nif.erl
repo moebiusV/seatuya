@@ -173,7 +173,14 @@
          tuya_cloud_device_at/3,
          tuya_cloud_thing_model/2,
          tuya_thing2dev/4,
-         tuya_cloud_error/1]).
+         tuya_cloud_error/1,
+         tuya_report_make/2,
+         tuya_report_install/1,
+         tuya_report_state/2,
+         tuya_report_answer/2,
+         tuya_report_send/2,
+         tuya_report_set_url/2,
+         tuya_report_url/1]).
 -export([init/0,
          tuya_ok/0,
          tuya_err_inval/0,
@@ -261,7 +268,11 @@
          tuya_val_str/0,
          tuya_val_json/0,
          tuya_val_number/0,
-         tuya_max_frame/0]).
+         tuya_max_frame/0,
+         tuya_report_unasked/0,
+         tuya_report_declined/0,
+         tuya_report_accepted/0,
+         tuya_report_sent/0]).
 
 %% loads the NIF library: $SEATUYA_NIF, or the application's priv/
 -spec init() -> ok | {error, {atom(), string()}}.
@@ -1113,6 +1124,41 @@ tuya_thing2dev(_C, _ModelJson, _ProductId, _ProductName) ->
 tuya_cloud_error(_C) ->
     erlang:nif_error(not_loaded).
 
+%% make the report of a device product, the text of its .device into *out
+-spec tuya_report_make(reference(), iodata() | undefined) -> {integer(), binary()}.
+tuya_report_make(_C, _DeviceId) ->
+    erlang:nif_error(not_loaded).
+
+%% write the report made where tuya_model_load finds it, the path into *out
+-spec tuya_report_install(reference()) -> {integer(), binary()}.
+tuya_report_install(_C) ->
+    erlang:nif_error(not_loaded).
+
+%% the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+-spec tuya_report_state(reference(), iodata() | undefined) -> integer().
+tuya_report_state(_C, _ProductId) ->
+    erlang:nif_error(not_loaded).
+
+%% record the user's answer (1 yes, 0 no) for the report last made
+-spec tuya_report_answer(reference(), integer()) -> integer().
+tuya_report_answer(_C, _Yes) ->
+    erlang:nif_error(not_loaded).
+
+%% send the kept report of a product after a yes
+-spec tuya_report_send(reference(), iodata() | undefined) -> integer().
+tuya_report_send(_C, _ProductId) ->
+    erlang:nif_error(not_loaded).
+
+%% the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+-spec tuya_report_set_url(reference(), iodata() | undefined) -> integer().
+tuya_report_set_url(_C, _Url) ->
+    erlang:nif_error(not_loaded).
+
+%% the address reports go to, into *out (empty when there is none)
+-spec tuya_report_url(reference()) -> {integer(), binary()}.
+tuya_report_url(_C) ->
+    erlang:nif_error(not_loaded).
+
 %%% ---- the constants ----
 
 -spec tuya_ok() -> integer().
@@ -1289,3 +1335,11 @@ tuya_val_json() -> 4.
 tuya_val_number() -> 5.
 -spec tuya_max_frame() -> integer().
 tuya_max_frame() -> 4096.
+-spec tuya_report_unasked() -> integer().
+tuya_report_unasked() -> 0.
+-spec tuya_report_declined() -> integer().
+tuya_report_declined() -> 1.
+-spec tuya_report_accepted() -> integer().
+tuya_report_accepted() -> 2.
+-spec tuya_report_sent() -> integer().
+tuya_report_sent() -> 3.

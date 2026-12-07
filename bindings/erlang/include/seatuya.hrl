@@ -92,5 +92,9 @@
 -define(TUYA_VAL_JSON, 4).
 -define(TUYA_VAL_NUMBER, 5).
 -define(TUYA_MAX_FRAME, 4096).
+-define(TUYA_REPORT_UNASKED, 0).
+-define(TUYA_REPORT_DECLINED, 1).
+-define(TUYA_REPORT_ACCEPTED, 2).
+-define(TUYA_REPORT_SENT, 3).
 
 -endif.

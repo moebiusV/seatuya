@@ -244,6 +244,20 @@ use constant TUYA_MAX_FRAME => 4096;
 # told of each frame sent or received
 $ffi->type('(opaque,sint32,opaque,sint32)->void' => 'tuya_trace_fn');
 
+# enum tuya_report_state
+use constant {
+    TUYA_REPORT_UNASKED => 0,
+    TUYA_REPORT_DECLINED => 1,
+    TUYA_REPORT_ACCEPTED => 2,
+    TUYA_REPORT_SENT => 3,
+};
+our %ReportState = (
+    UNASKED => 0,
+    DECLINED => 1,
+    ACCEPTED => 2,
+    SENT => 3,
+);
+
 # ---- Version ----
 
 $ffi->attach([tuya_version => 'c_tuya_version'] => [] => 'string');
@@ -1768,6 +1782,72 @@ sub tuya_cloud_error {
     my ($c) = @_;
     my $_out;
     my $r = c_tuya_cloud_error($c, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_report_make => 'c_tuya_report_make'] => ['opaque', 'string', 'opaque*'] => 'sint32');
+
+# make the report of a device product, the text of its .device into *out
+sub tuya_report_make {
+    my ($c, $device_id) = @_;
+    my $_out;
+    my $r = c_tuya_report_make($c, $device_id, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_report_install => 'c_tuya_report_install'] => ['opaque', 'opaque*'] => 'sint32');
+
+# write the report made where tuya_model_load finds it, the path into *out
+sub tuya_report_install {
+    my ($c) = @_;
+    my $_out;
+    my $r = c_tuya_report_install($c, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_report_state => 'c_tuya_report_state'] => ['opaque', 'string'] => 'sint32');
+
+# the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+sub tuya_report_state {
+    my ($c, $product_id) = @_;
+    my $r = c_tuya_report_state($c, $product_id);
+    return ($r);
+}
+
+$ffi->attach([tuya_report_answer => 'c_tuya_report_answer'] => ['opaque', 'sint32'] => 'sint32');
+
+# record the user's answer (1 yes, 0 no) for the report last made
+sub tuya_report_answer {
+    my ($c, $yes) = @_;
+    my $r = c_tuya_report_answer($c, $yes);
+    return ($r);
+}
+
+$ffi->attach([tuya_report_send => 'c_tuya_report_send'] => ['opaque', 'string'] => 'sint32');
+
+# send the kept report of a product after a yes
+sub tuya_report_send {
+    my ($c, $product_id) = @_;
+    my $r = c_tuya_report_send($c, $product_id);
+    return ($r);
+}
+
+$ffi->attach([tuya_report_set_url => 'c_tuya_report_set_url'] => ['opaque', 'string'] => 'sint32');
+
+# the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+sub tuya_report_set_url {
+    my ($c, $url) = @_;
+    my $r = c_tuya_report_set_url($c, $url);
+    return ($r);
+}
+
+$ffi->attach([tuya_report_url => 'c_tuya_report_url'] => ['opaque', 'opaque*'] => 'sint32');
+
+# the address reports go to, into *out (empty when there is none)
+sub tuya_report_url {
+    my ($c) = @_;
+    my $_out;
+    my $r = c_tuya_report_url($c, \$_out);
     return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 

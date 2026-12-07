@@ -1,0 +1,147 @@
+.TH TUYA_REPORT 3 2026-12-03 seatuya "Library Functions"
+.SH NAME
+tuya_report_make, tuya_report_install, tuya_report_state, tuya_report_answer,
+tuya_report_send, tuya_report_set_url, tuya_report_url
+\- reports of the models seatuya does not know, sent only on the user's yes
+.SH SYNOPSIS
+.nf
+.B #include <seatuya.h>
+.PP
+.BI "int tuya_report_make(tuya_cloud_t *" c ", const char *" device_id ", const char **" out );
+.BI "int tuya_report_install(tuya_cloud_t *" c ", const char **" out );
+.BI "int tuya_report_state(tuya_cloud_t *" c ", const char *" product );
+.BI "int tuya_report_answer(tuya_cloud_t *" c ", int " yes );
+.BI "int tuya_report_send(tuya_cloud_t *" c ", const char *" product );
+.BI "int tuya_report_set_url(tuya_cloud_t *" c ", const char *" url );
+.BI "int tuya_report_url(tuya_cloud_t *" c ", const char **" out );
+.fi
+.SH DESCRIPTION
+When a user's device is of a product seatuya's database does not hold, its
+model can be had from the Tuya cloud
+.RB ( tuya_cloud (3)),
+installed so the device works at once, and, if the user agrees, sent to
+seatuya's author so the next release knows it.
+These functions do that on a cloud handle.
+Nothing is sent but by
+.BR tuya_report_send ,
+and it refuses a product the user has not said yes to.
+.SS What a report holds
+The text of a
+.B .device
+file
+.RB ( seatuya-device (5))
+made by
+.BR tuya_thing2dev (3)
+from the device's thing model: the product id, the product's name, its
+dps, their types, ranges, units, values and labels; and, in comments,
+seatuya's version and the product's category.
+It holds no device id, local key, address, account id, token, access id
+or secret, nor the name the user gave the device.
+The user is shown the whole text before being asked.
+.SS The functions
+.B tuya_report_make
+makes the report of a device's product, from the cloud, and keeps it on
+the handle; it gives its text, the very bytes that would be sent.
+.PP
+.B tuya_report_install
+writes the report last made to
+.IB $XDG_DATA_HOME /seatuya/devices/cloud_ product .device
+and gives the file's path; give it to
+.BR tuya_model_load (3)
+(in
+.IR libseatuya_catalog )
+to use the model now.
+.PP
+.B tuya_report_state
+says where a product stands:
+.B TUYA_REPORT_UNASKED
+(the user was never asked),
+.B TUYA_REPORT_DECLINED
+(no),
+.B TUYA_REPORT_ACCEPTED
+(yes, not sent yet), or
+.BR TUYA_REPORT_SENT ;
+or a
+.BR TUYA_ERR_* :
+.B TUYA_ERR_INVAL
+for a product id that is not letters, digits,
+.B _
+and
+.BR - ,
+.B TUYA_ERR_PROTOCOL
+when the journal holds a line that is not one of its own.
+.PP
+.B tuya_report_answer
+records the user's answer for the report last made: a yes (non-zero)
+keeps the report in
+.IB $XDG_STATE_HOME /seatuya/reports/ product .device
+to be sent; a no keeps nothing.
+A later answer replaces an earlier one; a program asks only when the
+state is
+.BR TUYA_REPORT_UNASKED .
+.PP
+.B tuya_report_send
+sends a kept report by HTTPS POST
+.RB ( "Content-Type: text/plain" )
+through the handle's transport, to
+.BR tuya_report_url ;
+an answer of 2xx is success.
+It returns
+.BR TUYA_OK ,
+.B TUYA_ERR_STATE
+when the product's state is not
+.B TUYA_REPORT_ACCEPTED
+or there is no address, or
+.B TUYA_ERR_IO
+(the report stays kept, to send again).
+.PP
+.B tuya_report_url
+is where reports go: the address given to
+.BR tuya_report_set_url ,
+else the one
+.B configure --with-report-url
+built in, else "" (and nothing can be sent).
+.B tuya_report_set_url
+takes
+.BI https:// host / path
+or NULL or "" for the built-in one, and returns
+.B TUYA_OK
+or
+.BR TUYA_ERR_INVAL .
+.SS The journal
+Every answer, every send and every failed send is a line appended to
+.IB $XDG_STATE_HOME /seatuya/report.journal
+.RB ( seatuya-report.journal (5)),
+with its time, seatuya's version, the product, the state before and
+after, and the SHA-256 of the report.
+Lines are never changed or removed; a product's state is the last one the
+journal gives it, read from the start each time.
+.SH RETURN VALUE
+Each call returns a status code (TUYA_OK, or a negative TUYA_ERR_* code);
+.BR tuya_report_state
+returns the state, or a negative code.
+The string through
+.I out
+is always set, to "" on failure; it belongs to the handle and lasts until
+the next call that gives a string.
+.BR tuya_cloud_error (3)
+says why a call failed.
+.SH FILES
+.TP
+.IB $XDG_STATE_HOME /seatuya/report.journal
+the answers and sends (on Windows,
+.IR %LOCALAPPDATA%\eseatuya )
+.TP
+.IB $XDG_STATE_HOME /seatuya/reports/ product .device
+a report the user said yes to
+.TP
+.IB $XDG_DATA_HOME /seatuya/devices/cloud_ product .device
+a model installed
+.SH SEE ALSO
+.BR seatuya-report (1),
+.BR tuya_cloud (3),
+.BR tuya_get (3),
+.BR seatuya-device (5),
+.BR seatuya-report.journal (5)
+.SH AUTHORS
+David Walther.

@@ -309,6 +309,21 @@ public static unsafe partial class SeatuyaFFI
         return Marshal.GetFunctionPointerForDelegate(n);
     }
 
+    // enum tuya_report_state
+    public const int TUYA_REPORT_UNASKED = 0;
+    public const int TUYA_REPORT_DECLINED = 1;
+    public const int TUYA_REPORT_ACCEPTED = 2;
+    public const int TUYA_REPORT_SENT = 3;
+
+    /// <summary>enum tuya_report_state</summary>
+    public enum ReportState
+    {
+        Unasked = 0,
+        Declined = 1,
+        Accepted = 2,
+        Sent = 3,
+    }
+
     // ---- Version ----
 
     [LibraryImport(Lib, EntryPoint = "tuya_version")]
@@ -2202,6 +2217,94 @@ public static unsafe partial class SeatuyaFFI
     {
         nint _out;
         var r = c_tuya_cloud_error(c, &_out);
+        @out = _out;
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_report_make")]
+    private static partial int c_tuya_report_make(nint c, byte* device_id, nint* @out);
+
+    /// <summary>make the report of a device product, the text of its .device into *out</summary>
+    public static int tuya_report_make(nint c, string? device_id, out nint @out)
+    {
+        fixed (byte* _device_id = Utf8(device_id))
+        {
+            nint _out;
+            var r = c_tuya_report_make(c, _device_id, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_report_install")]
+    private static partial int c_tuya_report_install(nint c, nint* @out);
+
+    /// <summary>write the report made where tuya_model_load finds it, the path into *out</summary>
+    public static int tuya_report_install(nint c, out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_report_install(c, &_out);
+        @out = _out;
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_report_state")]
+    private static partial int c_tuya_report_state(nint c, byte* product_id);
+
+    /// <summary>the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code</summary>
+    public static int tuya_report_state(nint c, string? product_id)
+    {
+        fixed (byte* _product_id = Utf8(product_id))
+        {
+            var r = c_tuya_report_state(c, _product_id);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_report_answer")]
+    private static partial int c_tuya_report_answer(nint c, int yes);
+
+    /// <summary>record the user's answer (1 yes, 0 no) for the report last made</summary>
+    public static int tuya_report_answer(nint c, int yes)
+    {
+        var r = c_tuya_report_answer(c, yes);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_report_send")]
+    private static partial int c_tuya_report_send(nint c, byte* product_id);
+
+    /// <summary>send the kept report of a product after a yes</summary>
+    public static int tuya_report_send(nint c, string? product_id)
+    {
+        fixed (byte* _product_id = Utf8(product_id))
+        {
+            var r = c_tuya_report_send(c, _product_id);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_report_set_url")]
+    private static partial int c_tuya_report_set_url(nint c, byte* url);
+
+    /// <summary>the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)</summary>
+    public static int tuya_report_set_url(nint c, string? url)
+    {
+        fixed (byte* _url = Utf8(url))
+        {
+            var r = c_tuya_report_set_url(c, _url);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_report_url")]
+    private static partial int c_tuya_report_url(nint c, nint* @out);
+
+    /// <summary>the address reports go to, into *out (empty when there is none)</summary>
+    public static int tuya_report_url(nint c, out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_report_url(c, &_out);
         @out = _out;
         return r;
     }

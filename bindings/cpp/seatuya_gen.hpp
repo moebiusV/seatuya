@@ -128,6 +128,14 @@ enum class ValueType : int {
 
 inline constexpr int MAX_FRAME = TUYA_MAX_FRAME;
 
+// enum tuya_report_state
+enum class ReportState : int {
+	UNASKED = TUYA_REPORT_UNASKED,
+	DECLINED = TUYA_REPORT_DECLINED,
+	ACCEPTED = TUYA_REPORT_ACCEPTED,
+	SENT = TUYA_REPORT_SENT
+};
+
 }  // namespace seatuya
 
 #endif  // SEATUYA_GEN_HPP

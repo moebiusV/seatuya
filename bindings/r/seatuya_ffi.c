@@ -2263,3 +2263,102 @@ SEXP seatuya_ffi_tuya_cloud_error(SEXP s_c)
 	UNPROTECT(3);
 	return l;
 }
+
+/* make the report of a device product, the text of its .device into *out */
+SEXP seatuya_ffi_tuya_report_make(SEXP s_c, SEXP s_device_id)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_device_id = str_of(s_device_id, "device_id");
+	const char *c_out = NULL;
+	int r = tuya_report_make(c_c, c_device_id, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* write the report made where tuya_model_load finds it, the path into *out */
+SEXP seatuya_ffi_tuya_report_install(SEXP s_c)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_out = NULL;
+	int r = tuya_report_install(c_c, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code */
+SEXP seatuya_ffi_tuya_report_state(SEXP s_c, SEXP s_product_id)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_product_id = str_of(s_product_id, "product_id");
+	int r = tuya_report_state(c_c, c_product_id);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* record the user's answer (1 yes, 0 no) for the report last made */
+SEXP seatuya_ffi_tuya_report_answer(SEXP s_c, SEXP s_yes)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	int c_yes = (int)int_of(s_yes, "yes");
+	int r = tuya_report_answer(c_c, c_yes);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* send the kept report of a product after a yes */
+SEXP seatuya_ffi_tuya_report_send(SEXP s_c, SEXP s_product_id)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_product_id = str_of(s_product_id, "product_id");
+	int r = tuya_report_send(c_c, c_product_id);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) */
+SEXP seatuya_ffi_tuya_report_set_url(SEXP s_c, SEXP s_url)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_url = str_of(s_url, "url");
+	int r = tuya_report_set_url(c_c, c_url);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* the address reports go to, into *out (empty when there is none) */
+SEXP seatuya_ffi_tuya_report_url(SEXP s_c)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_out = NULL;
+	int r = tuya_report_url(c_c, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}

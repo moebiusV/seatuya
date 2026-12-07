@@ -1145,6 +1145,55 @@ impl CloudHandle {
         let v = unsafe { sys::tuya_cloud_error(self.p.as_ptr(), &mut o_out) };
         (v, copy(o_out))
     }
+
+    /// make the report of a device product, the text of its .device into *out
+    pub fn report_make(&self, device_id: &str) -> Status<String> {
+        let c_device_id = cstr(device_id)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_report_make(self.p.as_ptr(), c_device_id.as_ptr(), &mut o_out) }, "report_make")?;
+        Ok(copy(o_out))
+    }
+
+    /// write the report made where tuya_model_load finds it, the path into *out
+    pub fn report_install(&self) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_report_install(self.p.as_ptr(), &mut o_out) }, "report_install")?;
+        Ok(copy(o_out))
+    }
+
+    /// the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+    pub fn report_state(&self, product_id: &str) -> Status<usize> {
+        let c_product_id = cstr(product_id)?;
+        let n = check(unsafe { sys::tuya_report_state(self.p.as_ptr(), c_product_id.as_ptr()) }, "report_state")?;
+        Ok(n as usize)
+    }
+
+    /// record the user's answer (1 yes, 0 no) for the report last made
+    pub fn report_answer(&self, yes: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_report_answer(self.p.as_ptr(), yes) }, "report_answer")?;
+        Ok(())
+    }
+
+    /// send the kept report of a product after a yes
+    pub fn report_send(&self, product_id: &str) -> Status<()> {
+        let c_product_id = cstr(product_id)?;
+        let _ = check(unsafe { sys::tuya_report_send(self.p.as_ptr(), c_product_id.as_ptr()) }, "report_send")?;
+        Ok(())
+    }
+
+    /// the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+    pub fn report_set_url(&self, url: Option<&str>) -> Status<()> {
+        let c_url = url.map(cstr).transpose()?;
+        let _ = check(unsafe { sys::tuya_report_set_url(self.p.as_ptr(), c_url.as_ref().map_or(ptr::null(), |c| c.as_ptr())) }, "report_set_url")?;
+        Ok(())
+    }
+
+    /// the address reports go to, into *out (empty when there is none)
+    pub fn report_url(&self) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_report_url(self.p.as_ptr(), &mut o_out) }, "report_url")?;
+        Ok(copy(o_out))
+    }
 }
 
 impl Drop for CloudHandle {

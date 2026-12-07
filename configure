@@ -660,6 +660,7 @@ CATALOG_DEVICES
 CATALOG_MODE
 CATALOG_FALSE
 CATALOG_TRUE
+REPORT_URL
 CLOUD_NOTLS_FALSE
 CLOUD_NOTLS_TRUE
 CLOUD_OPENSSL_FALSE
@@ -829,6 +830,7 @@ with_sysroot
 enable_libtool_lock
 with_openssl
 with_libtls
+with_report_url
 enable_catalog
 with_catalog_devices
 '
@@ -1495,6 +1497,8 @@ Optional Packages:
   --without-openssl       do not build seatuya-wizard-openssl
   --with-libtls           use libtls instead of OpenSSL BIO for HTTPS in
                           seatuya-wizard
+  --with-report-url=URL   the https:// address reports of unknown models are
+                          sent to (default: none)
   --with-catalog-devices=LIST
                           space-separated model stems to include (default:
                           all)
@@ -14900,6 +14904,35 @@ printf "%s\n" "#define uint32_t $ac_cv_c_uint32_t" >>confdefs.h
   esac
 
 
+# Where reports of unknown models go (tuya_report(3)), only on the user's yes: https://HOST/PATH.
+# None by default (the author's host: details tbd); a program may set one (seatuya-report -u).
+
+# Check whether --with-report-url was given.
+if test ${with_report_url+y}
+then :
+  withval=$with_report_url; REPORT_URL=$withval
+else case e in #(
+  e) REPORT_URL= ;;
+esac
+fi
+
+if test "x$REPORT_URL" = xno || test "x$REPORT_URL" = xyes
+then :
+  REPORT_URL=
+fi
+case $REPORT_URL in #(
+  '') :
+     ;; #(
+  *[\\\"\ ]*) :
+    as_fn_error $? "--with-report-url: no quote, backslash or blank allowed" "$LINENO" 5 ;; #(
+  https://?*/*) :
+     ;; #(
+  *) :
+    as_fn_error $? "--with-report-url: give https://HOST/PATH" "$LINENO" 5 ;;
+esac
+
+ac_config_files="$ac_config_files src/cloud/report_url.c"
+
 ac_config_files="$ac_config_files Makefile bindings/Makefile bindings/node/Makefile bindings/ada/Makefile bindings/csharp/Makefile bindings/lua/Makefile bindings/perl/Makefile bindings/python/Makefile bindings/cpp/Makefile bindings/java/Makefile bindings/go/Makefile bindings/ruby/Makefile bindings/dart/Makefile bindings/rust/Makefile bindings/swift/Makefile bindings/r/Makefile bindings/php/Makefile bindings/haskell/Makefile bindings/ocaml/Makefile bindings/tcl/Makefile bindings/guile/Makefile bindings/fsharp/Makefile bindings/fortran/Makefile bindings/d/Makefile bindings/objc/Makefile bindings/common-lisp/Makefile bindings/erlang/Makefile bindings/elixir/Makefile bindings/clojure/Makefile bindings/scala/Makefile bindings/crystal/Makefile bindings/pascal/Makefile bindings/vala/Makefile bindings/racket/Makefile src/Makefile include/Makefile tests/Makefile examples/Makefile"
 
 # The device catalogue (POLICIES 4.1): tools/gencat turns db/ into one C file per device, compiled
@@ -16090,6 +16123,7 @@ do
     "config.h") CONFIG_HEADERS="$CONFIG_HEADERS config.h" ;;
     "depfiles") CONFIG_COMMANDS="$CONFIG_COMMANDS depfiles" ;;
     "libtool") CONFIG_COMMANDS="$CONFIG_COMMANDS libtool" ;;
+    "src/cloud/report_url.c") CONFIG_FILES="$CONFIG_FILES src/cloud/report_url.c" ;;
     "Makefile") CONFIG_FILES="$CONFIG_FILES Makefile" ;;
     "bindings/Makefile") CONFIG_FILES="$CONFIG_FILES bindings/Makefile" ;;
     "bindings/node/Makefile") CONFIG_FILES="$CONFIG_FILES bindings/node/Makefile" ;;

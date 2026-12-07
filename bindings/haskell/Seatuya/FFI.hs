@@ -240,6 +240,16 @@ pattern TUYA_VAL_NUMBER = 5
 pattern TUYA_MAX_FRAME :: Int
 pattern TUYA_MAX_FRAME = 4096
 
+-- enum tuya_report_state
+pattern TUYA_REPORT_UNASKED :: Int
+pattern TUYA_REPORT_UNASKED = 0
+pattern TUYA_REPORT_DECLINED :: Int
+pattern TUYA_REPORT_DECLINED = 1
+pattern TUYA_REPORT_ACCEPTED :: Int
+pattern TUYA_REPORT_ACCEPTED = 2
+pattern TUYA_REPORT_SENT :: Int
+pattern TUYA_REPORT_SENT = 3
+
 -- ---- Version ----
 
 -- | the library's version, "0.2.0"
@@ -1743,5 +1753,74 @@ tuya_cloud_error c =
   do
     poke c_out nullPtr
     rv <- c_tuya_cloud_error c c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | make the report of a device product, the text of its .device into *out
+foreign import ccall "tuya_report_make" c_tuya_report_make :: (Ptr Cloud) -> CString -> (Ptr CString) -> IO CInt
+tuya_report_make :: (Ptr Cloud) -> String -> IO (Int, String)
+tuya_report_make c device_id =
+  withStr device_id $ \c_device_id ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_report_make c c_device_id c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | write the report made where tuya_model_load finds it, the path into *out
+foreign import ccall "tuya_report_install" c_tuya_report_install :: (Ptr Cloud) -> (Ptr CString) -> IO CInt
+tuya_report_install :: (Ptr Cloud) -> IO (Int, String)
+tuya_report_install c =
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_report_install c c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+foreign import ccall "tuya_report_state" c_tuya_report_state :: (Ptr Cloud) -> CString -> IO CInt
+tuya_report_state :: (Ptr Cloud) -> String -> IO Int
+tuya_report_state c product_id =
+  withStr product_id $ \c_product_id ->
+  do
+    rv <- c_tuya_report_state c c_product_id
+    return (fromIntegral rv)
+
+-- | record the user's answer (1 yes, 0 no) for the report last made
+foreign import ccall "tuya_report_answer" c_tuya_report_answer :: (Ptr Cloud) -> CInt -> IO CInt
+tuya_report_answer :: (Ptr Cloud) -> Int -> IO Int
+tuya_report_answer c yes =
+  do
+    rv <- c_tuya_report_answer c (fromIntegral yes)
+    return (fromIntegral rv)
+
+-- | send the kept report of a product after a yes
+foreign import ccall "tuya_report_send" c_tuya_report_send :: (Ptr Cloud) -> CString -> IO CInt
+tuya_report_send :: (Ptr Cloud) -> String -> IO Int
+tuya_report_send c product_id =
+  withStr product_id $ \c_product_id ->
+  do
+    rv <- c_tuya_report_send c c_product_id
+    return (fromIntegral rv)
+
+-- | the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+foreign import ccall "tuya_report_set_url" c_tuya_report_set_url :: (Ptr Cloud) -> CString -> IO CInt
+tuya_report_set_url :: (Ptr Cloud) -> String -> IO Int
+tuya_report_set_url c url =
+  withStr url $ \c_url ->
+  do
+    rv <- c_tuya_report_set_url c c_url
+    return (fromIntegral rv)
+
+-- | the address reports go to, into *out (empty when there is none)
+foreign import ccall "tuya_report_url" c_tuya_report_url :: (Ptr Cloud) -> (Ptr CString) -> IO CInt
+tuya_report_url :: (Ptr Cloud) -> IO (Int, String)
+tuya_report_url c =
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_report_url c c_out
     o_out <- peek c_out >>= peekStr
     return ((fromIntegral rv), o_out)

@@ -108,6 +108,10 @@
 (define TUYA_VAL_JSON 4)
 (define TUYA_VAL_NUMBER 5)
 (define TUYA_MAX_FRAME 4096)
+(define TUYA_REPORT_UNASKED 0)
+(define TUYA_REPORT_DECLINED 1)
+(define TUYA_REPORT_ACCEPTED 2)
+(define TUYA_REPORT_SENT 3)
 
 ;; the opaque handles and the callbacks
 (define _tuya_device_t (_cpointer/null 'tuya_device_t))
@@ -791,4 +795,32 @@
 
 ;; why the last call failed: the code, and the words into *out
 (define-seatuya tuya_cloud_error
+  (_fun (c : _tuya_cloud_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; make the report of a device product, the text of its .device into *out
+(define-seatuya tuya_report_make
+  (_fun (c : _tuya_cloud_t) (device_id : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; write the report made where tuya_model_load finds it, the path into *out
+(define-seatuya tuya_report_install
+  (_fun (c : _tuya_cloud_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+(define-seatuya tuya_report_state
+  (_fun (c : _tuya_cloud_t) (product_id : _string/utf-8) -> (result : _int)))
+
+;; record the user's answer (1 yes, 0 no) for the report last made
+(define-seatuya tuya_report_answer
+  (_fun (c : _tuya_cloud_t) (yes : _int) -> (result : _int)))
+
+;; send the kept report of a product after a yes
+(define-seatuya tuya_report_send
+  (_fun (c : _tuya_cloud_t) (product_id : _string/utf-8) -> (result : _int)))
+
+;; the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+(define-seatuya tuya_report_set_url
+  (_fun (c : _tuya_cloud_t) (url : _string/utf-8) -> (result : _int)))
+
+;; the address reports go to, into *out (empty when there is none)
+(define-seatuya tuya_report_url
   (_fun (c : _tuya_cloud_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))

@@ -8,3 +8,6 @@
 
 enum tuya_protocol tuya_protocol(const tuya_device_t *dev)
     __attribute__((swift_name("tuya_protocol_of(_:)")));
+
+int tuya_report_state(tuya_cloud_t *c, const char *product_id)
+    __attribute__((swift_name("tuya_report_state_of(_:_:)")));

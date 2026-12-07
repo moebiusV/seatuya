@@ -214,6 +214,18 @@ export const TUYA_MAX_FRAME: number;
 /** told of each frame sent or received */
 export type TraceFn = (ctx: unknown, tx: number, buf: Buffer) => void;
 
+// enum tuya_report_state
+export const TUYA_REPORT_UNASKED: 0;
+export const TUYA_REPORT_DECLINED: 1;
+export const TUYA_REPORT_ACCEPTED: 2;
+export const TUYA_REPORT_SENT: 3;
+export const ReportState: Readonly<{
+  UNASKED: 0;
+  DECLINED: 1;
+  ACCEPTED: 2;
+  SENT: 3;
+}>;
+
 // ---- Version ----
 
 /** the library's version, "0.2.0" */
@@ -731,3 +743,24 @@ export function tuya_thing2dev(c: Pointer | null, model_json: string | null, pro
 
 /** why the last call failed: the code, and the words into *out */
 export function tuya_cloud_error(c: Pointer | null): [number, string | null];
+
+/** make the report of a device product, the text of its .device into *out */
+export function tuya_report_make(c: Pointer | null, device_id: string | null): [number, string | null];
+
+/** write the report made where tuya_model_load finds it, the path into *out */
+export function tuya_report_install(c: Pointer | null): [number, string | null];
+
+/** the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code */
+export function tuya_report_state(c: Pointer | null, product_id: string | null): number;
+
+/** record the user's answer (1 yes, 0 no) for the report last made */
+export function tuya_report_answer(c: Pointer | null, yes: number): number;
+
+/** send the kept report of a product after a yes */
+export function tuya_report_send(c: Pointer | null, product_id: string | null): number;
+
+/** the address reports go to, https://HOST/PATH (NULL or empty: the built-in one) */
+export function tuya_report_set_url(c: Pointer | null, url: string | null): number;
+
+/** the address reports go to, into *out (empty when there is none) */
+export function tuya_report_url(c: Pointer | null): [number, string | null];

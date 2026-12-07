@@ -399,6 +399,36 @@ pub struct tuya_cloud_t {
     _private: [u8; 0],
 }
 
+/// enum tuya_report_state
+pub type tuya_report_state = c_int;
+pub const TUYA_REPORT_UNASKED: tuya_report_state = 0;
+pub const TUYA_REPORT_DECLINED: tuya_report_state = 1;
+pub const TUYA_REPORT_ACCEPTED: tuya_report_state = 2;
+pub const TUYA_REPORT_SENT: tuya_report_state = 3;
+
+/// enum tuya_report_state, as a Rust enum
+#[repr(i32)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ReportState {
+    Unasked = 0,
+    Declined = 1,
+    Accepted = 2,
+    Sent = 3,
+}
+
+impl ReportState {
+    /// the member whose value is V, if any
+    pub fn from_i32(v: i32) -> Option<Self> {
+        match v {
+            0 => Some(Self::Unasked),
+            1 => Some(Self::Declined),
+            2 => Some(Self::Accepted),
+            3 => Some(Self::Sent),
+            _ => None,
+        }
+    }
+}
+
 #[link(name = "seatuya")]
 extern "C" {
 
@@ -919,4 +949,25 @@ extern "C" {
 
     /// why the last call failed: the code, and the words into *out
     pub fn tuya_cloud_error(c: *mut tuya_cloud_t, out: *mut *const c_char) -> c_int;
+
+    /// make the report of a device product, the text of its .device into *out
+    pub fn tuya_report_make(c: *mut tuya_cloud_t, device_id: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// write the report made where tuya_model_load finds it, the path into *out
+    pub fn tuya_report_install(c: *mut tuya_cloud_t, out: *mut *const c_char) -> c_int;
+
+    /// the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+    pub fn tuya_report_state(c: *mut tuya_cloud_t, product_id: *const c_char) -> c_int;
+
+    /// record the user's answer (1 yes, 0 no) for the report last made
+    pub fn tuya_report_answer(c: *mut tuya_cloud_t, yes: c_int) -> c_int;
+
+    /// send the kept report of a product after a yes
+    pub fn tuya_report_send(c: *mut tuya_cloud_t, product_id: *const c_char) -> c_int;
+
+    /// the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+    pub fn tuya_report_set_url(c: *mut tuya_cloud_t, url: *const c_char) -> c_int;
+
+    /// the address reports go to, into *out (empty when there is none)
+    pub fn tuya_report_url(c: *mut tuya_cloud_t, out: *mut *const c_char) -> c_int;
 }

@@ -156,6 +156,13 @@ tuya_cloud_device_at
 tuya_cloud_thing_model
 tuya_thing2dev
 tuya_cloud_error
+tuya_report_make
+tuya_report_install
+tuya_report_state
+tuya_report_answer
+tuya_report_send
+tuya_report_set_url
+tuya_report_url
 tuya_bitfield_decode
 tuya_bitfield_mask
 tuya_bitfield_name_at

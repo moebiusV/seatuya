@@ -189,6 +189,14 @@ int tuya_cloud_device_at(tuya_cloud_t *c, int i, const char *key, const char **o
 int tuya_cloud_thing_model(tuya_cloud_t *c, const char *device_id, const char **out);
 int tuya_thing2dev(tuya_cloud_t *c, const char *model_json, const char *product_id, const char *product_name, const char **out);
 int tuya_cloud_error(tuya_cloud_t *c, const char **out);
+enum tuya_report_state { TUYA_REPORT_UNASKED = 0, TUYA_REPORT_DECLINED = 1, TUYA_REPORT_ACCEPTED = 2, TUYA_REPORT_SENT = 3 };
+int tuya_report_make(tuya_cloud_t *c, const char *device_id, const char **out);
+int tuya_report_install(tuya_cloud_t *c, const char **out);
+int tuya_report_state(tuya_cloud_t *c, const char *product_id);
+int tuya_report_answer(tuya_cloud_t *c, int yes);
+int tuya_report_send(tuya_cloud_t *c, const char *product_id);
+int tuya_report_set_url(tuya_cloud_t *c, const char *url);
+int tuya_report_url(tuya_cloud_t *c, const char **out);
 ]]
 
 local F = {}
@@ -404,6 +412,18 @@ F.ValueType = {
 }
 
 F.TUYA_MAX_FRAME = 4096
+
+-- enum tuya_report_state
+F.TUYA_REPORT_UNASKED = 0
+F.TUYA_REPORT_DECLINED = 1
+F.TUYA_REPORT_ACCEPTED = 2
+F.TUYA_REPORT_SENT = 3
+F.ReportState = {
+  UNASKED = 0,
+  DECLINED = 1,
+  ACCEPTED = 2,
+  SENT = 3,
+}
 
 -- ---- Version ----
 
@@ -1455,6 +1475,51 @@ end
 function F.tuya_cloud_error(c)
   local _out = ffi.new("const char *[1]")
   local r = C.tuya_cloud_error(c, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- make the report of a device product, the text of its .device into *out
+function F.tuya_report_make(c, device_id)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_report_make(c, device_id, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- write the report made where tuya_model_load finds it, the path into *out
+function F.tuya_report_install(c)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_report_install(c, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- the state of a product: TUYA_REPORT_UNASKED to TUYA_REPORT_SENT, or a negative code
+function F.tuya_report_state(c, product_id)
+  local r = C.tuya_report_state(c, product_id)
+  return r
+end
+
+-- record the user's answer (1 yes, 0 no) for the report last made
+function F.tuya_report_answer(c, yes)
+  local r = C.tuya_report_answer(c, yes)
+  return r
+end
+
+-- send the kept report of a product after a yes
+function F.tuya_report_send(c, product_id)
+  local r = C.tuya_report_send(c, product_id)
+  return r
+end
+
+-- the address reports go to, https://HOST/PATH (NULL or empty: the built-in one)
+function F.tuya_report_set_url(c, url)
+  local r = C.tuya_report_set_url(c, url)
+  return r
+end
+
+-- the address reports go to, into *out (empty when there is none)
+function F.tuya_report_url(c)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_report_url(c, _out)
   return r, (_out[0] ~= nil and _out[0] or nil)
 end
 

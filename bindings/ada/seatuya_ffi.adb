@@ -2063,4 +2063,96 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Cloud_Error;
 
+   function Tuya_Report_Make
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Device_Id : CS.chars_ptr := New_C (Device_Id);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_report_make (C_Arg, S_Device_Id, O_Out'Access);
+   begin
+      CS.Free (S_Device_Id);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Report_Make;
+
+   function Tuya_Report_Install
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_report_install (C_Arg, O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Report_Install;
+
+   function Tuya_Report_State
+     (C_Arg : Tuya_Cloud_Ptr;
+      Product_Id : String)
+      return Integer
+   is
+      S_Product_Id : CS.chars_ptr := New_C (Product_Id);
+      R : constant C.int :=
+        C_tuya_report_state (C_Arg, S_Product_Id);
+   begin
+      CS.Free (S_Product_Id);
+      return Integer (R);
+   end Tuya_Report_State;
+
+   function Tuya_Report_Answer
+     (C_Arg : Tuya_Cloud_Ptr;
+      Yes : Integer)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_report_answer (C_Arg, C.int (Yes));
+   begin
+      return Integer (R);
+   end Tuya_Report_Answer;
+
+   function Tuya_Report_Send
+     (C_Arg : Tuya_Cloud_Ptr;
+      Product_Id : String)
+      return Integer
+   is
+      S_Product_Id : CS.chars_ptr := New_C (Product_Id);
+      R : constant C.int :=
+        C_tuya_report_send (C_Arg, S_Product_Id);
+   begin
+      CS.Free (S_Product_Id);
+      return Integer (R);
+   end Tuya_Report_Send;
+
+   function Tuya_Report_Set_Url
+     (C_Arg : Tuya_Cloud_Ptr;
+      Url : String)
+      return Integer
+   is
+      S_Url : CS.chars_ptr := New_C (Url);
+      R : constant C.int :=
+        C_tuya_report_set_url (C_Arg, S_Url);
+   begin
+      CS.Free (S_Url);
+      return Integer (R);
+   end Tuya_Report_Set_Url;
+
+   function Tuya_Report_Url
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_report_url (C_Arg, O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Report_Url;
+
 end Seatuya_FFI;
