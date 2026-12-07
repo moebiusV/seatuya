@@ -1,0 +1,372 @@
+# yieryi_ph_meter: seatuya-device(5)
+model yieryi_ph_meter {
+	name "pH meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5045389b63f291d6b5fd38be99dc4dc687ce369b7aa227120d530043eee7b86a"
+	product "5ok0wq7drlqyo2hb" {
+		manufacturer Yieryi
+		model YY-9909
+	}
+	product kyzep93ngjs4up3b {
+		manufacturer "RC Yago"
+		model PH-W3988
+	}
+	entity sensor {
+		class ph
+		dp 102 integer sensor {
+			class measurement
+			map { scale 100 }
+			map { raw 1500 value null }
+		}
+		dp 101 string available {
+			optional
+			mask "01000000000000"
+			map { raw null value true }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 8 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+		dp 101 string available {
+			optional
+			mask "00010000000000"
+			map { raw null value true }
+		}
+	}
+	entity sensor {
+		name "Total disolved solids"
+		dp 107 integer sensor {
+			unit ppm
+			class measurement
+		}
+		dp 101 string available {
+			optional
+			mask "00000100000000"
+			map { raw null value true }
+		}
+	}
+	entity sensor {
+		name "Electrical conductivity"
+		class conductivity
+		dp 110 integer sensor {
+			unit "μS/cm"
+			class measurement
+		}
+		dp 136 integer cf {
+			optional
+		}
+		dp 101 string available {
+			optional
+			mask "00000001000000"
+			map { raw null value true }
+		}
+	}
+	entity sensor {
+		name Salinity
+		dp 113 integer sensor {
+			unit ppm
+			class measurement
+		}
+		dp 101 string available {
+			optional
+			mask "00000000010000"
+			map { raw null value true }
+		}
+	}
+	entity sensor {
+		name "Specific gravity"
+		dp 116 integer sensor {
+			unit "g/ml"
+			class measurement
+			map { scale 1000 }
+		}
+		dp 101 string available {
+			optional
+			mask "00000000000100"
+			map { raw null value true }
+		}
+	}
+	entity sensor {
+		name "Oxidation reduction potential"
+		dp 119 integer sensor {
+			unit mV
+			class measurement
+		}
+		dp 101 string available {
+			optional
+			mask "00000000000001"
+			map { raw null value true }
+		}
+	}
+	entity sensor {
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 139 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 139 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Maximum pH"
+		class ph
+		category config
+		hidden unavailable
+		dp 103 integer value {
+			optional
+			range 0 1500
+			map { scale 100 }
+		}
+		dp 101 string available {
+			optional
+			mask "01000000000000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Minimum pH"
+		class ph
+		category config
+		hidden unavailable
+		dp 104 integer value {
+			optional
+			range 0 1500
+			map { scale 100 }
+		}
+		dp 101 string available {
+			optional
+			mask "01000000000000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		hidden unavailable
+		dp 105 integer value {
+			unit C
+			optional
+			range -100 1100
+			map { scale 10 }
+		}
+		dp 101 string available {
+			optional
+			mask "00010000000000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		hidden unavailable
+		dp 106 integer value {
+			unit C
+			optional
+			range -100 1100
+			map { scale 10 }
+		}
+		dp 101 string available {
+			optional
+			mask "00010000000000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Maximum TDS"
+		category config
+		hidden unavailable
+		dp 108 integer value {
+			unit ppm
+			optional
+			range 0 199999
+		}
+		dp 101 string available {
+			optional
+			mask "00000100000000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Minimum TDS"
+		category config
+		hidden unavailable
+		dp 109 integer value {
+			unit ppm
+			optional
+			range 0 199999
+		}
+		dp 101 string available {
+			optional
+			mask "00000100000000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Maximum EC"
+		class conductivity
+		category config
+		hidden unavailable
+		dp 111 integer value {
+			unit "μS/cm"
+			optional
+			range 0 199999
+		}
+		dp 101 string available {
+			optional
+			mask "00000001000000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Minimum EC"
+		class conductivity
+		category config
+		hidden unavailable
+		dp 112 integer value {
+			unit "μS/cm"
+			optional
+			range 0 199999
+		}
+		dp 101 string available {
+			optional
+			mask "00000001000000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Maximum salinity"
+		category config
+		hidden unavailable
+		dp 114 integer value {
+			unit ppm
+			optional
+			range 0 199999
+		}
+		dp 101 string available {
+			optional
+			mask "00000000010000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Minimum salinity"
+		category config
+		hidden unavailable
+		dp 115 integer value {
+			unit ppm
+			optional
+			range 0 199999
+		}
+		dp 101 string available {
+			optional
+			mask "00000000010000"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Maximum specific gravity"
+		category config
+		hidden unavailable
+		dp 117 integer value {
+			unit "g/ml"
+			optional
+			range 500 2000
+			map { scale 1000 }
+		}
+		dp 101 string available {
+			optional
+			mask "00000000000100"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Minimum specific gravity"
+		category config
+		hidden unavailable
+		dp 118 integer value {
+			unit "g/ml"
+			optional
+			range 500 2000
+			map { scale 1000 }
+		}
+		dp 101 string available {
+			optional
+			mask "00000000000100"
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Maximum ORP"
+		category config
+		hidden unavailable
+		dp 120 integer value {
+			unit mV
+			optional
+			range -2000 2000
+		}
+		dp 101 string available {
+			optional
+			mask "00000000000001"
+			map { raw null value true }
+		}
+	}
+	entity number {
+		name "Minimum ORP"
+		category config
+		hidden unavailable
+		dp 121 integer value {
+			unit mV
+			optional
+			range -2000 2000
+		}
+		dp 101 string available {
+			optional
+			mask "00000000000001"
+			map { raw null value false }
+		}
+	}
+	entity sensor {
+		name "Maximum humidity"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 140 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 139 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Minimum humidity"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 141 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 139 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

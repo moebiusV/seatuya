@@ -1,0 +1,36 @@
+# loratap_sc411wsc_curtain: seatuya-device(5)
+model loratap_sc411wsc_curtain {
+	name "Curtain switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:65d4669f1a345c10a484192d46dcc1231a155baad9127a74fe3b9955ee8ae869"
+	product "75zgxageqaovbtgg" {
+		manufacturer Loratap
+		model SC411WSC-EU
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "on" value "open" }
+			map { raw "off" value "close" }
+			map { raw "stop" value "stop" }
+		}
+	}
+	entity switch {
+		name "Reverse motor direction"
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 2 string switch {
+			map { raw "forward" value false }
+			map { raw "back" value true }
+		}
+	}
+	entity number {
+		name "Travel time"
+		class duration
+		category config
+		dp 3 integer value {
+			unit s
+			range 10 120
+		}
+	}
+}

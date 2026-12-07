@@ -1,0 +1,100 @@
+# ciarra_cbcs4850_rangehood: seatuya-device(5)
+model ciarra_cbcs4850_rangehood {
+	name "Range hood"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6af6b2b7a8292bed4ce5992943766ebee69f7c2e67f7e22e71132cefcda6f1c9"
+	product aiwq2zdatwjllekd {
+		manufacturer Ciarra
+		model CBCS4850
+	}
+	entity fan {
+		dp 2 integer speed {
+			range 0 4
+		}
+		dp 12 string status
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity button {
+		name Clean
+		category config
+		icon "mdi:shimmer"
+		dp 3 boolean button
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 5 integer value {
+			unit min
+			range 0 99
+		}
+	}
+	entity button {
+		name "Quick timer"
+		dp 6 boolean button
+	}
+	entity button {
+		name "Time calibration"
+		category config
+		dp 7 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 15 integer sensor {
+			unit h
+			optional
+		}
+	}
+	entity light {
+		name "RGB light"
+		category config
+		dp 101 boolean switch {
+			optional
+		}
+		dp 102 integer brightness {
+			optional
+			range 0 255
+		}
+		dp 103 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity light {
+		dp 104 string brightness {
+			map { raw "Turn_off" value 0 }
+			map { raw "Level_1" value 128 }
+			map { raw "Level_2" value 255 }
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 105 boolean switch
+	}
+}

@@ -1,0 +1,68 @@
+# light_string: seatuya-device(5)
+model light_string {
+	name "Fairy lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:68eda594f4a419238a1f1c5a4a5ff3a1bf77b8f70a70342be4c45c1fbd27fe5f"
+	product rqsvgaquywwekm6x {
+		manufacturer Popotan
+		model "Fairy string lights"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			map { raw "0103e8" value "Palm" }
+			map { raw "0101f1" value "Palm 50%" }
+			map { raw "0203e8" value "Christmas tree" }
+			map { raw "0201f1" value "Christmas tree 50%" }
+			map { raw "0303e8" value "Fence" }
+			map { raw "0301f1" value "Fence 50%" }
+			map { raw "0403e8" value "Rainbow" }
+			map { raw "0401f1" value "Rainbox 50%" }
+			map { raw "0503e8" value "Photos" }
+			map { raw "0501f1" value "Photos 50%" }
+			map { raw "0603e8" value "Fairy lights" }
+			map { raw "0601f1" value "Fairy lights 50%" }
+			map { raw "0703e8" value "Wreath" }
+			map { raw "0701f1" value "Wreath 50%" }
+		}
+	}
+	entity select {
+		name "Music mode"
+		category config
+		icon "mdi:music"
+		dp 101 string option {
+			map { raw "16401bb1006e03e801f4" value "Energy" }
+			map { raw "26401bb1006e03e801f4" value "Rhythm" }
+			map { raw "36401bb1006e03e801f4" value "Spectrum" }
+			map { raw "46401bb1006e03e801f4" value "Rolling" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+}

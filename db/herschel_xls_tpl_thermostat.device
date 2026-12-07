@@ -1,0 +1,104 @@
+# herschel_xls_tpl_thermostat: seatuya-device(5)
+model herschel_xls_tpl_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ebec5f9617ae4d61106f39442849cc9118e8034f785ded9c2e229a8a382346d6"
+	product "7o1bzm3omsqau6w6" {
+		manufacturer Herschel
+		model XLS-T-PL
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" icon "mdi:radiator" }
+			map { raw false value "off" icon "mdi:radiator-disabled" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 370
+			map { scale 10 step 10 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "holiday" value "away" }
+			map { raw "auto" value "program" }
+		}
+		dp 109 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true value "heating" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 10 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 11 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity number {
+		name Holiday
+		category config
+		icon "mdi:island"
+		dp 101 integer value {
+			unit d
+			optional
+			range 0 99
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		icon "mdi:window-open"
+		dp 103 string switch {
+			optional
+			map { raw "continue" value true }
+			map { raw "close" value false }
+		}
+	}
+	entity sensor {
+		name "Up time"
+		class duration
+		category diagnostic
+		dp 105 integer sensor {
+			unit min
+			optional
+		}
+	}
+}

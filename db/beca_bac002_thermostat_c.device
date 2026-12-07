@@ -1,0 +1,55 @@
+# beca_bac002_thermostat_c: seatuya-device(5)
+model beca_bac002_thermostat_c {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:051cb0f4e0a4c47c0aea69a865da2b7ce0c9b2934ee5c58caea5329a2ac77e57"
+	product N8bUqOZ8HBQjU0K0 {
+		manufacturer Beca
+		model BAC005
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "0" value "cool" }
+				condition { raw "1" value "heat" }
+				condition { raw "2" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 10 70
+			map { scale 2 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 2 }
+		}
+		dp 5 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 102 string mode {
+			hidden
+		}
+		dp 103 string fan_mode {
+			map { raw "0" value "auto" }
+			map { raw "1" value "high" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "low" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity select {
+		name Schedule
+		icon "mdi:calendar-clock"
+		dp 4 string option {
+			optional
+			map { raw "0" value "program" }
+			map { raw "1" value "manual" }
+		}
+	}
+}

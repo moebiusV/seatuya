@@ -1,0 +1,67 @@
+# cct_lightbulb: seatuya-device(5)
+model cct_lightbulb {
+	name "CCT lightbulb"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cd8a0bad0796829b20bfd84d6a3c8aabc5969870268e7e4d721a42f044b96598"
+	product dqs8oqdeccnqjfkx {
+		model A60
+	}
+	product znfxaaxc89zz6m5a {
+		model A65
+	}
+	product c59bbbt5xsm6fkkk {
+		manufacturer Laser
+		model "10W smart white bulb E27"
+	}
+	product t6kkutyhtbbohacx {
+		manufacturer Connect
+		model "10W smart white bulb E27"
+	}
+	product owzzoxsdudnxgije {
+		manufacturer Genio
+		model "CCT downlight"
+	}
+	product "3szijijz5uwozmjm" {
+		model "Smart WiFi CCT"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string work_mode
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		hidden unavailable
+		dp 34 boolean switch {
+			optional
+		}
+		dp 34 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

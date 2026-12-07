@@ -1,0 +1,93 @@
+# imaxfire_awa2_fireplace: seatuya-device(5)
+model imaxfire_awa2_fireplace {
+	name "Water vapor fireplace"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:87d28c0711ff4a925216b5bd0c57e1d6b33bc2765b018b5403b457d4f377d711"
+	product ogoql4oqaedx4mpu {
+		manufacturer Imaxfire
+		model "Water vapor fireplace (AWA2-NN)"
+	}
+	entity light {
+		translation flame
+		dp 20 boolean switch
+		dp 105 integer brightness {
+			range 1 6
+		}
+		dp 106 string effect {
+			map { raw "light_red" value "Red" }
+			map { raw "light_green" value "Green" }
+			map { raw "light_blue" value "Blue" }
+			map { raw "light_orange" value "Orange" }
+			map { raw "light_yellow" value "Yellow" }
+			map { raw "light_white" value "White" }
+			map { raw "light_pink" value "Pink" }
+			map { raw "light_purple" value "Purple" }
+			map { raw "light_cyan" value "Cyan" }
+			map { raw "light_flash" value "Flash" }
+			map { raw "light_strobe" value "Strobe" }
+			map { raw "light_fade" value "Fade" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v_dummy 2
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation water_level
+		dp 101 string sensor {
+			map { raw "high" value "high" }
+			map { raw "middle" value "medium" }
+			map { raw "low" value "low" }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 102 integer value {
+			range 0 16
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity switch {
+		category config
+		translation timer
+		dp 107 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 108 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity switch {
+		category config
+		translation fill_tank
+		hidden
+		dp 110 boolean switch
+	}
+	entity switch {
+		category config
+		translation empty_tank
+		hidden
+		dp 111 boolean switch
+	}
+	entity number {
+		translation flame_level
+		dp 112 integer value {
+			range 1 5
+		}
+	}
+}

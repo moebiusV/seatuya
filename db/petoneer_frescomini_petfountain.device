@@ -1,0 +1,45 @@
+# petoneer_frescomini_petfountain: seatuya-device(5)
+model petoneer_frescomini_petfountain {
+	name "Pet fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eb10b61ea1ffbeba66cf77b2f7e833f9ce534e16510401dcf798602166f56b80"
+	product uoihz7w5myinwrdx {
+		manufacturer Petoneer
+		model "Fresco Mini"
+	}
+	entity switch {
+		icon "mdi:water-pump"
+		dp 101 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 102 integer switch {
+			map { raw 0 value false }
+			map { raw 1 value true }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 104 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Pump cleaning in"
+		class duration
+		category diagnostic
+		dp 105 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation water_level
+		dp 108 integer sensor {
+			class measurement
+		}
+	}
+}

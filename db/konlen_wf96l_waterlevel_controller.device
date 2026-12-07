@@ -1,0 +1,93 @@
+# konlen_wf96l_waterlevel_controller: seatuya-device(5)
+model konlen_wf96l_waterlevel_controller {
+	name "Water level controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:74222c8f51e5aff8e83782a1c8464fc8b49645fe194878d9f274b3a57d2111ba"
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity number {
+		name "Level off"
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 2 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity sensor {
+		name Level
+		icon "mdi:waves-arrow-up"
+		dp 3 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		name "Level on"
+		category config
+		icon "mdi:arrow-collapse-down"
+		dp 101 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity number {
+		name "Alarm high level"
+		category config
+		icon "mdi:water-alert"
+		dp 103 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity number {
+		name "Alarm low level"
+		category config
+		icon "mdi:water-alert"
+		dp 104 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:water-alert"
+		dp 105 boolean switch
+	}
+	entity sensor {
+		category diagnostic
+		translation status
+		icon "mdi:cup-water"
+		dp 106 string sensor
+	}
+	entity switch {
+		name "Dry heat protect"
+		category config
+		dp 108 boolean switch
+	}
+	entity number {
+		name "CH1 time delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 109 integer value {
+			unit s
+			range 0 60
+		}
+	}
+	entity sensor {
+		name "Work mode"
+		category diagnostic
+		dp 110 string sensor
+	}
+	entity number {
+		name "Running time"
+		category config
+		icon "mdi:clock"
+		dp 111 integer value {
+			unit min
+			range 0 1440
+		}
+	}
+}

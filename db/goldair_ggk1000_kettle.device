@@ -1,0 +1,75 @@
+# goldair_ggk1000_kettle: seatuya-device(5)
+model goldair_ggk1000_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9713664ff2c53f81363e650df5b1db39ebd0e2bff94c5b9fd279de9bdbc67868"
+	product "2vuvtw0cj8wmjrpc" {
+		manufacturer Goldair
+		model GGK1000
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 2 integer current_temperature {
+			unit C
+			range 0 100
+		}
+		dp 4 integer temperature {
+			unit C
+			range 0 100
+		}
+	}
+	entity number {
+		name "Keep warm time"
+		class duration
+		category config
+		translation timer
+		dp 7 integer value {
+			unit min
+			range 0 720
+		}
+	}
+	entity switch {
+		name "Keep warm"
+		icon "mdi:kettle-outline"
+		dp 14 boolean switch
+	}
+	entity sensor {
+		name "Work mode"
+		category diagnostic
+		hidden
+		dp 11 string sensor
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 8 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "warm" value "keeping_warm" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 17 integer sensor {
+			unit min
+			range 0 720
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 15 integer value {
+			unit min
+			range 0 720
+		}
+	}
+}

@@ -1,0 +1,87 @@
+# vibrance_fireplace: seatuya-device(5)
+model vibrance_fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:41b70377acc6b6490d32352b416dec9d5a0d3dc2b8453a5a821345ef9440813b"
+	product nabdubjo2qqnrxs6 {
+		manufacturer "Modern Ember"
+		model Vibrance
+		model-id "XH-BG-15W/30WZKWIFI-10"
+	}
+	entity climate {
+		dp 2 integer temperature {
+			range 5 35
+			map { constraint temperature_unit
+				condition { raw "F" redirect temp_set_f }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 13 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 14 integer temp_set_f {
+			range 41 95
+		}
+		dp 15 integer current_temp_f
+		dp 5 string preset_mode {
+			map { raw "H0" value "flame_only" }
+			map { raw "H1" value "low" }
+			map { raw "H2" value "medium" }
+			map { raw "H3" value "high" }
+		}
+		dp 103 boolean hvac_mode {
+			map { raw false value "heat" }
+			map { raw true value "off" }
+		}
+	}
+	entity light {
+		translation flame
+		dp 1 boolean switch
+		dp 101 string named_color {
+			map { raw "1" value "orange" }
+			map { raw "2" value "red" }
+			map { raw "3" value "green" }
+			map { raw "4" value "blue" }
+			map { raw "5" value "orangered" }
+			map { raw "6" value "yellow" }
+			map { raw "7" value "violet" }
+		}
+		dp 102 string brightness {
+			map { raw "F1" value 51 }
+			map { raw "F2" value 102 }
+			map { raw "F3" value 153 }
+			map { raw "F4" value 204 }
+			map { raw "F5" value 255 }
+		}
+		dp 108 string effect {
+			map { raw "1" value "slow" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "fast" }
+		}
+	}
+	entity number {
+		translation volume
+		dp 109 string value {
+			unit "%"
+			range 0 100
+			map { raw "S0" value 0 }
+			map { raw "S1" value 33 }
+			map { raw "S2" value 66 }
+			map { raw "S3" value 100 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "30m" value "30m" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+		}
+	}
+}

@@ -1,0 +1,300 @@
+# wdyk_2p63a_energy_meter: seatuya-device(5)
+model wdyk_2p63a_energy_meter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2dc9d425e9d9523bd57c9e07d271a515a4455915583256bf0da4d3c36c0b9383"
+	product r9kg2g1uhhyicycb {
+		manufacturer WDYK
+		model "2P63A"
+	}
+	product ai1wxf8tow62uieb {
+		manufacturer Brinna
+		model SPFW-63
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+		dp 6 base64 phase_a {
+			optional
+			force
+		}
+		dp 7 base64 phase_b {
+			optional
+			force
+		}
+		dp 8 base64 phase_c {
+			optional
+			force
+		}
+		dp 19 string breaker_number
+		dp 116 string card_id {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "Short circuit" }
+			map { raw 2 value "Surge" }
+			map { raw 4 value "Overload" }
+			map { raw 8 value "Earth leak" }
+			map { raw 16 value "High temperature" }
+			map { raw 32 value "Fire" }
+			map { raw 64 value "High power" }
+			map { raw 128 value "Self test" }
+			map { raw 256 value "Over current" }
+			map { raw 512 value "Unbalanced" }
+			map { raw 1024 value "Over voltage" }
+			map { raw 2048 value "Under voltage" }
+			map { raw 4096 value "Phase fault" }
+			map { raw 8192 value "Outage" }
+			map { raw 16384 value "Magnetism" }
+			map { raw 32768 value "Credit low" }
+			map { raw 65536 value "Credit expired" }
+		}
+	}
+	entity switch {
+		name Prepay
+		category config
+		icon "mdi:cash"
+		dp 11 boolean switch
+	}
+	entity button {
+		name "Reset balance energy"
+		class restart
+		category config
+		dp 12 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Energy balance"
+		class energy_storage
+		category diagnostic
+		dp 13 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Charge energy"
+		class energy_storage
+		category config
+		icon "mdi:cash"
+		dp 14 integer value {
+			unit kWh
+			optional
+			range 0 999999
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Circuit breaker"
+		category config
+		dp 16 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF0000000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF0000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		translation leakage_current
+		dp 6 base64 sensor {
+			unit mA
+			class measurement
+			optional
+			mask "0000000000000000FFFF"
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "B"
+		hidden
+		dp 7 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "B"
+		hidden
+		dp 7 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "B"
+		hidden
+		dp 7 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "C"
+		hidden
+		dp 8 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "C"
+		hidden
+		dp 8 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "C"
+		hidden
+		dp 8 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Overvoltage threshold"
+		class voltage
+		category config
+		icon "mdi:flash-alert"
+		dp 101 integer value {
+			unit V
+			range 230 300
+		}
+	}
+	entity number {
+		name "Undervoltage threshold"
+		class voltage
+		category config
+		icon "mdi:flash-alert"
+		dp 102 integer value {
+			unit V
+			range 90 210
+		}
+	}
+	entity number {
+		name "Overcurrent threshold"
+		class current
+		category config
+		icon "mdi:fuse-alert"
+		dp 103 integer value {
+			unit A
+			range 1 63
+		}
+	}
+	entity number {
+		class current
+		category config
+		translation leakage_current
+		dp 104 integer value {
+			unit mA
+			optional
+			range 10 100
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 105 boolean switch {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		name "Earth leak"
+		class safety
+		category diagnostic
+		dp 106 boolean sensor
+	}
+	entity button {
+		name "Reset total energy"
+		class restart
+		category config
+		hidden
+		dp 115 boolean button {
+			optional
+		}
+	}
+}

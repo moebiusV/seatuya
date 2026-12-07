@@ -1,0 +1,159 @@
+# evotherm_eti_heatpump: seatuya-device(5)
+model evotherm_eti_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7b3db1db897f6f2993650b7435e906494c45075f6eb1f91318cf4d4705a5f0c1"
+	product k5vqutj2llzox1gg {
+		manufacturer "Evotherm / AquaForte"
+		model "ETI series"
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "Cooling_Smart" value "cool" }
+				condition { raw "Heating_Smart" value "heat" }
+				condition { raw "Auto" value "heat_cool" }
+				condition { raw ["Heating_Powerful" "Heating_Silent"] value "heat" hidden }
+				condition { raw ["Cooling_Powerful" "Cooling_Silent"] value "cool" hidden }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "Auto" value "auto" }
+			map { raw "Heating_Powerful" value "quick_heat" }
+			map { raw "Heating_Smart" value "smart_heat" }
+			map { raw "Heating_Silent" value "quiet_heat" }
+			map { raw "Cooling_Powerful" value "quick_cool" }
+			map { raw "Cooling_Smart" value "smart_cool" }
+			map { raw "Cooling_Silent" value "quiet_cool" }
+		}
+		dp 5 string work_mode {
+			optional
+		}
+		dp 16 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 17 string hvac_action {
+			map { raw "Running" value "heating" constraint preset_mode
+				condition { raw ["Cooling_Powerful" "Cooling_Smart" "Cooling_Silent"] value "cooling" }
+			}
+			map { raw "Defrosting" value "preheating" }
+			map { value "idle" }
+		}
+		dp 101 integer temperature {
+			unit C
+			range 50 550
+			map { scale 10 constraint preset_mode
+				condition { raw ["Cooling_Powerful" "Cooling_Smart" "Cooling_Silent"] redirect cold_temp }
+				condition { raw "Auto" redirect auto_temp }
+			}
+		}
+		dp 102 integer cold_temp {
+			unit C
+			hidden
+			range 50 350
+			map { scale 10 }
+		}
+		dp 104 integer auto_temp {
+			unit C
+			hidden
+			range 50 400
+			map { scale 10 }
+		}
+		dp 109 bitfield unit_type
+		dp 117 string frequency {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 6 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 17 string sensor {
+			map { raw "Fault" value true }
+			map { value false }
+		}
+		dp 15 bitfield fault_code
+		dp 103 bitfield new_fault_1
+		dp 107 bitfield new_fault_2
+		dp 110 bitfield new_driver_fault_1
+		dp 111 bitfield new_driver_fault_2
+		dp 118 bitfield fault_2
+		dp 119 bitfield fault_3
+		dp 120 bitfield driver_fault_1
+	}
+	entity sensor {
+		name "Heating coil temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Water discharge temperature"
+		class temperature
+		category diagnostic
+		dp 25 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Return temperature"
+		class temperature
+		category diagnostic
+		dp 121 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Cooling coil temperature"
+		class temperature
+		category diagnostic
+		dp 123 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "EEV opening"
+		category diagnostic
+		dp 125 integer sensor {
+			unit P
+		}
+	}
+}

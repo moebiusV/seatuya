@@ -1,0 +1,46 @@
+# haier_airmart_ac: seatuya-device(5)
+model haier_airmart_ac {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:80b61e39b754fdbad92ca34f2d377f4acc877651a3d523f7cb58e4d2db9d6c5f"
+	product keycnvksyhjcrg8t {
+		manufacturer Haier
+		model "Airmart wall AC"
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "wet" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 30
+		}
+		dp 3 integer current_temperature {
+			unit C
+			map { scale 2 }
+		}
+		dp 4 string mode
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 117 string swing_mode {
+			optional
+			map { raw "ud_0c" value "on" }
+			map { raw "ud_00" value "off" }
+		}
+		dp 118 string swing_horizontal {
+			optional
+			readonly
+		}
+	}
+}

@@ -1,0 +1,27 @@
+# simple_switch_timer: seatuya-device(5)
+model simple_switch_timer {
+	name "Simple switch with timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6dda62ffb9b2b83b8e0b265178745647cfbda5710509490383310ebd8bbcb7f6"
+	product r15JnoGqWPM4PPtl {
+		manufacturer Teckin
+		model SP21
+	}
+	product "5bvnmoqjth5nd4de" {
+		manufacturer Teckin
+		model "SP21/SP22/SP27"
+	}
+	product keyayvxqq5tqp73w {
+		manufacturer Ambrane
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+}

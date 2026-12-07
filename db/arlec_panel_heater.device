@@ -1,0 +1,56 @@
+# arlec_panel_heater: seatuya-device(5)
+model arlec_panel_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d483268c5bc72e76b029f3256c5253b0228d3b38a1091757366d6067b6fbade5"
+	product "70kki9an9nr0oqbj" {
+		manufacturer Arlec
+		model "2400W panel"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 35
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "low" value "eco" }
+			map { raw "high" value "boost" }
+			map { raw "af" value "away" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock {
+			optional
+			map { raw null redirect alternate }
+		}
+		dp 7 boolean alternate {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 10 integer value {
+			unit hour
+			range 0 24
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+}

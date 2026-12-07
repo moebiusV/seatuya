@@ -1,0 +1,64 @@
+# varminpool_pool_heater: seatuya-device(5)
+model varminpool_pool_heater {
+	name "Pool heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:73b55ebc4e34b6315b4d3397225967fdb266c8f8fd8821a47ef71c46aad9ea7c"
+	product bdfpdyaasa5k3jmo {
+		manufacturer Varminpool
+		model GDR12140001
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cool" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			range 5 43
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 41 109 }
+			}
+		}
+		dp 3 integer current_temperature {
+			optional
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 13 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 14 integer temp_set_f {
+			hidden
+			range 41 109
+		}
+		dp 15 integer temp_current_f {
+			hidden
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 13 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+}

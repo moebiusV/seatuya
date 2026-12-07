@@ -1,0 +1,87 @@
+# webber_ap9750_airpurifier: seatuya-device(5)
+model webber_ap9750_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eefba936387a10bc910b7ac84e23586898f52db19f248a7583c2096a4d8b04e0"
+	product me73ary4ppn8bt5b {
+		manufacturer Webber
+		model AP9750
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 25 }
+			map { raw "mid" value 50 }
+			map { raw "high" value 75 }
+			map { raw "max" value 100 }
+		}
+		dp 3 string preset_mode {
+			map { raw "normal" value "manual" }
+			map { raw "ai_clean" value "auto" }
+			map { raw "sleep" value "sleep" }
+		}
+	}
+	entity sensor {
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity humidifier {
+		class humidifier
+		dp 10 boolean switch
+		dp 1 boolean available
+		dp 13 integer current_humidity
+		dp 101 integer humidity {
+			optional
+			range 31 80
+		}
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 104 boolean switch
+		dp 1 boolean available
+		dp 13 integer current_humidity
+		dp 101 integer humidity {
+			optional
+			range 31 80
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "No_data" value null }
+			map { raw "Good" value "good" }
+			map { raw "Normal" value "moderate" }
+			map { raw "Bad" value "poor" }
+		}
+	}
+	entity number {
+		category config
+		translation timer
+		dp 102 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 103 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		name "Humidity control"
+		class running
+		dp 105 boolean sensor
+	}
+}

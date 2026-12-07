@@ -1,0 +1,304 @@
+# tary_taac380_evcharger: seatuya-device(5)
+model tary_taac380_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c8a4392048349078faa0bfc76d5d263d85c8cc6514ef6504d4125ddf1d056e2f"
+	product s2wublk5n2pycus1 {
+		manufacturer TARY
+		model "TA-AC380/22"
+	}
+	entity switch {
+		icon "mdi:ev-station"
+		dp 109 boolean switch
+		dp 127 string firmware_version
+		dp 152 string device_number
+		dp 113 string station_code
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "B"
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "C"
+		dp 105 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "A"
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "B"
+		dp 107 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "C"
+		dp 108 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 131 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Charged energy"
+		class energy
+		dp 110 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "charging 1"
+		dp 150 integer sensor {
+			unit kW
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "charging 2"
+		dp 151 integer sensor {
+			unit kW
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Transaction energy"
+		class energy
+		dp 153 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Transaction time"
+		class duration
+		dp 154 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Transaction amount"
+		hidden
+		dp 155 integer sensor {
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		name Transaction
+		class running
+		dp 156 boolean sensor
+	}
+	entity number {
+		name "Rated current"
+		class current
+		category config
+		mode slider
+		icon "mdi:current-ac"
+		dp 115 integer value {
+			unit A
+			range 900 3200
+			map { scale 100 step 100 }
+		}
+	}
+	entity number {
+		name "Load balancing current"
+		class current
+		category config
+		mode slider
+		icon "mdi:current-ac"
+		dp 117 integer value {
+			unit A
+			range 100 10000
+			map { scale 100 step 100 }
+		}
+	}
+	entity binary_sensor {
+		name "Load balancing"
+		class safety
+		dp 116 boolean sensor
+	}
+	entity select {
+		name "Charge pattern"
+		category config
+		icon "mdi:ev-station"
+		dp 123 string option {
+			map { raw "netversion" value "Network version" }
+			map { raw "standalone" value "Standalone normal" }
+			map { raw "standalone_reserved" value "Standalone reserved" }
+			map { raw "plug_and_charge" value "Plug and charge" }
+		}
+	}
+	entity select {
+		name Measurement
+		category config
+		dp 126 string option {
+			map { raw "internal_meter" value "Internal meter" }
+			map { raw "external_meter" value "External meter" }
+		}
+	}
+	entity switch {
+		name "Earth test"
+		category config
+		dp 128 string switch {
+			map { raw "enabled_energy" value true }
+			map { raw "forbidden_energy" value false }
+		}
+	}
+	entity switch {
+		name "Pen protect"
+		category config
+		dp 129 string switch {
+			map { raw "enabled_energy" value true }
+			map { raw "forbidden_energy" value false }
+		}
+	}
+	entity select {
+		name "Network model"
+		category config
+		dp 140 string option {
+			map { raw "LAN" value "LAN" }
+			map { raw "4G" value "4G" }
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		dp 142 boolean sensor
+	}
+	entity switch {
+		name "OCCP TLS encryption"
+		category config
+		hidden
+		dp 143 boolean switch
+	}
+	entity sensor {
+		name "Accumulated balance"
+		hidden
+		dp 111 integer sensor {
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Card balance"
+		hidden
+		dp 112 integer sensor {
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		dp 102 boolean sensor
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "CP"
+		dp 114 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Equipment time"
+		category diagnostic
+		hidden
+		dp 124 string sensor
+	}
+	entity text {
+		name "OCCP URL"
+		category config
+		hidden
+		dp 125 string value
+	}
+	entity text {
+		name APN
+		category config
+		hidden
+		dp 132 string value
+	}
+	entity text {
+		name "APN user"
+		category config
+		hidden
+		dp 133 string value
+	}
+	entity text {
+		name "APN password"
+		category config
+		hidden
+		dp 134 string value
+	}
+	entity text {
+		name "Authorized card 1"
+		category config
+		hidden
+		dp 135 string value
+	}
+	entity text {
+		name "Authorized card 2"
+		category config
+		hidden
+		dp 136 string value
+	}
+	entity text {
+		name "QR code prefix"
+		category config
+		hidden
+		dp 141 string value
+	}
+}

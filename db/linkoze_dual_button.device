@@ -1,0 +1,43 @@
+# linkoze_dual_button: seatuya-device(5)
+model linkoze_dual_button {
+	name "Dual buttons"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4b01bd5ff6e9fd1921cd9cd6f5813295af766544cd70638f38b822b02e7f1e0b"
+	product l8yaz4um5b3pwyvf {
+		manufacturer Linkoze
+		model LKWSW201
+	}
+	entity event {
+		name "Button 1"
+		class button
+		dp 1 string event {
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 1 string multi_press_count {
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Button 2"
+		class button
+		dp 2 string event {
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 2 string multi_press_count {
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 10 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+}

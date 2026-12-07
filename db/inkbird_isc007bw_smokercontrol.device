@@ -1,0 +1,176 @@
+# inkbird_isc007bw_smokercontrol: seatuya-device(5)
+model inkbird_isc007bw_smokercontrol {
+	name "BBQ smoker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a8574890eae4ff142bfd813087718147e34075a9709ef8566dd9bea6fae990fe"
+	product s6xz314im2e1glep {
+		manufacturer Inkbird
+		model ISC-007BW
+	}
+	entity climate {
+		dp 106 integer hvac_mode {
+			map { raw 0 value "off" }
+			map { raw 1 value "heat" }
+			map { value "heat" hidden }
+		}
+		dp 101 integer current_temperature {
+			map { scale 100 }
+		}
+		dp 112 integer temperature {
+			unit C
+			range 0 590
+		}
+	}
+	entity sensor {
+		name "Probe 2"
+		class temperature
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Probe 3"
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 105 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity text {
+		name Parameters
+		category config
+		hidden
+		dp 107 string value {
+			optional
+		}
+		dp 122 string mac_addr {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 108 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 108 bitfield fault_code
+		dp 108 bitfield description {
+			map { raw 1 value "NA" }
+			map { raw 2 value "P1TA" }
+			map { raw 4 value "P2TA" }
+			map { raw 8 value "P3TA" }
+			map { raw 16 value "P1LA" }
+			map { raw 32 value "P2LA" }
+			map { raw 64 value "P3LA" }
+			map { raw 128 value "TA" }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 109 boolean event {
+			map { raw false value null }
+			map { raw true value "notify" }
+		}
+		dp 108 bitfield message {
+			map { raw 1 value "NA" }
+			map { raw 2 value "P1TA" }
+			map { raw 4 value "P2TA" }
+			map { raw 8 value "P3TA" }
+			map { raw 16 value "P1LA" }
+			map { raw 32 value "P2LA" }
+			map { raw 64 value "P3LA" }
+			map { raw 128 value "TA" }
+		}
+	}
+	entity button {
+		name "Alarm acknowledge"
+		category config
+		dp 109 boolean available
+		dp 109 boolean button {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 110 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity fan {
+		dp 111 integer speed {
+			range 0 100
+		}
+	}
+	entity number {
+		name "Probe 1 alarm"
+		class temperature
+		category config
+		dp 113 integer value {
+			unit C
+			range 0 590
+		}
+		dp 116 string extra {
+			optional
+		}
+	}
+	entity number {
+		name "Probe 2 alarm"
+		class temperature
+		category config
+		dp 114 integer value {
+			unit C
+			range 0 590
+		}
+		dp 117 string extra {
+			optional
+		}
+	}
+	entity number {
+		name "Probe 3 alarm"
+		class temperature
+		category config
+		dp 115 integer value {
+			unit C
+			range 0 590
+		}
+		dp 118 string extra {
+			optional
+		}
+	}
+	entity sensor {
+		name "Usage time"
+		class duration
+		category diagnostic
+		dp 119 integer sensor {
+			unit h
+		}
+		dp 120 integer minutes
+	}
+	entity select {
+		name "Grill type"
+		category config
+		icon "mdi:grill"
+		dp 121 integer option {
+			map { raw 0 value "22inch ceramic" }
+			map { raw 1 value "15inch ceramic" }
+			map { raw 2 value "22inch metal" }
+			map { raw 3 value "22inch metal" }
+			map { raw 4 value "High barrel metal" }
+		}
+	}
+}

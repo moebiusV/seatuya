@@ -1,0 +1,118 @@
+# simpal_ty130_thermostat: seatuya-device(5)
+model simpal_ty130_thermostat {
+	name "Thermostat switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8fb4d07212cffe1045ee330c8d7862d3cd4517291995716dd668dec55d221478"
+	product vqtesox68dh4nflq {
+		manufacturer Simpal
+		model TY-130
+	}
+	product hqvhlveyqzrncz9w {
+		model TY-WD
+	}
+	entity switch {
+		dp 2 boolean switch
+		dp 9 boolean available
+	}
+	entity time {
+		category config
+		translation timer
+		dp 4 integer second {
+			range 0 86399
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 7 base64 value
+	}
+	entity climate {
+		translation thermostat
+		dp 9 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "hot" value "heat" }
+				condition { raw "colding" value "cool" }
+				condition { raw "dehumidify" value "dry" }
+				condition { raw "wet" value "fan_only" }
+			}
+		}
+		dp 8 string mode {
+			hidden
+		}
+		dp 20 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 21 integer temp_set_f {
+			hidden
+			range -40 2210
+			map { scale 10 step 5 }
+		}
+		dp 22 integer temperature {
+			range -200 1050
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range -40 2210 }
+			}
+		}
+		dp 27 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 28 integer temp_current_f {
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 20 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		dp 29 integer value {
+			optional
+			range 10 90
+			map { scale 10 step 5 }
+		}
+		dp 20 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 30 integer value {
+			range -9 9
+		}
+		dp 20 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity number {
+		name "Cold delay"
+		class duration
+		category config
+		dp 55 integer value {
+			unit min
+			range 0 10
+		}
+		dp 56 boolean available
+	}
+	entity switch {
+		name "Cold delay"
+		category config
+		dp 56 boolean switch
+	}
+}

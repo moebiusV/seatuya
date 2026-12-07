@@ -1,0 +1,37 @@
+# goldair_phet07ea_heater: seatuya-device(5)
+model goldair_phet07ea_heater {
+	name "Panel heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7b5ad1d92f71e0fb1147b3d95d425afc220e37d1df75fd92a532a3d83941e4e4"
+	product "71v2TpoRp54r0Vmj" {
+		manufacturer Goldair
+		model PH-ET07EA
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 3 integer temperature {
+			unit C
+			range 0 37
+		}
+		dp 4 integer current_temperature
+		dp 101 string mod {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 2 boolean lock
+	}
+	entity time {
+		category config
+		translation timer
+		dp 5 integer minute {
+			range 0 1440
+		}
+	}
+}

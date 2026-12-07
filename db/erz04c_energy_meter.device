@@ -1,0 +1,202 @@
+# erz04c_energy_meter: seatuya-device(5)
+model erz04c_energy_meter {
+	name "Double clamp meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:74d05fe976b0e6351c961a396db92c8ba2d16e5054ac903ec3ebecd5acee4258"
+	product dhto3y4uachr1wll {
+		model ERZ04C
+	}
+	entity sensor {
+		name "Total energy"
+		class energy
+		dp 123 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+		dp 103 string device_state_a {
+			map { raw "close" value "Close" default }
+			map { raw "monitor" value "Monitor" }
+			map { raw "working" value "Working" }
+			map { raw "warning" value "Warning" }
+		}
+		dp 113 string device_state_b {
+			map { raw "close" value "Close" default }
+			map { raw "monitor" value "Monitor" }
+			map { raw "working" value "Working" }
+			map { raw "warning" value "Warning" }
+		}
+		dp 110 string power_type_a {
+			map { raw "normal" value "Normal" default }
+			map { raw "warn" value "Warn" }
+		}
+		dp 120 string power_type_b {
+			map { raw "normal" value "Normal" default }
+			map { raw "warn" value "Warn" }
+		}
+		dp 101 string sync_request {
+			map { raw "idle" value "Idle" default }
+			map { raw "request" value "Request" }
+		}
+		dp 124 string net_state {
+			map { raw "cloud_net" value "Cloud" default }
+			map { raw "local_net" value "Local" }
+			map { raw "no_net" value "Offline" }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 105 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 107 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Total energy A"
+		class energy
+		dp 108 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 104 integer power_statistics {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+		dp 109 integer energy_today {
+			unit kWh
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+		dp 112 integer energy_increase {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 115 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 116 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		dp 117 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Total energy B"
+		class energy
+		dp 118 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 114 integer power_statistics {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+		dp 119 integer energy_today {
+			unit kWh
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+		dp 122 integer emergy_increase {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name "Real-time updates"
+		category config
+		dp 102 string button {
+			optional
+			map { raw "idle" value false default }
+			map { raw "ok" value true }
+		}
+	}
+	entity number {
+		name "Alarm power setting A"
+		category config
+		dp 111 integer value {
+			unit W
+			range 200 500000
+			map { step 100 }
+		}
+	}
+	entity number {
+		name "Alarm power setting B"
+		category config
+		dp 121 integer value {
+			unit W
+			range 200 500000
+			map { step 100 }
+		}
+	}
+}

@@ -1,0 +1,68 @@
+# aeno_ks1s_kitchenscale: seatuya-device(5)
+model aeno_ks1s_kitchenscale {
+	name "Kitchen scale"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:504fd339622406f8e54470ed7c23a2179b8b1fe0c90af90fdf825794bf429403"
+	product wuimqx2t {
+		manufacturer Aeno
+		model KS1S
+		model-id EC5402-BT
+	}
+	entity sensor {
+		class weight
+		dp 1 integer sensor {
+			unit g
+			class measurement
+		}
+	}
+	entity button {
+		name Tare
+		icon "mdi:bowl-outline"
+		dp 2 boolean button
+	}
+	entity select {
+		name Units
+		category config
+		icon "mdi:clock-digital"
+		dp 3 string option {
+			map { raw "g" value "g" }
+			map { raw "oz" value "oz" }
+			map { raw "lb_oz" value "lb oz" }
+			map { raw "ml" value "mL" }
+			map { raw "fl_oz" constraint system
+				condition { raw "fl_oz_us" value "US fl.oz" }
+				condition { raw "fl_oz_eu" value "Imperial fl.oz" }
+			}
+		}
+		dp 8 string system {
+			hidden
+		}
+		dp 4 string data_identification
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 5 string sensor {
+			map { raw "low" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name Realtime
+		class weight
+		hidden
+		dp 6 integer sensor {
+			unit g
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 7 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 7 bitfield fault_code
+	}
+}

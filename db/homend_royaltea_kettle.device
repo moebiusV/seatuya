@@ -1,0 +1,114 @@
+# homend_royaltea_kettle: seatuya-device(5)
+model homend_royaltea_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2e4e825c07cc469e9a38c140216be366f398e3d298e9073b71805e3f61539217"
+	product ixclh0ml02riwbdz {
+		manufacturer Homend
+		model Royaltea
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 2 integer current_temperature
+		dp 8 integer temperature {
+			optional
+			range 0 100
+			map { raw null step 13 redirect quick_temp range 50 90 }
+		}
+		dp 4 string quick_temp {
+			map { raw "50" value 50 }
+			map { raw "65" value 65 }
+			map { raw "85" value 85 }
+			map { raw "90" value 90 }
+		}
+	}
+	entity select {
+		translation kettle_mode
+		dp 4 string option {
+			map { raw "50" value "off" }
+			map { raw "65" value "infant_formula" }
+			map { raw "85" value "green_tea" }
+			map { raw "90" value "black_tea" }
+		}
+	}
+	entity number {
+		name "Keep warm time"
+		class duration
+		translation timer
+		dp 14 integer value {
+			unit min
+			range 15 180
+			map { step 15 }
+		}
+	}
+	entity select {
+		name Preset
+		category config
+		translation kettle_mode
+		dp 16 string option {
+			map { raw "temp_setting" value "heat" }
+			map { raw "temp_boiling" value "boil" }
+			map { raw "temp_baby" value "infant_formula" hidden }
+		}
+	}
+	entity switch {
+		name Voice
+		category config
+		icon "mdi:account-voice"
+		dp 101 string switch {
+			map { raw "off" value false }
+			map { raw "on" value true }
+		}
+	}
+	entity select {
+		name "Operating mode"
+		category config
+		translation kettle_mode
+		hidden
+		dp 102 string option {
+			optional
+			map { raw "isit" value "heat" }
+			map { raw "sogut" value "boil" }
+		}
+	}
+	entity sensor {
+		name "Use time"
+		class duration
+		category diagnostic
+		dp 103 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 104 string alarm_ringtone {
+			map { raw "AR0" value "Unknown 0" }
+			map { raw "AR1" value "Unknown 1" }
+			map { raw "AR2" value "done" }
+			map { raw "AR3" value "cooling" }
+			map { raw "AR4" value "Unknown 4" }
+			map { raw "AR5" value "keeping_warm" }
+			map { raw "AR6" value "standby" }
+			map { raw "AR7" value "Unknown 7" }
+			map { raw "AR8" value "Unknown 8" }
+			map { raw "AR9" value "at_temperature" }
+		}
+		dp 15 string sensor {
+			optional
+			map { raw null redirect alarm_ringtone }
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "warm" value "keeping_warm" }
+			map { raw "heating_temp" value "at_temperature" }
+			map { raw "boiling_temp" value "boiling" }
+		}
+	}
+}

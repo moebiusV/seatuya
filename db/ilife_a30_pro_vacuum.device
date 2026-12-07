@@ -1,0 +1,370 @@
+# ilife_a30_pro_vacuum: seatuya-device(5)
+model ilife_a30_pro_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:db223ddcdf90291954e8ed99f0441b81f134a58cb5d45673ada62947b4818de7"
+	product "5309qt4sjd4uz4qz" {
+		manufacturer ILIFE
+		model "A30 Pro"
+	}
+	entity vacuum {
+		dp 1 boolean activate {
+			optional
+			map { raw false constraint pause
+				condition { raw true value false }
+				condition { raw false value false hidden }
+				condition { raw null value false hidden }
+			}
+			map { raw true constraint pause
+				condition { raw false value true }
+				condition { raw true value true hidden }
+				condition { raw null value true hidden }
+			}
+			map { raw null value false hidden }
+		}
+		dp 2 boolean pause {
+			optional
+			hidden
+		}
+		dp 4 string command {
+			map { raw "smart" value "smart" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "zone" value "zone" }
+			map { raw "pose" value "clean_spot" }
+			map { raw "part" value "partial" }
+			map { raw "edge" value "edge" }
+			map { raw "explore" value "explore" }
+			map { raw "exploreclean" value "exploreclean" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart" value "smart" }
+			map { raw "zone_clean" value "zone" }
+			map { raw "part_clean" value "partial" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "paused" value "paused" }
+			map { raw "goto_pos" value "seeking_spot" }
+			map { raw "pos_arrived" value "located_spot" }
+			map { raw "pos_unarrive" value "left_spot" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "sleep" value "sleep" }
+			map { raw "edge" value "edge" }
+			map { raw "explore" value "explore" }
+			map { raw "explore_clean" value "explore_clean" }
+			map { raw "base_charging" value "charging" }
+			map { raw "adapter_charging" value "charging" }
+			map { raw "base_sleeping" value "docked" }
+			map { raw "adapter_sleeping" value "sleep" }
+			map { raw "continuation_charging" value "charging" }
+			map { raw "in_positioning" value "in_positioning" }
+		}
+		dp 9 string fan_speed {
+			map { raw "closed" value "Off" }
+			map { raw "gentle" value "Low" }
+			map { raw "normal" value "Medium" }
+			map { raw "strong" value "High" }
+			map { raw "max" value "Max" }
+		}
+		dp 11 boolean locate {
+			optional
+		}
+		dp 12 string direction_control {
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "backward" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 14 string path_data {
+			optional
+		}
+		dp 28 bitfield error {
+			hidden
+		}
+		dp 32 string device_timer {
+			optional
+		}
+		dp 33 string disturb_time_set {
+			optional
+		}
+		dp 34 string device_info {
+			optional
+		}
+		dp 35 string voice_data {
+			optional
+		}
+	}
+	entity switch {
+		name Charge
+		category config
+		icon "mdi:battery-charging"
+		dp 3 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "Cleaning time"
+		class duration
+		category diagnostic
+		icon "mdi:progress-clock"
+		dp 6 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Cleaning area"
+		class area
+		category diagnostic
+		dp 7 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 10 string option {
+			map { raw "closed" value "off" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity select {
+		name "Fetch request"
+		category config
+		icon "mdi:message-question"
+		dp 16 string option {
+			optional
+			map { raw "get_map" value "Map" }
+			map { raw "get_path" value "Path" }
+			map { raw "get_both" value "Both" }
+		}
+	}
+	entity sensor {
+		name "Edge brush lifetime"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Rolling brush lifetime"
+		class duration
+		category diagnostic
+		dp 19 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 21 integer sensor {
+			unit min
+		}
+	}
+	entity number {
+		name "Dust collection frequency"
+		category config
+		icon "mdi:weather-dust"
+		dp 37 integer value {
+			optional
+			range 0 4
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 26 integer value {
+			unit "%"
+			optional
+			range 0 10
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		name "Total cleaning area"
+		class area
+		category diagnostic
+		dp 29 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		name "Total cleaning times"
+		category diagnostic
+		icon "mdi:counter"
+		dp 30 integer sensor
+	}
+	entity sensor {
+		name "Total cleaning time"
+		class duration
+		category diagnostic
+		icon "mdi:history"
+		dp 31 integer sensor {
+			unit min
+		}
+	}
+	entity button {
+		name "Reset map"
+		category config
+		icon "mdi:map-marker-remove"
+		dp 13 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset edge brush"
+		class restart
+		category config
+		dp 18 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset roll brush"
+		class restart
+		category config
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset filter"
+		category config
+		icon "mdi:air-filter"
+		dp 22 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 25 boolean switch
+	}
+	entity switch {
+		name "Intermittent cleaning"
+		category config
+		icon "mdi:clock-star-four-points"
+		dp 27 boolean switch
+	}
+	entity select {
+		name "Cleaning efficiency"
+		category config
+		icon "mdi:robot-vacuum"
+		dp 155 string option {
+			optional
+			map { raw "careful" value "Careful" }
+			map { raw "normal" value "Normal" }
+			map { raw "fast" value "Fast" }
+		}
+	}
+	entity switch {
+		name "Auto carpet boost"
+		category config
+		icon "mdi:car-turbocharger"
+		dp 45 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Dust collection switch"
+		category config
+		icon "mdi:weather-dust"
+		dp 38 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Y-shaped mop"
+		category config
+		icon "mdi:alpha-y"
+		dp 149 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Edge brush clean"
+		category config
+		icon "mdi:razor-single-edge"
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Roll brush clean"
+		category config
+		icon "mdi:movie-roll"
+		dp 151 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Filter clean"
+		category config
+		icon "mdi:air-filter"
+		dp 152 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 28 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 28 bitfield fault_code
+		dp 28 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "bumper_fault" }
+			map { raw 2 value "obs_fault" }
+			map { raw 4 value "wall_fault" }
+			map { raw 8 value "cliff_fault" }
+			map { raw 16 value "land_fault" }
+			map { raw 32 value "nosewheel_fault" }
+			map { raw 64 value "l_brush_fault" }
+			map { raw 128 value "r_brush_fault" }
+			map { raw 256 value "brush_fault" }
+			map { raw 512 value "l_wheel_fault" }
+			map { raw 1024 value "r_wheel_fault" }
+			map { raw 2048 value "m_brush_fault" }
+			map { raw 4096 value "fan_fault" }
+			map { raw 8192 value "waterpump_fault" }
+			map { raw 16384 value "air_pump_fault" }
+			map { raw 32768 value "garbage_fault" }
+			map { raw 65536 value "water_box_fault" }
+			map { raw 131072 value "filter_fault" }
+			map { raw 262144 value "battery_fault" }
+			map { raw 524288 value "gyro_fault" }
+			map { raw 1048576 value "radar_fault" }
+			map { raw 2097152 value "camera_fault" }
+			map { raw 4194304 value "stuck_fault" }
+			map { raw 8388608 value "flow_fault" }
+			map { raw 16777216 value "other_fault" }
+			map { raw 33554432 value "low_light_fault" }
+			map { raw 67108864 value "water1_fault" }
+			map { raw 134217728 value "water2_fault" }
+			map { raw 268435456 value "explore_fault" }
+		}
+	}
+	entity text {
+		name Command
+		category config
+		hidden
+		icon "mdi:console-line"
+		dp 15 base64 value {
+			optional
+		}
+	}
+}

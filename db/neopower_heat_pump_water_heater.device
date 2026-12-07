@@ -1,0 +1,97 @@
+# neopower_heat_pump_water_heater: seatuya-device(5)
+model neopower_heat_pump_water_heater {
+	name "Water heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:54a37b95446928bba5f8c9337375cb1edb268fc33cdfc080dc2266e662f4eba0"
+	product opugd8qgpbqbcizu {
+		manufacturer Neopower
+		model "Black Diamond all-in-one"
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "ECO" value "eco" }
+				condition { raw "Stand" value "heat_pump" }
+				condition { raw "HYB1" value "performance" }
+				condition { raw "Ele" value "electric" }
+			}
+		}
+		dp 2 string work_mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			unit C
+			range 48 70
+		}
+		dp 16 integer current_temperature
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 7 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+	entity binary_sensor {
+		name Element
+		class running
+		category diagnostic
+		icon "mdi:heating-coil"
+		dp 32 boolean sensor
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		dp 27 boolean sensor
+	}
+	entity sensor {
+		name "Vent temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 18 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Top temperature"
+		class temperature
+		category diagnostic
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Bottom temperature"
+		class temperature
+		category diagnostic
+		dp 22 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Four-way valve"
+		class opening
+		category diagnostic
+		dp 28 boolean sensor
+	}
+}

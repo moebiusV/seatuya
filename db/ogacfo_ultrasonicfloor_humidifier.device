@@ -1,0 +1,70 @@
+# ogacfo_ultrasonicfloor_humidifier: seatuya-device(5)
+model ogacfo_ultrasonicfloor_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b5b04a65898e908f3a0b37d6bcfac4a22301f0132acbbb6ea9290e5fe9d27808"
+	product "4wilpf0amoade7i3" {
+		manufacturer OGACFO
+		model LFHM055
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 101 integer humidity {
+			range 30 80
+			map { step 5 }
+		}
+		dp 14 integer current_humidity
+		dp 23 string mode {
+			map { raw "level_1" value "eco" }
+			map { raw "level_2" value "normal" }
+			map { raw "level_3" value "boost" }
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 5 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 16 boolean switch
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "TimeOff" value "cancel" }
+			map { raw "1H" value "1h" }
+			map { raw "2H" value "2h" }
+			map { raw "3H" value "3h" }
+			map { raw "4H" value "4h" }
+			map { raw "5H" value "5h" }
+			map { raw "6H" value "6h" }
+			map { raw "7H" value "7h" }
+			map { raw "8H" value "8h" }
+			map { raw "9H" value "9h" }
+			map { raw "10H" value "10h" }
+			map { raw "11H" value "11h" }
+			map { raw "12H" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		icon "mdi:timer"
+		dp 102 integer sensor {
+			unit h
+		}
+	}
+}

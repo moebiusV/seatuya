@@ -1,0 +1,54 @@
+# jemell_ptc1919_heater: seatuya-device(5)
+model jemell_ptc1919_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:39c1e48f6a0b8c076164d9e2d06c1341c064200e652d3179c5b7f4eee2d7cf7c"
+	product azviw8onoucokkw4 {
+		manufacturer "Cixi Jemell"
+		model PTC-1919
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 36
+		}
+		dp 3 integer current_temperature
+		dp 5 string preset_mode {
+			map { raw "level1" value "fan_only" }
+			map { raw "level2" value "low" }
+			map { raw "level3" value "high" }
+		}
+		dp 8 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 11 string option {
+			map { raw "0hour" value "cancel" }
+			map { raw "1hour" value "1h" }
+			map { raw "2hour" value "2h" }
+			map { raw "3hour" value "3h" }
+			map { raw "4hour" value "4h" }
+			map { raw "5hour" value "5h" }
+			map { raw "6hour" value "6h" }
+			map { raw "7hour" value "7h" }
+			map { raw "8hour" value "8h" }
+			map { raw "9hour" value "9h" }
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation time_remaining
+		dp 12 integer sensor {
+			unit min
+		}
+	}
+}

@@ -1,0 +1,61 @@
+# rq400a_gasalarm: seatuya-device(5)
+model rq400a_gasalarm {
+	name "Gas leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a157daec1c4be7c1b9e21992e1ce3ab104cca93ea442239df825c10ff9b09e3b"
+	product stqmzk01tbm3qwhg {
+		model "RQ400A-Update CB2S"
+	}
+	entity binary_sensor {
+		class gas
+		dp 2 string sensor {
+			map { raw "normal" value false }
+			map { raw "alarm" value true }
+		}
+	}
+	entity sensor {
+		name "Gas level"
+		dp 5 integer sensor {
+			unit "% LEL"
+			class measurement
+			range 1 1000
+			map { scale 10 }
+		}
+	}
+	entity siren {
+		category config
+		dp 12 boolean switch
+		dp 8 string tone {
+			map { raw "1" value "Alarm 1" }
+			map { raw "2" value "Alarm 2" }
+			map { raw "3" value "Alarm 3" }
+			map { raw "4" value "Alarm 4" }
+			map { raw "5" value "Alarm 5" }
+		}
+		dp 3 integer duration {
+			unit s
+			range 1 180
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		icon "mdi:alert-circle-check"
+		dp 9 boolean button
+		dp 1 string result
+	}
+	entity binary_sensor {
+		name "Warm up"
+		class cold
+		category diagnostic
+		dp 10 boolean sensor
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 14 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+}

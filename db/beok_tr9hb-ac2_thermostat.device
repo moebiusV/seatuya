@@ -1,0 +1,89 @@
+# beok_tr9hb-ac2_thermostat: seatuya-device(5)
+model beok_tr9hb-ac2_thermostat {
+	name "Fan coil thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:87481004d978c42be2f2fc46d9f220db146b10a4351f572d46bec31691694a1e"
+	product oqe2ba267qac12ng {
+		manufacturer Beok
+		model TR9HB-WIFI-AC2
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cool" value "cool" }
+				condition { raw "heat" value "heat" }
+				condition { raw "ventil" value "fan_only" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 16 integer temperature {
+			range 50 400
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "c" step 5 range 50 400 }
+				condition { raw "f" step 10 range 410 1040 }
+			}
+		}
+		dp 23 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 28 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "hight" value "high" }
+		}
+		dp 36 string hvac_action {
+			hidden
+			map { raw "open" value "idle" constraint mode
+				condition { raw "cool" value "cooling" }
+				condition { raw "heat" value "heating" }
+			}
+			map { raw "close" value "idle" }
+		}
+		dp 105 string model {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 109 integer value {
+			range -99 99
+			map { scale 10 }
+		}
+		dp 23 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 108 integer step {
+			map { scale 10 }
+		}
+	}
+}

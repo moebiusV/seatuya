@@ -1,0 +1,31 @@
+# eurom_601_heater: seatuya-device(5)
+model eurom_601_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f27b73a2dcd4969b3858242d3e49e4a04f49d864bde41191c884410b7f532a1b"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 37
+		}
+		dp 3 integer current_temperature
+		dp 6 boolean preset_mode {
+			map { raw false value "comfort" }
+			map { raw true value "eco" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+}

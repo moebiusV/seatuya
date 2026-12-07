@@ -1,0 +1,23 @@
+# meian_sw02_leakdetector: seatuya-device(5)
+model meian_sw02_leakdetector {
+	name "Water leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d55a572dd0fee208231b968da87e6f233644e3ef06a278501114dc731c5fd0b3"
+	product kyb656no {
+		manufacturer Meian
+		model SW02
+	}
+	entity binary_sensor {
+		class moisture
+		dp 1 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 4 integer sensor {
+			unit "%"
+		}
+	}
+}

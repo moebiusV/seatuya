@@ -1,0 +1,134 @@
+# eg4_solar_heatpump: seatuya-device(5)
+model eg4_solar_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:92309d95dba64e38a94df74668ab13387401b688bf34024dd39c520bb1bfd055"
+	product gpjca2vt {
+		manufacturer EG4
+		model DWA4-ACDC1-12K
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wind" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 90
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 61 90 }
+				condition { raw "c" range 16 32 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_cur_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 6 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 19 integer temp_set_f {
+			hidden
+			range 61 90
+		}
+		dp 20 integer temp_cur_f {
+			hidden
+		}
+		dp 21 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 22 string hvac_action {
+			map { raw "off" value "idle" }
+			map { raw "cooling" value "cooling" }
+			map { raw "heating" value "heating" }
+			map { raw "ventilation" value "fan" }
+		}
+		dp 23 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "high" value "high" }
+			map { raw "strong" value "strong" }
+		}
+		dp 105 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 104 boolean unknown_104
+		dp 106 integer unknown_106
+		dp 107 integer unknown_107
+		dp 108 integer unknown_108
+		dp 109 integer unknown_109
+		dp 119 integer unknown_119
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 9 boolean switch
+	}
+	entity switch {
+		name "Emergency heat"
+		category config
+		icon "mdi:fire-alert"
+		dp 10 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 11 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 21 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 101 boolean switch
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 110 integer sensor {
+			unit Wh
+			class total_increasing
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 111 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity switch {
+		name "AC limiter"
+		category config
+		icon "mdi:flash-alert"
+		dp 112 boolean switch
+	}
+}

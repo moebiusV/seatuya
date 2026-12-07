@@ -1,0 +1,112 @@
+# ryakka_7in1_poolmonitor: seatuya-device(5)
+model ryakka_7in1_poolmonitor {
+	name "Pool monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9e3fdbe34d396c4db38bf6ae97273476238ae84692d4e4f705a45ec3417c9cfa"
+	product p2mgaks6ic4ptxl1 {
+		manufacturer Ryakka
+		model "7-in-1 water monitor 9.0"
+	}
+	entity sensor {
+		name TDS
+		dp 1 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			class measurement
+			map { scale 10 constraint unit
+				condition { raw "f" redirect current_f }
+			}
+		}
+		dp 113 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 129 integer current_f {
+			optional
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 7 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class ph
+		dp 10 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name Conductivity
+		dp 11 integer sensor {
+			unit "μS/cm"
+			class measurement
+		}
+	}
+	entity sensor {
+		name ORP
+		class voltage
+		dp 12 integer sensor {
+			unit mV
+			class measurement
+		}
+	}
+	entity sensor {
+		name Chlorine
+		dp 13 integer sensor {
+			unit "mg/L"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		category config
+		dp 101 boolean switch
+	}
+	entity sensor {
+		name Salinity
+		category diagnostic
+		dp 102 integer sensor {
+			unit ppm
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Specific gravity"
+		category diagnostic
+		dp 103 integer sensor {
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 113 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class volume_flow_rate
+		category diagnostic
+		dp 122 integer sensor {
+			unit "L/min"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+}

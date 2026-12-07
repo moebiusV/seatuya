@@ -1,0 +1,86 @@
+# lsc_dualrgb_floorlamp: seatuya-device(5)
+model lsc_dualrgb_floorlamp {
+	name "Floor lamp"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:24aaafddc4af609f7e652363f6c590b6fd7b57970e62ae8bb4781a124a257cb6"
+	product oyvz9kqyvcl7b45n {
+		manufacturer "LSC Smart Connect"
+		model "RGB Floor lamp"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "off" hidden }
+			map { raw "colour" value "off" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86399
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Paint
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 61 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		dp 101 boolean switch
+	}
+	entity light {
+		name Base
+		dp 102 boolean switch
+		dp 103 integer brightness {
+			range 10 1000
+		}
+		dp 105 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 106 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+		}
+	}
+	entity text {
+		name "Base scene"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 107 string value {
+			optional
+		}
+	}
+}

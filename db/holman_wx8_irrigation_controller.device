@@ -1,0 +1,186 @@
+# holman_wx8_irrigation_controller: seatuya-device(5)
+model holman_wx8_irrigation_controller {
+	name "Irrigation controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0eed526ecba9ed3526cf89b2db66d467b9a9a09cba1af1fd33183a05f2a46eb5"
+	product "3c8bxnseywh7radc" {
+		manufacturer Holman
+		model WX8
+	}
+	entity binary_sensor {
+		class running
+		icon "mdi:sprinkler-variant"
+		dp 123 boolean sensor
+		dp 116 integer firmware_version
+		dp 101 string programming {
+			optional
+		}
+	}
+	entity valve {
+		name "Zone 1"
+		class water
+		dp 102 boolean valve
+	}
+	entity valve {
+		name "Zone 2"
+		class water
+		dp 103 boolean valve
+	}
+	entity valve {
+		name "Zone 3"
+		class water
+		dp 104 boolean valve
+	}
+	entity valve {
+		name "Zone 4"
+		class water
+		dp 105 boolean valve
+	}
+	entity valve {
+		name "Zone 5"
+		class water
+		dp 106 boolean valve
+	}
+	entity valve {
+		name "Zone 6"
+		class water
+		dp 107 boolean valve
+	}
+	entity valve {
+		name "Zone 7"
+		class water
+		dp 108 boolean valve
+	}
+	entity valve {
+		name "Zone 8"
+		class water
+		dp 112 boolean valve
+	}
+	entity switch {
+		name "Program A"
+		icon "mdi:timetable"
+		dp 113 boolean switch
+	}
+	entity switch {
+		name "Program B"
+		icon "mdi:timetable"
+		dp 114 boolean switch
+	}
+	entity switch {
+		name "Program C"
+		icon "mdi:timetable"
+		dp 115 boolean switch
+	}
+	entity sensor {
+		name "Power supply voltage"
+		class voltage
+		dp 117 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Evie battery voltage"
+		class voltage
+		dp 119 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Battery voltage"
+		class voltage
+		dp 118 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Battery voltage"
+		class battery
+		category diagnostic
+		dp 120 bitfield sensor {
+			map { raw 1 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Power supply"
+		class problem
+		category diagnostic
+		dp 120 bitfield sensor {
+			map { raw 2 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name Watering
+		dp 120 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Rain sensor"
+		class moisture
+		dp 120 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name Evie
+		class connectivity
+		category diagnostic
+		dp 120 bitfield sensor {
+			map { raw 32 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Evie battery"
+		class battery
+		category diagnostic
+		dp 120 bitfield sensor {
+			map { raw 64 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Evie sensor"
+		class moisture
+		dp 120 bitfield sensor {
+			map { raw 128 value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 121 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Dial position"
+		class enum
+		icon "mdi:knob"
+		dp 122 integer sensor {
+			map { raw 1 value "Zone 1" }
+			map { raw 2 value "Zone 2" }
+			map { raw 3 value "Zone 3" }
+			map { raw 4 value "Zone 4" }
+			map { raw 5 value "Zone 5" }
+			map { raw 6 value "Zone 6" }
+			map { raw 7 value "Zone 7" }
+			map { raw 8 value "Zone 8" }
+			map { raw 9 value "AP" }
+			map { raw 10 value "Off" }
+			map { raw 11 value "Run" }
+			map { raw 12 value "Test" }
+		}
+	}
+}

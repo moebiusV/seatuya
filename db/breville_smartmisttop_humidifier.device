@@ -1,0 +1,140 @@
+# breville_smartmisttop_humidifier: seatuya-device(5)
+model breville_smartmisttop_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9428101bcea88a1a5f95b2419ca16010b2ac6b9825741e8377602f2719bdb436"
+	product "6pxoqf0qpaxqtpj3" {
+		manufacturer Breville
+		model "Smart Mist Top"
+		model-id LAH508
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 13 integer humidity {
+			range 30 95
+			map { step 5 }
+		}
+		dp 14 integer current_humidity
+		dp 24 string mode {
+			map { raw "auto" value "auto" }
+			map { raw "adjust_speed" value "Auto speed" }
+			map { raw "adjust_humi" value "Auto humidity" }
+			map { raw "manual" value "manual" }
+		}
+		dp 101 boolean action {
+			map { raw false value "humidifying" }
+			map { raw true value "idle" }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 23 string speed {
+			map { raw "level_1" value 20 }
+			map { raw "level_2" value 40 }
+			map { raw "level_3" value 60 }
+			map { raw "level_4" value 80 }
+			map { raw "level_5" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation ambient_light
+		dp 5 boolean switch {
+			map { raw true icon "mdi:led-on" }
+			map { raw false icon "mdi:led-off" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 8 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			class measurement
+			map { constraint unit
+				condition { raw "f" redirect temp_f }
+			}
+		}
+		dp 18 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 12 integer temp_f
+	}
+	entity light {
+		category config
+		translation display
+		dp 16 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 18 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity switch {
+		name Heat
+		category config
+		icon "mdi:air-purifier"
+		dp 26 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 35 boolean switch
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

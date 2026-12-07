@@ -1,0 +1,40 @@
+# kyvol_ea200_humidifier: seatuya-device(5)
+model kyvol_ea200_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7baef64c18341d6bf05083c8fb6b27e4ed01e771fe033254d23c78bf41ecd573"
+	entity fan {
+		dp 1 boolean switch
+		dp 23 string speed {
+			map { raw "level_1" value 5 }
+			map { raw "level_2" value 10 }
+			map { raw "level_3" value 15 }
+			map { raw "level_4" value 20 }
+			map { raw "level_5" value 25 }
+			map { raw "level_6" value 30 }
+			map { raw "level_7" value 35 }
+			map { raw "level_8" value 40 }
+			map { raw "level_9" value 45 }
+			map { raw "level_10" value 50 }
+			map { raw "level_11" value 55 }
+			map { raw "level_12" value 60 }
+			map { raw "level_13" value 65 }
+			map { raw "level_14" value 70 }
+			map { raw "level_15" value 75 }
+			map { raw "level_16" value 80 }
+			map { raw "level_17" value 85 }
+			map { raw "level_18" value 90 }
+			map { raw "level_19" value 95 }
+			map { raw "level_20" value 100 }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

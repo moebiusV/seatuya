@@ -1,0 +1,133 @@
+# lytmi_hdmisync_backlight: seatuya-device(5)
+model lytmi_hdmisync_backlight {
+	name "HDMI sync backlight"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1d7afb56fbc50aca48b0c3dd984508669b70868be6af4738565d345f11959ed3"
+	product js0t2z9y1tnphvds {
+		manufacturer Lytmi
+		model "Fantasy/Neo 3"
+	}
+	product s9tscadzzt5s2cz3 {
+		manufacturer "Fancy LEDs"
+		model "3 HDMI 2.1 sync box"
+	}
+	product "9cgdcqpe9iqg9tjn" {
+		manufacturer "Fancy LEDs"
+		model "3 HDMI 2.1 sync box"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field w 2 range 0 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 23 integer color_temp_supported {
+			optional
+			hidden
+			map { raw null value false }
+			map { value true }
+		}
+		dp 25 string color_mode {
+			map { raw "88000000000000000000000000000000" value "color_temp" available color_temp_supported }
+			map { raw "97000000000000000000000000000000" value "hs" }
+			map { value "hs" hidden }
+		}
+	}
+	entity switch {
+		name "TV synchronization switch"
+		category config
+		dp 109 boolean switch
+	}
+	entity switch {
+		name "HDMI enable"
+		category config
+		dp 107 boolean switch
+	}
+	entity select {
+		name "HDMI input"
+		category config
+		icon "mdi:hdmi-port"
+		dp 105 integer option {
+			map { raw 0 value "HDMI 1" }
+			map { raw 1 value "HDMI 2" }
+			map { raw 2 value "HDMI 3" }
+			map { raw 3 value "HDMI 4" }
+		}
+	}
+	entity select {
+		name "Setup side"
+		category config
+		icon "mdi:arrow-collapse-horizontal"
+		dp 101 integer option {
+			map { raw 0 value "Left" }
+			map { raw 1 value "Right" }
+		}
+	}
+	entity number {
+		name "Degree of diffusion"
+		category config
+		mode slider
+		dp 108 integer value {
+			range 10 1000
+			precision 0
+			map { scale 10 step 10 }
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			map { raw "80000000000000000000000000000000" value "movie" }
+			map { raw "81000000000000000000000000000000" value "leisure" }
+			map { raw "82000000000000000000000000000000" value "gaming" }
+			map { raw "98000000000000000000000000000000" value "Music - Classic" }
+			map { raw "99000000000000000000000000000000" value "Music - Pop" }
+			map { raw "9A000000000000000000000000000000" value "Music - Rock" }
+			map { raw "9B000000000000000000000000000000" value "Music - Absolute" }
+			map { raw "9C000000000000000000000000000000" value "Music - Electror" }
+			map { raw "9D000000000000000000000000000000" value "Music - Ambient" }
+			map { raw "86000000000000000000000000000000" value "Scene - Rainbow" }
+			map { raw "87000000000000000000000000000000" value "Scene - Fire" }
+			map { raw "88000000000000000000000000000000" value "reading" }
+			map { raw "89000000000000000000000000000000" value "Scene - Firework" }
+			map { raw "90000000000000000000000000000000" value "Scene (Color) - Star" }
+			map { raw "91000000000000000000000000000000" value "Scene (Color) - Drip" }
+			map { raw "92000000000000000000000000000000" value "Scene (Color) - Practice" }
+			map { raw "93000000000000000000000000000000" value "Scene (Color) - Flow" }
+			map { raw "94000000000000000000000000000000" value "Scene (Color) - Ball" }
+			map { raw "95000000000000000000000000000000" value "Scene (Color) - Swing" }
+			map { raw "96000000000000000000000000000000" value "Scene (Color) - Breath" }
+			map { raw "97000000000000000000000000000000" value "Scene (Color) - Pure" }
+		}
+	}
+	entity number {
+		name "HDR level"
+		category config
+		hidden unavailable
+		icon "mdi:hdr"
+		dp 113 integer value {
+			optional
+			range 0 1000
+		}
+		dp 113 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

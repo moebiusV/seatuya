@@ -1,0 +1,31 @@
+# z3p3z_th02_temphumid: seatuya-device(5)
+model z3p3z_th02_temphumid {
+	name "Temperature and humidity"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9922cfd83c16d0b4ad91d2b640fa243ae7186e6f9d8780a456db1a180060d0cd"
+	product vtA4pDd6PLUZzXgZ {
+		model "TH02 Z3-P3Z"
+	}
+	entity sensor {
+		class humidity
+		dp 101 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

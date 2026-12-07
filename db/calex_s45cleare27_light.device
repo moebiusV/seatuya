@@ -1,0 +1,124 @@
+# calex_s45cleare27_light: seatuya-device(5)
+model calex_s45cleare27_light {
+	name "CCT lightbulb"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1b208aa80b7348b4a3ebba77321463331d2d6876d83392910764524f2ebe430c"
+	product q66b4arnni1rnqlk {
+		manufacturer Calex
+		model "S45 Clear E27"
+	}
+	product iqetz8i0jjsxbker {
+		manufacturer Cree
+		model "B11 Candleabra 40W"
+	}
+	product keytg5kq8gvkv9dh {
+		manufacturer "LSC Smart Connect"
+		model "GU10 CCT"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "none" }
+			map { raw "colour" value "none" hidden }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+			map { raw null value 0 }
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			optional
+			map { raw "000c0d0000000000000000c80000" value "night" }
+			map { raw "010e0d0000840000000003e801f4" value "reading" }
+			map { raw "020e0d0000e80383000003e803e8" value "working" }
+			map { raw "030e0d00001403e8000001f401f4" value "leisure" }
+			map { raw "0432320000000000000001f40000" value "relax" }
+			map { raw "0532320000000000000003e8002f" value "movie" }
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name Rhythm
+		category config
+		hidden
+		icon "mdi:music"
+		dp 30 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Sleep mode"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 31 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Wake up mode"
+		category config
+		hidden
+		icon "mdi:weather-sunset-up"
+		dp 32 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		hidden unavailable
+		dp 41 boolean switch {
+			optional
+		}
+		dp 41 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		name "Random timing"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 210 string value {
+			optional
+		}
+	}
+}

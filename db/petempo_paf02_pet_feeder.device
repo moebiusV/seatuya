@@ -1,0 +1,85 @@
+# petempo_paf02_pet_feeder: seatuya-device(5)
+model petempo_paf02_pet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bd6bc1dff71d46cd0f794615809b180a8fe7d34af7384422f3110621fd98238e"
+	product go142kwowvlxvmmn {
+		manufacturer Petempo
+		model PAF-02
+	}
+	product qyilqivtx4uhd5r4 {
+		manufacturer Frienhund
+		model PAF-02
+	}
+	entity button {
+		name "Quick feed"
+		icon "mdi:food-drumstick"
+		dp 2 boolean button {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 6
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 10 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 11 boolean sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Feed report"
+		category diagnostic
+		icon "mdi:food-drumstick"
+		dp 14 integer sensor {
+			unit portions
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 17 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Slow feed"
+		category config
+		icon "mdi:speedometer-slow"
+		dp 23 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 24 boolean button {
+			optional
+		}
+	}
+}

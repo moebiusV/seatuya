@@ -1,0 +1,46 @@
+# moes_single_watertimer: seatuya-device(5)
+model moes_single_watertimer {
+	name "Water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:13cec8fc43312f66a8d1fcc5b0138915417c02bba8d3436ebd140ae54549e2aa"
+	product "7wptjnujjkf1gzm1" {
+		manufacturer Moes
+	}
+	entity select {
+		category config
+		translation mode
+		dp 2 string option {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity number {
+		name "Watering time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 56 integer value {
+			unit s
+			range 0 600
+		}
+	}
+	entity number {
+		name "Watering interval"
+		class duration
+		category config
+		icon "mdi:clock"
+		dp 101 integer value {
+			unit h
+			range 1 360
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 102 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+}

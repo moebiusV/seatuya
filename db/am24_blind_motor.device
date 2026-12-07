@@ -1,0 +1,82 @@
+# am24_blind_motor: seatuya-device(5)
+model am24_blind_motor {
+	name "Venetian blinds"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:26cba27fc4b439976ff05deb26ae0972a8acfd326dc323b1fca61f4548c64fe4"
+	product dy4dh1q0 {
+		model AM24
+	}
+	entity cover {
+		class blind
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "stop" value "stop" }
+			map { raw "close" value "close" }
+			map { raw "continue" hidden }
+		}
+		dp 2 integer position {
+			optional
+			range 0 100
+			map { invert }
+			map { raw null mirror current_position }
+		}
+		dp 3 integer current_position {
+			range 0 100
+			map { invert }
+		}
+		dp 7 string work_state
+		dp 101 integer tilt_position {
+			range 1 10
+			map { scale 0.1 }
+		}
+	}
+	entity select {
+		name Direction
+		category config
+		dp 5 string option {
+			map { raw "forward" value "Clockwise" icon "mdi:horizontal-rotate-clockwise" }
+			map { raw "back" value "Anti-clockwise" icon "mdi:horizontal-rotate-counterclockwise" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		name Border
+		category config
+		icon "mdi:arrow-expand-vertical"
+		dp 16 string option {
+			optional
+			map { raw "up" value "Top" }
+			map { raw "down" value "Bottom" }
+			map { raw "delete_limit" value "Clear" }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 102 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name Speed
+		category config
+		icon "mdi:blinds-horizontal"
+		dp 103 string option {
+			map { raw "continue" value "Normal" }
+			map { raw "crawl" value "Slow" }
+		}
+	}
+}

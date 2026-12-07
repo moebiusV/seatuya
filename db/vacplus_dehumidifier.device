@@ -1,0 +1,87 @@
+# vacplus_dehumidifier: seatuya-device(5)
+model vacplus_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c8eb49e21763912d8339bcafc28c2054287e6448e0283d5aabc0c28e3e87a922"
+	product yttlroi7nr18vqbo {
+		manufacturer Vacplus
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 6 integer current_humidity
+		dp 5 string mode {
+			map { raw "dehumidify" value "normal" }
+			map { raw "rainy" value "boost" }
+			map { raw "dry" value "laundry" }
+			map { raw "sleep" value "sleep" }
+		}
+	}
+	entity switch {
+		translation ionizer
+		dp 12 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit "°F"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 101 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 101 bitfield fault_code
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 101 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 8 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+}

@@ -1,0 +1,48 @@
+# nooie_nsp21_smartplug: seatuya-device(5)
+model nooie_nsp21_smartplug {
+	name Smartplug
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0017cc5e8e100c5806230febef5bf4dce1fb0c7e3a9d91f04de73ab9aa965366"
+	product e8dqdqxjgmilloml {
+		manufacturer Nooie
+		model NSP21
+	}
+	product keyuh3jxk9wu8ruj {
+		manufacturer Tongou
+		model TO-Q-SY2-JWT
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 40 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+}

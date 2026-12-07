@@ -1,0 +1,137 @@
+# blitzwolf_bwsh5_humidifier: seatuya-device(5)
+model blitzwolf_bwsh5_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:051a174e765d64ac126378be23f94fac82cc478331a236daf00490d3b22ec8ce"
+	product lqzme7o0kzhumdxr {
+		manufacturer BlitzWolf
+		model BWSH5
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 4 string mode {
+			map { raw "auto" value "auto" }
+			map { raw "health" value "comfort" }
+			map { raw "baby" value "baby" }
+			map { raw "sleep" value "sleep" }
+			map { raw "humidity" value "eco" }
+			map { raw "work" value "boost" }
+			map { raw "manual" value "normal" }
+		}
+		dp 13 integer humidity {
+			optional
+			range 35 75
+			map { step 5 }
+		}
+		dp 14 integer current_humidity
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 21 boolean switch
+	}
+	entity switch {
+		name "Warm mist"
+		category config
+		icon "mdi:fire"
+		dp 26 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name Plasma
+		category config
+		icon "mdi:dots-circle"
+		dp 35 boolean switch {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 5 boolean switch
+	}
+	entity fan {
+		name "Spray level"
+		category config
+		icon "mdi:heat-wave"
+		dp 1 boolean switch
+		dp 23 string speed {
+			optional
+			map { raw "level_1" value 15 }
+			map { raw "level_2" value 30 }
+			map { raw "level_3" value 45 }
+			map { raw "level_4" value 55 }
+			map { raw "level_5" value 70 }
+			map { raw "level_6" value 85 }
+			map { raw "level_7" value 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			unit C
+			class measurement
+		}
+		dp 12 integer temperature_f {
+			unit F
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+		dp 20 integer remaining {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 18 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code {
+			optional
+		}
+	}
+}

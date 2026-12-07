@@ -1,0 +1,45 @@
+# atomi_ceiling_fan: seatuya-device(5)
+model atomi_ceiling_fan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:05b5194adb3161a52f03c5056372968696470dedd323b9d428886f1745ce53fd"
+	product keyxcgdguks9shua {
+		manufacturer Atomi
+		model "52 inch ceiling fan"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 64 integer speed {
+			range 1 3
+		}
+		dp 71 string unknown_71
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string work_mode
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+}

@@ -1,0 +1,158 @@
+# moes_trv_thermostat: seatuya-device(5)
+model moes_trv_thermostat {
+	name "Radiator valve"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:711cd51614ff9abcc346549e18cf7bc5bc23b2fa64d204168fd314f9fcb6096a"
+	product b6wax7g0 {
+		manufacturer Moes
+		model "Zigbee BRT-100-TRV"
+	}
+	entity climate {
+		translation thermostat
+		dp 1 string hvac_mode {
+			optional
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "heat" }
+			map { value "heat" hidden }
+		}
+		dp 2 integer temperature {
+			unit C
+			optional
+			range 0 45
+			map { constraint preset_mode
+				condition { raw true redirect eco_temp }
+			}
+		}
+		dp 3 integer current_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 4 boolean boost_mode {
+			hidden
+		}
+		dp 7 string hvac_action {
+			optional
+			map { raw "opened" value "heating" }
+			map { raw "closed" value "idle" }
+		}
+		dp 106 boolean preset_mode {
+			optional
+			map { raw true value "eco" }
+			map { raw false constraint boost_mode
+				condition { raw true value "boost" }
+				condition { raw false value "comfort" }
+				condition { raw null value "comfort" hidden }
+			}
+			map { raw null constraint boost_mode
+				condition { raw true value "boost" hidden }
+				condition { raw false value "comfort" hidden }
+				condition { raw null value "comfort" hidden }
+			}
+		}
+		dp 107 integer eco_temp {
+			optional
+			range 5 35
+		}
+		dp 108 integer max_temperature {
+			optional
+		}
+		dp 109 integer min_temperature {
+			optional
+		}
+	}
+	entity switch {
+		name "Holiday mode"
+		category config
+		icon "mdi:caravan"
+		dp 1 string switch {
+			optional
+			map { raw "holidays" value true }
+			map { raw "auto" value false }
+			map { value false hidden }
+		}
+	}
+	entity number {
+		name "Boost timer"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 5 integer rapid_countdown {
+			unit min
+			optional
+			range 0 720
+			map { step 15 }
+		}
+		dp 101 base64 schedule {
+			optional
+		}
+		dp 103 integer value {
+			unit s
+			optional
+			range 100 900
+		}
+	}
+	entity switch {
+		name "Window open detection"
+		category config
+		dp 8 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class window
+		category diagnostic
+		dp 9 string sensor {
+			map { raw "opened" value true }
+			map { raw "closed" value false }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 13 boolean lock {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 14 integer sensor {
+			unit "%"
+		}
+	}
+	entity valve {
+		dp 104 integer valve {
+			optional
+			readonly
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 105 integer value {
+			unit C
+			optional
+			range -9 9
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 108 integer value {
+			unit C
+			optional
+			range 15 45
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 109 integer value {
+			unit C
+			optional
+			range 0 15
+		}
+	}
+}

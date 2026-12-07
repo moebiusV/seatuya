@@ -1,0 +1,44 @@
+# powerstrip_4outlet_usbs: seatuya-device(5)
+model powerstrip_4outlet_usbs {
+	name "4 outlet + USB powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:30e068eb0bc43dfbbe32fa40cbcde86a0ab1fc38324c9f97ce514d3ad329675a"
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		name "USB switch"
+		class switch
+		dp 5 boolean switch
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 7 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "memory" }
+		}
+	}
+}

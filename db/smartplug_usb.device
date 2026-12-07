@@ -1,0 +1,237 @@
+# smartplug_usb: seatuya-device(5)
+model smartplug_usb {
+	name "Smartplug with USB"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:86475f5fd6de93d90d537efb3ad51fb1b8b3f07a9f8f88ddf772e54ba5fd71b3"
+	product zmql6aexy8ua5rox {
+		manufacturer Gosund
+		model SP112
+	}
+	product re5wqraswcozglky {
+		manufacturer Gosund
+		model SP6
+	}
+	product uofbqh4uyqkiac1l {
+		manufacturer "Green Power"
+		model GP-SP1U
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+		dp 21 bitfield factory_test {
+			optional
+		}
+	}
+	entity switch {
+		name USB
+		icon "mdi:usb"
+		dp 7 boolean switch
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		hidden unavailable
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			optional
+			force
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+		dp 20 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		hidden unavailable
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+			optional
+			force
+		}
+		dp 23 integer calibration {
+			optional
+		}
+		dp 18 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		hidden unavailable
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			optional
+			force
+			map { scale 10 }
+		}
+		dp 24 integer calibration {
+			optional
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		hidden unavailable
+		dp 9 integer second {
+			optional
+			range 0 86400
+		}
+		dp 9 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		hidden unavailable
+		dp 15 integer second {
+			optional
+			range 0 86400
+		}
+		dp 15 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		hidden unavailable
+		dp 38 string option {
+			optional
+			map { raw "power_on" value "on" available alternate }
+			map { raw "power_off" value "off" available alternate }
+			map { raw "last" value "memory" available alternate }
+			map { raw "on" value "on" available standard }
+			map { raw "off" value "off" available standard }
+			map { raw "memory" value "memory" available standard }
+			map { raw "0" value "off" available numeric }
+			map { raw "1" value "on" available numeric }
+			map { raw "2" value "memory" available numeric }
+		}
+		dp 38 string standard {
+			optional
+			map { value false
+				condition { raw ["on" "off" "memory"] value true }
+				condition { raw null value true }
+			}
+		}
+		dp 38 string alternate {
+			optional
+			map { value false
+				condition { raw ["power_on" "power_off" "last"] value true }
+			}
+		}
+		dp 38 string numeric {
+			optional
+			map { value false
+				condition { raw ["0" "1" "2"] value true }
+			}
+		}
+		dp 38 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		hidden unavailable
+		dp 39 string option {
+			optional
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+		dp 39 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 40 boolean lock {
+			optional
+		}
+		dp 40 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 41 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Randomized schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 42 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 43 string value {
+			optional
+		}
+	}
+}

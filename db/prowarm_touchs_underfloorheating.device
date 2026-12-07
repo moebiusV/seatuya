@@ -1,0 +1,388 @@
+# prowarm_touchs_underfloorheating: seatuya-device(5)
+model prowarm_touchs_underfloorheating {
+	name "Underfloor heating"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:206d7f6a2ea4a8a7ef66f5c40dde8f2923a8f8e184ef5cd723b9b90b339cfed2"
+	product abe2ogjiak94ix0j {
+		manufacturer ProWarm
+		model "Touch Button S series"
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 3 string hvac_action
+		dp 16 integer temperature {
+			optional
+			range 50 350
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "f" step 9 redirect temp_set_f range 410 950 }
+			}
+		}
+		dp 17 integer temp_set_f {
+			optional
+			hidden
+			range 410 950
+			map { scale 10 step 9 }
+		}
+		dp 23 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 24 integer current_temperature {
+			optional
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 29 integer temp_current_f {
+			optional
+			hidden
+			map { scale 10 }
+		}
+		dp 58 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "schedule" value "program" }
+			map { raw "holiday" value "away" }
+			map { raw "boost" value "boost" }
+			map { raw "override" value "temp_override" }
+		}
+		dp 110 integer mcu_version {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Holiday temperature"
+		class temperature
+		category config
+		icon "mdi:island"
+		dp 32 integer value {
+			optional
+			range 50 350
+			map { scale 10 step 5 constraint unit
+				condition { raw "f" step 9 redirect temp_f range 410 950 }
+			}
+		}
+		dp 23 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 123 integer temp_f {
+			optional
+			hidden
+			range 410 950
+			map { scale 10 step 9 }
+		}
+	}
+	entity number {
+		name "Holiday length"
+		class duration
+		category config
+		dp 33 integer value {
+			unit d
+			range 1 90
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 37 base64 value {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity select {
+		name Sensor
+		category config
+		icon "mdi:home-thermometer"
+		dp 43 string option {
+			map { raw "air_floor" value "Internal + floor" }
+			map { raw "air" value "Internal" }
+			map { raw "floor" value "Floor" }
+			map { raw "remote_air" value "External" }
+			map { raw "remote_air_floor" value "External + floor" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 44 integer brightness {
+			range 5 100
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		name "Boost temperature"
+		class temperature
+		category config
+		dp 101 integer value {
+			optional
+			range 50 350
+			map { scale 10 step 5 constraint unit
+				condition { raw "f" step 9 redirect temp_f range 410 950 }
+			}
+		}
+		dp 23 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 125 integer temp_f {
+			optional
+			hidden
+			range 410 950
+			map { scale 10 step 9 }
+		}
+	}
+	entity number {
+		name "Boost time"
+		class duration
+		category config
+		dp 102 integer value {
+			unit h
+			range 0 240
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Antifrost temperature"
+		class temperature
+		category config
+		dp 103 integer value {
+			optional
+			range 50 160
+			map { scale 10 step 5 constraint unit
+				condition { raw "f" step 9 redirect temp_f range 410 608 }
+			}
+		}
+		dp 23 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 113 integer temp_f {
+			optional
+			hidden
+			range 410 950
+			map { scale 10 step 9 }
+		}
+	}
+	entity select {
+		name "Heating type"
+		category config
+		icon "mdi:heating-coil"
+		dp 104 string option {
+			map { raw "electric_underfloor" value "Electric under floor" }
+			map { raw "water_underfloor" value "Water under floor" }
+			map { raw "radiator" value "Radiator" }
+			map { raw "wall_panel" value "Wall panel" }
+			map { raw "time_clock" value "Timer" }
+		}
+	}
+	entity select {
+		name "Floor type"
+		category config
+		icon "mdi:floor-plan"
+		dp 105 string option {
+			map { raw "tiles" value "Tile" }
+			map { raw "wood_laminate" value "Wood" }
+			map { raw "lvt_vinyl" value "Vinyl" }
+			map { raw "carpet" value "Carpet" }
+			map { raw "other" value "Other" }
+		}
+	}
+	entity select {
+		name "Display timeout"
+		category config
+		translation timer
+		icon "mdi:television-ambient-light"
+		dp 107 string option {
+			map { raw "30s" value "30s" }
+			map { raw "1min" value "1m" }
+			map { raw "2min" value "2m" }
+			map { raw "5min" value "5m" }
+		}
+	}
+	entity number {
+		name "Floor maximum temperature"
+		class temperature
+		category config
+		dp 108 integer value {
+			optional
+			range 50 350
+			map { scale 10 step 5 constraint unit
+				condition { raw "f" step 9 redirect temp_f range 410 950 }
+			}
+		}
+		dp 23 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 106 integer temp_f {
+			optional
+			hidden
+			range 410 950
+			map { scale 10 step 9 }
+		}
+		dp 43 string available {
+			map { raw "air_floor" value true }
+			map { raw "remote_air_floor" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Output delay"
+		class duration
+		category config
+		dp 109 integer value {
+			unit min
+			range 0 15
+		}
+	}
+	entity number {
+		name "Floor temperature"
+		class temperature
+		category config
+		dp 112 integer value {
+			optional
+			range 50 350
+			map { scale 10 step 5 constraint unit
+				condition { raw "f" step 9 redirect temp_f range 410 950 }
+			}
+		}
+		dp 23 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 111 integer temp_f {
+			optional
+			hidden
+			range 410 950
+			map { scale 10 step 9 }
+		}
+		dp 43 string available {
+			map { raw "floor" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		dp 114 boolean switch
+	}
+	entity switch {
+		name "Learning mode"
+		category config
+		icon "mdi:school"
+		dp 115 boolean switch
+	}
+	entity number {
+		name "Learning prewarm time"
+		category config
+		icon "mdi:school"
+		dp 116 integer value {
+			unit h
+			range 1 3
+		}
+	}
+	entity select {
+		name "Consumption type"
+		category config
+		icon "mdi:cash"
+		dp 117 string option {
+			map { raw "electric" value "Electricity" }
+			map { raw "water" value "Water" }
+		}
+	}
+	entity number {
+		name "Electricity tariff"
+		category config
+		icon "mdi:cash"
+		dp 118 integer value {
+			unit "£"
+			range 0 999
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name Load
+		class power
+		category config
+		dp 119 integer value {
+			unit W
+			range 0 99999
+		}
+	}
+	entity switch {
+		name Boost
+		category config
+		icon "mdi:rocket-launch"
+		dp 120 boolean switch
+	}
+	entity select {
+		name "Schedule type"
+		category config
+		icon "mdi:calendar-clock"
+		dp 121 string option {
+			optional
+			map { raw "edit_mode_5_2" value "Weekdays+Weekends" }
+			map { raw "edit_mode_5_1_1" value "Weekdays+Sat+Sun" }
+			map { raw "edit_mode_day" value "Daily" }
+			map { raw "edit_mode_all" value "Single" }
+		}
+	}
+	entity switch {
+		name Target
+		category config
+		dp 124 boolean switch
+	}
+	entity sensor {
+		name Runtime
+		class duration
+		category diagnostic
+		dp 126 integer sensor {
+			unit h
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name Cost
+		category diagnostic
+		dp 127 integer sensor {
+			unit "£/h"
+			map { scale 100 }
+		}
+	}
+}

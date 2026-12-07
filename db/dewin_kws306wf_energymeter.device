@@ -1,0 +1,449 @@
+# dewin_kws306wf_energymeter: seatuya-device(5)
+model dewin_kws306wf_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:79ec36a61be7e178ad8942acf70f0d1acc9b994d7e1da72dc6743b7e61efe9c6"
+	product rw34oa0bvgg3arsh {
+		manufacturer Dewin
+		model KWS-306WF
+	}
+	product "8afses1qqzgmof1w" {
+		manufacturer Komsi
+		model KWS-306WF
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+			map { raw null redirect alt }
+		}
+		dp 136 integer alt {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 9 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 1000 }
+			map { raw null redirect alt }
+		}
+		dp 135 integer alt {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code {
+			optional
+		}
+		dp 10 bitfield description {
+			optional
+			map { raw 0 value "ok" }
+			map { raw 1 value "overvoltage" }
+			map { raw 2 value "undervoltage" }
+			map { raw 4 value "overcurrent" }
+			map { raw 8 value "overpower" }
+			map { raw 16 value "overpower" }
+			map { raw 32 value "overtemperature" }
+			map { raw 64 value "voltage_imbalance" }
+			map { raw 128 value "current_balance" }
+		}
+	}
+	entity switch {
+		dp 16 boolean switch {
+			optional
+			map { raw null redirect alt }
+		}
+		dp 141 boolean alt {
+			optional
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 101 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "A"
+		dp 102 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+			map { raw null redirect alt }
+		}
+		dp 137 integer alt {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		category diagnostic
+		dp 103 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "B"
+		dp 104 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+			map { raw null redirect alt }
+		}
+		dp 138 integer alt {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "C"
+		dp 105 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+			map { raw null redirect alt }
+		}
+		dp 139 integer alt {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Run time"
+		class duration
+		category diagnostic
+		dp 106 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 107 integer sensor {
+			unit Hz
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 109 integer second {
+			optional
+			range 0 86400
+			map { raw null redirect alt }
+		}
+		dp 142 integer alt {
+			optional
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Over voltage threshold"
+		class voltage
+		category config
+		dp 110 integer value {
+			unit V
+			range 130 290
+		}
+	}
+	entity number {
+		name "Under voltage threshold"
+		class voltage
+		category config
+		dp 111 integer value {
+			unit V
+			range 85 220
+		}
+	}
+	entity number {
+		name "Over current threshold"
+		class current
+		category config
+		dp 112 integer value {
+			unit A
+			range 0 9999
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Over power"
+		class power
+		category config
+		dp 113 integer value {
+			unit kW
+			range 0 2320
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Energy limit"
+		class energy
+		category config
+		dp 114 integer value {
+			unit kWh
+			range 0 9999999
+		}
+	}
+	entity number {
+		name "Over temperature threshold"
+		class temperature
+		category config
+		dp 115 integer value {
+			unit C
+			range 0 150
+		}
+	}
+	entity number {
+		name "Voltage balance"
+		class voltage
+		category config
+		dp 116 integer value {
+			unit V
+			range 0 100
+		}
+	}
+	entity number {
+		name "Current balance"
+		class current
+		category config
+		dp 117 integer value {
+			unit A
+			range 0 800
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Display timeout"
+		class duration
+		category config
+		dp 118 integer value {
+			unit min
+			range 0 59
+		}
+	}
+	entity button {
+		name "Clear runtime"
+		category config
+		dp 119 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Clear energy"
+		category config
+		dp 120 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 121 string sensor {
+			map { raw "0" value "off" }
+			map { raw "1" value "standby" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		name "Power factor C"
+		class power_factor
+		category diagnostic
+		dp 122 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 123 string event {
+			optional
+			map { raw "1" value "overvoltage" }
+			map { raw "2" value "undervoltage" }
+			map { raw "3" value "overcurrent" }
+			map { raw "4" value "overpower" }
+			map { raw "5" value "overpower" }
+			map { raw "6" value "overtemperature" }
+			map { raw "7" value "voltage_imbalance" }
+			map { raw "8" value "current_balance" }
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		category diagnostic
+		dp 124 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 125 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 126 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 127 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		dp 128 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 129 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 130 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "C"
+		dp 131 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "C"
+		dp 132 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "C"
+		dp 133 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity switch {
+		name Panel
+		category config
+		hidden
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Reset delay"
+		category config
+		hidden unavailable
+		icon "mdi:timer-sand"
+		dp 140 integer value {
+			unit s
+			optional
+			range 0 500
+		}
+		dp 140 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

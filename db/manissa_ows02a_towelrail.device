@@ -1,0 +1,76 @@
+# manissa_ows02a_towelrail: seatuya-device(5)
+model manissa_ows02a_towelrail {
+	name "Towel rail"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7a68a3e690ae1ba68bbe12212010778f187087bc38a122f7ea103c48f34117f8"
+	product ji3x9qix6suekhrj {
+		manufacturer Manissa
+		model OWS-02A
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "hot" value "comfort" }
+			map { raw "eco" value "eco" }
+			map { raw "cold" value "boost" }
+			map { raw "auto" value "program" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 300 700
+			map { scale 10 step 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -5 5
+		}
+	}
+	entity select {
+		name "Boost time"
+		category config
+		translation timer
+		dp 41 string option {
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 56 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		dp 111 boolean switch
+	}
+}

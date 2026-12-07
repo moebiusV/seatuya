@@ -1,0 +1,95 @@
+# arlec_12speed_tower_fan: seatuya-device(5)
+model arlec_12speed_tower_fan {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b61fac796959c7b14e47d638d336aec2e7f17efbf0d3fa0b2a615eccc9e72eb9"
+	product rklgm99ldz4unh5s {
+		manufacturer Arlec
+		model "ATF1006HA Tower"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 3 string speed {
+			map { raw "1" value 8 }
+			map { raw "2" value 17 }
+			map { raw "3" value 25 }
+			map { raw "4" value 33 }
+			map { raw "5" value 42 }
+			map { raw "6" value 50 }
+			map { raw "7" value 58 }
+			map { raw "8" value 67 }
+			map { raw "9" value 75 }
+			map { raw "10" value 83 }
+			map { raw "11" value 92 }
+			map { raw "12" value 100 }
+		}
+		dp 102 boolean oscillate
+	}
+	entity select {
+		category config
+		translation timer
+		dp 6 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 7 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 8 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 8 bitfield fault_code
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 19 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 9 boolean switch
+	}
+}

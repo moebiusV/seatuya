@@ -1,0 +1,84 @@
+# rgb_nightlight_outlet: seatuya-device(5)
+model rgb_nightlight_outlet {
+	name "Scenario light socket"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:38df5d0e0abb9cb3c75efd4db6f7016c41f2451723ac1750ede3c955924926c8"
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity light {
+		translation nightlight
+		dp 27 boolean switch
+		dp 28 string color_mode {
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 31 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 33 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 4 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 5 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 6 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			optional
+			map { raw "000c0d0000000000000000c80000" value "night" }
+			map { raw "010e0d0000840000000003e801f4" value "reading" }
+			map { raw "020e0d0000e80383000003e803e8" value "working" }
+			map { raw "030e0d00001403e8000001f401f4" value "leisure" }
+			map { raw "04464602007803e803e800000000464602007803e8000a00000000" value "Soft" }
+			map { raw "05464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000464601003d03e803e80000000046460100ae03e803e800000000464601011303e803e800000000" value "Colorful" }
+			map { raw "06464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000" value "Dazzling" }
+			map { raw "07464602000003e803e800000000464602007803e803e80000000046460200f003e803e800000000464602003d03e803e80000000046460200ae03e803e800000000464602011303e803e800000000" value "Gorgeous" }
+		}
+	}
+}

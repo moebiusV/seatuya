@@ -1,0 +1,77 @@
+# breville_smartairconnect_purifier: seatuya-device(5)
+model breville_smartairconnect_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5d45d83828371d5c427b8c602607b40483b14aae11f1f4968129c58b17c8694b"
+	product tltdxtehttjbkjni {
+		manufacturer Breville
+		model "Smart Air Connect"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+		}
+		dp 4 string speed {
+			map { raw "low" value 33 }
+			map { raw "mid" value 66 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation night_mode
+		dp 8 boolean switch
+	}
+	entity switch {
+		name "Micro shield"
+		category config
+		icon "mdi:shield-bug"
+		dp 9 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 16 integer sensor {
+			unit d
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancle" value "cancel" }
+			map { raw "2" value "2h" }
+			map { raw "4" value "4h" }
+			map { raw "8" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 22 string sensor {
+			map { raw "great" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "medium" value "poor" }
+			map { raw "severe" value "severe" }
+		}
+	}
+}

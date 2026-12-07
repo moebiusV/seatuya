@@ -1,0 +1,72 @@
+# ghome_sw19_fanlight: seatuya-device(5)
+model ghome_sw19_fanlight {
+	name "Fan and light switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:53f7f232c5f1f680e0d2c766bb4d3dcb9536f8c55110f911091e95962264491e"
+	product j11gop7l2l3sblc2 {
+		manufacturer GHome
+		model SW19
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "level_1" value 25 }
+			map { raw "level_2" value 50 }
+			map { raw "level_3" value 75 }
+			map { raw "level_4" value 100 }
+		}
+	}
+	entity time {
+		name "Fan timer"
+		category config
+		translation timer
+		dp 2 integer second {
+			range 0 86400
+		}
+	}
+	entity light {
+		dp 5 boolean switch
+		dp 6 integer brightness {
+			range 10 1000
+		}
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 11 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 12 string option {
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 101 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 101 bitfield fault_code {
+			optional
+		}
+	}
+}

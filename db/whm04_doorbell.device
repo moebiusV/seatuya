@@ -1,0 +1,86 @@
+# whm04_doorbell: seatuya-device(5)
+model whm04_doorbell {
+	name Doorbell
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0a47c99329f4cd20c850be3446396dba649618fc2db8a090e87beedd07399d80"
+	product "26xtgamy3tv1awhl" {
+		model WGH-ML-001
+	}
+	entity siren {
+		icon "mdi:bell"
+		dp 2 integer tone {
+			optional
+			map { raw 1 value "dingdong" }
+			map { raw 2 value "vacal" }
+			map { raw 3 value "Polka Italienne" }
+			map { raw 4 value "Carmen prelude" }
+			map { raw 5 value "Old ringtones" }
+			map { raw 6 value "Westminster Chimes" }
+			map { raw 7 value "Radetzky Marsch" }
+			map { raw 8 value "vocal 135i" }
+			map { raw 9 value "vocal i531" }
+			map { raw 10 value "DO-RE-MI" }
+			map { raw 11 value "Go home" }
+			map { raw 12 value "Scarborough fair" }
+			map { raw 13 value "Di spagna sono la Bella" }
+			map { raw 14 value "Libiamo ne" }
+			map { raw 15 value "Greensleeves" }
+			map { raw 16 value "Rondo Alla Turca" }
+			map { raw 17 value "Oh! Friends" }
+			map { raw 18 value "the golden Jubilee" }
+			map { raw 19 value "Merry Christmas" }
+			map { raw 20 value "Minuet" }
+			map { raw 21 value "Music box dancer" }
+			map { raw 22 value "Lonely Goatherd" }
+			map { raw 23 value "Russe Dance" }
+			map { raw 24 value "For Alice" }
+			map { raw 25 value "Memory" }
+			map { raw 26 value "The William tell overture" }
+			map { raw 27 value "happy birthday" }
+			map { raw 28 value "Mozart" }
+			map { raw 29 value "Edelweiss" }
+			map { raw 30 value "Red River Valley" }
+			map { raw 31 value "Jingle Bells" }
+			map { raw 32 value "Su San Na" }
+			map { raw 33 value "Rhytm of the rain" }
+			map { raw 34 value "Romance De Amour" }
+			map { raw 35 value "Moscow Nights" }
+			map { raw 36 value "dingdong" }
+			map { raw 37 value "Telephone ringing" }
+			map { raw 38 value "Yesenia" }
+			map { raw 39 value "Flute dance" }
+			map { raw 40 value "Alarm" }
+		}
+		dp 3 integer volume_level {
+			optional
+			range 0 100
+			map { scale 100 }
+		}
+		dp 1 string button_config {
+			optional
+		}
+		dp 7 string undisturb_schedule {
+			optional
+		}
+		dp 10 integer doorbell_call {
+			optional
+		}
+	}
+	entity switch {
+		name "Mobile notifications"
+		category config
+		icon "mdi:message-alert"
+		dp 6 boolean switch
+	}
+	entity event {
+		class doorbell
+		dp 5 string event {
+			optional
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 5 utf16b64 message {
+			optional
+		}
+	}
+}

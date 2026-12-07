@@ -1,0 +1,226 @@
+# wdyk_3phase_energymonitor: seatuya-device(5)
+model wdyk_3phase_energymonitor {
+	name "Energy monitoring circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:be21d5a6543f14867da796f083889fd3306026f5d558f895a1478d6cf4ff7116"
+	entity switch {
+		dp 1 boolean switch
+		dp 115 string serial_number
+		dp 118 integer rkwh
+		dp 119 base64 historical_voltage {
+			optional
+		}
+		dp 120 base64 historical_current {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "memory" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 101 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF00000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		dp 101 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask "0000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "C"
+		dp 101 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask "00000000FFFF"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 102 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask FFFFFF000000000000
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 102 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "000000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "C"
+		dp 102 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "000000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Total power"
+		class power
+		category diagnostic
+		dp 103 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			force
+			mask FFFFFF000000000000000000
+			map { scale 10000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 103 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			force
+			mask "000000FFFFFF000000000000"
+			map { scale 10000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 103 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			force
+			mask "000000000000FFFFFF000000"
+			map { scale 10000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "C"
+		dp 103 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			force
+			mask "000000000000000000FFFFFF"
+			map { scale 10000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation leakage_current
+		dp 104 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 105 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Remaining energy"
+		category diagnostic
+		dp 107 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 114 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		name Locking
+		class lock
+		category diagnostic
+		dp 117 boolean sensor
+	}
+}

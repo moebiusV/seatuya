@@ -1,0 +1,231 @@
+# hysen_hy08we2_thermostat: seatuya-device(5)
+model hysen_hy08we2_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fdb346b48fdfbf5879e2baa96e80c698d9a9b821069c4deb10b33e59383d2828"
+	product gu4vs8axzlw5ptw3 {
+		manufacturer Hysen
+		model HY08WE-4
+	}
+	product y5obtqhuztqsf2mj {
+		manufacturer Sensus
+		model LC3
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			range 5 1220
+			map { scale 10 constraint temperature_unit
+				condition { raw false step 5 }
+				condition { raw true step 10 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "Manual" value "manual" }
+			map { raw "Program" value "program" }
+			map { raw "TempProg" value "temp_override" hidden }
+			map { raw "Holiday" value "away" }
+		}
+		dp 101 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 102 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "idle" }
+		}
+		dp 106 boolean unknown_106
+		dp 107 boolean unknown_107
+		dp 108 boolean temperature_display {
+			map { raw false value "internal" }
+			map { raw true value "external" }
+		}
+		dp 114 integer max_temperature
+		dp 115 integer min_temperature
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		dp 103 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 101 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		name "Holiday days"
+		category config
+		dp 104 integer value {
+			unit d
+			range 1 30
+		}
+	}
+	entity number {
+		name "Holiday temperature"
+		class temperature
+		category config
+		dp 105 integer value
+		dp 101 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 114 integer maximum
+		dp 115 integer minimum
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 109 integer value {
+			range -90 90
+			map { scale 10 }
+		}
+		dp 101 boolean unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity number {
+		name "Calibration swing internal"
+		category config
+		dp 110 integer value {
+			range 5 25
+			map { scale 10 }
+		}
+		dp 101 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		name "Calibration swing external"
+		category config
+		dp 111 integer value {
+			range 1 10
+			map { scale 10 }
+		}
+		dp 101 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		name "High temperature protection"
+		class temperature
+		category config
+		dp 112 integer value {
+			range 35 70
+			map { constraint unit
+				condition { raw true range 95 158 }
+			}
+		}
+		dp 101 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		name "Low temperature protection"
+		class temperature
+		category config
+		dp 113 integer value {
+			range 1 10
+			map { constraint unit
+				condition { raw true range 34 50 }
+			}
+		}
+		dp 101 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 114 integer value {
+			range 2 70
+			map { constraint unit
+				condition { raw true range 36 158 }
+			}
+		}
+		dp 101 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 115 integer value {
+			range 1 10
+			map { constraint unit
+				condition { raw true range 34 50 }
+			}
+		}
+		dp 101 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		dp 116 string option {
+			map { raw "in" value "Internal" }
+			map { raw "ext" value "External" }
+			map { raw "all" value "Both" }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 117 string option {
+			map { raw "keep" value "memory" }
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		dp 118 string option {
+			map { raw "0days" value "7 day" }
+			map { raw "1days" value "6 + 1 day" }
+			map { raw "2days" value "5 + 2 day" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+}

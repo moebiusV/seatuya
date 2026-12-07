@@ -1,0 +1,95 @@
+# haier_nayun_gasalarm: seatuya-device(5)
+model haier_nayun_gasalarm {
+	name "Gas alarm"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3017a1d01ac2cdd91771cecadd16f4e2b5b415078cb6d3d00a4821373b309859"
+	product we7hw8nxeqvbd6g8 {
+		manufacturer "Haier Nayun"
+		model NY-GS-04
+	}
+	entity binary_sensor {
+		class gas
+		dp 1 string sensor {
+			map { raw "normal" value false }
+			map { raw "alarm" value true }
+		}
+	}
+	entity sensor {
+		name "Gas level"
+		dp 2 integer sensor {
+			unit "% LEL"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Alarm tone"
+		category config
+		icon "mdi:siren"
+		dp 6 string option {
+			map { raw "1" value "Alarm 1" }
+			map { raw "2" value "Alarm 2" }
+			map { raw "3" value "Alarm 3" }
+			map { raw "4" value "Alarm 4" }
+			map { raw "5" value "Alarm 5" }
+		}
+	}
+	entity number {
+		name "Alarm duration"
+		category config
+		icon "mdi:camera-timer"
+		dp 7 integer value {
+			unit s
+			range 1 180
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		icon "mdi:alert-circle-check"
+		dp 8 boolean button
+	}
+	entity sensor {
+		name "Self-check result"
+		class enum
+		category diagnostic
+		dp 9 string sensor {
+			map { raw "checking" value "In progress" }
+			map { raw "check_success" value "OK" }
+			map { raw "check_failure" value "Fail!" }
+			map { value "Unknown" }
+		}
+		dp 101 string test_data {
+			optional
+		}
+		dp 102 integer test_2 {
+			optional
+		}
+		dp 103 integer test_3 {
+			optional
+		}
+		dp 104 integer test_4 {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Warm up"
+		class cold
+		category diagnostic
+		dp 10 boolean sensor
+	}
+	entity switch {
+		name "Alarm enable"
+		category config
+		icon "mdi:siren"
+		dp 13 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 16 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+}

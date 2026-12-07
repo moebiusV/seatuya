@@ -1,0 +1,152 @@
+# petsnowy_snowplus_catlitter: seatuya-device(5)
+model petsnowy_snowplus_catlitter {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c784a5932b873c2bd0fb8746ab06205b557a329c38133c4aef49d543710d2025"
+	product bdfimkssp9ews36b {
+		manufacturer PetSnowy
+		model "Snow+"
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 4 boolean switch
+	}
+	entity number {
+		name "Clean wait time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 5 integer value {
+			unit min
+			range 2 60
+			map { step 2 }
+		}
+	}
+	entity sensor {
+		name "Cat weight"
+		class weight
+		category diagnostic
+		dp 6 integer sensor {
+			unit g
+			class measurement
+		}
+	}
+	entity button {
+		name "Manual clean"
+		icon "mdi:shimmer"
+		dp 9 boolean button
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 10 boolean switch
+		dp 106 string sleep_time {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 16 boolean switch
+	}
+	entity button {
+		name Deodorization
+		icon "mdi:tailwind"
+		dp 17 boolean button
+	}
+	entity event {
+		category diagnostic
+		translation notification
+		dp 21 bitfield event {
+			map { raw 0 value null }
+			map { value "notify" }
+		}
+		dp 21 bitfield message {
+			map { raw 1 value "Manual cleaning completed" }
+			map { raw 2 value "Automatic cleaning completed" }
+			map { raw 4 value "Timed cleaning completed" }
+			map { raw 8 value "Manual cleaning canceled" }
+			map { raw 16 value "Manual deodorization completed" }
+			map { raw 32 value "Automatic deodorization completed" }
+			map { raw 64 value "Timed deodorization completed" }
+			map { raw 128 value "Emptying cat litter completed" }
+			map { raw 256 value "Cat litter weight reset" }
+			map { raw 512 value "Self-check normal" }
+			map { raw 1024 value "Button locked" }
+			map { raw 2048 value "Button unlocked" }
+			map { raw 4096 value "Indicator light on" }
+			map { raw 8192 value "Indicator light off" }
+			map { raw 16384 value "Pause cleaning" }
+			map { raw 32768 value "Sleep mode on" }
+			map { raw 65536 value "Sleep mode off" }
+			map { raw 131072 value "Cancel emptying cat litter" }
+			map { raw 262144 value "Change cat litter" }
+			map { value "Unknown" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Top cover fault" }
+			map { raw 2 value "Drawer fault" }
+			map { raw 4 value "Drawer full" }
+			map { raw 8 value "Stuck cat" }
+			map { raw 16 value "Checking fault" }
+			map { raw 32 value "Stay long" }
+			map { raw 64 value "Trouble removal" }
+			map { value "Unknown" }
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation status
+		dp 24 string sensor
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 101 boolean button
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 102 integer sensor {
+			unit d
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 104 boolean lock {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity switch {
+		name "Auto deodorize"
+		category config
+		icon "mdi:scent"
+		dp 107 boolean switch
+		dp 108 string schedule {
+			optional
+		}
+	}
+	entity button {
+		name "Change cat litter"
+		icon "mdi:delete-empty"
+		dp 109 boolean button
+	}
+	entity button {
+		name "Calibrate ball"
+		icon "mdi:scale-balance"
+		dp 112 boolean button
+	}
+}

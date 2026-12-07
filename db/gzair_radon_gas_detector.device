@@ -1,0 +1,177 @@
+# gzair_radon_gas_detector: seatuya-device(5)
+model gzair_radon_gas_detector {
+	name "Radon detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:68dd4f2900947deefa859b3543aee29cb5239991211b62e32ef8307e4e506258"
+	product wgaxdhly7e9irlze {
+		manufacturer GZAIR
+		model PT07
+	}
+	entity sensor {
+		name Radon
+		dp 2 integer sensor {
+			unit "pCi/L"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 4 boolean sensor
+	}
+	entity siren {
+		name Alarm
+		category config
+		dp 5 string volume_level {
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.3 }
+			map { raw "middle" value 0.6 }
+			map { raw "high" value 1.0 }
+		}
+		dp 6 string tone {
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+		}
+		dp 13 boolean switch
+		dp 111 integer duration {
+			unit s
+			range 0 60
+		}
+	}
+	entity number {
+		name "Serious warning duration"
+		class duration
+		category config
+		dp 7 integer value {
+			unit s
+			range 0 60
+		}
+	}
+	entity button {
+		name "Self test"
+		category config
+		icon "mdi:wrench-check-outline"
+		dp 8 boolean button
+	}
+	entity sensor {
+		name "Self test result"
+		class enum
+		category diagnostic
+		icon "mdi:wrench-check-outline"
+		dp 9 string sensor {
+			map { raw "checking" value "Checking ..." }
+			map { raw "check_success" value "Success" }
+			map { raw "check_failure" value "Failure" }
+			map { raw "other" value "Other" }
+		}
+	}
+	entity binary_sensor {
+		class cold
+		category diagnostic
+		dp 10 boolean sensor
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 16 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity sensor {
+		name "Detection value"
+		dp 101 integer sensor {
+			unit "pCi/L"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Severe threshold"
+		category config
+		dp 102 integer value {
+			unit "pCi/L"
+			range 0 999
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Bad threshold"
+		category config
+		dp 103 integer value {
+			unit "pCi/L"
+			range 0 999
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Daily average"
+		dp 104 integer sensor {
+			unit "pCi/L"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Weekly average"
+		dp 105 integer sensor {
+			unit "pCi/L"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 107 boolean switch
+	}
+	entity binary_sensor {
+		name "Yellow warning"
+		class gas
+		category diagnostic
+		dp 108 string sensor {
+			map { raw "mormal" value false }
+			map { raw "alarm" value true }
+		}
+	}
+	entity number {
+		name "Yellow warning threshold"
+		category config
+		dp 109 integer value {
+			unit "pCi/L"
+			range 0 999
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Alarm threshold"
+		category config
+		dp 110 integer value {
+			unit "pCi/L"
+			range 0 999
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Maximum threshold"
+		category config
+		dp 112 integer value {
+			unit "pCi/L"
+			range 0 999
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Minimum threshold"
+		category config
+		dp 113 integer value {
+			unit "pCi/L"
+			range 0 999
+			map { scale 10 }
+		}
+	}
+}

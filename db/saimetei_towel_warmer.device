@@ -1,0 +1,90 @@
+# saimetei_towel_warmer: seatuya-device(5)
+model saimetei_towel_warmer {
+	name "Towel rack"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a296d43204b41452abdc42572e7af7c9f4bb5f7fc2d93921bdaef6269731af8a"
+	product sbcafqr6tykxq4bm {
+		manufacturer "Sai Me Tei"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 40 70
+			map { constraint temperature_unit
+				condition { raw "f" step 10 redirect temp_set_f range 100 160 }
+				condition { raw "c" step 5 }
+			}
+		}
+		dp 3 integer current_temperature {
+			optional
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_cur_f }
+			}
+		}
+		dp 9 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 10 integer temp_set_f {
+			optional
+			range 100 160
+			map { step 10 }
+		}
+		dp 11 integer temp_cur_f {
+			optional
+		}
+		dp 14 string hvac_action {
+			map { raw "standby" value "idle" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 12 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+}

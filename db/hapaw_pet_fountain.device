@@ -1,0 +1,143 @@
+# hapaw_pet_fountain: seatuya-device(5)
+model hapaw_pet_fountain {
+	name "Pet fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:361a07c52b36add5b65c15bb5a2850823ffe4121b5d97745203f2e8e330826b4"
+	product vjuxcwidghe5tmin {
+		manufacturer Hapaw
+		model P002
+	}
+	entity switch {
+		icon "mdi:paw"
+		dp 1 boolean switch
+	}
+	entity select {
+		category config
+		translation activation_mode
+		dp 2 string option {
+			map { raw "normal" value "normal" }
+			map { raw "smart" value "smart" }
+			map { raw "night" value "night" }
+			map { raw "pir" value "motion" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 3 integer sensor {
+			unit d
+			class measurement
+		}
+		dp 7 integer available {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Maintenance due"
+		class duration
+		category diagnostic
+		dp 4 integer sensor {
+			unit d
+			class measurement
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 5 boolean button
+	}
+	entity button {
+		name "Maintenance reset"
+		category config
+		dp 6 boolean button
+	}
+	entity number {
+		name "Filter life"
+		class duration
+		category config
+		dp 7 integer value {
+			unit d
+			range 0 90
+		}
+	}
+	entity number {
+		name "Maintenance interval"
+		category config
+		icon "mdi:wrench-clock"
+		dp 8 integer value {
+			unit d
+			range 0 31
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 20 string sensor {
+			map { raw "strong_power" value true }
+			map { raw "battery_power" value false }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 21 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity button {
+		name Clean
+		category config
+		icon "mdi:shimmer"
+		dp 101 boolean button
+	}
+	entity select {
+		name "Cleaning interval"
+		category config
+		translation timer
+		icon "mdi:shimmer"
+		dp 102 string option {
+			map { raw "24" value "24h" }
+			map { raw "48" value "48h" }
+		}
+	}
+	entity sensor {
+		name Drank
+		category diagnostic
+		dp 103 integer sensor {
+			unit times
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Dirty water"
+		class problem
+		category diagnostic
+		dp 104 string sensor {
+			map { raw "man" value true }
+			map { raw "bu_man" value false }
+		}
+	}
+	entity binary_sensor {
+		name Purification
+		class battery
+		category diagnostic
+		dp 105 string sensor {
+			map { raw "low" value true }
+			map { raw "high" value false }
+		}
+	}
+	entity button {
+		name "Manual water"
+		category config
+		dp 106 boolean button
+	}
+	entity switch {
+		name Heat
+		category config
+		icon "mdi:heatwave"
+		dp 107 boolean switch
+	}
+}

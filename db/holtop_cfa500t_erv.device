@@ -1,0 +1,168 @@
+# holtop_cfa500t_erv: seatuya-device(5)
+model holtop_cfa500t_erv {
+	name "Energy recovery ventilator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9ab2a8df52f2cdc93b995ae1e3d78fbc238967d661e3fab4471ef2d98ce173bd"
+	product "7788bnexpeq7j8or" {
+		manufacturer Holtop
+		model CFA-500t
+	}
+	entity fan {
+		translation ventilation
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "0" value "manual" }
+			map { raw "1" value "timer" }
+			map { raw "2" value "sleep" }
+		}
+		dp 104 integer speed {
+			range 1 5
+		}
+	}
+	entity fan {
+		name Exhaust
+		category config
+		dp 103 integer speed {
+			range 1 5
+		}
+	}
+	entity climate {
+		translation heater
+		dp 111 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 9 integer current_temperature
+		dp 117 integer temperature {
+			unit C
+			range 16 30
+		}
+		dp 101 boolean hvac_action {
+			map { raw true value "heating" }
+			map { value "idle" }
+		}
+	}
+	entity humidifier {
+		dp 8 integer current_humidity
+		dp 106 integer humidity {
+			unit "%"
+			range 50 99
+		}
+	}
+	entity climate {
+		name Bypass
+		dp 113 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "fan_only" }
+		}
+		dp 112 boolean preset_mode {
+			map { raw true value "automatic" }
+			map { raw false value "manual" }
+		}
+		dp 116 integer temperature {
+			unit C
+			range 5 30
+		}
+		dp 22 integer current_temperature
+		dp 21 integer current_humidity
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 6 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 11 integer sensor {
+			unit d
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+	entity select {
+		name "Filter replacement"
+		category config
+		translation timer
+		dp 105 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "60d" }
+			map { raw "2" value "80d" }
+			map { raw "3" value "100d" }
+			map { raw "4" value "120d" }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 107 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 108 boolean button
+	}
+	entity number {
+		category config
+		translation sensor_threshold
+		placeholder sensor "CO2"
+		dp 109 integer value {
+			unit ppm
+			range 800 2000
+			map { step 100 }
+		}
+	}
+	entity number {
+		name "Defrost temperature"
+		class temperature
+		category config
+		dp 110 integer value {
+			unit C
+			range -10 10
+		}
+	}
+	entity switch {
+		name "High speed"
+		dp 114 boolean switch
+	}
+	entity number {
+		name "High speed time"
+		class duration
+		category config
+		translation timer
+		dp 115 integer value {
+			unit min
+			range 1 120
+		}
+	}
+	entity number {
+		name "Bypass temperature range"
+		class temperature_delta
+		category config
+		dp 118 integer value {
+			unit C
+			range 2 15
+		}
+	}
+	entity number {
+		name "Balance rate"
+		category config
+		dp 119 integer value {
+			range -50 50
+		}
+	}
+}

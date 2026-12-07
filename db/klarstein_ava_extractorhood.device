@@ -1,0 +1,45 @@
+# klarstein_ava_extractorhood: seatuya-device(5)
+model klarstein_ava_extractorhood {
+	name "Extractor hood"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:63378826896859d3fcdefa77443c0e668cf9cdac051b767428e4a13cf19c61b2"
+	product zggqz0s1atd9qce4 {
+		manufacturer Klarstein
+		model Ava
+	}
+	entity light {
+		dp 4 boolean switch
+		dp 102 integer color_temp {
+			range 1 6
+			map { target-range 2700 6500 }
+		}
+		dp 103 integer brightness {
+			range 1 3
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 10 string speed {
+			map { raw "off" value 0 }
+			map { raw "low" value 25 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 75 }
+			map { raw "strong" value 100 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 13 integer value {
+			unit min
+			range 0 100
+		}
+	}
+	entity sensor {
+		name "Total Runtime"
+		dp 12 integer sensor {
+			class measurement
+		}
+	}
+}

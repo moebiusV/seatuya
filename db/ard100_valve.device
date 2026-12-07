@@ -1,0 +1,35 @@
+# ard100_valve: seatuya-device(5)
+model ard100_valve {
+	name "Valve controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:28a43210788177240f25ade4afd475731423662f44a43f98980796101d81a611"
+	product nguto5atyd2xxnap {
+		model "ARD-100+"
+	}
+	product key5ckdnys3pqgec
+	product keyfxuj3d5wg53wx
+	product key7axydcvmea3x9 {
+		manufacturer Nous
+		model L3
+	}
+	entity valve {
+		dp 1 boolean valve
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			optional
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+}

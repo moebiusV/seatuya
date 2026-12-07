@@ -1,0 +1,143 @@
+# em3378_weather_station: seatuya-device(5)
+model em3378_weather_station {
+	name "Weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4b9802f379f53e816cd48bd12873b6dae991d25a70aace71ac4e1d09ee0b903b"
+	product q9opgtca8ymbxpqn {
+		model EM3378
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		dp 101 integer sensor {
+			unit F
+			class measurement
+			map { scale 10 }
+		}
+		dp 118 string backlight_brightness
+		dp 121 integer backlight_leading_time
+		dp 122 string output_power
+	}
+	entity sensor {
+		name "Indoor humidity"
+		class humidity
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Remote temperature 1"
+		class temperature
+		category diagnostic
+		dp 103 integer sensor {
+			unit F
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Remote humidity 1"
+		class humidity
+		category diagnostic
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Remote temperature 2"
+		class temperature
+		category diagnostic
+		dp 106 integer sensor {
+			unit F
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Remote humidity 2"
+		class humidity
+		category diagnostic
+		dp 107 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Remote temperature 3"
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit F
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Remote humidity 3"
+		class humidity
+		category diagnostic
+		dp 109 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class atmospheric_pressure
+		category diagnostic
+		dp 110 integer sensor {
+			unit hPa
+			class measurement
+		}
+	}
+	entity select {
+		name "Atmospheric pressure unit"
+		category config
+		icon "mdi:gauge"
+		dp 111 string option {
+			map { raw "mmHg" value "mmHg" }
+			map { raw "hPa" value "hPa" }
+			map { raw "inHg" value "inHg" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 112 boolean option {
+			map { raw true value "celsius" }
+			map { raw false value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 117 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 117 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		name "Time mode"
+		category config
+		icon "mdi:clock-edit"
+		dp 119 boolean option {
+			map { raw false value "24h" }
+			map { raw true value "12h" }
+		}
+	}
+	entity switch {
+		name Date
+		category config
+		dp 120 boolean switch
+	}
+}

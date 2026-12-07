@@ -1,0 +1,53 @@
+# ecostrad_accentiq_heater: seatuya-device(5)
+model ecostrad_accentiq_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:67d73a5da8692928f4e4e41dcb76b33bf949a10b8d0f9271a54c06a4440dae81"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			range 0 450
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw false step 10 range 32 113 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 101 boolean temperature_unit {
+			map { raw true value "C" }
+			map { raw false value "F" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 10 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 boolean option {
+			map { raw true value "celsius" }
+			map { raw false value "fahrenheit" }
+		}
+	}
+}

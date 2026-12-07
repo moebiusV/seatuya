@@ -1,0 +1,37 @@
+# theodoor_oekoboiler_waterheater: seatuya-device(5)
+model theodoor_oekoboiler_waterheater {
+	name "Water heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fecbea1d8bd2d683e94cda070bd2b9a8ea13d995875597dd8d277ba7fcf68757"
+	product "1wcpbsyq2lczlf8q" {
+		manufacturer "Oekoboiler (Theodoor)"
+		model "RS Series"
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "jn_num" value "eco" }
+				condition { raw "heat_num" value "heat_pump" }
+				condition { raw "eheat_num" value "electric" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 75
+		}
+		dp 3 integer current_temperature
+		dp 4 string work_mode {
+			hidden
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+}

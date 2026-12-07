@@ -1,0 +1,84 @@
+# kogan_bladeless_fan: seatuya-device(5)
+model kogan_bladeless_fan {
+	name "Bladeless fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7d6b6c506daea3efe9a13d199560870017f38b52f853babd5e70bfe6a8b50829"
+	product kablfan1csa {
+		manufacturer Kogan
+		model KABLFAN1CSA
+	}
+	product kasblstfansa {
+		manufacturer Kogan
+		model KASBKSTFANSA
+	}
+	product jaefoofl9as5kevm {
+		manufacturer Cleverio
+		model AF-F100
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string speed {
+			map { raw "1" value 11 step 11 }
+			map { raw "2" value 22 step 11 }
+			map { raw "3" value 33 step 11 }
+			map { raw "4" value 44 step 11 }
+			map { raw "5" value 55 step 11 }
+			map { raw "6" value 66 step 11 }
+			map { raw "7" value 77 step 11 }
+			map { raw "8" value 88 step 11 }
+			map { raw "9" value 100 step 12 }
+		}
+		dp 3 string preset_mode {
+			map { raw "close" value "off" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fresh" value "fresh" }
+			map { raw "heavy" value "strong" }
+		}
+		dp 8 boolean oscillate
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 102 boolean switch {
+			optional
+			map { raw null redirect alternate }
+		}
+		dp 101 boolean alternate {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation timer
+		dp 11 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 12 integer sensor {
+			unit min
+			optional
+		}
+	}
+}

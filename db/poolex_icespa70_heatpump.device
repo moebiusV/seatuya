@@ -1,0 +1,348 @@
+# poolex_icespa70_heatpump: seatuya-device(5)
+model poolex_icespa70_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e3fe3d2d560d55a95b8139fbfbf1c1ea140e7b377f301d1ce58068b7c4cd0b69"
+	product trtfk7jrlez4hvxu {
+		manufacturer Poolex
+		model "SpaWer Ice Spa 70"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { constraint mode
+				condition { raw "0" value "heat_cool" }
+				condition { raw "1" value "cool" }
+				condition { raw "4" value "heat" }
+			}
+		}
+		dp 2 string mode
+		dp 4 integer temperature {
+			unit C
+			range 400 4000
+			map { scale 100 step 100 constraint mode
+				condition { raw "1" redirect temp_set_cold }
+				condition { raw "4" redirect temp_set_heat }
+			}
+		}
+		dp 16 integer current_temperature {
+			map { scale 100 }
+		}
+		dp 117 integer temp_set_heat {
+			hidden
+			range 1500 4000
+			map { scale 100 step 100 }
+		}
+		dp 118 integer temp_set_cold {
+			hidden
+			range 400 3500
+			map { scale 100 step 100 }
+		}
+		dp 129 integer temperature_target_distance {
+			optional
+			map { scale 100 }
+		}
+		dp 130 boolean water_pump_status {
+			optional
+		}
+		dp 131 boolean aux_heating {
+			optional
+		}
+		dp 132 integer ac_voltage {
+			optional
+			map { scale 100 }
+		}
+		dp 133 integer ac_current {
+			optional
+			map { scale 100 }
+		}
+		dp 134 integer bus_voltage {
+			optional
+			map { scale 100 }
+		}
+		dp 135 integer compressor_current {
+			optional
+			map { scale 100 }
+		}
+		dp 136 integer fan_current {
+			optional
+			map { scale 100 }
+		}
+		dp 137 integer ipm_temp {
+			optional
+			map { scale 100 }
+		}
+		dp 138 boolean four_way_valve {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 3 boolean lock
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 6 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name Defrost
+		translation anti_frost
+		dp 7 boolean switch
+	}
+	entity sensor {
+		name "Compressor duty cycle"
+		category diagnostic
+		dp 20 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Vent temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Outflow temperature"
+		class temperature
+		category diagnostic
+		dp 25 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 33 boolean sensor
+	}
+	entity switch {
+		name "Power down memory"
+		category config
+		icon "mdi:head-snowflake"
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Inlet temperature compensation"
+		class temperature_delta
+		category config
+		dp 102 integer value {
+			unit C
+			range -400 0
+			map { scale 100 step 100 }
+		}
+	}
+	entity select {
+		name "Auxiliary heating"
+		category config
+		icon "mdi:heating-coil"
+		dp 103 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "auto" }
+			map { raw "2" value "manual" }
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		icon "mdi:fan"
+		dp 104 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity number {
+		name "Auxiliary heating threshold"
+		class temperature
+		category config
+		icon "mdi:heating-coil"
+		dp 105 integer value {
+			unit C
+			range 2000 -2500
+			map { scale 100 step 100 }
+		}
+		dp 103 string available {
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Auxiliary heating hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:heating-coil"
+		dp 106 integer value {
+			unit C
+			range 100 500
+			map { scale 100 step 100 constraint mode
+				condition { raw "2" redirect manual }
+			}
+		}
+		dp 107 integer manual {
+			hidden
+			range 100 500
+			map { scale 100 step 100 }
+		}
+		dp 103 string mode {
+			hidden
+		}
+		dp 103 string available {
+			map { raw "0" value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Return air temperature"
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity select {
+		name "Circulation pump"
+		category config
+		icon "mdi:pump"
+		dp 109 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "auto" }
+			map { raw "2" value "manual" }
+		}
+	}
+	entity number {
+		name "Sampling interval"
+		category config
+		icon "mdi:pool-thermometer"
+		dp 110 integer value {
+			unit min
+			range 30 90
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Heating restart hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer"
+		dp 111 integer value {
+			unit C
+			range 0 1000
+			map { scale 100 step 100 }
+		}
+	}
+	entity number {
+		name "Heating stop hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer"
+		dp 112 integer value {
+			unit C
+			range 0 1000
+			map { scale 100 step 100 }
+		}
+	}
+	entity number {
+		name "Cooling restart hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer"
+		dp 113 integer value {
+			unit C
+			range 0 1000
+			map { scale 100 step 100 }
+		}
+	}
+	entity number {
+		name "Cooling stop hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer"
+		dp 114 integer value {
+			unit C
+			range 0 1000
+			map { scale 100 step 100 }
+		}
+	}
+	entity select {
+		name "Dry contact function"
+		category config
+		icon "mdi:solar-power-variant"
+		dp 115 boolean option {
+			map { raw false value "Disabled" }
+			map { raw true value "In Grid" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 116 string sensor {
+			optional
+			no-persist
+			map { raw null value false }
+			map { value true }
+		}
+		dp 116 string fault_code {
+			optional
+		}
+		dp 121 string history {
+			optional
+		}
+	}
+	entity sensor {
+		name "Main EEV"
+		category diagnostic
+		icon "mdi:valve"
+		dp 126 integer sensor {
+			unit pulse
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Aux EEV"
+		category diagnostic
+		icon "mdi:valve"
+		dp 127 integer sensor {
+			unit pulse
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Jet valve"
+		class opening
+		category diagnostic
+		dp 128 boolean sensor
+	}
+}

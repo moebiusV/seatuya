@@ -1,0 +1,66 @@
+# simple_lightdimmer: seatuya-device(5)
+model simple_lightdimmer {
+	name "Light dimmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7b4a594961a945cefa49054abd266948e286c875f659765820a025f7f8bc425a"
+	product v9aw2m4jafh08ahe {
+		model S1-B
+	}
+	product yv6mex3wufrtn0eo {
+		model Smart-Dim
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string work_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86399
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name Debug
+		category config
+		hidden
+		icon "mdi:bug"
+		dp 29 string value {
+			optional
+		}
+	}
+}

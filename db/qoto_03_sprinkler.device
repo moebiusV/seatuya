@@ -1,0 +1,44 @@
+# qoto_03_sprinkler: seatuya-device(5)
+model qoto_03_sprinkler {
+	name "Sprinkler controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:132b88f5b6b094d3a35ad014fade199ca43f28cb4ced89879f159337e949fa32"
+	entity valve {
+		class water
+		dp 102 integer valve {
+			map { step 5 }
+		}
+	}
+	entity sensor {
+		name Open
+		category diagnostic
+		icon "mdi:valve"
+		dp 103 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 104 integer sensor {
+			unit s
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 105 integer second {
+			range 0 86399
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 108 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 108 bitfield fault_code
+	}
+}

@@ -1,0 +1,115 @@
+# termoplaza_panel_heater: seatuya-device(5)
+model termoplaza_panel_heater {
+	name "Infrared panel heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eb7421c1e8f98a779f5b82ec11a587052c5138b4e53bee1d9cbc36b6fa52cc76"
+	product xlln3q6hczrp31df {
+		manufacturer TermoPlaza
+		model TermoPlaza900
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			optional
+			range 5 30
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			optional
+			map { raw "ECO" value "eco" }
+			map { raw "Comfort" value "comfort" }
+			map { raw "Night" value "sleep" }
+			map { raw "Off" value "none" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity sensor {
+		name "Surface status"
+		class enum
+		category diagnostic
+		translation status
+		dp 11 string sensor {
+			map { raw "heating" value "heating" }
+			map { raw "warm" value "warm" }
+			map { raw "cold" value "cold" }
+		}
+	}
+	entity sensor {
+		name "Duty cycle"
+		dp 12 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+	entity select {
+		name "Turbo mode timer"
+		category config
+		translation timer
+		dp 19 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "2h" }
+			map { raw "2" value "4h" }
+			map { raw "3" value "6h" }
+			map { raw "4" value "8h" }
+			map { raw "5" value "10h" }
+			map { raw "6" value "12h" }
+			map { raw "7" value "14h" }
+			map { raw "8" value "16h" }
+			map { raw "9" value "18h" }
+			map { raw "10" value "20h" }
+			map { raw "11" value "22h" }
+			map { raw "12" value "24h" }
+		}
+	}
+	entity switch {
+		name "Program mode"
+		category config
+		dp 110 boolean switch
+	}
+	entity select {
+		name "Brightness level"
+		category config
+		dp 112 string option {
+			map { raw "0" value "Low" }
+			map { raw "1" value "Average" }
+			map { raw "2" value "Above avg" }
+			map { raw "3" value "Comfort" }
+			map { raw "4" value "High" }
+		}
+	}
+	entity number {
+		name "Maximum surface temperature"
+		class temperature
+		category config
+		dp 113 integer value {
+			unit C
+			range 45 95
+		}
+	}
+	entity sensor {
+		name "Surface temperature"
+		class temperature
+		category diagnostic
+		dp 114 integer sensor {
+			unit C
+			class measurement
+			range -10 110
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 115 boolean button
+	}
+}

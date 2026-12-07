@@ -1,0 +1,367 @@
+# powerworld_pw58330_waterheater: seatuya-device(5)
+model powerworld_pw58330_waterheater {
+	name "Water heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:700624991ef286795aec2dcc4964e0b137b6cd664d4796f12c1cff4988040521"
+	product hd8ubtj2bz38vuak {
+		manufacturer ALMEVO
+		model HPHTXXXXXXXPW
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 6 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 108 integer current_temperature
+		dp 118 string parameter_group_1 {
+			optional
+		}
+		dp 119 string parameter_group_2 {
+			optional
+		}
+		dp 120 string parameter_group_3 {
+			optional
+		}
+		dp 121 string parameter_group_4 {
+			optional
+		}
+		dp 122 string parameter_group_5 {
+			optional
+		}
+		dp 123 string parameter_group_6 {
+			optional
+		}
+		dp 124 string parameter_group_7 {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation heat_pump_mode
+		dp 5 string option {
+			map { raw "wth" value "hotwater" }
+			map { raw "heat" value "heat" }
+			map { raw "cool" value "cool" }
+			map { raw "wth_heat" value "hotwater_heat" }
+			map { raw "wth_cool" value "hotwater_cool" }
+		}
+	}
+	entity climate {
+		translation heater
+		dp 2 string preset_mode {
+			map { raw "smart" value "comfort" }
+			map { raw "strong" value "boost" }
+			map { raw "mute" value "sleep" }
+		}
+		dp 5 string hvac_mode {
+			map { raw "wth" value "off" }
+			map { raw "heat" value "heat" hidden }
+			map { raw "cool" value "cool" hidden }
+			map { raw "wth_heat" value "heat" }
+			map { raw "wth_cool" value "cool" }
+		}
+		dp 6 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 103 integer current_temperature {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 6 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 101 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 102 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Air return temperature"
+		class temperature
+		category diagnostic
+		dp 105 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Outer coil temperature"
+		class temperature
+		category diagnostic
+		dp 106 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Cooling coil temperature"
+		class temperature
+		category diagnostic
+		dp 107 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Main EEV opening"
+		category diagnostic
+		dp 109 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Secondary EEV opening"
+		category diagnostic
+		dp 111 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor current"
+		class current
+		category diagnostic
+		dp 112 integer sensor {
+			unit A
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Heat sink temperature"
+		class temperature
+		category diagnostic
+		dp 113 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "DC bus voltage"
+		class voltage
+		category diagnostic
+		dp 114 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		dp 115 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan 1 speed"
+		category diagnostic
+		dp 116 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan 2 speed"
+		category diagnostic
+		dp 117 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 125 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Heating capacity"
+		class power
+		category diagnostic
+		hidden unavailable
+		dp 140 base64 sensor {
+			unit kW
+			optional
+			mask FFFFFFFF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+			map { scale 10 }
+		}
+		dp 140 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Current water flow rate"
+		class volume_flow_rate
+		category diagnostic
+		hidden unavailable
+		dp 140 base64 sensor {
+			unit "m³/h"
+			class measurement
+			optional
+			mask "00000000FFFFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			map { scale 100 }
+		}
+		dp 140 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Overall current"
+		class current
+		category diagnostic
+		hidden unavailable
+		dp 140 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000000000000000FFFFFFFF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			map { scale 10 }
+		}
+		dp 140 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Overall voltage"
+		class voltage
+		category diagnostic
+		hidden unavailable
+		dp 140 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask "000000000000000000000000FFFFFFFF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+		dp 140 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Overall power"
+		class power
+		category diagnostic
+		hidden unavailable
+		dp 140 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "00000000000000000000000000000000FFFFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+		dp 140 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Coefficient of performance"
+		category diagnostic
+		hidden unavailable
+		dp 140 base64 sensor {
+			class measurement
+			optional
+			mask "0000000000000000000000000000000000000000FFFFFFFF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			map { scale 10 }
+		}
+		dp 140 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Energy today"
+		class energy
+		category diagnostic
+		hidden unavailable
+		dp 140 base64 sensor {
+			unit kWh
+			class total_increasing
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+		dp 140 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

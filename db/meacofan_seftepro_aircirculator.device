@@ -1,0 +1,100 @@
+# meacofan_seftepro_aircirculator: seatuya-device(5)
+model meacofan_seftepro_aircirculator {
+	name "Air Circulator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b85ccd304e17374f15e3553512ab1b38bdd9d990d217f6216c7ea60bcd699a94"
+	product vuz30a7fxx9deob7 {
+		manufacturer MeacoFan
+		model "Sefte Pro"
+	}
+	product hf57kaednmtjbynq {
+		manufacturer MeacoFan
+		model "Sefte Pro"
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "Normal" value "normal" }
+			map { raw "sleep" value "sleep" }
+			map { raw "ECO" value "eco" }
+		}
+		dp 3 integer speed {
+			range 1 12
+		}
+		dp 102 boolean oscillate {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 15 boolean switch
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 13 boolean switch
+	}
+	entity select {
+		name "Horizontal swing"
+		category config
+		dp 7 string option {
+			map { raw "OFF" value "off" }
+			map { raw "30" value "30°" }
+			map { raw "75" value "75°" }
+			map { raw "120" value "120°" }
+		}
+	}
+	entity select {
+		name "Vertical swing"
+		category config
+		dp 6 string option {
+			map { raw "OFF" value "off" }
+			map { raw "20" value "20°" }
+			map { raw "30" value "30°" }
+			map { raw "60" value "60°" }
+		}
+	}
+	entity select {
+		name "Off timer"
+		category config
+		translation timer
+		dp 103 string option {
+			map { raw "00h" value "cancel" }
+			map { raw "01h" value "1h" }
+			map { raw "02h" value "2h" }
+			map { raw "03h" value "3h" }
+			map { raw "04h" value "4h" }
+			map { raw "05h" value "5h" }
+			map { raw "06h" value "6h" }
+			map { raw "07h" value "7h" }
+			map { raw "08h" value "8h" }
+			map { raw "09h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity select {
+		name "On timer"
+		category config
+		translation timer
+		dp 104 string option {
+			map { raw "00h" value "cancel" }
+			map { raw "01h" value "1h" }
+			map { raw "02h" value "2h" }
+			map { raw "03h" value "3h" }
+			map { raw "04h" value "4h" }
+			map { raw "05h" value "5h" }
+			map { raw "06h" value "6h" }
+			map { raw "07h" value "7h" }
+			map { raw "08h" value "8h" }
+			map { raw "09h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+}

@@ -1,0 +1,166 @@
+# cleanair_ca707_dehumidifier: seatuya-device(5)
+model cleanair_ca707_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fa1e172c9aaf0dae278af4e79062da0778904a663be8da6b88810f9138f94c6e"
+	product gynthidZEhTUCoMN {
+		manufacturer "Clean Air Optima"
+		model "CA-707 Smart"
+	}
+	product "8ouns2qnxozm1qqp" {
+		manufacturer "Clean Air Optima"
+		model "CA-707 Smart 2023 V2"
+	}
+	product g1xw9ns5vqu943uj {
+		manufacturer Breville
+		model LAD708
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 string mode {
+			map { raw "0" value "normal" }
+			map { raw "1" value "continuous" }
+			map { raw "2" value "laundry" }
+			map { raw "3" value "purify" }
+		}
+		dp 4 integer humidity {
+			range 30 80
+			map { step 5 }
+		}
+		dp 104 integer current_humidity
+	}
+	entity fan {
+		name Fan
+		dp 1 boolean switch
+		dp 6 string speed {
+			map { raw "1" value 33 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity switch {
+		translation ionizer
+		dp 5 boolean switch
+	}
+	entity switch {
+		translation sleep
+		dp 102 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation timer
+		hidden unavailable
+		dp 101 boolean switch {
+			optional
+		}
+		dp 101 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		translation timer
+		dp 12 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 11 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 8 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 105 boolean sensor {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 7 boolean lock {
+			optional
+		}
+		dp 7 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name Filter
+		class problem
+		hidden unavailable
+		dp 106 boolean sensor {
+			optional
+		}
+		dp 106 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class duration
+		translation filter_life
+		hidden unavailable
+		dp 107 integer sensor {
+			unit h
+			optional
+		}
+		dp 107 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

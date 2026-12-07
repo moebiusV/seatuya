@@ -1,0 +1,116 @@
+# loratap_zigbee_six_switch: seatuya-device(5)
+model loratap_zigbee_six_switch {
+	name "Multi button remote"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:da908d5ef2907214c7318376e70d5fe5544e6fe40a34c610dc7845959ee317c2"
+	product iszegwpd {
+		manufacturer LoraTap
+		model "Six gang Zigbee remote"
+	}
+	product famkxci2 {
+		model "QCSS600ZB 3 gang Zigbee remote"
+	}
+	product bi6lpsew {
+		model "QCSS600ZB 3 gang Zigbee remote"
+	}
+	product axpdxqgu {
+		manufacturer Moes
+		model "Zigbee single scene switch"
+	}
+	entity event {
+		name "Button 1"
+		class button
+		dp 1 string event {
+			optional
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 1 string multi_press_count {
+			optional
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Button 2"
+		class button
+		dp 2 string event {
+			optional
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 2 string multi_press_count {
+			optional
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Button 3"
+		class button
+		dp 3 string event {
+			optional
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 3 string multi_press_count {
+			optional
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Button 4"
+		class button
+		dp 4 string event {
+			optional
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 4 string multi_press_count {
+			optional
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Button 5"
+		class button
+		dp 5 string event {
+			optional
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 5 string multi_press_count {
+			optional
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Button 6"
+		class button
+		dp 6 string event {
+			optional
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 6 string multi_press_count {
+			optional
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 10 integer sensor {
+			unit "%"
+		}
+	}
+}

@@ -1,0 +1,435 @@
+# swc33v2_cbu_breaker: seatuya-device(5)
+model swc33v2_cbu_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:da563f0ee5d4b1fb4a4d200237c1f16d0db68ff1856190c7e4d7876664713379"
+	product zjblhee2cbl31twx {
+		model SWC33v2-CBU
+	}
+	entity switch {
+		translation breaker
+		icon "mdi:fuse"
+		dp 16 boolean switch
+	}
+	entity button {
+		name "Leakage test"
+		class restart
+		dp 21 boolean button
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			force
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			force
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			force
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Short circuit" }
+			map { raw 2 value "Surge" }
+			map { raw 4 value "Overload" }
+			map { raw 8 value "Leakage current" }
+			map { raw 16 value "High temperature" }
+			map { raw 32 value "Fire" }
+			map { raw 64 value "High power" }
+			map { raw 128 value "Self test" }
+			map { raw 256 value "Over current" }
+			map { raw 512 value "Unbalanced" }
+			map { raw 1024 value "Over voltage" }
+			map { raw 2048 value "Under voltage" }
+			map { raw 4096 value "Phase fault" }
+			map { raw 8192 value "Outage" }
+			map { raw 16384 value "Magnetism" }
+			map { raw 32768 value "Low credit" }
+			map { raw 65536 value "No balance" }
+			map { raw 131072 value "Phase Seq Error" }
+			map { raw 262144 value "Voltage Unbalance" }
+			map { raw 524288 value "Low current" }
+		}
+	}
+	entity switch {
+		name "Prepay alarm"
+		category config
+		icon "mdi:hand-coin"
+		dp 11 boolean switch
+	}
+	entity button {
+		name "Energy reset"
+		class restart
+		dp 12 boolean button
+	}
+	entity sensor {
+		name "Balance energy"
+		icon "mdi:home-lightning-bolt"
+		dp 13 integer sensor {
+			unit kWh
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Actual leakage"
+		class current
+		dp 15 integer sensor {
+			unit mA
+			class measurement
+			optional
+		}
+	}
+	entity switch {
+		name "Overload alarm"
+		category config
+		dp 17 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 17 base64 switch {
+			optional
+			force
+			mask "0000000000FF00000000000000000000"
+		}
+	}
+	entity number {
+		name "Overload threshold"
+		category config
+		dp 17 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 17 base64 value {
+			unit kW
+			optional
+			force
+			range 1 30
+			mask "00000000000000FF0000000000000000"
+		}
+	}
+	entity switch {
+		name "Leakage alarm"
+		category config
+		dp 17 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 17 base64 switch {
+			optional
+			force
+			mask "000000000000000000FF000000000000"
+		}
+	}
+	entity number {
+		name "Leakage threshold"
+		category config
+		dp 17 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 17 base64 value {
+			unit mA
+			optional
+			force
+			range 10 99
+			mask "00000000000000000000FFFF00000000"
+		}
+	}
+	entity switch {
+		name "Temperature alarm"
+		category config
+		dp 17 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 17 base64 switch {
+			optional
+			force
+			mask "00000000000000000000000000FF0000"
+		}
+	}
+	entity number {
+		name "Temperature threshold"
+		category config
+		dp 17 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 17 base64 value {
+			unit C
+			optional
+			force
+			range 10 85
+			mask "0000000000000000000000000000FFFF"
+		}
+	}
+	entity switch {
+		name "Overvoltage alarm"
+		category config
+		dp 18 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 18 base64 switch {
+			optional
+			force
+			mask "0000000000FF00000000000000000000"
+		}
+	}
+	entity number {
+		name "Overvoltage threshold"
+		category config
+		dp 18 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 18 base64 value {
+			unit V
+			optional
+			force
+			range 10 630
+			mask "000000000000FFFF0000000000000000"
+			map { scale 1 }
+		}
+	}
+	entity switch {
+		name "Undervoltage alarm"
+		category config
+		dp 18 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 18 base64 switch {
+			optional
+			force
+			mask "000000000000000000FF000000000000"
+		}
+	}
+	entity number {
+		name "Undervoltage threshold"
+		category config
+		dp 18 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 18 base64 value {
+			unit V
+			optional
+			force
+			range 120 300
+			mask "00000000000000000000FFFF00000000"
+		}
+	}
+	entity switch {
+		name "Insufficient balance alarm"
+		category config
+		dp 18 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 18 base64 switch {
+			optional
+			force
+			mask "00000000000000000000000000FF0000"
+		}
+	}
+	entity number {
+		name "Insufficient balance threshold"
+		category config
+		dp 18 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 18 base64 value {
+			unit kWh
+			optional
+			force
+			range 1 210
+			mask "0000000000000000000000000000FFFF"
+		}
+	}
+	entity switch {
+		name "Overcurrent alarm"
+		category config
+		dp 18 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 18 base64 switch {
+			optional
+			force
+			mask "00FF0000000000000000000000000000"
+		}
+	}
+	entity number {
+		name "Overcurrent threshold"
+		category config
+		dp 18 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 18 base64 value {
+			unit A
+			optional
+			force
+			range 1 80
+			mask "000000FF000000000000000000000000"
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		hidden
+		dp 101 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+}

@@ -1,0 +1,50 @@
+# stirling_fs140dc_fan: seatuya-device(5)
+model stirling_fs140dc_fan {
+	name "Pedestal fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7640f8984e948a2e1f6e40c09d8be5564975731912b821bc2fe1ece1972bfbb9"
+	product smhdmlhcphmigvse {
+		manufacturer Arlec
+		model APDC160WHA
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 3 integer speed {
+			range 1 15
+		}
+		dp 5 boolean oscillate
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "0_5" value "30m" }
+			map { raw "1_0" value "1h" }
+			map { raw "1_5" value "1h30m" }
+			map { raw "2_0" value "2h" }
+			map { raw "2_5" value "2h30m" }
+			map { raw "3_0" value "3h" }
+			map { raw "3_5" value "3h30m" }
+			map { raw "4_0" value "4h" }
+			map { raw "4_5" value "4h30m" }
+			map { raw "5_0" value "5h" }
+			map { raw "5_5" value "5h30m" }
+			map { raw "6_0" value "6h" }
+			map { raw "6_5" value "6h30m" }
+			map { raw "7_0" value "7h" }
+			map { raw "7_5" value "7h30m" }
+			map { raw "8_0" value "8h" }
+			map { raw "8_5" value "8h30m" }
+			map { raw "9_0" value "9h" }
+			map { raw "9_5" value "9h30m" }
+			map { raw "10_0" value "10h" }
+		}
+	}
+}

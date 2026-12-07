@@ -1,0 +1,135 @@
+# tv_backlights: seatuya-device(5)
+model tv_backlights {
+	name "TV sync backlights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:56043ba56eae3b7ef2cf9613948d520131859d75f674deab329252809c100f8d"
+	product gaobbrxqiblcng2p {
+		manufacturer Loginovo
+		model "Ambient TV sync light"
+	}
+	entity light {
+		translation backlight
+		dp 102 boolean switch
+		dp 104 integer brightness {
+			range 0 100
+			map { constraint video_mode
+				condition { raw "ambi_mode" redirect scene_brightness }
+				condition { raw "color_mode" redirect color_brightness }
+			}
+		}
+		dp 114 integer scene_brightness {
+			hidden
+			range 0 100
+		}
+		dp 112 integer color_brightness {
+			hidden
+			range 0 100
+		}
+		dp 111 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+		}
+		dp 101 string video_mode {
+			hidden
+		}
+		dp 101 string effect {
+			map { raw "video_mode" value "Video" }
+			map { raw "music_mode" value "Music" }
+			map { raw "film_mode" value "Wide film" }
+			map { raw "color_mode" value "Static color" }
+			map { raw "ambi_mode" value "Ambient scene" }
+		}
+	}
+	entity number {
+		name "Backlight intensity"
+		mode slider
+		icon "mdi:speedometer-medium"
+		dp 103 integer value {
+			range 1 3
+		}
+	}
+	entity select {
+		translation scene
+		dp 113 integer option {
+			map { raw 1 value "reading" }
+			map { raw 2 value "morning" }
+			map { raw 3 value "night" }
+			map { raw 4 value "Sky" icon "mdi:image-filter-drama-outline" }
+			map { raw 5 value "romantic" }
+			map { raw 6 value "Colorful" icon "mdi:palette" }
+			map { raw 7 value "Dreamy" icon "mdi:music-note" }
+			map { raw 8 value "Dynamic" icon "mdi:pulse" }
+			map { raw 9 value "Loop" icon "mdi:shimmer" }
+			map { raw 10 value "Gorgeous" icon "mdi:water-opacity" }
+			map { raw 11 value "Sunflower" icon "mdi:flower-outline" }
+			map { raw 12 value "Rainbow" icon "mdi:looks" }
+		}
+	}
+	entity sensor {
+		name "Video output"
+		category diagnostic
+		icon "mdi:information-outline"
+		dp 127 string sensor
+	}
+	entity sensor {
+		name "RGB sequence"
+		category diagnostic
+		icon "mdi:palette"
+		dp 125 string sensor
+	}
+	entity sensor {
+		name "RGB color"
+		category diagnostic
+		icon "mdi:palette"
+		dp 111 string sensor
+	}
+	entity sensor {
+		name "Sync TV power"
+		category diagnostic
+		icon "mdi:power"
+		dp 126 boolean sensor
+	}
+	entity sensor {
+		name "Color compensation"
+		category diagnostic
+		icon "mdi:palette"
+		dp 122 string sensor
+	}
+	entity sensor {
+		name "Cap height"
+		category diagnostic
+		icon "mdi:arrow-expand-vertical"
+		dp 118 integer sensor
+	}
+	entity sensor {
+		name "Cap width"
+		category diagnostic
+		icon "mdi:arrow-expand-horizontal"
+		dp 119 integer sensor
+	}
+	entity sensor {
+		name "Horizontal LED length"
+		class distance
+		category diagnostic
+		dp 116 integer sensor {
+			unit m
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Vertical LED length"
+		class distance
+		category diagnostic
+		dp 117 integer sensor {
+			unit m
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Frame delay"
+		category diagnostic
+		icon "mdi:speedometer-slow"
+		dp 120 integer sensor
+	}
+}

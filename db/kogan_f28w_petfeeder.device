@@ -1,0 +1,62 @@
+# kogan_f28w_petfeeder: seatuya-device(5)
+model kogan_f28w_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4297e9f9ecfe7863dd04b30df1df8201b6c66c64022572bac78461237a7cdb29"
+	product egvdv8xwknaelsul {
+		manufacturer Kogan
+		model F28W
+	}
+	entity number {
+		category config
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 10
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			optional
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 10 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 108 string value
+	}
+	entity event {
+		name "Feed record"
+		dp 112 string event {
+			optional
+			map { raw null value null }
+			map { value "fed" }
+		}
+		dp 112 string record {
+			optional
+		}
+	}
+}

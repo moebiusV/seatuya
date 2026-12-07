@@ -1,0 +1,219 @@
+# sensei_airconditioner: seatuya-device(5)
+model sensei_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7fffe802b081943a908062b7c143f1937e32600a3532b21a980ce6d965cef448"
+	product f3goccgfj6qino4c {
+		manufacturer Sensei
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "wet" value "dry" }
+				condition { raw "heat" value "heat" }
+				condition { raw "fan" value "fan_only" }
+				condition { raw null value "off" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			range 160 320
+			map { scale 10 step 10 constraint temperature_unit
+				condition { raw "f" range 600 900 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" }
+			}
+		}
+		dp 4 string mode {
+			optional
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "mute" value "quiet" }
+			map { raw "low" value "low" }
+			map { raw "low_mid" value "medlow" }
+			map { raw "mid" value "medium" }
+			map { raw "mid_high" value "medhigh" }
+			map { raw "high" value "high" }
+			map { raw "turbo" value "strong" }
+		}
+		dp 8 boolean preset_mode {
+			optional
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 15 string swing_mode {
+			map { raw "un_down" value "vertical" }
+			map { raw "left_right" value "horizontal" }
+			map { raw "all" value "both" }
+			map { raw "off" value "off" }
+		}
+		dp 105 string temperature_unit {
+			optional
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 112 string model
+		dp 114 string current_mode {
+			optional
+		}
+	}
+	entity switch {
+		name Wet
+		icon "mdi:hvac"
+		dp 9 boolean switch
+	}
+	entity switch {
+		name "Emergency heat"
+		icon "mdi:fire"
+		dp 12 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 13 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 21 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 22 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Usage counter"
+		category diagnostic
+		icon "mdi:counter"
+		dp 101 integer sensor
+	}
+	entity sensor {
+		name "Total time"
+		class duration
+		category diagnostic
+		icon "mdi:timer"
+		dp 102 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name Electricity
+		category diagnostic
+		icon "mdi:check-circle"
+		dp 103 integer sensor {
+			unit kWh
+			map { scale 10 }
+		}
+		dp 104 integer report_number {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 105 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name Horizontal
+		category config
+		icon "mdi:arrow-left-right"
+		dp 106 string option {
+			map { raw "off" value "Off" }
+			map { raw "same" value "Focus" }
+			map { raw "opposite" value "Diffuse" }
+		}
+	}
+	entity select {
+		name Vertical
+		category config
+		icon "mdi:arrow-up-down"
+		dp 107 string option {
+			map { raw "off" value "Off" }
+			map { raw "15" value "Swing" }
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+		}
+	}
+	entity switch {
+		name "Swing 3d"
+		category config
+		icon "mdi:arrow-all"
+		dp 108 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 109 boolean switch
+	}
+	entity switch {
+		translation uv_sterilization
+		dp 110 boolean switch
+	}
+	entity switch {
+		translation ionizer
+		dp 111 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		icon "mdi:check-circle-outline"
+		dp 20 bitfield sensor {
+			map { raw 0 value true constraint fault_code2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 113 bitfield fault_code2
+	}
+	entity switch {
+		translation anti_frost
+		dp 115 boolean switch
+	}
+}

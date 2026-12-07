@@ -1,0 +1,122 @@
+# parkside_plgs2012a1_smart_charger: seatuya-device(5)
+model parkside_plgs2012a1_smart_charger {
+	name "Battery charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e3596594f09bad8f0308e6b7079deb53df4bf84f2d77ceaf73074daa9bfa2021"
+	product h6pglenun37dzsgo {
+		manufacturer Parkside
+		model PLGS2012A1
+	}
+	entity switch {
+		icon "mdi:ev-station"
+		dp 1 boolean switch {
+			optional
+		}
+		dp 2 string model
+	}
+	entity number {
+		name "Charge current"
+		class current
+		category config
+		icon "mdi:current-dc"
+		dp 3 integer value {
+			unit A
+			range 0 30000
+			map { scale 1000 step 100 }
+		}
+	}
+	entity number {
+		name "Charge voltage"
+		class voltage
+		category config
+		icon "mdi:battery-charging"
+		dp 4 integer value {
+			unit V
+			range 0 25000
+			map { scale 1000 step 100 }
+		}
+	}
+	entity switch {
+		name Storage
+		category config
+		dp 8 boolean switch {
+			map { raw true icon "mdi:battery-60" }
+			map { raw false icon "mdi:battery" }
+		}
+	}
+	entity switch {
+		name "Temperature limiter"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 9 boolean switch
+	}
+	entity sensor {
+		class battery
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 6 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Max temperature count"
+		category diagnostic
+		icon "mdi:thermometer-plus"
+		dp 10 integer sensor
+	}
+	entity select {
+		name "Charge type"
+		category config
+		icon "mdi:battery-unknown"
+		dp 7 string option {
+			map { raw "ECO" value "Eco" }
+			map { raw "quick" value "Performance" }
+			map { raw "standard" value "Balanced" }
+			map { raw "individual" value "Expert" }
+		}
+	}
+	entity sensor {
+		name "Max current"
+		class current
+		category diagnostic
+		dp 101 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 102 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		name "Almost charged"
+		category diagnostic
+		icon "mdi:battery-charging-90"
+		dp 103 boolean sensor
+	}
+	entity binary_sensor {
+		name "Fully charged"
+		category diagnostic
+		icon "mdi:battery-charging-100"
+		dp 104 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+}

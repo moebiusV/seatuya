@@ -1,0 +1,162 @@
+# nivian_nvs_a6wg_alarm: seatuya-device(5)
+model nivian_nvs_a6wg_alarm {
+	name "Alarm system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c490264a5662c7f2809dbe7f349ece260521abca8e24294c7cbe5a245714a634"
+	product p3sdak6d9jznh14x {
+		manufacturer Nivian
+		model NVS-A6WG
+	}
+	product mrwxwgtnpnemqwa1 {
+		manufacturer Curv
+		model CURV-ALR01
+	}
+	entity alarm_control_panel {
+		name Alarm
+		dp 101 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "armed" value "armed_away" }
+			map { raw "home" value "armed_home" }
+		}
+		dp 125 string info {
+			sensitive
+		}
+	}
+	entity sensor {
+		name "GSM status"
+		category diagnostic
+		dp 102 string sensor
+	}
+	entity select {
+		category config
+		translation language
+		dp 103 string option {
+			map { raw "English" value "english" }
+			map { raw "French" value "french" }
+			map { raw "Italian" value "italian" }
+			map { raw "German" value "german" }
+			map { raw "Spanish" value "spanish" }
+			map { raw "Danish" value "danish" }
+			map { raw "Dutch" value "dutch" }
+			map { raw "Portuguese" value "portuguese" }
+		}
+	}
+	entity sensor {
+		name "DC status"
+		category diagnostic
+		dp 104 string sensor
+	}
+	entity sensor {
+		class battery
+		dp 105 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		dp 106 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		dp 107 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity number {
+		name "Alarm duration"
+		class duration
+		category config
+		dp 108 integer value {
+			unit min
+			range 1 9
+		}
+	}
+	entity number {
+		name "Call ring count"
+		category config
+		dp 109 integer value {
+			range 1 9
+		}
+	}
+	entity number {
+		name "Call cycle count"
+		category config
+		dp 110 integer value {
+			range 1 9
+		}
+	}
+	entity switch {
+		name GSM
+		category config
+		dp 112 boolean switch
+	}
+	entity switch {
+		name "SMS/call remote control"
+		category config
+		dp 113 boolean switch
+	}
+	entity switch {
+		name "Arm SMS notification"
+		category config
+		dp 114 boolean switch
+	}
+	entity switch {
+		name "Disarm SMS notification"
+		category config
+		dp 115 boolean switch
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 116 boolean switch
+	}
+	entity switch {
+		name "Exit delay tone"
+		category config
+		dp 117 boolean switch
+	}
+	entity switch {
+		name "Entry delay tone"
+		category config
+		dp 118 boolean switch
+	}
+	entity switch {
+		name "Arm/disarm tone"
+		category config
+		dp 119 boolean switch
+	}
+	entity switch {
+		name "Inside siren"
+		category config
+		dp 120 boolean switch
+	}
+	entity switch {
+		name "Inside siren sound"
+		category config
+		dp 111 string switch {
+			map { raw "OFF" value false }
+			map { raw "ON" value true }
+		}
+	}
+	entity switch {
+		name "Wireless siren"
+		category config
+		dp 121 boolean switch
+	}
+	entity text {
+		name Password
+		category config
+		dp 122 string value {
+			hidden
+			sensitive
+		}
+	}
+}

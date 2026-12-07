@@ -1,0 +1,67 @@
+# costway_portable_ac: seatuya-device(5)
+model costway_portable_ac {
+	name "Portable air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f724d8f48f25e2e53397a49c800f26ede3dd343e2d0a2e88b2b44e65ebe8022d"
+	product "86sjxqebxymrjt3z" {
+		manufacturer Costway
+	}
+	product av6ejal3j9epuw3e {
+		manufacturer Hantech
+		model "9000 BTU"
+	}
+	product asgmtdjvhragxx24 {
+		manufacturer Costway
+		model FP10351GB-WH
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "wet" value "dry" }
+				condition { raw "hot" value "heat" available heat_supported }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 30
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "high" value "high" }
+		}
+		dp 107 integer temp_set_f {
+			hidden
+		}
+		dp 108 integer temp_cur_f {
+			optional
+			hidden
+		}
+		dp 109 bitfield feature_flags
+		dp 109 bitfield heat_supported {
+			hidden
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 103 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+}

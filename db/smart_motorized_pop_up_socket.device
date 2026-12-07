@@ -1,0 +1,66 @@
+# smart_motorized_pop_up_socket: seatuya-device(5)
+model smart_motorized_pop_up_socket {
+	name "Popup socket"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:34a99543b3e5a9d84af101344127557f63fac3e1efd6149da3b42d85c8a8e389"
+	product hfeuatvaoedf2mqo
+	entity light {
+		category config
+		translation backlight
+		dp 1 string brightness {
+			map { raw "S3" value 0 }
+			map { raw "S1" value 153 }
+			map { raw "OFF" value 51 }
+			map { raw "S2" value 255 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 3 string lock {
+			map { raw "start" value false }
+			map { raw "off" value true }
+		}
+	}
+	entity switch {
+		name "Enable outlets"
+		category config
+		icon "mdi:lightning-bolt"
+		dp 7 boolean switch
+	}
+	entity cover {
+		class shutter
+		dp 6 string control {
+			map { raw "open" value "open" }
+			map { value "close" redirect close_redirection }
+		}
+		dp 8 string close_redirection {
+			hidden
+			map { raw "open" value "close" }
+		}
+		dp 101 string action {
+			map { raw "a2" value "closed" }
+			map { raw "a4" value "opening" }
+			map { raw "a6" value "opened" }
+			map { raw "a7" value "closing" }
+			map { raw "a9" value "closed" }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 101 string sensor {
+			readonly
+			map { raw null value null }
+			map { raw "a1" value "a1" }
+			map { raw "a2" value "Child lock disabled" }
+			map { raw "a3" value "Child lock enabled" }
+			map { raw "a4" value "Opening" }
+			map { raw "a5" value "Opening Interrupted" }
+			map { raw "a6" value "Opened" }
+			map { raw "a7" value "Closing" }
+			map { raw "as8" value "Closing Interrupted" }
+			map { raw "a9" value "Closed" }
+		}
+	}
+}

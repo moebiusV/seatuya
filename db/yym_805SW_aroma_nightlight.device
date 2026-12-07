@@ -1,0 +1,75 @@
+# yym_805SW_aroma_nightlight: seatuya-device(5)
+model yym_805SW_aroma_nightlight {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:30c32511be953b20674d8719a0b7b6a2ccc4d6691aab8504f8053704c40bc041"
+	product c0nh3LmEk0NDebrq {
+		model YYM-805SW
+	}
+	product kgczidn0awas0prr {
+		manufacturer Tellur
+	}
+	product yau6o02wsipbegnm {
+		manufacturer BelleLife
+		model Delixing
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 1 boolean switch
+		dp 2 string speed {
+			map {
+				condition { raw ["large" "small"]
+					map { raw "large" value 100 }
+					map { raw "small" value 50 }
+				}
+				condition { raw ["high" "low"]
+					map { raw "high" value 100 }
+					map { raw "low" value 50 }
+				}
+			}
+		}
+	}
+	entity light {
+		translation nightlight
+		dp 5 boolean switch
+		dp 6 string color_mode {
+			map { raw "colour" value "hs" }
+			map { raw "colourful1" value "Colorful" }
+		}
+		dp 8 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 3 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "3" value "3h" }
+			map { raw "6" value "6h" }
+		}
+		dp 4 integer remaining {
+			optional
+			range 0 360
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code {
+			optional
+		}
+	}
+}

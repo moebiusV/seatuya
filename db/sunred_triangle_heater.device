@@ -1,0 +1,71 @@
+# sunred_triangle_heater: seatuya-device(5)
+model sunred_triangle_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a20da1c96acdbadf2114332e762bf6d25fdd7f2d085e4e1e236756d991b90648"
+	product f2sycol9awtabrsp {
+		manufacturer Sunred
+		model "Smart Triangle Dark Wall"
+		model-id ZHQ2582
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 3 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		name Level
+		category config
+		dp 5 string value {
+			range 0 9
+			map { raw "0" value 0 }
+			map { raw "1" value 1 }
+			map { raw "2" value 2 }
+			map { raw "3" value 3 }
+			map { raw "4" value 4 }
+			map { raw "5" value 5 }
+			map { raw "6" value 6 }
+			map { raw "7" value 7 }
+			map { raw "8" value 8 }
+			map { raw "9" value 9 }
+		}
+	}
+	entity select {
+		class duration
+		category config
+		translation timer
+		dp 11 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+}

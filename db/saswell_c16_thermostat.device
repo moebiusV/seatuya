@@ -1,0 +1,175 @@
+# saswell_c16_thermostat: seatuya-device(5)
+model saswell_c16_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:11756dfec0e80b4665cb2dc05e6dfed50570a8c7dc67b98d343df50a02e500dd"
+	legacy thermoval_tvt40_thermostat
+	product jIRwsT5yLPJO41Po {
+		manufacturer "Thermoval / Saswell"
+		model "TVT 40 / C16"
+	}
+	entity climate {
+		translation-only thermostat
+		dp 2 integer temperature {
+			unit C
+			range 50 400
+			map { scale 10 step 5 }
+		}
+		dp 3 string preset_mode {
+			map { raw "Smart" value "program" }
+			map { raw "Anti_frozen" value "away" }
+			map { raw "Manual" value "manual" }
+		}
+		dp 5 integer current_temperature {
+			map { scale 10 constraint sensor_select
+				condition { raw "0" redirect floor_temperature }
+			}
+		}
+		dp 6 integer floor_temp_limit {
+			map { scale 10 }
+		}
+		dp 7 boolean installation {
+			map { raw true value "Office" }
+			map { raw false value "Home" }
+		}
+		dp 8 integer floor_temperature {
+			hidden
+			map { scale 10 }
+		}
+		dp 9 boolean hvac_mode {
+			readonly
+			map { raw false value "heat" }
+			map { raw true value "cool" }
+		}
+		dp 10 boolean adaptive
+		dp 12 string schedule
+		dp 14 string sensor_select {
+			hidden
+		}
+		dp 24 string hvac_action {
+			map { raw "Standby" value "idle" }
+			map { raw "Heating" value "heating" }
+			map { raw "Cooling" value "cooling" }
+		}
+		dp 26 integer antifreeze_settings {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 4 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 4 bitfield fault_code
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 11 boolean lock
+	}
+	entity number {
+		name "Floor temperature limit"
+		class temperature
+		category config
+		icon "mdi:thermometer-alert"
+		dp 6 integer value {
+			unit C
+			range 200 500
+			map { scale 10 step 5 }
+		}
+	}
+	entity select {
+		name Installation
+		category config
+		dp 7 boolean option {
+			map { raw true value "Office" icon "mdi:office-building-marker" }
+			map { raw false value "Home" icon "mdi:home-map-marker" }
+		}
+	}
+	entity sensor {
+		name "Floor temperature"
+		class temperature
+		category diagnostic
+		dp 8 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name Adaptive
+		category config
+		icon "mdi:school"
+		dp 10 boolean switch
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 12 string option {
+			map { raw "5_1_1" value "Weekdays+Sat+Sun" }
+			map { raw "7" value "Daily" }
+		}
+	}
+	entity select {
+		name "Sensor select"
+		category config
+		icon "mdi:home-thermometer"
+		dp 14 string option {
+			map { raw "0" value "Floor sensor" }
+			map { raw "1" value "Room sensor" }
+			map { raw "2" value "Room sensor with floor sensor limit" }
+			map { raw "3" value "External room sensor" }
+			map { raw "4" value "External room sensor with floor sensor limit" }
+		}
+	}
+	entity number {
+		name "Room temperature calibration"
+		category config
+		icon "mdi:thermometer-check"
+		dp 15 integer value {
+			unit C
+			range -50 50
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Floor temperature calibration"
+		category config
+		icon "mdi:thermometer-check"
+		dp 17 integer value {
+			unit C
+			range -50 50
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Power rating"
+		class power
+		category config
+		icon "mdi:signal"
+		dp 22 integer value {
+			unit W
+			range 0 3500
+		}
+	}
+	entity sensor {
+		name "Power consumption duration"
+		category diagnostic
+		icon "mdi:clock"
+		dp 23 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 21 boolean button {
+			optional
+		}
+	}
+}

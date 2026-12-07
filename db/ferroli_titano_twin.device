@@ -1,0 +1,75 @@
+# ferroli_titano_twin: seatuya-device(5)
+model ferroli_titano_twin {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:da742d87303e98dd835b858e5145905a76d3de5a0076ab413c19e890e073349b"
+	product lci0ebsz7ftaruaf {
+		manufacturer Ferroli
+		model "Titano Twin"
+		model-id "DT EWH"
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "manual" value "electric" }
+				condition { raw "eco" value "eco" }
+			}
+		}
+		dp 2 string work_mode {
+			hidden
+		}
+		dp 9 integer temperature {
+			unit C
+			range 40 80
+			map { step 5 }
+		}
+		dp 10 integer current_temperature
+	}
+	entity switch {
+		name Anti-legionella
+		category config
+		dp 4 boolean switch {
+			map { raw true icon "mdi:shield-cross-outline" }
+			map { raw false icon "mdi:shield-remove-outline" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 101 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 101 bitfield fault_code
+		dp 101 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "E2 Operating without water" }
+			map { raw 2 value "E3 NTC temperature sensor" }
+			map { raw 4 value "E4 Water overheating" }
+			map { raw 16 value "E6 clock RTC failure" }
+		}
+	}
+	entity binary_sensor {
+		name "Heating status"
+		class running
+		category diagnostic
+		dp 102 string sensor {
+			map { raw "Heating" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 103 boolean sensor
+	}
+	entity sensor {
+		name "Target temperature"
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			unit C
+		}
+	}
+}

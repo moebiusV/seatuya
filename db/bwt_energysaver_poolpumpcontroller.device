@@ -1,0 +1,193 @@
+# bwt_energysaver_poolpumpcontroller: seatuya-device(5)
+model bwt_energysaver_poolpumpcontroller {
+	name "Energy saver"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:118fbd7c53a93539abfed9780ca55b62c7aaf4b2c1429496e9586385ad061bc0"
+	product ky6frnbgpz0s33sp {
+		manufacturer CF
+		model VS
+	}
+	entity switch {
+		name "Pool pump"
+		dp 1 boolean switch
+	}
+	entity select {
+		translation mode
+		dp 4 string option {
+			map { raw "day" value "day" }
+			map { raw "night" value "night" }
+			map { raw "backwash" value "backwash" }
+		}
+	}
+	entity sensor {
+		class power
+		dp 12 integer sensor {
+			unit W
+		}
+	}
+	entity number {
+		name "Boost time"
+		class duration
+		dp 101 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity number {
+		name "Night speed"
+		dp 102 integer value {
+			range 1200 1650
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Day speed"
+		dp 103 integer value {
+			range 1700 2400
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Backwash speed"
+		dp 104 integer value {
+			range 2450 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Program 1 speed"
+		dp 105 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Program 2 speed"
+		dp 106 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Program 3 speed"
+		dp 107 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Program 4 speed"
+		dp 108 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Minimum speed"
+		dp 109 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Di2 speed"
+		dp 110 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Di3 speed"
+		dp 111 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Di4 speed"
+		dp 112 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Startup speed"
+		dp 113 integer value {
+			range 1200 2900
+			map { step 50 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+		dp 114 integer fault_code_2
+		dp 115 string unknown_115
+	}
+	entity binary_sensor {
+		class safety
+		dp 116 boolean sensor
+	}
+	entity switch {
+		name "Program 1 enable"
+		dp 133 boolean switch
+	}
+	entity time {
+		name "Program 1 start"
+		dp 117 integer hour
+		dp 118 integer minute
+	}
+	entity time {
+		name "Program 1 end"
+		dp 119 integer hour
+		dp 120 integer minute
+	}
+	entity switch {
+		name "Program 2 enable"
+		dp 134 boolean switch
+	}
+	entity time {
+		name "Program 2 start"
+		dp 121 integer hour
+		dp 122 integer minute
+	}
+	entity time {
+		name "Program 2 end"
+		dp 123 integer hour
+		dp 124 integer minute
+	}
+	entity switch {
+		name "Program 3 enable"
+		dp 135 boolean switch
+	}
+	entity time {
+		name "Program 3 start"
+		dp 125 integer hour
+		dp 126 integer minute
+	}
+	entity time {
+		name "Program 3 end"
+		dp 127 integer hour
+		dp 128 integer minute
+	}
+	entity switch {
+		name "Program 4 enable"
+		dp 136 boolean switch
+	}
+	entity time {
+		name "Program 4 start"
+		dp 129 integer hour
+		dp 130 integer minute
+	}
+	entity time {
+		name "Program 4 end"
+		dp 131 integer hour
+		dp 132 integer minute
+	}
+}

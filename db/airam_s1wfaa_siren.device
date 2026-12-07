@@ -1,0 +1,28 @@
+# airam_s1wfaa_siren: seatuya-device(5)
+model airam_s1wfaa_siren {
+	name Siren
+	origin tuya-local "2026.11.2"
+	checksum "sha256:826f2239bf73913be9638978c39a688ad34937d66e036785aad53f2f1524eef6"
+	product h2hhafbfuczgcibk {
+		manufacturer Airam
+		model S1WFAA
+	}
+	entity siren {
+		dp 1 string tone {
+			map { raw "light" value "Light" }
+			map { raw "voice" value "Siren" }
+			map { raw "light_voice" value "Light and siren" }
+			map { raw "mute" value "Silent" }
+		}
+		dp 5 string volume_level {
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.33 }
+			map { raw "middle" value 0.66 }
+			map { raw "high" value 1.0 }
+		}
+		dp 7 integer duration {
+			range 1 30
+		}
+		dp 13 boolean switch
+	}
+}

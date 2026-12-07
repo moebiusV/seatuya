@@ -1,0 +1,87 @@
+# arknoah_aquarium_lights: seatuya-device(5)
+model arknoah_aquarium_lights {
+	name "Aquarium lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:760a3dda71412591cd3a6d48d0a62b53c8e900e00cbe9cd4a57b15f0cf599499"
+	product h5knkuawivfnolpu {
+		manufacturer Arknoah
+		model "165W 3 channel"
+	}
+	entity switch {
+		category config
+		dp 20 boolean switch
+	}
+	entity light {
+		name Blue
+		dp 21 string effect {
+			map { raw "music" value "Music" }
+			map { raw "rhythm" value "Rhythm" }
+			map { raw "DIY" value "Custom" }
+			map { raw "schedule" value "Scheduled" }
+		}
+		dp 101 integer brightness {
+			range 0 1000
+		}
+	}
+	entity light {
+		name White
+		dp 102 integer brightness {
+			range 0 1000
+		}
+	}
+	entity light {
+		name Moonlight
+		dp 103 integer brightness {
+			range 0 1000
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 hex value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:power-standby"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity text {
+		name "Rhythm pattern"
+		category config
+		hidden
+		icon "mdi:music-note-plus"
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Custom
+		category config
+		hidden
+		icon "mdi:cog"
+		dp 108 hex value {
+			optional
+		}
+	}
+}

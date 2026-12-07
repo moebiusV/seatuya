@@ -1,0 +1,341 @@
+# turbro_75000btu_poolheatpump: seatuya-device(5)
+model turbro_75000btu_poolheatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8a0f6d83a5f0e7e3887b54705faba09f2ea21efae34fe6789aafcc4290829b20"
+	product cbnlx1l9nyal6vk4 {
+		manufacturer Turbro
+		model "75000 btu"
+	}
+	product cbnlx1l9nyal6vk4 {
+		manufacturer Aquaviva
+		model "Model 12 ON/OFF"
+		model-id AVM-ON12RW
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "Cool_mode" value "cool" }
+				condition { raw "Heat_mode" value "heat" }
+				condition { raw "Auto_mode" value "heat_cool" }
+				condition { raw null redirect mode_as_hvac hidden }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "Auto" value "auto" available preset_available }
+			map { raw "Heating_Smart" value "smart_heat" available preset_available }
+			map { raw "Heating_Powerful" value "quick_heat" available preset_available }
+			map { raw "Heating_Silent" value "quiet_heat" available preset_available }
+			map { raw "Cooling_Smart" value "smart_cool" available preset_available }
+			map { raw "Cooling_Powerful" value "quick_cool" available preset_available }
+			map { raw "Cooling_Silent" value "quiet_cool" available preset_available }
+		}
+		dp 2 string mode_as_hvac {
+			map { raw "Auto" value "heat_cool" }
+			map { raw "Heating_Smart" value "heat" }
+			map { raw "Heating_Powerful" value "heat" hidden }
+			map { raw "Heating_Silent" value "heat" hidden }
+			map { raw "Cooling_Smart" value "cool" }
+			map { raw "Cooling_Powerful" value "cool" hidden }
+			map { raw "Cooling_Silent" value "cool" hidden }
+		}
+		dp 5 string work_mode {
+			optional
+			hidden
+		}
+		dp 6 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 16 integer current_temperature {
+			optional
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 17 string hvac_action {
+			map { raw "Running" value "heating" constraint preset_mode
+				condition { raw ["Cooling_Powerful" "Cooling_Smart" "Cooling_Silent"] value "cooling" }
+				condition { raw "Auto" redirect work_mode_action }
+				condition { raw null redirect work_mode_action }
+			}
+			map { raw "Defrosting" value "defrosting" }
+			map { raw "Standby" value "idle" }
+			map { value null }
+		}
+		dp 5 string work_mode_action {
+			map { raw "Cool_mode" value "cooling" }
+			map { raw "Heat_mode" value "heating" }
+			map { value null }
+		}
+		dp 35 integer temp_current_f {
+			optional
+			hidden
+			map { scale 10 }
+		}
+		dp 101 integer temperature {
+			optional
+			range 46 400
+			map { constraint preset_mode
+				condition { raw ["Heating_Powerful" "Heating_Smart" "Heating_Silent"] redirect set_heating_temp }
+				condition { raw ["Cooling_Powerful" "Cooling_Smart" "Cooling_Silent"] redirect set_cold_temp }
+				condition { raw "Auto" redirect set_auto_temp }
+				condition { raw null redirect set_auto_temp }
+			}
+		}
+		dp 101 integer set_heating_temp {
+			optional
+			map { constraint temperature_unit
+				condition { raw "f" redirect set_heating_temp_f }
+				condition { raw "c" scale 10 step 10 }
+			}
+		}
+		dp 102 integer set_cold_temp {
+			optional
+			map { constraint temperature_unit
+				condition { raw "f" redirect set_cold_temp_f }
+				condition { raw "c" scale 10 step 10 }
+			}
+		}
+		dp 104 integer set_auto_temp {
+			optional
+			map { constraint work_mode
+				condition { raw null redirect set_real_auto_temp }
+				condition { raw "Auto_mode" redirect set_real_auto_temp }
+				condition { raw "Cool_mode" redirect set_cold_temp }
+				condition { raw "Heat_mode" redirect set_heating_temp }
+			}
+		}
+		dp 104 integer set_real_auto_temp {
+			optional
+			map { constraint temperature_unit
+				condition { raw "f" redirect set_auto_temp_f }
+				condition { raw "c" scale 10 step 10 }
+			}
+		}
+		dp 105 integer set_heating_temp_f {
+			optional
+		}
+		dp 106 integer set_cold_temp_f {
+			optional
+		}
+		dp 108 integer set_auto_temp_f {
+			optional
+		}
+		dp 109 integer unit_type {
+			map { raw 0 value "presetless" }
+			map { raw 1 value "hvac_modeless" }
+		}
+		dp 109 integer preset_available {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 5 string min_temperature {
+			optional
+			map { raw "Heat_mode" value 15 constraint temperature_unit
+				condition { raw "f" value 59 }
+			}
+			map { raw null redirect min_temp_from_preset }
+			map { value 8 constraint temperature_unit
+				condition { raw "f" value 46 }
+			}
+		}
+		dp 5 string max_temperature {
+			optional
+			map { raw "Cool_mode" value 28 constraint temperature_unit
+				condition { raw "f" value 82 }
+			}
+			map { raw null redirect max_temp_from_preset }
+			map { value 40 constraint temperature_unit
+				condition { raw "f" value 104 }
+			}
+		}
+		dp 6 string min_temp_from_preset {
+			map { raw "f" value 46 constraint preset_mode
+				condition { raw ["Heating_Smart" "Heating_Powerful" "Heating_Silent"] value 59 }
+			}
+			map { value 8 constraint preset_mode
+				condition { raw ["Heating_Smart" "Heating_Powerful" "Heating_Silent"] value 15 }
+			}
+		}
+		dp 6 string max_temp_from_preset {
+			map { raw "f" value 104 constraint preset_mode
+				condition { raw ["Cooling_Smart" "Cooling_Powerful" "Cooling_Silent"] value 82 }
+			}
+			map { value 40 constraint preset_mode
+				condition { raw ["Cooling_Smart" "Cooling_Powerful" "Cooling_Silent"] value 28 }
+			}
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 6 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+		dp 103 bitfield new_fault_01
+		dp 107 bitfield new_fault_02
+		dp 110 bitfield new_driver_fault_01
+		dp 111 bitfield new_driver_fault_02
+		dp 118 bitfield fault_code_2
+		dp 119 bitfield fault_code_3
+		dp 120 bitfield driver_fault
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			class measurement
+			optional
+			map { scale 10 constraint unit
+				condition { raw "f" redirect sensor_f }
+			}
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 41 integer sensor_f {
+			optional
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			class measurement
+			optional
+			map { scale 10 constraint unit
+				condition { raw "f" redirect sensor_f }
+			}
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 39 integer sensor_f {
+			optional
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 25 integer sensor {
+			class measurement
+			optional
+			map { scale 10 constraint unit
+				condition { raw "f" redirect sensor_f }
+			}
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 40 integer sensor_f {
+			optional
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation ambient_temperature
+		dp 26 integer sensor {
+			class measurement
+			optional
+			map { scale 10 constraint unit
+				condition { raw "f" redirect sensor_f }
+			}
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 38 integer sensor_f {
+			optional
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		hidden unavailable
+		dp 117 string option {
+			map { raw "Silent" value "Silent" }
+			map { raw "Smart" value "Smart" }
+			map { raw "Powerful" value "Powerful" }
+		}
+		dp 109 integer available {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Return temperature"
+		class temperature
+		category diagnostic
+		dp 121 integer sensor {
+			class measurement
+			optional
+			map { scale 10 constraint unit
+				condition { raw "f" redirect sensor_f }
+			}
+		}
+		dp 122 integer sensor_f {
+			optional
+			map { scale 10 }
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Cooling coil temperature"
+		class temperature
+		category diagnostic
+		dp 123 integer sensor {
+			class measurement
+			map { scale 10 constraint unit
+				condition { raw "f" redirect sensor_f }
+			}
+		}
+		dp 124 integer sensor_f {
+			optional
+			map { scale 10 }
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name EEV
+		category diagnostic
+		dp 125 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+}

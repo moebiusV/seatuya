@@ -1,0 +1,110 @@
+# ble_ysgbs01_lock: seatuya-device(5)
+model ble_ysgbs01_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d9480c2d392d4de4657dcba73c2dd49bfddc0e3abbc8ffdb79b70730baa477a9"
+	product isk2p555 {
+		manufacturer YSG
+		model BS01
+	}
+	entity lock {
+		dp 1 string create_unlock_method {
+			optional
+			sensitive
+		}
+		dp 2 string delete_unlock_method {
+			optional
+		}
+		dp 3 string modify_unlock_method {
+			optional
+			sensitive
+		}
+		dp 6 string bluetooth_unlock {
+			optional
+		}
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 14 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 47 boolean lock_state {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 55 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "low_battery" value "low_battery" }
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			map { raw "low_battery" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 28 string option {
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "english" value "english" }
+		}
+	}
+	entity number {
+		name "Beep volume"
+		category config
+		icon "mdi:volume-high"
+		dp 31 string value {
+			unit "%"
+			range 0 100
+			map { raw "mute" value 0 step 33 }
+			map { raw "low" value 33 step 33 }
+			map { raw "normal" value 66 step 33 }
+			map { raw "high" value 100 step 33 }
+		}
+	}
+}

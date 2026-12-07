@@ -1,0 +1,31 @@
+# kogan_garage_opener: seatuya-device(5)
+model kogan_garage_opener {
+	name "Garage door"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ad8482214eebde04e60cbb556a023e41c08b223ab0d32ca979895bbe4f09967d"
+	entity cover {
+		class garage
+		dp 101 string control {
+			map { raw "fopen" value "open" }
+			map { raw "fclose" value "close" }
+		}
+		dp 102 string action {
+			map { raw "openning" value "opening" }
+			map { raw "opened" value "opened" }
+			map { raw "closing" value "closing" }
+			map { raw "closed" value "closed" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 104 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		name "Door open"
+		class garage_door
+		category diagnostic
+		dp 105 boolean sensor
+	}
+}

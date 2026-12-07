@@ -1,0 +1,58 @@
+# kkmoon_airquality_monitor: seatuya-device(5)
+model kkmoon_airquality_monitor {
+	name "Air quality"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bbf07543fe7eaf290aa1f0932269984f90e832194952abe8ad4ed49f917306b7"
+	product ezovdhzaxsovyzf0 {
+		manufacturer KKMoon
+		model "7in1 air quality meter"
+	}
+	entity sensor {
+		translation air_quality
+		dp 21 string sensor
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		name Formaldehyde
+		class volatile_organic_compounds
+		dp 27 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 12 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 13 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 14 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 15 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+}

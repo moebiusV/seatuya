@@ -1,0 +1,252 @@
+# carrier_esteredgefxi_airconditioner: seatuya-device(5)
+model carrier_esteredgefxi_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e96c6d48fff706a8cf4017ea2ce05838a777c41d8df49fdb96a7b60759507704"
+	product ce7qqw1tuudhos3q {
+		manufacturer Carrier-Midea
+		model "Ester Edge FXi"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" available heating_model }
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" available heating_model }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 17 30
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+			map { raw "4" value "auto" }
+		}
+		dp 101 boolean temperature_unit {
+			optional
+			map { raw false value "F" }
+			map { value "C" }
+		}
+		dp 103 boolean preset_mode {
+			map { raw true value "boost" }
+			map { raw false constraint eco
+				condition { raw false value "comfort" }
+				condition { raw true value "eco" }
+			}
+		}
+		dp 104 boolean eco {
+			hidden
+		}
+		dp 109 integer current_temperature
+		dp 111 string heating_model {
+			map { raw "2" value true }
+			map { value false }
+		}
+		dp 114 string swing_mode {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+		}
+		dp 115 string swing_horizontal_mode {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 120 bitfield fault_code_2
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 boolean option {
+			optional
+			map { raw true value "celsius" }
+			map { raw false value "fahrenheit" }
+		}
+	}
+	entity button {
+		name "Clear energy"
+		category config
+		dp 102 boolean button {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 105 boolean lock {
+			optional
+		}
+		dp 105 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 106 boolean switch
+	}
+	entity switch {
+		name Health
+		category config
+		hidden unavailable
+		dp 107 boolean switch {
+			optional
+		}
+		dp 107 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		hidden unavailable
+		dp 108 boolean switch {
+			optional
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 108 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		name "On timer"
+		category config
+		translation timer
+		dp 110 integer minute {
+			range 0 1439
+		}
+	}
+	entity sensor {
+		class energy
+		dp 112 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 113 boolean switch
+	}
+	entity switch {
+		name "Mildew protection"
+		category config
+		hidden unavailable
+		dp 116 boolean switch {
+			optional
+		}
+		dp 116 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Emergency heat"
+		category config
+		hidden unavailable
+		dp 117 boolean switch {
+			optional
+		}
+		dp 117 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		hidden unavailable
+		dp 118 boolean switch {
+			optional
+		}
+		dp 118 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		name "Off timer"
+		category config
+		translation timer
+		dp 119 integer minute {
+			range 0 1439
+		}
+	}
+	entity select {
+		name "Flexi cool"
+		category config
+		icon "mdi:snowflake"
+		dp 121 string option {
+			map { raw "FC1" value "1" }
+			map { raw "FC2" value "2" }
+			map { raw "FC3" value "3" }
+			map { raw "FC4" value "4" }
+			map { raw "FC5" value "5" }
+			map { raw "FC0" value "0" }
+		}
+	}
+	entity switch {
+		name "Follow me"
+		category config
+		dp 122 boolean switch
+	}
+	entity switch {
+		name "Self clean"
+		category config
+		dp 123 boolean switch
+	}
+	entity switch {
+		name Step
+		category config
+		dp 124 boolean switch
+	}
+	entity switch {
+		name Xled
+		category config
+		dp 125 boolean switch
+	}
+	entity switch {
+		name Plasma
+		category config
+		hidden unavailable
+		dp 126 boolean switch {
+			optional
+		}
+		dp 126 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

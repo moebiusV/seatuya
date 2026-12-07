@@ -1,0 +1,87 @@
+# wistar_roller_blind_nopos: seatuya-device(5)
+model wistar_roller_blind_nopos {
+	name "Roller blinds"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b4ae06655f3133efd0a7d4197531b6e64eb71985f68e5c55d2e5ed719e4e395f"
+	product c4hBLohzUgxULw5a {
+		manufacturer Wistar
+	}
+	entity cover {
+		class blind
+		dp 101 string control {
+			map { raw "0" value "open" }
+			map { raw "1" value "close" }
+			map { raw "2" value "stop" }
+		}
+		dp 102 integer position {
+			range 0 100
+		}
+		dp 102 integer current_position {
+			range 0 100
+		}
+		dp 105 boolean curtain_hand
+		dp 106 string curtain_state {
+			map { raw "0" value "status_0" }
+			map { raw "1" value "status_1" }
+			map { raw "2" value "status_2" }
+			map { raw "3" value "status_3" }
+		}
+		dp 107 string ac_control {
+			map { raw "1" value "control_1" }
+			map { raw "2" value "control_2" }
+			map { raw "3" value "control_3" }
+			map { raw "4" value "control_4" }
+		}
+		dp 108 string dc_control {
+			map { raw "1" value "control_1" }
+			map { raw "2" value "control_2" }
+			map { raw "3" value "control_3" }
+			map { raw "4" value "control_4" }
+		}
+		dp 109 string curtain_type {
+			optional
+		}
+		dp 110 string report {
+			optional
+		}
+		dp 111 boolean border_state
+		dp 112 integer broken_position
+	}
+	entity select {
+		name "Border setting"
+		category config
+		icon "mdi:border-outside"
+		dp 104 string option {
+			map { raw "1" value "Upper Limit Set" }
+			map { raw "2" value "Upper Limit Remove" }
+			map { raw "3" value "Lower Limit Set" }
+			map { raw "4" value "Lower Limit Remove" }
+			map { raw "5" value "Both Limits Remove" }
+		}
+	}
+	entity select {
+		name Style
+		category config
+		icon "mdi:blinds-horizontal"
+		dp 113 string option {
+			map { raw "0" value "Venetian blind" }
+			map { raw "1" value "Silhouette blind" }
+			map { raw "2" value "Roman blind" }
+			map { raw "3" value "Roller blind" }
+			map { raw "4" value "Soft blind" }
+			map { raw "5" value "Roller shutter" }
+			map { raw "6" value "Honeycomb blind" }
+			map { raw "7" value "Pleated blind" }
+			map { raw "8" value "Roller door" }
+			map { raw "9" value "Awning" }
+			map { raw "10" value "Curtain" }
+			map { raw "11" value "Roman pole" }
+		}
+	}
+	entity switch {
+		name Reversed
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 103 boolean switch
+	}
+}

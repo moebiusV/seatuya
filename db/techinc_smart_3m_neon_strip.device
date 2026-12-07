@@ -1,0 +1,114 @@
+# techinc_smart_3m_neon_strip: seatuya-device(5)
+model techinc_smart_3m_neon_strip {
+	name "Light strip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ac2df4c3a1ba7f0571214e3b3e7b631731d7dccf76ac3be4b62f12b37fa5ee62"
+	product szzsfdqcrqkczzfi {
+		manufacturer "Tech Inc"
+		model "3m Neon"
+	}
+	product keyj3w8cmutjmwk5 {
+		manufacturer "Tech Inc"
+		model "3m Neon"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "colour" value "off" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+			map { raw null value 0 }
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 51 string option {
+			optional
+			map { raw "ARUKUlLgAABkAMFhALQwALVSAMRj" value "Iceland Blue" }
+			map { raw "ARYKZGRgAABkAJJfAMZg" value "Glacier express" }
+			map { raw "ARcDXl5gAABkADgvAB5cANVFARpk" value "Sea of clouds" }
+			map { raw "ARgCZGTgAABkALI5AQpkAS1kAT9k" value "Fireworks at sea" }
+			map { raw "ARkKVFRgAABkALEsAMBk" value "Hut in the snow" }
+			map { raw "ARoDS0vgAABkAOA5AQlT" value "Firefly night" }
+			map { raw "ARsDX19gAABkAK45AMRdAPlk" value "Northland" }
+			map { raw "ARwKWlrgAABSAJ1kAI5k" value "Grassland" }
+			map { raw "AR0DUlLgAABkAK5kAKZkAMFkAMxk" value "Northern lights" }
+			map { raw "AR4KUlLgAABkABlkACJeACxbABRkAAxk" value "Late autumn" }
+			map { raw "AUcFTU0AAABkAQNFAMFD" value "Dream meteor" }
+			map { raw "AUgGMjIAAABkAU5BAB9J" value "Early spring" }
+			map { raw "AUkHDg4AAABkANo3AVJBAFw3" value "Spring outing" }
+			map { raw "AUoIMjIAAABkAPdQAClPAQ04AKMn" value "Night service" }
+			map { raw "AUsJMjIAAABkAQNFAEE6ACVLAF5C" value "Wind chime" }
+			map { raw "AUwMMjIAAABkANhNAMFDAQNFAFw3" value "City lights" }
+			map { raw "AU0NMjIAAABkAChkAF5CAMFkAP9Q" value "Color marbles" }
+			map { raw "AU4OMjIAAABkAD5fAL5c" value "Summer train" }
+			map { raw "AU8PGRkAAABkALxkAC1OAABkAGQ8" value "Christmas Eve" }
+			map { raw "AVAQMjIAAABkAOZHAGQ8ARlNALg5" value "Dream Sea" }
+			map { raw "AR8CX19gAABkARBkANJkAK1kAItk" value "gaming" }
+			map { raw "ASAKVVVgAABkAMJYAT4zAP9GAR1k" value "vacation" }
+			map { raw "ASEDPDxgAABkAL8YAQQX" value "working" }
+			map { raw "ASIEZGRgAABkANdcALxTADceACw/AWE/" value "party" }
+			map { raw "ASMCZGRgAABkAQhLALEvAM1X" value "Trend" }
+			map { raw "ASQKS0tgAABkALwmANZVARhkAPlN" value "Sports" }
+			map { raw "ASUDQ0NgAABkALc1AJtUAM1h" value "relax" }
+			map { raw "ASYBWVngAABkARlHAUk9AM1hACZk" value "romantic" }
+			map { raw "ASkCYWHgAABkAAtkANlkACtkAJFkALlk" value "Christmas" }
+			map { raw "ASoBZGRgAABkARVkAQVkAUVkAS9k" value "Valentine's Day" }
+			map { raw "ASsDWlrgAABkAABXARZkANpkALNkAJVk" value "Halloween" }
+			map { raw "ASwKSEhgAABkAD1kAQxbALpJABdh" value "Thanksgiving Day" }
+			map { raw "AS0CWVlgAABkAJxjALxiAHtg" value "Forest Day" }
+			map { raw "AS4DWlpgAABkAT42AQxWAR8j" value "Mother's Day" }
+			map { raw "AS8CZGTgAABkANxCALZKAOFN" value "Father's Day" }
+			map { raw "ATACXl5gAABkAABkAHhkALtk" value "Football Day" }
+			map { raw "ATMDUlJgAABkAIhQANI5APsn" value "Summer idyll" }
+			map { raw "ATQDXV1gAABkAPc2ATUrAMY0AJEp" value "Dream of the sea" }
+			map { raw "ATUDUlJgAABNARJiATBd" value "Love and dream" }
+			map { raw "ATYCSUlgAABkAGY8ADxJAB5k" value "Spring fishing" }
+			map { raw "ATcKWlpgAABkADNYABhkAQBFAONeAKww" value "Neon world" }
+			map { raw "ATgCV1fgAABkAQxkARpBAUdZABVkADw4" value "Dreamland" }
+			map { raw "ATkDSEjgAABkAFlkALNH" value "Summer wind" }
+			map { raw "AToCXV3gAABNALReARxkAOhJAMZf" value "Planet journey" }
+		}
+	}
+	entity select {
+		name Music
+		category config
+		icon "mdi:music"
+		dp 52 string option {
+			optional
+			map { raw "AQEAA2QyAAAAZAAAZAB4ZADwZAA8ZAC0ZAEsZAAAAA==" value "Rock" }
+			map { raw "AQEAAmQyAAAAZAAAUAB4UADwUAA8UAC0UAEsUAAAAA==" value "Jazz" }
+			map { raw "AQEAEmQyAAAAZAAAZAB4ZADwZAA8ZAC0ZAEsZAAAAA==" value "Classic" }
+			map { raw "AQEBAmQyAQAAZAAAZAB4ZADwZAA8ZAC0ZAEsZAAAAA==" value "Scroll" }
+			map { raw "AQECAGQyAQAAZAAAZAB4ZADwZAA8ZAC0ZAEsZA==" value "Energy" }
+			map { raw "AQEDEGQyAQAAZAAAZAB4ZADwZAA8ZAC0ZAEsZAAAAA==" value "Spectrum" }
+		}
+	}
+}

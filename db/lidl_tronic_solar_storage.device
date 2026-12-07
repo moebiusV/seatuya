@@ -1,0 +1,390 @@
+# lidl_tronic_solar_storage: seatuya-device(5)
+model lidl_tronic_solar_storage {
+	name "Battery storage"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5e014b29142c0e6bdac83ab8ad4d93feadc4a3032a835ceb319e5c892c132384"
+	product fpi7g58s9hoxlvng {
+		manufacturer Lidl
+		model "Tronic Solarstromspeicher"
+	}
+	entity sensor {
+		class battery
+		dp 1 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		translation status
+		dp 109 string sensor {
+			readonly
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "Battery"
+		dp 3 base64 sensor {
+			unit W
+			class measurement
+			optional
+			force
+			mask "00000000FFFF"
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "Battery"
+		dp 3 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "0000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "Battery"
+		dp 3 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF00000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 2 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "PV 1"
+		dp 101 base64 sensor {
+			unit W
+			class measurement
+			optional
+			force
+			mask "0000000000FFFF000000000000"
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "PV 2"
+		dp 101 base64 sensor {
+			unit W
+			class measurement
+			optional
+			force
+			mask "0000000000000000000000FFFF"
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 37 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "Output 1"
+		dp 33 base64 sensor {
+			unit W
+			class measurement
+			optional
+			force
+			mask "0000000000FFFF000000000000"
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "Output 2"
+		dp 33 base64 sensor {
+			unit W
+			class measurement
+			optional
+			force
+			mask "0000000000000000000000FFFF"
+		}
+	}
+	entity sensor {
+		name "Energy charged"
+		class energy
+		dp 102 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Energy discharged"
+		class energy
+		dp 103 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 104 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity select {
+		name "Operating mode"
+		category config
+		dp 105 string option {
+			map { raw "charge_discharge" value "charge_discharge" }
+			map { raw "charge_first" value "charge_first" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 24 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Inverter output power limit"
+		category config
+		dp 115 integer value {
+			unit W
+			range 0 800
+		}
+	}
+	entity number {
+		name "Discharge power (slot 1)"
+		category config
+		dp 106 base64 value {
+			unit W
+			optional
+			force
+			range 80 800
+			mask "000000000000FFFF00000000000000000000000000000000000000000000000000000000"
+			map { step 10 }
+		}
+	}
+	entity sensor {
+		name "Discharge schedule raw"
+		category diagnostic
+		hidden
+		dp 106 base64 sensor {
+			optional
+			readonly
+		}
+	}
+	entity button {
+		name "Discharge schedule reset"
+		dp 106 base64 button {
+			optional
+			map { raw "AAEAABc7AFAAAAAAAABQAAAAAAAAUAAAAAAAAFAAAAAAAABQ" value true }
+		}
+	}
+	entity number {
+		name "Depth of discharge"
+		category config
+		dp 107 integer value {
+			unit "%"
+			range 1 100
+		}
+	}
+	entity sensor {
+		name "Standby threshold"
+		category diagnostic
+		dp 108 integer sensor {
+			unit W
+			class measurement
+			optional
+			readonly
+		}
+	}
+	entity button {
+		name "Force refresh"
+		dp 111 boolean button
+	}
+	entity sensor {
+		name "Fault code"
+		category diagnostic
+		dp 4 integer sensor
+	}
+	entity sensor {
+		name "Battery pack count"
+		category diagnostic
+		dp 113 integer sensor
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Output 1"
+		dp 33 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask "00FFFF00000000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "Output 1"
+		dp 33 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "000000FFFF0000000000000000"
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Output 2"
+		dp 33 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask "00000000000000FFFF00000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "Output 2"
+		dp 33 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "000000000000000000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "PV 1"
+		dp 101 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask "00FFFF00000000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "PV 1"
+		dp 101 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "000000FFFF0000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "PV 2"
+		dp 101 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask "00000000000000FFFF00000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "PV 2"
+		dp 101 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "000000000000000000FFFF0000"
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "DC output raw"
+		category diagnostic
+		hidden
+		dp 33 base64 sensor {
+			optional
+			readonly
+			force
+		}
+	}
+	entity sensor {
+		name "Inverter max power"
+		class power
+		category diagnostic
+		dp 114 base64 sensor {
+			unit W
+			class measurement
+			optional
+			readonly
+			force
+			mask "000000000000FFFF"
+		}
+	}
+	entity sensor {
+		name "Inverter configuration raw"
+		category diagnostic
+		hidden
+		dp 114 base64 sensor {
+			optional
+			readonly
+			force
+		}
+	}
+}

@@ -1,0 +1,48 @@
+# rhinoking_3speed_airconditioner: seatuya-device(5)
+model rhinoking_3speed_airconditioner {
+	name "Three-speed AC controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:81fc92418c4d0bc241b544b030b685458be5dca6b9aba90e0bb0c29c8a7e2e7a"
+	product p4ykyk6ljdcoktyq {
+		manufacturer "Rhino King"
+		model XNW-AC
+	}
+	product z7acaw0j7l7xg4to {
+		manufacturer "Rhino King"
+		model XNW-AC
+	}
+	entity climate {
+		translation combo_floor
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "floor_heat" value "heat" hidden }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "wind" value "fan_only" }
+			map { raw "cold" value "cool" }
+			map { raw "hot" value "heat" }
+			map { raw "floor_heat" value "floor_heat" }
+		}
+		dp 16 integer temperature {
+			range 150 400
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 28 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium_low" }
+			map { raw "3" value "medium" }
+			map { raw "4" value "medium_high" }
+			map { raw "5" value "high" }
+		}
+		dp 34 integer current_humidity
+	}
+}

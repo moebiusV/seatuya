@@ -1,0 +1,139 @@
+# solar_inverter_gtb_series: seatuya-device(5)
+model solar_inverter_gtb_series {
+	name "Solar inverter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3e69a2d9cfe10f4e2760ae1d44518101b5374bc210a371ea09592b3a79cd8d5d"
+	product czu7ynosrkxgbnsb {
+		manufacturer "Solar Grid"
+		model "GTB Series"
+	}
+	entity sensor {
+		class energy
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 15 string model
+		dp 16 string inverter_id
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 10 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 18 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "DC voltage"
+		class voltage
+		category diagnostic
+		dp 3 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF00000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "DC current"
+		class current
+		category diagnostic
+		dp 3 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "DC power"
+		class power
+		category diagnostic
+		dp 3 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "00000000FFFF"
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		name "AC voltage"
+		class voltage
+		category diagnostic
+		dp 7 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF0000000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "AC current"
+		class current
+		category diagnostic
+		dp 7 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF0000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "AC power"
+		class power
+		category diagnostic
+		dp 7 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "0000000000FFFFFF0000"
+		}
+	}
+	entity sensor {
+		name "AC frequency"
+		class frequency
+		category diagnostic
+		dp 7 base64 sensor {
+			unit Hz
+			class measurement
+			optional
+			mask "0000000000000000FFFF"
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		category config
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name "Power limit"
+		category config
+		dp 102 string option {
+			map { raw "5" value "5%" }
+			map { raw "25" value "25%" }
+			map { raw "50" value "50%" }
+			map { raw "75" value "75%" }
+			map { raw "100" value "100%" }
+		}
+	}
+}

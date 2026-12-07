@@ -1,0 +1,122 @@
+# blitzwill_ceilingfanlight: seatuya-device(5)
+model blitzwill_ceilingfanlight {
+	name "Ceiling fan with led"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:62ec6fd3fe7c0a8ea78023887fd2c7accbc4ce4dcafc4a168e46615e58fef3d8"
+	entity fan {
+		translation-only fan_with_presets
+		icon "mdi:ceiling-fan"
+		dp 107 boolean switch
+		dp 106 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 105 integer speed {
+			range 1 6
+		}
+		dp 104 string direction
+	}
+	entity switch {
+		category config
+		translation keytone
+		hidden
+		dp 101 boolean switch
+	}
+	entity light {
+		icon "mdi:ceiling-fan-light"
+		dp 20 boolean switch
+		dp 21 string work_mode
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Fan timer"
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity text {
+		name "Light control"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name Debug
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 29 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mixed scene"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 36 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mixed RGBCW"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Segment dimming"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation nightlight
+		dp 53 boolean switch
+	}
+}

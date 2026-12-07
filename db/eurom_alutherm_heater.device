@@ -1,0 +1,64 @@
+# eurom_alutherm_heater: seatuya-device(5)
+model eurom_alutherm_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bdb1026f1cd56a732246c7430c08fdb320542f8b16765168fb4dcd07e2927af0"
+	product "20qAGCEd0AxowwTA" {
+		manufacturer Eurom
+		model "Alutherm 2000"
+	}
+	product awnds45afwineiul {
+		manufacturer Eurom
+		model "Alutherm 2500"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true constraint mode
+				condition { raw "m" value "heat" }
+				condition { raw "p" value "auto" }
+			}
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 37
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 101 string fan_mode {
+			map { raw "off" value "off" }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 102 boolean preset_mode {
+			map { raw false value "comfort" }
+			map { raw true value "eco" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 104 string option {
+			optional
+			map { raw "holiday" value "Holiday" }
+			map { raw "program" value "Program" }
+		}
+		dp 103 string schedule_data {
+			optional
+		}
+	}
+}

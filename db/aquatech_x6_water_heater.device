@@ -1,0 +1,37 @@
+# aquatech_x6_water_heater: seatuya-device(5)
+model aquatech_x6_water_heater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:954c78212299362a9635a0d2a4922c18310e15e83ce82ae44e42262649762009"
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "ECO" value "eco" }
+				condition { raw "Stand" value "heat_pump" }
+				condition { raw "HYB" value "high_demand" }
+				condition { raw "HYB1" value "performance" }
+				condition { raw "ELE" value "electric" }
+			}
+		}
+		dp 2 string work_mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			unit C
+			readonly
+			range 15 75
+		}
+		dp 7 boolean defrosting
+		dp 16 integer current_temperature
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+}

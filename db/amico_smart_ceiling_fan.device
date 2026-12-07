@@ -1,0 +1,45 @@
+# amico_smart_ceiling_fan: seatuya-device(5)
+model amico_smart_ceiling_fan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:559abf698c7dc84bb80248ba5cff18e75040b55cc0e3d4d98c6dd7ad9a243dc4"
+	entity fan {
+		translation-only fan_with_presets
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 62 integer speed {
+			range 1 6
+		}
+		dp 63 string direction {
+			map { raw "forward" value "forward" }
+			map { raw "reverse" value "reverse" }
+		}
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 10 100
+		}
+		dp 23 integer color_temp {
+			range 1 3
+			map { raw 1 value 3000 }
+			map { raw 2 value 4000 }
+			map { raw 3 value 6000 }
+			map { target-range 3000 6000 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 101 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+}

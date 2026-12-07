@@ -1,0 +1,48 @@
+# edisonsmart_dualzoneceiling_cctlight: seatuya-device(5)
+model edisonsmart_dualzoneceiling_cctlight {
+	name "Dual zone light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fef67df5bc28531e593137465496f03cdbcfc995396ff7e1b86e5946411de122"
+	product kjuo8stpv9adjkzo {
+		manufacturer "Edison Smart"
+		model "TREO Mini Spotlight"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 104 string effect {
+			map { raw "up" value "Indirect" }
+			map { raw "all" value "Both" }
+			map { raw "down" value "Direct" }
+		}
+	}
+	entity switch {
+		name Scene
+		icon "mdi:palette"
+		dp 21 string switch {
+			map { raw "scene" value true }
+			map { raw "white" value false }
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+}

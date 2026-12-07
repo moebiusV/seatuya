@@ -1,0 +1,333 @@
+# inkbird_c236t_thermostat: seatuya-device(5)
+model inkbird_c236t_thermostat {
+	name "Timer thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c98478b45c734c9293c71a7fd6d1fa34ade8b0677a3d5a3fd8a0b1163b6627be"
+	product ae6rmrnkqz7rjh66 {
+		manufacturer Inkbird
+		model C236T
+	}
+	entity climate {
+		translation thermostat
+		dp 103 integer hvac_mode {
+			map { raw 0 constraint mode
+				condition { raw true value "cool" }
+				condition { raw false value "heat" }
+			}
+			map { raw 1 constraint mode
+				condition { raw true value "cool" hidden }
+				condition { raw false value "heat" hidden }
+			}
+			map { raw 3 value "off" }
+			map { value "off" hidden }
+		}
+		dp 106 boolean temperature_unit {
+			map { raw true value "F" }
+			map { raw false value "C" }
+		}
+		dp 108 integer target_temp_high {
+			range -4000 21200
+			map { scale 100 step 10 constraint mode
+				condition { raw false redirect heat_temp_stop }
+				condition { raw true redirect cool_temp_start }
+			}
+		}
+		dp 107 integer target_temp_low {
+			range -4000 21200
+			map { scale 100 step 10 constraint mode
+				condition { raw false redirect heat_temp_start }
+				condition { raw true redirect cool_temp_stop }
+			}
+		}
+		dp 107 integer heat_temp_start {
+			hidden
+			range -4000 21200
+			map { scale 100 step 10 constraint hvac_mode
+				condition { raw 2 redirect timer_heat_temp_start }
+			}
+		}
+		dp 108 integer heat_temp_stop {
+			hidden
+			range -4000 21200
+			map { scale 100 step 10 constraint hvac_mode
+				condition { raw 2 redirect timer_heat_temp_stop }
+			}
+		}
+		dp 117 boolean mode {
+			hidden
+		}
+		dp 134 integer cool_temp_start {
+			hidden
+			range -4000 21200
+			map { scale 100 step 10 constraint hvac_mode
+				condition { raw 2 redirect timer_cool_temp_start }
+			}
+		}
+		dp 129 integer current_temperature {
+			map { scale 100 }
+		}
+		dp 130 string hvac_action {
+			map { raw "HEAT_ON" value "heating" }
+			map { raw "COOL_ON" value "cooling" }
+			map { value "idle" }
+		}
+		dp 135 integer cool_temp_stop {
+			hidden
+			range -4000 21200
+			map { scale 100 step 10 constraint hvac_mode
+				condition { raw 2 redirect timer_cool_temp_stop }
+			}
+		}
+		dp 136 integer timer_heat_temp_start {
+			hidden
+			range -4000 21200
+			map { scale 100 step 10 }
+		}
+		dp 137 integer timer_heat_temp_stop {
+			hidden
+			range -4000 21200
+			map { scale 100 step 10 }
+		}
+		dp 138 integer timer_cool_temp_start {
+			hidden
+			range -4000 21200
+			map { scale 100 step 10 }
+		}
+		dp 139 integer timer_cool_temp_stop {
+			hidden
+			range -4000 21200
+			map { scale 100 step 10 }
+		}
+		dp 102 integer guide
+	}
+	entity switch {
+		class outlet
+		dp 118 boolean switch
+		dp 103 integer available {
+			map { raw 3 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		translation timer
+		dp 119 boolean switch
+		dp 103 integer available {
+			map { raw 1 value true }
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Mute alarm"
+		icon "mdi:volume-off"
+		dp 148 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 131 string sensor {
+			map { raw "no" value false }
+			map { raw "ah_cl" value false }
+			map { raw "al_cl" value false }
+			map { value true }
+		}
+		dp 131 string description {
+			map { raw "no" value "ok" }
+			map { raw "er" value "Error" }
+			map { raw "ah" value "High temperature" }
+			map { raw "al" value "Low temperature" }
+			map { raw "ah_cl" value "High temperature cleared" }
+			map { raw "al_cl" value "Low temperature cleared" }
+		}
+		dp 149 string version {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 103 integer option {
+			map { raw 0 value "Thermostat" }
+			map { raw 1 value "Timer" }
+			map { raw 2 value "Program" }
+			map { raw 3 value "manual" }
+		}
+	}
+	entity select {
+		name "Timer mode"
+		category config
+		icon "mdi:knob"
+		dp 104 integer option {
+			map { raw 0 value "Cyclic" }
+			map { raw 1 value "Countdown to on" }
+			map { raw 2 value "Countdown to off" }
+			map { raw 3 value "Countdown to toggle" }
+		}
+		dp 103 integer available {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Program mode"
+		category config
+		icon "mdi:knob"
+		dp 105 integer option {
+			map { raw 0 value "Cyclic thermostat" }
+			map { raw 1 value "Countdown to thermostat on" }
+			map { raw 2 value "Countdown to thermostat off" }
+			map { raw 3 value "Countdown to thermostat toggle" }
+		}
+		dp 103 integer available {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 115 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 116 boolean lock
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 120 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 106 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "High temp alarm limit"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 109 integer value {
+			range -4000 21200
+			map { scale 100 step 10 }
+		}
+		dp 106 boolean unit {
+			map { raw true value "F" }
+			map { raw false value "C" }
+		}
+	}
+	entity number {
+		name "Low temp alarm limit"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 110 integer value {
+			range -4000 21200
+			map { scale 100 step 10 }
+		}
+		dp 106 boolean unit {
+			map { raw true value "F" }
+			map { raw false value "C" }
+		}
+	}
+	entity switch {
+		name "High temperature alarm enable"
+		category config
+		icon "mdi:alarm-light-outline"
+		dp 113 boolean switch
+	}
+	entity switch {
+		name "Low temperature alarm enable"
+		category config
+		icon "mdi:alarm-light-outline"
+		dp 114 boolean switch
+	}
+	entity number {
+		name "Compressor restart delay"
+		category config
+		mode box
+		icon "mdi:timer-plus-outline"
+		dp 111 integer value {
+			unit min
+			range 0 10
+		}
+	}
+	entity switch {
+		name "Compressor delay bypass"
+		category config
+		icon "mdi:timer-cancel-outline"
+		dp 146 boolean switch
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 112 integer value {
+			range -990 990
+			map { scale 100 step 10 }
+		}
+		dp 106 boolean unit {
+			map { raw true value "F" }
+			map { raw false value "C" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 121 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name Refresh
+		category config
+		icon "mdi:refresh"
+		dp 101 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Temperature history"
+		category diagnostic
+		hidden
+		icon "mdi:history"
+		dp 132 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Running time"
+		category diagnostic
+		hidden
+		icon "mdi:timer-sand"
+		dp 133 base64 sensor {
+			optional
+		}
+	}
+	entity event {
+		name "Alarm notification"
+		icon "mdi:message-alert"
+		dp 145 base64 event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 145 utf16b64 message {
+			optional
+		}
+	}
+	entity button {
+		name "Clear history logs"
+		category config
+		hidden
+		icon "mdi:delete-clock"
+		dp 147 boolean button {
+			optional
+		}
+	}
+}

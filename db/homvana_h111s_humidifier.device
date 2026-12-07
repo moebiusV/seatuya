@@ -1,0 +1,150 @@
+# homvana_h111s_humidifier: seatuya-device(5)
+model homvana_h111s_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1bba87e48f658847c24f4dca6d4b79be3a8fcfb7279b9acca501e82250ff2917"
+	product iduvrkbxe1w174v7 {
+		manufacturer Homvana
+		model H111S
+	}
+	product "1vgcqw5ncf8cpmk8" {
+		manufacturer Homvana
+		model H111S
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 6 string mode {
+			optional
+			map { raw "botany" value "Plant" }
+			map { raw "piano" value "Piano" }
+			map { raw "pet" value "Pet" }
+		}
+		dp 14 integer current_humidity
+		dp 102 string str_humidity {
+			optional
+		}
+		dp 105 integer humidity {
+			range 30 90
+			map { step 5 }
+		}
+	}
+	entity fan {
+		name Spray
+		icon "mdi:sprinkler-variant"
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "low" value 33 }
+			map { raw "middle" value 66 }
+			map { raw "high" value 100 }
+		}
+		dp 104 boolean preset_mode {
+			optional
+			map { raw false value "continuous" }
+			map { raw true value "auto" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 5 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 16 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "6h" value "6h" }
+			map { raw "8h" value "8h" }
+			map { raw "10h" value "10h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity select {
+		name Heating
+		category config
+		icon "mdi:fire"
+		dp 101 string option {
+			map { raw "cancel" value "Off" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+	}
+	entity switch {
+		name "Humidity setting"
+		category config
+		dp 106 boolean switch
+	}
+	entity switch {
+		name Heating
+		category config
+		dp 107 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 12 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 4 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 22 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "other" }
+			map { raw 2 value "PTC temperature" }
+			map { raw 4 value "Water low" }
+			map { raw 8 value "PCB temperature" }
+			map { raw 16 value "UART error" }
+			map { raw 32 value "Water empty" }
+			map { raw 64 value "IIC error" }
+		}
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 4 value true }
+			map { raw 32 value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 103 string sensor {
+			map { raw "dry" value "dry" }
+			map { raw "comfortable" value "comfortable" }
+			map { raw "damp" value "damp" }
+		}
+	}
+}

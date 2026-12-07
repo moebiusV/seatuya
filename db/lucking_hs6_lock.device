@@ -1,0 +1,153 @@
+# lucking_hs6_lock: seatuya-device(5)
+model lucking_hs6_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fa4e51bb66af96a91144677271b0166a26a68ef7a6bf5c75be7c9805d8d7052c"
+	product "7veecefmxfxsu0b8" {
+		manufacturer Lucking
+		model "HF06EM/HF06MF-W-WIFI"
+	}
+	entity lock {
+		dp 28 boolean lock {
+			optional
+			map { raw null value false }
+		}
+		dp 40 boolean lock_state {
+			optional
+		}
+		dp 10 string unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 11 string unlock_password {
+			optional
+			no-persist
+		}
+		dp 12 string unlock_card {
+			optional
+			no-persist
+		}
+		dp 15 string unlock_key {
+			optional
+			no-persist
+		}
+		dp 16 string unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 17 string unlock_offline_pwd {
+			optional
+			no-persist
+		}
+		dp 22 string unlock_app {
+			optional
+			no-persist
+		}
+		dp 23 string lock_alarm_kit {
+			optional
+		}
+		dp 29 string normal_open_period {
+			optional
+		}
+		dp 35 string closed_open_kit {
+			optional
+		}
+		dp 104 string ble_unlock_check {
+			optional
+		}
+		dp 105 integer unlock_ble {
+			optional
+		}
+		dp 212 string initiative_msg {
+			optional
+		}
+	}
+	entity select {
+		name "Multi-factor authentication"
+		category config
+		icon "mdi:two-factor-authentication"
+		dp 25 string option {
+			optional
+			map { raw "single_unlock" value "Single factor" }
+			map { raw "finger_password" value "Fingerprint+PIN" }
+			map { raw "finger_card" value "Card+Fingerprint" }
+			map { raw "finger_face" value "Fingerprint+Face" }
+			map { raw "password_card" value "Card+PIN" }
+			map { raw "card_face" value "Card+Face" }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 27 string option {
+			optional
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "english" value "english" }
+			map { raw "japanese" value "japanese" }
+			map { raw "german" value "german" }
+			map { raw "spanish" value "spanish" }
+			map { raw "latin" value "latin" }
+			map { raw "french" value "french" }
+			map { raw "russian" value "russian" }
+			map { raw "italian" value "italian" }
+			map { raw "chinese_traditional" value "chinese_traditional" }
+			map { raw "korean" value "korean" }
+		}
+	}
+	entity switch {
+		name "Auto lock"
+		category config
+		icon "mdi:lock-reset"
+		dp 30 boolean switch
+	}
+	entity number {
+		name "Auto lock time"
+		category config
+		icon "mdi:lock-clock"
+		dp 31 integer value {
+			unit s
+			optional
+			range 0 1800
+		}
+	}
+	entity number {
+		name "Alarm time"
+		class duration
+		category config
+		icon "mdi:timer-music"
+		dp 34 integer value {
+			unit s
+			range 0 1800
+		}
+	}
+	entity select {
+		name "Doorbell tune"
+		category config
+		icon "mdi:bell-ring"
+		dp 102 string option {
+			optional
+			map { raw "ding_0" value "Ding 0" }
+			map { raw "ding_1" value "Ding 1" }
+			map { raw "ding_2" value "Ding 2" }
+			map { raw "ding_3" value "Ding 3" }
+			map { raw "ding_4" value "Ding 4" }
+			map { raw "ding_5" value "Ding 5" }
+			map { raw "ding_6" value "Ding 6" }
+			map { raw "ding_7" value "Ding 7" }
+			map { raw "ding_8" value "Ding 8" }
+			map { raw "ding_9" value "Ding 9" }
+		}
+		dp 103 string doorbell_song_kit {
+			optional
+		}
+	}
+	entity event {
+		class doorbell
+		category diagnostic
+		dp 101 boolean event {
+			optional
+			map { raw true value "ring" }
+			map { raw false value null }
+		}
+	}
+}

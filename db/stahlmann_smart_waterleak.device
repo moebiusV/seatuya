@@ -1,0 +1,176 @@
+# stahlmann_smart_waterleak: seatuya-device(5)
+model stahlmann_smart_waterleak {
+	name "Water leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:55832654aab41dd12310ad906b8e2bc4affa5035b07c6b726c184d423e187488"
+	product "13rpipcbxy5ih282" {
+		manufacturer "Stahlmann Smart"
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 133 bitfield sensor {
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 133 bitfield fault_code
+		dp 133 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "line_1_attention" }
+			map { raw 2 value "line_2_attention" }
+			map { raw 4 value "line_1_break" }
+			map { raw 8 value "line_2_break" }
+			map { raw 16 value "line_1_short" }
+			map { raw 32 value "line_2_short" }
+			map { raw 64 value "valve_1_break" }
+			map { raw 128 value "valve_2_break" }
+			map { raw 256 value "valve_1_overcurrent" }
+			map { raw 512 value "valve_2_overcurrent" }
+			map { raw 1024 value "wireless_attention" }
+			map { raw 2048 value "wireless_sensor_lost" }
+			map { raw 4096 value "wireless_battery_low" }
+			map { raw 8192 value "module_battery_low" }
+			map { raw 16384 value "counter_1_failure" }
+			map { raw 32768 value "counter_2_failure" }
+			map { raw 65536 value "counter_3_failure" }
+			map { raw 131072 value "counter_4_failure" }
+			map { raw 262144 value "counter_5_failure" }
+			map { raw 524288 value "counter_6_failure" }
+			map { raw 1048576 value "valve_1_not_rotate" }
+			map { raw 2097152 value "valve_2_not_rotate" }
+		}
+	}
+	entity switch {
+		name "Floor cleaning"
+		category config
+		icon "mdi:pail"
+		dp 101 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 102 boolean lock
+	}
+	entity valve {
+		name "Zone 1"
+		class water
+		dp 104 boolean valve
+	}
+	entity valve {
+		name "Zone 2"
+		class water
+		hidden unavailable
+		dp 105 boolean valve
+		dp 106 boolean available
+	}
+	entity switch {
+		name "Dual zone"
+		category config
+		icon "mdi:select-group"
+		dp 106 boolean switch
+		dp 107 string name_zones
+	}
+	entity button {
+		name "Add wireless sensor"
+		category config
+		icon "mdi:attachment-plus"
+		dp 108 boolean button
+	}
+	entity sensor {
+		name "Meter 1"
+		class water
+		hidden unavailable
+		dp 135 integer sensor {
+			unit "m³"
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 135 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Meter 2"
+		class water
+		hidden unavailable
+		dp 136 integer sensor {
+			unit "m³"
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 136 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Meter 3"
+		class water
+		hidden
+		dp 137 integer sensor {
+			unit "m³"
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 137 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Meter 4"
+		class water
+		hidden unavailable
+		dp 138 integer sensor {
+			unit "m³"
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 138 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Meter 5"
+		class water
+		hidden unavailable
+		dp 139 integer sensor {
+			unit "m³"
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 139 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Meter 6"
+		class water
+		hidden unavailable
+		dp 140 integer sensor {
+			unit "m³"
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 140 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

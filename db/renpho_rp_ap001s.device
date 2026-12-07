@@ -1,0 +1,74 @@
+# renpho_rp_ap001s: seatuya-device(5)
+model renpho_rp_ap001s {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:99b934a75326f1cc731d4690ba274a03b4d3cbd818669a9e1de0cf2229492b49"
+	product oaleouzsq0sk4quk {
+		manufacturer Renpho
+		model RP-AP001S
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string preset_mode {
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 19 string timer
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity light {
+		name "AQ indicator"
+		class switch
+		category config
+		dp 8 boolean switch {
+			map { raw true icon "mdi:led-on" }
+			map { raw false icon "mdi:led-off" }
+		}
+	}
+	entity switch {
+		class switch
+		translation sleep
+		dp 101 boolean switch
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation air_quality
+		dp 22 string sensor {
+			map { raw "bad" value "poor" }
+			map { raw "fair" value "moderate" }
+			map { raw "good" value "good" }
+		}
+	}
+	entity sensor {
+		name "Prefilter life"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 102 integer sensor
+	}
+	entity sensor {
+		name "Charcoal filter life"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 103 integer sensor
+	}
+	entity sensor {
+		name "Active filter life"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 104 integer sensor
+	}
+	entity sensor {
+		name "HEPA filter life"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 105 integer sensor
+	}
+}

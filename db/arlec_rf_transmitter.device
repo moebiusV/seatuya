@@ -1,0 +1,161 @@
+# arlec_rf_transmitter: seatuya-device(5)
+model arlec_rf_transmitter {
+	name "RF transmitter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:30131b541a186d006146b08b050f07d0f08ca70030ba34a263e2c2f1f85c869a"
+	product lclekupkvteemsym {
+		manufacturer Arlec
+		model HUBRF06HA
+	}
+	entity select {
+		name "Remote 1"
+		dp 101 string option {
+			map { raw "Button1" value "Button 1" }
+			map { raw "Button2" value "Button 2" }
+			map { raw "Button3" value "Button 3" }
+			map { raw "Button4" value "Button 4" }
+			map { raw "Button5" value "Button 5" }
+			map { raw "Button6" value "Button 6" }
+			map { raw "Button7" value "Button 7" }
+			map { raw "Button8" value "Button 8" }
+		}
+		dp 109 string button_operations {
+			optional
+		}
+		dp 110 string button_list {
+			optional
+		}
+		dp 111 string remote_list {
+			optional
+		}
+		dp 112 string remote_name_store {
+			optional
+		}
+	}
+	entity select {
+		name "Remote 2"
+		dp 102 string option {
+			optional
+			no-persist
+			map { raw "Button1" value "Button 1" }
+			map { raw "Button2" value "Button 2" }
+			map { raw "Button3" value "Button 3" }
+			map { raw "Button4" value "Button 4" }
+			map { raw "Button5" value "Button 5" }
+			map { raw "Button6" value "Button 6" }
+			map { raw "Button7" value "Button 7" }
+			map { raw "Button8" value "Button 8" }
+			map { raw null value "No button" hidden }
+		}
+	}
+	entity select {
+		name "Remote 3"
+		dp 103 string option {
+			optional
+			no-persist
+			map { raw "Button1" value "Button 1" }
+			map { raw "Button2" value "Button 2" }
+			map { raw "Button3" value "Button 3" }
+			map { raw "Button4" value "Button 4" }
+			map { raw "Button5" value "Button 5" }
+			map { raw "Button6" value "Button 6" }
+			map { raw "Button7" value "Button 7" }
+			map { raw "Button8" value "Button 8" }
+			map { raw null value "No button" hidden }
+		}
+	}
+	entity select {
+		name "Remote 4"
+		dp 104 string option {
+			optional
+			no-persist
+			map { raw "Button1" value "Button 1" }
+			map { raw "Button2" value "Button 2" }
+			map { raw "Button3" value "Button 3" }
+			map { raw "Button4" value "Button 4" }
+			map { raw "Button5" value "Button 5" }
+			map { raw "Button6" value "Button 6" }
+			map { raw "Button7" value "Button 7" }
+			map { raw "Button8" value "Button 8" }
+			map { raw null value "No button" hidden }
+		}
+	}
+	entity select {
+		name "Remote 5"
+		dp 105 string option {
+			optional
+			no-persist
+			map { raw "Button1" value "Button 1" }
+			map { raw "Button2" value "Button 2" }
+			map { raw "Button3" value "Button 3" }
+			map { raw "Button4" value "Button 4" }
+			map { raw "Button5" value "Button 5" }
+			map { raw "Button6" value "Button 6" }
+			map { raw "Button7" value "Button 7" }
+			map { raw "Button8" value "Button 8" }
+			map { raw null value "No button" hidden }
+		}
+	}
+	entity select {
+		name "Remote 6"
+		dp 106 string option {
+			optional
+			no-persist
+			map { raw "Button1" value "Button 1" }
+			map { raw "Button2" value "Button 2" }
+			map { raw "Button3" value "Button 3" }
+			map { raw "Button4" value "Button 4" }
+			map { raw "Button5" value "Button 5" }
+			map { raw "Button6" value "Button 6" }
+			map { raw "Button7" value "Button 7" }
+			map { raw "Button8" value "Button 8" }
+			map { raw null value "No button" hidden }
+		}
+	}
+	entity select {
+		name "Remote 7"
+		dp 107 string option {
+			optional
+			no-persist
+			map { raw "Button1" value "Button 1" }
+			map { raw "Button2" value "Button 2" }
+			map { raw "Button3" value "Button 3" }
+			map { raw "Button4" value "Button 4" }
+			map { raw "Button5" value "Button 5" }
+			map { raw "Button6" value "Button 6" }
+			map { raw "Button7" value "Button 7" }
+			map { raw "Button8" value "Button 8" }
+			map { raw null value "No button" hidden }
+		}
+	}
+	entity select {
+		name "Remote 8"
+		dp 108 string option {
+			optional
+			no-persist
+			map { raw "Button1" value "Button 1" }
+			map { raw "Button2" value "Button 2" }
+			map { raw "Button3" value "Button 3" }
+			map { raw "Button4" value "Button 4" }
+			map { raw "Button5" value "Button 5" }
+			map { raw "Button6" value "Button 6" }
+			map { raw "Button7" value "Button 7" }
+			map { raw "Button8" value "Button 8" }
+			map { raw null value "No button" hidden }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 113 bitfield sensor {
+			optional
+			no-persist
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 113 bitfield fault_code {
+			optional
+		}
+	}
+}

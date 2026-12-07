@@ -1,0 +1,357 @@
+# bcetasy_18in1_airquality: seatuya-device(5)
+model bcetasy_18in1_airquality {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e0eb9c8254c552939c48a8ad2cf43a963b3477dc521c0045317361ba6b99714a"
+	product jp75jjsyxwirdhhk {
+		manufacturer Bcetasy
+		model PV33
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 2 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "CO2 alarm"
+		class gas
+		category diagnostic
+		dp 1 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity siren {
+		category config
+		dp 5 string volume_level {
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.3 }
+			map { raw "middle" value 0.7 }
+			map { raw "high" value 1.0 }
+		}
+		dp 6 string tone {
+			optional
+			map { raw "ringtone_1" value "alarm_1" }
+			map { raw "ringtone_2" value "alarm_2" }
+			map { raw "ringtone_3" value "alarm_3" }
+			map { raw "ringtone_4" value "alarm_4" }
+			map { raw "ringtone_5" value "alarm_5" }
+		}
+		dp 7 integer duration {
+			unit s
+			optional
+			range 1 60
+		}
+		dp 13 boolean switch
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 14 string sensor {
+			map { raw "charge" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 15 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 17 integer brightness {
+			range 0 100
+		}
+		dp 124 boolean available {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 18 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 19 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 103 integer current
+	}
+	entity sensor {
+		class pm25
+		dp 20 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 21 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		name Formaldehyde
+		class volatile_organic_compounds
+		dp 22 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity number {
+		name "CO2 alarm threshold"
+		class carbon_dioxide
+		category config
+		dp 26 integer value {
+			unit ppm
+			range 800 2000
+			map { step 100 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 31 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 101 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm1
+		dp 102 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 104 string sensor {
+			optional
+			map { raw "great" value "excellent" }
+			map { raw "mild" value "moderate" }
+			map { raw "good" value "good" }
+			map { raw "medium" value "poor" }
+			map { raw "severe" value "severe" }
+		}
+	}
+	entity number {
+		name "PM2.5 alarm threshold"
+		class pm25
+		category config
+		dp 105 integer value {
+			unit ugm3
+			range 25 150
+			map { step 5 }
+		}
+	}
+	entity binary_sensor {
+		name "PM2.5 alarm"
+		class smoke
+		category diagnostic
+		dp 106 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Time sync"
+		category config
+		icon "mdi:clock"
+		dp 107 boolean switch
+	}
+	entity switch {
+		name "Display sleep"
+		category config
+		icon "mdi:power-sleep"
+		dp 108 boolean switch
+	}
+	entity number {
+		name "Display timeout"
+		category config
+		icon "mdi:power-sleep"
+		dp 109 integer value {
+			unit s
+			range 10 300
+			map { step 10 }
+		}
+	}
+	entity binary_sensor {
+		name "CO alarm"
+		class gas
+		category diagnostic
+		hidden unavailable
+		dp 110 string sensor {
+			optional
+			map { raw "alarm" value true }
+			map { value false }
+		}
+		dp 112 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "CO alarm threshold"
+		class carbon_monoxide
+		category config
+		hidden unavailable
+		dp 111 integer value {
+			unit ppm
+			optional
+			range 20 75
+			map { step 5 }
+		}
+		dp 112 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class carbon_monoxide
+		hidden unavailable
+		dp 112 integer sensor {
+			unit ppm
+			class measurement
+			optional
+		}
+		dp 112 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class aqi
+		dp 113 integer sensor {
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Formaldehyde alarm"
+		class gas
+		category diagnostic
+		dp 114 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "AQI alarm"
+		class safety
+		category diagnostic
+		dp 115 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Formaldehyde alarm threshold"
+		class volatile_organic_compounds
+		category config
+		dp 116 integer value {
+			unit ugm3
+			range 50 200
+			map { step 50 }
+		}
+	}
+	entity binary_sensor {
+		name "TVOC alarm"
+		class gas
+		category diagnostic
+		dp 117 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "TVOC alarm threshold"
+		class volatile_organic_compounds
+		category config
+		dp 118 integer value {
+			unit ugm3
+			range 300 1500
+			map { step 100 }
+		}
+	}
+	entity number {
+		name "AQI alarm threshold"
+		category config
+		dp 119 integer value {
+			range 50 150
+		}
+	}
+	entity number {
+		name "PM1 alarm threshold"
+		class pm1
+		category config
+		dp 120 integer value {
+			unit ugm3
+			range 25 150
+			map { step 5 }
+		}
+	}
+	entity binary_sensor {
+		name "PM1 alarm"
+		class smoke
+		category diagnostic
+		dp 121 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "PM10 alarm threshold"
+		class pm10
+		category config
+		dp 122 integer value {
+			unit ugm3
+			range 50 250
+			map { step 5 }
+		}
+	}
+	entity binary_sensor {
+		name "PM10 alarm"
+		class smoke
+		category diagnostic
+		dp 123 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Auto brightness"
+		category config
+		dp 124 boolean switch
+	}
+	entity select {
+		name "Sampling rate"
+		category config
+		dp 125 string option {
+			map { raw "high" value "high" }
+			map { raw "middle" value "medium" }
+			map { raw "low" value "low" }
+		}
+	}
+}

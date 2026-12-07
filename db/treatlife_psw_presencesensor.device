@@ -1,0 +1,72 @@
+# treatlife_psw_presencesensor: seatuya-device(5)
+model treatlife_psw_presencesensor {
+	name "Human presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2faf6bd4f3554fb390a57728ae69dac2e22449dc82d3810604d180cf7e447372"
+	product s6hviigqjdrymvj3 {
+		manufacturer Treatlife
+		model PS-W
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "presence" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Motion sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 2 integer value {
+			range 1 5
+		}
+	}
+	entity number {
+		name "Maximum distance"
+		class distance
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 4 integer value {
+			unit cm
+			range 75 600
+			map { step 75 }
+		}
+	}
+	entity sensor {
+		class distance
+		category diagnostic
+		dp 9 integer sensor {
+			unit cm
+			class measurement
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 101 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity number {
+		name "Still sensitivity"
+		category config
+		icon "mdi:account-clock"
+		dp 102 integer value {
+			range 1 5
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		dp 104 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 105 boolean switch
+	}
+}

@@ -1,0 +1,88 @@
+# timeguard_wfpir: seatuya-device(5)
+model timeguard_wfpir {
+	name "PIR relay"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3f600fbc5facfa3b7cfb2c95381ac4da6eb329d5bce2dce80897a9218deeabda"
+	product i0lqhz9ejwtuykz5 {
+		manufacturer Timeguard
+		model WFPIR
+	}
+	entity switch {
+		name Relay
+		class switch
+		dp 1 boolean switch
+		dp 107 integer rd_test
+	}
+	entity binary_sensor {
+		class motion
+		dp 101 boolean sensor
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 102 boolean button
+	}
+	entity select {
+		name Function
+		category config
+		icon "mdi:refresh-auto"
+		dp 103 string option {
+			map { raw "Auto" value "Auto" }
+			map { raw "SemiAuto" value "Semi-auto" }
+			map { raw "Test" value "Test" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 104 integer value {
+			unit s
+			optional
+			range 30 1800
+			map { step 30 }
+		}
+	}
+	entity number {
+		class illuminance
+		category config
+		icon "mdi:theme-light-dark"
+		dp 105 integer value {
+			unit lx
+			range 5 2000
+			map { step 5 }
+		}
+	}
+	entity select {
+		name Sensitivity
+		category config
+		icon "mdi:motion-sensor"
+		dp 106 string option {
+			map { raw "Level1" value "25%" }
+			map { raw "Level2" value "50%" }
+			map { raw "Level3" value "75%" }
+			map { raw "Level4" value "100%" }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 108 boolean switch
+	}
+	entity switch {
+		name "Learn light level"
+		category config
+		dp 109 boolean switch
+	}
+	entity switch {
+		name "Ignore light level"
+		category config
+		dp 110 boolean switch
+	}
+	entity switch {
+		name "Temporary disable"
+		category config
+		dp 117 boolean switch
+	}
+}

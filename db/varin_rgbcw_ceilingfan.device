@@ -1,0 +1,165 @@
+# varin_rgbcw_ceilingfan: seatuya-device(5)
+model varin_rgbcw_ceilingfan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1fc55b78ad8391b875a5f75c0399e0b029efb6462232c27fc2d761b8f5e5fc5d"
+	product o3cen4o6nxdwfga8 {
+		manufacturer Varin
+		model CFWI50
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 3000 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		name "Light control"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:power-plug-off"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity text {
+		name Fading
+		category config
+		hidden
+		icon "mdi:gradient-horizontal"
+		dp 25 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mix RGBW"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity fan {
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 62 integer speed {
+			range 1 100
+		}
+		dp 63 string direction
+		dp 106 boolean oscillate
+	}
+	entity number {
+		name "Fan timer"
+		category config
+		translation timer
+		dp 64 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 103 boolean switch
+	}
+	entity light {
+		name White
+		category config
+		dp 107 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 3000 6500 }
+		}
+	}
+	entity light {
+		name Color
+		category config
+		dp 108 boolean switch
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Light rotate"
+		category config
+		icon "mdi:rotate-360"
+		dp 110 integer value {
+			range 0 5
+		}
+	}
+	entity number {
+		name Pixels
+		category config
+		icon "mdi:dots-circle"
+		dp 111 integer value {
+			range 10 130
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 112 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity switch {
+		category config
+		dp 119 boolean switch
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 121 base64 value {
+			optional
+		}
+	}
+}

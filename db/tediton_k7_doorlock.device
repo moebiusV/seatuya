@@ -1,0 +1,149 @@
+# tediton_k7_doorlock: seatuya-device(5)
+model tediton_k7_doorlock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d2644158d60f7f9d30eb8f6dbe31e9fe994d1dcae418fa2573fa596cf15968e7"
+	product umca8uiv2203ua3k {
+		manufacturer Tediton
+		model "K7 WBR3"
+	}
+	entity lock {
+		dp 1 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 2 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 3 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 5 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 6 integer unlock_face {
+			optional
+			no-persist
+		}
+		dp 7 integer unlock_key {
+			optional
+			no-persist
+		}
+		dp 8 string jammed {
+			optional
+			no-persist
+			map { raw "tongue_bad" value true }
+			map { raw "tongue_not_out" value true }
+			map { value false }
+		}
+		dp 9 integer unlock_request
+		dp 15 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 25 string update_all_finger {
+			optional
+			sensitive
+		}
+		dp 26 string update_all_password {
+			optional
+			sensitive
+		}
+		dp 27 string update_all_card {
+			optional
+			sensitive
+		}
+		dp 28 string update_all_face {
+			optional
+			sensitive
+		}
+		dp 31 string update_all_fin_vein {
+			optional
+			sensitive
+		}
+		dp 32 string offline_pd {
+			optional
+			sensitive
+		}
+		dp 33 string offline_clear {
+			optional
+		}
+		dp 49 string remote_no_pd_setkey {
+			optional
+			sensitive
+		}
+		dp 50 string remote_no_pd_key {
+			optional
+			sensitive
+		}
+		dp 57 string lock_record {
+			optional
+		}
+		dp 60 string local_capacity_link {
+			optional
+		}
+		dp 70 string lock_local_record {
+			optional
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		icon "mdi:alert"
+		dp 8 string sensor {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "wrong_card" value "wrong_card" }
+			map { raw "wrong_face" value "wrong_face" }
+			map { raw "tongue_bad" value "tongue_bad" }
+			map { raw "too_hot" value "too_hot" }
+			map { raw "unclosed_time" value "unclosed_time" }
+			map { raw "tongue_not_out" value "tomgue_not_out" }
+			map { raw "pry" value "pry" }
+			map { raw "key_in" value "key_in" }
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+			map { raw "shock" value "shock" }
+			map { raw "defense" value "defense" }
+			map { raw "stay_alarm" value "stay_alarm" }
+			map { raw "doorbell" value "doorbell" }
+		}
+	}
+	entity alarm_control_panel {
+		dp 10 boolean alarm_state {
+			optional
+			map { raw false value "disarmed" }
+			map { raw true value "armed_away" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 12 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Duress
+		class safety
+		category diagnostic
+		dp 16 boolean sensor {
+			optional
+		}
+	}
+	entity event {
+		class doorbell
+		dp 19 boolean event {
+			optional
+			map { raw true value "ring" }
+			map { raw false value null }
+		}
+	}
+}

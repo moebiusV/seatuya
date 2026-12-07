@@ -1,0 +1,59 @@
+# tesla_xl_dehumidifier: seatuya-device(5)
+model tesla_xl_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1c9cbbee4f4ed5b085f7e45d21cfea04956b7740d71e41eb7a8fc984878040d4"
+	product "4o6u7vjbiqm9byms" {
+		manufacturer "Tesla Smart"
+		model XL
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 20 80
+			map { step 20 }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "Sleep" value 33 }
+			map { raw "Low" value 66 }
+			map { raw "High" value 100 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+}

@@ -1,0 +1,112 @@
+# cecotec_readywarm2000max_heater: seatuya-device(5)
+model cecotec_readywarm2000max_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:17cbc110bd6b8aec14bc8bb5bb5e03d4e068928157f66b125c64c2f145cbb883"
+	product jgoifsweogzlfr16 {
+		manufacturer Cecotec
+		model "ReadyWarm 2000 Max Box Ceramic Connected"
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "CF" value "heat" }
+				condition { raw "P1" value "auto" }
+				condition { raw "ST" value "off" hidden }
+				condition { raw ["EC" "AF"] value "heat" hidden }
+				condition { raw ["P2" "P3"] value "auto" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 35
+			map { constraint preset_mode
+				condition { raw "AF" value 7 hidden range 7 7 }
+				condition { raw "EC" range 1 31 }
+				condition { raw "ST" invalid }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "CF" value "comfort" }
+			map { raw "EC" value "eco" }
+			map { raw "P1" value "program_1" }
+			map { raw "P2" value "program_2" }
+			map { raw "P3" value "program_3" }
+			map { raw "AF" value "away" }
+			map { raw "ST" value "standby" }
+		}
+		dp 11 string hvac_action {
+			map { raw "working" value "heating" }
+			map { raw "standby" value "idle" }
+		}
+		dp 101 string fan_mode {
+			map { raw "H1" value "low" }
+			map { raw "H2" value "high" }
+			map { raw "H0" value "off" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 26 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		icon "mdi:sleep"
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		icon "mdi:window-open-variant"
+		dp 104 boolean switch
+	}
+	entity binary_sensor {
+		class window
+		category diagnostic
+		dp 105 boolean sensor
+	}
+	entity number {
+		category config
+		translation temperature_calibration
+		dp 106 integer value {
+			unit C
+			optional
+			range 0 40
+		}
+	}
+}

@@ -1,0 +1,34 @@
+# zigbee_zth08ztu_temphumid_sensor: seatuya-device(5)
+model zigbee_zth08ztu_temphumid_sensor {
+	name "Temperature humidity sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:921b6d1a1d82668a144d6c743a693f18799569cfd4c900f3d6666676fccbddc7"
+	product cirvgep4 {
+		model ZTH08ZTU
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		dp 3 string sensor {
+			unit "%"
+			optional
+			map { raw "low" value 20 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 90 }
+		}
+	}
+}

@@ -1,0 +1,33 @@
+# etersky_curtain_switch: seatuya-device(5)
+model etersky_curtain_switch {
+	name "Curtain switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b01b1e284bc0fbbd18dc436046b56457eb5757ef2fc9bf9eb6f32dd775546f01"
+	product "81dyy7vqe426s0yc" {
+		manufacturer Etersky
+		model WF-CS01
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 7 boolean switch
+	}
+	entity number {
+		name "Time control"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 10 integer value {
+			unit s
+			range 10 180
+		}
+	}
+}

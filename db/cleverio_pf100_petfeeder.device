@@ -1,0 +1,107 @@
+# cleverio_pf100_petfeeder: seatuya-device(5)
+model cleverio_pf100_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e4f95fd7e452286d7be4fa370ca46aeaef7f49f26b3b6bd6b242f429896fbdda"
+	product wfkzyy0evslzsmoi {
+		manufacturer Cleverio
+		model PF100
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			range 1 20
+		}
+	}
+	entity binary_sensor {
+		name "Eco mode"
+		category diagnostic
+		dp 103 string sensor {
+			map { raw "real_time_mode" value false }
+			map { raw "eco_mode" value true }
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 11 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 116 string capacity
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 12 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+		dp 14 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "food_shortages" }
+			map { raw 2 value "food_jam" }
+			map { raw 4 value "battery_low" }
+			map { raw 4 value "ac_power_off" }
+		}
+	}
+	entity sensor {
+		name "Last feed"
+		category diagnostic
+		icon "mdi:food-drumstick"
+		dp 15 integer sensor {
+			unit portions
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 19 boolean switch
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "no_adapter" value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "ac_power_on" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 112 integer value {
+			unit "%"
+			range 0 3
+			precision 0
+			map { scale 0.03 }
+		}
+	}
+}

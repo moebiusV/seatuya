@@ -1,0 +1,118 @@
+# klarstein_bornholmsmart1500_heater: seatuya-device(5)
+model klarstein_bornholmsmart1500_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:14970bba92043b2a19b9027029d62625b961c0fc9ee64ce643422547fef79bc9"
+	product movachsonarakbut {
+		manufacturer Klarstein
+		model "Bornholm Smart 1500"
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 45
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "low" value "low" }
+			map { raw "high" value "high" }
+			map { raw "empty" value "away" }
+		}
+		dp 101 boolean hvac_action {
+			optional
+			map { raw false value "idle" }
+			map { raw true value "heating" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 10 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 11 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		hidden unavailable
+		dp 102 boolean switch {
+			optional
+		}
+		dp 102 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 104 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity switch {
+		name Eco
+		category config
+		hidden
+		dp 5 boolean switch
+	}
+}

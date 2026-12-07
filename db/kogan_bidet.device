@@ -1,0 +1,119 @@
+# kogan_bidet: seatuya-device(5)
+model kogan_bidet {
+	name Bidet
+	origin tuya-local "2026.11.2"
+	checksum "sha256:06858a80a11de8ac0202029fad18b5b07f3fe7867b000ece5de83f125d29fc10"
+	product "7cuimqtezvgbaeun" {
+		manufacturer Kogan
+	}
+	entity switch {
+		icon "mdi:toilet"
+		dp 45 boolean switch
+		dp 103 integer ambient_temperature {
+			optional
+		}
+		dp 56 integer clean_time {
+			optional
+		}
+		dp 57 string wind_temperature {
+			optional
+		}
+		dp 59 integer drying_time {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation bidet_mode
+		dp 50 string option {
+			map { raw "dry" value "dry" }
+			map { raw "normal" value "normal" }
+			map { raw "child" value "child" }
+		}
+	}
+	entity number {
+		name "Water temperature"
+		category config
+		icon "mdi:coolant-temperature"
+		dp 52 string value {
+			range 1 4
+			map { raw "level_1" value 1 }
+			map { raw "level_2" value 2 }
+			map { raw "level_3" value 3 }
+			map { raw "level_4" value 4 }
+		}
+		dp 53 integer temperature {
+			optional
+		}
+		dp 54 string pressure {
+			optional
+		}
+	}
+	entity select {
+		name Position
+		category config
+		icon "mdi:arrow-left-right"
+		dp 55 string option {
+			optional
+			map { raw "pos_1" value "Front" }
+			map { raw "pos_2" value "Slightly forward" }
+			map { raw "pos_3" value "Centre" }
+			map { raw "pos_4" value "Slightly back" }
+			map { raw "pos_5" value "Rear" }
+		}
+	}
+	entity number {
+		name "Seat warmth"
+		category config
+		icon "mdi:car-seat-heater"
+		dp 60 string value {
+			range 1 4
+			map { raw "level_1" value 1 }
+			map { raw "level_2" value 2 }
+			map { raw "level_3" value 3 }
+			map { raw "level_4" value 4 }
+		}
+		dp 61 integer temperature {
+			optional
+		}
+	}
+	entity switch {
+		name Deodorize
+		category config
+		icon "mdi:flower"
+		dp 62 boolean switch
+	}
+	entity light {
+		category config
+		dp 64 boolean switch
+	}
+	entity switch {
+		name "Eco mode"
+		category config
+		icon "mdi:leaf"
+		dp 65 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 68 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 68 bitfield fault_code {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Seated
+		class occupancy
+		category diagnostic
+		icon "mdi:toilet"
+		dp 46 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+}

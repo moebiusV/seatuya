@@ -1,0 +1,166 @@
+# elspet_cat_litterbox: seatuya-device(5)
+model elspet_cat_litterbox {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d1648b02b9d9c4727ac8198fd7c0e72b9f0ddc95fc89121399c1196455e84f9a"
+	product asx54fyagpyhxtej {
+		manufacturer Elspet
+		model Spaceship
+	}
+	entity switch {
+		name Power
+		category config
+		icon "mdi:power"
+		dp 101 boolean switch
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 114 string sensor {
+			map { raw "power_off" value "off" }
+			map { raw "standby" value "standby" }
+			map { raw "caking" value "caking" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "sleeping" value "sleep" }
+			map { raw "UV" value "sterilizing" }
+		}
+	}
+	entity button {
+		name "Manual clean"
+		category config
+		icon "mdi:shimmer"
+		dp 102 boolean button
+	}
+	entity number {
+		name "Clean wait time"
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit s
+			range 60 1800
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 104 boolean switch
+	}
+	entity number {
+		name "UV time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 105 integer value {
+			unit s
+			range 120 1800
+		}
+	}
+	entity switch {
+		name "Auto deodorize"
+		category config
+		icon "mdi:flower"
+		dp 106 boolean switch
+	}
+	entity number {
+		name "Deodorize time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 107 integer value {
+			unit s
+			range 120 1800
+		}
+	}
+	entity light {
+		category config
+		dp 108 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 109 boolean switch
+	}
+	entity time {
+		name "Sleep start"
+		category config
+		dp 110 integer minute {
+			range 0 1440
+		}
+	}
+	entity time {
+		name "Sleep end"
+		category config
+		dp 111 integer minute {
+			range 0 1440
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 118 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 118 bitfield fault_code
+		dp 118 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "stuck" }
+			map { raw 2 value "dislocation" }
+		}
+	}
+	entity sensor {
+		name "Clean count"
+		category diagnostic
+		icon "mdi:counter"
+		dp 112 integer sensor
+	}
+	entity sensor {
+		name "Average time today"
+		class duration
+		category diagnostic
+		icon "mdi:clock-time-three-outline"
+		dp 113 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "UV sterilization"
+		class running
+		category diagnostic
+		icon "mdi:sun-wireless"
+		dp 115 boolean sensor
+	}
+	entity binary_sensor {
+		name Deodorizing
+		class running
+		category diagnostic
+		icon "mdi:spray"
+		dp 116 boolean sensor
+	}
+	entity sensor {
+		name Litter
+		class enum
+		category diagnostic
+		icon "mdi:tray"
+		dp 117 string sensor {
+			map { raw "full" value "Full" icon "mdi:tray-full" }
+			map { raw "half" value "Half" icon "mdi:tray-minus" }
+			map { raw "empty" value "Empty" icon "mdi:tray" }
+		}
+	}
+	entity button {
+		name "Reset litter"
+		category config
+		icon "mdi:delete-empty"
+		dp 119 boolean button
+	}
+	entity button {
+		name "Full reset"
+		class restart
+		category config
+		dp 120 boolean button
+	}
+}

@@ -1,0 +1,256 @@
+# tonepie_t1pro_catlitterbox_max: seatuya-device(5)
+model tonepie_t1pro_catlitterbox_max {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d9a972d286c8f085968862ab3f5790719d674dd3db2aad9ac4262249e1192ea0"
+	product fgdeheqmt4mdhzr8 {
+		manufacturer Tonepie
+		model "T1Pro MAX"
+	}
+	product "245oe8zmuebemjah" {
+		manufacturer Tonepie
+		model T1Pro
+	}
+	entity button {
+		name "Clean now"
+		icon "mdi:shimmer"
+		dp 3 boolean button
+	}
+	entity button {
+		name "Change sand"
+		icon "mdi:delete-empty"
+		dp 111 boolean button
+	}
+	entity button {
+		name "Replace bag"
+		icon "mdi:sack"
+		dp 117 boolean button
+	}
+	entity button {
+		name "Smooth sand"
+		icon "mdi:waves"
+		dp 118 boolean button
+	}
+	entity switch {
+		name Deodorize
+		icon "mdi:scent"
+		dp 17 boolean switch
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 4 boolean switch
+	}
+	entity number {
+		name "Clean wait time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 5 integer value {
+			unit min
+			range 1 60
+		}
+	}
+	entity number {
+		name "Clean interval"
+		class duration
+		category config
+		icon "mdi:update"
+		dp 105 integer value {
+			unit min
+			range 0 120
+		}
+	}
+	entity switch {
+		name "Infrared detection"
+		category config
+		icon "mdi:motion-sensor"
+		dp 104 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity button {
+		name "Do not disturb"
+		category config
+		icon "mdi:power-sleep"
+		dp 106 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Do not disturb off"
+		category config
+		icon "mdi:power-sleep"
+		dp 119 boolean button {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation ambient_light
+		dp 113 string brightness {
+			map { raw "led_on" value 255 }
+			map { raw "led_dim" value 128 }
+			map { raw "led_off" value 0 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 103 boolean lock
+	}
+	entity number {
+		name "Litter calibration"
+		category config
+		icon "mdi:grain"
+		dp 110 integer value {
+			range 0 6
+		}
+	}
+	entity number {
+		name "Bin capacity calibration"
+		category config
+		icon "mdi:trash-can"
+		dp 109 integer value {
+			range 0 15
+		}
+	}
+	entity number {
+		name "Clean angle calibration"
+		category config
+		icon "mdi:angle-acute"
+		dp 114 integer value {
+			range 0 5
+		}
+	}
+	entity button {
+		name "Weight reset"
+		category diagnostic
+		icon "mdi:scale-off"
+		dp 112 boolean button
+	}
+	entity button {
+		name "Self-check reset"
+		category diagnostic
+		icon "mdi:refresh"
+		dp 115 boolean button
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 22 bitfield description {
+			map { raw 1 value "Motor malfunction" }
+			map { raw 2 value "Program error" }
+			map { raw 4 value "Weight sensor malfunction" }
+			map { raw 8 value "Fan malfunction" }
+			map { raw 16 value "Ozone generator malfunction" }
+			map { raw 32 value "Ball bunker not installed" }
+		}
+	}
+	entity sensor {
+		name "Total visits"
+		category diagnostic
+		icon "mdi:counter"
+		dp 7 integer sensor {
+			unit visits
+		}
+	}
+	entity sensor {
+		name "Cat weight"
+		class weight
+		icon "mdi:cat"
+		dp 6 integer sensor {
+			unit kg
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Visit duration"
+		class duration
+		dp 8 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		class weight
+		dp 116 integer sensor {
+			unit kg
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 101 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class occupancy
+		icon "mdi:cat"
+		dp 116 integer sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity event {
+		translation notification
+		dp 21 bitfield event {
+			no-persist
+			map { raw 0 value "Normal" }
+			map { raw 1 value "Garbage Box Full" }
+			map { raw 2 value "Excessive Clean Times" }
+			map { raw 4 value "Cleaning In Progress" }
+			map { raw 8 value "No Weight Detected" }
+			map { raw 16 value "Cat Left Box" }
+			map { raw 32 value "Cat Approaching Box" }
+			map { raw 64 value "Smart Clean Started" }
+			map { raw 128 value "Smart Clean Completed" }
+			map { raw 256 value "Cleaning Started" }
+			map { raw 512 value "Cleaning Completed" }
+			map { raw 1024 value "Sand Change Started" }
+			map { raw 2048 value "Sand Change Completed" }
+			map { raw 4096 value "Deodorizing Started" }
+			map { raw 8192 value "Deodorizing Completed" }
+			map { raw 16384 value "IR Sensor Triggered - Paused" }
+			map { raw 32768 value "IR Sensor Normal - Running" }
+			map { raw 65536 value "Weight Increased - Stopped" }
+			map { raw 131072 value "Weight Normal - Running" }
+			map { raw 262144 value "Bag Replacement Started" }
+			map { raw 524288 value "Bag Replacement Completed" }
+			map { raw 1048576 value "Sand Smoothing Started" }
+			map { raw 2097152 value "Sand Smoothing Completed" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 24 string sensor {
+			optional
+			map { raw "off" value "off" }
+			map { raw "standby" value "standby" }
+			map { raw "waiting_cluster" value "caking" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "uv" value "sterilizing" }
+			map { raw "deodorization" value "deodorizing" }
+			map { raw "sleep" value "sleep" }
+		}
+	}
+}

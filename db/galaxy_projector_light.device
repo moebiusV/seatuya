@@ -1,0 +1,87 @@
+# galaxy_projector_light: seatuya-device(5)
+model galaxy_projector_light {
+	name "Star projector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bb47f99150c4925e5f00a17b89806b73489bc5a69f143c76ba2d5b03c4cb3ccd"
+	product okyhahmixunjmbca {
+		model Galaxy
+	}
+	product jteg9ktrhbxtiicz {
+		manufacturer BlissLights
+		model "Sky Lite Evolve"
+		model-id SKY-EVOLVE-B-RCW8
+	}
+	product l8xe7jasktrwjd7a {
+		model "Aurora Galaxy Star Projector"
+	}
+	product shz7blrfcpfccvo3 {
+		manufacturer "Mirabella Genio"
+		model "Genio Galaxy Starship Projector I004545"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 52 boolean color_mode {
+			map { raw false value "white" }
+			map { raw true value "hs" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 10 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity light {
+		translation laser
+		dp 53 boolean switch
+		dp 54 integer brightness {
+			range 10 1000
+		}
+		dp 51 string effect {
+			map { raw "scene" value "Scene" }
+			map { raw "manual" value "Manual" }
+			map { raw "music" value "Music" }
+		}
+	}
+	entity fan {
+		name "Laser movement"
+		icon "mdi:rotate-3d-variant"
+		dp 60 boolean switch
+		dp 62 integer speed {
+			range 0 100
+		}
+	}
+	entity text {
+		name Theme
+		category config
+		hidden
+		icon "mdi:movie-open-play"
+		dp 58 base64 value
+	}
+	entity select {
+		name Theme
+		category config
+		icon "mdi:movie-open-play"
+		dp 58 string option {
+			map { raw "AAA=" value "Cosmos" }
+			map { raw "AAE=" value "Sky" }
+			map { raw "AAI=" value "Space" }
+			map { raw "AAM=" value "Ocean" }
+		}
+	}
+	entity text {
+		name "Music sync"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 42 hex value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,104 @@
+# steigen_solarpro_dryer: seatuya-device(5)
+model steigen_solarpro_dryer {
+	name "Drying rack"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1f8544a629546559c5cccebe00e8baaf6ace0ab655b41cf7513f2404550bd6aa"
+	product "5gtjlyeeljy7ufe4" {
+		manufacturer Steigen
+		model "Solar Pro"
+	}
+	entity cover {
+		icon "mdi:hanger"
+		dp 2 string control {
+			map { raw "up" value "open" }
+			map { raw "down" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 3 integer position {
+			optional
+			range 0 100
+		}
+		dp 9 string action {
+			map { raw "up" value "closing" }
+			map { raw "down" value "opening" }
+			map { value null }
+		}
+	}
+	entity light {
+		dp 4 boolean switch
+	}
+	entity switch {
+		name Fan
+		icon "mdi:weather-windy"
+		dp 6 boolean switch
+	}
+	entity switch {
+		name Heat
+		icon "mdi:heat-wave"
+		dp 7 boolean switch
+	}
+	entity select {
+		name "Heat timer"
+		category config
+		translation timer
+		dp 11 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity select {
+		name "Wind timer"
+		category config
+		translation timer
+		dp 13 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+		}
+	}
+	entity sensor {
+		name "Heat remaining"
+		class duration
+		category diagnostic
+		dp 15 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		name "Wind remaining"
+		class duration
+		category diagnostic
+		dp 16 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+	entity select {
+		name "Clothes position"
+		category config
+		icon "mdi:tshirt-crew"
+		dp 103 string option {
+			map { raw "center" value "Center" }
+			map { raw "top" value "Top" }
+			map { raw "bottom" value "Bottom" }
+		}
+	}
+}

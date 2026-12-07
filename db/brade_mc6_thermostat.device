@@ -1,0 +1,162 @@
+# brade_mc6_thermostat: seatuya-device(5)
+model brade_mc6_thermostat {
+	name "HVAC thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9c56791050c38b66c573c47c9691e831cd01328008c54a52a8e410c31be754d2"
+	product jnchsgfzhp5wytun {
+		manufacturer Brade
+		model MC6
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Cool" value "cool" }
+				condition { raw "Heat" value "heat" }
+				condition { raw "Vent" value "fan_only" }
+				condition { raw "Dehumid" value "dry" }
+				condition { raw "Auto" value "heat_cool" }
+			}
+		}
+		dp 2 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "med" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 3 string hvac_action
+		dp 16 integer temperature {
+			range 50 990
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 410 1220 }
+			}
+		}
+		dp 17 integer temp_set_f {
+			hidden
+			range 410 1220
+			map { scale 10 }
+		}
+		dp 18 integer max_temp_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect max_temp_f }
+			}
+		}
+		dp 20 integer min_temp_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 23 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 25 integer current_humidity
+		dp 26 integer min_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect min_temp_f }
+			}
+		}
+		dp 29 integer temp_current_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 64 string mode {
+			hidden
+		}
+		dp 69 string program {
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			range 50 500
+			map { scale 10 constraint unit
+				condition { raw "f" redirect max_temp_f range 410 1220 }
+			}
+		}
+		dp 18 integer max_temp_f {
+			hidden
+			range 410 1220
+			map { scale 10 }
+		}
+		dp 23 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			range 50 550
+			map { scale 10 constraint unit
+				condition { raw "f" redirect min_temp_f range 410 1220 }
+			}
+		}
+		dp 20 integer min_temp_f {
+			hidden
+			range 410 1220
+			map { scale 10 }
+		}
+		dp 23 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Holiday days"
+		category config
+		icon "mdi:calendar-month"
+		dp 33 integer value {
+			unit d
+			range 0 99
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity select {
+		name "Program type"
+		category config
+		icon "mdi:calendar-week"
+		dp 101 string option {
+			map { raw "offf" value "Off" }
+			map { raw "5_2" value "Weekday+Weekend" }
+			map { raw "7day" value "7 days" }
+			map { raw "24hour" value "24 hours" }
+		}
+	}
+	entity select {
+		name "Temperature hysteresis"
+		category config
+		icon "mdi:arrow-collapse-vertical"
+		dp 103 string option {
+			map { raw "0_5" value "0.5" }
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+		}
+	}
+}

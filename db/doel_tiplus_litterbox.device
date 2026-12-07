@@ -1,0 +1,201 @@
+# doel_tiplus_litterbox: seatuya-device(5)
+model doel_tiplus_litterbox {
+	name "Litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b4f683a435b9d6edcbb1ee8c67cbeb2551c8d415fd5ffcdee1400d6281997499"
+	product ijas23irjjaenllv {
+		manufacturer DOEL
+		model "Ti+"
+	}
+	product ayqdo8kqpj9t3byk {
+		manufacturer DOEL
+		model "Ti+"
+	}
+	entity sensor {
+		name "Cat weight"
+		class weight
+		icon "mdi:cat"
+		dp 6 integer sensor {
+			class measurement
+			map { scale 10 constraint unit
+				condition { raw "lb" redirect weight_lb }
+			}
+		}
+		dp 108 string unit
+		dp 134 integer weight_lb {
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Daily visits"
+		icon "mdi:paper-roll"
+		dp 7 integer sensor {
+			unit visits
+		}
+	}
+	entity sensor {
+		name "Daily visits duration"
+		class duration
+		icon "mdi:timer-sand"
+		dp 8 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity button {
+		name Clean
+		icon "mdi:shimmer"
+		dp 101 boolean button
+	}
+	entity button {
+		name Empty
+		icon "mdi:delete-empty"
+		dp 102 boolean button
+	}
+	entity binary_sensor {
+		name "Bin full"
+		icon "mdi:trash-can"
+		dp 119 boolean sensor
+	}
+	entity binary_sensor {
+		class occupancy
+		icon "mdi:motion-sensor"
+		dp 104 boolean sensor
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 105 boolean switch
+	}
+	entity switch {
+		name "Infrared detection"
+		category config
+		icon "mdi:leak"
+		dp 111 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 114 boolean lock
+	}
+	entity number {
+		name "Clean wait time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 117 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity number {
+		name "Clean interval"
+		category config
+		icon "mdi:update"
+		dp 118 integer value {
+			unit min
+			range 0 120
+		}
+	}
+	entity binary_sensor {
+		name "Smart cleaning"
+		icon "mdi:refresh-auto"
+		dp 121 boolean sensor
+	}
+	entity number {
+		name "Sand surface calibration"
+		category config
+		icon "mdi:scale-balance"
+		dp 130 integer value {
+			optional
+			range 0 6
+		}
+	}
+	entity number {
+		name "Detection sensitivity"
+		category config
+		icon "mdi:scale"
+		dp 124 integer value {
+			unit kg
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Deep clean"
+		category config
+		icon "mdi:shimmer"
+		dp 125 boolean switch
+	}
+	entity button {
+		name "Level litter"
+		icon "mdi:arrow-collapse-down"
+		dp 126 boolean button
+	}
+	entity select {
+		name "Unit select"
+		category config
+		icon "mdi:pencil-ruler"
+		dp 108 string option {
+			map { raw "kg" value "kg" }
+			map { raw "lb" value "lb" }
+		}
+	}
+	entity sensor {
+		translation status
+		icon "mdi:toilet"
+		dp 24 string sensor
+		dp 128 boolean time
+		dp 129 integer time_clear {
+			unit min
+			class measurement
+		}
+	}
+	entity select {
+		name "Litter type"
+		category config
+		icon "mdi:dots-hexagon"
+		dp 131 string option {
+			map { raw "mineral_cat_litter" value "Mineral" }
+			map { raw "mixed_cat_litter" value "Mixed" }
+		}
+	}
+	entity switch {
+		name "Developer mode"
+		category config
+		hidden
+		icon "mdi:cog"
+		dp 135 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 120 boolean switch
+	}
+	entity switch {
+		name "Thin feces detection"
+		category config
+		icon "mdi:emoticon-poop"
+		dp 127 boolean switch
+	}
+	entity button {
+		name "Bag change"
+		icon "mdi:bag-personal"
+		dp 138 boolean button
+	}
+	entity sensor {
+		name "Bag change count"
+		icon "mdi:counter"
+		dp 139 integer sensor {
+			unit uses
+		}
+	}
+}

@@ -3,6 +3,14 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* Phase 5, step 1 (POLICIES 4.6, 4.8): the device database comes in from
+	  the version-2 tree: db/ (one seatuya-device(5) file per model, 1795),
+	  the grammar and its generated parser (src/model/device_parse.c), the
+	  model code (src/model/devmodel.c, devfile.c), devfmt(1) and
+	  tuyalocal2dev(1) (make import-tuya-local; it reproduces db/ from
+	  tuya-local 2026.11.2 with no change), tests/device, the research notes.
+	  The counted strings are the core's own sa.c, not a second copy.
+
 	* Phase 2 (POLICIES 3.11): the description says which int results are
 	  statuses and which are lengths, which calls make and free a handle,
 	  which strings may be NULL; genapi makes a checked layer from it for

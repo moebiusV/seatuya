@@ -1,0 +1,96 @@
+# sobralik_water_fountain: seatuya-device(5)
+model sobralik_water_fountain {
+	name "Pet water fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b06ec9d46b15e25de0b722981938b40afad78884f041f650f8290d0cb3d55f04"
+	product hpa87ady0hndivqn {
+		manufacturer Sobralik
+		model FW-W01
+	}
+	entity switch {
+		icon "mdi:water-pump"
+		dp 1 boolean switch
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 23 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Replace filter"
+		class problem
+		dp 23 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Cleaning required"
+		class problem
+		dp 23 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 5 boolean button
+	}
+	entity button {
+		name "Clean reset"
+		category config
+		icon "mdi:pump"
+		dp 6 boolean button
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 3 integer sensor {
+			unit d
+		}
+	}
+	entity sensor {
+		name "Clean left"
+		class duration
+		category diagnostic
+		icon "mdi:pump"
+		dp 4 integer sensor {
+			unit d
+			range 0 31
+			precision 0
+		}
+	}
+	entity number {
+		name "Filter life"
+		category config
+		icon "mdi:air-filter"
+		dp 7 integer value {
+			unit d
+			range 0 90
+			precision 0
+		}
+	}
+	entity number {
+		name "Clean life"
+		category config
+		icon "mdi:pump"
+		dp 8 integer value {
+			unit d
+			range 0 31
+			precision 0
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation water_level
+		dp 9 string sensor {
+			map { raw "level_1" value "low" }
+			map { raw "level_2" value "high" }
+		}
+	}
+}

@@ -1,0 +1,87 @@
+# proscenic_a8_airpurifier: seatuya-device(5)
+model proscenic_a8_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b078d46d63e24e2dedc9ad9a0fec9576ed2abe33a28ee1e53c4a0831209aeb22"
+	product jiiagi6aamtgbffk {
+		manufacturer Proscenic
+		model A8
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string preset_mode {
+			map { raw "sleep" value "sleep" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 101 integer unknown_101
+		dp 102 string unknown_102
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		icon "mdi:lightbulb-night"
+		dp 8 boolean switch
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity sensor {
+		name "Filter remaining"
+		class duration
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 16 integer sensor {
+			unit d
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity sensor {
+		name "Total runtime"
+		category diagnostic
+		icon "mdi:data-matrix"
+		dp 17 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Total PM"
+		category diagnostic
+		icon "mdi:data-matrix"
+		dp 20 integer sensor {
+			unit ugm3
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "great" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "medium" value "poor" }
+			map { raw "severe" value "severe" }
+		}
+	}
+}

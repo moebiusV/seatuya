@@ -1,0 +1,51 @@
+# beca_bhp6000_thermostat_mapped: seatuya-device(5)
+model beca_bhp6000_thermostat_mapped {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b88c0aa058006c4c51ddeb2eb10b6e1a5649733d12d2ae6af6ce3012c9e1d43f"
+	product drwezxukumr9ohuh {
+		manufacturer Beca
+		model "BHP-6000 (mapped °C)"
+	}
+	entity climate {
+		translation-only thermostat
+		dp 2 integer temperature {
+			unit C
+			range 42 102
+			precision 0
+			map { target-range 5 35 }
+		}
+		dp 3 integer current_temperature {
+			range 41 112
+			precision 1
+			map { target-range 5 41 }
+		}
+		dp 4 integer preset_mode {
+			map { raw 1 value "program" }
+			map { raw 2 value "temp_override" }
+			map { raw 3 value "perm_override" }
+			map { raw 4 value "away" }
+		}
+		dp 5 integer hvac_mode {
+			map { raw 1 value "cool" }
+			map { raw 2 value "heat" }
+			map { raw 3 value "off" }
+			map { raw 4 value "heat_cool" }
+			map { raw 5 value "auto" }
+		}
+		dp 6 boolean fan_mode {
+			map { raw false value "auto" }
+			map { raw true value "on" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity light {
+		category config
+		translation display
+		dp 1 boolean switch
+	}
+}

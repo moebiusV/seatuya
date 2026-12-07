@@ -1,0 +1,89 @@
+# herschel_t_mt_thermostat: seatuya-device(5)
+model herschel_t_mt_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:418743d7c66edfc93c74546667eb48a491e5b1e8b16e09a2cd641395892ff223"
+	product ma3oamwzywooctul {
+		manufacturer Herschel
+		model "T-MT Mains powered Wifi thermostat"
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			range 160 1040
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "c" range 160 300 }
+				condition { raw "f" step 10 range 410 1040 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 104 string temperature_unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 111 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "off" }
+		}
+		dp 4 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "holiday" value "away" }
+			map { raw "auto" value "program" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity number {
+		name "Holiday length"
+		class duration
+		category config
+		dp 101 integer value {
+			unit d
+			range 0 99
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		icon "mdi:window-open"
+		dp 103 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 104 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 106 integer value {
+			range -90 90
+			map { scale 10 }
+		}
+		dp 104 string unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity switch {
+		name "Adaptive start"
+		category config
+		dp 107 boolean switch
+	}
+}

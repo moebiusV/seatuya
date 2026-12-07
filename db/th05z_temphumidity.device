@@ -1,0 +1,137 @@
+# th05z_temphumidity: seatuya-device(5)
+model th05z_temphumidity {
+	name "Temperature and humidity sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c2755f3b4bd3a31ae750b7089f29b4b1ebd934603fe7d767a76f3efef7e11165"
+	product vvmbj46n {
+		model TH05Z
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			optional
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 4 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 10 integer value {
+			unit C
+			range -200 600
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 11 integer value {
+			unit C
+			range -200 600
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "High humidity limit"
+		category config
+		icon "mdi:chevron-up"
+		dp 12 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity number {
+		name "Low humidity limit"
+		category config
+		icon "mdi:chevron-down"
+		dp 13 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity event {
+		name "Temperature alarm"
+		icon "mdi:thermometer-alert"
+		dp 14 string event {
+			optional
+			map { raw "loweralarm" value "low" }
+			map { raw "upperalarm" value "high" }
+			map { raw "cancel" value "normal" }
+		}
+	}
+	entity event {
+		name "Humidity alarm"
+		icon "mdi:water-percent-alert"
+		dp 15 string event {
+			optional
+			map { raw "loweralarm" value "low" }
+			map { raw "upperalarm" value "high" }
+			map { raw "cancel" value "normal" }
+		}
+	}
+	entity number {
+		name "Temperature report interval"
+		class duration
+		category config
+		icon "mdi:timer-sync"
+		dp 17 integer value {
+			unit min
+			range 1 120
+		}
+	}
+	entity number {
+		name "Humidity report interval"
+		class duration
+		category config
+		icon "mdi:water-sync"
+		dp 18 integer value {
+			unit min
+			range 1 120
+		}
+	}
+	entity number {
+		name "Temperature sensitivity"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 19 integer value {
+			unit C
+			range 3 10
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity sensitivity"
+		category config
+		icon "mdi:water-plus"
+		dp 20 integer value {
+			unit "%"
+			range 3 10
+		}
+	}
+}

@@ -1,0 +1,80 @@
+# solar_inverter: seatuya-device(5)
+model solar_inverter {
+	name "Solar inverter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:74d2e1a64000c8cc54dbad8630e588500eb61c4e7504a2f1940645d78be6965c"
+	product xcgsq9ggffz7lqhh {
+		model SG700MD
+	}
+	entity sensor {
+		class energy
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 15 string model
+		dp 16 string inverter_id
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 10 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "DC current"
+		class current
+		category diagnostic
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "DC voltage"
+		class voltage
+		category diagnostic
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "AC voltage"
+		class voltage
+		category diagnostic
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "AC current"
+		class current
+		category diagnostic
+		dp 105 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Inverter switch"
+		category config
+		dp 101 boolean switch {
+			optional
+		}
+	}
+}

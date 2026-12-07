@@ -1,0 +1,112 @@
+# breville_lad208_dehumidifier: seatuya-device(5)
+model breville_lad208_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4b256a2230d9e028e3e9a1895ef4859b6180994f76fc24732e2bec2d8ed8b927"
+	product "6cad6hhp5kbwbtyq" {
+		manufacturer Breville
+		model "Smart Dry Connect"
+		model-id LAD208
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 string mode {
+			map { raw "0" value "auto" }
+			map { raw "1" value "boost" }
+			map { raw "2" value "laundry" }
+			map { raw "3" value "purify" }
+		}
+		dp 4 integer humidity {
+			range 30 80
+			map { step 5 }
+		}
+		dp 104 integer current_humidity
+	}
+	entity fan {
+		name Fan
+		category config
+		dp 1 boolean switch
+		dp 6 string speed {
+			map { raw "1" value 50 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 12 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 102 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 11 bitfield sensor {
+			optional
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 105 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw 8 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code {
+			optional
+		}
+	}
+}

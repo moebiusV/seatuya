@@ -1,0 +1,62 @@
+# stadlerform_eva_humidifier: seatuya-device(5)
+model stadlerform_eva_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4fcc41e421f760f4fddfbe02f3de33ef439699b0d59fdba5cb2e7a54136d92c8"
+	product xe3mxn6danpswfh3 {
+		manufacturer "Stadler Form"
+		model Eva
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 13 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 14 integer current_humidity
+		dp 102 boolean mode {
+			map { raw true value "auto" }
+			map { raw false value "boost" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 23 string speed {
+			map { raw "1" value 20 }
+			map { raw "2" value 40 }
+			map { raw "3" value 60 }
+			map { raw "4" value 80 }
+			map { raw "5" value 100 }
+		}
+	}
+	entity switch {
+		name "Warm mist"
+		category config
+		icon "mdi:fire"
+		dp 26 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 29 boolean lock
+	}
+	entity light {
+		category config
+		translation display
+		dp 103 string brightness {
+			map { raw "0x00" value 255 }
+			map { raw "0x01" value 128 }
+			map { raw "0x02" value 10 }
+		}
+	}
+}

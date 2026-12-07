@@ -1,0 +1,189 @@
+# wmdl_2c_dualchannelmeter: seatuya-device(5)
+model wmdl_2c_dualchannelmeter {
+	name "Dual channel energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:74b0bed9ee3e667599d9271e4941dbbcfe3752012b5931d8f3a06c9523f5b860"
+	product zcmq0kvd01bn6s1n {
+		manufacturer WMDL
+		model WMDL-2C
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "A"
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "B"
+		dp 113 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		hidden
+		dp 114 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 112 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		icon "mdi:transmission-tower-import"
+		dp 119 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		icon "mdi:transmission-tower-export"
+		dp 121 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Power limit A"
+		class power
+		category config
+		dp 107 integer value {
+			unit W
+			range 0 150000
+			map { step 100 }
+		}
+	}
+	entity number {
+		name "Power limit B"
+		class power
+		category config
+		dp 110 integer value {
+			unit W
+			range 0 150000
+			map { step 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "A"
+		icon "mdi:transmission-tower-import"
+		dp 17 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced_x
+		placeholder x "A"
+		icon "mdi:transmission-tower-export"
+		dp 115 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "B"
+		icon "mdi:transmission-tower-import"
+		dp 111 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced_x
+		placeholder x "B"
+		icon "mdi:transmission-tower-export"
+		dp 117 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Activity A"
+		class enum
+		icon "mdi:swap-horizontal"
+		dp 105 string sensor {
+			map { raw "work_p" value "importing" }
+			map { raw "work_n" value "exporting" }
+			map { raw "close" value "idle" }
+			map { raw "produce" value "producing" }
+			map { value "unknown" }
+		}
+	}
+	entity sensor {
+		name "Activity B"
+		class enum
+		icon "mdi:swap-horizontal"
+		dp 108 string sensor {
+			map { raw "work_p" value "importing" }
+			map { raw "work_n" value "exporting" }
+			map { raw "close" value "idle" }
+			map { raw "produce" value "producing" }
+			map { value "unknown" }
+		}
+	}
+}

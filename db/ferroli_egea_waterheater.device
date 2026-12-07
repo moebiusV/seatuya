@@ -1,0 +1,55 @@
+# ferroli_egea_waterheater: seatuya-device(5)
+model ferroli_egea_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b6f0ff97720f760bc628607233876676ac310699d27b58a940b8fa7dcc9cce4f"
+	product ymvlwldw9f9alkee {
+		manufacturer Ferroli
+		model "EGEA LT"
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "eco" value "eco" }
+				condition { raw "auto" value "heat_pump" }
+				condition { raw "boost" value "high_demand" }
+				condition { raw "electric_heating" value "electric" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 25 75
+			precision 0
+		}
+		dp 4 string work_mode {
+			hidden
+		}
+		dp 117 integer current_temperature
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Water temperature lower"
+		class temperature
+		category diagnostic
+		dp 118 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 3 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

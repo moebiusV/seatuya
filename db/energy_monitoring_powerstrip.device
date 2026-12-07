@@ -1,0 +1,67 @@
+# energy_monitoring_powerstrip: seatuya-device(5)
+model energy_monitoring_powerstrip {
+	name "Energy monitoring powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d39b47ae9a3bc8778d21c14f28461f982dcf80370da5ca44923908f7e9598070"
+	product "7hBwPPNdDP1xHrWv" {
+		model WP30
+	}
+	entity switch {
+		class outlet
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+		dp 105 integer unknown_105
+		dp 106 integer unknown_106
+		dp 107 integer unknown_107
+		dp 108 integer unknown_108
+		dp 109 integer unknown_109
+	}
+	entity switch {
+		class outlet
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 102 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+}

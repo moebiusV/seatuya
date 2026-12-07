@@ -1,0 +1,123 @@
+# xtuos_2x_petfeeder: seatuya-device(5)
+model xtuos_2x_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b9f02ef31040e9e19a299141c79f4da9b87db9d97a07fd9c9e467444703af0b6"
+	product kaycs2s3r7xqmxrr {
+		manufacturer Xtuos
+		model "2&PFA0004"
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			range 1 20
+		}
+	}
+	entity number {
+		name "Manual feed 2"
+		dp 117 integer value {
+			unit portions
+			range 1 20
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 19 boolean switch
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 11 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 12 boolean sensor {
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+		dp 14 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "food_shortages" }
+			map { raw 2 value "food_jam" }
+			map { raw 4 value "battery_low" }
+			map { raw 8 value "ac_power_off" }
+		}
+	}
+	entity sensor {
+		name "Feed report"
+		category diagnostic
+		dp 15 integer sensor {
+			unit portions
+		}
+	}
+	entity sensor {
+		name "Feed report 2"
+		category diagnostic
+		dp 118 integer sensor {
+			unit portions
+		}
+	}
+	entity sensor {
+		name "Power state"
+		class enum
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "ac_power_on1" value "ac_power_on1" }
+			map { raw "ac_power_off" value "ac_power_off" }
+			map { raw "ac_power_on" value "ac_power_on" }
+			map { raw "ac_power_on2" value "ac_power_on2" }
+			map { raw "ac_power_on3" value "ac_power_on3" }
+			map { raw "ac_power_off1" value "ac_power_off1" }
+			map { raw "ac_power_off2" value "ac_power_off2" }
+			map { raw "ac_power_off3" value "ac_power_off3" }
+		}
+	}
+	entity sensor {
+		name Mode
+		class enum
+		category diagnostic
+		dp 103 string sensor {
+			map { raw "eco_mode" value "eco_mode" }
+			map { raw "real_time_mode" value "real_time_mode" }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 112 integer value {
+			range 0 3
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button
+	}
+	entity sensor {
+		name "Help email"
+		category diagnostic
+		hidden
+		dp 138 string sensor
+	}
+}

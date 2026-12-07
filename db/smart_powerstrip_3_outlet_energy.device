@@ -1,0 +1,121 @@
+# smart_powerstrip_3_outlet_energy: seatuya-device(5)
+model smart_powerstrip_3_outlet_energy {
+	name "Triple monitoring powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cd5c65f722c28ade209b32bdce98265ace88301a3abfbc6799e6f5e32942bc09"
+	product y3vaekzobpkbcj0j {
+		manufacturer Eightree
+		model ET43
+	}
+	product b9dvdzeuteph24th {
+		manufacturer ANTELA
+		model "Smart Power Strip Energy Monitoring"
+		model-id SPS-W-TY-PM-UK-RY
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 41 string cycle_timer {
+			optional
+		}
+		dp 42 string random_timer {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+		dp 25 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 24 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+}

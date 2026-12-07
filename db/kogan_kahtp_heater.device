@@ -1,0 +1,35 @@
+# kogan_kahtp_heater: seatuya-device(5)
+model kogan_kahtp_heater {
+	name "Panel heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:71f1186c537d60d885e46d618e052f15f8ddbb503c8611d53450df1d1156d223"
+	legacy kogan_heater
+	entity climate {
+		translation-only heater
+		dp 2 integer temperature {
+			unit C
+			range 15 35
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "Low" value "eco" }
+			map { raw "High" value "boost" }
+		}
+		dp 7 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity time {
+		category config
+		translation timer
+		dp 8 integer minute {
+			range 0 1440
+		}
+	}
+}

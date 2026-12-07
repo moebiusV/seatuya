@@ -1,0 +1,172 @@
+# its_45hd_heatpump: seatuya-device(5)
+model its_45hd_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3c8fc5841e222b896804ffed4bbc30314ea8edaa5c6f4b9d4ae5b36b7eef61b7"
+	product hqegspadimukzmll {
+		manufacturer ITS
+		model "4.5HD super"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "COOL" value "cool" }
+				condition { raw "HEAT" value "heat" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			unit C
+			range 15 75
+		}
+		dp 14 integer eev
+		dp 17 string work_mode
+		dp 27 boolean hvac_action {
+			map { raw true constraint four_valve_state
+				condition { raw false value "heating" }
+				condition { raw true value "cooling" }
+			}
+			map { raw false value "idle" }
+		}
+		dp 18 integer energy_today
+		dp 20 integer compressor_strength
+		dp 21 integer current_temperature
+		dp 28 boolean four_valve_state {
+			hidden
+		}
+		dp 30 boolean chlorination
+		dp 40 integer model_code
+		dp 101 integer current
+		dp 102 integer voltage
+		dp 103 integer power
+		dp 104 integer energy
+		dp 105 boolean electricity_monitor
+		dp 106 boolean linkage
+		dp 108 boolean dipswitch_1
+		dp 109 boolean dipswitch_2
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 7 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+	entity sensor {
+		name "Water flow"
+		class enum
+		category diagnostic
+		dp 19 string sensor {
+			map { raw "OFF" value "Off" }
+			map { raw "LOW" value "Low" }
+			map { raw "High" value "High" }
+		}
+		dp 107 boolean valve
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 20 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		deprecated climate.current_temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 22 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Vent temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		dp 27 boolean sensor
+	}
+	entity binary_sensor {
+		name "Low pressure valve"
+		class opening
+		category diagnostic
+		icon "mdi:valve"
+		dp 29 boolean sensor
+	}
+	entity binary_sensor {
+		name "Water pump"
+		class running
+		category diagnostic
+		dp 31 boolean sensor
+	}
+	entity binary_sensor {
+		name "Aux heat"
+		class running
+		category diagnostic
+		dp 32 boolean sensor {
+			map { raw true icon "mdi:fire" }
+		}
+	}
+	entity binary_sensor {
+		name "High pressure valve"
+		class opening
+		category diagnostic
+		icon "mdi:valve"
+		dp 33 boolean sensor
+	}
+	entity sensor {
+		name "Time since defrost"
+		class duration
+		category diagnostic
+		dp 41 integer sensor {
+			unit min
+		}
+	}
+}

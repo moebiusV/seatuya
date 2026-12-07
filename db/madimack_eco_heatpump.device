@@ -1,0 +1,189 @@
+# madimack_eco_heatpump: seatuya-device(5)
+model madimack_eco_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:74299794ac55ba3f7349906654393d52eee886c8dc692e1f37041e2d1e419a17"
+	product kwrvh8zwvbbyp086 {
+		manufacturer Madimack
+		model "Eco 16kW"
+	}
+	entity climate {
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "heating" value "heat" }
+				condition { raw "cold" value "cool" }
+			}
+		}
+		dp 102 string mode
+		dp 104 integer temperature {
+			range -22 104
+		}
+		dp 105 string preset_mode {
+			map { raw "power" value "Power" }
+			map { raw "boost" value "boost" }
+			map { raw "silence" value "sleep" }
+			map { raw "perfect" value "comfort" }
+		}
+		dp 106 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 108 integer current_temperature
+		dp 110 integer max_temperature
+		dp 111 integer min_temperature
+		dp 122 boolean power_display
+		dp 123 boolean cool_enable
+		dp 124 string overclock_mode
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 103 boolean lock {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 106 string option {
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 107 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 107 bitfield fault_code
+		dp 116 bitfield fault_code_2
+	}
+	entity sensor {
+		name "Compressor strength"
+		category diagnostic
+		dp 109 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 112 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Vent temperature"
+		class temperature
+		category diagnostic
+		dp 113 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 114 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 115 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Inflow temperature"
+		class temperature
+		category diagnostic
+		dp 117 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Return temperature"
+		class temperature
+		category diagnostic
+		dp 118 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Internal coil temperature"
+		class temperature
+		category diagnostic
+		dp 119 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Radiator temperature"
+		class temperature
+		category diagnostic
+		dp 120 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Expansion valve"
+		category diagnostic
+		dp 121 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 125 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+}

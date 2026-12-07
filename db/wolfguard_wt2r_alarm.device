@@ -1,0 +1,170 @@
+# wolfguard_wt2r_alarm: seatuya-device(5)
+model wolfguard_wt2r_alarm {
+	name "Alarm system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:619748a0aa069621b26d15ed33b292128dd262e2941004c966df787867a2e684"
+	product dscqpiq1gdfltjt3 {
+		manufacturer "Wolf Guard"
+		model WT2R
+	}
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+		}
+		dp 44 boolean trigger {
+			optional
+			map { raw null constraint master_state
+				condition { raw "normal" value false hidden }
+				condition { raw "alarm" value true hidden }
+			}
+		}
+		dp 32 string master_state
+		dp 24 string zone_attribute {
+			optional
+		}
+		dp 33 string master_information
+		dp 36 string sub_class {
+			optional
+		}
+		dp 37 string sub_type {
+			optional
+		}
+		dp 38 string sub_admin {
+			optional
+		}
+		dp 39 string sub_state {
+			optional
+		}
+		dp 101 string child_device_action {
+			optional
+		}
+	}
+	entity number {
+		name "Arm delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 2 integer value {
+			unit s
+			range 0 99
+		}
+	}
+	entity siren {
+		category config
+		dp 3 integer duration {
+			unit min
+			range 1 5
+		}
+		dp 4 boolean tone {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 25 boolean volume_level {
+			map { raw false value 1.0 }
+			map { raw true value 0.1 }
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 9 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 12 boolean switch
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 15 boolean sensor
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 16 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity switch {
+		name "Low battery alarm"
+		category config
+		dp 17 boolean switch
+	}
+	entity sensor {
+		name "Mobile network status"
+		class enum
+		category diagnostic
+		dp 23 string sensor {
+			map { raw "normal" value "Normal" icon "mdi:phone-classic" }
+			map { raw "network_no" value "No signal" icon "mdi:signal-off" }
+			map { raw "phone_no" value "No phone service" icon "mdi:phone-off" }
+			map { raw "sim_card_no" value "No SIM card" icon "mdi:sim-off" }
+			map { raw "network_search" value "Searching for network" icon "mdi:signal-cellular-outline" }
+			map { raw "signal_level_1" value "Signal level 1" icon "mdi:signal-cellular-1" }
+			map { raw "signal_level_2" value "Signal level 2" icon "mdi:signal-cellular-1" }
+			map { raw "signal_level_3" value "Signal level 3" icon "mdi:signal-cellular-2" }
+			map { raw "signal_level_4" value "Signal level 4" icon "mdi:signal-cellular-2" }
+			map { raw "signal_level_5" value "Signal level 5" icon "mdi:signal-cellular-3" }
+		}
+		dp 18 string alarm_call_number {
+			optional
+		}
+		dp 19 string alarm_sms_number {
+			optional
+		}
+	}
+	entity switch {
+		name "Push notifications"
+		category config
+		dp 27 boolean switch
+		dp 26 string alarm_msg {
+			optional
+		}
+	}
+	entity number {
+		name "Alarm delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 28 integer value {
+			unit s
+			range 0 99
+		}
+	}
+	entity switch {
+		name Doorbell
+		category config
+		icon "mdi:doorbell"
+		dp 29 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 34 boolean button {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 40 string option {
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "english" value "english" }
+			map { raw "french" value "french" }
+			map { raw "italian" value "italian" }
+			map { raw "german" value "german" }
+			map { raw "spanish" value "spanish" }
+			map { raw "portuguese" value "portuguese" }
+			map { raw "russian" value "russian" }
+			map { raw "japanese" value "japanese" }
+		}
+	}
+}

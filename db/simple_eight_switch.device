@@ -1,0 +1,81 @@
+# simple_eight_switch: seatuya-device(5)
+model simple_eight_switch {
+	name "Simple eight switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6fd75b017e0f3d9d5aff47b1c99890532ce1d06166e5f259f77049014fe91863"
+	product np8h8vfhuyceewnq {
+		manufacturer Melery
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "5"
+		dp 5 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "6"
+		dp 6 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "7"
+		dp 101 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "8"
+		dp 102 boolean switch
+	}
+	entity select {
+		category config
+		translation initial_state
+		hidden unavailable
+		dp 14 string option {
+			optional
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+			map { raw "on" value "on" }
+		}
+		dp 14 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		hidden unavailable
+		dp 15 string option {
+			optional
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+		}
+		dp 15 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

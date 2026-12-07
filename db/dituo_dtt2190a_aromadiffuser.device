@@ -1,0 +1,86 @@
+# dituo_dtt2190a_aromadiffuser: seatuya-device(5)
+model dituo_dtt2190a_aromadiffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e0581edd9fb0c1df3a8b94dea5d041341f4f7b6b2470fe474873370475f3ae80"
+	product if1nolcm {
+		manufacturer Dituo
+		model DT-T2190A
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 2 boolean switch
+		dp 3 string speed {
+			map { raw "small" value 50 }
+			map { raw "large" value 100 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 5 string option {
+			map { raw "on" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "3h" value "3h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 6 integer sensor {
+			unit min
+		}
+	}
+	entity light {
+		dp 7 boolean switch
+		dp 8 string effect {
+			map { raw "colour" value "off" }
+			map { raw "colourful1" value "Colorful" }
+			map { raw "Night_light" value "Night light" }
+			map { raw "scene" value "Scene" }
+		}
+		dp 9 integer brightness {
+			optional
+			range 1 100
+		}
+		dp 10 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 101 string option {
+			optional
+			map { raw "night" value "night" }
+			map { raw "read" value "reading" }
+			map { raw "work" value "working" }
+			map { raw "rest" value "relax" }
+			map { raw "grassland" value "Grassland" }
+			map { raw "colorful" value "party" }
+			map { raw "Dazzle" value "Dazzle" }
+			map { raw "gorgeous" value "Gorgeous" }
+		}
+	}
+}

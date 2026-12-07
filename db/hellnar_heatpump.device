@@ -1,0 +1,51 @@
+# hellnar_heatpump: seatuya-device(5)
+model hellnar_heatpump {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:750fcbc821b92f34727d48ef044693d86683381c5c0f8836353cee112c2b6630"
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "wet" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			map { scale 10 constraint mode
+				condition { raw "cold" range 170 300 }
+				condition { raw "auto" range 170 300 }
+				condition { raw "hot" range 0 300 }
+				condition { raw "wet" invalid }
+				condition { raw "wind" invalid }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string maybe_fan_mode
+		dp 18 integer unknown_18
+		dp 20 integer unknown_20
+		dp 105 string unknown_105
+		dp 110 integer unknown_110
+		dp 113 string unknown_113
+		dp 114 string unknown_114
+		dp 119 string unknown_119
+		dp 120 string unknown_120
+		dp 123 string maybe_swing_mode
+		dp 126 string unknown_126
+		dp 127 string unknown_127
+		dp 128 string unknown_128
+		dp 129 string unknown_129
+		dp 130 integer maybe_eco_temp
+		dp 131 boolean unknown_131
+		dp 132 boolean unknown_132
+		dp 133 string unknown_133
+		dp 134 string unknown_134
+	}
+}

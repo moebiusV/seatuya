@@ -1,0 +1,70 @@
+# varin_va_e003_fan_light: seatuya-device(5)
+model varin_va_e003_fan_light {
+	name "Fan light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6509ffb947b670fb99ed529cb65e26c25fcdf18c704ef1676eefa8ebe2705612"
+	product ufrvcfjnmhnqebge {
+		manufacturer Varin
+		model VA-E003
+	}
+	entity light {
+		name "Main Light"
+		dp 63 boolean switch
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity light {
+		name "Auxiliary Light"
+		dp 54 boolean switch
+		dp 55 string effect {
+			map { raw "colour" value "off" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 61 string named_color {
+			optional
+			map { raw "AAEADAAAAAPoA+g=" value "red" }
+			map { raw "AAEADAAAHgPoA+g=" value "orange" }
+			map { raw "AAEADAAAPAPoA+g=" value "yellow" }
+			map { raw "AAEADAAAWgPoA+g=" value "lawngreen" }
+			map { raw "AAEADAAAeAPoA+g=" value "green" }
+			map { raw "AAEADAAAtAPoA+g=" value "cyan" }
+			map { raw "AAEADAAA8APoA+g=" value "blue" }
+			map { raw "AAEADAABDgPoA+g=" value "purple" }
+			map { raw "AAEADAABLAPoA+g=" value "deeppink" }
+			map { raw "AAEADAAAAAAAA+g=" value "white" }
+			map { raw "AAEADAAAAAPoAfQ=" value "darkred" }
+			map { raw "AAEADAAA8APoAfQ=" value "darkblue" }
+			map { raw "AAEADAAAeAPoAfQ=" value "darkgreen" }
+		}
+	}
+	entity switch {
+		name "Master Switch"
+		dp 20 boolean switch
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 107 boolean switch
+		dp 105 integer speed {
+			optional
+			range 1 6
+		}
+		dp 104 string direction {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "reverse" value "reverse" }
+		}
+		dp 106 string preset_mode {
+			optional
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+	}
+}

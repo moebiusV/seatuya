@@ -1,0 +1,46 @@
+# s11_rfir_remote: seatuya-device(5)
+model s11_rfir_remote {
+	name "Remote control"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b16a293638746f9e590f1ebcd88548cd3e217a738f3c2a2c1bd3cb36715755f1"
+	legacy moes_rfir_remote
+	product nwpvjlq7qacvnqf3 {
+		model "S11+ (IR+RF Pro)"
+	}
+	product wbaloeb3kiwwhads {
+		manufacturer Moes
+		model "RF/IR remote"
+	}
+	product "0gawnyfgyneswent" {
+		model "IR Controller Pro"
+	}
+	product keym4vvjhx4sd9kk {
+		model "S11+ (IR+RF Pro)"
+	}
+	entity remote {
+		dp 201 string send {
+			optional
+		}
+		dp 202 string receive {
+			optional
+			no-persist
+		}
+		dp 1 string scene_1 {
+			optional
+		}
+		dp 2 string scene_2 {
+			optional
+		}
+		dp 3 string scene_3 {
+			optional
+		}
+		dp 4 string scene_4 {
+			optional
+		}
+	}
+	entity infrared {
+		dp 201 string send {
+			optional
+		}
+	}
+}

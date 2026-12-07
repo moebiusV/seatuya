@@ -1,0 +1,97 @@
+# poolsana_heatpump: seatuya-device(5)
+model poolsana_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e03fb154d785947a7437bc93be7900e50cb81f2ced3799b8f7959b1b505fb675"
+	product abb8kaxcphfzkwsg {
+		manufacturer PoolSana
+		model "InverPower Next"
+	}
+	product zwmuxensvaoxc8n5 {
+		manufacturer Lyfco
+		model "9kW"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Cooling" value "cool" }
+				condition { raw "Heating" value "heat" }
+				condition { raw "Auto" value "heat_cool" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			range 70 400
+			map { scale 10 step 10 }
+		}
+		dp 16 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 17 string hvac_action {
+			optional
+			map { raw "standby" value "idle" }
+			map { raw "heating" value "heating" }
+			map { raw "warm" value "idle" }
+		}
+		dp 5 string preset_mode {
+			map { raw "Boost" value "boost" }
+			map { raw "Silence" value "eco" }
+			map { raw "Smart" value "comfort" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 25 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+		dp 15 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "E01 IPM (Driver Module) Protection" }
+			map { raw 2 value "E02 AC Voltage Over/Under Protection" }
+			map { raw 4 value "E03 AC Current Overload Protection" }
+			map { raw 8 value "E04 Gas Exhaust Temperature High Protection" }
+			map { raw 16 value "E05 External Coil Temperature High Protection" }
+			map { raw 32 value "E06 Compressor Drive Protection" }
+			map { raw 64 value "E07 Air Temperature Sensor Error" }
+			map { raw 128 value "E08 External Coil Temperature Sensor Error" }
+			map { raw 256 value "E09 Gas Exhaust Temperature Sensor Error" }
+			map { raw 512 value "E10 Bus Voltage Over/Under voltage protection" }
+			map { raw 1024 value "E11 Current Sensor Error" }
+			map { raw 2048 value "E12 Compressor Driver Communication Error" }
+			map { raw 4096 value "E13 DC Fan Motor Error" }
+			map { raw 8192 value "E14 Gas Suction Temperature Sensor Error" }
+			map { raw 16384 value "E15 Driver EE Error" }
+			map { raw 32768 value "E16 Mainboard EE Error" }
+			map { raw 65536 value "E17 Low Pressure Protection" }
+			map { raw 131072 value "E18 High Pressure Protection" }
+			map { raw 262144 value "E19 IPM Temperature Above High Protection" }
+			map { raw 524288 value "E20 Sudden Loss of Mains" }
+			map { raw 1048576 value "E21 Evaporator Temperature (T2) Low Protection" }
+			map { raw 2097152 value "E22 Communication Error between Wireless Control and Mainboard" }
+			map { raw 4194304 value "E23 Phase Missing Protection" }
+			map { raw 8388608 value "E24 Inlet Temperature Sensor Error" }
+			map { raw 16777216 value "E25 Outlet Temperature Sensor Error" }
+			map { raw 33554432 value "E26 Water Flow Protection Error" }
+			map { raw 67108864 value "E27 Low Water Flow Protection" }
+			map { raw 134217728 value "E28 Outlet Temperature Exceed High Protection in Heating Mode" }
+			map { raw 268435456 value "E29 Outlet Temperature Exceed Low Protection in Cooling Mode" }
+			map { raw 536870912 value "E30 Evaporator Temperature Sensor (T2) Error" }
+		}
+	}
+}

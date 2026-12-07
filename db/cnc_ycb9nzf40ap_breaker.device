@@ -1,0 +1,91 @@
+# cnc_ycb9nzf40ap_breaker: seatuya-device(5)
+model cnc_ycb9nzf40ap_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:586f47137292a608c4fbe4d386b08da4966b49e2440a5406d9bbdab738a6749d"
+	product fku7giyi3t9denll {
+		manufacturer CNC
+		model YCB9NZF-40AP
+	}
+	entity switch {
+		translation breaker
+		dp 16 boolean switch
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 32 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation leakage_current
+		dp 15 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask "0000FFFF0000000000000000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "00000000FFFFFF0000000000000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 6 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "00000000000000FFFFFF0000000000000000"
+		}
+	}
+	entity sensor {
+		class reactive_power
+		category diagnostic
+		dp 6 base64 sensor {
+			unit kvar
+			class measurement
+			optional
+			mask "00000000000000000000FFFFFF0000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class apparent_power
+		category diagnostic
+		dp 6 base64 sensor {
+			unit kVA
+			class measurement
+			optional
+			mask "00000000000000000000000000FFFFFF0000"
+			map { scale 1000 }
+		}
+	}
+}

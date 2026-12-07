@@ -1,0 +1,47 @@
+# uk002wl2_2gang_switch: seatuya-device(5)
+model uk002wl2_2gang_switch {
+	name "Dual Switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7c6325d43dd996587ff1296b9b2db7bf5f5b4ad73b759651e0ffa860b64ef57c"
+	product uytmbjaogpksyu7i {
+		model uk002wl2
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 16 boolean switch
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity time {
+		translation timer_x
+		placeholder x "1"
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		translation timer_x
+		placeholder x "2"
+		dp 8 integer second {
+			range 0 86400
+		}
+	}
+}

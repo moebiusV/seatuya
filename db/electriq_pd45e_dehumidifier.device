@@ -1,0 +1,56 @@
+# electriq_pd45e_dehumidifier: seatuya-device(5)
+model electriq_pd45e_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7df90c16acd6e5f663475eb960b46ae07b92904d952dfdc49f519f1efdba5d28"
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 string mode {
+			map { raw "1" value "normal" }
+			map { raw "2" value "laundry" }
+			map { raw "3" value "purify" }
+		}
+		dp 3 integer current_humidity
+		dp 4 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 11 integer unknown_11
+		dp 106 integer unknown_106
+		dp 107 boolean unknown_107
+		dp 108 boolean unknown_108
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 6 string speed {
+			map { raw "1" value 50 }
+			map { raw "2" value 100 }
+		}
+		dp 8 boolean oscillate
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity sensor {
+		class temperature
+		dp 110 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 11 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		translation defrost
+		dp 108 boolean sensor
+	}
+}

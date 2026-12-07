@@ -1,0 +1,99 @@
+# cleanair_604b_humidifier: seatuya-device(5)
+model cleanair_604b_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f7c7dc067c0b2fb4bf519b479742db9f6c6df351fb6b5e3994b8546ad8dbc465"
+	product cqoisddoci9i3yer {
+		manufacturer "Clean Air Optima"
+		model "CA-604B Smart"
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 13 integer humidity {
+			range 30 75
+		}
+		dp 14 integer current_humidity
+		dp 23 string mode {
+			map { raw "auto" value "auto" }
+			map { raw "level1" value "eco" }
+			map { raw "level2" value "comfort" }
+			map { raw "level3" value "boost" }
+			map { raw "sleep" value "sleep" }
+		}
+	}
+	entity switch {
+		translation sound
+		dp 8 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Water tank overflow"
+		class problem
+		category diagnostic
+		icon "mdi:liquid-spot"
+		dp 22 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		translation ionizer
+		dp 25 boolean switch
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 28 boolean button
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 33 integer sensor {
+			unit "%"
+		}
+	}
+	entity switch {
+		translation uv_sterilization
+		dp 101 boolean switch
+	}
+}

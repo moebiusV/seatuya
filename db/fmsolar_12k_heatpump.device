@@ -1,0 +1,106 @@
+# fmsolar_12k_heatpump: seatuya-device(5)
+model fmsolar_12k_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a1549c13843f17c342f1cd968dbe046c306ef22429261accc54f0f5f4d377dc0"
+	product deedvplnx2yvge08 {
+		manufacturer "FM Solar"
+		model "12K portable split with heating"
+	}
+	product swda8udjkwmydxhe {
+		manufacturer Qlima
+		model "Q Split Flex"
+	}
+	entity climate {
+		translation-only aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "COOL" value "cool" }
+				condition { raw "FAN" value "fan_only" }
+				condition { raw "HEAT" value "heat" }
+				condition { raw "DRY" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 32
+			map { constraint temperature_unit
+				condition { raw "F" range 60 90 }
+				condition { raw ["c" "f"] range 16 30 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "1" value "quiet" }
+			map { raw "2" value "low" }
+			map { raw "3" value "medium" }
+			map { raw "4" value "high" }
+			map { raw "5" value "strong" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "F" value "F" }
+			map { value "C" }
+		}
+		dp 101 boolean preset_mode {
+			map { raw true value "sleep" }
+			map { raw false value "comfort" }
+		}
+		dp 104 boolean swing_mode {
+			map { raw true value "vertical" }
+			map { raw false value "off" }
+		}
+		dp 110 string model
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		hidden unavailable
+		dp 19 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+		dp 19 string available {
+			map { raw "C" value true }
+			map { raw "F" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		category config
+		translation auto_dry
+		dp 109 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 105 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 102 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 106 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,35 @@
+# tampa_led_system: seatuya-device(5)
+model tampa_led_system {
+	name Lights
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2b13caf4f7dde340122527cc12d86a8e269942a172a041f61dd72b5195480197"
+	product ge0bfvco {
+		manufacturer Tampa
+		model CD-TY-WY05
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string work_mode
+		dp 3 integer brightness {
+			range 0 1000
+		}
+		dp 4 integer color_temp {
+			range 0 1000
+			map { target-range 3000 6000 }
+		}
+		dp 6 hex scene
+		dp 33 string power_off_memory
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+}

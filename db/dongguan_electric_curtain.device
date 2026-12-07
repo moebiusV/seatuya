@@ -1,0 +1,74 @@
+# dongguan_electric_curtain: seatuya-device(5)
+model dongguan_electric_curtain {
+	name "Curtain robot"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:059e675ecfe84e44855e5ac4f20281f95a24f0c1f09aa56909647123438b3cdc"
+	product kcy0x4pi {
+		manufacturer "Dongguan Lianyou"
+		model LY1678-2
+	}
+	product stp9bwdi1zmd5mkr {
+		manufacturer "RSH Tech"
+		model MC20-WiFi
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 3 integer current_position {
+			unit "%"
+			optional
+			no-persist
+			range 0 100
+			map { invert }
+		}
+		dp 7 string learning_state
+		dp 4 string unknown_4 {
+			optional
+		}
+		dp 108 base64 unknown_108 {
+			optional
+		}
+	}
+	entity select {
+		name "Closed position"
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 101 string option {
+			map { raw "left" value "left" }
+			map { raw "right" value "right" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 104 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity sensor {
+		class battery
+		dp 13 integer sensor {
+			unit "%"
+		}
+	}
+}

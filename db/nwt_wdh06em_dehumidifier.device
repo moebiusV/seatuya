@@ -1,0 +1,43 @@
+# nwt_wdh06em_dehumidifier: seatuya-device(5)
+model nwt_wdh06em_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fabc2cef304beaaa8dae6836a7183f5e0679ef8beb056af36067795d942c0809"
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 40 70
+			map { step 10 }
+		}
+		dp 5 string mode {
+			map { raw "dehumidify" value "auto" }
+			map { raw "continuous" value "continuous" }
+			map { raw "dry" value "laundry" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		translation defrost
+		dp 102 boolean sensor
+	}
+}

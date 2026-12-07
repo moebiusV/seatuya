@@ -1,0 +1,153 @@
+# shrivee_triple_rf_water_timer: seatuya-device(5)
+model shrivee_triple_rf_water_timer {
+	name "Triple water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4d223069a8bbea6c4e878dd3125583baf7db07a678aa9b2256a74b4b06cb4944"
+	product j6nltlprwlyedyy4 {
+		manufacturer Shrivee
+		model HCT-638
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "1"
+		dp 1 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "2"
+		dp 2 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "3"
+		dp 3 boolean valve
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 17 integer value {
+			unit s
+			range 0 43200
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 18 integer value {
+			unit s
+			range 0 43200
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 19 integer value {
+			unit s
+			range 0 43200
+		}
+	}
+	entity sensor {
+		name "Weather delay remaining"
+		class duration
+		category diagnostic
+		icon "mdi:weather-cloudy-clock"
+		dp 42 integer sensor {
+			unit h
+		}
+	}
+	entity switch {
+		name "Smart weather delay"
+		category config
+		icon "mdi:weather-cloudy-clock"
+		dp 43 boolean switch
+	}
+	entity sensor {
+		name Weather
+		class enum
+		category diagnostic
+		dp 44 string sensor {
+			optional
+			map { raw "sunny" value "sunny" icon "mdi:weather-sunny" }
+			map { raw "cloudy" value "cloudy" icon "mdi:weather-cloudy" }
+			map { raw "rainy" value "rainy" icon "mdi:weather-rainy" }
+			map { raw "snowy" value "snowy" icon "mdi:weather-snowy" }
+			map { raw null hidden icon "mdi:weather-sunny-off" }
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 45 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1d" }
+			map { raw "2" value "2d" }
+			map { raw "3" value "3d" }
+			map { raw "4" value "4d" }
+			map { raw "5" value "5d" }
+			map { raw "6" value "6d" }
+			map { raw "7" value "7d" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 47 integer sensor {
+			unit "%"
+			precision 0
+			map { scale 20 }
+		}
+	}
+	entity sensor {
+		class signal_strength
+		category diagnostic
+		dp 118 integer sensor {
+			unit dBm
+		}
+	}
+	entity sensor {
+		name "Valve 1 state"
+		class enum
+		category diagnostic
+		translation status
+		dp 119 string sensor {
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "spray" value "working" }
+			map { raw "timing" value "scheduled" }
+		}
+	}
+	entity sensor {
+		name "Valve 2 state"
+		class enum
+		category diagnostic
+		translation status
+		dp 120 string sensor {
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "spray" value "working" }
+			map { raw "timing" value "scheduled" }
+		}
+	}
+	entity sensor {
+		name "Valve 3 state"
+		class enum
+		category diagnostic
+		translation status
+		dp 121 string sensor {
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "spray" value "working" }
+			map { raw "timing" value "scheduled" }
+		}
+	}
+}

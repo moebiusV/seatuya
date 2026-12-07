@@ -1,0 +1,427 @@
+# moes_wcmp52_camera: seatuya-device(5)
+model moes_wcmp52_camera {
+	name Camera
+	origin tuya-local "2026.11.2"
+	checksum "sha256:562442ec9c83e961ea350b69cabbb42b6a78796ec74122f5fbe4d355e44998cc"
+	product fuduyifgtfkyfpvz {
+		manufacturer Moes
+		model "ZC-ZK WCM-P52 V2"
+	}
+	entity camera {
+		deprecated "switch_camera_privacy, switch_camera_record, switch_motion_detection"
+		dp 105 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 134 boolean motion_enable
+		dp 150 boolean record
+	}
+	entity switch {
+		name "Camera privacy"
+		icon "mdi:incognito"
+		dp 105 boolean switch
+	}
+	entity switch {
+		category config
+		translation camera_record
+		dp 150 boolean switch
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity switch {
+		name "Wide dynamic range"
+		category config
+		icon "mdi:theme-light-dark"
+		dp 107 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw 6 value "unformatted" }
+		}
+		dp 109 string storage {
+			optional
+		}
+	}
+	entity button {
+		name "Format SD"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+		}
+		dp 117 integer status {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 string event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+	entity button {
+		name "Pan stop"
+		icon "mdi:stop"
+		dp 116 boolean button {
+			optional
+		}
+		dp 119 string pan_command {
+			optional
+			map { raw "0" value "up" }
+			map { raw "1" value "right-up" }
+			map { raw "2" value "right" }
+			map { raw "3" value "right-down" }
+			map { raw "4" value "down" }
+			map { raw "5" value "left-down" }
+			map { raw "6" value "left" }
+			map { raw "7" value "left-up" }
+			map { raw "8" value "idle" }
+			map { raw "9" value "self-test" }
+		}
+	}
+	entity button {
+		name "Pan up"
+		icon "mdi:arrow-up-thick"
+		dp 119 string button {
+			optional
+			map { raw "0" value true }
+		}
+	}
+	entity button {
+		name "Pan right-up"
+		icon "mdi:arrow-top-right-thick"
+		dp 119 string button {
+			optional
+			map { raw "1" value true }
+		}
+	}
+	entity button {
+		name "Pan right"
+		icon "mdi:arrow-right-thick"
+		dp 119 string button {
+			optional
+			map { raw "2" value true }
+		}
+	}
+	entity button {
+		name "Pan right-down"
+		icon "mdi:arrow-bottom-right-thick"
+		dp 119 string button {
+			optional
+			map { raw "3" value true }
+		}
+	}
+	entity button {
+		name "Pan  down"
+		icon "mdi:arrow-down-thick"
+		dp 119 string button {
+			optional
+			map { raw "4" value true }
+		}
+	}
+	entity button {
+		name "Pan left-down"
+		icon "mdi:arrow-bottom-left-thick"
+		dp 119 string button {
+			optional
+			map { raw "5" value true }
+		}
+	}
+	entity button {
+		name "Pan left"
+		icon "mdi:arrow-left-thick"
+		dp 119 string button {
+			optional
+			map { raw "6" value true }
+		}
+	}
+	entity button {
+		name "Pan left-up"
+		icon "mdi:arrow-top-left-thick"
+		dp 119 string button {
+			optional
+			map { raw "7" value true }
+		}
+	}
+	entity switch {
+		name "Alarm enable"
+		category config
+		icon "mdi:bullhorn"
+		dp 120 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Auto siren"
+		category config
+		dp 159 boolean switch
+	}
+	entity button {
+		name "PTZ calibration"
+		category config
+		icon "mdi:arrow-decision"
+		dp 132 boolean button {
+			optional
+		}
+		dp 178 string memory_point_set {
+			optional
+		}
+	}
+	entity switch {
+		name "Sound detection"
+		category config
+		icon "mdi:ear-hearing"
+		dp 139 boolean switch
+	}
+	entity select {
+		name "Sound sensitivity"
+		category config
+		icon "mdi:microphone"
+		dp 140 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "high" }
+		}
+	}
+	entity event {
+		name Sound
+		dp 141 string event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 141 string sound {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 160 integer value {
+			unit "%"
+			range 1 10
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Motion tracking"
+		category config
+		icon "mdi:motion"
+		dp 161 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 162 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Zoom out"
+		icon "mdi:magnify-minus"
+		dp 163 string button {
+			optional
+			map { raw "0" value true }
+		}
+	}
+	entity button {
+		name "Zoom in"
+		icon "mdi:magnify-plus"
+		dp 163 string button {
+			optional
+			map { raw "1" value true }
+		}
+	}
+	entity button {
+		name "Stop zooming"
+		icon "mdi:stop-circle-outline"
+		dp 164 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Human filter"
+		category config
+		icon "mdi:human"
+		dp 170 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 185 string event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 185 utf16b64 message {
+			optional
+		}
+	}
+	entity select {
+		name Anti-flicker
+		category config
+		icon "mdi:television-classic"
+		dp 188 string option {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "50Hz" }
+			map { raw "2" value "60Hz" }
+			map { raw null value "off" hidden }
+		}
+	}
+	entity switch {
+		name "Mark objects"
+		category config
+		icon "mdi:image-filter-center-focus"
+		dp 198 boolean switch
+	}
+	entity switch {
+		name ONVIF
+		category config
+		dp 237 boolean switch
+		dp 239 boolean passwd_changed
+		dp 240 string ip_address
+		dp 238 string change_passwd {
+			optional
+		}
+		dp 241 string ip_type {
+			optional
+			map { raw "0" value "dynamic" }
+			map { raw "1" value "static" }
+		}
+	}
+	entity number {
+		name Zoom
+		category config
+		icon "mdi:magnify-plus"
+		dp 231 integer value {
+			unit x
+			range 10 200
+			map { scale 10 }
+		}
+	}
+	entity button {
+		name "Preset 1"
+		category config
+		icon "mdi:numeric-1-box"
+		dp 190 string button {
+			optional
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Preset 2"
+		category config
+		icon "mdi:numeric-2-box"
+		dp 190 string button {
+			optional
+			map { raw "2" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Preset 3"
+		category config
+		icon "mdi:numeric-3-box"
+		dp 190 string button {
+			optional
+			map { raw "3" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Preset 4"
+		category config
+		icon "mdi:numeric-4-box"
+		dp 190 string button {
+			optional
+			map { raw "4" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Preset set"
+		category config
+		icon "mdi:plus-box"
+		dp 199 string option {
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+		}
+	}
+	entity event {
+		dp 127 string event {
+			optional
+			map { raw "motion" value "motion" }
+			map { raw "human" value "presence" }
+		}
+	}
+}

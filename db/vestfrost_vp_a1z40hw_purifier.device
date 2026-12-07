@@ -1,0 +1,95 @@
+# vestfrost_vp_a1z40hw_purifier: seatuya-device(5)
+model vestfrost_vp_a1z40hw_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8fc41a4d7037471ed4048f887b832e6820f56523a7549e27a9bf30e3c8e158e4"
+	product vkyy98mywq1tm1io {
+		manufacturer Vestfrost
+		model VP-A1Z40HW
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "Auto" value "auto" }
+			map { raw "Manual" value "manual" }
+			map { raw "Sleep" value "sleep" }
+		}
+		dp 4 integer speed {
+			range 1 5
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity sensor {
+		class volatile_organic_compounds_parts
+		dp 14 integer sensor {
+			unit ppb
+			class measurement
+		}
+	}
+	entity sensor {
+		translation air_quality
+		dp 21 string sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity sensor {
+		class pm10
+		dp 101 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm1
+		dp 102 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity select {
+		name Display
+		category config
+		dp 103 string option {
+			map { raw "0" value "PM2.5" }
+			map { raw "1" value "PM1" }
+			map { raw "2" value "PM10" }
+			map { raw "3" value "TVOC" }
+		}
+	}
+}

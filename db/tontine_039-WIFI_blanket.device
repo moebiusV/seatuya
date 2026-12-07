@@ -1,0 +1,38 @@
+# tontine_039-WIFI_blanket: seatuya-device(5)
+model tontine_039-WIFI_blanket {
+	name "Electric blanket"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0cb3768820c6c8f5a120140bb94436724fe8e91377614c48f254603e6059caa2"
+	product m3kmcn9evognklsp {
+		manufacturer Tontine
+		model O39
+	}
+	entity switch {
+		icon "mdi:bed"
+		dp 1 boolean switch
+	}
+	entity select {
+		name Temperature
+		icon "mdi:thermometer"
+		dp 4 string option {
+			map { raw "low" value "low" }
+			map { raw "middle" value "middle" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity number {
+		class duration
+		translation timer
+		dp 9 integer value {
+			unit h
+			range 1 10
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 10 integer sensor {
+			unit min
+		}
+	}
+}

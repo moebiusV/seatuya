@@ -1,0 +1,130 @@
+# qlima_d820a_dehumidifier: seatuya-device(5)
+model qlima_d820a_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:77da58045339e48b129a356e2edbbd832552b776286c7406c00eba9db0dcd059"
+	product poorkle3ij0aapof {
+		manufacturer Qlima
+		model D820A
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 3 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "dry_clothes" value "laundry" }
+			map { raw "sleep_mode" value "sleep" }
+			map { raw "manual_dehumidify" value "normal" }
+			map { raw "auto" value "auto" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { constraint mode
+				condition { raw "airpurify" redirect purify_speed }
+				condition { raw ["dehum_air" "dehum30_air"]
+					map { raw "low" value 33 }
+					map { raw "mid" value 67 }
+					map { raw "high" value 100 }
+					map { raw "auto" value null hidden }
+				}
+			}
+		}
+		dp 4 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 8 boolean oscillate
+		dp 103 string purify_speed {
+			map { raw "high" value 100 }
+			map { raw "mid" value 67 }
+			map { raw "low" value 33 }
+		}
+		dp 105 string mode
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity select {
+		name Indicators
+		category config
+		icon "mdi:led-on"
+		dp 104 string option {
+			map { raw "1" value "Humidity off" }
+			map { raw "2" value "All off" }
+			map { raw "3" value "All on" }
+		}
+	}
+	entity select {
+		translation air_mode
+		dp 105 string option {
+			map { raw "dehum_air" value "dehumidify" }
+			map { raw "airpurify" value "purify" }
+			map { raw "dehum30_air" value "dehumidify_and_purify" }
+		}
+	}
+	entity switch {
+		name "Internal dry"
+		category config
+		dp 108 boolean switch
+	}
+	entity switch {
+		name Silent
+		category config
+		icon "mdi:volume-mute"
+		dp 109 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 102 string switch {
+			map { raw "manual" value false }
+			map { raw "night" value true }
+		}
+	}
+}

@@ -1,0 +1,114 @@
+# vaco_mobyblue_heatpump: seatuya-device(5)
+model vaco_mobyblue_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ba8644b6c8c43751c4529868cbd506081a3c2b52be38640d6ee53e5ac5ecefe3"
+	product asbtgrmtbjt5nubd {
+		manufacturer "Vaco / Arrifana"
+		model "Moby Blue 14 / Arrifana 16"
+		model-id AC-WBR3
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity climate {
+		dp 4 string hvac_mode {
+			map { raw "0" value "cool" }
+			map { raw "1" value "heat" available support_heat }
+			map { raw "2" value "dry" }
+			map { raw "3" value "fan_only" }
+			map { raw "4" value "heat_cool" available support_eco }
+		}
+		dp 2 integer temperature {
+			range 17 30
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 62 86 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 104 boolean swing_mode {
+			map { raw true value "on" }
+			map { raw false value "off" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 23 integer temp_current_f {
+			optional
+			hidden
+		}
+		dp 24 integer temp_set_f {
+			optional
+			hidden
+			range 62 86
+		}
+		dp 103 string model {
+			map { raw "0" value "NPA" }
+			map { raw "1" value "NPF" }
+			map { raw "2" value "NPB cooling" }
+			map { raw "3" value "NPB heating and cooling" }
+			map { raw "4" value "NPE cooling" }
+			map { raw "5" value "NPE heating and cooling" }
+		}
+		dp 103 string support_heat {
+			map { raw "3" value true }
+			map { raw "5" value true }
+			map { value false }
+		}
+		dp 103 string support_eco {
+			map { raw "5" value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 22 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 105 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name "Self clean"
+		category config
+		icon "mdi:shimmer"
+		dp 102 boolean switch
+	}
+}

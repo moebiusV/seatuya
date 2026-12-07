@@ -1,0 +1,23 @@
+# garen_tsifit_garageopener: seatuya-device(5)
+model garen_tsifit_garageopener {
+	name "Garage opener"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8e4d80a7f0f799788fa8129f1e5b42faa48b8f7d8c51bc7a12d5b6537f9b454d"
+	product c1tdykjhzgasntuz {
+		manufacturer Garen
+		model "TSI Fit"
+	}
+	product key5ckdnys3pqgec {
+		manufacturer Garen
+		model "TSI Fit"
+	}
+	entity cover {
+		class garage
+		dp 1 boolean control {
+			optional
+			map { raw true value "open" }
+			map { raw false value "close" }
+		}
+		dp 3 boolean open
+	}
+}

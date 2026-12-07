@@ -1,0 +1,31 @@
+# dual_dimmer_module: seatuya-device(5)
+model dual_dimmer_module {
+	name "Dual dimmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:48cfd398de2463f1a6e954e064dcce6826d66de3ae8534ae2a069817f04a2baa"
+	product "3ovuf2vazfsz2hfd" {
+		model LG921
+	}
+	entity light {
+		name "Light 1"
+		dp 101 boolean switch
+		dp 102 integer brightness {
+			range 25 255
+		}
+	}
+	entity light {
+		name "Light 2"
+		dp 1 boolean switch
+		dp 3 integer brightness {
+			range 25 255
+		}
+	}
+	entity number {
+		name "Minimum brightness"
+		category config
+		dp 104 integer value {
+			optional
+			range 0 255
+		}
+	}
+}

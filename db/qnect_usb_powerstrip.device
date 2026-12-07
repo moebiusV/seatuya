@@ -1,0 +1,69 @@
+# qnect_usb_powerstrip: seatuya-device(5)
+model qnect_usb_powerstrip {
+	name "USB+3 outlet"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b1e71375cafe8ea6329b71d930f51735483f6ed6e98e21ea80d0f0ed903dae18"
+	product ivd9p236skiaqdrk {
+		manufacturer Qnect
+		model "QN-WP03 powerstrip"
+	}
+	product qsjg9owomawgtoar {
+		manufacturer Gosund
+		model "PM03_T-AR wall plugs"
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		name "USB switch"
+		class switch
+		dp 7 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 15 integer second {
+			range 0 86400
+		}
+	}
+}

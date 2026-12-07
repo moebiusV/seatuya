@@ -1,0 +1,45 @@
+# poolstyle_heatpump: seatuya-device(5)
+model poolstyle_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2a54814cb3a2dd8f541455b49b324b8607ebc5b43c8ac0e9ca39733515a06b77"
+	product jzansoxokgvqotyw {
+		manufacturer Poolstyle
+		model PSL-150-00xx
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_cool" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 40
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "eco_cool" value "smart_cool" }
+			map { raw "eco_heat" value "smart_heat" }
+			map { raw "boost_heat" value "quick_heat" }
+			map { raw "boost_cool" value "quick_cool" }
+			map { raw "silent_heat" value "quiet_heat" }
+			map { raw "silent_cool" value "quiet_cool" }
+		}
+		dp 101 string fan_mode {
+			map { raw "silent" value "low" }
+			map { raw "normal" value "medium" }
+			map { raw "strong" value "high" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+}

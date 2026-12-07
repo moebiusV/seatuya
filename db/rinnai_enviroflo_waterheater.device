@@ -1,0 +1,200 @@
+# rinnai_enviroflo_waterheater: seatuya-device(5)
+model rinnai_enviroflo_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:547e7a7e40073ff15028963be9fdddd92bad58b6958a520e8a58b440910dc1d0"
+	product svhcpdyj8gvgagyg {
+		manufacturer Rinnai
+		model Enviroflo
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "STANDARD" value "heat_pump" }
+				condition { raw "ECO" value "eco" }
+				condition { raw "HYBRID" value "high_demand" }
+				condition { raw "ELECTRIC" value "electric" }
+				condition { raw "VACATION" value "away" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 3 integer current_temperature
+		dp 5 integer temperature {
+			unit C
+			range 15 70
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 8 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "warm" value "keeping_warm" }
+		}
+		dp 120 string software_version
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 12 boolean lock
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 15 base64 value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 102 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Tank temperature"
+		class temperature
+		category diagnostic
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Evaporator temperature"
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 105 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "High pressure"
+		class problem
+		category diagnostic
+		dp 106 boolean sensor {
+			map { raw true value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name EEV
+		category diagnostic
+		dp 107 integer sensor {
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name Fan
+		class running
+		category diagnostic
+		dp 108 boolean sensor
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		dp 109 boolean sensor
+	}
+	entity binary_sensor {
+		name "Four-way valve"
+		class opening
+		category diagnostic
+		dp 110 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 111 boolean sensor
+	}
+	entity binary_sensor {
+		name Element
+		class running
+		category diagnostic
+		dp 112 boolean sensor
+	}
+	entity binary_sensor {
+		name Disinfection
+		class running
+		category diagnostic
+		dp 113 boolean sensor
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 114 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name PV
+		class connectivity
+		category diagnostic
+		dp 115 boolean sensor
+	}
+	entity binary_sensor {
+		name "Off peak"
+		class running
+		category diagnostic
+		dp 116 boolean sensor
+	}
+	entity binary_sensor {
+		name Boost
+		class running
+		category diagnostic
+		dp 117 boolean sensor
+	}
+	entity sensor {
+		name "Compressor runtime"
+		class duration
+		category diagnostic
+		dp 118 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 119 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+}

@@ -1,0 +1,76 @@
+# tesla_aroma_diffuser: seatuya-device(5)
+model tesla_aroma_diffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:24898fbee1a12eacd1a6d62be21af2f5c2619115797c4057a61fc247e729edfa"
+	product izm17rnzcc2akjis {
+		manufacturer "Tesla Smart"
+		model TSL-AC-JS01W
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 104 boolean switch
+		dp 2 string preset_mode {
+			map { raw "1" value "continuous" }
+			map { raw "2" value "intermittent" }
+		}
+	}
+	entity light {
+		dp 11 boolean switch
+		dp 102 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "scene_1" value "Scene 1" }
+			map { raw "scene_2" value "Scene 2" }
+			map { raw "scene_3" value "Scene 3" }
+			map { raw "scene_4" value "Scene 4" }
+		}
+		dp 103 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation timer
+		dp 13 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "3h" }
+			map { raw "3" value "5h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 14 integer sensor {
+			unit min
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 101 string option {
+			map { raw "1" value "multi_color" }
+			map { raw "2" value "custom" }
+		}
+	}
+}

@@ -1,0 +1,53 @@
+# kogan_vostok_portable_airconditioner: seatuya-device(5)
+model kogan_vostok_portable_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0beee2d27e4071192a4c3d14b00a650225e0e19011eb181911891047abe61d34"
+	product emoxxvomv8xpvxfg {
+		manufacturer Kogan
+		model "VOSTOK Portable AC"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint hvac_mode_101
+				condition { raw "cool" value "cool" }
+				condition { raw "dry" value "dry" }
+				condition { raw "fan" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 31
+		}
+		dp 3 integer current_temperature
+		dp 101 string hvac_mode_101 {
+			hidden
+		}
+		dp 103 boolean preset_mode {
+			map { raw false value "none" }
+			map { raw true value "sleep" }
+		}
+		dp 104 string fan_mode {
+			map { raw "high" value "high" }
+			map { raw "low" value "low" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 105 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+}

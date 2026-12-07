@@ -1,0 +1,270 @@
+# dual_clamp_energymeter: seatuya-device(5)
+model dual_clamp_energymeter {
+	name "Dual energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8d1c6e28825ce181363d029c86ef00ce7fe3d8b503e7b79b5473d0f2be458fa1"
+	product jbarpbsikxovmxeg {
+		model "Bidirectional 2-way CT clamp"
+	}
+	entity sensor {
+		name "Total active energy"
+		class energy
+		category diagnostic
+		dp 107 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 123 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 101 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+		dp 102 integer maximum {
+			map { scale 1000 }
+		}
+		dp 125 integer calibration_a {
+			optional
+		}
+		dp 130 integer calibration_b {
+			optional
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 105 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+		dp 124 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed
+		dp 110 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 115 integer channel_a {
+			map { scale 100 }
+		}
+		dp 117 integer channel_b {
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "A"
+		dp 115 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 127 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "A"
+		dp 116 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 128 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "B"
+		dp 117 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 132 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "B"
+		dp 118 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 133 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		category diagnostic
+		dp 120 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		category diagnostic
+		dp 121 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Reporting frequency"
+		class duration
+		category config
+		icon "mdi:timer-cog"
+		dp 122 integer value {
+			unit s
+			range 3 60
+		}
+	}
+	entity select {
+		name "Channel B select"
+		category config
+		icon "mdi:toggle-switch"
+		dp 140 string option {
+			optional
+			map { raw "0" value "0" }
+			map { raw "1" value "1" }
+		}
+	}
+	entity sensor {
+		name "Current direction A"
+		class enum
+		category diagnostic
+		dp 141 integer sensor {
+			map { raw "0" value "forward" }
+			map { raw "1" value "reverse" }
+		}
+	}
+	entity sensor {
+		name "Current direction B"
+		class enum
+		category diagnostic
+		dp 142 integer sensor {
+			map { raw "0" value "forward" }
+			map { raw "1" value "reverse" }
+		}
+	}
+	entity number {
+		name "Current overload limit A"
+		class current
+		category config
+		dp 143 integer value {
+			unit A
+			range 1 100
+		}
+	}
+	entity number {
+		name "Current overload limit B"
+		class current
+		category config
+		dp 144 integer value {
+			unit A
+			range 1 100
+		}
+	}
+	entity switch {
+		name "Current overload alarm A"
+		category config
+		icon "mdi:fuse-alert"
+		dp 145 boolean switch
+	}
+	entity switch {
+		name "Current overload alarm B"
+		category config
+		icon "mdi:fuse-alert"
+		dp 146 boolean switch
+	}
+	entity binary_sensor {
+		name "Current overload A"
+		class problem
+		category diagnostic
+		dp 147 boolean sensor
+	}
+	entity binary_sensor {
+		name "Current overload B"
+		class problem
+		category diagnostic
+		dp 148 boolean sensor
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 126 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 104 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 131 integer calibration {
+			optional
+		}
+	}
+}

@@ -1,0 +1,145 @@
+# neo_coolcam_siren: seatuya-device(5)
+model neo_coolcam_siren {
+	name Siren
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f74cb6f38843174b53326f123ceaca5a6340abdd614315eb40bbec855832d072"
+	product tgcajioatssnquwh {
+		manufacturer Neo
+	}
+	entity siren {
+		dp 104 boolean switch
+		dp 102 string tone {
+			map { raw "1" value "Doorbell" }
+			map { raw "2" value "Für Elise" }
+			map { raw "3" value "Big Ben" }
+			map { raw "4" value "Ring ring" }
+			map { raw "5" value "Lone Ranger" }
+			map { raw "6" value "Turkish march" }
+			map { raw "7" value "High pitched" }
+			map { raw "8" value "Red alert" }
+			map { raw "9" value "Crickets" }
+			map { raw "10" value "Beep" }
+			map { raw "11" value "Dog bark" }
+			map { raw "12" value "Police siren" }
+			map { raw "13" value "Grandfather clock" }
+			map { raw "14" value "Phone ring" }
+			map { raw "15" value "Fire truck" }
+			map { raw "16" value "Clock chime" }
+			map { raw "17" value "Alarm clock" }
+			map { raw "18" value "School bell" }
+		}
+		dp 103 integer duration {
+			unit s
+			range 0 1800
+		}
+		dp 116 string volume_level {
+			map { raw "0" value 1.0 }
+			map { raw "1" value 0.7 }
+			map { raw "2" value 0.3 }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 101 string sensor {
+			unit "%"
+			map { raw "0" value 100 }
+			map { raw "1" value 80 }
+			map { raw "2" value 50 }
+			map { raw "3" value 20 }
+			map { raw "4" value 100 }
+		}
+	}
+	entity binary_sensor {
+		name Charging
+		class battery_charging
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "4" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 105 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 106 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		name "Low temperature threshold"
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 107 integer value {
+			unit C
+			range -20 50
+		}
+	}
+	entity number {
+		name "High temperature threshold"
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 108 integer value {
+			unit C
+			range -20 50
+		}
+	}
+	entity number {
+		name "Low humidity threshold"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 109 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity number {
+		name "High humidity threshold"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 110 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 112 boolean option {
+			map { raw true value "celsius" }
+			map { raw false value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name "Temperature alarm"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 113 boolean switch
+	}
+	entity switch {
+		name "Humidity alarm"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 114 boolean switch
+	}
+	entity sensor {
+		name "Alarm status"
+		class enum
+		category diagnostic
+		dp 115 string sensor {
+			optional
+			map { raw "0" value "High temperature" }
+			map { raw "1" value "High humidity" }
+			map { raw "2" value "Low temperature" }
+			map { raw "3" value "Low humidity" }
+			map { raw "4" value "OK" }
+		}
+	}
+}

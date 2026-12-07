@@ -1,0 +1,186 @@
+# mellerware_citymove_vacuum: seatuya-device(5)
+model mellerware_citymove_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c7170e5e763e0c04bbcd6c1a8273da83067e7bfd53b0dfb0b6b179eb3bb59da9"
+	product sayafukjeqp9kupy {
+		manufacturer Mellerware
+		model "City Move"
+	}
+	product eg0tdmbmozbtlzyg {
+		manufacturer Coredy
+		model R750
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 17 bitfield error {
+			optional
+			hidden
+		}
+		dp 101 string status {
+			optional
+			map { raw "SLEEP" value "standby" }
+			map { raw "CHARG_COMP" value "charged" }
+			map { raw null value "standby" }
+			map { raw "HALTING" value "paused" }
+			map { raw "CLEANING" value "cleaning" }
+			map { raw "CLEAN_COMP" value "cleaning_complete" }
+			map { raw "FIND_STA" value "returning" }
+			map { raw "CHARGING_STA" value "charging" }
+			map { raw "CHARGING_DC" value "charging" }
+		}
+		dp 102 string command {
+			optional
+			map { raw "clean_auto" value "auto" }
+			map { raw "clean_random" value "random" }
+			map { raw "clean_wall" value "wall_follow" }
+			map { raw "clean_spot" value "clean_spot" }
+			map { raw "clean_sroom" value "clean_room" }
+			map { raw "find_sta" value "return_to_base" }
+		}
+		dp 104 string fan_speed {
+			optional
+			force
+			map { raw "FANHALTING" value "Low" }
+			map { raw "FANNORAM" value "Medium" }
+			map { raw "FANMAX" value "High" }
+		}
+		dp 105 string direction_control {
+			optional
+			map { raw "MoveForward" value "forward" }
+			map { raw "MoveBackward" value "reverse" }
+			map { raw "MoveLeft" value "left" }
+			map { raw "MoveRight" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 112 string activate {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+		dp 116 boolean locate {
+			optional
+		}
+		dp 117 string program {
+			optional
+		}
+		dp 118 integer model {
+			optional
+		}
+		dp 119 integer data_sample {
+			optional
+		}
+		dp 117 string time {
+			optional
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 14 integer sensor {
+			unit m2
+			optional
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 17 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 17 bitfield fault_code {
+			optional
+		}
+		dp 17 bitfield description {
+			optional
+			map { raw 0 value "ok" }
+			map { raw 1 value "cliff" }
+			map { raw 2 value "imp" }
+			map { raw 4 value "whl" }
+			map { raw 8 value "brush" }
+			map { raw 16 value "fan" }
+			map { raw 32 value "roller_brush" }
+			map { raw 64 value "low_power" }
+			map { raw 128 value "give_up" }
+			map { raw 256 value "no_dust" }
+			map { raw 512 value "none" }
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 107 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 108 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Brush remaining"
+		category diagnostic
+		icon "mdi:arrow-expand-all"
+		dp 109 integer sensor {
+			unit "%"
+			optional
+			force
+		}
+	}
+	entity sensor {
+		name "Roller brush remaining"
+		category diagnostic
+		icon "mdi:circle"
+		dp 110 integer sensor {
+			unit "%"
+			optional
+			force
+		}
+	}
+	entity sensor {
+		name "HEPA filter remaining"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 111 integer sensor {
+			unit "%"
+			optional
+			force
+		}
+	}
+	entity button {
+		name "Reset brush"
+		class restart
+		category config
+		dp 113 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset roller brush"
+		class restart
+		category config
+		dp 114 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset HEPA filter"
+		class restart
+		category config
+		dp 115 boolean button {
+			optional
+		}
+	}
+}

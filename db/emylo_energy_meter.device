@@ -1,0 +1,108 @@
+# emylo_energy_meter: seatuya-device(5)
+model emylo_energy_meter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ced2a1bf5abce426bbcc6df7a2ae4ef7610c0204ff0aed0358706b13cea8c5df"
+	product nqbs1onwskmmmaac {
+		manufacturer eMylo
+		model EAI-90
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 6 string phase_a {
+			optional
+			force
+		}
+		dp 17 string alarm {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+	}
+	entity switch {
+		name Prepayment
+		category config
+		icon "mdi:cash"
+		dp 12 boolean switch
+	}
+	entity sensor {
+		name "Prepaid energy"
+		category diagnostic
+		dp 13 integer sensor {
+			unit kWh
+			optional
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name "Clear energy"
+		class restart
+		category config
+		dp 14 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Charge energy"
+		category config
+		icon "mdi:cash"
+		dp 15 integer value {
+			unit kWh
+			optional
+			range 0 50000
+		}
+	}
+	entity switch {
+		dp 16 boolean switch
+	}
+	entity button {
+		name "Clear event"
+		class restart
+		category config
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+}

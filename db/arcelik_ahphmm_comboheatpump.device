@@ -1,0 +1,308 @@
+# arcelik_ahphmm_comboheatpump: seatuya-device(5)
+model arcelik_ahphmm_comboheatpump {
+	name "Combo heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:80b3619aabd8182c114c19e55df014fc909da5458bc8d7c4b14a53ea219f4c4a"
+	product l01fseshej0xmz8x {
+		manufacturer "Arçelik"
+		model AHPH-MM
+	}
+	entity climate {
+		dp 1 boolean available
+		dp 102 integer cool_temperature {
+			range 70 250
+			map { scale 10 step 10 }
+		}
+		dp 103 integer temperature {
+			unit C
+			range 250 650
+			map { scale 10 step 10 constraint hvac_mode
+				condition { raw ["cool" "cool_hot_water"] redirect cool_temperature range 70 250 }
+				condition { raw ["auto" "auto_dhw"] redirect auto_temperature range 70 600 }
+			}
+		}
+		dp 105 integer auto_temperature {
+			optional
+			range 70 600
+			map { scale 10 step 10 }
+		}
+		dp 109 string water_off {
+			hidden
+			map { raw "cool" value true }
+			map { raw "heat" value true }
+			map { raw "auto" value true }
+			map { value false }
+		}
+		dp 109 string water_on {
+			hidden
+			map { raw "cool" value false }
+			map { raw "heat" value false }
+			map { raw "auto" value false }
+			map { value true }
+		}
+		dp 109 string hvac_mode {
+			map { raw "cool" value "cool" available water_off }
+			map { raw "heat" value "heat" available water_off }
+			map { raw "auto" value "heat_cool" available water_off }
+			map { raw "hot_water" value "off" available water_on }
+			map { raw "cool_hot_water" value "cool" available water_on }
+			map { raw "heat_hot_water" value "heat" available water_on }
+			map { raw "auto_dhw" value "heat_cool" available water_on }
+			map { value "off" redirect power available water_off }
+		}
+		dp 1 boolean power {
+			map { raw false value "off" }
+			map { raw true value "heat_cool" }
+		}
+		dp 117 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true constraint hvac_mode
+				condition { raw ["cool" "cool_hot_water"] value "cooling" }
+				condition { raw ["heat" "heat_hot_water"] value "heating" }
+				condition { raw "hot_water" value "idle" }
+				condition { raw ["auto" "auto_dhw"] value null }
+			}
+		}
+		dp 106 integer current_temperature {
+			map { scale 10 }
+		}
+	}
+	entity water_heater {
+		translation water_air
+		dp 1 boolean available
+		dp 109 string operation_mode {
+			map { raw "hot_water" available air_off
+				condition { raw "hot_water" value "off" redirect power }
+				condition { raw "hot_water" value "heat_pump" redirect power }
+			}
+			map { raw "cool" value "off" available air_cool }
+			map { raw "cool_hot_water" value "heat_pump" available air_cool }
+			map { raw "heat" value "off" available air_heat }
+			map { raw "heat_hot_water" value "heat_pump" available air_heat }
+			map { raw "auto" value "off" available air_auto }
+			map { raw "auto_dhw" value "heat_pump" available air_auto }
+		}
+		dp 1 boolean power {
+			hidden
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 109 string air_off {
+			hidden
+			map { raw "hot_water" value true }
+			map { value false }
+		}
+		dp 109 string air_cool {
+			hidden
+			map { raw "cool" value true }
+			map { raw "cool_hot_water" value true }
+			map { value false }
+		}
+		dp 109 string air_heat {
+			hidden
+			map { raw "heat" value true }
+			map { raw "heat_hot_water" value true }
+			map { value false }
+		}
+		dp 109 string air_auto {
+			hidden
+			map { raw "auto" value true }
+			map { raw "auto_dhw" value true }
+			map { value false }
+		}
+		dp 104 integer temperature {
+			unit C
+			range 250 600
+			map { scale 10 step 10 }
+		}
+		dp 108 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 165 boolean away_mode {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		name Power
+		category config
+		icon "mdi:power"
+		dp 1 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 101 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			map { raw 0 redirect fault_flag }
+			map { value true }
+		}
+		dp 6 bitfield fault_code
+		dp 130 boolean fault_flag
+	}
+	entity binary_sensor {
+		name "Protection Status"
+		class safety
+		category diagnostic
+		dp 110 boolean sensor
+	}
+	entity binary_sensor {
+		name "Freeze Status"
+		class cold
+		category diagnostic
+		dp 114 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 115 boolean sensor
+	}
+	entity binary_sensor {
+		name "Pump Status"
+		class running
+		category diagnostic
+		dp 116 boolean sensor
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 107 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 118 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Disc temperature"
+		class temperature
+		category diagnostic
+		dp 119 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Back temperature"
+		class temperature
+		category diagnostic
+		dp 120 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		category diagnostic
+		dp 181 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		dp 121 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Main EEV position"
+		category diagnostic
+		icon "mdi:pipe-valve"
+		dp 122 integer sensor {
+			unit step
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Auxiliary EEV position"
+		category diagnostic
+		icon "mdi:pipe-valve"
+		dp 123 integer sensor {
+			unit step
+			class measurement
+		}
+	}
+	entity sensor {
+		name "AC fan"
+		class enum
+		category diagnostic
+		icon "mdi:fan-auto"
+		dp 124 string sensor {
+			map { raw "close" value "off" }
+			map { raw "low_spd" value "low" }
+			map { raw "high_spd" value "high" }
+		}
+	}
+	entity sensor {
+		name "DC fan 1 speed"
+		category diagnostic
+		icon "mdi:fan-speed-1"
+		dp 125 integer sensor {
+			unit RPM
+			class measurement
+		}
+	}
+	entity sensor {
+		name "DC fan 2 speed"
+		category diagnostic
+		icon "mdi:fan-speed-2"
+		dp 126 integer sensor {
+			unit RPM
+			class measurement
+		}
+	}
+	entity sensor {
+		class volume_flow_rate
+		category diagnostic
+		dp 127 integer sensor {
+			unit "m³/h"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "AC voltage"
+		class voltage
+		category diagnostic
+		dp 128 integer sensor {
+			unit V
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "AC current"
+		class current
+		category diagnostic
+		dp 129 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+}

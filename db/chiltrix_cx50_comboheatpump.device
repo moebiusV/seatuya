@@ -1,0 +1,211 @@
+# chiltrix_cx50_comboheatpump: seatuya-device(5)
+model chiltrix_cx50_comboheatpump {
+	name "Combo heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:97449c71aa7ec58f4146bf9b6c3563a110f6d18e35a0371810dda4ecc617468d"
+	product kjf6gjn1kaawfyjk {
+		manufacturer Chiltrix
+		model CX50
+	}
+	entity climate {
+		name Air
+		dp 126 boolean hvac_mode {
+			map { raw false value "off" available water_off }
+			map { raw true constraint mode
+				condition { raw "cool" value "cool" available water_off }
+				condition { raw "heat" value "heat" available water_off }
+				condition { raw "dhw" value "off" available water_on }
+				condition { raw "cool_dhw" value "cool" available water_on }
+				condition { raw "heat_dhw" value "heat" available water_on }
+			}
+		}
+		dp 130 string mode {
+			hidden
+		}
+		dp 130 string water_off {
+			hidden
+			map { raw "cool" value true }
+			map { raw "heat" value true }
+			map { value false }
+		}
+		dp 130 string water_on {
+			hidden
+			map { raw "dhw" value true }
+			map { raw "cool_dhw" value true }
+			map { raw "heat_dhw" value true }
+			map { value false }
+		}
+		dp 101 integer temperature {
+			unit C
+			range 0 80
+		}
+		dp 111 integer current_temperature {
+			map { scale 10 }
+		}
+	}
+	entity water_heater {
+		name DHW
+		dp 126 boolean operation_mode {
+			map { raw false value "off" available air_off }
+			map { raw true constraint mode
+				condition { raw "dhw" value "heat_pump" available air_off }
+				condition { raw "cool" value "off" available air_cool }
+				condition { raw "cool_dhw" value "heat_pump" available air_cool }
+				condition { raw "heat" value "off" available air_heat }
+				condition { raw "heat_dhw" value "heat_pump" available air_heat }
+			}
+		}
+		dp 130 string mode {
+			hidden
+		}
+		dp 130 string air_off {
+			hidden
+			map { raw "dhw" value true }
+			map { value false }
+		}
+		dp 130 string air_cool {
+			hidden
+			map { raw "cool" value true }
+			map { raw "cool_dhw" value true }
+			map { value false }
+		}
+		dp 130 string air_heat {
+			hidden
+			map { raw "heat" value true }
+			map { raw "heat_dhw" value true }
+			map { value false }
+		}
+		dp 102 integer temperature {
+			unit C
+			range 10 70
+		}
+		dp 113 integer current_temperature
+	}
+	entity number {
+		name "Minimum water flow"
+		class volume_flow_rate
+		category config
+		dp 103 integer value {
+			unit "L/min"
+			range 0 60
+		}
+	}
+	entity sensor {
+		name "Output temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:thermometer-chevron-down"
+		dp 112 integer sensor {
+			unit "°C"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Air conditioning water flow"
+		class volume_flow_rate
+		category diagnostic
+		dp 114 integer sensor {
+			unit "L/min"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:fire"
+		dp 115 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:pipe"
+		dp 116 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 117 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor return temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:fan"
+		dp 118 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Exchange plate temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:pipe-wrench"
+		dp 119 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		icon "mdi:engine"
+		dp 106 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		icon "mdi:fan-auto"
+		dp 107 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 108 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Status bits"
+		category diagnostic
+		hidden
+		icon "mdi:information-outline"
+		dp 120 integer sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 104 string sensor {
+			map { raw "eorr0" redirect fault_group_2 }
+			map { value true }
+		}
+		dp 104 string fault_code
+		dp 105 string fault_group_2 {
+			hidden
+			map { raw "eorr0" value false }
+			map { value true }
+		}
+		dp 105 string fault_code_2
+	}
+}

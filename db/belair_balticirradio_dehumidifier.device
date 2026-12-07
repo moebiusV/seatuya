@@ -1,0 +1,64 @@
+# belair_balticirradio_dehumidifier: seatuya-device(5)
+model belair_balticirradio_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3182197521c5eb70eab03876ce8f2f53e54c194f2ace7468bcdfb0de65517e35"
+	product "5i6ty2ejpu7lmme" {
+		manufacturer Belair
+		model "Baltic Irradio 20L"
+	}
+	entity humidifier {
+		class dehumidifier
+		translation extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 3 integer current_humidity
+		dp 5 string mode {
+			map { raw "Fan" value "purify" }
+			map { raw "Dry" value "laundry" }
+			map { raw "Smart" value "normal" }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "Low" value 33 }
+			map { raw "Mid" value 66 }
+			map { raw "High" value 100 }
+		}
+		dp 102 boolean oscillate
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity light {
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 104 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+}

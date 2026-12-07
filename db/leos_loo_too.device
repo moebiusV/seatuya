@@ -1,0 +1,128 @@
+# leos_loo_too: seatuya-device(5)
+model leos_loo_too {
+	name "Pet toilet"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3a92a6258750e85c908629a5dc20e58ec2f594e9155885286d190d127c03ab86"
+	product "1badzyvwh1e1hrog" {
+		manufacturer "Leo's Loo"
+		model Too
+	}
+	product kw4ztiq3kxmcf8dx {
+		manufacturer "Leo's Loo"
+		model "Too (MEET firmware)"
+	}
+	entity sensor {
+		name "Times used today"
+		hidden unavailable
+		icon "mdi:counter"
+		dp 7 integer sensor {
+			optional
+		}
+		dp 7 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name Power
+		class switch
+		category config
+		icon "mdi:power"
+		dp 1 boolean switch
+	}
+	entity select {
+		category config
+		translation cleaning_mode
+		dp 2 string option {
+			optional
+			map { raw "auto_clean" value "Auto clean" }
+			map { raw "manual_clean" value "Manual clean" }
+		}
+	}
+	entity switch {
+		class switch
+		category config
+		translation uv_sterilization
+		dp 13 boolean switch
+	}
+	entity switch {
+		class switch
+		category config
+		translation sleep
+		dp 10 boolean switch
+	}
+	entity light {
+		category config
+		hidden
+		dp 16 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Cleaning delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 5 integer value {
+			unit s
+			optional
+			range 6 1200
+			map { step 3 }
+		}
+	}
+	entity sensor {
+		class weight
+		dp 6 integer sensor {
+			unit kg
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity button {
+		name "Manual clean"
+		icon "mdi:heat-pump-outline"
+		dp 9 boolean button
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 21 bitfield notification_code {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Bin full"
+		icon "mdi:tray-full"
+		dp 21 bitfield sensor {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name Cleaning
+		class running
+		category diagnostic
+		dp 21 bitfield sensor {
+			optional
+			map { raw 6 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "UV sterilizing"
+		class running
+		category diagnostic
+		dp 21 bitfield sensor {
+			optional
+			map { raw 64 value true }
+			map { value false }
+		}
+	}
+}

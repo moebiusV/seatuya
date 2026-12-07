@@ -1,0 +1,88 @@
+# speaka_sptvcm510_tvmount: seatuya-device(5)
+model speaka_sptvcm510_tvmount {
+	name "TV mount"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:842e1ec1f1b9f5465115d633bd4aed25164358e8f30691b6939bee7d431d5925"
+	product etspz6new8zb1vdy {
+		manufacturer Speaka
+		model SP-TVCM-510
+	}
+	entity button {
+		name Stop
+		icon "mdi:stop"
+		dp 101 string button {
+			map { raw "cancel" value true }
+		}
+	}
+	entity button {
+		name Up
+		icon "mdi:arrow-up-bold"
+		dp 101 string button {
+			map { raw "move_up" value true }
+		}
+	}
+	entity button {
+		name Down
+		icon "mdi:arrow-down-bold"
+		dp 101 string button {
+			map { raw "move_down" value true }
+		}
+	}
+	entity button {
+		name Default
+		icon "mdi:bullseye-arrow"
+		dp 101 string button {
+			map { raw "move_default" value true }
+		}
+		dp 102 string model_no {
+			optional
+		}
+	}
+	entity button {
+		name Left
+		category config
+		icon "mdi:arrow-left-bold"
+		dp 101 string button {
+			map { raw "move_left" value true }
+		}
+	}
+	entity button {
+		name Right
+		category config
+		icon "mdi:arrow-right-bold"
+		dp 101 string button {
+			map { raw "move_right" value true }
+		}
+	}
+	entity select {
+		name Preset
+		icon "mdi:bullseye-arrow"
+		dp 103 string option {
+			map { raw "recall1" value "Preset 1" }
+			map { raw "recall2" value "Preset 2" }
+			map { raw "recall3" value "Preset 3" }
+			map { raw "cancel" value "Manual" }
+			map { value "Manual" hidden }
+		}
+	}
+	entity select {
+		name "Save preset"
+		icon "mdi:pencil-circle-outline"
+		dp 103 string option {
+			map { raw "mem1" value "Preset 1" }
+			map { raw "mem2" value "Preset 2" }
+			map { raw "mem3" value "Preset 3" }
+			map { raw "cancel" value "None" }
+			map { value "None" hidden }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 105 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 105 bitfield fault_code
+	}
+}

@@ -1,0 +1,324 @@
+# zemismart_sdm01_energymeter: seatuya-device(5)
+model zemismart_sdm01_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:173517ca3a953688d962d4bdfff45374eaf668484c0db279923bd435bc9a6fa4"
+	product fzxonzodwjiugioz {
+		manufacturer Zemismart
+		model "SDM01-TW0/TZ0-12"
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 6 string phase_a {
+			optional
+		}
+		dp 7 string phase_b {
+			optional
+		}
+		dp 8 string phase_c {
+			optional
+		}
+		dp 17 string alarm_set_1 {
+			optional
+		}
+		dp 18 string alarm_set_2 {
+			optional
+		}
+		dp 19 string breaker_id
+		dp 131 integer r485_address
+		dp 132 string r485_baud_rate
+		dp 133 string r485_data_format
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+	entity button {
+		name "Clear energy"
+		category config
+		dp 12 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 23 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 29 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 32 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name Refresh
+		category config
+		icon "mdi:sync"
+		dp 35 string button {
+			optional
+			map { raw "online" value true }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		deprecated button_refresh
+		dp 35 string sensor {
+			optional
+			map { raw "online" value true }
+			map { raw "offline" value false }
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 50 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name Locator
+		category config
+		icon "mdi:led-on"
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Reporting interval"
+		class duration
+		category config
+		icon "mdi:autorenew"
+		dp 102 integer value {
+			unit s
+			range 5 3600
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "X"
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "X"
+		dp 104 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "X"
+		dp 105 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Power factor X"
+		class power_factor
+		category diagnostic
+		dp 108 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "X"
+		dp 109 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "X"
+		dp 110 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Y"
+		dp 112 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "Y"
+		dp 113 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "Y"
+		dp 114 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Power factor Y"
+		class power_factor
+		category diagnostic
+		dp 117 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Y"
+		dp 118 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "Y"
+		dp 119 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Z"
+		dp 121 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "Z"
+		dp 122 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "Z"
+		dp 123 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Power factor Z"
+		class power_factor
+		category diagnostic
+		dp 126 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Z"
+		dp 127 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "Z"
+		dp 128 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Current imbalance"
+		category diagnostic
+		dp 130 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+}

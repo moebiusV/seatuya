@@ -1,0 +1,266 @@
+# water_chiller_fre1l4: seatuya-device(5)
+model water_chiller_fre1l4 {
+	name "Water chiller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7d36a389c9bb0170eac8cf151b98317a3bde6b2cbd767863fde4884304d5099b"
+	product tmwafkxho3xaqhzt {
+		model fre1l4
+	}
+	entity climate {
+		translation cold_water
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 3 integer temperature {
+			range 0 41
+			map { constraint temperature_unit
+				condition { raw "f" range 32 105 }
+			}
+		}
+		dp 23 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 24 integer current_temperature
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 125 boolean switch
+	}
+	entity binary_sensor {
+		name Sterilization
+		class running
+		category diagnostic
+		dp 124 boolean sensor
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		dp 118 boolean sensor
+	}
+	entity binary_sensor {
+		name Fan
+		class running
+		category diagnostic
+		dp 119 boolean sensor
+	}
+	entity binary_sensor {
+		name "Circulation pump"
+		class running
+		category diagnostic
+		dp 120 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 121 boolean sensor
+	}
+	entity binary_sensor {
+		name "Anti-frost protection"
+		class cold
+		category diagnostic
+		dp 122 boolean sensor
+	}
+	entity binary_sensor {
+		name "Electric auxiliary heat"
+		class heat
+		category diagnostic
+		dp 123 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 109 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 109 bitfield fault_code
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 110 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Return water temperature"
+		class temperature
+		category diagnostic
+		dp 111 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 112 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 113 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 114 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Evaporator coil temperature"
+		class temperature
+		category diagnostic
+		dp 115 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Expansion valve opening"
+		category diagnostic
+		dp 116 integer sensor
+	}
+	entity sensor {
+		name "Compressor current"
+		class current
+		category diagnostic
+		dp 117 integer sensor {
+			unit A
+			class measurement
+		}
+	}
+	entity number {
+		name "Defrost interval"
+		class duration
+		category config
+		hidden
+		dp 101 integer value {
+			unit min
+			range 9 180
+		}
+	}
+	entity number {
+		name "Defrost duration"
+		class duration
+		category config
+		hidden
+		dp 102 integer value {
+			unit min
+			range 1 30
+		}
+	}
+	entity number {
+		name "Defrost exit temperature"
+		class temperature
+		category config
+		hidden
+		dp 103 integer value {
+			unit C
+			range 1 60
+		}
+	}
+	entity number {
+		name "Defrost entry ambient temperature"
+		class temperature
+		category config
+		hidden
+		dp 104 integer value {
+			unit C
+			range 0 60
+		}
+	}
+	entity number {
+		name "Defrost entry differential 1"
+		class temperature_delta
+		category config
+		hidden
+		dp 105 integer value {
+			unit C
+			range 0 60
+		}
+	}
+	entity number {
+		name "Defrost entry differential 2"
+		class temperature_delta
+		category config
+		hidden
+		dp 106 integer value {
+			unit C
+			range 0 60
+		}
+	}
+	entity number {
+		name "Superheat compensation"
+		category config
+		hidden
+		dp 107 integer value {
+			range 0 150
+		}
+	}
+	entity number {
+		name "Cooling discharge temperature setting"
+		category config
+		hidden
+		dp 108 integer value {
+			range 0 150
+		}
+	}
+	entity time {
+		name "Ozone timer on"
+		category config
+		hidden
+		dp 126 integer hour {
+			optional
+			range 0 23
+		}
+		dp 127 integer minute {
+			optional
+			range 0 59
+		}
+	}
+	entity time {
+		name "Ozone timer off"
+		category config
+		hidden
+		dp 128 integer hour {
+			optional
+			range 0 23
+		}
+		dp 129 integer minute {
+			optional
+			range 0 59
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

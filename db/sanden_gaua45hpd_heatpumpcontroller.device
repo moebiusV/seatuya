@@ -1,0 +1,280 @@
+# sanden_gaua45hpd_heatpumpcontroller: seatuya-device(5)
+model sanden_gaua45hpd_heatpumpcontroller {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4d06c2fa0e28610c21a17240ffb0276c4711cfb610c2c73fae2c8308eee710f0"
+	product ssqd7htb3tbhxqvk {
+		manufacturer Sanden
+		model GAU-A45HP
+	}
+	entity water_heater {
+		dp 101 boolean boost_mode
+		dp 103 boolean operation_mode {
+			map { raw false value "off" }
+			map { constraint boost_mode
+				condition { raw true value "high_demand" }
+				condition { raw false value "heat_pump" }
+			}
+		}
+		dp 119 integer current_temperature {
+			unit C
+		}
+		dp 139 string tank_model
+		dp 140 string heatpump_serial_number
+		dp 142 string tank_serial_number
+		dp 143 string installation_date
+		dp 144 string post_code
+		dp 145 string service_date_1
+		dp 146 string service_date_2
+		dp 147 string service_date_3
+		dp 150 string service_error_1
+		dp 151 string service_error_2
+		dp 152 string service_error_3
+	}
+	entity switch {
+		name "Air purge"
+		category config
+		icon "mdi:pipe-valve"
+		dp 102 boolean switch
+	}
+	entity switch {
+		name "Energy saving"
+		category config
+		icon "mdi:leaf"
+		dp 104 boolean switch
+		dp 117 string eco_weight_params
+	}
+	entity switch {
+		name "Clock synchronization"
+		category config
+		icon "mdi:clock-check"
+		dp 105 boolean switch
+	}
+	entity number {
+		name Time
+		category config
+		icon "mdi:clock"
+		dp 106 integer value {
+			unit min
+			range 0 1439
+		}
+	}
+	entity number {
+		name "Block out start"
+		category config
+		icon "mdi:clock-start"
+		dp 107 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity number {
+		name "Block out end"
+		category config
+		icon "mdi:clock-end"
+		dp 108 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 109 string sensor {
+			map { raw "--" value false }
+			map { value true }
+		}
+		dp 109 string description
+		dp 110 string history_1
+		dp 111 string history_2
+		dp 112 string history_3
+		dp 113 string history_4
+		dp 114 string history_5
+		dp 115 string history_6
+		dp 116 string history_7
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 118 string sensor {
+			map { raw "Off" value "idle" }
+			map { raw "Air_purging" value "air_purging" }
+			map { raw "Freeze_protection" value "anti_freeze" }
+			map { raw "Working" value "heating" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 120 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 121 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 122 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 123 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Evaporator temperature"
+		class temperature
+		category diagnostic
+		dp 124 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 125 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor speed"
+		category diagnostic
+		dp 126 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Water pump speed"
+		category diagnostic
+		dp 127 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan motor speed"
+		category diagnostic
+		dp 128 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor runtime"
+		class duration
+		category diagnostic
+		dp 129 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Compressor runs"
+		category diagnostic
+		dp 130 integer sensor {
+			unit times
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 131 integer sensor {
+			unit A
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Heating runtime"
+		class duration
+		category diagnostic
+		dp 132 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Defrosting runtime"
+		class duration
+		category diagnostic
+		dp 133 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Anti-frost runtime"
+		class duration
+		category diagnostic
+		dp 134 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 135 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name Password
+		category config
+		icon "mdi:dialpad"
+		dp 136 integer value {
+			range 1000 6000
+		}
+	}
+	entity number {
+		name "Boost time"
+		category config
+		icon "mdi:clock-fast"
+		dp 155 integer value {
+			unit h
+			range 0 9
+		}
+	}
+	entity sensor {
+		name "Estimated hot water"
+		class volume_storage
+		category diagnostic
+		dp 156 integer sensor {
+			unit L
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Defrost electric consumption"
+		class energy
+		category diagnostic
+		dp 157 integer sensor {
+			unit kWh
+			class total_increasing
+		}
+	}
+	entity sensor {
+		name "Anti-frost electric consumption"
+		class energy
+		category diagnostic
+		dp 158 integer sensor {
+			unit kWh
+			class total_increasing
+		}
+	}
+}

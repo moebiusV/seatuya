@@ -1,0 +1,133 @@
+# beok_tol47_thermostat: seatuya-device(5)
+model beok_tol47_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:baf1ed1cf0071e7bf4f17ac204996c3f6262058fe26a730eaf42f6be16e3b8e0"
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "cold" value "heat" }
+				condition { raw "hot" value "auto" }
+				condition { raw "wind" value "auto" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 950
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "cold" value "manual" }
+			map { raw "hot" value "program" }
+			map { raw "wind" value "temp_override" hidden }
+		}
+		dp 5 string hvac_action {
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+		}
+		dp 21 integer max_temperature
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 8 boolean lock
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 13 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 16 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 16 bitfield fault_code
+	}
+	entity number {
+		category config
+		translation temperature_calibration
+		dp 20 integer value {
+			unit C
+			range -90 90
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 21 integer value {
+			unit C
+			range 15 95
+		}
+	}
+	entity select {
+		name "Sensor selection"
+		category config
+		icon "mdi:home-thermometer"
+		dp 25 string option {
+			map { raw "1" value "Internal" }
+			map { raw "2" value "External" }
+			map { raw "3" value "Both" }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 26 boolean switch
+	}
+	entity select {
+		name "Backlight brightness"
+		category config
+		dp 41 string option {
+			map { raw "0" value "None" icon "mdi:lightbulb-on-10" }
+			map { raw "1" value "Low" icon "mdi:lightbulb-on-40" }
+			map { raw "2" value "Middle" icon "mdi:lightbulb-on-70" }
+			map { raw "3" value "High" icon "mdi:lightbulb-on" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 42 string option {
+			map { raw "1" value "Weekday+Weekend" }
+			map { raw "2" value "Mon-Sat+Sun" }
+			map { raw "3" value "Daily" }
+		}
+	}
+	entity switch {
+		name "Output main reverse"
+		category config
+		icon "mdi:swap-horizontal"
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Temperature control switch difference"
+		category config
+		icon "mdi:thermometer-plus"
+		dp 105 integer value {
+			unit C
+			range 5 95
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "External sensor temperature limit"
+		class temperature
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 107 integer value {
+			unit C
+			range 5 60
+		}
+	}
+}

@@ -1,0 +1,171 @@
+# raykube_a1promax_lock: seatuya-device(5)
+model raykube_a1promax_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:67d94f74021adc442c1b96def23d8db884f431b5474fd1d44777f7c98b1a20fb"
+	product rlyxv7pe {
+		manufacturer Raykube
+		model "A1 Pro Max"
+	}
+	product hc7n0urm {
+		manufacturer Raykube
+		model "A1 Ultra"
+	}
+	entity lock {
+		dp 16 integer unlock_key {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 20 string lock_record {
+			optional
+		}
+		dp 46 boolean lock {
+			optional
+		}
+		dp 47 boolean lock_state {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 73 base64 set_unlock_code_nonstandard {
+			optional
+			sensitive
+		}
+		dp 61 base64 code_unlock {
+			optional
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+		}
+		dp 69 string record {
+			optional
+		}
+		dp 70 string check_code_set {
+			optional
+		}
+		dp 71 string ble_unlock_check {
+			optional
+		}
+		dp 72 string unlock_record_check {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 9 string sensor {
+			unit "%"
+			map { raw "high" value 90 }
+			map { raw "medium" value 60 }
+			map { raw "low" value 30 }
+			map { raw "poweroff" value 0 }
+		}
+	}
+	entity event {
+		name Alert
+		dp 21 string event {
+			optional
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 31 string switch {
+			optional
+			map { raw "normal" value true }
+			map { raw "mute" value false }
+		}
+	}
+	entity switch {
+		name Auto-lock
+		category config
+		icon "mdi:lock-clock"
+		dp 33 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Auto lock time"
+		category config
+		icon "mdi:lock-clock"
+		dp 36 integer value {
+			unit s
+			optional
+			range 1 1800
+		}
+	}
+	entity button {
+		name "Sync clock"
+		category config
+		icon "mdi:clock"
+		dp 44 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Special function"
+		category config
+		icon "mdi:function"
+		dp 68 string option {
+			optional
+			map { raw "function1" value "Recalibrate" }
+			map { raw "function2" value "Unlock more" }
+			map { raw "function3" value "Keep retracted" }
+			map { raw "function4" value "Add force" }
+		}
+	}
+	entity switch {
+		name "Change direction"
+		category config
+		dp 78 boolean switch
+	}
+	entity text {
+		name "New credential"
+		category config
+		hidden
+		icon "mdi:card-plus"
+		dp 1 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete credential"
+		category config
+		hidden
+		icon "mdi:card-minus"
+		dp 2 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify credential"
+		category config
+		hidden
+		icon "mdi:credit-card-edit"
+		dp 3 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Sync credentials"
+		category config
+		hidden
+		icon "mdi:lock-reset"
+		dp 54 base64 value {
+			optional
+			sensitive
+		}
+	}
+}

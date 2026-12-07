@@ -1,0 +1,61 @@
+# smart_surge_protector_plug_2x2: seatuya-device(5)
+model smart_surge_protector_plug_2x2 {
+	name "Two outlet two USB smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5a366a379e8568f2558fd7eb93a390cb31276e865946b01efdaf96e63c1103bc"
+	product cianx1tz1ifyvyqm {
+		model "Surge protector plug 2x2"
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		name "USB 1"
+		dp 7 boolean switch
+	}
+	entity switch {
+		name "USB 2"
+		dp 8 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB 1"
+		dp 15 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB 2"
+		dp 16 integer second {
+			range 0 86400
+		}
+	}
+}

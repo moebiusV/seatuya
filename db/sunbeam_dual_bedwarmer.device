@@ -1,0 +1,234 @@
+# sunbeam_dual_bedwarmer: seatuya-device(5)
+model sunbeam_dual_bedwarmer {
+	name "Bed warmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:552ddd09f6da817badba8607614a66c3c1365fa0cec88b635244f4ab55963506"
+	product pjvxl1wsyqxivsaf {
+		manufacturer Sunbeam
+	}
+	product yqtzxglv6x9rqods {
+		manufacturer Sunbeam
+	}
+	entity switch {
+		name "Combined switch"
+		icon "mdi:bed"
+		dp 1 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 101 string schedule {
+			optional
+		}
+		dp 104 string confirmation {
+			optional
+		}
+	}
+	entity select {
+		name "Combined level"
+		category config
+		icon "mdi:thermometer"
+		dp 4 string option {
+			optional
+			map { raw "level_1" value "1" }
+			map { raw "level_2" value "2" }
+			map { raw "level_3" value "3" }
+			map { raw "level_4" value "4" }
+			map { raw "level_5" value "5" }
+			map { raw "level_6" value "6" }
+			map { raw "level_7" value "7" }
+			map { raw "level_8" value "8" }
+			map { raw "level_9" value "9" }
+			map { raw "level_10" value "10" }
+		}
+	}
+	entity switch {
+		name "Combined preheat"
+		category config
+		icon "mdi:heatwave"
+		dp 8 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		name Zone
+		category config
+		icon "mdi:format-page-split"
+		dp 105 string option {
+			map { raw "NO_ZONE" value "Combined" }
+			map { raw "ZONE_A" value "Zone A" }
+			map { raw "ZONE_B" value "Zone B" }
+			map { raw "DUAL_ZONE" value "Dual zone" }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "A"
+		icon "mdi:bed"
+		dp 14 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "B"
+		icon "mdi:bed"
+		dp 15 boolean switch
+	}
+	entity select {
+		name "Level A"
+		category config
+		icon "mdi:thermometer"
+		dp 20 string option {
+			optional
+			map { raw "level_1" value "1" }
+			map { raw "level_2" value "2" }
+			map { raw "level_3" value "3" }
+			map { raw "level_4" value "4" }
+			map { raw "level_5" value "5" }
+			map { raw "level_6" value "6" }
+			map { raw "level_7" value "7" }
+			map { raw "level_8" value "8" }
+			map { raw "level_9" value "9" }
+			map { raw "level_10" value "10" }
+		}
+	}
+	entity select {
+		name "Level B"
+		category config
+		icon "mdi:thermometer"
+		dp 21 string option {
+			optional
+			map { raw "level_1" value "1" }
+			map { raw "level_2" value "2" }
+			map { raw "level_3" value "3" }
+			map { raw "level_4" value "4" }
+			map { raw "level_5" value "5" }
+			map { raw "level_6" value "6" }
+			map { raw "level_7" value "7" }
+			map { raw "level_8" value "8" }
+			map { raw "level_9" value "9" }
+			map { raw "level_10" value "10" }
+		}
+	}
+	entity switch {
+		name "Preheat A"
+		category config
+		icon "mdi:heatwave"
+		dp 24 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Preheat B"
+		category config
+		icon "mdi:heatwave"
+		dp 25 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name "Auto-off A"
+		category config
+		translation timer
+		dp 26 string option {
+			optional
+			map { raw "30m" value "30m" }
+			map { raw "1h" value "1h" }
+			map { raw "1h30m" value "1h30m" }
+			map { raw "2h" value "2h" }
+			map { raw "2h30m" value "2h30m" }
+			map { raw "3h" value "3h" }
+			map { raw "3h30m" value "3h30m" }
+			map { raw "4h" value "4h" }
+			map { raw "4h30m" value "4h30m" }
+			map { raw "5h" value "5h" }
+			map { raw "5h30m" value "5h30m" }
+			map { raw "6h" value "6h" }
+			map { raw "6h30m" value "6h30m" }
+			map { raw "7h" value "7h" }
+			map { raw "7h30m" value "7h30m" }
+			map { raw "8h" value "8h" }
+			map { raw "8h30m" value "8h30m" }
+			map { raw "9h" value "9h" }
+			map { raw "9h30m" value "9h30m" }
+			map { raw "10h" value "10h" }
+			map { raw "Stay_On" value "cancel" }
+		}
+	}
+	entity select {
+		name "Auto-off B"
+		category config
+		translation timer
+		dp 27 string option {
+			optional
+			map { raw "30m" value "30m" }
+			map { raw "1h" value "1h" }
+			map { raw "1h30m" value "1h30m" }
+			map { raw "2h" value "2h" }
+			map { raw "2h30m" value "2h30m" }
+			map { raw "3h" value "3h" }
+			map { raw "3h30m" value "3h30m" }
+			map { raw "4h" value "4h" }
+			map { raw "4h30m" value "4h30m" }
+			map { raw "5h" value "5h" }
+			map { raw "5h30m" value "5h30m" }
+			map { raw "6h" value "6h" }
+			map { raw "6h30m" value "6h30m" }
+			map { raw "7h" value "7h" }
+			map { raw "7h30m" value "7h30m" }
+			map { raw "8h" value "8h" }
+			map { raw "8h30m" value "8h30m" }
+			map { raw "9h" value "9h" }
+			map { raw "9h30m" value "9h30m" }
+			map { raw "10h" value "10h" }
+			map { raw "Stay_On" value "cancel" }
+		}
+	}
+	entity sensor {
+		name "Time remaining A"
+		class duration
+		category diagnostic
+		dp 28 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		name "Time remaining B"
+		class duration
+		category diagnostic
+		dp 29 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		name "Preheat remaining A"
+		class duration
+		category diagnostic
+		dp 102 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		name "Preheat remaining B"
+		class duration
+		category diagnostic
+		dp 103 integer sensor {
+			unit s
+			optional
+		}
+	}
+}

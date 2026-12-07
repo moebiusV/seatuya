@@ -1,0 +1,94 @@
+# simple_triple_switch: seatuya-device(5)
+model simple_triple_switch {
+	name "Triple switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c86904f0831eab0036e78f6ab09ae2909dccdf63967568e06538fc9d839aefa0"
+	product key5ckdnys3pqgec {
+		manufacturer Steren
+		model SHOME-113
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		hidden unavailable
+		dp 3 boolean switch {
+			optional
+		}
+		dp 3 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		hidden unavailable
+		dp 7 integer second {
+			optional
+			range 0 86399
+		}
+		dp 7 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		hidden unavailable
+		dp 8 integer second {
+			optional
+			range 0 86399
+		}
+		dp 8 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		hidden unavailable
+		dp 9 integer second {
+			optional
+			range 0 86399
+		}
+		dp 9 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		hidden unavailable
+		dp 14 string option {
+			optional
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+		dp 14 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

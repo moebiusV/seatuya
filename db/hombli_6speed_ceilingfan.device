@@ -1,0 +1,107 @@
+# hombli_6speed_ceilingfan: seatuya-device(5)
+model hombli_6speed_ceilingfan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3d176b83d6db95e5043bc828b535f749ecad71ec8faddc01e4a0d9b4faf63ceb"
+	product rdadbolinmhmxuss {
+		manufacturer Hombli
+	}
+	entity fan {
+		dp 60 boolean switch
+		dp 63 string direction
+		dp 71 string speed {
+			map { raw "3" value 16 }
+			map { raw "4" value 33 }
+			map { raw "5" value 50 }
+			map { raw "6" value 66 }
+			map { raw "7" value 83 }
+			map { raw "8" value 100 }
+		}
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 3000 6000 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity text {
+		name "Light control"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:memory"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity text {
+		name "Light transition"
+		category config
+		hidden
+		icon "mdi:transition"
+		dp 35 base64 value {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "fan"
+		dp 64 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 66 boolean switch
+	}
+	entity event {
+		name Reconnection
+		dp 101 string event {
+			optional
+			map { raw null value null }
+			map { value "connected" }
+		}
+		dp 101 string message {
+			optional
+		}
+	}
+}

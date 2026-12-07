@@ -1,0 +1,514 @@
+# haozee_12valve_sprinklercontroller: seatuya-device(5)
+model haozee_12valve_sprinklercontroller {
+	name "Sprinkler controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a273dc788390d014d6b2d1654f8ac0f7a48c18ccc723d1836628d36e860a114b"
+	product nqhft5inckqtnewv {
+		manufacturer Haozee
+		model "12 zone"
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "1"
+		dp 1 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "2"
+		dp 2 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "3"
+		dp 3 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "4"
+		dp 4 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "5"
+		dp 5 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "6"
+		dp 6 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "7"
+		dp 7 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "8"
+		dp 8 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "9"
+		dp 9 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "10"
+		dp 10 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "11"
+		dp 11 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "12"
+		dp 12 boolean valve {
+			optional
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-pouring"
+		dp 37 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "1d" }
+			map { raw "48h" value "2d" }
+			map { raw "72h" value "3d" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 38 string value
+		dp 105 string countdown
+		dp 106 base64 usage {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 39 string sensor {
+			map { raw "idle" value "idle" }
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+		dp 124 string valves
+	}
+	entity valve {
+		class water
+		dp 40 boolean valve {
+			optional
+		}
+	}
+	entity select {
+		name Weather
+		category config
+		icon "mdi:weather-partly-cloudy"
+		dp 41 string option {
+			optional
+			map { raw "sunny" value "sunny" }
+			map { raw "cloudy" value "cloudy" }
+			map { raw "rainy" value "rainy" }
+			map { raw "snowy" value "snowy" }
+		}
+		dp 42 boolean available
+	}
+	entity switch {
+		name Weather
+		category config
+		dp 42 boolean switch
+	}
+	entity button {
+		name Skip
+		dp 43 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Irrigation mode"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 44 string option {
+			optional
+			map { raw "Order1" value "Mode 1" }
+			map { raw "Order2" value "Mode 2" }
+		}
+	}
+	entity sensor {
+		name "Irrigation time 1"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask FFFF00000000000000000000000000000000000000000000
+		}
+	}
+	entity sensor {
+		name "Irrigation time 2"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "0000FFFF0000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 3"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "00000000FFFF000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 4"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "000000000000FFFF00000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 5"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "0000000000000000FFFF0000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 6"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "00000000000000000000FFFF000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 7"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "000000000000000000000000FFFF00000000000000000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 8"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "0000000000000000000000000000FFFF0000000000000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 9"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "00000000000000000000000000000000FFFF000000000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 10"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "000000000000000000000000000000000000FFFF00000000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 11"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "0000000000000000000000000000000000000000FFFF0000"
+		}
+	}
+	entity sensor {
+		name "Irrigation time 12"
+		class duration
+		dp 45 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "00000000000000000000000000000000000000000000FFFF"
+		}
+	}
+	entity text {
+		name "Irrigation restriction schedule"
+		category config
+		hidden
+		dp 46 string value
+	}
+	entity number {
+		name "Valve 1 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 101 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 2 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 102 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 3 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 103 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 4 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 104 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity event {
+		name Fault
+		dp 107 string event {
+			optional
+			map { raw "normal" value "Clear" }
+			map { raw "alram1" value "Valve 1" }
+			map { raw "alram2" value "Valve 2" }
+			map { raw "alram3" value "Valve 3" }
+			map { raw "alram4" value "Valve 4" }
+			map { raw "alram5" value "Valve 5" }
+			map { raw "alram6" value "Valve 6" }
+			map { raw "alram7" value "Valve 7" }
+			map { raw "alram8" value "Valve 8" }
+			map { raw "alram9" value "Valve 9" }
+			map { raw "alram10" value "Valve 10" }
+			map { raw "alram11" value "Valve 11" }
+			map { raw "alram12" value "Valve 12" }
+		}
+	}
+	entity switch {
+		name Pump
+		dp 108 string switch {
+			map { raw "off" value false }
+			map { raw "on" value true }
+		}
+	}
+	entity select {
+		name "Rain sensor"
+		category config
+		translation timer
+		icon "mdi:weather-pouring"
+		dp 109 string option {
+			optional
+			map { raw "off" value "cancel" }
+			map { raw "24" value "1d" }
+			map { raw "48" value "2d" }
+			map { raw "72" value "3d" }
+			map { raw "96" value "4d" }
+			map { raw "168" value "7d" }
+		}
+	}
+	entity number {
+		name "Valve 5 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 110 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 6 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 111 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 7 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 112 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 8 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 113 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 9 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 114 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 10 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 115 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 11 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 116 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity number {
+		name "Valve 12 irrigation time"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 117 integer value {
+			unit min
+			optional
+			range 1 60
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 118 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity text {
+		name Areas
+		category config
+		hidden
+		icon "mdi:floor-plan"
+		dp 119 string value
+	}
+	entity button {
+		name Refresh
+		category config
+		icon "mdi:sync"
+		dp 120 boolean button {
+			optional
+		}
+	}
+	entity text {
+		name Timer
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 121 string value {
+			optional
+		}
+	}
+	entity event {
+		name Overload
+		dp 122 boolean event {
+			optional
+			map { raw false value "clear" }
+			map { raw true value "alert" }
+		}
+	}
+	entity text {
+		name "Area data"
+		category config
+		hidden
+		icon "mdi:floor-plan"
+		dp 123 string value {
+			optional
+		}
+	}
+}

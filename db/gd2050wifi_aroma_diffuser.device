@@ -1,0 +1,64 @@
+# gd2050wifi_aroma_diffuser: seatuya-device(5)
+model gd2050wifi_aroma_diffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1b606e64a3b25ecbb6fce335d0baca93f0fac5033e1b67008142d5460c37fb04"
+	product sf6rbebwtwdsk0za {
+		model GD2050WIFI
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 2 boolean switch
+		dp 3 string speed {
+			map { raw "large" value 100 }
+			map { raw "middle" value 50 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 4 string option {
+			map { raw "2h" value "continuous" }
+			map { raw "4" value "10s on - 10s off" }
+			map { raw "Long" value "2h" }
+			map { raw "intermittence" value "4h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 5 integer sensor {
+			unit min
+		}
+	}
+	entity light {
+		translation nightlight
+		dp 7 boolean switch
+		dp 8 integer brightness {
+			range 0 100
+		}
+		dp 9 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "colourful1" value "Fade colors" }
+		}
+		dp 10 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		translation tank_empty
+		dp 11 bitfield sensor {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+		dp 11 bitfield fault_code
+	}
+}

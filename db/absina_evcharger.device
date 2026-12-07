@@ -1,0 +1,316 @@
+# absina_evcharger: seatuya-device(5)
+model absina_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e0d19630d3d408f95fd103aba8cdcc34169ff1a8557e23d746692caec4c10331"
+	product tj9l3ghsjnbdjom6 {
+		manufacturer Absina
+		model "Wallbox 11kw"
+	}
+	entity sensor {
+		name "Charger state"
+		class enum
+		translation status
+		hidden
+		icon "mdi:ev-station"
+		dp 3 string sensor {
+			map { raw "charger_free" value "available" }
+			map { raw "charger_insert" value "plugged_in" }
+			map { raw "charger_free_fault" value "fault_unplugged" }
+			map { raw "charger_wait" value "waiting" }
+			map { raw "charger_charging" value "charging" }
+			map { raw "charger_pause" value "paused" }
+			map { raw "charger_end" value "charged" }
+			map { raw "charger_fault" value "fault" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+		dp 10 bitfield description {
+			map { raw 0 value "Ready" }
+			map { raw 1 value "err_uvp" }
+			map { raw 2 value "err_ovp" }
+			map { raw 4 value "err_ocp" }
+			map { raw 8 value "err_pe" }
+			map { raw 16 value "err_temp" }
+			map { raw 32 value "err_cp" }
+			map { raw 64 value "err_leak" }
+			map { raw 128 value "err_leaksc" }
+			map { raw 256 value "err_pe2" }
+			map { raw 512 value "err_temp_plug" }
+			map { raw 1024 value "err_temp_pcb" }
+			map { raw 2048 value "err_temp_core" }
+			map { raw 4096 value "err_esb" }
+			map { raw 8192 value "err_pe_sck" }
+		}
+	}
+	entity select {
+		category config
+		translation charging_mode
+		dp 14 string option {
+			map { raw "charge_now" value "immediate" }
+			map { raw "charge_schedule" value "scheduled_charge" }
+			map { raw "charge_pct" value "charge_to_percent" }
+			map { raw "charge_energy" value "fixed_charge" }
+		}
+		dp 11 string alarm_set_1
+		dp 12 string alarm_set_2
+		dp 23 string system_version
+	}
+	entity sensor {
+		name "Balance energy"
+		hidden
+		dp 15 integer sensor {
+			unit kWh
+			range 0 99999999
+			map { scale 1000 }
+		}
+	}
+	entity button {
+		name "Clear energy"
+		class restart
+		category config
+		dp 16 boolean button
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 18 boolean button
+	}
+	entity sensor {
+		name "Charge energy once"
+		hidden
+		dp 25 integer sensor {
+			unit kWh
+			range 1 999999
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Real time updates"
+		category config
+		dp 27 string switch {
+			map { raw "online" value true }
+			map { raw "offline" value false }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		deprecated switch.real_time_updates
+		dp 27 string sensor {
+			map { raw "online" value true }
+			map { raw "offline" value false }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 101 string sensor {
+			map { raw "no_connet" value "available" }
+			map { raw "connect" value "plugged_in" }
+			map { raw "charing" value "charging" }
+			map { raw "wait_rfid" value "waiting_for_authorization" }
+			map { raw "finish" value "charged" }
+			map { raw "wait_charing" value "waiting" }
+			map { raw "error" value "fault" }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 102 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		hidden unavailable
+		dp 103 integer sensor {
+			unit V
+			class measurement
+		}
+		dp 108 string available {
+			map { raw "Three_phase" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "C"
+		hidden unavailable
+		dp 104 integer sensor {
+			unit V
+			class measurement
+		}
+		dp 108 string available {
+			map { raw "Three_phase" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 105 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		hidden unavailable
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+		dp 108 string available {
+			map { raw "Three_phase" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "C"
+		hidden unavailable
+		dp 107 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+		dp 108 string available {
+			map { raw "Three_phase" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name Phase
+		class enum
+		hidden
+		icon "mdi:transmission-tower"
+		dp 108 string sensor {
+			map { raw "Single_phase" value "1-Phase" }
+			map { raw "Three_phase" value "3-Phase" }
+			map { raw "No_phase" value "No Phase" }
+			map { raw "Phase_err" value "Phase Error" }
+		}
+	}
+	entity sensor {
+		class power
+		dp 109 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 110 integer sensor {
+			unit C
+			range -300 1050
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 112 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Current limit"
+		class current
+		category config
+		dp 113 string max_set_a
+		dp 114 integer value {
+			unit A
+			range 8 16
+			map { constraint max_set_a
+				condition { raw "Max32A" redirect value_32a range 8 32 }
+				condition { raw "Max40A" redirect value_40a range 12 40 }
+				condition { raw "Max50A" redirect value_50a range 12 50 }
+			}
+		}
+		dp 115 integer value_32a {
+			range 8 32
+		}
+		dp 116 integer value_40a {
+			range 12 40
+		}
+		dp 117 integer value_50a {
+			range 12 50
+		}
+	}
+	entity number {
+		name "Charging delay"
+		class duration
+		category config
+		dp 118 integer value {
+			unit h
+			range 0 15
+		}
+	}
+	entity number {
+		name "Charging time"
+		class duration
+		category config
+		dp 119 integer value {
+			unit h
+			range 0 15
+		}
+	}
+	entity sensor {
+		name "Charging time"
+		class duration
+		dp 121 integer sensor {
+			unit h
+			range 0 480
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Require RFID"
+		category config
+		dp 122 boolean switch
+	}
+	entity button {
+		name "RFID present"
+		dp 123 boolean button {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity sensor {
+		name "Charging operation"
+		hidden
+		dp 124 string sensor
+	}
+}

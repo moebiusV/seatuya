@@ -1,0 +1,170 @@
+# beokeo_s20pro_litterbox: seatuya-device(5)
+model beokeo_s20pro_litterbox {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bd30c861b6f09d8227ac6ee862913fe1fb696b98e1815b9ed592384f506234b0"
+	product l9gslsbbrd50r79y {
+		manufacturer Beokeo
+		model S20Pro
+	}
+	entity button {
+		name Clean
+		icon "mdi:shimmer"
+		dp 107 boolean button
+	}
+	entity button {
+		name "Reset weight"
+		category config
+		icon "mdi:scale-balance"
+		dp 108 boolean button
+	}
+	entity button {
+		name "Reset litter level"
+		category config
+		icon "mdi:delete-empty"
+		dp 113 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 109 string sensor {
+			map { raw "satnd_by" value "standby" }
+			map { raw "clumping" value "caking" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "sleeping" value "sleep" }
+			map { raw "weighing" value "waiting" }
+			map { raw "cat_inside" value "occupied" }
+		}
+	}
+	entity binary_sensor {
+		class occupancy
+		icon "mdi:cat"
+		dp 109 string sensor {
+			map { raw "cat_inside" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name "Uses today"
+		category diagnostic
+		icon "mdi:counter"
+		dp 105 integer sensor {
+			unit times
+		}
+	}
+	entity sensor {
+		name "Last use duration"
+		class duration
+		category diagnostic
+		icon "mdi:timer-outline"
+		dp 106 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Litter level"
+		class enum
+		category diagnostic
+		translation water_level
+		icon "mdi:tray"
+		dp 112 string sensor {
+			map { raw "full" value "full" icon "mdi:tray-full" }
+			map { raw "half" value "medium" icon "mdi:tray-minus" }
+			map { raw "empty" value "empty" icon "mdi:tray" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 114 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 114 bitfield fault_code
+		dp 114 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Cat protection" }
+			map { raw 2 value "Motor fault" }
+			map { raw 4 value "Cover fault" }
+			map { raw 8 value "Litter silo empty" }
+			map { raw 16 value "Waste bin full" }
+			map { value "Unknown" }
+		}
+	}
+	entity number {
+		name "Clumping delay"
+		class duration
+		category config
+		icon "mdi:timer-sand"
+		dp 101 integer value {
+			unit s
+			range 60 1800
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 102 boolean switch
+	}
+	entity time {
+		name "Sleep start"
+		category config
+		dp 103 integer minute {
+			range 0 1439
+		}
+	}
+	entity time {
+		name "Sleep end"
+		category config
+		dp 104 integer minute {
+			range 0 1439
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 110 boolean lock
+	}
+	entity switch {
+		name "Kitten mode"
+		category config
+		icon "mdi:cat"
+		dp 111 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 116 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 117 boolean switch
+	}
+	entity select {
+		name "Weight unit"
+		category config
+		icon "mdi:weight-kilogram"
+		dp 118 string option {
+			optional
+			map { raw "kg" value "Kilograms" }
+			map { raw "lb" value "Pounds" }
+		}
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 119 boolean switch
+	}
+}

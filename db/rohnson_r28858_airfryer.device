@@ -1,0 +1,178 @@
+# rohnson_r28858_airfryer: seatuya-device(5)
+model rohnson_r28858_airfryer {
+	name "Air fryer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2269b8ecdb7f34a036758d68e0d2409b8cd2721ae90e5dba5bef3d8fa4e4e394"
+	product dsyz4tnrkwgo2fma {
+		manufacturer Rohnson
+		model "SmartChef XL2"
+		model-id R-2858
+	}
+	product vcutq3cp9e8clwwv {
+		manufacturer Rohnson
+		model "SmartChef XL"
+		model-id R-2834
+	}
+	entity climate {
+		translation-only oven
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 boolean hvac_action {
+			map { raw false value "heating" }
+			map { raw true value "idle" }
+		}
+		dp 6 integer temperature {
+			range 80 220
+			map { step 5 constraint temperature_unit
+				condition { raw false range 180 440 }
+			}
+		}
+		dp 103 boolean temperature_unit {
+			map { raw true value "C" }
+			map { raw false value "F" }
+		}
+	}
+	entity button {
+		name Start
+		icon "mdi:play"
+		dp 1 boolean available
+		dp 2 boolean button {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity button {
+		name Pause
+		icon "mdi:pause"
+		dp 1 boolean available
+		dp 2 boolean button
+	}
+	entity select {
+		category config
+		translation recipe
+		dp 1 boolean available
+		dp 3 string option {
+			map { raw "drumsticks" value "chicken_drumsticks" }
+			map { raw "steak" value "steak" }
+			map { raw "fish" value "fish" }
+			map { raw "cake" value "cake" }
+			map { raw "pizza" value "pizza" }
+			map { raw "sausage" value "sausage" available r2858 }
+			map { raw "chips" value "fries" }
+			map { raw "dryfruit" value "dry_fruit" available r2858 }
+			map { raw "custom" value "custom" available r2834 }
+		}
+		dp 110 boolean r2834 {
+			optional
+			map { raw null value true }
+			map { value false }
+		}
+		dp 110 boolean r2858 {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Cloud recipe"
+		category config
+		icon "mdi:pot-mix"
+		dp 1 boolean available
+		dp 4 integer value {
+			range 0 999999999
+			map { constraint model
+				condition { raw null range 0 999999 }
+			}
+		}
+		dp 110 boolean model {
+			optional
+		}
+	}
+	entity time {
+		name "Cooking time"
+		translation timer
+		dp 1 boolean available
+		dp 9 integer minute {
+			range 0 1440
+			map { constraint model
+				condition { raw null range 0 60 }
+			}
+		}
+		dp 110 boolean model {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 10 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity light {
+		category config
+		dp 1 boolean available
+		dp 101 boolean switch
+	}
+	entity sensor {
+		name "Cooling time"
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 107 integer sensor {
+			unit s
+			class measurement
+			optional
+		}
+	}
+	entity select {
+		name "Operating state"
+		category config
+		icon "mdi:toaster-oven"
+		dp 1 boolean available
+		dp 108 string option {
+			map { raw "wait_mode" value "Wait" }
+			map { raw "set_mode" value "Settings" }
+			map { raw "run_mode" value "Run" }
+			map { raw "stop_mode" value "Stop" }
+			map { raw "pause_mode" value "Pause" }
+			map { raw "time_out" value "Timeout" }
+		}
+	}
+	entity event {
+		name Cooked
+		dp 109 string event {
+			optional
+			map { raw "nothing" value null }
+			map { raw "alarm" value "turn_over" }
+			map { raw "alarm_clock" value "turn_over" hidden }
+			map { raw "finish_cooking" value "done" }
+			map { raw "stop_cooking" value "done" hidden }
+		}
+	}
+	entity switch {
+		name "Tender griller"
+		category config
+		hidden unavailable
+		icon "mdi:grill"
+		dp 110 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 110 boolean switch {
+			optional
+		}
+	}
+}

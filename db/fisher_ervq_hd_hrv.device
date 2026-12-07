@@ -1,0 +1,95 @@
+# fisher_ervq_hd_hrv: seatuya-device(5)
+model fisher_ervq_hd_hrv {
+	name "Heat recovery ventilator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5e2c74a00fa0b3c013c4d2dd6074d30a6c0f9a057edec54453d238451b6fa16a"
+	entity fan {
+		translation-only ventilation
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "0" value "Manual" }
+			map { raw "1" value "auto" }
+			map { raw "2" value "sleep" }
+			map { raw "3" value "Pure L" }
+			map { raw "4" value "Pure M" }
+			map { raw "5" value "Pure H" }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 3 integer sensor {
+			unit "μg/m³"
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 6 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 9 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 11 integer sensor {
+			unit d
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+	entity number {
+		name "Supply fan speed"
+		category config
+		icon "mdi:fan"
+		dp 103 integer value {
+			range 1 8
+		}
+	}
+	entity number {
+		name "Exhaust fan speed"
+		category config
+		icon "mdi:fan"
+		dp 104 integer value {
+			range 1 8
+		}
+	}
+	entity select {
+		name "Filter lifespan"
+		category config
+		icon "mdi:air-filter"
+		dp 105 string option {
+			map { raw "0" value "90 days" }
+			map { raw "1" value "120 days" }
+			map { raw "2" value "150 days" }
+			map { raw "3" value "180 days" }
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 108 boolean button
+	}
+}

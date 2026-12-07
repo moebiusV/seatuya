@@ -1,0 +1,85 @@
+# fercofloor_ft2c10v: seatuya-device(5)
+model fercofloor_ft2c10v {
+	name "Fan coils"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f5a156613df4a3cdf779e4d91166ed5858ff0bb549b0a81301464a9098e269be"
+	product t1hqfqvgutkalxvo {
+		manufacturer Fercofloor
+		model FT2C10V
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "heat" value "heat" }
+				condition { raw "fan" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 350
+			precision 1
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			unit C
+			range 0 500
+			precision 1
+			map { scale 10 step 5 }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "middle" }
+			map { raw "high" value "high" }
+		}
+		dp 11 string preset_mode {
+			map { raw "Enable" value "program" }
+			map { raw "Disable" value "manual" }
+		}
+		dp 14 string hvac_action {
+			map { raw "working" value "cooling" constraint mode
+				condition { raw "heat" value "heating" }
+			}
+			map { raw "no_working" value "idle" constraint mode
+				condition { raw "fan" value "fan" }
+			}
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code {
+			optional
+		}
+		dp 13 bitfield description {
+			optional
+			map { raw 0 value "OK" }
+			map { raw 1 value "Internal sensor" }
+			map { raw 2 value "External sensor" }
+			map { raw 4 value "Device offline" }
+			map { raw 8 value "Low protect" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 17 base64 value
+	}
+}

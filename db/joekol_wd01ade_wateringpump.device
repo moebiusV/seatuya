@@ -1,0 +1,65 @@
+# joekol_wd01ade_wateringpump: seatuya-device(5)
+model joekol_wd01ade_wateringpump {
+	name "Dual pump watering system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:008abdb7226e3c86095eaa6370d3e3bf33eec4747f1494894417d48ca1eedda3"
+	product "7lanttzn7fuel3zb" {
+		manufacturer Joekol
+		model WD-01ADE
+		model-id e1n14ca8
+	}
+	entity valve {
+		name "Pump A"
+		class water
+		dp 1 boolean valve
+	}
+	entity valve {
+		name "Pump B"
+		class water
+		dp 2 boolean valve
+	}
+	entity time {
+		name "Pump A irrigation duration"
+		category config
+		icon "mdi:timer"
+		dp 103 integer second {
+			optional
+			range 1 86399
+		}
+	}
+	entity time {
+		name "Pump B irrigation duration"
+		category config
+		icon "mdi:timer"
+		dp 104 integer second {
+			optional
+			range 1 86399
+		}
+	}
+	entity text {
+		name "Pump A schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 101 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Pump B schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 102 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Run log"
+		category diagnostic
+		hidden
+		dp 105 string sensor {
+			optional
+		}
+	}
+}

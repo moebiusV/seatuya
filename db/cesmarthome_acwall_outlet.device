@@ -1,0 +1,20 @@
+# cesmarthome_acwall_outlet: seatuya-device(5)
+model cesmarthome_acwall_outlet {
+	name "Wall outlet"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:69af79d2e847932e28af870a74b5ca9756658a275f58310474e6cf9a7ee55fa8"
+	product xca2lqfaztnmk5jh {
+		manufacturer "CE Smart Home"
+		model LQ-2-W3
+	}
+	entity switch {
+		dp 101 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 102 integer second {
+			range 0 86400
+		}
+	}
+}

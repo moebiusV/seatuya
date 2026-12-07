@@ -1,0 +1,250 @@
+# feyree_43_evcharger: seatuya-device(5)
+model feyree_43_evcharger {
+	name "EV wallbox"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8af3258a07444c728493558646702f22fde9580322033d11b0795fc6f9e5ebe7"
+	product zk1jkjhxqkfaaalp {
+		manufacturer Feyree
+		model "4.3 22kW 3phase wallbox Socket Version"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 101 string sensor {
+			map { raw "no_connet" value "available" }
+			map { raw "connect" value "plugged_in" }
+			map { raw "charing" value "charging" }
+			map { raw "wait_rfid" value "waiting_for_authorization" }
+			map { raw "finish" value "charged" }
+			map { raw "wait_charing" value "waiting" }
+			map { raw "error" value "fault" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code {
+			optional
+		}
+		dp 10 bitfield description {
+			optional
+			map { raw 0 value "Ready" }
+			map { raw 1 value "Leakage Error (err_leak)" }
+			map { raw 2 value "Control Pilot Error (err_cp)" }
+			map { raw 4 value "Temperature Error (err_temp)" }
+			map { raw 8 value "Phase A Under-voltage (warn_a_uvp)" }
+			map { raw 16 value "Phase B Under-voltage (warn_b_uvp)" }
+			map { raw 32 value "Phase C Under-voltage (warn_c_uvp)" }
+			map { raw 64 value "Phase A Over-voltage (err_a_ovp)" }
+			map { raw 128 value "Phase B Over-voltage (err_b_ovp)" }
+			map { raw 256 value "Phase C Over-voltage (err_c_ovp)" }
+			map { raw 512 value "Over Current Protection (err_ocp)" }
+			map { raw 1024 value "Over Temperature 10 (err_10)" }
+			map { raw 2048 value "Over Temperature 11 (err_11)" }
+			map { raw 4096 value "Emergency Stop Button (err_esb)" }
+			map { raw 8192 value "PE Check Warning (warn_pe_sck)" }
+			map { raw 16384 value "Leakage Check Error (err_leak_sck)" }
+			map { raw 32768 value "Protective Earth Error (err_pe)" }
+		}
+	}
+	entity sensor {
+		name "Session energy"
+		class energy_storage
+		icon "mdi:lightning-bolt"
+		dp 25 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "B"
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "C"
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "A"
+		dp 105 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "B"
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "C"
+		dp 107 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Phase mode"
+		category diagnostic
+		icon "mdi:transmission-tower"
+		dp 108 string sensor
+	}
+	entity sensor {
+		class power
+		dp 109 integer sensor {
+			unit kW
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 110 integer sensor {
+			unit "°C"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Log month"
+		category diagnostic
+		dp 111 integer sensor
+	}
+	entity sensor {
+		class energy
+		dp 112 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Charge current"
+		class current
+		icon "mdi:current-ac"
+		dp 114 integer value {
+			unit A
+			map { constraint maximum
+				condition { raw "Max32A" redirect value_32a }
+				condition { raw "Max40A" redirect value_40a }
+				condition { raw "Max50A" redirect value_50a }
+			}
+		}
+		dp 113 string minimum {
+			optional
+			map { raw "Max16A" value 6 }
+			map { value 8 }
+		}
+		dp 113 string maximum {
+			optional
+			map { raw "Max16A" value 16 }
+			map { raw "Max32A" value 32 }
+			map { raw "Max40A" value 40 }
+			map { raw "Max50A" value 50 }
+			map { value 16 }
+		}
+		dp 115 integer value_32a {
+			optional
+			range 6 32
+		}
+		dp 116 integer value_40a {
+			optional
+			range 8 40
+		}
+		dp 117 integer value_50a {
+			optional
+			range 8 50
+		}
+	}
+	entity number {
+		name "Charge delay"
+		icon "mdi:timer-sand"
+		dp 118 integer value {
+			unit h
+			range 0 15
+		}
+	}
+	entity number {
+		name "Charge duration"
+		icon "mdi:timer-outline"
+		dp 119 integer value {
+			unit h
+			range 0 15
+		}
+	}
+	entity sensor {
+		name "Charge duration"
+		icon "mdi:clock-outline"
+		dp 120 string sensor
+	}
+	entity binary_sensor {
+		name "RFID active"
+		class occupancy
+		dp 123 boolean sensor
+	}
+	entity sensor {
+		name "Charging operation"
+		class enum
+		icon "mdi:power"
+		dp 124 string sensor {
+			map { raw "OpenCharging" value "Charging" }
+			map { raw "CloseCharging" value "Not Charging" }
+			map { raw "WaitOperation" value "Waiting" }
+		}
+	}
+	entity button {
+		name "Start charging"
+		icon "mdi:play"
+		dp 124 string button {
+			map { raw "OpenCharging" value true }
+		}
+	}
+	entity button {
+		name "Stop charging"
+		icon "mdi:stop"
+		dp 124 string button {
+			map { raw "CloseCharging" value true }
+		}
+	}
+}

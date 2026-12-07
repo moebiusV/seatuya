@@ -1,0 +1,41 @@
+# treatlife_ds03_fan_light: seatuya-device(5)
+model treatlife_ds03_fan_light {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a69d9a0a739147bdf552fe9a01b9a71018ad9dc0892e1fd432d60edc0f0a4621"
+	product ipyqwvhvzzjezv35 {
+		manufacturer Treatlife
+		model DS03
+	}
+	product gvfmw8c8n92umpax {
+		manufacturer Treatlife
+		model DS03
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "1" value 25 }
+			map { raw "2" value 50 }
+			map { raw "3" value 75 }
+			map { raw "4" value 100 }
+		}
+	}
+	entity light {
+		dp 9 boolean switch
+		dp 10 integer brightness {
+			range 10 1000
+		}
+		dp 101 integer brightness_step {
+			optional
+		}
+		dp 103 integer maximum_brightness {
+			optional
+		}
+		dp 105 integer minimum_brightness {
+			optional
+		}
+		dp 106 string brightness_mode {
+			optional
+		}
+	}
+}

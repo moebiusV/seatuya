@@ -1,0 +1,211 @@
+# modernflames_orion_fireplace: seatuya-device(5)
+model modernflames_orion_fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8c0aaaa4fe2d4c3f65ce58cf75000c1574822a23bdab4ca3e9c15c10ecd790e4"
+	product buigpagr3xzmj6zk {
+		manufacturer "Modern Flames"
+		model Orion
+	}
+	entity switch {
+		icon "mdi:campfire"
+		dp 1 boolean switch
+	}
+	entity climate {
+		translation fireplace
+		dp 113 string hvac_mode {
+			map { raw "HIGH_HEAT" value "heat" hidden }
+			map { raw "LOW_HEAT" value "heat" }
+			map { raw "FAN" value "fan_only" }
+			map { raw "OFF" value "off" }
+		}
+		dp 113 string preset_mode {
+			map { raw "OFF" value "flame_only" }
+			map { raw "FAN" value "fan_only" }
+			map { raw "LOW_HEAT" value "low" }
+			map { raw "HIGH_HEAT" value "high" }
+		}
+		dp 2 integer temperature {
+			range 20 31
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 68 90 }
+			}
+		}
+		dp 9 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 10 integer temp_set_f {
+			hidden
+			range 68 90
+		}
+		dp 122 string custom {
+			optional
+		}
+		dp 123 string save_custom {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 13 string option {
+			map { raw "00" value "cancel" }
+			map { raw "30" value "30m" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+		dp 114 string week_program_1 {
+			optional
+		}
+		dp 115 string week_program_2 {
+			optional
+		}
+		dp 116 string week_program_3 {
+			optional
+		}
+		dp 117 string week_program_4 {
+			optional
+		}
+		dp 118 string week_program_5 {
+			optional
+		}
+		dp 119 string week_program_6 {
+			optional
+		}
+		dp 120 string week_program_7 {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 14 integer sensor {
+			unit s
+		}
+	}
+	entity select {
+		name "Flame style"
+		category config
+		icon "mdi:fire"
+		dp 101 string option {
+			map { raw "ONE" value "One" }
+			map { raw "TWO" value "Two" }
+			map { raw "THREE" value "Three" }
+		}
+	}
+	entity light {
+		category config
+		translation flame
+		dp 104 string brightness {
+			map { raw "OFF" value 0 }
+			map { raw "DEFAULT" value 82 }
+			map { raw "MEDIUM" value 164 }
+			map { raw "HIGH" value 255 }
+		}
+		dp 102 string named_color {
+			map { raw "YELLOW" value "yellow" }
+			map { raw "ORANGE" value "orange" }
+			map { raw "BLUE" value "blue" }
+			map { raw "GREEN" value "green" }
+			map { raw "PURPLE" value "purple" }
+			map { raw "WHITE" value "white" }
+		}
+	}
+	entity select {
+		name "Flame speed"
+		category config
+		icon "mdi:fire"
+		dp 103 string option {
+			map { raw "SLOW" value "Slow" }
+			map { raw "DEFAULT" value "Default" }
+			map { raw "FAST" value "Fast" }
+		}
+	}
+	entity light {
+		name Downlight
+		category config
+		icon "mdi:spotlight-beam"
+		dp 106 integer brightness {
+			range 0 100
+		}
+		dp 105 string named_color {
+			map { raw "1" value "orange" }
+			map { raw "2" value "red" }
+			map { raw "3" value "blue" }
+			map { raw "4" value "yellow" }
+			map { raw "5" value "green" }
+			map { raw "6" value "purple" }
+			map { raw "7" value "skyblue" }
+			map { raw "8" value "magenta" }
+			map { raw "9" value "white" }
+			map { raw "10" value "pink" }
+		}
+	}
+	entity switch {
+		name "Downlight night mode"
+		category config
+		icon "mdi:power-sleep"
+		dp 107 boolean switch
+	}
+	entity switch {
+		name "Downlight color cycle"
+		category config
+		icon "mdi:spotlight-beam"
+		dp 108 boolean switch
+	}
+	entity light {
+		category config
+		translation embers
+		dp 110 integer brightness {
+			range 0 100
+		}
+		dp 109 string named_color {
+			map { raw "1" value "orange" }
+			map { raw "2" value "red" }
+			map { raw "3" value "blue" }
+			map { raw "4" value "yellow" }
+			map { raw "5" value "green" }
+			map { raw "6" value "purple" }
+			map { raw "7" value "skyblue" }
+			map { raw "8" value "magenta" }
+			map { raw "9" value "white" }
+			map { raw "10" value "pink" }
+		}
+	}
+	entity switch {
+		name "Ember extras"
+		category config
+		icon "mdi:campfire"
+		dp 111 boolean switch
+	}
+	entity switch {
+		name "Ember color cycle"
+		category config
+		icon "mdi:campfire"
+		dp 112 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 121 boolean button {
+			optional
+		}
+	}
+}

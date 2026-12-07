@@ -1,0 +1,44 @@
+# rumba_bathroom_heater: seatuya-device(5)
+model rumba_bathroom_heater {
+	name "Bathroom heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4906b0536c72256b803847b89b30a7c3e7307cb461c7d462c9015fac9fb04286"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "hot" value "comfort" }
+			map { raw "eco" value "eco" }
+			map { raw "cold" value "away" }
+			map { raw "auto" value "home" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 150 700
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 110 string schedule {
+			optional
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -5 5
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+}

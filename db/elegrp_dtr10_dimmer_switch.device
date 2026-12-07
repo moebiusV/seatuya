@@ -1,0 +1,112 @@
+# elegrp_dtr10_dimmer_switch: seatuya-device(5)
+model elegrp_dtr10_dimmer_switch {
+	name "Dimmable switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:82edefc6b95fae7a7841347904b53a29e00ccb8992d0ad30a359dadd147ca608"
+	product bealnjtopbhmi5nn {
+		manufacturer ELEGRP
+		model "DTR10 Single Pole 2.4 GHz WiFi Dimmable Switch"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+		dp 113 string firmware_version {
+			optional
+		}
+	}
+	entity select {
+		name "Bulb type"
+		category config
+		icon "mdi:lightbulb-variant"
+		dp 4 string option {
+			optional
+			map { raw "Cfl" value "CFL" }
+			map { raw "Led" value "LED" }
+			map { raw "Incandescent" value "Incandescent" }
+			map { raw "Halogen" value "Halogen" }
+		}
+	}
+	entity select {
+		name "Long press \"On\""
+		category config
+		icon "mdi:gesture-tap-hold"
+		dp 108 integer option {
+			optional
+			map { raw 258 value "Nap 25%" }
+			map { raw 505 value "Cuddle 50%" }
+			map { raw 753 value "Leisure 75%" }
+			map { raw 1000 value "Bright 100%" }
+		}
+	}
+	entity select {
+		name "Fade on speed"
+		category config
+		icon "mdi:transition"
+		dp 103 string option {
+			optional
+			map { raw "Immediate" value "Immediate" }
+			map { raw "Fast" value "Fast (1s)" }
+			map { raw "Medium" value "Medium (5s)" }
+			map { raw "Slow" value "Slow (15s)" }
+		}
+	}
+	entity select {
+		name "Fade off speed"
+		category config
+		icon "mdi:transition"
+		dp 104 string option {
+			optional
+			map { raw "Immediate" value "Immediate" }
+			map { raw "Fast" value "Fast (1s)" }
+			map { raw "Medium" value "Medium (5s)" }
+			map { raw "Slow" value "Slow (15s)" }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 integer brightness {
+			range 0 100
+		}
+	}
+	entity number {
+		name "Minimum brightness"
+		category config
+		icon "mdi:brightness-4"
+		dp 3 integer value {
+			unit "%"
+			optional
+			range 0 500
+			map { scale 10 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 111 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity select {
+		name "Timer mode"
+		category config
+		icon "mdi:timer-cog"
+		dp 110 boolean option {
+			optional
+			map { raw false value "Off" }
+			map { raw true value "On" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 6 integer sensor {
+			unit s
+			optional
+		}
+	}
+}

@@ -1,0 +1,153 @@
+# holman_helios_weatherstation: seatuya-device(5)
+model holman_helios_weatherstation {
+	name "Weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9d464d2e71c977cec5ecc30811b101d9bfd82e74d5f6d0a1f3486c1af09df40a"
+	product amluiug6se4zdz1t {
+		manufacturer Holman
+		model Helios
+		model-id WS5095W2
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Indoor humidity"
+		class humidity
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+		dp 126 string rating
+	}
+	entity sensor {
+		class humidity
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class atmospheric_pressure
+		dp 109 integer sensor {
+			unit hPa
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class wind_speed
+		dp 110 integer sensor {
+			unit "km/h"
+			class measurement
+			map { scale 10 }
+		}
+		dp 112 string direction
+	}
+	entity sensor {
+		name "Wind gust"
+		class wind_speed
+		dp 111 integer sensor {
+			unit "km/h"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class precipitation_intensity
+		dp 113 integer sensor {
+			unit "mm/h"
+			class measurement
+			map { scale 100 }
+		}
+		dp 114 integer mm_per_day {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "UV index"
+		dp 115 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 116 integer sensor {
+			unit lx
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name Dewpoint
+		class temperature
+		dp 117 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Feels like"
+		class temperature
+		dp 123 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Heat index"
+		class temperature
+		dp 124 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name Windchill
+		class temperature
+		dp 125 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class precipitation
+		dp 134 integer sensor {
+			unit mm
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Tablet battery"
+		icon "mdi:battery"
+		dp 140 string sensor
+	}
+	entity sensor {
+		name "Outdoor battery"
+		icon "mdi:battery"
+		dp 141 string sensor
+	}
+}

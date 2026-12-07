@@ -1,0 +1,158 @@
+# della_airconditioner: seatuya-device(5)
+model della_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e67861cd16f8441eba3f3455b3a52134066e0476ead26ac1d95f010450174484"
+	product wxqdp6ecfkd78zzz {
+		manufacturer Sendo
+		model "Hermes Gold"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" available full_heatpump }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "auto" value "heat_cool" available full_heatpump }
+			}
+		}
+		dp 2 integer temperature {
+			range 160 320
+			map { scale 10 step 10 constraint temperature_unit
+				condition { raw "F" range 600 900 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "mute" value "off" available inverter_model }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 8 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 19 string temperature_unit
+		dp 33 boolean swing_horizontal_mode {
+			optional
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 105 boolean swing_mode {
+			map { raw true value "on" }
+			map { raw false value "off" }
+		}
+		dp 108 bitfield full_heatpump {
+			optional
+			map { raw null value true }
+			map { raw 8 value true }
+			map { value false }
+		}
+		dp 108 bitfield inverter_model {
+			optional
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Emergency heat"
+		icon "mdi:fire"
+		dp 12 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 13 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 28 integer sensor {
+			unit kWh
+			class total_increasing
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 102 boolean switch
+	}
+	entity switch {
+		name Clean
+		category config
+		icon "mdi:shimmer"
+		dp 103 boolean switch
+	}
+	entity switch {
+		name Anti-mould
+		category config
+		icon "mdi:water-off"
+		dp 104 boolean switch
+	}
+	entity switch {
+		translation uv_sterilization
+		dp 106 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 107 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 107 bitfield fault_code
+	}
+	entity number {
+		name "Power limit"
+		category diagnostic
+		hidden unavailable
+		icon "mdi:meter-electric-outline"
+		dp 113 integer value {
+			unit "%"
+			optional
+			range 30 100
+			map { raw null value 100 hidden }
+		}
+		dp 113 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Limit power"
+		category diagnostic
+		hidden unavailable
+		icon "mdi:meter-electric-outline"
+		dp 114 boolean switch {
+			optional
+		}
+		dp 114 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

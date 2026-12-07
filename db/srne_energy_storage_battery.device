@@ -1,0 +1,304 @@
+# srne_energy_storage_battery: seatuya-device(5)
+model srne_energy_storage_battery {
+	name "LiFP battery"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1120bdcc4eb0b4c074646cfaace03ee64c15c69ca904344d76adda32e8d9b816"
+	product l2ak4zqufuarm0j3 {
+		manufacturer SRNE
+		model SR-SE05B
+	}
+	entity sensor {
+		class battery
+		dp 103 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Charging current"
+		class current
+		dp 101 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "State of health"
+		category diagnostic
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Remaining capacity"
+		dp 105 integer sensor {
+			unit Ah
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Rated capacity"
+		category diagnostic
+		dp 106 integer sensor {
+			unit Ah
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Full charge capacity"
+		category diagnostic
+		dp 107 integer sensor {
+			unit Ah
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Discharge cycles"
+		dp 108 integer sensor {
+			unit cycles
+			class total
+			optional
+		}
+	}
+	entity sensor {
+		name "Battery temperature"
+		class temperature
+		category diagnostic
+		dp 115 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "MOS temperature"
+		class temperature
+		category diagnostic
+		dp 116 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 119 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 1"
+		dp 120 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 2"
+		dp 121 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 3"
+		dp 122 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 4"
+		dp 123 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 5"
+		dp 124 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 6"
+		dp 125 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 7"
+		dp 126 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 8"
+		dp 127 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 9"
+		dp 128 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 10"
+		dp 129 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 11"
+		dp 130 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 12"
+		dp 131 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 13"
+		dp 132 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 14"
+		dp 133 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 15"
+		dp 134 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "Cell 16"
+		dp 135 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+}

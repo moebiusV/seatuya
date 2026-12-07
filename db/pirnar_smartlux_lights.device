@@ -1,0 +1,32 @@
+# pirnar_smartlux_lights: seatuya-device(5)
+model pirnar_smartlux_lights {
+	name "Door Light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9b066e0db7d9784b657d61e2d3e716959e4046560bed5d82bc61b847a0c4a580"
+	product jahu6lbhx0o5opo2 {
+		manufacturer Pirnar
+		model SmartLux
+	}
+	entity light {
+		name Exterior
+		dp 102 boolean switch
+		dp 104 integer brightness {
+			range 10 1000
+		}
+		dp 105 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity light {
+		name Interior
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+}

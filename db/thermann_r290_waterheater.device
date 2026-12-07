@@ -1,0 +1,136 @@
+# thermann_r290_waterheater: seatuya-device(5)
+model thermann_r290_waterheater {
+	name "Water heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e1b7fa2399d424ddf653f528997b993da080402797c3286dc4f940d280ee8304"
+	product yyyonqkhysbmr2ov {
+		manufacturer Thermann
+		model R290
+	}
+	product zqxgahp15mkausb1 {
+		manufacturer "Reclaim Energy"
+		model R290
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity water_heater {
+		dp 4 string operation_mode {
+			map { raw "water" value "heat_pump" }
+			map { raw "boost" value "performance" }
+			map { raw "holiday" value "away" }
+			map { raw "rescue" value "electric" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 10 65
+		}
+		dp 3 integer current_temperature
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+	entity binary_sensor {
+		name "Holiday mode"
+		category diagnostic
+		icon "mdi:palm-tree"
+		dp 101 boolean sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Remaining holiday"
+		class duration
+		category diagnostic
+		icon "mdi:counter"
+		dp 102 integer sensor {
+			unit d
+		}
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		icon "mdi:hvac"
+		dp 103 boolean sensor
+	}
+	entity binary_sensor {
+		name Fan
+		class running
+		category diagnostic
+		icon "mdi:fan"
+		dp 104 boolean sensor
+	}
+	entity binary_sensor {
+		name "Heating element"
+		class running
+		category diagnostic
+		icon "mdi:heating-coil"
+		dp 105 boolean sensor
+	}
+	entity sensor {
+		name "Expansion valve position"
+		category diagnostic
+		icon "mdi:pipe-valve"
+		dp 106 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 107 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 108 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:coolant-temperature"
+		dp 109 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:thermometer-lines"
+		dp 110 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:hydraulic-oil-temperature"
+		dp 111 integer sensor {
+			unit C
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 112 boolean sensor
+	}
+}

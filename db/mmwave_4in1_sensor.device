@@ -1,0 +1,91 @@
+# mmwave_4in1_sensor: seatuya-device(5)
+model mmwave_4in1_sensor {
+	name "Room sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:70e1acba7e7de786886ac7ac05f6909aabce4405c6a9b26b6748349f2a85e160"
+	product gnpflcoq {
+		model "Zigbee 4-in-1"
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "pir" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 4 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 9 string option {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 11 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity number {
+		name "Detection delay"
+		class duration
+		category config
+		icon "mdi:motion-sensor"
+		dp 12 integer value {
+			unit s
+			range 10 180
+		}
+	}
+	entity number {
+		name "Sensor update rate"
+		class duration
+		category config
+		dp 101 integer value {
+			unit min
+			range 1 60
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 102 integer value {
+			unit C
+			range -100 100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity calibration"
+		category config
+		icon "mdi:water-percent"
+		dp 103 integer value {
+			unit "%"
+			range -30 30
+		}
+	}
+}

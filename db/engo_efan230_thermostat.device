@@ -1,0 +1,58 @@
+# engo_efan230_thermostat: seatuya-device(5)
+model engo_efan230_thermostat {
+	name "Fan coil thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:40a975fb2182cbbd795b41eed908fd0a57f592ad2df202c83f998a35d1a6b2dd"
+	product tnvv9nnqnz8nljgt {
+		manufacturer Engo
+		model EFAN230W
+	}
+	entity climate {
+		translation thermostat
+		dp 2 string hvac_mode {
+			map { raw "heat" value "heat" }
+			map { raw "cool" value "cool" }
+		}
+		dp 3 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "idle" value "idle" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 70 350
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 58 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "program" value "program" }
+			map { raw "eco" value "eco" }
+		}
+		dp 109 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 108 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity switch {
+		name "Fan control"
+		category config
+		dp 132 boolean switch
+	}
+}

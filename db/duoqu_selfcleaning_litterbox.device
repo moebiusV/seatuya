@@ -1,0 +1,120 @@
+# duoqu_selfcleaning_litterbox: seatuya-device(5)
+model duoqu_selfcleaning_litterbox {
+	name "Litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2ccc8bdec3584016e3a5220b91010c79c767299c17c76454b0f179deac3e9f9c"
+	product ah3vg6gvftgdl0sb {
+		manufacturer Duoqu
+		model NEO-A
+	}
+	product bhbe15fwtdfoyjlx {
+		manufacturer Duoqu
+		model NEO-AE
+	}
+	entity switch {
+		name Reset
+		dp 1 boolean switch
+	}
+	entity select {
+		category config
+		translation mode
+		dp 2 string option {
+			map { raw "auto_clean" value "auto" }
+			map { raw "manual_clean" value "manual" }
+		}
+	}
+	entity button {
+		name Empty
+		icon "mdi:play"
+		dp 3 boolean button
+	}
+	entity number {
+		name "Cleaning delay"
+		category config
+		icon "mdi:timer-pause"
+		dp 5 integer value {
+			range 1 60
+		}
+	}
+	entity sensor {
+		class weight
+		dp 6 integer sensor {
+			unit kg
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Last usage"
+		class duration
+		category diagnostic
+		dp 8 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity button {
+		name Clean
+		icon "mdi:broom"
+		dp 9 boolean button
+	}
+	entity sensor {
+		name "Visit count"
+		category diagnostic
+		dp 7 integer sensor {
+			unit times
+			optional
+		}
+	}
+	entity light {
+		translation backlight
+		dp 107 integer brightness {
+			range 0 255
+		}
+		dp 102 string named_color {
+			map { raw "red" value "red" }
+			map { raw "greed" value "green" }
+			map { raw "blue" value "blue" }
+			map { raw "yellow" value "yellow" }
+			map { raw "purple" value "purple" }
+			map { raw "white" value "white" }
+		}
+	}
+	entity sensor {
+		name "Cleans in bin"
+		category diagnostic
+		dp 103 integer sensor
+	}
+	entity number {
+		name Flow
+		category config
+		icon "mdi:timer-pause"
+		dp 106 integer value {
+			range 0 255
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 110 string sensor {
+			map { raw "Standby" value "standby" }
+			map { raw "Wait_Cluster" value "caking" }
+			map { raw "Clean_Pause" value "paused" }
+			map { raw "Clean_Start" value "starting" }
+			map { raw "Cleaning" value "cleaning" }
+			map { raw "Empty_Pause" value "paused" }
+			map { raw "Empty_Start" value "starting" }
+			map { raw "Emptying" value "emptying" }
+			map { raw "Reset_Pause" value "paused" }
+			map { raw "Reset_Start" value "starting" }
+			map { raw "Resetting" value "resetting" }
+			map { raw "Abnormal" value "fault" }
+			map { raw "Reverse_rotation" value "reverse" }
+			map { raw "Drawers_open" value "door_open" }
+			map { raw "Cat_into" value "occupied" }
+		}
+		dp 109 string trigger
+	}
+}

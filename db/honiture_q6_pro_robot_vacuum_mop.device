@@ -1,0 +1,177 @@
+# honiture_q6_pro_robot_vacuum_mop: seatuya-device(5)
+model honiture_q6_pro_robot_vacuum_mop {
+	name "Robot vacuum and mop"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:17bb1e93c3b683489f914188e2bbb9f04cb596c5511026cb440b79ac3680dc90"
+	product c4ueb7cxlgmfon1t {
+		manufacturer Honiture
+		model "Q6 Pro"
+	}
+	entity vacuum {
+		dp 101 boolean activate
+		dp 102 boolean pause {
+			optional
+		}
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "smart" value "clean" }
+			map { raw "chargego" value "return_to_base" }
+		}
+		dp 13 boolean locate
+		dp 105 string status {
+			map { raw "idle" value "standby" }
+			map { raw "sweep" value "sweep" }
+			map { raw "mop" value "mop" }
+			map { raw "areaing" value "areaing" }
+			map { raw "totaling" value "totaling" }
+			map { raw "pointing" value "pointing" }
+			map { raw "curpointing" value "curpointing" }
+			map { raw "selectroom" value "selectroom" }
+			map { raw "remotectl" value "remotectl" }
+			map { raw "pause" value "paused" }
+			map { raw "tocharge" value "returning" }
+			map { raw "chargring" value "charging" }
+			map { raw "fullcharge" value "charged" }
+			map { raw "fault" value "error" }
+			map { raw "dormant" value "sleep" }
+		}
+		dp 109 string fan_speed {
+			map { raw "quiet" value "low" }
+			map { raw "auto" value "medium" }
+			map { raw "strong" value "high" }
+			map { raw "max" value "max" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 106 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Current clean time"
+		class duration
+		category diagnostic
+		dp 107 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Current clean area"
+		class area
+		category diagnostic
+		dp 108 integer sensor {
+			unit "m²"
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		icon "mdi:cup-water"
+		dp 110 string option {
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 113 boolean switch
+	}
+	entity number {
+		category config
+		translation volume
+		dp 114 integer value {
+			range 0 10
+		}
+	}
+	entity sensor {
+		name "Total clean time"
+		class duration
+		category diagnostic
+		dp 116 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Total clean area"
+		class area
+		category diagnostic
+		dp 117 integer sensor {
+			unit "m²"
+		}
+	}
+	entity sensor {
+		name "Total clean count"
+		category diagnostic
+		icon "mdi:counter"
+		dp 118 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Side brush time"
+		category diagnostic
+		dp 119 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Main brush life"
+		category diagnostic
+		dp 120 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 121 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 122 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 122 bitfield fault_code
+	}
+	entity switch {
+		name "Auto boost"
+		category config
+		dp 137 boolean switch
+	}
+	entity binary_sensor {
+		name "Mop attached"
+		class connectivity
+		dp 138 boolean sensor
+	}
+	entity switch {
+		name "Mop only mode"
+		category config
+		dp 141 boolean switch
+	}
+	entity switch {
+		name "Charge switch"
+		category config
+		dp 103 boolean switch
+	}
+	entity switch {
+		name "Deep clean"
+		category config
+		dp 142 boolean switch
+	}
+	entity switch {
+		name "Room mode"
+		category config
+		dp 144 boolean switch
+	}
+}

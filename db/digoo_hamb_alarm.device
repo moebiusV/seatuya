@@ -1,0 +1,148 @@
+# digoo_hamb_alarm: seatuya-device(5)
+model digoo_hamb_alarm {
+	name "Alarm system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2f9bf5f1f8d28d4424b005e899b3929c0ca65071dfb906b05da5bddfe0820412"
+	product a4xyigjpkcmfafvh {
+		manufacturer Digoo
+		model DG-HAMB
+	}
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "sos" value "triggered" }
+		}
+		dp 36 string sub_class {
+			optional
+		}
+		dp 37 string sub_type {
+			optional
+		}
+		dp 38 string sub_admin {
+			optional
+		}
+		dp 39 string sub_state {
+			optional
+		}
+	}
+	entity number {
+		name "Exit delay"
+		category config
+		icon "mdi:clock-out"
+		dp 2 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity number {
+		name "Alarm time"
+		category config
+		icon "mdi:alarm"
+		dp 3 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity switch {
+		name "Arm beep"
+		category config
+		icon "mdi:volume-low"
+		dp 4 boolean switch
+	}
+	entity switch {
+		name "Alarm siren"
+		category config
+		icon "mdi:bullhorn"
+		dp 6 boolean switch
+	}
+	entity switch {
+		translation keytone
+		dp 12 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 13 boolean switch
+	}
+	entity switch {
+		name "Alarm call"
+		category config
+		icon "mdi:phone-alert"
+		dp 20 boolean switch
+		dp 18 string phone_number {
+			optional
+		}
+	}
+	entity switch {
+		name "Alarm SMS"
+		category config
+		icon "mdi:message-alert"
+		dp 21 boolean switch
+	}
+	entity select {
+		name "Zone activation"
+		category config
+		icon "mdi:floor-plan"
+		dp 24 string option {
+			optional
+			map { raw "MODE_HOME_ARM" value "armed_home" }
+			map { raw "MODE_ARM" value "armed_away" }
+			map { raw "MODE_24" value "armed_24h" }
+			map { raw "MODE_OFF" value "disarmed" }
+			map { raw "MODE_DOORBELL" value "doorbell" }
+			map { raw "MODE_24_SILENT" value "silent_24h" }
+			map { raw "HOME_ARM_NO_DELAY" value "armed_home_immediate" }
+			map { raw "ARM_NO_DELAY" value "armed_away_immediate" }
+		}
+		dp 103 string zone {
+			optional
+		}
+	}
+	entity event {
+		translation alarm
+		dp 26 string event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 26 string message {
+			optional
+		}
+	}
+	entity number {
+		name "Entry delay"
+		category config
+		icon "mdi:clock-in"
+		dp 28 integer value {
+			unit s
+			range 0 100
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "normal" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "BatteryIsLow" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 104 string sensor {
+			optional
+			map { raw "TAMPER" value true }
+			map { value false }
+		}
+	}
+}

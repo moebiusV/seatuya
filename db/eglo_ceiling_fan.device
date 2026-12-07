@@ -1,0 +1,76 @@
+# eglo_ceiling_fan: seatuya-device(5)
+model eglo_ceiling_fan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ef05655295b04dbc373b89234811d0d8a7e3e46f379088b38c226ede32fc2f84"
+	product k8j78n65zeu3orz7 {
+		manufacturer Eglo
+		model Surf
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			optional
+			map { raw "fresh" value "fresh" available preset_supported }
+			map { raw "nature" value "nature" available preset_supported }
+		}
+		dp 61 string preset_supported {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 62 integer speed {
+			map { raw 0 value 0 }
+			map { raw 1 value 20 }
+			map { raw 2 value 40 }
+			map { raw 3 value 60 }
+			map { raw 4 value 80 }
+			map { raw 5 value 100 }
+			map { raw -1 value 10 }
+		}
+		dp 63 string direction
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 64 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity light {
+		hidden unavailable
+		dp 20 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 20 boolean switch {
+			optional
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { step 500 target-range 3000 5000 }
+		}
+	}
+	entity time {
+		name "Light timer"
+		hidden unavailable
+		dp 20 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 26 integer second {
+			optional
+			range 0 86399
+		}
+	}
+}

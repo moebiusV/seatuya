@@ -1,0 +1,42 @@
+# cecotec_fan_light: seatuya-device(5)
+model cecotec_fan_light {
+	name "Fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:70f8cd33ef7cedab2361aa511b4a5dfce9e9762c7310e80bc415e01d23d30608"
+	product "9uydeea5iojq3msy" {
+		manufacturer Cecotec
+		model "Aqua Connected"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fresh" value "fresh" }
+			map { raw "smart" value "smart" }
+			map { raw "custom" value "custom" }
+		}
+		dp 3 integer speed {
+			range 1 6
+		}
+		dp 8 string direction
+	}
+	entity light {
+		dp 15 boolean switch
+	}
+	entity select {
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+}

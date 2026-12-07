@@ -1,0 +1,299 @@
+# matsee_2wayv2_energymeter: seatuya-device(5)
+model matsee_2wayv2_energymeter {
+	name "Bidirectional energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ed8491ce60d5446415f6158c4156ec3d4c8d02b313bd08d93472fa670282f096"
+	product v5jlnn5hwyffkhp3 {
+		manufacturer MatSeePlus
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 122 integer hourly {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 123 integer hourly {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 101 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 127 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 102 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+		dp 128 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		category diagnostic
+		dp 104 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 105 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+		dp 129 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 106 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 130 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "B"
+		dp 107 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 114 integer total {
+			map { scale 100 }
+		}
+		dp 118 integer hourly {
+			optional
+			map { scale 100 }
+		}
+		dp 131 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "B"
+		dp 108 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 115 integer total {
+			map { scale 100 }
+		}
+		dp 119 integer hourly {
+			optional
+			map { scale 100 }
+		}
+		dp 132 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		category diagnostic
+		dp 109 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 110 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+		dp 133 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 111 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 134 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "A"
+		dp 112 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 116 integer total {
+			map { scale 100 }
+		}
+		dp 120 integer hourly {
+			optional
+			map { scale 100 }
+		}
+		dp 135 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "A"
+		dp 113 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 117 integer total {
+			map { scale 100 }
+		}
+		dp 121 integer hourly {
+			optional
+			map { scale 100 }
+		}
+		dp 136 integer calibration {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		name "Direction B"
+		category diagnostic
+		translation direction
+		dp 124 boolean sensor {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity binary_sensor {
+		name "Direction A"
+		category diagnostic
+		translation direction
+		dp 125 boolean sensor {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity number {
+		name "Reporting rate"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 126 integer value {
+			unit s
+			optional
+			range 10 180
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Power setting 1"
+		category config
+		icon "mdi:lightning-bolt"
+		dp 137 integer value {
+			unit W
+			optional
+			range 200 20000
+			map { step 100 }
+		}
+	}
+	entity switch {
+		name "Power alarm 1"
+		category config
+		icon "mdi:flash-alert"
+		dp 138 boolean switch
+	}
+	entity number {
+		name "Power setting 2"
+		category config
+		icon "mdi:lightning-bolt"
+		dp 139 integer value {
+			unit W
+			optional
+			range 200 20000
+			map { step 100 }
+		}
+	}
+	entity switch {
+		name "Power alarm 2"
+		category config
+		icon "mdi:flash-alert"
+		dp 140 boolean switch
+	}
+}

@@ -1,0 +1,24 @@
+# kesser_infrared_heater: seatuya-device(5)
+model kesser_infrared_heater {
+	name "Infrared heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:140fbf9f865b996da3d57f1b01771214cf3e383bda802b9c765c3ba4f846d86a"
+	product trsas9jlfgcbxhq9 {
+		manufacturer Kesser
+		model "3000W"
+	}
+	entity switch {
+		name Power
+		icon "mdi:radiator"
+		dp 1 boolean switch
+	}
+	entity select {
+		translation mode
+		dp 4 string option {
+			map { raw "P0" value "off" }
+			map { raw "P1" value "low" }
+			map { raw "P2" value "medium" }
+			map { raw "P3" value "high" }
+		}
+	}
+}

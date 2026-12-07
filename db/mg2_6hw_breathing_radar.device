@@ -1,0 +1,349 @@
+# mg2_6hw_breathing_radar: seatuya-device(5)
+model mg2_6hw_breathing_radar {
+	name "Breathing radar"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:71203e34af25e468a8b422acfb3342356645c26fc95874c47369600730ec95be"
+	product ammxeuwjrvo3rjyd {
+		model MG2-6HW
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "none" value false }
+			map { raw "presence" value true }
+		}
+	}
+	entity sensor {
+		name Motion
+		class enum
+		icon "mdi:motion-sensor"
+		dp 126 string sensor {
+			map { raw "none" value "None" }
+			map { raw "peaceful" value "Peaceful" }
+			map { raw "motion" value "Motion" }
+		}
+	}
+	entity sensor {
+		name "Heart rate"
+		icon "mdi:heart-pulse"
+		dp 122 integer sensor {
+			unit bpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Breath rate"
+		icon "mdi:lungs"
+		dp 123 integer sensor {
+			unit bpm
+			class measurement
+		}
+	}
+	entity sensor {
+		class distance
+		dp 124 integer sensor {
+			unit cm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Body motion"
+		icon "mdi:human"
+		dp 125 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Respiratory signal"
+		class enum
+		icon "mdi:lungs"
+		dp 121 string sensor {
+			map { raw "none" value "None" }
+			map { raw "normal" value "Normal" }
+			map { raw "high" value "High" }
+			map { raw "low" value "Low" }
+		}
+	}
+	entity binary_sensor {
+		name "In bed"
+		class occupancy
+		icon "mdi:bed"
+		dp 133 string sensor {
+			map { raw "none" value null }
+			map { raw "in_bed" value true }
+			map { raw "out_of_bed" value false }
+		}
+	}
+	entity sensor {
+		name "Sleep state"
+		class enum
+		icon "mdi:sleep"
+		dp 134 string sensor {
+			map { raw "none" value "None" }
+			map { raw "awake" value "Awake" }
+			map { raw "light_sleep" value "Light sleep" }
+			map { raw "deep_sleep" value "Deep sleep" }
+		}
+	}
+	entity sensor {
+		name "Sleep score"
+		icon "mdi:star"
+		dp 138 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Position warning"
+		class enum
+		icon "mdi:alert"
+		dp 128 string sensor {
+			map { raw "none" value "None" }
+			map { raw "normal" value "Normal" }
+			map { raw "deviate" value "Deviated" }
+		}
+	}
+	entity sensor {
+		name "Sleep grade"
+		class enum
+		icon "mdi:star-check"
+		dp 157 string sensor {
+			map { raw "none" value "None" }
+			map { raw "good" value "Good" }
+			map { raw "ordinary" value "Ordinary" }
+			map { raw "bad" value "Bad" }
+		}
+	}
+	entity switch {
+		name "Heart rate reporting"
+		category config
+		icon "mdi:heart-pulse"
+		dp 130 boolean switch
+	}
+	entity switch {
+		name "Breath reporting"
+		category config
+		icon "mdi:lungs"
+		dp 131 boolean switch
+	}
+	entity switch {
+		name "Sleep reporting"
+		category config
+		icon "mdi:sleep"
+		dp 132 boolean switch
+	}
+	entity switch {
+		name "Detection mode"
+		category config
+		icon "mdi:radar"
+		dp 153 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Struggle detection"
+		category config
+		icon "mdi:alert"
+		dp 155 boolean switch
+	}
+	entity switch {
+		name "Unoccupied timer"
+		category config
+		icon "mdi:timer-outline"
+		dp 158 boolean switch
+	}
+	entity number {
+		name "Unoccupied time"
+		class duration
+		category config
+		icon "mdi:timer-cog"
+		dp 160 integer value {
+			unit min
+			range 30 180
+			map { step 10 }
+		}
+	}
+	entity sensor {
+		name "Struggle state"
+		class enum
+		category diagnostic
+		dp 156 string sensor {
+			optional
+			map { raw "none" value "None" }
+			map { raw "normal" value "Normal" }
+			map { raw "bad" value "Bad" }
+		}
+	}
+	entity sensor {
+		name "Unoccupied timer state"
+		class enum
+		category diagnostic
+		dp 159 string sensor {
+			optional
+			map { raw "none" value "None" }
+			map { raw "normal" value "Normal" }
+			map { raw "abnormal" value "Abnormal" }
+		}
+	}
+	entity sensor {
+		name "Sleep analysis"
+		class enum
+		category diagnostic
+		dp 154 string sensor {
+			map { raw "none" value "None" }
+			map { raw "time_short" value "Too short" }
+			map { raw "time_long" value "Too long" }
+			map { raw "nobody_long" value "Nobody for long" }
+		}
+	}
+	entity sensor {
+		name "Awake time"
+		class duration
+		category diagnostic
+		dp 135 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Light sleep time"
+		class duration
+		category diagnostic
+		dp 136 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Deep sleep time"
+		class duration
+		category diagnostic
+		dp 137 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Average breath 10 min"
+		category diagnostic
+		icon "mdi:lungs"
+		dp 139 integer sensor {
+			unit bpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Average heart rate 10 min"
+		category diagnostic
+		icon "mdi:heart-pulse"
+		dp 140 integer sensor {
+			unit bpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Turn overs 10 min"
+		category diagnostic
+		dp 141 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Large motion 10 min"
+		category diagnostic
+		dp 142 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Small motion 10 min"
+		category diagnostic
+		dp 143 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Total sleep time"
+		class duration
+		category diagnostic
+		dp 144 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Awake ratio"
+		category diagnostic
+		dp 145 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Light sleep ratio"
+		category diagnostic
+		dp 146 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Deep sleep ratio"
+		category diagnostic
+		dp 147 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Out of bed ratio"
+		category diagnostic
+		dp 148 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Out of bed count"
+		category diagnostic
+		dp 149 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Turn overs"
+		category diagnostic
+		dp 150 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Average breath"
+		category diagnostic
+		icon "mdi:lungs"
+		dp 151 integer sensor {
+			unit bpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Average heart rate"
+		category diagnostic
+		icon "mdi:heart-pulse"
+		dp 152 integer sensor {
+			unit bpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name Version
+		category diagnostic
+		hidden
+		dp 108 string sensor
+		dp 107 string hardware
+		dp 109 string identity {
+			optional
+		}
+	}
+}

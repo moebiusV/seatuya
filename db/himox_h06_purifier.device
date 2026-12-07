@@ -1,0 +1,59 @@
+# himox_h06_purifier: seatuya-device(5)
+model himox_h06_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4d51bc27d5a3709cf243637c5752ec32f09233816afde2b89e86af4336018ab8"
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 33 }
+			map { raw "mid" value 67 }
+			map { raw "high" value 100 }
+		}
+		dp 101 string preset_mode {
+			map { raw "calcle" value "auto" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity sensor {
+		name "Active filter life"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity light {
+		name "AQ indicator"
+		category config
+		dp 8 boolean switch
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 19 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		translation air_quality
+		dp 22 string sensor
+	}
+}

@@ -1,0 +1,183 @@
+# moes_temp_humidity: seatuya-device(5)
+model moes_temp_humidity {
+	name "Thermostat and hydrostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8510885e002a9af7022481200deef0d0c75c1a766c17327e31dbc30c53f2fe54"
+	product dlsdk5zvkuuhufpy {
+		manufacturer Moes
+		model MS-103
+	}
+	entity switch {
+		name "Main switch"
+		category config
+		dp 1 boolean switch
+		dp 24 string cycle_time
+		dp 106 string sensor_dect
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 2 boolean switch
+		dp 101 hex auto_rules
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 3 boolean switch
+		dp 102 hex auto_rules
+	}
+	entity select {
+		category config
+		translation mode
+		dp 4 string option {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 6 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		category config
+		translation temperature_calibration
+		dp 18 integer value {
+			range -90 90
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 20 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Maximum humidity"
+		class humidity
+		category config
+		dp 21 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Minimum humidity"
+		class humidity
+		category config
+		dp 22 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 103 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 104 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 105 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity number {
+		name "High temperature switch level"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 7 integer value {
+			unit C
+			optional
+			range -500 1100
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "High temperature switch"
+		category config
+		dp 8 boolean switch
+	}
+	entity number {
+		name "High temperature alarm level"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 9 integer value {
+			unit C
+			range -500 1100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Low temperature switch level"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 10 integer value {
+			unit C
+			optional
+			range -500 1100
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Low temperature switch"
+		category config
+		dp 11 boolean switch
+	}
+	entity number {
+		name "Low temperature alarm level"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 12 integer value {
+			unit C
+			range -500 1100
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code {
+			optional
+		}
+		dp 19 bitfield description {
+			optional
+			map { raw null value "OK" }
+			map { raw 0 value "OK" }
+			map { raw 1 value "Cooling fault" }
+			map { raw 2 value "Heating fault" }
+			map { raw 4 value "Temperature diff fault" }
+		}
+	}
+}

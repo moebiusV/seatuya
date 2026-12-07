@@ -1,0 +1,120 @@
+# royalclima_rcb150_ventilation: seatuya-device(5)
+model royalclima_rcb150_ventilation {
+	name "Ventilation system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d53b41c244f66b783c270dff32522f82cb42908c9aaa2fa16cb69a7a83457573"
+	product qcgxajmb0sdg608j {
+		manufacturer "Royal Clima"
+		model "RCB 150"
+	}
+	entity fan {
+		translation-only ventilation
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "Air_Supply" value "fresh" }
+			map { raw "Recirculation" value "circulate" }
+			map { raw "Sleep" value "sleep" }
+			map { raw "Auto" value "auto" }
+			map { raw "Eco" value "eco" }
+			map { raw "Anti_Condensation" value "anti_condensation" }
+		}
+		dp 12 string speed {
+			map { raw "1" value 17 }
+			map { raw "2" value 33 }
+			map { raw "3" value 50 }
+			map { raw "4" value 67 }
+			map { raw "5" value 83 }
+			map { raw "6" value 100 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 3 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 5 boolean switch
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 11 integer sensor {
+			unit "%"
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 13 boolean button
+	}
+	entity select {
+		name "On timer"
+		category config
+		translation timer
+		dp 16 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		dp 22 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity climate {
+		translation heater
+		icon "mdi:heat-wave"
+		dp 42 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint fan_switch
+				condition { raw true value "heat" }
+				condition { raw false value "off" }
+			}
+		}
+		dp 102 integer temperature {
+			unit C
+			range 10 30
+		}
+		dp 1 boolean fan_switch {
+			hidden
+		}
+	}
+	entity select {
+		name "Off timer"
+		category config
+		translation timer
+		dp 101 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+}

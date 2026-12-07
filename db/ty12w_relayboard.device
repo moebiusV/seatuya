@@ -1,0 +1,257 @@
+# ty12w_relayboard: seatuya-device(5)
+model ty12w_relayboard {
+	name "Relay board"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e09cb59760011379fff693aed919cfb3e288d4d9139cb1f3dbfcb8258326995d"
+	product "5bk3dyjvxcjk42mm" {
+		model "TY-24W(B)"
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "5"
+		dp 5 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "6"
+		dp 6 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "7"
+		dp 101 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "8"
+		dp 102 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "9"
+		hidden unavailable
+		dp 103 boolean switch {
+			optional
+		}
+		dp 103 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "10"
+		hidden unavailable
+		dp 104 boolean switch {
+			optional
+		}
+		dp 104 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "11"
+		hidden unavailable
+		dp 105 boolean switch {
+			optional
+		}
+		dp 105 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "12"
+		hidden unavailable
+		dp 106 boolean switch {
+			optional
+		}
+		dp 106 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "13"
+		hidden unavailable
+		dp 107 boolean switch {
+			optional
+		}
+		dp 107 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "14"
+		hidden unavailable
+		dp 108 boolean switch {
+			optional
+		}
+		dp 108 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "15"
+		hidden unavailable
+		dp 109 boolean switch {
+			optional
+		}
+		dp 109 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "16"
+		hidden unavailable
+		dp 110 boolean switch {
+			optional
+		}
+		dp 110 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "17"
+		hidden unavailable
+		dp 111 boolean switch {
+			optional
+		}
+		dp 111 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "18"
+		hidden unavailable
+		dp 112 boolean switch {
+			optional
+		}
+		dp 112 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "19"
+		hidden unavailable
+		dp 113 boolean switch {
+			optional
+		}
+		dp 113 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "20"
+		hidden unavailable
+		dp 114 boolean switch {
+			optional
+		}
+		dp 114 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "21"
+		hidden unavailable
+		dp 115 boolean switch {
+			optional
+		}
+		dp 115 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "22"
+		hidden unavailable
+		dp 116 boolean switch {
+			optional
+		}
+		dp 116 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "23"
+		hidden unavailable
+		dp 117 boolean switch {
+			optional
+		}
+		dp 117 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "24"
+		hidden unavailable
+		dp 118 boolean switch {
+			optional
+		}
+		dp 118 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,87 @@
+# imitos_downlight: seatuya-device(5)
+model imitos_downlight {
+	name Light
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3f1cf436a6d649530ec26fcbf2482e182f963e89decca15eea32c0e283170957"
+	product ix6bgswz {
+		manufacturer imitOS
+		model "Square downlight"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+			map { raw null value "color_temp" hidden }
+		}
+		dp 3 integer brightness {
+			range 10 1000
+		}
+		dp 4 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 11 base64 rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 1 range 0 100
+			field v 1 range 0 100
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 13 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Timer sync"
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 18 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity text {
+		name "Segment dimming"
+		category config
+		hidden
+		icon "mdi:chart-pie"
+		dp 53 base64 value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 73 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Timer config"
+		category config
+		hidden
+		icon "mdi:timer-cog"
+		dp 75 base64 value {
+			optional
+		}
+	}
+}

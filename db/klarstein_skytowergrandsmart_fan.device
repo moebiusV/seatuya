@@ -1,0 +1,63 @@
+# klarstein_skytowergrandsmart_fan: seatuya-device(5)
+model klarstein_skytowergrandsmart_fan {
+	name "Air cooler"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:483b41b0e748879bb0a455695bc737721a7b098515998ccd7da167b1edc906ae"
+	product rlphjc5nzs3v5xdt {
+		manufacturer Klarstein
+		model "Skytower Grand Smart"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string speed {
+			map { raw "low" value 33 }
+			map { raw "mid" value 66 }
+			map { raw "high" value 100 }
+		}
+		dp 3 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 10 boolean oscillate
+	}
+	entity select {
+		category config
+		translation timer
+		dp 11 string option {
+			optional
+			map { raw "close" value "cancel" }
+			map { raw "1H" value "1h" }
+			map { raw "2H" value "2h" }
+			map { raw "3H" value "3h" }
+			map { raw "4H" value "4h" }
+			map { raw "5H" value "5h" }
+			map { raw "6H" value "6h" }
+			map { raw "7H" value "7h" }
+			map { raw "8H" value "8h" }
+			map { raw "9H" value "9h" }
+		}
+	}
+	entity switch {
+		name Humidifier
+		icon "mdi:air-humidifier"
+		dp 6 boolean switch
+	}
+	entity binary_sensor {
+		name Ionizer
+		class running
+		category diagnostic
+		hidden
+		icon "mdi:atom"
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		name Purifier
+		class running
+		category diagnostic
+		hidden
+		icon "mdi:air-purifier"
+		dp 102 boolean sensor
+	}
+}

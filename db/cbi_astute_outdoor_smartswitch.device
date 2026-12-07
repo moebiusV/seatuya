@@ -1,0 +1,71 @@
+# cbi_astute_outdoor_smartswitch: seatuya-device(5)
+model cbi_astute_outdoor_smartswitch {
+	name Switch
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ffa76834b00fc392af59a56efbc5996f1490de52b268af70f6e7458b732c8210"
+	product xzgtyrqbab8lm2zo {
+		manufacturer CBI
+		model "Astute Smart Controller"
+	}
+	entity switch {
+		class switch
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 20 integer sensor {
+			unit Wh
+			class total_increasing
+			optional
+			force
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 21 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 23 integer sensor {
+			unit W
+			class measurement
+			force
+			range 0 50000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 22 integer sensor {
+			unit V
+			class measurement
+			force
+			range 0 5000
+			map { scale 10 }
+		}
+	}
+}

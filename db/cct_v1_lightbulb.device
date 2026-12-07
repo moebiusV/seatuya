@@ -1,0 +1,38 @@
+# cct_v1_lightbulb: seatuya-device(5)
+model cct_v1_lightbulb {
+	name "CCT light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2a14ac5215707b6c8e2bea91ea06c2b0dda6087f1e0edb93baa515d4cbe5f24f"
+	product xhkuywg6rwwqocl6 {
+		manufacturer Connect
+		model "White GU10"
+	}
+	product hvfqgkigk9nj0p6p {
+		manufacturer Geeni
+		model GN-BW223-999
+	}
+	product "41xqxqiflb6lqaqv" {
+		manufacturer Geeni
+		model GN-BW223-999
+	}
+	product gbi4ljmlyrxx23mz {
+		manufacturer Geeni
+		model GN-BW230-999
+	}
+	product xhkuywg6rwwqocl6 {
+		manufacturer Laser
+		model SMT-WWDL53-L
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			optional
+			range 25 255
+		}
+		dp 3 integer color_temp {
+			optional
+			range 0 255
+			map { target-range 2700 6500 }
+		}
+	}
+}

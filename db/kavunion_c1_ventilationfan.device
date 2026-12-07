@@ -1,0 +1,192 @@
+# kavunion_c1_ventilationfan: seatuya-device(5)
+model kavunion_c1_ventilationfan {
+	name "Ventilation fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dcd2783789211f235b0d6a07f21e61cc574db843dcde09ce604cc9d68b11e646"
+	product sr1eqkpkk4fxa3gw {
+		manufacturer Kavunion
+		model "C1 100"
+	}
+	entity switch {
+		hidden
+		dp 1 boolean switch
+	}
+	entity fan {
+		translation ventilation
+		dp 2 string preset_mode {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "timer" value "timer" }
+			map { raw "auto" value "auto" }
+		}
+		dp 12 string speed {
+			map { constraint preset_mode
+				condition { raw "auto" redirect auto_speed }
+				condition { raw ["on" "timer" "off"]
+					map { raw "f1" value 0 }
+					map { raw "f2" value 20 }
+					map { raw "f3" value 40 }
+					map { raw "f4" value 60 }
+					map { raw "f5" value 80 }
+					map { raw "f6" value 100 }
+				}
+			}
+		}
+		dp 116 string auto_speed {
+			hidden
+			map { raw "f1" value 0 }
+			map { raw "f2" value 20 }
+			map { raw "f3" value 40 }
+			map { raw "f4" value 60 }
+			map { raw "f5" value 80 }
+			map { raw "f6" value 100 }
+		}
+		dp 119 integer customer_id
+	}
+	entity climate {
+		translation thermostat
+		dp 2 string hvac_mode {
+			map { raw "auto" value "fan_only" }
+			map { raw "off" value "off" }
+			map { value "off" hidden }
+		}
+		dp 9 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect temp_f }
+			}
+		}
+		dp 45 integer target_temp_high {
+			range 1 45
+			map { constraint temperature_unit
+				condition { raw "f" redirect htemp_setf range 33 113 }
+			}
+		}
+		dp 102 integer target_temp_low {
+			range 1 45
+			map { constraint temperature_unit
+				condition { raw "f" redirect ltemp_setf range 33 113 }
+			}
+		}
+		dp 105 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 114 integer htemp_setf {
+			hidden
+			range 33 113
+		}
+		dp 115 integer ltemp_setf {
+			hidden
+			range 33 113
+		}
+		dp 117 integer temp_f {
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "High humidity threshold"
+		class humidity
+		dp 46 integer value {
+			unit "%"
+			range 1 99
+		}
+		dp 109 boolean available
+	}
+	entity number {
+		name "Low humidity threshold"
+		class humidity
+		dp 103 integer value {
+			unit "%"
+			range 1 99
+		}
+		dp 110 boolean available
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 101 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity time {
+		translation timer
+		dp 104 integer second {
+			range 0 86400
+		}
+		dp 111 boolean available
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 105 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name "Auto trigger"
+		category config
+		dp 106 string option {
+			map { raw "ht" value "High temperature" }
+			map { raw "lt" value "Low temperature" }
+			map { raw "hh" value "High humidity" }
+			map { raw "lh" value "Low humidity" }
+		}
+	}
+	entity switch {
+		name "High temperature"
+		category config
+		dp 107 boolean switch
+	}
+	entity switch {
+		name "Low temperature"
+		category config
+		dp 108 boolean switch
+	}
+	entity switch {
+		name "High humidity"
+		category config
+		dp 109 boolean switch
+	}
+	entity switch {
+		name "Low humidity"
+		category config
+		dp 110 boolean switch
+	}
+	entity switch {
+		category config
+		translation timer
+		dp 111 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 112 string brightness {
+			map { raw "B0" value 0 }
+			map { raw "B1" value 128 }
+			map { raw "B2" value 255 }
+		}
+	}
+	entity binary_sensor {
+		name "FG signal"
+		class connectivity
+		category diagnostic
+		dp 113 boolean sensor
+	}
+	entity binary_sensor {
+		name "Temperature sensor"
+		class plugged
+		category diagnostic
+		dp 118 boolean sensor
+	}
+}

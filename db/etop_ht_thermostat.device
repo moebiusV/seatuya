@@ -1,0 +1,124 @@
+# etop_ht_thermostat: seatuya-device(5)
+model etop_ht_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ad0cd7f227be44fd8b2cc8d24703160a4772cfa53870718279a433c36ad87b32"
+	product viav1onpzcozfneb {
+		manufacturer ETOP
+		model HT-01AC
+	}
+	product np9tyrarxphw5b6m {
+		manufacturer BVF
+		model BVF-801
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "eco" value "eco" }
+			map { raw "auto" value "auto" }
+		}
+		dp 3 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { value "idle" }
+		}
+		dp 24 integer current_temperature {
+			range 0 1000
+			map { scale 10 step 5 }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 0 1000
+			map { scale 10 step 5 }
+		}
+		dp 26 integer min_temperature {
+			range 0 1000
+			map { scale 10 step 5 }
+		}
+		dp 19 integer max_temperature {
+			range 50 1000
+			map { scale 10 step 5 }
+		}
+		dp 101 integer dead_zone {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity binary_sensor {
+		class window
+		category diagnostic
+		dp 3 string sensor {
+			map { raw "window_opened" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Window detection"
+		category config
+		hidden unavailable
+		dp 8 boolean switch {
+			optional
+		}
+		dp 8 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity number {
+		name "Setpoint min"
+		class temperature
+		category config
+		mode slider
+		icon "mdi:thermometer-low"
+		dp 26 integer value {
+			unit C
+			range 0 1000
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Setpoint max"
+		class temperature
+		category config
+		mode slider
+		icon "mdi:thermometer-high"
+		dp 19 integer value {
+			unit C
+			range 50 1000
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -100 100
+			map { scale 10 step 5 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+}

@@ -1,0 +1,55 @@
+# medion_life_p1002: seatuya-device(5)
+model medion_life_p1002 {
+	name "Portable air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bfe4d092f0f76083bde460ba9756a7fb2187841d69a2ab3c8a3948aa7a256330"
+	product tqgodaa9suvtbflg {
+		manufacturer Medion
+		model "LIFE P1002"
+	}
+	entity climate {
+		icon "mdi:air-conditioner"
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Cool" value "cool" }
+				condition { raw "Dyr" value "dry" }
+				condition { raw "Fan" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 32
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "Low" value "low" }
+			map { raw "High" value "high" }
+		}
+		dp 15 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity lock {
+		translation child_lock
+		icon "mdi:lock"
+		dp 14 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity switch {
+		translation sleep
+		dp 101 boolean switch
+	}
+}

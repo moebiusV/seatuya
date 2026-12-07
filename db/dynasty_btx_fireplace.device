@@ -1,0 +1,124 @@
+# dynasty_btx_fireplace: seatuya-device(5)
+model dynasty_btx_fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:186cf5440e16e810d1a74cbb62c754973852f1093e374db9debcfb6a8892e0e8"
+	product "6lmohn7hdu9uh78r" {
+		manufacturer Dynasty
+		model BTX
+	}
+	entity climate {
+		translation fireplace
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 3 integer current_temperature
+		dp 5 string temperature {
+			unit C
+			range 16 30
+			map { raw "0" value 16 }
+			map { raw "1" value 19 }
+			map { raw "2" value 21 }
+			map { raw "3" value 23 }
+			map { raw "4" value 25 }
+			map { raw "5" value 27 }
+			map { raw "6" value 30 }
+		}
+		dp 13 string temperature_unit_setting {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 107 string preset_mode {
+			map { raw "0" value "flame_only" }
+			map { raw "1" value "high" }
+			map { raw "2" value "low" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 108 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 109 integer sensor {
+			unit min
+		}
+	}
+	entity light {
+		category config
+		translation flame
+		dp 101 boolean switch
+	}
+	entity select {
+		name "Flame red"
+		category config
+		icon "mdi:fire"
+		dp 102 string option {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Low" }
+			map { raw "2" value "Medium" }
+			map { raw "3" value "High" }
+		}
+	}
+	entity select {
+		name "Flame blue"
+		category config
+		icon "mdi:fire"
+		dp 103 string option {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Low" }
+			map { raw "2" value "Medium" }
+			map { raw "3" value "High" }
+		}
+	}
+	entity select {
+		name "Flame yellow"
+		category config
+		icon "mdi:fire"
+		dp 104 string option {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Low" }
+			map { raw "2" value "Medium" }
+			map { raw "3" value "High" }
+		}
+	}
+	entity light {
+		translation embers
+		dp 106 string switch {
+			map { raw "0" value false }
+			map { raw "1" value true }
+			map { value true hidden }
+		}
+		dp 106 string named_color {
+			map { raw "0" value "black" }
+			map { raw "1" value "red" }
+			map { raw "2" value "orange" }
+			map { raw "3" value "yellow" }
+			map { raw "4" value "green" }
+			map { raw "5" value "teal" }
+			map { raw "6" value "blue" }
+			map { raw "7" value "lightblue" }
+			map { raw "8" value "darkblue" }
+			map { raw "9" value "powderblue" }
+			map { raw "10" value "purple" }
+			map { raw "11" value "pink" }
+			map { raw "12" value "violet" }
+			map { raw "13" value "white" }
+		}
+	}
+}

@@ -1,0 +1,95 @@
+# calex_convector_heater: seatuya-device(5)
+model calex_convector_heater {
+	name "Convection heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2cea948c3841c4306f7427ac82b9fec8c7b27c38c448c52159e8fb2afc33abff"
+	product yqnv4v88805rpkr1 {
+		manufacturer Calex
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 35
+		}
+		dp 3 integer current_temperature {
+			unit C
+			range -20 50
+		}
+		dp 11 string hvac_action {
+			map { raw "standby" value "idle" }
+			map { raw "working" value "heating" }
+		}
+		dp 26 string week_program {
+			optional
+		}
+		dp 101 string preset_mode {
+			map { raw "H1" value "eco" }
+			map { raw "H2" value "boost" }
+			map { raw "AF" value "away" }
+			map { raw "P7" value "activity" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		category config
+		translation night_mode
+		dp 103 boolean switch
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 106 integer value {
+			unit C
+			range 0 40
+		}
+	}
+}

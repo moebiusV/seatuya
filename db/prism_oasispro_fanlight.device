@@ -1,0 +1,159 @@
+# prism_oasispro_fanlight: seatuya-device(5)
+model prism_oasispro_fanlight {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7aeb91fcbdd33c8e12bc0a41a6ccba453d93d86378d647e86ea608295aadc262"
+	product plo5ztftts1fjtay {
+		manufacturer "Prism+"
+		model "Oasis Pro"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			optional
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity text {
+		name Debug
+		category config
+		hidden
+		icon "mdi:magnify"
+		dp 29 string value {
+			optional
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 30 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Sleep mode"
+		category config
+		hidden
+		icon "mdi:bed-clock"
+		dp 31 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Wakeup mode"
+		category config
+		hidden
+		icon "mdi:weather-sunset-up"
+		dp 32 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Gradient
+		category config
+		hidden
+		icon "mdi:gradient-horizontal"
+		dp 35 base64 value {
+			optional
+		}
+	}
+	entity light {
+		translation nightlight
+		dp 53 boolean switch
+	}
+	entity select {
+		name "Color presets"
+		category config
+		icon "mdi:palette"
+		dp 101 string option {
+			optional
+			map { raw "mode1" value "Mode 1" }
+			map { raw "mode2" value "Mode 2" }
+			map { raw "mode3" value "Mode 3" }
+			map { raw "mode4" value "Mode 4" }
+			map { raw "mode5" value "Mode 5" }
+			map { raw "mode6" value "Mode 6" }
+			map { raw "mode7" value "Mode 7" }
+			map { raw "mode8" value "Mode 8" }
+			map { raw "mode9" value "Mode 9" }
+			map { raw "mode10" value "Mode 10" }
+			map { raw "mode11" value "Mode 11" }
+			map { raw "mode12" value "Mode 12" }
+			map { raw "mode13" value "Mode 13" }
+			map { raw "mode14" value "Mode 14" }
+			map { raw "mode15" value "Mode 15" }
+			map { raw "mode16" value "Mode 16" }
+			map { raw "mode17" value "Mode 17" }
+			map { raw "mode18" value "Mode 18" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 102 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 102 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		name "Fan timer"
+		category config
+		icon "mdi:fan-clock"
+		dp 103 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 107 boolean switch
+		dp 105 integer speed {
+			range 1 6
+		}
+		dp 106 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 104 string direction
+	}
+}

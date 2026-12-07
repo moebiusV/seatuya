@@ -1,0 +1,36 @@
+# moes_bht002_thermostat_c: seatuya-device(5)
+model moes_bht002_thermostat_c {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9cdc8c458371d2657053854cb314d6849300b5ea7c1bf2f62c93a2963957a9da"
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "0" value "auto" }
+				condition { raw "1" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 10 70
+			map { scale 2 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 2 }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 104 boolean unknown_104
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+}

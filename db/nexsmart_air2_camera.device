@@ -1,0 +1,140 @@
+# nexsmart_air2_camera: seatuya-device(5)
+model nexsmart_air2_camera {
+	name Camera
+	origin tuya-local "2026.11.2"
+	checksum "sha256:abdff11c24cf9529c8e1d81e04334a0a1706d76c5993e604b1579d7b25fe7a33"
+	product "0waimqh4mplog68x" {
+		manufacturer Nexsmart
+		model "AIR 2"
+	}
+	entity event {
+		name Camera
+		category diagnostic
+		icon "mdi:camera-burst"
+		dp 115 base64 event {
+			optional
+			sensitive
+			map { raw null value null }
+			map { value "captured" }
+		}
+		dp 115 base64 snapshot_data {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		class battery
+		dp 145 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		dp 146 string sensor {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 149 boolean sensor
+	}
+	entity number {
+		name "Low battery threshold"
+		category config
+		icon "mdi:battery-alert-variant-outline"
+		dp 147 integer value {
+			unit "%"
+			range 10 50
+		}
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 240 boolean switch
+	}
+	entity number {
+		name "Motion sensitivity"
+		category config
+		icon "mdi:ruler-square"
+		dp 241 integer value {
+			range 1 10
+		}
+	}
+	entity switch {
+		name "Humanoid filter"
+		category config
+		icon "mdi:account-alert"
+		dp 170 boolean switch
+	}
+	entity sensor {
+		name "SD capacity"
+		category diagnostic
+		deprecated sensor_sd_status.capacity
+		icon "mdi:micro-sd"
+		dp 109 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" }
+		}
+		dp 109 string capacity {
+			optional
+		}
+	}
+	entity button {
+		name "SD format"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+			no-persist
+		}
+		dp 117 integer state {
+			optional
+			no-persist
+			map { raw -20000 value "Unknown" }
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format failed" }
+			map { raw 2002 value "Card missing" }
+			map { raw 2003 value "Card error" }
+			map { raw null value "Formatted" }
+		}
+	}
+}

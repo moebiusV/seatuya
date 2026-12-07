@@ -1,0 +1,110 @@
+# cleanair_607b_humidifier: seatuya-device(5)
+model cleanair_607b_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a5632609ce485100e7b645906d0f8f1fa489335cc71a45b3247f7ba2c745b56f"
+	product mbmxoj7lkhfpwk2g {
+		manufacturer "Clean Air Optima"
+		model CA-607B
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 3 string humidity {
+			map { raw "cancel" value 35 }
+			map { raw "40" value 40 }
+			map { raw "45" value 45 }
+			map { raw "50" value 50 }
+			map { raw "55" value 55 }
+			map { raw "60" value 60 }
+			map { raw "65" value 65 }
+			map { raw "70" value 70 }
+			map { raw "75" value 75 }
+			map { raw "80" value 80 }
+		}
+		dp 14 integer current_humidity
+		dp 24 string mode {
+			map { raw "cancel" value "away" }
+			map { raw "baby" value "baby" }
+			map { raw "health" value "comfort" }
+			map { raw "AUTO" value "auto" }
+			map { raw "SLEEP" value "sleep" }
+		}
+	}
+	entity fan {
+		name "Spray level"
+		icon "mdi:spray"
+		dp 1 boolean switch
+		dp 23 string speed {
+			map { raw "level_1" value 33 }
+			map { raw "level_2" value 66 }
+			map { raw "level_3" value 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 10 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 21 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 25 boolean switch
+	}
+	entity switch {
+		name Heat
+		category config
+		icon "mdi:fire"
+		dp 26 boolean switch
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 33 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		name "Cleaning reminder"
+		class problem
+		category diagnostic
+		dp 101 boolean sensor
+	}
+}

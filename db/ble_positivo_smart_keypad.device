@@ -1,0 +1,114 @@
+# ble_positivo_smart_keypad: seatuya-device(5)
+model ble_positivo_smart_keypad {
+	name "Keypad lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:37827e3d097aa7fb135014e264d4c942caedcc997a2c30cdf0599ce236293f88"
+	product bb0nmoax {
+		manufacturer Positivo
+		model "Smart KeyPad"
+	}
+	entity lock {
+		dp 1 string unlock_method_create {
+			optional
+		}
+		dp 2 string unlock_method_delete {
+			optional
+		}
+		dp 3 string unlock_method_modify {
+			optional
+		}
+		dp 4 string temporary_password_creat {
+			optional
+		}
+		dp 5 string temporary_password_delete {
+			optional
+		}
+		dp 6 string temporary_password_modify {
+			optional
+		}
+		dp 7 base64 synch_method {
+			optional
+		}
+		dp 51 string unlock_password {
+			optional
+			no-persist
+		}
+		dp 58 string unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 60 string alarm_lock {
+			optional
+			readonly
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+		}
+		dp 70 string password_offline_time {
+			optional
+		}
+		dp 71 string unlock_offline_clear_single {
+			optional
+		}
+		dp 72 string unlock_offline_clear {
+			optional
+		}
+		dp 73 string unlock_offline_pwd {
+			optional
+			no-persist
+		}
+		dp 74 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 91 boolean message {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 22 string switch {
+			optional
+			map { raw "mute" value false }
+			map { raw "normal" value true }
+		}
+	}
+	entity switch {
+		name "Verify lock"
+		category config
+		dp 27 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name "Unlock multiple doors"
+		category config
+		icon "mdi:volume-high"
+		dp 28 string option {
+			optional
+			map { raw "single" value "single" }
+			map { raw "multiple" value "multiple" }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 40 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Batery state"
+		class enum
+		category diagnostic
+		icon "mdi:battery"
+		dp 41 string sensor {
+			map { raw "high" value "high" }
+			map { raw "medium" value "medium" }
+			map { raw "low" value "low" }
+			map { raw "power_off" value "power_off" }
+		}
+	}
+}

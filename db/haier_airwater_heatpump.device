@@ -1,0 +1,179 @@
+# haier_airwater_heatpump: seatuya-device(5)
+model haier_airwater_heatpump {
+	name "Combo heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4592a00b1694dc050a70ed1d25458091abbe0987a8ee7c51b41f3625bea16d68"
+	product dzkashyduh1tuqin {
+		manufacturer Haier
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity climate {
+		dp 5 string hvac_mode {
+			map { raw "0" value "off" }
+			map { raw "1" value "heat" }
+			map { raw "2" value "cool" }
+		}
+		dp 4 integer temperature {
+			unit C
+			range 25 75
+			map { constraint hvac_mode
+				condition { raw "2" redirect cold_temp range 5 25 }
+			}
+		}
+		dp 35 integer current_temperature
+		dp 104 integer cold_temp {
+			hidden
+			range 5 25
+		}
+	}
+	entity water_heater {
+		dp 3 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 16 integer current_temperature
+		dp 34 integer temperature {
+			unit C
+			range 25 75
+		}
+	}
+	entity time {
+		category config
+		dp 103 base64 hour {
+			optional
+			mask FF00
+		}
+		dp 103 base64 minute {
+			optional
+			mask "00FF"
+		}
+	}
+	entity text {
+		name "Program 1"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 105 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 2"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 3"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 4"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 108 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 5"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 6"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 7"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 111 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 8"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 112 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 9"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 113 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name "Engineering operation"
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 114 string option {
+			optional
+			map { raw "start" value "start" }
+			map { raw "query" value "query" }
+			map { raw "exit" value "exit" }
+		}
+	}
+	entity text {
+		name "Engineering parameters"
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 115 string value {
+			optional
+		}
+		dp 116 integer return_code {
+			optional
+		}
+	}
+	entity sensor {
+		name Diagnostics
+		category diagnostic
+		hidden
+		dp 117 base64 sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 118 base64 sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 118 base64 fault_code {
+			optional
+		}
+	}
+}

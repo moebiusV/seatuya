@@ -1,0 +1,66 @@
+# windcalm_fan_with_light: seatuya-device(5)
+model windcalm_fan_with_light {
+	name "Ceiling fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ab7f2909a4a97b70c24f01207cce0afa9cb48238cd08c67a5c9b2bc9b1e8d8b6"
+	product b3uwmntqtdozwin {
+		manufacturer Forlight
+		model Nere
+	}
+	entity fan {
+		dp 60 boolean switch
+		dp 62 integer speed {
+			range 1 6
+		}
+		dp 63 string direction
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 3000 6500 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 64 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		hidden unavailable
+		dp 66 boolean switch {
+			optional
+		}
+		dp 66 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Light timer"
+		class duration
+		category config
+		translation timer
+		dp 26 integer value {
+			unit min
+			optional
+			range 0 540
+		}
+		dp 26 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

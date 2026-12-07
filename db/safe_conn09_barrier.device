@@ -1,0 +1,42 @@
+# safe_conn09_barrier: seatuya-device(5)
+model safe_conn09_barrier {
+	name "Barrier controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c0b17c40d4006de8a4f6ab0667d8d3d8789dcbe1e70ca71004f226e36e72a202"
+	product "07kifxaohklzpj0h" {
+		manufacturer Safe
+		model CON09-01
+	}
+	entity cover {
+		class gate
+		dp 1 boolean control {
+			map { raw true value "open" }
+			map { raw false value "close" }
+		}
+		dp 103 boolean open_state
+		dp 102 boolean action {
+			map { raw true constraint control
+				condition { raw true value "opening" }
+				condition { raw false value "closing" }
+			}
+			map { raw false constraint open_state
+				condition { raw true value "opened" }
+				condition { raw false value "closed" }
+			}
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Relay engage time"
+		class duration
+		category config
+		dp 104 integer value {
+			unit s
+			range 1 15
+		}
+	}
+}

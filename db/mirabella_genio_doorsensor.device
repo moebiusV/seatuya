@@ -1,0 +1,33 @@
+# mirabella_genio_doorsensor: seatuya-device(5)
+model mirabella_genio_doorsensor {
+	name "Door sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:433949941d5ab8c020af69f093ff4a6404d95113d329533567314d0790f3b58a"
+	legacy tuya_smart_zigbee_door_sensor
+	product iqoy7jgeosgbgk9i {
+		manufacturer "Mirabella Genio"
+	}
+	product "7jIGJAymiH8OsFFb" {
+		model "Zigbee door sensor"
+	}
+	entity binary_sensor {
+		class door
+		dp 101 boolean sensor
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 103 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 102 boolean sensor {
+			optional
+		}
+	}
+}

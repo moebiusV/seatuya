@@ -1,0 +1,78 @@
+# aerium_dh12w_dehumidifier: seatuya-device(5)
+model aerium_dh12w_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:80b3891c7fe708db8f1a76e098a336ddcc1f5ef6cfb94e9ad07b301ee6b3134b"
+	product puqh7br46pqgczqn {
+		manufacturer Aerium
+		model "DH12W HEPA WiFi"
+	}
+	entity humidifier {
+		class dehumidifier
+		translation extended
+		dp 1 boolean switch
+		dp 3 string humidity {
+			map { raw "0" value null hidden }
+			map { raw "40" value 40 }
+			map { raw "50" value 50 }
+			map { raw "60" value 60 }
+		}
+		dp 3 string mode {
+			map { raw "0" value "continuous" }
+			map { raw "60" value "normal" }
+			map { value "normal" hidden }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "Sleep" value 100 }
+			map { raw "Low" value 67 }
+			map { raw "Hight" value 33 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 101 integer sensor {
+			unit F
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+}

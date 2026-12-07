@@ -1,0 +1,89 @@
+# c30w_gassensor: seatuya-device(5)
+model c30w_gassensor {
+	name "Gas leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b663ccc01f75ecebcd1f706fafce3ef3ff06e35621b54852cfbedec96da404fc"
+	product "4iqe2hsfyd86kwwc" {
+		model C30W
+	}
+	entity binary_sensor {
+		class gas
+		dp 2 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+		dp 1 string checking_result
+	}
+	entity number {
+		name "Alarm duration"
+		class duration
+		category config
+		dp 3 integer value {
+			unit s
+			range 0 3600
+		}
+	}
+	entity sensor {
+		name "Gas level"
+		class volatile_organic_compounds_parts
+		dp 5 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity button {
+		name "Self test"
+		category config
+		dp 9 boolean button
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 boolean sensor
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:bullhorn"
+		dp 14 boolean switch
+	}
+	entity number {
+		name "Gas alarm threshold"
+		class volatile_organic_compounds_parts
+		category config
+		dp 101 integer value {
+			unit ppm
+			range 10 100
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 102 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		name "Temperature alarm threshold"
+		class temperature
+		category config
+		dp 103 integer value {
+			unit C
+			range -40 300
+		}
+	}
+	entity switch {
+		name "Temperature alarm"
+		category config
+		icon "mdi:bullhorn"
+		dp 104 string switch {
+			map { raw "upperalarm" value true }
+			map { raw "cancel" value false }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 105 boolean switch
+	}
+}

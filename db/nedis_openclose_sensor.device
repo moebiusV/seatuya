@@ -1,0 +1,22 @@
+# nedis_openclose_sensor: seatuya-device(5)
+model nedis_openclose_sensor {
+	name "Door/window sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ff27976d1bd0fa40664778901e4e46af92656ae78d3011098c1f39a91b852979"
+	product bzxlofth {
+		manufacturer Nedis
+		model "Zigbee ZBSD10WT"
+	}
+	entity binary_sensor {
+		class door
+		dp 1 boolean sensor
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+}

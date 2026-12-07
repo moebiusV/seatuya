@@ -1,0 +1,99 @@
+# vibrix_dryflow12pro_dehumidifier: seatuya-device(5)
+model vibrix_dryflow12pro_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f450b50c34392805d07ee5bab340e074de6cdb2c5a492b8737a7eaf7d8fe3b81"
+	product bkcqjbvmjmnsmxyw {
+		manufacturer Vibrix
+		model "Dryflow 12 Pro"
+	}
+	product edlv0juyoj8j0tdc {
+		manufacturer NovaDry
+		model "12 Smart"
+	}
+	entity humidifier {
+		class dehumidifier
+		translation extended
+		dp 1 boolean switch
+		dp 3 string humidity {
+			map { raw "30" value 30 }
+			map { raw "35" value 35 }
+			map { raw "40" value 40 }
+			map { raw "45" value 45 }
+			map { raw "50" value 50 }
+			map { raw "55" value 55 }
+			map { raw "60" value 60 }
+			map { raw "65" value 65 }
+			map { raw "70" value 70 }
+			map { raw "75" value 75 }
+			map { raw "80" value 80 }
+		}
+		dp 5 string mode {
+			map { raw "dehumidify" value "normal" }
+			map { raw "drying" value "laundry" }
+			map { raw "continuous" value "continuous" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 50 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 10 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "0h" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code {
+			optional
+		}
+	}
+}

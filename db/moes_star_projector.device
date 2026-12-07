@@ -1,0 +1,54 @@
+# moes_star_projector: seatuya-device(5)
+model moes_star_projector {
+	name "Star projector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0df567e4d3c034ae73cbc5ed3bd2074655c40880eb7f87dac9c22f05cec4f002"
+	product cw7kinnselbesfp9 {
+		manufacturer Moes
+	}
+	product keypaujpukpnpy8s {
+		manufacturer Moes
+	}
+	entity light {
+		name Background
+		icon "mdi:projector"
+		dp 103 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 25 hex scene_data
+	}
+	entity light {
+		translation laser
+		dp 102 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+	}
+	entity number {
+		name "Star rotation speed"
+		category config
+		icon "mdi:rotate-orbit"
+		dp 101 integer value {
+			range 10 1000
+		}
+	}
+	entity switch {
+		name Master
+		dp 20 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+}

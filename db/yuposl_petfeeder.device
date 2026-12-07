@@ -1,0 +1,126 @@
+# yuposl_petfeeder: seatuya-device(5)
+model yuposl_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d2655445c924ab393dae034ec936b3de91606ef644979711fe5140f17bce9572"
+	product eb3olqllh0l0hvwz {
+		manufacturer Yuposl
+		model "Dual band"
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			range 1 50
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		name Food
+		class enum
+		category diagnostic
+		translation status
+		dp 6 string sensor {
+			map { raw "enough" value "available" }
+			map { raw "insufficient" value "low" }
+			map { raw "run_out" value "empty" }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 10 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+		dp 13 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "jammed" }
+			map { raw 2 value "food_low" }
+			map { raw 4 value "food_empty" }
+			map { raw 8 value "dessicant_empty" }
+			map { raw 16 value "battery_low" }
+			map { raw 32 value "stuck" }
+			map { raw 64 value "offline" }
+		}
+	}
+	entity event {
+		name "Feed report"
+		dp 14 integer event {
+			optional
+			map { raw null value null }
+			map { raw 0 value null }
+			map { value "fed" }
+		}
+		dp 14 integer portions {
+			optional
+		}
+	}
+	entity number {
+		name "Voice playback count"
+		category config
+		icon "mdi:account-voice"
+		dp 16 integer value {
+			unit times
+			range 0 5
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 17 boolean switch
+	}
+	entity number {
+		name "Button feed amount"
+		category config
+		icon "mdi:food-drumstick"
+		dp 101 integer value {
+			unit portions
+			range 0 20
+		}
+	}
+	entity event {
+		name Battery
+		dp 110 string event {
+			optional
+			map { raw "high" value "high" }
+			map { raw "low" value "low" }
+			map { raw "no" value "none" }
+		}
+	}
+	entity event {
+		name "Food stuck"
+		dp 130 string event {
+			optional
+			map { raw "normal" value null }
+			map { raw "stuck" value "stuck" }
+		}
+	}
+}

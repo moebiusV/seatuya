@@ -1,0 +1,227 @@
+# airwoods_av_htpf_fresh_air_heat_pump: seatuya-device(5)
+model airwoods_av_htpf_fresh_air_heat_pump {
+	name "Fresh air heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0188ae9423b2698fd43838ffa6a3324766dd1966f062973638277beff6489336"
+	product fgahx8jfarzd3mty {
+		manufacturer Airwoods
+		model "AV-HTPF35 / AV-HTPF60 / AV-HTPF90"
+	}
+	entity climate {
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "3" value "auto" }
+				condition { raw "5" value "cool" }
+				condition { raw "6" value "heat" }
+				condition { raw "8" value "dry" }
+				condition { raw "10" value "fan_only" }
+			}
+		}
+		dp 115 string mode {
+			hidden
+		}
+		dp 106 integer temperature {
+			unit C
+			range 10 40
+		}
+		dp 117 integer current_temperature
+	}
+	entity fan {
+		name "Supply air fan"
+		dp 102 string speed {
+			map { raw "0" value 10 }
+			map { raw "1" value 20 }
+			map { raw "2" value 30 }
+			map { raw "3" value 40 }
+			map { raw "4" value 50 }
+			map { raw "5" value 60 }
+			map { raw "6" value 70 }
+			map { raw "7" value 80 }
+			map { raw "8" value 90 }
+			map { raw "9" value 100 }
+		}
+	}
+	entity fan {
+		name "Exhaust air fan"
+		dp 103 string speed {
+			map { raw "0" value 10 }
+			map { raw "1" value 20 }
+			map { raw "2" value 30 }
+			map { raw "3" value 40 }
+			map { raw "4" value 50 }
+			map { raw "5" value 60 }
+			map { raw "6" value 70 }
+			map { raw "7" value 80 }
+			map { raw "8" value 90 }
+			map { raw "9" value 100 }
+		}
+	}
+	entity number {
+		name "Bypass lower limit temperature"
+		class temperature
+		category config
+		dp 107 integer value {
+			unit C
+			range 5 30
+		}
+	}
+	entity number {
+		name "Bypass temperature range"
+		class temperature_delta
+		category config
+		dp 108 integer value {
+			unit C
+			range 2 15
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 111 integer sensor {
+			unit ppm
+			class measurement
+			map { raw 0 value null }
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 112 string sensor {
+			map { raw "0" value null }
+			map { raw "1" value "excellent" }
+			map { raw "2" value "good" }
+			map { raw "3" value "moderate" }
+			map { raw "4" value "poor" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 113 integer sensor {
+			unit "%"
+			class measurement
+			map { raw 0 value null }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 114 integer sensor {
+			unit "µg/m³"
+			class measurement
+			map { raw 0 value null }
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		dp 118 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Supply air temperature"
+		class temperature
+		dp 130 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Exhaust air temperature"
+		class temperature
+		dp 131 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 119 bitfield sensor {
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 119 bitfield fault_code
+		dp 109 integer stop_code
+	}
+	entity binary_sensor {
+		name "Filter clean"
+		class problem
+		category diagnostic
+		dp 123 boolean sensor
+	}
+	entity sensor {
+		name "Expansion valve opening"
+		category diagnostic
+		icon "mdi:valve"
+		dp 124 integer sensor
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 126 integer sensor {
+			unit d
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		dp 116 integer sensor {
+			unit Hz
+		}
+	}
+	entity sensor {
+		name "Compressor discharge temperature"
+		class temperature
+		category diagnostic
+		dp 120 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor suction temperature"
+		class temperature
+		category diagnostic
+		dp 121 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Evaporator temperature"
+		class temperature
+		category diagnostic
+		dp 127 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Condenser temperature"
+		class temperature
+		category diagnostic
+		dp 128 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Radiator temperature"
+		class temperature
+		category diagnostic
+		dp 129 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 122 boolean sensor
+	}
+}

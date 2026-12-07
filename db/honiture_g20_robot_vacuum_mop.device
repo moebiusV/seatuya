@@ -1,0 +1,183 @@
+# honiture_g20_robot_vacuum_mop: seatuya-device(5)
+model honiture_g20_robot_vacuum_mop {
+	name "Robot vacuum and mop"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a7fcbc2df9aa3180ddfb5dc298289cb135109b28f3804e1ac1a371734c5b690c"
+	product rxmacvgkaz640r4q {
+		manufacturer Honiture
+		model G20
+	}
+	entity vacuum {
+		dp 2 boolean activate
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "smart" value "clean" }
+			map { raw "spiral" value "clean_spot" }
+			map { raw "wall_follow" value "wall_follow" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "random" value "random" }
+			map { raw "partial_bow" value "partial_bow" }
+		}
+		dp 4 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart_clean" value "smart_clean" }
+			map { raw "wall_clean" value "wall_clean" }
+			map { raw "spot_clean" value "spot_clean" }
+			map { raw "mop_clean" value "mop_clean" }
+			map { raw "random_clean" value "random_clean" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "clean_done" value "returning" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charging_dc" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "fault" value "error" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 13 boolean locate
+		dp 14 string fan_speed {
+			map { raw "gentle" value "low" }
+			map { raw "normal" value "medium" }
+			map { raw "strong" value "high" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Edge brush life"
+		category diagnostic
+		dp 7 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Roll brush life"
+		category diagnostic
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 9 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity button {
+		name "Reset edge brush"
+		category config
+		dp 10 boolean button
+	}
+	entity button {
+		name "Reset roll brush"
+		category config
+		dp 11 boolean button
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 12 boolean button
+	}
+	entity sensor {
+		name "Cleaning area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit "m²"
+		}
+	}
+	entity sensor {
+		name "Cleaning time"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+		dp 18 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "edge_sweep" }
+			map { raw 2 value "middle_sweep" }
+			map { raw 4 value "left_wheel" }
+			map { raw 8 value "right_wheel" }
+			map { raw 16 value "garbage_box" }
+			map { raw 32 value "land_check" }
+			map { raw 64 value "collision" }
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		icon "mdi:cup-water"
+		dp 20 string option {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation cleaning_mode
+		dp 24 string option {
+			map { raw "only_sweep" value "sweep" }
+			map { raw "only_mop" value "mop" }
+			map { raw "both_work" value "sweep_and_mop" }
+		}
+	}
+	entity switch {
+		name "Carpet boost"
+		category config
+		dp 101 boolean switch
+	}
+	entity switch {
+		name "Carpet detection"
+		category config
+		dp 102 boolean switch
+	}
+	entity select {
+		name Volume
+		category config
+		dp 104 string option {
+			map { raw "vol_mute" value "mute" }
+			map { raw "vol_normal" value "normal" }
+			map { raw "vol_max" value "max" }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 105 string option {
+			map { raw "english" value "english" }
+			map { raw "german" value "german" }
+			map { raw "french" value "french" }
+			map { raw "italian" value "italian" }
+			map { raw "spanish" value "spanish" }
+			map { raw "japanese" value "japanese" }
+		}
+	}
+}

@@ -1,0 +1,202 @@
+# ligency_fl15b1p_fanlight: seatuya-device(5)
+model ligency_fl15b1p_fanlight {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2155fe87c951cad1c850fbc44e2c4b3076e8eaa543b6f51baf413bf56ab1db65"
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Light control"
+		category config
+		hidden
+		icon "mdi:tune"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name Debug
+		category config
+		hidden
+		icon "mdi:spider-thread"
+		dp 29 string value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation sleep_settings
+		hidden
+		icon "mdi:lightbulb-night"
+		dp 31 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Wake settings"
+		category config
+		hidden
+		icon "mdi:weather-sunset-up"
+		dp 32 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Initial settings"
+		category config
+		hidden
+		icon "mdi:lightbulb-question"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity text {
+		name "Light switch gradient"
+		category config
+		hidden
+		icon "mdi:gradient-horizontal"
+		dp 35 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mix light scene"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 36 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mix RGBCW"
+		category config
+		hidden
+		icon "mdi:lightbulb-on-outline"
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Segment dimming"
+		category config
+		hidden
+		icon "mdi:led-strip"
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation nightlight
+		dp 53 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Fan beep"
+		category config
+		dp 101 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 102 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 102 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		name "Fan timer"
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 107 boolean switch
+		dp 106 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 105 integer speed {
+			range 1 6
+		}
+		dp 104 string direction
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 209 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Randomized schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 210 base64 value {
+			optional
+		}
+	}
+}

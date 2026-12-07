@@ -1,0 +1,26 @@
+# kesser_infrared_heater_floodlights: seatuya-device(5)
+model kesser_infrared_heater_floodlights {
+	name "Heater with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d73831116540736a000167165f6bdac0938647855b5cdb7568b72cbc4fab1b2f"
+	product trsas9jlfgcbxhq9 {
+		manufacturer Kesser
+		model "3000W Floodlights"
+	}
+	entity switch {
+		icon "mdi:radiator"
+		dp 1 boolean switch
+	}
+	entity select {
+		translation mode
+		dp 4 string option {
+			map { raw "OFF" value "off" }
+			map { raw "F1" value "low" }
+			map { raw "F2" value "medium" }
+			map { raw "F3" value "high" }
+		}
+	}
+	entity light {
+		dp 10 boolean switch
+	}
+}

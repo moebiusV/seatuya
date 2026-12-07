@@ -1,0 +1,60 @@
+# woox_r7246_ir_remote_with_th_sensor: seatuya-device(5)
+model woox_r7246_ir_remote_with_th_sensor {
+	name "IR remote with sensors"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:415e1a365cd56db42ed9bb8a4d3d2f38d1d0d2a5d930f431147d85695094a120"
+	product deaf0nqhy4chqpdn {
+		manufacturer Woox
+		model R7246
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 11 string unit {
+			optional
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 11 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 12 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Display on"
+		category config
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity remote {
+		dp 201 string send {
+			optional
+		}
+		dp 202 string receive {
+			optional
+			no-persist
+		}
+	}
+	entity infrared {
+		dp 201 string send {
+			optional
+		}
+	}
+}

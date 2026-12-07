@@ -1,0 +1,69 @@
+# duux_whisper_flex_ultimate_fan: seatuya-device(5)
+model duux_whisper_flex_ultimate_fan {
+	name "Portable fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f20179c67692c50f68958e940d8fb927eab9b9115eeea4bc946892777c51a255"
+	product cjsa4k7tqbpuyq3l {
+		manufacturer Duux
+		model "Whisper Flex Ultimate"
+	}
+	product bjfu3mwhhxybovvj {
+		manufacturer Duux
+		model "Duux Blade Fan"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "0" value "normal" }
+			map { raw "1" value "nature" }
+			map { raw "2" value "sleep" }
+		}
+		dp 3 integer speed {
+			range 0 30
+		}
+	}
+	entity switch {
+		name "Horizontal oscillation"
+		category config
+		dp 4 string switch {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity switch {
+		name "Vertical oscillation"
+		category config
+		dp 5 string switch {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity climate {
+		name "Desired temperature"
+		category config
+		dp 20 integer temperature {
+			unit C
+			range 17 28
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 6 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+		}
+	}
+}

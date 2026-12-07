@@ -1,0 +1,157 @@
+# jiahong_et72w_thermostat: seatuya-device(5)
+model jiahong_et72w_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:27a5743fc3edcde29b93ceb86c763bf0cc50b1025d11c78b2929ee7be0f28d08"
+	product m2dkohai78cwr3yd {
+		manufacturer Jiahong
+		model ET-72GW
+	}
+	entity climate {
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Smart" value "auto" }
+				condition { raw "Manual" value "heat" }
+				condition { raw "Anti_frozen" value "cool" }
+			}
+		}
+		dp 102 integer temperature {
+			range 50 400
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw true step 30 range 120 750 }
+			}
+		}
+		dp 103 string mode {
+			hidden
+		}
+		dp 105 integer current_temperature {
+			map { constraint sensor
+				condition { raw "0" scale 10 }
+				condition { raw "1" redirect floor_temperature }
+				condition { raw "2" scale 10 }
+			}
+		}
+		dp 106 integer floor_temperature {
+			hidden
+			map { scale 10 }
+		}
+		dp 107 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 111 string sensor {
+			hidden
+		}
+		dp 118 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "idle" }
+		}
+		dp 104 integer unknown_104
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 108 boolean lock
+	}
+	entity sensor {
+		name "Room temperature"
+		class temperature
+		icon "mdi:home-thermometer"
+		dp 105 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 113 integer calibration
+	}
+	entity sensor {
+		name "Floor temperature"
+		class temperature
+		icon "mdi:thermometer-lines"
+		dp 106 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 112 integer calibration
+	}
+	entity sensor {
+		name Runtime
+		class duration
+		icon "mdi:update"
+		dp 117 integer sensor {
+			unit min
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 107 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Room temperature limit"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 121 integer value {
+			range 100 400
+			map { scale 10 step 5 constraint unit
+				condition { raw true step 30 range 120 750 }
+			}
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:thermometer-check"
+		dp 111 string option {
+			map { raw "0" value "Room" icon "mdi:home-thermometer" }
+			map { raw "1" value "Floor" icon "mdi:heating-coil" }
+			map { raw "2" value "Both" icon "mdi:thermometer" }
+		}
+	}
+	entity select {
+		name "Auto schedule"
+		category config
+		icon "mdi:calendar-sync"
+		dp 110 integer option {
+			map { raw 0 value "7" }
+			map { raw 1 value "5+1+1" }
+			map { raw 2 value "7 (Adaptive)" }
+			map { raw 3 value "5+1+1 (Adaptive)" }
+		}
+	}
+	entity select {
+		name "Floor sensor power"
+		category config
+		icon "mdi:lightning-bolt"
+		dp 116 integer option {
+			map { raw 3950 value "3950" }
+			map { raw 3600 value "3600" }
+			map { raw 3700 value "3700" }
+		}
+	}
+	entity select {
+		name Location
+		category config
+		icon "mdi:home-city"
+		dp 109 boolean option {
+			map { raw false value "Home" }
+			map { raw true value "Office" }
+		}
+	}
+}

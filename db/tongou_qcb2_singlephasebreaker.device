@@ -1,0 +1,226 @@
+# tongou_qcb2_singlephasebreaker: seatuya-device(5)
+model tongou_qcb2_singlephasebreaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:146441af0cf2530ff73424b7d21464e8b06ff3f70e08fed55bdc853d50579008"
+	product l1t5oophgyzpdrag {
+		manufacturer Tongou
+		model "QCB2-WB single-phase"
+	}
+	entity switch {
+		icon "mdi:fuse"
+		dp 16 boolean switch
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Overvoltage"
+		dp 102 string option {
+			map { raw "Closed" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Undervoltage"
+		dp 103 string option {
+			map { raw "Closed" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Overcurrent"
+		dp 104 string option {
+			map { raw "Closed" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Overpower"
+		dp 105 string option {
+			map { raw "Closed" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Temperature"
+		dp 107 string option {
+			map { raw "Closed" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity button {
+		name "Live updates"
+		category config
+		icon "mdi:chart-bar"
+		dp 109 string button {
+			optional
+			map { raw "online" value true }
+			map { value false }
+		}
+	}
+	entity event {
+		dp 110 string event {
+			map { raw "Normal" value "Normal" }
+			map { raw "Over_Current_Trip" value "Over_Current_Trip" }
+			map { raw "Over_Power_Trip" value "Over_Power_Trip" }
+			map { raw "High_Temp_Trip" value "High_Temp_Trip" }
+			map { raw "Over_Voltage_Trip" value "Over_Voltage_Trip" }
+			map { raw "Under_Voltage_Trip" value "Under_Voltage_Trip" }
+			map { raw "Over_Current_Alarm" value "Over_Current_Alarm" }
+			map { raw "Over_Power_Alarm" value "Over_Power_Alarm" }
+			map { raw "High_Temp_Alarm" value "High_Temp_Alarm" }
+			map { raw "Over_Voltage_Alarm" value "Over_Voltage_Alarm" }
+			map { raw "Under_Voltage_Alarm" value "Under_Voltage_Alarm" }
+			map { raw "Remote_ON" value "Remote_ON" }
+			map { raw "Remote_OFF" value "Remote_OFF" }
+			map { raw "Manual_ON" value "Manual_ON" }
+			map { raw "Manual_OFF" value "Manual_OFF" }
+			map { raw "Leakage_Trip" value "Leakage_Trip" }
+			map { raw "Leakage_Alarm" value "Leakage_Alarm" }
+			map { raw "Restore_Default" value "Restore_Default" }
+			map { raw "Automatic_Closing" value "Automatic_Closing" }
+			map { raw "Electricity_Shortage" value "Electricity_Shortage" }
+			map { raw "Electricity_Shortage_Alarm" value "Electricity_Shortage_Alarm" }
+		}
+	}
+	entity switch {
+		name "Auto reset"
+		category config
+		icon "mdi:refresh-auto"
+		dp 112 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 113 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Overcurrent threshold"
+		class current
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 114 integer value {
+			unit A
+			range 1 63
+		}
+	}
+	entity number {
+		name "Overvoltage threshold"
+		class voltage
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 115 integer value {
+			unit V
+			range 245 295
+		}
+	}
+	entity number {
+		name "Undervoltage threshold"
+		class voltage
+		category config
+		icon "mdi:arrow-collapse-down"
+		dp 116 integer value {
+			unit V
+			range 145 220
+		}
+	}
+	entity number {
+		name "Temperature threshold"
+		class temperature
+		category config
+		icon "mdi:thermometer-alert"
+		dp 118 integer value {
+			unit C
+			range -250 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Over power threshold"
+		class power
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 119 integer value {
+			unit W
+			range 10 25000
+			map { step 10 }
+		}
+	}
+	entity sensor {
+		name "Energy A"
+		class energy
+		category diagnostic
+		dp 125 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Temperature A"
+		class temperature
+		category diagnostic
+		dp 131 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

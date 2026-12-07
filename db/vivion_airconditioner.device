@@ -1,0 +1,111 @@
+# vivion_airconditioner: seatuya-device(5)
+model vivion_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:84fe95842f56759b11e6e81046f7aa6eeeba411f3f17b0fa25d6ff3180f7e3f2"
+	product orgvakh0qub0hjx8 {
+		manufacturer Vivion
+		model "30012x"
+	}
+	entity climate {
+		translation-only aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 32
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "strong" value "strong" }
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "mute" value "quiet" }
+		}
+		dp 25 boolean preset_mode {
+			map { raw false value "comfort" }
+			map { raw true value "sleep" }
+		}
+		dp 31 string swing_mode {
+			map { raw "off" value "off" }
+			map { raw "same" value "on" }
+			map { value "off" hidden }
+		}
+		dp 33 boolean swing_horizontal_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 103 string unknown_103
+		dp 104 string unknown_104
+		dp 105 boolean unknown_105
+		dp 106 boolean unknown_106
+		dp 107 boolean unknown_107
+		dp 108 integer unknown_108
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 11 boolean switch
+	}
+	entity switch {
+		name "Emergency heat"
+		category config
+		icon "mdi:fire"
+		dp 12 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		name "Vertical swing"
+		category config
+		icon "mdi:angle-acute"
+		dp 31 string option {
+			map { raw "off" value "Off" }
+			map { raw "same" value "Swing" }
+			map { raw "vane_1" value "Position 1" }
+			map { raw "vane_2" value "Position 2" }
+			map { raw "vane_3" value "Position 3" }
+			map { raw "vane_4" value "Position 4" }
+			map { raw "vane_5" value "Position 5" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 36 boolean switch
+	}
+	entity switch {
+		name "Timer on"
+		category config
+		dp 101 boolean switch
+	}
+	entity switch {
+		name "Timer off"
+		category config
+		dp 102 boolean switch
+	}
+}

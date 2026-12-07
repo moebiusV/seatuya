@@ -1,0 +1,32 @@
+# kimex_cinemascreen: seatuya-device(5)
+model kimex_cinemascreen {
+	name "Cinema screen"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c5db048ae7b80f9d1af0feb1babe5808fa0c7b8ed2ea7c79c66a54e8eb7d305d"
+	product hpg7erxfe5ypgh20 {
+		manufacturer Kimex
+		model THM-02
+	}
+	entity cover {
+		name Screen
+		class blind
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "stop" value "stop" }
+			map { raw "close" value "close" }
+		}
+		dp 1 string action {
+			map { raw "open" value "opened" }
+			map { raw "stop" value "stop" }
+			map { raw "close" value "closed" }
+		}
+	}
+	entity select {
+		category config
+		icon "mdi:arrow-u-left-bottom"
+		dp 8 string option {
+			map { raw "forward" value "forward" }
+			map { raw "back" value "reverse" }
+		}
+	}
+}

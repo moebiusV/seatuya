@@ -1,0 +1,73 @@
+# inringr_radiator: seatuya-device(5)
+model inringr_radiator {
+	name Radiator
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ff6adb41cc27031596403cf648fdb12c77d33064c1f34b94744776b741e309e8"
+	product nqca56qbzkjyakwu {
+		model IN-RING-R
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "thaw" value "anti_frost" }
+			map { raw "eco" value "eco" }
+			map { raw "comf" value "comfort" }
+			map { raw "boost" value "boost" }
+			map { raw "pragram" value "program" }
+			map { raw "travel" value "away" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 7 30
+		}
+		dp 24 integer current_temperature
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -5 5
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 53 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Away days"
+		class duration
+		category config
+		icon "mdi:island"
+		dp 101 integer value {
+			unit d
+			optional
+			range 1 60
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 102 boolean lock
+	}
+	entity select {
+		name "Open window detection"
+		category config
+		translation timer
+		icon "mdi:window-open-variant"
+		dp 112 string option {
+			map { raw "0" value "cancel" }
+			map { raw "60" value "1h" }
+			map { raw "90" value "1h30m" }
+		}
+	}
+}

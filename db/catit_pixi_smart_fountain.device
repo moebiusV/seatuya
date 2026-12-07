@@ -1,0 +1,103 @@
+# catit_pixi_smart_fountain: seatuya-device(5)
+model catit_pixi_smart_fountain {
+	name "Water fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3b59bd73d447444a6384c0848f71994d3f103654aa5f463438b482bef1ae465d"
+	product z3rpyvznfcch99aa {
+		manufacturer Catit
+		model "Pixi smart fountain"
+	}
+	product aas56qqa3qgstcyz {
+		manufacturer Catit
+		model "PIXI Smart Drinking Fountain"
+	}
+	entity switch {
+		icon "mdi:water-pump"
+		dp 1 boolean switch
+	}
+	entity button {
+		name "Filter replaced"
+		category config
+		icon "mdi:air-filter"
+		dp 7 boolean button
+	}
+	entity button {
+		name "Pump cleaned"
+		category config
+		icon "mdi:pump"
+		dp 8 boolean button
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 4 integer sensor {
+			unit min
+			range 0 43200
+			map { invert }
+		}
+	}
+	entity sensor {
+		name "Pump maintenance"
+		class duration
+		category diagnostic
+		icon "mdi:pump"
+		dp 5 integer sensor {
+			unit min
+			range 0 86400
+			map { invert }
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 10 boolean switch
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation water_level
+		dp 12 string sensor {
+			map { raw "level_1" value "low" }
+			map { raw "level_2" value "medium" }
+			map { raw "level_3" value "full" }
+		}
+	}
+	entity sensor {
+		name "UV runtime"
+		class duration
+		category diagnostic
+		dp 11 integer sensor {
+			unit s
+		}
+	}
+	entity binary_sensor {
+		name "Water low"
+		translation tank_empty
+		dp 101 boolean sensor
+	}
+	entity switch {
+		name "Eco mode"
+		category config
+		dp 102 integer switch {
+			map { raw 1 value false }
+			map { raw 2 value true }
+		}
+	}
+	entity binary_sensor {
+		class running
+		dp 103 boolean sensor
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 104 boolean sensor
+	}
+	entity text {
+		name ipc_did
+		category config
+		hidden
+		dp 110 string value {
+			optional
+		}
+	}
+}

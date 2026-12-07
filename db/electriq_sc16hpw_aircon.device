@@ -1,0 +1,88 @@
+# electriq_sc16hpw_aircon: seatuya-device(5)
+model electriq_sc16hpw_aircon {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2dbc324b51b1ee1e5e9bfded0cab8a2b9c1a129ad354fa6471e4099240e44e57"
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean available
+		dp 2 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect current_temperature_f }
+			}
+		}
+		dp 3 integer current_temperature_f {
+			optional
+			hidden
+		}
+		dp 4 string hvac_action {
+			optional
+			map { raw "colding" value "cooling" }
+			map { raw "hot" value "heating" }
+			map { raw "dehumidify" value "drying" }
+			map { raw "wind" value "fan" }
+			map { value "idle" }
+		}
+		dp 5 integer temperature {
+			range 16 32
+			map { constraint temperature_unit
+				condition { raw "f" redirect temperature_f range 61 90 }
+			}
+		}
+		dp 6 integer temperature_f {
+			optional
+			hidden
+			range 61 90
+		}
+		dp 7 string hvac_mode {
+			map { raw "cool" value "cool" }
+			map { raw "hot" value "heat" }
+			map { raw "wind" value "fan_only" }
+			map { raw "smartcool" value "auto" }
+			map { raw "dehumidify" value "dry" }
+		}
+		dp 8 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 9 string fan_mode {
+			map { raw "F1" value "low" }
+			map { raw "F2" value "medlow" }
+			map { raw "F3" value "medium" }
+			map { raw "F4" value "medhigh" }
+			map { raw "F5" value "high" }
+		}
+		dp 103 boolean swing_horizontal_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 104 boolean swing_mode {
+			map { raw true value "on" }
+			map { raw false value "off" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 8 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 12 boolean switch
+	}
+	entity switch {
+		name "Quiet mode"
+		dp 101 boolean switch
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 16 boolean sensor
+	}
+}

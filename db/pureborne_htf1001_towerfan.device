@@ -1,0 +1,69 @@
+# pureborne_htf1001_towerfan: seatuya-device(5)
+model pureborne_htf1001_towerfan {
+	name "Tower fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f5e014c5c892763f809f9274ed64c22d863f4c205d04340a8e3aa9fbe5561017"
+	product vv3blwenchl2xnyj {
+		manufacturer Pureborne
+		model HTF1001
+	}
+	product "7vv5uaymmrsealcu" {
+		manufacturer Flanur
+		model HTF1003
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "nature" value "normal" }
+			map { raw "sleep" value "nature" }
+			map { raw "nomal" value "sleep" available pureborne_variant }
+			map { raw "Nomal" value "sleep" available flanur_variant }
+			map { raw "auto" value "auto" }
+		}
+		dp 5 boolean oscillate
+		dp 102 string speed {
+			map { raw "F1" value 25 available pureborne_variant }
+			map { raw "F2" value 50 available pureborne_variant }
+			map { raw "F3" value 75 available pureborne_variant }
+			map { raw "F4" value 100 available pureborne_variant }
+			map { raw "level_1" value 25 available flanur_variant }
+			map { raw "level_2" value 50 available flanur_variant }
+			map { raw "level_3" value 75 available flanur_variant }
+			map { raw "level_4" value 100 available flanur_variant }
+		}
+		dp 102 string pureborne_variant {
+			map { value false
+				condition { raw ["F1" "F2" "F3" "F4"] value true }
+			}
+		}
+		dp 102 string flanur_variant {
+			map { value false
+				condition { raw ["level_1" "level_2" "level_3" "level_4"] value true }
+			}
+		}
+	}
+	entity switch {
+		translation sound
+		dp 13 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+}

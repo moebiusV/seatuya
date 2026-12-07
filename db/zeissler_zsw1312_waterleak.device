@@ -1,0 +1,22 @@
+# zeissler_zsw1312_waterleak: seatuya-device(5)
+model zeissler_zsw1312_waterleak {
+	name "Water leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b5369fea7db496d21e01e0778d13f421eac8a2870fa4210735f5f40e75631e23"
+	product "8uvfzbkbecxep069" {
+		manufacturer Zeissler
+		model ZSw.1312
+	}
+	entity binary_sensor {
+		class moisture
+		dp 1 string sensor {
+			no-persist
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		icon "mdi:water-pump"
+		dp 101 boolean switch
+	}
+}

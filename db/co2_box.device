@@ -1,0 +1,16 @@
+# co2_box: seatuya-device(5)
+model co2_box {
+	name "CO2 box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ef8148303d205dfcc00e1d060a1296ce180ad2aa27678eb74cf1a6f50ca5b211"
+	product ot8jbazilxrskg6s {
+		model DCR-CO2
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 2 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+}

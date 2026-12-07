@@ -1,0 +1,74 @@
+# djive_arc_portable_fan: seatuya-device(5)
+model djive_arc_portable_fan {
+	name "Portable fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:79f8f029b0ea8d505faf17486535cef506f20a345b4da2086434b3e1c13d0958"
+	product "4srsoiozpa7wd9ha" {
+		manufacturer djive
+		model "ARC Portable"
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			optional
+			map { raw "close" value "normal" }
+			map { raw "auto" value "smart" }
+			map { raw "strong" value "strong" }
+			map { raw "fresh" value "fresh" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 3 integer speed {
+			range 1 9
+		}
+		dp 5 boolean oscillate
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code
+	}
+	entity switch {
+		translation uv_sterilization
+		dp 102 boolean switch
+	}
+	entity switch {
+		translation sound
+		dp 13 boolean switch
+	}
+	entity sensor {
+		class pm25
+		dp 101 integer sensor {
+			unit "μg/m³"
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		dp 105 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		dp 106 boolean sensor
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 103 integer sensor {
+			unit "%"
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 104 boolean button {
+			optional
+		}
+	}
+}

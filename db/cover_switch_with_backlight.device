@@ -1,0 +1,34 @@
+# cover_switch_with_backlight: seatuya-device(5)
+model cover_switch_with_backlight {
+	name "Cover switch with backlight"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6184f5d6c449e9184d3036059613713130cef177a41d6f3024e808369b6e056d"
+	product fthu3wguzoqdayzp {
+		model CST_WB_V1
+	}
+	entity cover {
+		class shutter
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			range 0 100
+		}
+	}
+	entity select {
+		name Calibration
+		category config
+		icon "mdi:arrow-collapse-vertical"
+		dp 3 string option {
+			optional
+			map { raw "start" value "Start" }
+			map { raw "end" value "End" }
+		}
+	}
+	entity light {
+		translation backlight
+		dp 7 boolean switch
+	}
+}

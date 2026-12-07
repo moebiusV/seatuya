@@ -1,0 +1,30 @@
+# loratap_curtain_switch_QCSC400ZB-V2: seatuya-device(5)
+model loratap_curtain_switch_QCSC400ZB-V2 {
+	name "Curtain switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d3aed12b6720e710d58771d69a3e8a8ec4758c5b5d1ce5382c9f94d236ba2e4a"
+	product qa8s8vca {
+		manufacturer LoraTap
+		model QCSC400ZB-V2
+	}
+	product nnfrmb3val45av1n {
+		manufacturer LoraTap
+		model QCSC500W-V2N2
+	}
+	product cqcew2xvoqjdaixe {
+		manufacturer LoraTap
+		model SC400W
+	}
+	entity cover {
+		class blind
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 8 string control_back_mode
+		dp 10 integer tr_timecontrol {
+			optional
+		}
+	}
+}

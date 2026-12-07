@@ -1,0 +1,100 @@
+# kabum_smart500_vacuum: seatuya-device(5)
+model kabum_smart500_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3207ac74614ab7b3db4aa4f644ac5d76016a0c311983139f32951b3a40e16f5e"
+	product wexaeucvbdawkkpo {
+		manufacturer "KaBuM! Smart"
+		model "500"
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 11 bitfield error {
+			hidden
+		}
+		dp 25 boolean activate
+		dp 26 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 27 string command {
+			map { raw "standby" value "stop" }
+			map { raw "smart" value "smart" }
+			map { raw "spiral" value "clean_spot" }
+			map { raw "single" value "single_room" }
+			map { raw "wall_follow" value "wall_follow" }
+			map { raw "chargego" value "return_to_base" }
+		}
+		dp 28 string status {
+			map { raw "cleanning" value "cleaning" }
+			map { raw "returning" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "standby" value "standby" }
+			map { raw "chargecompleted" value "charged" }
+		}
+		dp 29 boolean locate {
+			optional
+		}
+		dp 30 string fan_speed {
+			map { raw "low" value "Low" }
+			map { raw "normal" value "Medium" }
+			map { raw "high" value "High" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+		dp 11 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "edge_sweep" }
+			map { raw 2 value "middle_sweep" }
+			map { raw 4 value "left_wheel" }
+			map { raw 8 value "right_wheel" }
+			map { raw 16 value "garbage_box" }
+			map { raw 32 value "land_check" }
+			map { raw 64 value "collision" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 14 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity switch {
+		translation sound
+		dp 31 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 32 integer sensor {
+			unit m2
+			optional
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 33 integer sensor {
+			unit min
+			optional
+		}
+	}
+}

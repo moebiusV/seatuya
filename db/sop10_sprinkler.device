@@ -1,0 +1,95 @@
+# sop10_sprinkler: seatuya-device(5)
+model sop10_sprinkler {
+	name "Water sprinkler"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ba825c544a18d2e983582e234099c550d2fa27d36983a7d69125b319524f118c"
+	product nxquc5lb {
+		model SOP10
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+		dp 12 string work_state
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 4 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 4 bitfield fault_code {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 7 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Total use time"
+		class duration
+		category diagnostic
+		dp 9 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 10 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "24h" }
+			map { raw "48h" value "48h" }
+			map { raw "72h" value "72h" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 11 integer second {
+			range 0 86400
+		}
+		dp 16 string cycle_timer {
+			optional
+		}
+		dp 17 string schedule {
+			optional
+		}
+	}
+	entity sensor {
+		name Weather
+		class enum
+		icon "mdi:weather-cloudy-alert"
+		dp 13 string sensor {
+			optional
+			map { raw null value "no_forecast" }
+			map { raw "sunny" value "sunny" icon "mdi:weather-sunny" }
+			map { raw "cloudy" value "cloudy" icon "mdi:weather-cloudy" }
+			map { raw "rainy" value "rainy" icon "mdi:weather-rainy" }
+		}
+	}
+	entity switch {
+		name Weather
+		category config
+		icon "mdi:weather-partly-cloudy"
+		dp 14 boolean switch
+	}
+	entity sensor {
+		name "Last use time"
+		class duration
+		category diagnostic
+		dp 15 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+}

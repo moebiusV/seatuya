@@ -1,0 +1,46 @@
+# goldair_gpcv_heater: seatuya-device(5)
+model goldair_gpcv_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e42785bdebb584a4ecc8beedf674a2929f0b6166a02277cc6adf429de38e8d94"
+	legacy gpcv_heater
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 3 integer temperature {
+			unit C
+			range 15 35
+		}
+		dp 4 integer current_temperature
+		dp 7 string preset_mode {
+			map { raw "Low" value "eco" }
+			map { raw "High" value "boost" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 2 boolean lock
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 5 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code
+	}
+}

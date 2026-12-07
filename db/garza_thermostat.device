@@ -1,0 +1,313 @@
+# garza_thermostat: seatuya-device(5)
+model garza_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bc721ccb2e993208ba1e8976e1bede67c1bd53e26880c18d1d1bd56bcff9a259"
+	product ymntalsqggewwzko {
+		manufacturer Garza
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 50 950
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "c" range 50 350 }
+				condition { raw "f" step 10 range 410 950 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 19 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 101 boolean preset_mode {
+			map { raw true value "away" }
+			map { raw false constraint prog_sw
+				condition { raw true value "program" }
+				condition { raw false value "manual" }
+			}
+		}
+		dp 102 boolean prog_sw {
+			hidden
+		}
+		dp 111 base64 min_temperature {
+			optional
+			mask "0000FFFF"
+			map { scale 10 }
+		}
+		dp 111 base64 max_temperature {
+			optional
+			mask FFFF0000
+			map { scale 10 }
+		}
+		dp 130 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true value "heating" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity select {
+		name "Program type"
+		category config
+		icon "mdi:calendar-range"
+		dp 103 string option {
+			map { raw "1" value "Daily" }
+			map { raw "2" value "Weekday+Weekend" }
+			map { raw "3" value "Weekday+Sat+Sun" }
+			map { raw "4" value "Individual days" }
+		}
+		dp 102 boolean available
+	}
+	entity text {
+		name "Program 1"
+		category config
+		hidden
+		icon "mdi:calendar-range"
+		dp 104 base64 value {
+			optional
+		}
+		dp 102 boolean available
+	}
+	entity text {
+		name "Program 2"
+		category config
+		hidden
+		icon "mdi:calendar-range"
+		dp 105 base64 value {
+			optional
+		}
+		dp 102 boolean available {
+			map { raw true value true constraint prog_type
+				condition { raw "1" value false }
+			}
+		}
+		dp 103 string prog_type {
+			hidden
+		}
+	}
+	entity text {
+		name "Program 3"
+		category config
+		hidden
+		icon "mdi:calendar-range"
+		dp 106 base64 value {
+			optional
+		}
+		dp 102 boolean available {
+			map { raw true value false constraint prog_type
+				condition { raw ["4" "3"] value true }
+			}
+		}
+		dp 103 string prog_type {
+			hidden
+		}
+	}
+	entity text {
+		name "Program 4"
+		category config
+		hidden
+		icon "mdi:calendar-range"
+		dp 107 base64 value {
+			optional
+		}
+		dp 102 boolean available {
+			map { raw true value false constraint prog_type
+				condition { raw "4" value true }
+			}
+		}
+		dp 103 string prog_type {
+			hidden
+		}
+	}
+	entity text {
+		name "Program 5"
+		category config
+		hidden
+		icon "mdi:calendar-range"
+		dp 108 base64 value {
+			optional
+		}
+		dp 102 boolean available {
+			map { raw true value false constraint prog_type
+				condition { raw "4" value true }
+			}
+		}
+		dp 103 string prog_type {
+			hidden
+		}
+	}
+	entity text {
+		name "Program 6"
+		category config
+		hidden
+		icon "mdi:calendar-range"
+		dp 109 base64 value {
+			optional
+		}
+		dp 102 boolean available {
+			map { raw true value false constraint prog_type
+				condition { raw "4" value true }
+			}
+		}
+		dp 103 string prog_type {
+			hidden
+		}
+	}
+	entity text {
+		name "Program 7"
+		category config
+		hidden
+		icon "mdi:calendar-range"
+		dp 110 base64 value {
+			optional
+		}
+		dp 102 boolean available {
+			map { raw true value false constraint prog_type
+				condition { raw "4" value true }
+			}
+		}
+		dp 103 string prog_type {
+			hidden
+		}
+	}
+	entity sensor {
+		name "Weekly history"
+		category diagnostic
+		hidden
+		dp 116 base64 sensor {
+			optional
+		}
+		dp 112 base64 set_temp {
+			optional
+		}
+		dp 120 base64 power {
+			optional
+		}
+	}
+	entity sensor {
+		name "Monthly history"
+		category diagnostic
+		hidden
+		dp 117 base64 sensor {
+			optional
+		}
+		dp 113 base64 set_temp {
+			optional
+		}
+		dp 121 base64 power {
+			optional
+		}
+	}
+	entity sensor {
+		name "Yearly history"
+		category diagnostic
+		hidden
+		dp 118 base64 sensor {
+			optional
+		}
+		dp 114 base64 set_temp {
+			optional
+		}
+		dp 122 base64 power {
+			optional
+		}
+	}
+	entity sensor {
+		name "Daily history"
+		category diagnostic
+		hidden
+		dp 115 base64 sensor {
+			optional
+		}
+		dp 123 base64 set_temp {
+			optional
+		}
+		dp 119 base64 power {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 124 base64 value {
+			optional
+		}
+		dp 129 string number
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 125 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name Pairing
+		class enum
+		category diagnostic
+		hidden
+		icon "mdi:handshake"
+		dp 126 string sensor {
+			map { raw "0" value "Pairing..." }
+			map { raw "1" value "Paired" }
+			map { raw "2" value "Pairing failed" }
+			map { raw "3" value "Unpaired" }
+		}
+	}
+	entity button {
+		name Pair
+		category config
+		hidden
+		dp 126 string button {
+			map { raw "0" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name Unpair
+		category config
+		hidden
+		dp 126 string button {
+			map { raw "3" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Set temperature"
+		class temperature
+		hidden
+		icon "mdi:account-voice"
+		dp 127 integer value {
+			unit C
+			range 5 35
+		}
+	}
+	entity sensor {
+		class temperature
+		hidden
+		dp 128 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

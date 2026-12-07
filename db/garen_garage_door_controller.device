@@ -1,0 +1,39 @@
+# garen_garage_door_controller: seatuya-device(5)
+model garen_garage_door_controller {
+	name "Garage door"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:01f2f53e38622e09ddf7e12661cdf03e507ba790da9982676d9b3d1367515453"
+	product y07fcukpjhg0yj5g {
+		manufacturer Garen
+	}
+	entity button {
+		name Open
+		icon "mdi:garage-open"
+		dp 101 boolean button
+	}
+	entity button {
+		name Stop
+		icon "mdi:stop"
+		dp 102 boolean button
+	}
+	entity button {
+		name Close
+		icon "mdi:garage"
+		dp 103 boolean button
+	}
+	entity lock {
+		category config
+		dp 106 boolean lock
+	}
+	entity select {
+		name "Auto-close timer"
+		category config
+		translation timer
+		dp 109 string option {
+			map { raw "OFF" value "cancel" }
+			map { raw "5s" value "5s" }
+			map { raw "20s" value "20s" }
+			map { raw "60s" value "1m" }
+		}
+	}
+}

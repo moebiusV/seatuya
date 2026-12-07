@@ -1,0 +1,189 @@
+# airrobo_p20_vacuum: seatuya-device(5)
+model airrobo_p20_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d9ecdbcd9e1b15737fc1f34f79edc4d3235b4a314b3381aa16fffea144d4b265"
+	product fptshnsx98tak0zo {
+		manufacturer Airrobo
+		model P20
+	}
+	entity vacuum {
+		dp 2 boolean activate {
+			optional
+		}
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "smart" value "smart" }
+			map { raw "wall_follow" value "wall_follow" }
+			map { raw "spiral" value "clean_spot" }
+			map { raw "partial_bow" value "partial_bow" }
+			map { raw "chargego" value "return_to_base" }
+		}
+		dp 4 string direction_control {
+			map { raw "forward" value "forward" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "idle" }
+			map { raw "smart_clean" value "auto" }
+			map { raw "wall_clean" value "edge" }
+			map { raw "spot_clean" value "spot" }
+			map { raw "mop_clean" value "mopping" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "docked" }
+			map { raw "paused" value "paused" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "sleep" value "idle" }
+		}
+		dp 13 boolean locate {
+			optional
+		}
+		dp 14 string fan_speed {
+			map { raw "gentle" value "Silent" }
+			map { raw "normal" value "Normal" }
+			map { raw "strong" value "Strong" }
+		}
+		dp 18 bitfield error {
+			optional
+			hidden
+		}
+		dp 104 string serial_number
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Edge brush life"
+		category diagnostic
+		icon "mdi:arrow-expand-all"
+		dp 7 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Roll brush life"
+		category diagnostic
+		icon "mdi:tire"
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 9 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity button {
+		name "Reset edge brush"
+		class restart
+		category config
+		dp 10 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset roll brush"
+		class restart
+		category config
+		dp 11 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset filter"
+		class restart
+		category config
+		dp 12 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit m2
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 28 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code {
+			optional
+		}
+		dp 18 bitfield description {
+			optional
+			map { raw 0 value "OK" }
+			map { raw 1 value "Edge sweep" }
+			map { raw 2 value "Middle sweep" }
+			map { raw 4 value "Left wheel" }
+			map { raw 8 value "Right wheel" }
+			map { raw 16 value "Dustbin Removed" }
+			map { raw 32 value "Land check" }
+			map { raw 64 value "Collision" }
+			map { raw 128 value "Power low" }
+			map { raw 256 value "Raise up" }
+			map { raw 512 value "Safe place" }
+			map { raw 1024 value "Can't go through" }
+			map { raw 2048 value "Fan error" }
+			map { raw 4096 value "Power lowsp" }
+			map { raw 8192 value "Middle sweep stop" }
+			map { raw 16384 value "Charging error" }
+			map { raw 32768 value "Charging no contact" }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 29 string option {
+			map { raw "english" value "english" }
+			map { raw "german" value "german" }
+			map { raw "french" value "french" }
+			map { raw "russian" value "russian" }
+			map { raw "spanish" value "spanish" }
+			map { raw "italian" value "italian" }
+		}
+	}
+	entity switch {
+		name "Quick clean"
+		category config
+		dp 101 string switch {
+			map { raw "careful_clean" value false }
+			map { raw "speed_clean" value true }
+		}
+	}
+}

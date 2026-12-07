@@ -1,0 +1,90 @@
+# smart_p01_socket: seatuya-device(5)
+model smart_p01_socket {
+	name Smartplug
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ea4285261a5e6cbc6edb7e022da28f71eda855139dd4e7f71e469b152efab965"
+	product ocazi2dacnofqidn {
+		model P01
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+		dp 20 integer add_ele {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86399
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 21 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 22 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 23 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 29 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 29 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "memory" }
+			map { raw null invalid }
+		}
+	}
+	entity text {
+		name "Random schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 42 base64 value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 43 base64 value {
+			optional
+		}
+	}
+}

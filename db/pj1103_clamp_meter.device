@@ -1,0 +1,102 @@
+# pj1103_clamp_meter: seatuya-device(5)
+model pj1103_clamp_meter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4edfddc7afa34be36fdb07da1a25675d3125fa1f287ece8ed07c612f0e9e917a"
+	product djfep9s6s3b2qk89 {
+		model "PJ-1103 clamp"
+	}
+	entity sensor {
+		class power
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 24 integer calibration {
+			optional
+		}
+		dp 21 bitfield test {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+	entity number {
+		name "Maximum reactive power"
+		class power_factor
+		category config
+		dp 51 integer value {
+			unit "%"
+			optional
+			range 10 100
+			map { raw null invalid }
+		}
+	}
+	entity number {
+		name "Maximum effective power"
+		class power
+		category config
+		dp 52 integer value {
+			unit W
+			optional
+			range 0 150000
+			map { raw null invalid }
+			map { scale 10 step 100 }
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { raw null }
+			map { scale 1000 }
+		}
+		dp 25 integer calibration {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			optional
+			no-persist
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code {
+			optional
+		}
+	}
+}

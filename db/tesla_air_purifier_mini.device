@@ -1,0 +1,46 @@
+# tesla_air_purifier_mini: seatuya-device(5)
+model tesla_air_purifier_mini {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:745fc265004195f2af25f2603374716b62eefe0496f572d3317955b63a5c8d79"
+	product sgodozglgymucvq2 {
+		manufacturer "Tesla Smart"
+		model Mini
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "sleep" value "sleep" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity light {
+		category config
+		dp 8 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+		}
+	}
+}

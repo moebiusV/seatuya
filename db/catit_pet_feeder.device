@@ -1,0 +1,26 @@
+# catit_pet_feeder: seatuya-device(5)
+model catit_pet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b31fcae1a2d2342edb774c4c77179b99690b8c1ec5d8b2e0bef960167d97acca"
+	entity number {
+		translation manual_feed
+		dp 14 integer value {
+			range 1 12
+		}
+		dp 104 string meal_plan
+		dp 102 boolean unknown_102
+	}
+	entity sensor {
+		name "Feed report"
+		category diagnostic
+		icon "mdi:paw"
+		dp 101 integer sensor
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 103 boolean button
+	}
+}

@@ -1,0 +1,310 @@
+# elko_cfmtb_thermostat: seatuya-device(5)
+model elko_cfmtb_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dd9e99746abfe8c6e5bfc48be7d12ad6b9daa4412c55edf60e9de434424bdb97"
+	product fy012zc3l51doakx {
+		manufacturer ELKO
+		model EKO07262
+	}
+	entity climate {
+		translation thermostat
+		dp 116 boolean hvac_mode {
+			map { raw true value "off" }
+			map { raw false value "heat" constraint mode_control available not_connected
+				condition { raw "ActiveHeat" value "heat" available connected }
+				condition { raw "ActiveCool" value "cool" available connected }
+			}
+		}
+		dp 121 string mode {
+			hidden
+		}
+		dp 139 string mode_control
+		dp 139 string not_connected {
+			map { raw "NotConnected" value true }
+			map { value false }
+		}
+		dp 139 string connected {
+			map { raw "NotConnected" value false }
+			map { value true }
+		}
+		dp 152 boolean hvac_action {
+			map { raw true value "heating" constraint mode
+				condition { raw "Cool" value "cooling" }
+			}
+			map { raw false value "idle" }
+		}
+		dp 107 integer temperature {
+			unit C
+			range 0 4000
+			map { scale 100 step 10 }
+		}
+		dp 104 integer current_temperature {
+			unit C
+			map { scale 100 constraint device_preset
+				condition { raw [7 8] redirect floor_temperature }
+			}
+		}
+		dp 118 integer device_preset
+		dp 105 integer floor_temperature {
+			unit C
+			map { scale 100 }
+		}
+		dp 140 string preset_mode {
+			map { raw "Manual" value "manual" }
+			map { raw "Schedule" value "program" }
+			map { raw "Override" value "temp_override" }
+			map { raw "Off" value "none" }
+		}
+		dp 101 string firmware_version
+		dp 102 string hardware_version
+		dp 145 string product_info
+	}
+	entity number {
+		name "Power rating"
+		class power
+		category config
+		dp 103 integer value {
+			unit W
+			range 0 3600
+			map { step 100 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 131 boolean lock
+	}
+	entity number {
+		name "Active screen brightness"
+		category config
+		icon "mdi:brightness-6"
+		dp 132 integer value {
+			unit "%"
+			range 10 100
+		}
+	}
+	entity number {
+		name "Standby screen brightness"
+		category config
+		icon "mdi:brightness-4"
+		dp 133 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity sensor {
+		name "External sensor type"
+		class enum
+		category diagnostic
+		icon "mdi:thermometer-probe"
+		dp 129 string sensor {
+			map { raw "Not_Fitted" value "Not Fitted" }
+			map { raw "2K" value "2K Ohm" }
+			map { raw "10K" value "10K Ohm" }
+			map { raw "12K" value "12K Ohm" }
+			map { raw "15K" value "15K Ohm" }
+			map { raw "33K" value "33K Ohm" }
+			map { raw "47K" value "47K Ohm" }
+		}
+	}
+	entity sensor {
+		name "Device type"
+		class enum
+		category diagnostic
+		icon "mdi:cog"
+		dp 118 integer sensor {
+			map { raw 1 value "Heat Pump/Oil Boiler" }
+			map { raw 2 value "Hydronic Radiator/Gas Boiler" }
+			map { raw 3 value "Hydronic Underfloor" }
+			map { raw 4 value "Electrical Radiator" }
+			map { raw 5 value "Electrical Underfloor (Without floor limits)" }
+			map { raw 6 value "Electrical Underfloor (With floor limits)" }
+			map { raw 7 value "Hydronic Underfloor" }
+			map { raw 8 value "Electrical Underfloor" }
+			map { raw 9 value "Regulator Mode (output displayed is based on percentage)" }
+		}
+	}
+	entity sensor {
+		name "Floor temperature"
+		hidden unavailable
+		dp 105 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+		dp 129 string available {
+			map { raw "Not_Fitted" value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		translation ambient_temperature
+		dp 104 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 150 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		class energy
+		dp 151 integer sensor {
+			unit Wh
+			class total_increasing
+		}
+	}
+	entity datetime {
+		name "Override end"
+		category config
+		dp 108 integer second {
+			range 0 2147483647
+			map { target-range 946684800 3094168447 }
+		}
+	}
+	entity number {
+		name "Heating temperature"
+		class temperature
+		category config
+		dp 109 integer value {
+			unit C
+			range 0 4000
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Cooling temperature"
+		class temperature
+		category config
+		dp 110 integer value {
+			unit C
+			range 0 4000
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Away heating reduction"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-minus"
+		dp 111 integer value {
+			unit C
+			range 0 1000
+			map { scale 100 step 50 }
+		}
+	}
+	entity number {
+		name "Away cooling reduction"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 112 integer value {
+			unit C
+			range 0 1000
+			map { scale 100 step 50 }
+		}
+	}
+	entity number {
+		name "Away minimum temperature"
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 113 integer value {
+			unit C
+			range 0 4000
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Away maximum temperature"
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 114 integer value {
+			unit C
+			range 0 4000
+			map { scale 100 step 10 }
+		}
+	}
+	entity switch {
+		name Away
+		category config
+		icon "mdi:home-export-outline"
+		dp 115 boolean switch
+	}
+	entity switch {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 117 boolean switch
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 122 string sensor {
+			map { raw "Occupied" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class window
+		dp 123 string sensor {
+			map { raw "Open" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Room temperature calibration"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-check"
+		dp 128 integer value {
+			unit C
+			range -900 900
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "External temperature calibration"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-check"
+		dp 130 integer value {
+			unit C
+			range -900 900
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Screen timeout"
+		class duration
+		category config
+		icon "mdi:television-ambient-light"
+		dp 134 integer value {
+			unit s
+			range 5 3600
+		}
+		dp 134 integer available {
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Screen timeout"
+		category config
+		icon "mdi:television-ambient-light"
+		dp 134 integer switch {
+			map { raw 65535 value false }
+			map { raw 3600 value true }
+			map { value true hidden }
+		}
+	}
+	entity switch {
+		name "Regulator mode"
+		category config
+		dp 146 boolean switch
+	}
+}

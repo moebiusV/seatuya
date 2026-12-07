@@ -1,0 +1,137 @@
+# clofte_duo_400_humidifier: seatuya-device(5)
+model clofte_duo_400_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fb847a017dbc4feb1c2d5026b72d49591771a4318c8be23ec904756d00ad87a7"
+	product aa8iuikeenvbsznx {
+		manufacturer Clofte
+		model "Duo 400"
+		model-id T3-CLOFTE
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 111 integer speed {
+			range 0 4
+		}
+	}
+	entity humidifier {
+		dp 102 boolean switch
+		dp 103 integer current_humidity
+		dp 106 string humidity {
+			map { raw "40" value 40 }
+			map { raw "50" value 50 }
+			map { raw "60" value 60 }
+			map { raw "null" value null hidden }
+		}
+		dp 110 boolean mode {
+			map { raw false value "normal" }
+			map { raw true value "auto" }
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 101 boolean switch
+	}
+	entity switch {
+		translation sound
+		dp 116 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity switch {
+		name Drying
+		dp 105 boolean switch
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation water_level
+		dp 108 string sensor {
+			map { raw "low" value "low" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 16 integer sensor {
+			unit "%"
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity event {
+		translation alarm
+		dp 104 string event {
+			optional
+			map { raw "mon_err" value "Monitoring fault" }
+			map { raw "door_open" value "Door open" }
+			map { raw "ht_sensor_err" value "Temperature sensor fault" }
+			map { raw "pm25_sensor_err" value "Air quality sensor fault" }
+			map { raw "water_sensor_err" value "Water sensor fault" }
+			map { raw "water_high" value "Tank overflow" }
+			map { raw "water_low" value "Tank empty" }
+			map { raw "no_bucket" value "Tank removed" }
+			map { raw "filter_alert" value "Filter change due" }
+			map { raw "show_off_app" value "Demo mode" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 112 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		category config
+		translation timer
+		dp 113 integer value {
+			unit h
+			range 0 8
+		}
+	}
+	entity select {
+		name "Auto level"
+		category config
+		translation mopping
+		icon "mdi:fan-auto"
+		dp 114 string option {
+			map { raw "A0" value "off" }
+			map { raw "A1" value "low" }
+			map { raw "A2" value "medium" }
+			map { raw "A3" value "high" }
+			map { raw "A4" value "very_high" }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 115 boolean switch
+	}
+}

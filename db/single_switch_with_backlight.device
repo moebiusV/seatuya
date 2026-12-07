@@ -1,0 +1,43 @@
+# single_switch_with_backlight: seatuya-device(5)
+model single_switch_with_backlight {
+	name "Single switch with backlight"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e2dddca21a05a6c4bedba1c0df35c9e9f0b5a7736db18c3d74c5769bfc9aae4f"
+	product gbdzignerqxddcuj
+	product sr1zcserapldtkll {
+		manufacturer Tesla
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "last" value "memory" }
+			map { raw "power_on" value "on" }
+			map { raw "power_off" value "off" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 15 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 16 boolean switch
+	}
+}

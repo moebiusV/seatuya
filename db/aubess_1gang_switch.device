@@ -1,0 +1,159 @@
+# aubess_1gang_switch: seatuya-device(5)
+model aubess_1gang_switch {
+	name "Energy monitor switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:14dcf0ae75dc5abd61e03711b4436bba7c832ed6707e50a8ade7574301f2d7e8"
+	product labfkgzm2ikdcpdp {
+		manufacturer Aubess
+		model "Smart Switch/EM"
+	}
+	product m4jtkjc43ltrilru {
+		model "T34 Smart Plug+"
+	}
+	product keyjnuy4s3kre7m7 {
+		model "T34 Smart Plug+"
+	}
+	product jqo111f6ahvas3tr {
+		model "Mini on/off controller"
+	}
+	product apwf3sfwz51xuvht {
+		manufacturer Moes
+		model WM-104-M
+	}
+	entity switch {
+		dp 1 boolean switch
+		dp 24 integer test_bit {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86399
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			optional
+			map { raw "0" value "off" available numeric_values }
+			map { raw "1" value "on" available numeric_values }
+			map { raw "2" value "memory" available numeric_values }
+			map { raw "off" value "off" available word_values }
+			map { raw "on" value "on" available word_values }
+			map { raw "memory" value "memory" available word_values }
+		}
+		dp 38 string numeric_values {
+			optional
+			map { raw "0" value true }
+			map { raw "1" value true }
+			map { raw "2" value true }
+			map { value false }
+		}
+		dp 38 string word_values {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value false }
+			map { raw "2" value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 20 integer sensor {
+			unit Wh
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 21 integer sensor {
+			unit mA
+			class measurement
+			optional
+			force
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 22 integer sensor {
+			unit W
+			class measurement
+			optional
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 23 integer sensor {
+			unit V
+			class measurement
+			optional
+			force
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 29 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 29 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		name "Switch type"
+		category config
+		icon "mdi:toggle-switch"
+		dp 47 string option {
+			optional
+			map { raw "sync" value "Synchronized switch" }
+			map { raw "flip" value "Toggle switch" }
+			map { raw "button" value "Momentary button" }
+		}
+		dp 47 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		name "Random schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 42 string value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 43 string value {
+			optional
+		}
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 44 base64 value {
+			optional
+		}
+	}
+}

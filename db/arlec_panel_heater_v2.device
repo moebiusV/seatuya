@@ -1,0 +1,61 @@
+# arlec_panel_heater_v2: seatuya-device(5)
+model arlec_panel_heater_v2 {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7e84aaf0b44034b110926b1960253bcd5fc3d3184af1313355d470c02b4375d6"
+	product zf4japp0z9hihzsz {
+		manufacturer Arlec
+		model PEH225HA
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 50
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			optional
+			map { constraint preset_mode
+				condition { raw ["ECO" "Comfort" "Antifrost"]
+					map { raw "ECO" value "eco" }
+					map { raw "Comfort" value "comfort" }
+					map { raw "Antifrost" value "away" }
+				}
+				condition { raw ["low" "high" "af"]
+					map { raw "low" value "eco" }
+					map { raw "high" value "comfort" }
+					map { raw "af" value "away" }
+				}
+				condition { raw null
+					map { raw "ECO" value "eco" }
+					map { raw "Comfort" value "comfort" }
+					map { raw "Antifrost" value "away" }
+				}
+			}
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+}

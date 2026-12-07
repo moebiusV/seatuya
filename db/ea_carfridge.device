@@ -1,0 +1,134 @@
+# ea_carfridge: seatuya-device(5)
+model ea_carfridge {
+	name "Car fridge"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:199d3da1caf1064f5d694bf502485619407bb45c1a4cfc92ed25e4359960720e"
+	product iyqhndov8rdzqrlq {
+		manufacturer EA
+		model "Dual zone car fridge"
+	}
+	entity switch {
+		dp 101 boolean switch
+	}
+	entity climate {
+		name "Zone A"
+		icon "mdi:fridge-top"
+		dp 105 string temperature_unit {
+			map { raw "F" value "F" }
+			map { value "C" }
+		}
+		dp 110 boolean hvac_mode {
+			map { raw true value "cool" }
+			map { raw false value "off" }
+		}
+		dp 112 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "F" redirect current_temperature_f }
+			}
+		}
+		dp 114 integer temperature {
+			range -20 20
+			map { constraint temperature_unit
+				condition { raw "F" redirect temperature_f range -4 68 }
+			}
+		}
+		dp 117 integer current_temperature_f {
+			hidden
+		}
+		dp 119 integer temperature_f {
+			hidden
+			range -4 68
+		}
+	}
+	entity climate {
+		name "Zone B"
+		icon "mdi:fridge-bottom"
+		dp 105 string temperature_unit {
+			map { raw "F" value "F" }
+			map { value "C" }
+		}
+		dp 111 boolean hvac_mode {
+			map { raw true value "cool" }
+			map { raw false value "off" }
+		}
+		dp 113 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "F" redirect current_temperature_f }
+			}
+		}
+		dp 115 integer temperature {
+			range -20 20
+			map { constraint temperature_unit
+				condition { raw "F" redirect temperature_f range -4 68 }
+			}
+		}
+		dp 118 integer current_temperature_f {
+			hidden
+		}
+		dp 120 integer temperature_f {
+			hidden
+			range -4 68
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 102 boolean lock
+	}
+	entity select {
+		translation mode
+		icon "mdi:snowflake"
+		dp 103 string option {
+			map { raw "ECO" value "Eco" }
+			map { raw "MAX" value "Max" }
+		}
+	}
+	entity select {
+		name "Battery protection"
+		category config
+		translation mode
+		icon "mdi:car-battery"
+		dp 104 string option {
+			map { raw "L" value "low" }
+			map { raw "M" value "medium" }
+			map { raw "H" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 105 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 106 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 106 bitfield fault_code {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 122 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 123 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+}

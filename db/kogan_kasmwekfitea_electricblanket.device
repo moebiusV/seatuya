@@ -1,0 +1,94 @@
+# kogan_kasmwekfitea_electricblanket: seatuya-device(5)
+model kogan_kasmwekfitea_electricblanket {
+	name "Electric fitted blanket"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:31ce12d509550b593cfe71dd306a279f687deabf2525f743c7c0c2b3447e8e79"
+	product veafgxwmhwd5iakw {
+		manufacturer Kogan
+		model KASMWEKFITEA
+	}
+	entity switch {
+		icon "mdi:bed"
+		dp 1 boolean switch
+	}
+	entity select {
+		name "Body heat level"
+		category config
+		icon "mdi:thermometer"
+		dp 2 string option {
+			map { raw "level_1" value "Level 0" }
+			map { raw "level_2" value "Level 1" }
+			map { raw "level_3" value "Level 2" }
+			map { raw "level_4" value "Level 3" }
+			map { raw "level_5" value "Level 4" }
+			map { raw "level_6" value "Level 5" }
+			map { raw "level_7" value "Level 6" }
+		}
+	}
+	entity select {
+		name "Feet heat level"
+		category config
+		icon "mdi:thermometer"
+		dp 14 string option {
+			map { raw "level_1" value "Level 0" }
+			map { raw "level_2" value "Level 1" }
+			map { raw "level_3" value "Level 2" }
+			map { raw "level_4" value "Level 3" }
+			map { raw "level_5" value "Level 4" }
+			map { raw "level_6" value "Level 5" }
+			map { raw "level_7" value "Level 6" }
+		}
+	}
+	entity select {
+		name "Body timer"
+		category config
+		translation timer
+		dp 16 string option {
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity select {
+		name "Feet timer"
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		name "Body remaining time"
+		class duration
+		dp 18 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Feet remaining time"
+		class duration
+		dp 19 integer sensor {
+			unit s
+		}
+	}
+}

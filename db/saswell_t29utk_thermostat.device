@@ -1,0 +1,86 @@
+# saswell_t29utk_thermostat: seatuya-device(5)
+model saswell_t29utk_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:085bf6c9e753873082d759a98bea1364a1f1206875381f101f75f8b20eebfb54"
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean power
+		dp 2 integer temperature {
+			range 50 350
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "f" step 10 range 410 950 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string hvac_mode {
+			map { raw "cold" value "cool" constraint configuration icon "mdi:thermometer-minus"
+				condition { raw "2" invalid }
+			}
+			map { raw "hot" value "heat" constraint configuration icon "mdi:thermometer-plus"
+				condition { raw "1" invalid }
+			}
+			map { raw "off" value "off" icon "mdi:thermometer-off" }
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "on" value "on" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 101 boolean preset_mode {
+			map { raw true value "away" }
+			map { raw false constraint program
+				condition { raw true value "program" }
+				condition { raw false value "manual" }
+			}
+		}
+		dp 102 boolean program {
+			hidden
+		}
+		dp 103 string hvac_action {
+			map { raw "cold" constraint power
+				condition { raw false value "off" }
+				condition { raw true value "cooling" }
+			}
+			map { raw "hot" constraint power
+				condition { raw false value "off" }
+				condition { raw true value "heating" }
+			}
+		}
+		dp 112 string configuration {
+			map { raw "1" value "cooling" }
+			map { raw "2" value "heating" }
+			map { raw "3" value "heat/cool" }
+			map { raw "5" value "heatpump" }
+		}
+		dp 113 integer unknown_113
+		dp 114 integer temperature_c
+		dp 115 integer current_temperature_c
+		dp 116 integer temperature_f
+		dp 117 integer current_temperature_f
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity select {
+		name Configuration
+		category config
+		icon "mdi:tune"
+		dp 112 string option {
+			map { raw "1" value "cooling" }
+			map { raw "2" value "heating" }
+			map { raw "3" value "heat/cool" }
+			map { raw "5" value "heatpump" }
+		}
+	}
+}

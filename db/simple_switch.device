@@ -1,0 +1,9 @@
+# simple_switch: seatuya-device(5)
+model simple_switch {
+	name "Simple switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1cc0309b0cabdd939c173bad25ecd7c347049e75d2e24733533899addc6eb133"
+	entity switch {
+		dp 1 boolean switch
+	}
+}

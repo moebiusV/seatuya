@@ -1,0 +1,211 @@
+# fiesta_dk1g_kettle: seatuya-device(5)
+model fiesta_dk1g_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bef9cb9dfed3d64389490da2f472467db143ea9651ceff11650ccb49567f5486"
+	entity button {
+		name Start
+		icon "mdi:play"
+		dp 1 boolean button {
+			optional
+		}
+	}
+	entity water_heater {
+		translation kettle
+		dp 2 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect cur_temp_f }
+			}
+		}
+		dp 3 integer cur_temp_f {
+			optional
+		}
+		dp 8 integer temperature {
+			range 0 100
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 32 212 }
+			}
+		}
+		dp 9 integer temp_set_f {
+			optional
+			hidden
+			range 32 212
+		}
+		dp 12 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "V" }
+		}
+	}
+	entity select {
+		name "Quick temperature"
+		category config
+		icon "mdi:thermometer"
+		dp 4 string option {
+			map { raw "45" value "45" }
+			map { raw "60" value "60" }
+			map { raw "85" value "85" }
+			map { raw "90" value "90" }
+			map { raw "100" value "100" }
+		}
+		dp 5 string fahrenheit {
+			optional
+		}
+	}
+	entity select {
+		name "Quick boil temperature"
+		category config
+		icon "mdi:thermometer"
+		dp 6 string option {
+			map { raw "45" value "45" }
+			map { raw "60" value "60" }
+			map { raw "85" value "85" }
+			map { raw "90" value "90" }
+			map { raw "100" value "100" }
+		}
+		dp 7 string fahrenheit {
+			optional
+		}
+	}
+	entity number {
+		name "Boil temperature"
+		category config
+		icon "mdi:thermometer"
+		dp 10 integer value {
+			optional
+			range 0 100
+			map { constraint unit
+				condition { raw "f" redirect boil_temp_f range 32 212 }
+			}
+		}
+		dp 11 integer boil_temp_f {
+			optional
+			range 32 212
+		}
+		dp 12 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 12 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name "Keep warm"
+		icon "mdi:kettle"
+		dp 13 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Keep warm time"
+		class duration
+		category config
+		icon "mdi:kettle"
+		dp 14 integer value {
+			unit min
+			range 0 360
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 15 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "warm" value "keeping_warm" }
+			map { raw "heating_temp" value "done" }
+			map { raw "boiling_temp" value "boiling" }
+			map { raw "reserve_1" value "Reserved" }
+			map { raw "reserve_2" value "Reserved" }
+			map { raw "reserve_3" value "Reserved" }
+		}
+	}
+	entity select {
+		translation kettle_mode
+		dp 16 string option {
+			map { raw "setting_quick" value "quick_heat" }
+			map { raw "boiling_quick" value "quick_boil" }
+			map { raw "temp_setting" value "heat" }
+			map { raw "temp_boiling" value "boil" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity time {
+		category config
+		translation timer
+		dp 20 integer minute {
+			optional
+			range 0 1439
+		}
+	}
+	entity switch {
+		name Dechlorination
+		category config
+		icon "mdi:chemical-weapon"
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 102 boolean switch {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+}

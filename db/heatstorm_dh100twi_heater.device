@@ -1,0 +1,156 @@
+# heatstorm_dh100twi_heater: seatuya-device(5)
+model heatstorm_dh100twi_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1cd8a695d9e20ec6988d13b5b88211e250d073ad18c7aa5c68ee196d04454e8e"
+	product noiczk9zcelajycz {
+		manufacturer Heatstorm
+		model DH100TWI-2003
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" constraint heating_sw
+				condition { raw "Fan" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			optional
+			range 4 37
+			map { constraint temperature_unit
+				condition { raw "f" redirect set_temp_f range 40 99 }
+			}
+		}
+		dp 3 integer current_temperature {
+			optional
+			map { constraint temperature_unit
+				condition { raw "f" redirect cur_temp_f }
+			}
+		}
+		dp 4 string preset_mode {
+			map { raw "Auto" value "comfort" }
+			map { raw "Low" value "eco" }
+			map { raw "High" value "boost" }
+		}
+		dp 5 string fan_mode {
+			map { raw "Low" value "low" }
+			map { raw "Auto" value "auto" }
+			map { raw "High" value "high" }
+		}
+		dp 13 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 14 integer set_temp_f {
+			optional
+			hidden
+			range 40 99
+		}
+		dp 15 integer cur_temp_f {
+			optional
+			hidden
+		}
+		dp 101 string heating_sw
+		dp 106 integer current_humidity {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity light {
+		translation indicator
+		dp 10 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+		dp 21 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "Temp sensor fault" }
+			map { raw 2 value "Tilt over" }
+			map { raw 4 value "Over-voltage" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 13 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 103 boolean switch
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 104 integer value {
+			optional
+			range -5 5
+			map { constraint unit
+				condition { raw "f" redirect calib_f range -9 9 }
+			}
+		}
+		dp 102 integer calib_f {
+			optional
+			hidden
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		name Thermometer
+		category config
+		icon "mdi:thermometer"
+		dp 105 string option {
+			map { raw "Internal" value "Internal" }
+			map { raw "External" value "External" }
+		}
+		dp 107 string external_thermometer_status
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			class measurement
+			optional
+			map { constraint unit
+				condition { raw "F" redirect temp_external_f }
+			}
+		}
+		dp 109 string unit {
+			optional
+			map { raw null value "C" }
+		}
+		dp 110 integer temp_external_f {
+			optional
+		}
+	}
+}

@@ -1,0 +1,200 @@
+# yinmik_waterquality_tester: seatuya-device(5)
+model yinmik_waterquality_tester {
+	name "Water quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:51b6ee5d50cc962ec2d7ac7ff87c9c75eb7428a84615253c7c91312da83ed186"
+	product u5xgcpcngk3pfxb4 {
+		manufacturer Yinmik
+		model WF-3188
+	}
+	entity sensor {
+		class temperature
+		icon "mdi:pool-thermometer"
+		dp 2 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Total dissolved solids"
+		icon "mdi:water-opacity"
+		dp 1 integer sensor {
+			unit ppm
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 7 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+	entity sensor {
+		name pH
+		icon "mdi:ph"
+		dp 10 integer sensor {
+			class measurement
+			optional
+			map { scale 100 }
+			map { raw 1500 value null }
+		}
+	}
+	entity sensor {
+		name "Electrical conductivity"
+		icon "mdi:omega"
+		dp 11 integer sensor {
+			unit "mS/cm"
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Oxidation reduction potential"
+		icon "mdi:virus-off"
+		dp 12 integer sensor {
+			unit mV
+			class measurement
+		}
+	}
+	entity select {
+		name "pH buffer standard"
+		category config
+		icon "mdi:ph"
+		dp 101 string option {
+			map { raw "AsiaStandard" value "Asia" }
+			map { raw "EUStandard" value "EU" }
+		}
+	}
+	entity switch {
+		name "Hold reading"
+		category config
+		dp 102 boolean switch {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 103 boolean switch
+	}
+	entity switch {
+		name "EC temperature compensation"
+		category config
+		icon "mdi:thermometer-check"
+		dp 104 boolean switch
+	}
+	entity number {
+		name "EC temperature factor"
+		category config
+		icon "mdi:thermometer-check"
+		dp 105 integer value {
+			unit "%/℃"
+			optional
+			range 0 30
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Warning buzzer"
+		category config
+		icon "mdi:bullhorn"
+		dp 106 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Maximum pH"
+		category config
+		icon "mdi:ph"
+		dp 107 integer value {
+			range 0 1400
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Minimum pH"
+		category config
+		icon "mdi:ph"
+		dp 108 integer value {
+			range 0 1400
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Maximum EC"
+		category config
+		icon "mdi:omega"
+		dp 109 integer value {
+			unit "mS/cm"
+			range 0 200000
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Minimum EC"
+		category config
+		icon "mdi:omega"
+		dp 110 integer value {
+			unit "mS/cm"
+			range 0 200000
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Maximum ORP"
+		category config
+		icon "mdi:virus-off"
+		dp 111 integer value {
+			unit mV
+			range -1200 1200
+		}
+	}
+	entity number {
+		name "Minimum ORP"
+		category config
+		icon "mdi:virus-off"
+		dp 112 integer value {
+			unit mV
+			range -1200 1200
+		}
+	}
+	entity sensor {
+		name CF
+		category diagnostic
+		dp 113 integer sensor {
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 114 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		name "Maximum humidity"
+		class humidity
+		category config
+		dp 115 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity number {
+		name "Minimum humidity"
+		class humidity
+		category config
+		dp 116 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+}

@@ -1,0 +1,43 @@
+# kogan_kawfhtp_heater: seatuya-device(5)
+model kogan_kawfhtp_heater {
+	name "Panel heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f32bd98d7837e74fab7351339782d4e44d3e2d9f99274a57260e5663fbdd7b16"
+	product ynjanlglr4qa6dxf {
+		manufacturer "Kogan / Goldair"
+		model "Glass panel heater"
+		model-id "NPH-2000G-WIFI / GPCV340"
+	}
+	product n72zzd550zyw8qte {
+		manufacturer Cecotec
+		model "Ready Warm 6750 Crystal Connection"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 3 integer temperature {
+			unit C
+			range 5 35
+		}
+		dp 4 integer current_temperature
+		dp 7 string preset_mode {
+			map { raw "Low" value "eco" }
+			map { raw "High" value "boost" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 2 boolean lock
+	}
+	entity time {
+		category config
+		translation timer
+		dp 5 integer minute {
+			range 0 1440
+		}
+	}
+}

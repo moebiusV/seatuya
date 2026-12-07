@@ -1,0 +1,40 @@
+# ble_tcs024b_smart_plant_moisture: seatuya-device(5)
+model ble_tcs024b_smart_plant_moisture {
+	name "Soil moisture sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:948547087becca88a34197f27943eb9162fba5e8d65e306a87bd7653e8f50099"
+	product j5mynqs3 {
+		model TCS024B
+	}
+	entity sensor {
+		class moisture
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			class measurement
+		}
+		dp 9 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 4 integer sensor {
+			unit "%"
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

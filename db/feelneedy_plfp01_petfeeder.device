@@ -1,0 +1,477 @@
+# feelneedy_plfp01_petfeeder: seatuya-device(5)
+model feelneedy_plfp01_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4a8a09179e80cc89ed1682ca0bd4843c5e8f969e8faa99be3f7e1b0195a9f5c1"
+	product arkhavgf1j2q9mm3 {
+		manufacturer FeelNeedy
+		model P-LFP01
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Camera privacy"
+		icon "mdi:incognito"
+		dp 105 boolean switch
+		dp 117 integer sd_format_state
+		dp 240 string status
+		dp 243 string info
+		dp 248 string storage
+	}
+	entity camera {
+		deprecated "switch_camera_privacy, switch_motion_detection"
+		dp 105 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 134 boolean motion_enable
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity event {
+		name Camera
+		icon "mdi:image-multiple"
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "snapshot" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity button {
+		name "PTZ stop"
+		category config
+		icon "mdi:stop-circle"
+		dp 116 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "PTZ up"
+		category config
+		icon "mdi:camera-control"
+		dp 119 string button {
+			optional
+			map { raw "0" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ up-right"
+		category config
+		icon "mdi:camera-control"
+		dp 119 string button {
+			optional
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right"
+		category config
+		icon "mdi:camera-control"
+		dp 119 string button {
+			optional
+			map { raw "2" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ down-right"
+		category config
+		icon "mdi:camera-control"
+		dp 119 string button {
+			optional
+			map { raw "3" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ down"
+		category config
+		icon "mdi:camera-control"
+		dp 119 string button {
+			optional
+			map { raw "4" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ down-left"
+		category config
+		icon "mdi:camera-control"
+		dp 119 string button {
+			optional
+			map { raw "5" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left"
+		category config
+		icon "mdi:camera-control"
+		dp 119 string button {
+			optional
+			map { raw "6" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ up-left"
+		category config
+		icon "mdi:camera-control"
+		dp 119 string button {
+			optional
+			map { raw "7" value true }
+			map { value false }
+		}
+	}
+	entity siren {
+		name Alarm
+		dp 125 string tone {
+			optional
+			map { raw "item_1" value "Tone 1" }
+			map { raw "item_2" value "Tone 2" }
+			map { raw "item_3" value "Tone 3" }
+			map { raw "item_4" value "Tone 4" }
+			map { raw "item_5" value "Tone 5" }
+			map { raw "item_6" value "Tone 6" }
+			map { raw "item_7" value "Tone 7" }
+			map { raw "item_8" value "Tone 8" }
+			map { raw "item_9" value "Tone 9" }
+			map { raw "item_10" value "Tone 10" }
+		}
+		dp 160 integer volume_level {
+			range 0 100
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 149 boolean sensor {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity switch {
+		name "Motion tracking"
+		category config
+		icon "mdi:motion"
+		dp 161 boolean switch
+	}
+	entity button {
+		class restart
+		category config
+		dp 162 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Motion limit area"
+		category config
+		icon "mdi:picture-in-picture-bottom-right"
+		dp 168 boolean switch
+	}
+	entity text {
+		name "Motion area"
+		category config
+		hidden
+		icon "mdi:picture-in-picture-bottom-right"
+		dp 169 string value
+	}
+	entity switch {
+		name "Auto brightness"
+		category config
+		icon "mdi:television-ambient-light"
+		dp 171 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity text {
+		name "PTZ memory"
+		category config
+		hidden
+		icon "mdi:camera-control"
+		dp 178 string value {
+			optional
+		}
+	}
+	entity event {
+		translation alarm
+		dp 185 base64 event {
+			optional
+			map { raw null value null }
+			map { value "triggered" }
+		}
+		dp 185 utf16b64 message {
+			optional
+		}
+	}
+	entity event {
+		name Pet
+		icon "mdi:cat"
+		dp 187 boolean event {
+			optional
+			map { raw true value "detected" }
+			map { raw false value "gone" }
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 base64 event {
+			optional
+			map { raw null value null }
+			map { value "alert" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Food
+		category diagnostic
+		translation tank_empty
+		icon "mdi:food-drumstick"
+		dp 231 boolean sensor
+	}
+	entity event {
+		name Log
+		category diagnostic
+		dp 232 string event {
+			optional
+			map { raw null value null }
+			map { value "event" }
+		}
+		dp 232 string entry {
+			optional
+		}
+		dp 245 string description {
+			optional
+		}
+	}
+	entity text {
+		name "Call pet to play"
+		category config
+		hidden
+		icon "mdi:play-circle"
+		dp 233 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Camera schedule"
+		category config
+		hidden
+		icon "mdi:cctv"
+		dp 234 string value {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 235 boolean lock {
+			optional
+		}
+	}
+	entity text {
+		name "Do not disturb schedule"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 236 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Feed schedule"
+		category config
+		hidden
+		icon "mdi:food-drumstick"
+		dp 237 string value {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 238 string sensor {
+			unit "%"
+			class measurement
+			map { raw "0" value 100 }
+			map { raw "1" value 75 }
+			map { raw "2" value 50 }
+			map { raw "3" value 25 }
+			map { raw "4" value 0 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 239 string sensor {
+			map { raw "0" value false }
+			map { value true }
+		}
+		dp 239 string fault_code
+		dp 239 string description {
+			map { raw "0" value "ok" }
+			map { raw "1" value "blocked" }
+			map { raw "2" value "jammed" }
+		}
+	}
+	entity text {
+		name "PTZ caligration"
+		category config
+		hidden
+		icon "mdi:camera-control"
+		dp 241 string value {
+			optional
+		}
+	}
+	entity event {
+		name Video
+		dp 242 string event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 242 string details {
+			optional
+		}
+	}
+	entity text {
+		name "PTZ bowl"
+		category config
+		hidden
+		icon "mdi:camera-control"
+		dp 244 string value {
+			optional
+		}
+	}
+	entity text {
+		name Settings
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 246 string value
+	}
+	entity select {
+		name "Laser play mode"
+		category config
+		icon "mdi:laser-pointer"
+		dp 247 integer option {
+			optional
+			map { raw 0 value "Off" }
+			map { raw 1 value "Square" }
+			map { raw 2 value "Circle" }
+			map { raw 3 value "Semi-circle" }
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 249 string sensor {
+			map { raw "battery" value false }
+			map { raw "power" value true }
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 250 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Call pet"
+		category config
+		hidden
+		icon "mdi:cat"
+		dp 251 string value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 252 integer value {
+			optional
+			range 1 10100
+		}
+	}
+	entity event {
+		name "Bowl check"
+		dp 253 string event {
+			optional
+			map { raw null value null }
+			map { value "check" }
+		}
+		dp 253 string snapshot {
+			optional
+		}
+	}
+	entity number {
+		name "Feed amount"
+		category config
+		icon "mdi:chicken-drumstick"
+		dp 254 integer value {
+			optional
+			range 0 100
+		}
+	}
+	entity event {
+		name Feeding
+		dp 255 string event {
+			optional
+			map { raw null value null }
+			map { value "fed" }
+		}
+		dp 255 string record {
+			optional
+		}
+	}
+}

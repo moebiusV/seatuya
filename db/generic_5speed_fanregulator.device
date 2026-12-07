@@ -1,0 +1,12 @@
+# generic_5speed_fanregulator: seatuya-device(5)
+model generic_5speed_fanregulator {
+	name "Fan regulator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:410af4e8894b2101c6ee3ed49953adb163a1f26ce4aacbe38ca2fcfcfbc6f9e7"
+	entity fan {
+		dp 1 boolean switch
+		dp 3 integer speed {
+			range 1 5
+		}
+	}
+}

@@ -1,0 +1,19 @@
+# ble_adaprox_fingerbot: seatuya-device(5)
+model ble_adaprox_fingerbot {
+	name Fingerbot
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9af17a0c518a9f4aa90fb6fb6e6162e544a857894d03c14a53b07b1e0d5b6392"
+	product yiihr7zh {
+		manufacturer Adaprox
+		model "BLE fingerbot"
+	}
+	entity switch {
+		dp 2 boolean switch
+	}
+	entity sensor {
+		class battery
+		dp 12 integer sensor {
+			unit "%"
+		}
+	}
+}

@@ -1,0 +1,50 @@
+# sirena_ws902plus_siren: seatuya-device(5)
+model sirena_ws902plus_siren {
+	name "Outdoor siren"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:603c10df02a7b13e3c19e8f789aeafd67ec4ae88d4536edcc190d9c7a19924ef"
+	entity siren {
+		dp 1 string tone {
+			map { raw "alarm_sound" value "sound" }
+			map { raw "alarm_light" value "light" }
+			map { raw "alarm_sound_light" value "sound+light" default }
+			map { raw "normal" value "off" }
+		}
+		dp 5 string volume_level {
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.33 }
+			map { raw "middle" value 0.67 }
+			map { raw "high" value 1.0 }
+		}
+		dp 7 integer duration {
+			unit min
+			range 1 59
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 6 boolean sensor
+	}
+	entity sensor {
+		class battery
+		dp 13 string sensor {
+			unit "%"
+			map { raw "low" value 20 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 80 }
+		}
+	}
+	entity switch {
+		name Silent
+		category config
+		icon "mdi:volume-mute"
+		dp 16 boolean switch
+	}
+	entity binary_sensor {
+		name "Tamper detect"
+		class tamper
+		category diagnostic
+		dp 18 boolean sensor
+	}
+}

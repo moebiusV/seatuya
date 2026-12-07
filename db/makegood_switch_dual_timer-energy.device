@@ -1,0 +1,66 @@
+# makegood_switch_dual_timer-energy: seatuya-device(5)
+model makegood_switch_dual_timer-energy {
+	name "Dual switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9b8c0842f25695b1db337131de80e052c9b2bf50197d8423b1a7c51d89ada259"
+	product XdGCESvXTI5Mvfx2 {
+		manufacturer MakeGood
+		model MG-MD04W
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 8 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+}

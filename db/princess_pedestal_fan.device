@@ -1,0 +1,68 @@
+# princess_pedestal_fan: seatuya-device(5)
+model princess_pedestal_fan {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6c14dae400442ac2466dae5fae7d9e1297ba7af28d497519d7a80818784b98dc"
+	product glhx4aeaqmzmp3sb {
+		manufacturer Princess
+		model "DC pedestal fan"
+		model-id "358450"
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fresh" value "fresh" }
+			map { raw "smart" value "smart" }
+		}
+		dp 3 integer speed {
+			range 1 24
+		}
+		dp 101 boolean oscillate
+	}
+	entity select {
+		category config
+		translation timer
+		dp 6 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity light {
+		dp 9 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 23 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+}

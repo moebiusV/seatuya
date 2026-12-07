@@ -1,0 +1,93 @@
+# suntec_coolfix_airconditioner: seatuya-device(5)
+model suntec_coolfix_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:915901399bf1c78d767e52480882591b33538eb232a33c9f1fd4ea60f4c34136"
+	product "0ithwpdwkgyqfx54" {
+		manufacturer "Suntec Wellness"
+		model Coolfixx
+	}
+	product anelna1pjt7avtye {
+		manufacturer MeacoCool
+		model "MC Series 12000 PRO CH"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Cool" value "cool" }
+				condition { raw "Dyr" value "dry" }
+				condition { raw "Fan" value "fan_only" }
+				condition { raw "Heat" value "heat" available support_heat }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 32
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 61 90 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "Low" value "low" }
+			map { raw "Mid" value "medium" }
+			map { raw "High" value "high" }
+		}
+		dp 15 string swing_mode {
+			map { raw "OFF" value "off" }
+			map { raw "ON" value "on" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 23 integer temp_set_f {
+			optional
+			range 61 90
+		}
+		dp 24 integer temp_current_f {
+			optional
+		}
+		dp 101 boolean preset_mode {
+			map { raw true value "sleep" }
+			map { raw false value "comfort" }
+		}
+		dp 103 string support_heat {
+			map { raw "C_H" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 4 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 22 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

@@ -1,0 +1,27 @@
+# gold_cct_lightbulb: seatuya-device(5)
+model gold_cct_lightbulb {
+	name "Gold lightbulb"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7a087e2cb5c26174bd667d5495b039a4769bfad50a8791f59acc2929a72385a1"
+	product baf9tt9lb8t5uc7z {
+		model "Dim2Warm G95 Golden globe"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 25 255
+		}
+		dp 3 integer color_temp {
+			range 0 255
+			map { target-range 1800 2700 }
+		}
+	}
+	entity switch {
+		name "Remote switch"
+		category config
+		icon "mdi:remote"
+		dp 101 boolean switch {
+			optional
+		}
+	}
+}

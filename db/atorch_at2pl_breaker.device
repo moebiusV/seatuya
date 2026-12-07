@@ -1,0 +1,380 @@
+# atorch_at2pl_breaker: seatuya-device(5)
+model atorch_at2pl_breaker {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a2db177b0277545871e5c2349ddab7e38477fa8d4cc81f9b828348d0b2de4949"
+	product seqzqh45b0ggn9so {
+		manufacturer Atorch
+		model AT2PL
+	}
+	product sq1ahfxhgove4kgo {
+		manufacturer Atorch
+		model GR2PWS
+	}
+	entity switch {
+		dp 1 boolean switch
+		dp 17 integer add_ele {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 9 integer value {
+			unit min
+			range 0 360000
+			map { scale 60 step 60 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name Price
+		class monetary
+		category config
+		dp 101 integer value {
+			range 0 99999
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name Cost
+		category diagnostic
+		dp 102 integer sensor
+		dp 103 integer add_cost
+	}
+	entity number {
+		name "Overvoltage threshold"
+		class voltage
+		category config
+		dp 104 integer value {
+			unit V
+			range 1 2650
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Overcurrent threshold"
+		class current
+		category config
+		dp 105 integer value {
+			unit A
+			range 1 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Over power threshold"
+		class power
+		category config
+		dp 106 integer value {
+			unit W
+			range 1 27500
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 107 string option {
+			map { raw "chinese" value "chinese" }
+			map { raw "english" value "english" }
+		}
+	}
+	entity light {
+		name "Display active"
+		category config
+		dp 108 integer brightness {
+			range 1 9
+		}
+	}
+	entity light {
+		name "Display standby"
+		category config
+		dp 109 integer brightness {
+			range 0 9
+		}
+	}
+	entity number {
+		name "Standby delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 110 integer value {
+			unit s
+			range 3 99
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 111 boolean switch
+	}
+	entity select {
+		name "Switch type"
+		category config
+		icon "mdi:toggle-switch"
+		dp 112 string option {
+			map { raw "controlled" value "Controlled" }
+			map { raw "normally_open" value "Normally open" }
+		}
+	}
+	entity button {
+		name "Data reset"
+		class restart
+		category config
+		dp 113 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Wifi reset"
+		class restart
+		category config
+		dp 114 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Rotate screen"
+		category config
+		dp 116 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		name "Standby screen"
+		category config
+		icon "mdi:television"
+		dp 117 string option {
+			map { raw "original" value "Standard" }
+			map { raw "measurement" value "Measurement" }
+		}
+	}
+	entity select {
+		name "Display control"
+		category config
+		icon "mdi:menu"
+		dp 118 string option {
+			map { raw "front" value "Next" }
+			map { raw "back" value "Previous" }
+			map { raw "display_off" value "Display off" }
+		}
+	}
+	entity number {
+		name "Undervoltage threshold"
+		class voltage
+		category config
+		dp 119 integer value {
+			unit V
+			range 1 2750
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Override enable"
+		category config
+		dp 120 boolean switch
+	}
+	entity number {
+		name "Leakage threshold"
+		class current
+		category config
+		dp 121 integer value {
+			unit mA
+			range 10 100
+		}
+	}
+	entity sensor {
+		name "Leakage energy"
+		class energy
+		category diagnostic
+		dp 122 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 123 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		class current
+		category config
+		translation leakage_current
+		dp 124 integer value {
+			unit mA
+			range 0 120000
+		}
+	}
+	entity number {
+		name "Data refresh interval"
+		class duration
+		category config
+		translation timer
+		dp 125 integer value {
+			unit s
+			optional
+			range 1 90
+		}
+	}
+	entity switch {
+		name "Real time data refresh"
+		category config
+		icon "mdi:restart"
+		dp 126 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name Alarm
+		category config
+		icon "mdi:alert"
+		dp 132 string option {
+			map { raw "off" value "None" }
+			map { raw "ovp" value "Overvoltage" }
+			map { raw "ocp" value "Overcurrent" }
+			map { raw "opp" value "Overpower" }
+			map { raw "lvp" value "Undervoltage" }
+			map { raw "le" value "Energy leakage" }
+			map { raw "olcp" value "Earth leakage" }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 133 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 134 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "CPU temperature"
+		class temperature
+		category diagnostic
+		dp 135 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		name "Price mode"
+		category config
+		icon "mdi:cash"
+		dp 136 string option {
+			map { raw "single_rate" value "Fixed rate" }
+			map { raw "stair" value "Tiered" }
+			map { raw "peak_valley_stair" value "Peak/off-peak tiered" }
+		}
+	}
+	entity number {
+		name "Overvoltage recovery delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 137 integer value {
+			unit min
+			range 0 99
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 138 string option {
+			map { raw "open" value "off" }
+			map { raw "close" value "on" }
+		}
+	}
+	entity switch {
+		name Prepaid
+		category config
+		icon "mdi:hand-coin"
+		dp 139 boolean switch
+	}
+	entity sensor {
+		name Balance
+		class energy_storage
+		category diagnostic
+		dp 140 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name "Clear eneregy"
+		class restart
+		category config
+		dp 141 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Charge energy"
+		class energy
+		category config
+		dp 142 integer value {
+			unit kWh
+			optional
+			range 0 500000
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name Credit
+		class energy
+		category config
+		dp 143 integer value {
+			unit kWh
+			range 10 500
+		}
+	}
+}

@@ -1,0 +1,28 @@
+# pni_water_feeeder: seatuya-device(5)
+model pni_water_feeeder {
+	name "Water feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ae34ea9357be1efb3946faf7a47ac363f8fb09c393ae2c48c37bd5a8540772b7"
+	product ajkayo9kucq6vttv {
+		manufacturer PNI
+		model "TA-WF-SMART(UV)"
+	}
+	entity switch {
+		icon "mdi:paw"
+		dp 1 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 10 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+}

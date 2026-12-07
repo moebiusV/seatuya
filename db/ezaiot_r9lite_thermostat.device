@@ -1,0 +1,129 @@
+# ezaiot_r9lite_thermostat: seatuya-device(5)
+model ezaiot_r9lite_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9aea02217b6c6f551b5fadbb455ef3560cfeeef1367de20a26e04533d8f53be1"
+	product dq6nlukkifyawj9n {
+		manufacturer EZAIoT
+		model R9Lite
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "auto" }
+				condition { raw "manual" value "heat" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 16 integer temperature {
+			range 50 500
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "f" step 10 }
+			}
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 23 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			map { scale 10 }
+		}
+		dp 101 integer unknown_101
+		dp 36 string valve_state
+		dp 112 integer unknown_112
+		dp 102 integer temperature_adjust_step
+		dp 110 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true value "heating" }
+		}
+		dp 105 string device_name
+		dp 108 integer temperature_calibration_step
+		dp 111 string version
+		dp 113 string temperature_sensor_type
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 31 string option {
+			map { raw "5_2" value "Weekday+Weekend" }
+			map { raw "6_1" value "Mon-Sat+Sun" }
+			map { raw "7" value "Daily" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			range 50 10000
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			unit C
+			range 50 10000
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 109 integer value {
+			unit C
+			range -99 99
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		dp 115 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

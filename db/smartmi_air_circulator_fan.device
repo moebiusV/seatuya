@@ -1,0 +1,82 @@
+# smartmi_air_circulator_fan: seatuya-device(5)
+model smartmi_air_circulator_fan {
+	name "Circulating fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:afad0bdc0f105acbd21dd098fc14ed58bb49a680e2af01c465b3e61624d3441d"
+	product ld6lwruyddlfx7a2 {
+		manufacturer Smartmi
+		model ZLBPKQXHS02ZM
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "temp" value "smart" }
+		}
+		dp 107 integer speed {
+			optional
+			range 1 100
+			map { raw null redirect lowres_speed range 1 4 }
+		}
+		dp 3 integer lowres_speed {
+			range 1 4
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity switch {
+		name "Vertical oscillation"
+		dp 4 boolean switch
+	}
+	entity switch {
+		name "Horizontal oscillation"
+		dp 5 boolean switch
+	}
+	entity select {
+		name "Vertical angle"
+		dp 6 string option {
+			map { raw "30" value "30°" }
+			map { raw "60" value "60°" }
+			map { raw "90" value "90°" }
+		}
+	}
+	entity select {
+		name "Horizontal angle"
+		dp 7 string option {
+			map { raw "30" value "30°" }
+			map { raw "60" value "60°" }
+			map { raw "90" value "90°" }
+			map { raw "120" value "120°" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 13 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 15 boolean switch
+	}
+}

@@ -1,0 +1,441 @@
+# immax_neolite_weatherstation: seatuya-device(5)
+model immax_neolite_weatherstation {
+	name "Weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c01826a788a57029872c8423606eed87d6d12fe4d27203343cacf753dd65073b"
+	legacy em3395ty_weatherstation
+	product wkbc51nj8mqiws0n {
+		manufacturer Immax
+		model "Neo Lite Smart professional 7-in-1"
+	}
+	product "6cwineqz1ndjmuee" {
+		manufacturer Emax
+		model EM3395TY-2
+	}
+	product pj4qomlesttsisgi {
+		manufacturer Horisont
+		model "Pro-5 WIFI Weather Station"
+	}
+	product mqtxaroklnhkv0wz {
+		manufacturer Raddy
+		model WF-120P
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Indoor humidity"
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 4 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name "Windspeed unit"
+		category config
+		icon "mdi:wind-power"
+		dp 10 string option {
+			map { raw "kmph" value "km/h" }
+			map { raw "mph" value "mph" }
+			map { raw "mps" value "m/s" }
+			map { raw "knots" value "knots" }
+		}
+	}
+	entity select {
+		name "Pressure units"
+		category config
+		icon "mdi:gauge"
+		dp 11 string option {
+			map { raw "hpa" value "hPa" }
+			map { raw "inhg" value "inHg" }
+			map { raw "mmhg" value "mmHg" }
+		}
+	}
+	entity select {
+		name "Rainfall unit"
+		category config
+		icon "mdi:weather-pouring"
+		dp 12 string option {
+			map { raw "mm" value "mm" }
+			map { raw "inch" value "inch" }
+		}
+	}
+	entity select {
+		name "Illuminance unit"
+		category config
+		icon "mdi:weather-sunny"
+		dp 13 string option {
+			map { raw "klux" value "kilolux" }
+			map { raw "kfc" value "kilo foot-candle" }
+			map { raw "wm2" value "W/m²" }
+		}
+	}
+	entity text {
+		name "Clock set"
+		category config
+		hidden
+		icon "mdi:clock"
+		dp 14 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 38 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 39 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Remote temperature 1"
+		class temperature
+		hidden unavailable
+		dp 40 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 40 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Remote humidity 1"
+		class humidity
+		hidden unavailable
+		dp 41 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 41 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Remote temperature 2"
+		class temperature
+		hidden unavailable
+		dp 42 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 42 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Remote humidity 2"
+		class humidity
+		hidden unavailable
+		dp 43 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 43 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Remote temperature 3"
+		class temperature
+		hidden unavailable
+		dp 44 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 44 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Remote humidity 3"
+		class humidity
+		hidden unavailable
+		dp 45 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 45 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class atmospheric_pressure
+		dp 55 integer sensor {
+			unit hPa
+			class measurement
+		}
+		dp 54 integer absolute
+	}
+	entity sensor {
+		class wind_speed
+		dp 56 integer sensor {
+			unit "km/h"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Gust speed"
+		class wind_speed
+		dp 57 integer sensor {
+			unit "km/h"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class precipitation
+		dp 60 integer sensor {
+			unit mm
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 59 integer hourly {
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class precipitation_intensity
+		dp 61 integer sensor {
+			unit "mm/h"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "UV index"
+		icon "mdi:sun-wireless"
+		dp 62 integer sensor {
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Dew point"
+		class temperature
+		dp 64 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Feels like"
+		class temperature
+		dp 65 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Heat index"
+		class temperature
+		dp 66 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Windchill index"
+		class temperature
+		dp 67 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Time format"
+		category config
+		translation timer
+		icon "mdi:clock-digital"
+		dp 101 string option {
+			optional
+			map { raw "12Hr" value "12h" }
+			map { raw "24Hr" value "24h" }
+		}
+	}
+	entity select {
+		name "Date format"
+		category config
+		icon "mdi:calendar"
+		dp 102 string option {
+			optional
+			map { raw "D_M" value "Day Month" }
+			map { raw "M_D" value "Month Day" }
+		}
+	}
+	entity sensor {
+		name Data
+		category diagnostic
+		hidden
+		icon "mdi:cogs"
+		dp 103 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name Settings
+		category diagnostic
+		hidden
+		icon "mdi:cogs"
+		dp 104 base64 sensor {
+			optional
+		}
+	}
+	entity select {
+		name "Wind direction display"
+		category config
+		icon "mdi:windsock"
+		dp 109 string option {
+			optional
+			map { raw "name" value "Direction name" }
+			map { raw "angle" value "Compass angle" }
+		}
+	}
+	entity sensor {
+		name "Outdoor battery"
+		class battery
+		category diagnostic
+		dp 113 base64 sensor {
+			unit "%"
+			optional
+			mask "00FF000000000000000000000000000000000000000000000000000000000000"
+		}
+		dp 113 base64 raw_data {
+			optional
+		}
+	}
+	entity text {
+		name Backlight
+		category config
+		hidden
+		icon "mdi:television-ambient-light"
+		dp 115 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Data overflow"
+		category diagnostic
+		hidden
+		dp 123 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Last rainfall"
+		class precipitation
+		dp 127 integer sensor {
+			unit mm
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Real-time wind speed"
+		class wind_speed
+		dp 131 integer sensor {
+			unit "km/h"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class wind_direction
+		dp 134 base64 sensor {
+			unit "°"
+			class measurement_angle
+			optional
+			mask "0000000000FFFF0000"
+		}
+		dp 134 base64 raw_data {
+			optional
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 135 integer sensor {
+			unit lx
+			class measurement
+			optional
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		name Sunlight
+		class duration
+		dp 137 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+}

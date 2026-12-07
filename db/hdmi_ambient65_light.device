@@ -1,0 +1,258 @@
+# hdmi_ambient65_light: seatuya-device(5)
+model hdmi_ambient65_light {
+	name "Ambient light strip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3626161f098a5dddbdca87ed4817496ae7ce2fc7d1ea90f766cc1cc1e67e8447"
+	product wwcrxa8jl4mj0jib {
+		model "HDMI TV Lighting/65"
+	}
+	entity light {
+		icon "mdi:led-strip-variant"
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 27 hex music_data {
+			optional
+		}
+	}
+	entity light {
+		name "Screen sync"
+		icon "mdi:television-ambient-light"
+		dp 101 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Upper lights"
+		category config
+		dp 107 integer value {
+			optional
+			range 1 8
+		}
+	}
+	entity number {
+		name "Right lights"
+		category config
+		dp 110 integer value {
+			optional
+			range 9 16
+		}
+	}
+	entity number {
+		name "Left lights"
+		category config
+		dp 109 integer value {
+			optional
+			range 1 8
+		}
+	}
+	entity number {
+		name "Lower lights"
+		category config
+		dp 108 integer value {
+			optional
+			range 9 16
+		}
+	}
+	entity select {
+		name "Screen brightness sync"
+		category config
+		dp 112 string option {
+			optional
+			map { raw "Strong" value "Strong" }
+			map { raw "Medium" value "Medium" }
+			map { raw "Weak" value "Weak" }
+		}
+	}
+	entity select {
+		name "Music brightness sync"
+		category config
+		dp 111 string option {
+			optional
+			map { raw "Strong" value "Strong" }
+			map { raw "Medium" value "Medium" }
+			map { raw "Weak" value "Weak" }
+		}
+	}
+	entity select {
+		name "Music style"
+		category config
+		dp 52 string option {
+			optional
+			map { raw "AQEAA2QjAAAAZAAAZAB4ZADwZAA8ZAC0ZAEsZAAAAA==" value "Rock" }
+			map { raw "AQEAAmQqAAAAZAAAUAB4UADwUAA8UAC0UAEsUAAAAA==" value "Jazz" }
+			map { raw "AQEAEmQUAAAAZAAAZAB4ZADwZAA8ZAC0ZAEsZAAAAA==" value "Classic" }
+			map { raw "AQEBAmQyAQAAZAAAZAB4ZADwZAA8ZAC0ZAEsZAAAAA==" value "Scroll" }
+			map { raw "AQECAGQyAQAAZAAAZAB4ZADwZAA8ZAC0ZAEsZA==" value "Energy" }
+			map { raw "AQEDEGQyAQAAZAAAZAB4ZADwZAA8ZAC0ZAEsZAAAAA==" value "Spectrum" }
+		}
+	}
+	entity select {
+		name "Paint color"
+		category config
+		icon "mdi:palette"
+		dp 61 string option {
+			optional
+			map { raw "AAIAFAAAAwCWA+g=" value "Color 1-1 Grullo" }
+			map { raw "AAIAFAAABQE2A+g=" value "Color 1-2 Burnished Brown" }
+			map { raw "AAIAFAAABQHqA+g=" value "Color 1-3 Middle Red Purple" }
+			map { raw "AAIAFAAABgKyA+g=" value "Color 1-4 Sweet Brown" }
+			map { raw "AAIAFAAACwOYA+g=" value "Color 1-5 Mordant Red 19" }
+			map { raw "AAIAFAAAEgCgA+g=" value "Color 2-1 Grullo" }
+			map { raw "AAIAFAAAEwFKA+g=" value "Color 2-2 Beaver" }
+			map { raw "AAIAFAAAEwH+A+g=" value "Color 2-3 Brown Sugar" }
+			map { raw "AAIAFAAAFALQA+g=" value "Color 2-4 Metallic Brown" }
+			map { raw "AAIAFAAAGQPoA+g=" value "Color 2-5 Brown" }
+			map { raw "AAIAFAAAIgCqA+g=" value "Color 3-1 Grullo" }
+			map { raw "AAIAFAAAIgFUA+g=" value "Color 3-2 Light Taupe" }
+			map { raw "AAIAFAAAJAISA+g=" value "Color 3-3 Metallic Bronze" }
+			map { raw "AAIAFAAAJQLuA+g=" value "Color 3-4 Gold" }
+			map { raw "AAIAFAAAKAPoA+g=" value "Color 3-5 Philippine Gold" }
+			map { raw "AAIAFAAAOACCA9Q=" value "Color 4-1 Grullo" }
+			map { raw "AAIAFAAAOQDSA9Q=" value "Color 4-2 Grullo" }
+			map { raw "AAIAFAAAOQGkA9Q=" value "Color 4-3 Olive Green" }
+			map { raw "AAIAFAAAOQJEA9Q=" value "Color 4-4 Brass" }
+			map { raw "AAIAFAAAOwLkA9Q=" value "Color 4-5 Light Gold" }
+			map { raw "AAIAFAAARAB4A9Q=" value "Color 5-1 Grullo" }
+			map { raw "AAIAFAAAQgEEA9Q=" value "Color 5-2 Artichoke" }
+			map { raw "AAIAFAAAQQGaA74=" value "Color 5-3 Moss Green" }
+			map { raw "AAIAFAAAQQJEA74=" value "Color 5-4 Citron" }
+			map { raw "AAIAFAAAQgMCA74=" value "Color 5-5 Apple Green" }
+			map { raw "AAIAFAAAYQBuA74=" value "Color 6-1 Morning Blue" }
+			map { raw "AAIAFAAAXADcA74=" value "Color 6-2 Artichoke" }
+			map { raw "AAIAFAAAXAFyA74=" value "Color 6-3 Russian Green" }
+			map { raw "AAIAFAAAXAImA74=" value "Color 6-4 Maximum Green" }
+			map { raw "AAIAFAAAXgKUA74=" value "Color 6-5 Sap Green" }
+			map { raw "AAIAFAAAxQDIA+g=" value "Color 7-1 Weldon Blue" }
+			map { raw "AAIAFAAAwgGkA+g=" value "Color 7-2 Cadet Blue" }
+			map { raw "AAIAFAAAwQKeA+g=" value "Color 7-3 Blue (Munsell)" }
+			map { raw "AAIAFAAAwQPoA+g=" value "Color 7-4 Celadon Blue" }
+			map { raw "AAIAFAAAwwPoA+g=" value "Color 7-5 Sea Blue" }
+			map { raw "AAIAFAAA2gCqA+g=" value "Color 8-1 Cool Grey" }
+			map { raw "AAIAFAAA2wFeA+g=" value "Color 8-2 Rackley" }
+			map { raw "AAIAFAAA2gImA+g=" value "Color 8-3 Blue Yonder" }
+			map { raw "AAIAFAAA2AMCA+g=" value "Color 8-4 Medium Persian Blue" }
+			map { raw "AAIAFAAA2QPoA+g=" value "Color 8-5 Cobalt Blue" }
+			map { raw "AAIAFAABAQDSA+g=" value "Color 9-1 Deep Amethyst" }
+			map { raw "AAIAFAABAwHCA+g=" value "Color 9-2 Royal Purple" }
+			map { raw "AAIAFAABAwKyA+g=" value "Color 9-3 Grape" }
+			map { raw "AAIAFAAA/wMgA+g=" value "Color 9-4 Blue (Pigment)" }
+			map { raw "AAIAFAABAgMqA+g=" value "Color 9-5 Persian Indigo" }
+			map { raw "AAIAFAABGwDIA+g=" value "Color 10-1 Deep Amethyst" }
+			map { raw "AAIAFAABHAGuA+g=" value "Color 10-2 Purpureus" }
+			map { raw "AAIAFAABHQKUA+g=" value "Color 10-3 Purpureus" }
+			map { raw "AAIAFAABGwMCA+g=" value "Color 10-4 Violet (RYB)" }
+			map { raw "AAIAFAABHQMMA+g=" value "Color 10-5 Chinese Purple" }
+			map { raw "AAIAFAABUwCWA+g=" value "Color 11-1 English Lavender" }
+			map { raw "AAIAFAABUwFKA+g=" value "Color 11-2 Turkish Rose" }
+			map { raw "AAIAFAABUgKKA+g=" value "Color 11-3 Maroon (X11)" }
+			map { raw "AAIAFAABUgNmA+g=" value "Color 11-4 Rose Garnet" }
+			map { raw "AAIAFAABUwPUA+g=" value "Color 11-5 Pink Raspberry" }
+		}
+	}
+	entity select {
+		name "Combination color"
+		category config
+		icon "mdi:palette"
+		dp 61 string option {
+			optional
+			map { raw "AAMAFAABUwFIA70BUgKLA+gBUgNrA+gBUwPQA9g=" value "Combination Color 1" }
+			map { raw "AAMAFAABHAGpA+QBHAGpA+QA2wFZA+gAwgGhA9w=" value "Combination Color 2" }
+			map { raw "AAMAFAAA2QPoA+ABAgMpAroBUwPQA9gAOwLoA+Q=" value "Combination Color 3" }
+			map { raw "AAMAFAAABgKtA+QAJQLwA+QAQQJBA6kAwQPkA9w=" value "Combination Color 4" }
+			map { raw "AAMAFAAAxQDMA+gAwgGhA9wAwQKjA9wAwQPkA9w=" value "Combination Color 5" }
+			map { raw "AAMAFAAAXgKSAt0AXAImAzsAXAFzA2MAQgEDA8k=" value "Combination Color 6" }
+			map { raw "AAMAFAAAXgKSAt0AQgL/A50AKAPkA+gAGQPoA+g=" value "Combination Color 7" }
+			map { raw "AAMAFAAACwOWA+gAGQPoA+gAKAPkA+gAXgKSAt0=" value "Combination Color 8" }
+			map { raw "AAMAFAABAgMpAroA2QPoA+ABGwMCA7kAOQJEA+g=" value "Combination Color 9" }
+			map { raw "AAMAFAABAwHBA+QBAwKwA+AA/wMcA5oBAgMpAro=" value "Combination Color 10" }
+			map { raw "AAMAFAAAKAPkA+gAJQLwA+QAJAITA+QAIgFTA+Q=" value "Combination Color 11" }
+			map { raw "AAMAFAAAKAPkA+gAwQPkA9wA/wMcA5oACwOWA+g=" value "Combination Color 12" }
+			map { raw "AAMAFAAAXAFzA2MAwQKjA9wAwQPkA9wBAwKwA+A=" value "Combination Color 13" }
+			map { raw "AAMAFAABHQMJAuEBUgKLA+gBUwPQA9gAGQPoA+gAOwLoA+Q=" value "Combination Color 14" }
+			map { raw "AAMAFAABAgMpAroA/wMcA5oBAwKwA+ABAwHBA+QBAQDRA+Q=" value "Combination Color 15" }
+			map { raw "AAMAFAAAAAItA+gAAAKtA+QAAAMEA+QAAANLA+gAAAPoA+g=" value "Combination Color 16" }
+			map { raw "AAMAFAAA2QPoA+AA2gIhA+gAJAITA+QAKAPkA+gAGQPoA+g=" value "Combination Color 17" }
+			map { raw "AAMAFAABHAGpA+QAOQJEA+gAXAImAzsAwQKjA9wBAwHBA+Q=" value "Combination Color 18" }
+			map { raw "AAMAFAAA2AMDA+AA/wMcA5oBYgPQA9gAGQPoA+gAKAPkA+g=" value "Combination Color 19" }
+			map { raw "AAMAFAAAXgKSAt0AXAImAzsAXAFzA2MAQgL/A50AQQGZA7U=" value "Combination Color 20" }
+			map { raw "AAMAFAAAwQKjA9wAJQLwA+QAGQPoA+gBHQKRA+QBHQMJAuE=" value "Combination Color 21" }
+			map { raw "AAMAFAABVgEvA9gBTwHEA9QBUgKbA9ABXgJ3A9ABaALDA9AAAQPkA80=" value "Combination Color 22" }
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		icon "mdi:palette"
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 51 string option {
+			optional
+			map { raw "ARUKUlLgAABkAMFhALQwALVSAMRj" value "Iceland blue" }
+			map { raw "ARYKZGRgAABkAJJfAMZg" value "Glacier express" }
+			map { raw "ARcDXl5gAABkADgvAB5cANVFARpk" value "Sea of clouds" }
+			map { raw "ARgDZGTgAABkALI5AQpkAS1kAT9k" value "Fireworks at sea" }
+			map { raw "ARkKVFRgAABkALEsAMBk" value "Hut in the snow" }
+			map { raw "ARoDS0vgAABkAOA5AQlT" value "Firefly night" }
+			map { raw "ARsDX19gAABkAK45AMRdAPlk" value "Northland" }
+			map { raw "ARwKWlrgAABSAJ1kAI5k" value "Grassland" }
+			map { raw "AR0DUlLgAABkAK5kAKZkAMFkAMxk" value "Northern lights" }
+			map { raw "AR4KUlLgAABkABlkACJeACxbABRkAAxk" value "Late autumn" }
+			map { raw "AUcFTU0AAABkAQNFAMFD" value "Dream meteor" }
+			map { raw "AUgGMjIAAABkAU5BAB9J" value "Early spring" }
+			map { raw "AUkHDg4AAABkANo3AVJBAFw3" value "Spring outing" }
+			map { raw "AUoIMjIAAABkAPdQAClPAQ04AKMn" value "Night service" }
+			map { raw "AUsJMjIAAABkAQNFAEE6ACVLAF5C" value "Wind chime" }
+			map { raw "AUwMMjIAAABkANhNAMFDAQNFAFw3" value "City lights" }
+			map { raw "AU0NMjIAAABkAChkAF5CAMFkAP9Q" value "Color marbles" }
+			map { raw "AU4OMjIAAABkAD5fAL5c" value "Summer train" }
+			map { raw "AU8PGRkAAABkALxkAC1OAABkAGQ8" value "Christmas eve" }
+			map { raw "AVAQMjIAAABkAOZHAGQ8ARlNALg5" value "Dream sea" }
+			map { raw "AR8CX19gAABkARBkANJkAK1kAItk" value "gaming" }
+			map { raw "ASAKVVVgAABkAMJYAT4zAP9GAR1k" value "vacation" }
+			map { raw "ASEDPDxgAABkAL8YAQQX" value "working" }
+			map { raw "ASIEZGRgAABkANdcALxTADceACw/AWE/" value "party" }
+			map { raw "ASMCZGRgAABkAQhLALEvAM1X" value "Trend" }
+			map { raw "ASQKS0tgAABkALwmANZVARhkAPlN" value "Sport" }
+			map { raw "ASUDQ0NgAABkALc1AJtUAM1h" value "Meditation" }
+			map { raw "ASYBWVngAABkARlHAUk9AM1hACZk" value "romantic" }
+			map { raw "ASkCYWHgAABkAAtkANlkACtkAJFkALlk" value "Christmas" }
+			map { raw "ASoBZGRgAABkARVkAQVkAUVkAS9k" value "Valentine's day" }
+			map { raw "ASsDWlrgAABkAABXARZkANpkALNkAJVk" value "Halloween" }
+			map { raw "ASwKSEhgAABkAD1kAQxbALpJABdh" value "Thanksgiving day" }
+			map { raw "AS0CWVlgAABkAJxjALxiAHtg" value "Forest day" }
+			map { raw "AS4DWlpgAABkAT42AQxWAR8j" value "Mother's day" }
+			map { raw "AS8CZGTgAABkANxCALZKAOFN" value "Father's day" }
+			map { raw "ATACXl5gAABkAABkAHhkALtk" value "Football day" }
+			map { raw "ATMDUlJgAABkAIhQANI5APsn" value "Summer idyll" }
+			map { raw "ATQDXV1gAABkAPc2ATUrAMY0AJEp" value "Dream of the sea" }
+			map { raw "ATUDUlJgAABNARJiATBd" value "Love and dream" }
+			map { raw "ATYCSUlgAABkAGY8ADxJAB5k" value "Spring fishing" }
+			map { raw "ATcKWlpgAABkADNYABhkAQBFAONeAKww" value "Neon world" }
+			map { raw "ATgCV1fgAABkAQxkARpBAUdZABVkADw4" value "Dreamland" }
+			map { raw "ATkCV1fgAABkAQxkARpBAUdZABVkADw4" value "Summer wind" }
+			map { raw "AToCXV3gAABNALReARxkAOhJAMZf" value "Planet journey" }
+		}
+	}
+}

@@ -1,0 +1,78 @@
+# intex_purespa_spa: seatuya-device(5)
+model intex_purespa_spa {
+	name Spa
+	origin tuya-local "2026.11.2"
+	checksum "sha256:76a88cd4a9586519b75fcfedfeae814ae2a99cf580b610f080d10749c4be09ff"
+	product chsaskllmust5d7a {
+		manufacturer Intex
+		model PureSpa
+	}
+	product bksofco59ud7eovz {
+		manufacturer Intex
+		model "PureSpa Salt & Jet"
+	}
+	product m7qtzuouc2cvnekt {
+		manufacturer Intex
+		model "PureSpa Bubble"
+	}
+	entity water_heater {
+		dp 108 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 109 integer temperature {
+			unit F
+			range 68 104
+		}
+		dp 110 integer current_temperature {
+			unit F
+		}
+	}
+	entity switch {
+		name Power
+		dp 104 boolean switch
+	}
+	entity switch {
+		name Jets
+		hidden unavailable
+		icon "mdi:shower-head"
+		dp 105 boolean switch {
+			optional
+		}
+		dp 105 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name Filtration
+		icon "mdi:air-filter"
+		dp 106 boolean switch
+	}
+	entity switch {
+		name Bubbles
+		icon "mdi:chart-bubble"
+		dp 107 boolean switch
+	}
+	entity switch {
+		translation electrolytic_sterilization
+		hidden unavailable
+		dp 103 boolean switch {
+			optional
+		}
+		dp 103 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 114 integer sensor {
+			unit min
+		}
+	}
+}

@@ -1,0 +1,28 @@
+# benexmart_blind_motor: seatuya-device(5)
+model benexmart_blind_motor {
+	name "Blind motor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3d4dd6feb368302ae357be9d919ca9acee39d92dfa84112da33d84fb97decf67"
+	entity cover {
+		class blind
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			range 0 100
+			map { invert }
+		}
+		dp 2 integer current_position {
+			range 0 100
+			map { invert }
+		}
+	}
+	entity switch {
+		name Reversed
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 5 boolean switch
+	}
+}

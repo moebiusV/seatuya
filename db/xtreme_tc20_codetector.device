@@ -1,0 +1,42 @@
+# xtreme_tc20_codetector: seatuya-device(5)
+model xtreme_tc20_codetector {
+	name "Carbon monoxide detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c1806354335aaf9dd9efa7ea90b0377dc46c43ffcf50ef7856bbdaa13bb1f131"
+	product s3xbz2blagibrod5 {
+		manufacturer Xtreme
+		model TC20
+	}
+	entity binary_sensor {
+		class gas
+		dp 1 string sensor {
+			map { raw "alarm" value true }
+			map { raw "normal" value false }
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		dp 8 boolean button
+	}
+	entity sensor {
+		name "Self check"
+		class enum
+		category diagnostic
+		dp 9 string sensor {
+			map { raw "checking" value "checking" }
+			map { raw "check_success" value "ok" }
+			map { raw "check_failure" value "failed" }
+			map { raw "others" value "unknown" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+}

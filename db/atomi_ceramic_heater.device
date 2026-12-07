@@ -1,0 +1,82 @@
+# atomi_ceramic_heater: seatuya-device(5)
+model atomi_ceramic_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:afcefe6de7fbb1d51d46cba4b0d82cce479328401306a0aaea850dc4f79c74a9"
+	product ojvja3vyqchxrfhk {
+		manufacturer Atomi
+		model AT1632
+	}
+	product tos0dbspyikjzcxe {
+		manufacturer Atomi
+		model AT1635
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit F
+			range 60 86
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "auto" value "eco" }
+			map { raw "low" value "comfort" }
+			map { raw "high" value "boost" }
+		}
+		dp 8 boolean swing_mode {
+			optional
+			map { raw false value "off" }
+			map { raw true value "horizontal" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 10 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 11 string option {
+			map { raw "0h" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 12 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		name "Overheat protection"
+		class problem
+		category diagnostic
+		icon "mdi:fire-alert"
+		dp 102 boolean sensor
+	}
+	entity binary_sensor {
+		name "Tip over protection"
+		class problem
+		category diagnostic
+		icon "mdi:debug-step-over"
+		dp 103 boolean sensor
+	}
+}

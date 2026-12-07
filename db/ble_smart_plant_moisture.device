@@ -1,0 +1,83 @@
+# ble_smart_plant_moisture: seatuya-device(5)
+model ble_smart_plant_moisture {
+	name "Moisture sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9c2401faf4ad6556c1acafaa0c441aef3772fd7717307e53dab52e655083ecf0"
+	product gvygg3m8 {
+		model SGS01
+	}
+	product nt4pquef {
+		model SGS02Z
+	}
+	entity sensor {
+		name "Soil moisture"
+		class moisture
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Soil temperature"
+		class temperature
+		dp 5 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 14 string state {
+			optional
+		}
+		dp 15 integer sensor {
+			unit "%"
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity button {
+		name Refresh
+		class restart
+		category config
+		dp 9 string button {
+			map { raw "c" constraint current
+				condition { raw "c" value true }
+				condition { raw "f" value false }
+			}
+			map { raw "f" constraint current
+				condition { raw "c" value false }
+				condition { raw "f" value true }
+			}
+		}
+		dp 9 string current
+	}
+	entity sensor {
+		name "Light intensity"
+		class enum
+		hidden unavailable
+		dp 2 string sensor {
+			optional
+			map { raw "lower" value "dark" }
+			map { raw "low" value "low" }
+			map { raw "normal" value "normal" }
+			map { raw "high" value "high" }
+			map { raw "higher" value "bright" }
+		}
+		dp 2 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

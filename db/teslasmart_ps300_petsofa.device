@@ -1,0 +1,56 @@
+# teslasmart_ps300_petsofa: seatuya-device(5)
+model teslasmart_ps300_petsofa {
+	name "Pet sofa"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:40fbd641f925abb6ef1554a4854287056ce661ea23d7949818b7fc1086454bb4"
+	product "13oghytketwcoz1z" {
+		manufacturer Tesla
+		model "Smart Pet Sofa PS300"
+	}
+	entity climate {
+		name "Pet sofa"
+		icon "mdi:sofa"
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat_cool" }
+			map { raw false value "off" }
+		}
+		dp 8 integer temperature {
+			unit C
+			range 20 38
+		}
+		dp 16 integer current_temperature
+		dp 101 integer hvac_action {
+			map { raw 1 value "idle" }
+			map { raw 2 value "heating" }
+			map { raw 3 value "cooling" }
+		}
+		dp 7 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+			map { raw "smart" value "smart" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 102 integer sensor {
+			unit C
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 22 bitfield description {
+			map { raw 1 value "ok" }
+			map { raw 2 value "cooler_fault" }
+			map { raw 4 value "fan_fault" }
+		}
+		dp 105 integer push_state
+	}
+}

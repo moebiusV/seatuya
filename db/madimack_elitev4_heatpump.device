@@ -1,0 +1,193 @@
+# madimack_elitev4_heatpump: seatuya-device(5)
+model madimack_elitev4_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4abfe90a973871954f14f10fc2c014189ae3823c6185a0cb4b816c970e038483"
+	product "5xe6dkfmdafvrasa" {
+		manufacturer Madimack
+		model "Elite V4"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" available supports_cool }
+				condition { raw "heating" value "heat" }
+			}
+		}
+		dp 102 string mode {
+			hidden
+		}
+		dp 102 string enable_sleep {
+			hidden
+			map { raw "heating" value true }
+			map { value false }
+		}
+		dp 102 string enable_boost {
+			hidden
+			map { value false }
+		}
+		dp 104 integer temperature {
+			range -22 104
+		}
+		dp 105 string preset_mode {
+			map { raw "silence" value "sleep" available enable_sleep }
+			map { raw "perfect" value "comfort" }
+			map { raw "power" value "quick" }
+			map { raw "boost" value "boost" available enable_boost }
+		}
+		dp 106 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 108 integer current_temperature {
+			optional
+			map { raw null redirect inflow_temperature }
+			map { raw 0 redirect inflow_temperature }
+		}
+		dp 110 integer max_temperature
+		dp 111 integer min_temperature
+		dp 117 integer inflow_temperature {
+			map { scale 10 }
+		}
+		dp 123 boolean supports_cool
+	}
+	entity sensor {
+		name "Power level"
+		category diagnostic
+		dp 109 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "External coil temperature"
+		class temperature
+		category diagnostic
+		dp 112 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 113 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 114 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 115 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Return air temperature"
+		class temperature
+		category diagnostic
+		dp 118 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Inner coil temperature"
+		class temperature
+		category diagnostic
+		dp 119 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Cooling plate temperature"
+		class temperature
+		category diagnostic
+		dp 120 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "EEV opening"
+		category diagnostic
+		dp 121 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 107 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 107 bitfield fault_code
+		dp 116 bitfield fault_code_2
+		dp 124 string overclock_mode
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 125 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+		dp 122 boolean display
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 103 boolean lock {
+			optional
+		}
+		dp 103 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

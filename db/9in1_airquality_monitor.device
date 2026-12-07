@@ -1,0 +1,96 @@
+# 9in1_airquality_monitor: seatuya-device(5)
+model "9in1_airquality_monitor" {
+	name "Air quality"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9f235938d9338d197d7bd3641b3ca20f6ce240b0d8b273469cb45c802c411782"
+	product rqhuxgkizawedhxj {
+		model ZN-2C09
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 1 string sensor {
+			map { raw "level_1" value "excellent" }
+			map { raw "level_2" value "good" }
+			map { raw "level_3" value "poor" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 4 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_monoxide
+		dp 102 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		name HCHO
+		class volatile_organic_compounds
+		dp 5 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 1 step 1 }
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 6 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 1 step 1 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 7 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 9 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 22 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 23 boolean sensor
+	}
+	entity sensor {
+		name "Alarm volume"
+		category diagnostic
+		icon "mdi:signal"
+		dp 28 string sensor
+	}
+}

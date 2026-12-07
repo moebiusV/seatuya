@@ -1,0 +1,24 @@
+# malmbergs_single_dimmer: seatuya-device(5)
+model malmbergs_single_dimmer {
+	name Dimmer
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eecc57db9f7611a8a43f5c1178eaba73022bbe9ce93c015977244167334e1dd2"
+	product yrli99lsgtmebarq {
+		manufacturer Malmbergs
+		model QS-WIFI-D02-TRIAC
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 3 integer brightness {
+			range 25 255
+		}
+	}
+	entity number {
+		name "Minimum brightness"
+		category config
+		icon "mdi:lightbulb-on-40"
+		dp 101 integer value {
+			range 25 255
+		}
+	}
+}

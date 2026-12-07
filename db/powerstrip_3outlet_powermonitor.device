@@ -1,0 +1,154 @@
+# powerstrip_3outlet_powermonitor: seatuya-device(5)
+model powerstrip_3outlet_powermonitor {
+	name "Three outlet powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e43800921fb9ac7b7987c5a0218120c3435677561a33efa05081e90a3b4c73c1"
+	product haay5f2zrjedat8z {
+		manufacturer "LSC Smart Connect"
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+		dp 17 integer add_ele {
+			optional
+		}
+		dp 21 bitfield factory_test {
+			optional
+		}
+		dp 25 integer ele_calibration {
+			optional
+		}
+		dp 44 string inching {
+			optional
+		}
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 42 string schedule {
+			optional
+		}
+		dp 43 string random_schedule {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 24 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			optional
+			no-persist
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			optional
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+			map { raw null invalid }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		hidden unavailable
+		dp 40 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 40 string option {
+			optional
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+			map { raw "on" value "on" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock {
+			optional
+			map { raw null invalid }
+		}
+	}
+}

@@ -1,0 +1,30 @@
+# wfws02rj_dual_switch: seatuya-device(5)
+model wfws02rj_dual_switch {
+	name "Dual switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6798a01a00c34d9c9d6cb4a2155d6f333cd607b9c614e3a339ad5f8a231fd64c"
+	product LOeuvI6KCxzuZe0k {
+		model "WF-WS02 RJ"
+	}
+	entity switch {
+		name Master
+		class switch
+		category config
+		dp 5 integer switch {
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+	}
+	entity switch {
+		class switch
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class switch
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+}

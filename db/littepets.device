@@ -1,0 +1,78 @@
+# littepets: seatuya-device(5)
+model littepets {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:85683b52e0a371d6b4461c628dfbae04df1bceb0b6cc472b03d59d64a9335580"
+	product jdxbiz2ca8x2mbfk {
+		manufacturer Littepets
+		model "Cute Baby MA2 Series"
+	}
+	entity switch {
+		name Power
+		icon "mdi:switch"
+		dp 1 boolean switch
+	}
+	entity sensor {
+		name "Work mode"
+		class enum
+		category diagnostic
+		dp 2 string sensor {
+			map { raw "auto_clean" value "Auto" icon "mdi:shimmer" }
+			map { raw "manual_clean" value "Manual" icon "mdi:broom" }
+			map { raw "sleep" value "Sleep" icon "mdi:sleep" }
+			map { raw "uv" value "UV" icon "mdi:sun-wireless" }
+			map { raw "deodorization" value "Deodorisation" icon "mdi:spray" }
+		}
+	}
+	entity switch {
+		name "Manual clean"
+		icon "mdi:broom"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation sleep
+		dp 10 boolean switch
+	}
+	entity switch {
+		name Deodorise
+		icon "mdi:spray"
+		dp 17 boolean switch
+	}
+	entity sensor {
+		name "Number of times used"
+		category diagnostic
+		dp 7 integer sensor {
+			unit times
+		}
+	}
+	entity sensor {
+		name "Last visit duration"
+		class duration
+		category diagnostic
+		icon "mdi:paper-roll"
+		dp 8 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 24 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "off" value "off" }
+			map { raw "waiting_cluster" value "caking" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "uv" value "sterilizing" }
+			map { raw "deodorization" value "deodorizing" }
+			map { raw "sleep" value "sleep" }
+			map { raw "in_toilet" value "occupied" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 101 integer sensor {
+			unit "%"
+		}
+	}
+}

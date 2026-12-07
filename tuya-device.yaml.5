@@ -1,0 +1,208 @@
+.TH TUYA-DEVICE.YAML 5 2026-12-03 seatuya "File Formats"
+.SH NAME
+tuya-device.yaml \- a device file of tuya-local, and seatuya's extra files
+.SH DESCRIPTION
+Each file in tuya-local's
+.I devices
+directory describes one model of Tuya device: its data points (dps), what
+type each is, and how raw values map to meanings.
+.BR tuyalocal2dev (1)
+imports them into seatuya's own device database,
+.I db/
+(see
+.BR seatuya-device (5)),
+from which the catalogue is made; seatuya's own knowledge (for example the
+names of fault bits that tuya-local lacks) is kept there in
+.B amend
+blocks.
+.SS Syntax
+YAML 1.2, as read by the parser generated from
+.IR grammars/tuya-device.yaml.hbnf ,
+with one liberty: a line break inside a quoted string may be followed by a
+line indented less than the string's key (PyYAML allows it; tuya-local has
+such a file).
+Anchors, aliases and tags, a block scalar with an explicit indentation, and
+the keep indicator
+.RB ( + )
+are refused.
+Only the first document of a file is read.
+.PP
+Plain scalars are typed by YAML 1.1's rules, as tuya-local's PyYAML types
+them:
+.BR null ", " ~
+and an empty value are null;
+.BR true ", " yes ", " on
+(any of three cases) are true;
+.BR false ", " no ", " off
+are false, which the catalogue holds as the number 0, the wire's false;
+digits (with
+.B _
+allowed),
+.BI 0x hex
+and
+.BI 0o octal
+are integers; decimal fractions and exponents are floating point.
+Quoted and block scalars are always strings.
+.SS Keys read
+.TP
+.B name
+the model's name; the file's stem when absent.
+.TP
+.B products
+a list; each item's
+.B id
+is a Tuya product id that identifies the model, with its
+.BR manufacturer ", " model " and " model_id .
+.TP
+.B legacy_type
+an older name of the model.
+.TP
+.B entities
+a list; a file without it is skipped.  Each entity has:
+.RS
+.TP
+.B entity
+its kind:
+.BR climate ", " light ", " switch ", " sensor ,
+\&...; "unknown" when absent.  The first entity's kind is the model's
+category.
+.TP
+.BR name ", " class ", " category
+its name, device class and category
+.RB ( config ", " diagnostic ).
+.TP
+.BR translation_key ", " translation_placeholders ", " translation_only_key
+the name of its kind in tuya-local's translations; the placeholders
+fill it in (\fBoutlet_x\fR with \fBx: "2"\fR is outlet 2); the last is
+used only to translate.
+.TP
+.B hidden
+.B true
+or
+.B unavailable
+(hidden while its data points are not reported).
+.TP
+.B deprecated
+present when the entity is to be replaced; its value names the replacement.
+.TP
+.B mode
+.B box
+or
+.BR slider ,
+how a number is entered.
+.PP
+Each entity has a key, tuya-local's own: its kind and the slug of its
+name; else its kind and its translation key, each placeholder's name
+replaced by the slug of its value; else its kind and its class; else its
+kind alone ("switch_outlet_2", "binary_sensor_problem", "climate").
+A slug is the text in lower case with apostrophes dropped and every run
+of other characters outside a\-z and 0\-9 made one "_", as Home
+Assistant makes it; text that is not ASCII is refused.  Two entities of
+one device with the same key are an error.
+.TP
+.B dps
+a list of data points.
+.RE
+.TP
+a data point (an item of \fBdps\fR)
+.RS
+.TP
+.B id
+the number on the wire.
+.TP
+.B type
+.BR string ", " integer ", " boolean ", " bitfield ", " base64 ", "
+.BR utf16b64 ", " hex ", " json ", " unixtime ;
+string when absent or unknown.
+.TP
+.BR name ", " unit ", " class
+its role in the entity, its unit, its class.
+.TP
+.BR optional ", " hidden ", " readonly ", " persist ", " sensitive ", " force
+true or not.
+.TP
+.B range
+.B min
+and
+.BR max ,
+raw values.
+.TP
+.BR mask ", " mask_signed ", " bytes ", " endianness
+how a packed base64 or bitfield value is laid out.
+.TP
+.B format
+the fields of a packed value, in order: each a
+.BR name ,
+.B bytes
+and an optional
+.BR range .
+.TP
+.B precision
+decimal places to show.
+.TP
+.B mapping
+a list of mappings, below.
+.RE
+.TP
+a mapping (an item of \fBmapping\fR)
+.RS
+.TP
+.B dps_val
+the raw value, null for a missing value, or a list of raw values (any of
+them).
+.TP
+.B value
+what it means.
+.TP
+.BR scale ", " step
+the raw value is the meaning times the scale, in steps of step.
+.TP
+.BR invert ", " value_redirect
+inverted; the role whose value this one takes.
+.TP
+.BR invalid ", " hidden ", " default
+the value is not allowed; is not offered; is the one used when none
+matches.
+.TP
+.BR range ", " target_range
+.B min
+and
+.B max
+that replace the data point's range, or bound a target, while this
+mapping applies.
+.TP
+.BR constraint ", " available ", " value_mirror
+names of other data points: the one whose value the conditions test;
+the one saying whether this applies; the one whose value this takes.
+.TP
+.BR conditions ", " mapping
+nested mappings, flattened by the generator (each child records its
+parent).
+.PP
+Keys at any level not named here (such as
+.BR icon )
+are ignored.
+.RE
+.SS The extra file
+holds a list
+.BR dps ;
+each item's
+.B mapping
+list is added to every data point of the device file with the same
+.B id
+and
+.BR name .
+.SH FILES
+.TP
+.I vendor/tuya-local/custom_components/tuya_local/devices/*.yaml
+tuya-local's files (MIT), replaced by
+.BR "make update-db" .
+.TP
+.I grammars/tuya-device.yaml.hbnf
+the grammar.
+.SH SEE ALSO
+.BR tuyalocal2dev (1),
+.BR seatuya-device (5),
+https://github.com/make-all/tuya-local
+.SH AUTHORS
+David Walther

@@ -1,0 +1,123 @@
+# mirabella_power_strip: seatuya-device(5)
+model mirabella_power_strip {
+	name "Power board"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c32f870cf1c57e1e7c1ca815423612c00e2d258c538b49bf84b83bdfb7eb2df7"
+	product "5dvqb3eeuhhnjnlr" {
+		manufacturer "Mirabella Genio"
+		model "Smart 2Gnd"
+	}
+	product ttqj20kc2bbbpbld {
+		manufacturer Cerebro
+		model SPS1
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+		dp 42 string cycle_schedule {
+			optional
+		}
+		dp 43 string random_schedule {
+			optional
+		}
+		dp 44 string inching {
+			optional
+		}
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "5"
+		dp 5 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 12 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "5"
+		dp 13 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "memory" value "memory" }
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		hidden unavailable
+		dp 40 string option {
+			optional
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+		dp 40 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+}

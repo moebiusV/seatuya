@@ -1,0 +1,76 @@
+# lerlink_highpower_switch: seatuya-device(5)
+model lerlink_highpower_switch {
+	name "Smart switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ca422dd86f87ca948fe647fa9731d43a9441b3ad8c0feb53e95ea2b0c14069f2"
+	product rdvedq5bdkio96t1 {
+		manufacturer LerLink
+		model WBH01
+	}
+	product key5ckdnys3pqgec {
+		model "Water valve"
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "power_off" value "off" }
+			map { raw "power_on" value "on" }
+			map { raw "last" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 15 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 17 string value
+	}
+	entity text {
+		name "Random schedule"
+		category config
+		hidden
+		icon "mdi:home-clock"
+		dp 18 string value
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:timer-refresh"
+		dp 19 string value {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		hidden unavailable
+		dp 16 boolean switch {
+			optional
+		}
+		dp 16 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

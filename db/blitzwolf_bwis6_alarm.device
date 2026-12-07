@@ -1,0 +1,139 @@
+# blitzwolf_bwis6_alarm: seatuya-device(5)
+model blitzwolf_bwis6_alarm {
+	name "Alarm system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fbb9e2cfd2f7aaaca5868806bd50373e17d976c7eb961feb665f0f07920a141b"
+	product gcymopbbssihh6h2 {
+		manufacturer BlitzWolf
+		model BW-IS6
+	}
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "arm_away" }
+			map { raw "home" value "arm_home" }
+			map { raw "sos" value "triggered" }
+		}
+		dp 38 string sub_admin
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:timer-lock"
+		dp 2 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity siren {
+		name Alarm
+		dp 3 integer duration {
+			unit min
+			range 1 60
+		}
+		dp 4 boolean tone {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 9 boolean sensor {
+			map { raw null value false }
+		}
+	}
+	entity switch {
+		name "Voice prompt"
+		category config
+		icon "mdi:account-voice"
+		dp 10 boolean switch
+	}
+	entity switch {
+		name "AC power"
+		category config
+		icon "mdi:current-ac"
+		dp 15 boolean switch
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 16 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 17 boolean sensor
+	}
+	entity switch {
+		name "Alarm call"
+		category config
+		icon "mdi:phone-alert"
+		dp 20 boolean switch
+		dp 18 string phone_number
+	}
+	entity switch {
+		name "Alarm SMS"
+		category config
+		icon "mdi:message-alert"
+		dp 21 boolean switch
+		dp 19 string phone_number
+	}
+	entity number {
+		name "Call retries"
+		category config
+		icon "mdi:phone-missed"
+		dp 22 integer value {
+			range 1 10
+		}
+	}
+	entity switch {
+		name Silent
+		category config
+		icon "mdi:volume-mute"
+		dp 25 boolean switch
+	}
+	entity switch {
+		name "Alarm notify"
+		category config
+		icon "mdi:bell"
+		dp 27 boolean switch
+		dp 26 string message
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		icon "mdi:timer-lock"
+		dp 28 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity switch {
+		name "Tick down"
+		category config
+		icon "mdi:metronome"
+		dp 29 boolean switch
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		category diagnostic
+		dp 32 string sensor {
+			map { raw "normal" value false }
+			map { raw "alarm" value true }
+		}
+		dp 33 string information
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 34 boolean button
+	}
+}

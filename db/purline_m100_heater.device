@@ -1,0 +1,47 @@
+# purline_m100_heater: seatuya-device(5)
+model purline_m100_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c1cfebf9c01d142555e5d1ac454f4ffc3b55cfece3fafb3ff402edbc4736f065"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" constraint preset_mode
+				condition { raw "off" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 15 35
+		}
+		dp 3 integer current_temperature
+		dp 5 string preset_mode {
+			map { raw "off" value "none" }
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+			map { raw "auto" value "comfort" }
+		}
+		dp 11 integer timer_hours
+		dp 12 integer timer_remain
+		dp 102 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "vertical" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 10 boolean switch
+	}
+	entity switch {
+		name "Open window detector"
+		class switch
+		category config
+		icon "mdi:window-open"
+		dp 101 boolean switch
+	}
+}

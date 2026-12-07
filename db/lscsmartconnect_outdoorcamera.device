@@ -1,0 +1,240 @@
+# lscsmartconnect_outdoorcamera: seatuya-device(5)
+model lscsmartconnect_outdoorcamera {
+	name Camera
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1e355e2665bd579a61648e1fa7526ef4feceee398bfbc1c4c5ca3d4fcf3dfbe1"
+	product "2ehbrlcxfcmizamf" {
+		manufacturer "LSC Smart Connect"
+		model "Dual band outdoor camera"
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Camera privacy"
+		icon "mdi:incognito"
+		dp 105 boolean switch
+	}
+	entity camera {
+		deprecated "switch_camera_privacy, switch_camera_record, switch_motion_detection, event_motion"
+		dp 105 boolean switch {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+			map { raw null value true hidden }
+		}
+		dp 134 boolean motion_enable {
+			optional
+		}
+		dp 150 boolean record {
+			optional
+		}
+		dp 115 base64 snapshot {
+			optional
+			no-persist
+			sensitive
+		}
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" hidden }
+		}
+		dp 109 string memory_card_capacity
+	}
+	entity button {
+		name "Format SD card"
+		category config
+		dp 111 boolean button {
+			optional
+		}
+		dp 117 integer sd_format_status {
+			optional
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format error" }
+			map { raw 2002 value "No SD card" }
+			map { raw 2003 value "Card error" }
+		}
+	}
+	entity switch {
+		name "Sound detection"
+		category config
+		icon "mdi:ear-hearing"
+		dp 139 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		name "Sound sensitivity"
+		category config
+		icon "mdi:ear-hearing"
+		dp 140 string option {
+			optional
+			map { raw "0" value "Low" }
+			map { raw "1" value "High" }
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			optional
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:bullhorn"
+		dp 159 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		name "Human detection"
+		category config
+		icon "mdi:human"
+		dp 170 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name Anti-flicker
+		category config
+		icon "mdi:television-classic"
+		dp 188 string option {
+			optional
+			map { raw "0" value "Off" }
+			map { raw "1" value "50Hz" }
+			map { raw "2" value "60Hz" }
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 162 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Motion limit area"
+		category config
+		dp 168 boolean switch {
+			optional
+		}
+		dp 169 string area {
+			optional
+		}
+	}
+	entity select {
+		name "Detection mode"
+		category config
+		icon "mdi:motion-sensor"
+		dp 127 string option {
+			optional
+			map { raw "motion" value "Motion" }
+			map { raw "human" value "Person" }
+		}
+	}
+	entity event {
+		name Sound
+		dp 141 string event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 141 string message {
+			optional
+		}
+	}
+	entity event {
+		translation alarm
+		dp 185 string event {
+			optional
+			map { raw null value null }
+			map { value "alert" }
+		}
+		dp 185 utf16b64 message {
+			optional
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 string event {
+			optional
+			map { raw null value null }
+			map { value "notification" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+}

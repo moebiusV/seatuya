@@ -1,0 +1,216 @@
+# beca_bac2005alw_thermostat: seatuya-device(5)
+model beca_bac2005alw_thermostat {
+	name "Fan coil thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7e3190d98cfb3c66e79689f7d1dd842d61345d6382df81637dbfbc367da41018"
+	product j0gm33igit25kye2 {
+		manufacturer Beca
+		model BAC-2005ALW
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Cool" value "cool" }
+				condition { raw "Heat" value "heat" }
+				condition { raw "ventilation" value "fan_only" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 4 boolean preset_mode {
+			map { raw false value "comfort" }
+			map { raw true value "eco" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 450
+			map { scale 10 step 5 }
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			map { scale 10 }
+		}
+		dp 28 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "hight" value "high" }
+		}
+		dp 32 string hvac_mode {
+			map { raw "close" redirect valve_only_state }
+			map { redirect valve_state }
+		}
+		dp 36 string valve_state {
+			hidden
+			map { raw "close" value "fan" }
+			map { value "fan" constraint mode
+				condition { raw "Cool" value "cooling" }
+				condition { raw "Heat" value "heating" }
+			}
+		}
+		dp 36 string valve_only_state {
+			hidden
+			map { raw "close" value "idle" }
+			map { value "defrosting" constraint mode
+				condition { raw "Heat" value "preheating" }
+			}
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			range 150 450
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			unit C
+			range 50 150
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -14 14
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity text {
+		name "Program 1"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 101 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 2"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 102 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 3"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 103 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Eco cool temperature"
+		class temperature
+		category config
+		dp 104 integer value {
+			unit C
+			range 0 300
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		name "Eco heat temperature"
+		class temperature
+		category config
+		dp 105 integer value {
+			unit C
+			range 0 300
+			map { scale 10 step 10 }
+		}
+	}
+	entity text {
+		name "Program 4"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 5"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 6"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 108 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 7"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity select {
+		translation mode
+		dp 110 string option {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:arrow-expand-vertical"
+		dp 111 integer value {
+			unit C
+			range 1 5
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 114 integer brightness {
+			range 0 10
+		}
+	}
+}

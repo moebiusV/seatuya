@@ -1,0 +1,50 @@
+# inkbird_sousvide_cooker: seatuya's additions to tuya-local's model (seatuya-device(5)).
+# Converted on 2026-12-03 from device_extra/inkbird_sousvide_cooker_extra.yaml.
+#
+# The fault-code meanings come from Inkbird's Community troubleshooting Q&A for
+# the ISV-100W / ISV-200W (the ISV-300W's predecessors):
+#   https://community.inkbird.com/t/q-a-isv-100w-isv-200w-troubleshooting/190
+#     E1 = temperature probe malfunction
+#     E2 = water-level probe problem (water below MIN)
+#     E3 = dry-burn protection (heating tube > 100C/212F -> stops heating)
+#
+# The ISV-300W repurposes E1: it means "power available / device alive", a
+# status, not a fault.  Bit 0 is set whenever the device has wall power, even
+# with the cooker switched off.  E2 and E3 remain faults.
+#
+# What was seen on the ISV-300W (a recorder held one connection open and logged
+# every frame, 2026-12-03):
+#   - bit 1 (E2) is set within a second of the stick leaving the water, even with
+#     the heater off (101 false); the display shows E2 and beeps only when the
+#     heater is on;
+#   - with the heater on, E2 switches the cooker off by itself: 101 goes false
+#     0.4 s after bit 1 is set;
+#   - bit 1 stays set (latched) after the stick is back in the water: refilling
+#     alone changes nothing, because the cooker is off;
+#   - turning the heater on (101 true) with the stick in water clears bit 1
+#     within 0.3 s; no unplugging is needed, and the target (103) is kept;
+#   - each change is pushed by the cooker unasked (command 8, STATUS);
+#   - writing 107 is ignored (no acknowledgement): it is report-only.
+# Circulation without heat (seen 2026-12-03, the water at 18.3 C): with 101 true
+# and the target (103) below the water, 10.0 C, the pump runs and the water
+# moves, while the heater stays off (the water only cooled, 18.3 to 18.1 C).
+# dp 102 stayed "stop" all the while.  So "circulate only" is: on, with the
+# target under the water.
+# Still to test: whether the timer (105/106) survives an E2 while counting;
+# whether "on" with the stick still dry beeps and turns off again; the position
+# of E3's bit (assumed from earlier sousctl code).
+amend inkbird_sousvide_cooker {
+	source "https://community.inkbird.com/t/q-a-isv-100w-isv-200w-troubleshooting/190"
+	dp 107 fault_code {
+		map { raw 0 value "OK" }
+		map { raw 1 value "E1 power-available"
+			source "bit 0: confirmed on the ISV-300W, 2026-07-26; a status, not a fault"
+		}
+		map { raw 2 value "E2 water-level probe"
+			source "bit 1: confirmed on the ISV-300W, 2026-12-03; latches, and the cooker turns itself off"
+		}
+		map { raw 4 value "E3 dry-burn/overheat"
+			source "bit 2: meaning official; the position is not yet confirmed on hardware"
+		}
+	}
+}

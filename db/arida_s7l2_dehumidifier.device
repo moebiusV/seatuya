@@ -1,0 +1,88 @@
+# arida_s7l2_dehumidifier: seatuya-device(5)
+model arida_s7l2_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:878cf6cbf8100c6d01d6348c72da9f51f77952e01073b761857d8b6fc6bcee36"
+	product umrsvtfdzbyfkskl {
+		manufacturer Arida
+		model S7L-2
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 30 75
+			map { step 5 }
+		}
+		dp 6 integer current_humidity
+	}
+	entity button {
+		name "Preset 40%"
+		hidden
+		dp 3 string button {
+			map { raw "40" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Preset 50%"
+		hidden
+		dp 3 string button {
+			map { raw "50" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Preset 60%"
+		hidden
+		dp 3 string button {
+			map { raw "60" value true }
+			map { value false }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 33 }
+			map { raw "mid" value 67 }
+			map { raw "high" value 100 }
+		}
+		dp 8 boolean oscillate
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 10 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 12 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "2h" }
+			map { raw "2" value "4h" }
+			map { raw "3" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+}

@@ -1,0 +1,28 @@
+# kogan_noise_machine: seatuya-device(5)
+model kogan_noise_machine {
+	name "Sleep aid"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4f37f92d5bedcc5968488bc2c2d15275a9756d262a170da658d2f760ba3f2e4d"
+	product d9tnlvjvlgwqr9ov {
+		manufacturer Kogan
+		model KAWHTNOSLPA
+	}
+	entity switch {
+		icon "mdi:power-standby"
+		dp 105 boolean switch
+	}
+	entity light {
+		dp 104 integer brightness {
+			range 0 255
+		}
+	}
+	entity select {
+		name Volume
+		category config
+		icon "mdi:volume-high"
+		dp 101 string option {
+			map { raw "low" value "Low" }
+			map { raw "high" value "High" }
+		}
+	}
+}

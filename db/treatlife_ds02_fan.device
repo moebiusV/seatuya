@@ -1,0 +1,26 @@
+# treatlife_ds02_fan: seatuya-device(5)
+model treatlife_ds02_fan {
+	name "Fan switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e20b52b50953192b0e4f28d70e37871b22e9c4d1f4ea2434addf5d900641ec85"
+	product qmijt70hk4op6snl {
+		manufacturer Treatlife
+		model DS02-F
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "level_1" value 25 step 25 }
+			map { raw "level_2" value 50 step 25 }
+			map { raw "level_3" value 75 step 25 }
+			map { raw "level_4" value 100 step 25 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 2 integer second {
+			range 0 86400
+		}
+	}
+}

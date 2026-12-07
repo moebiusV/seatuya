@@ -1,0 +1,99 @@
+# jiahong_et44w_thermostat: seatuya-device(5)
+model jiahong_et44w_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cda220e2c8bb567e6dde91912debe07f330d0e32262c04bcf40398da2f3d1567"
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 16 integer temperature {
+			range 50 400
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw true step 10 range 410 1040 }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "smart" value "program" }
+			map { raw "hold" value "manual" }
+			map { raw "holiday" value "away" }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 107 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 111 string sensor {
+			hidden
+		}
+		dp 3 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { raw "warming" value "idle" }
+		}
+		dp 104 integer unknown_104
+		dp 109 integer holiday_days
+		dp 112 integer unknown_112
+		dp 113 integer unknown_113
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 108 boolean lock
+	}
+	entity sensor {
+		name Runtime
+		dp 117 integer sensor {
+			unit h
+		}
+		dp 116 integer calibration
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 107 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Room temperature limit"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 121 integer value {
+			range 100 400
+			map { scale 10 step 5 constraint unit
+				condition { raw true step 30 range 120 750 }
+			}
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:thermometer-check"
+		dp 111 string option {
+			map { raw "0" value "Room" icon "mdi:home-thermometer" }
+			map { raw "1" value "Floor" icon "mdi:heating-coil" }
+			map { raw "2" value "Both" icon "mdi:thermometer" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-sync"
+		dp 110 integer option {
+			map { raw 0 value "7" }
+			map { raw 1 value "5+1+1" }
+			map { raw 2 value "7 (Adaptive)" }
+			map { raw 3 value "5+1+1 (Adaptive)" }
+		}
+	}
+}

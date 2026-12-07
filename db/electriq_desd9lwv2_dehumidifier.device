@@ -1,0 +1,53 @@
+# electriq_desd9lwv2_dehumidifier: seatuya-device(5)
+model electriq_desd9lwv2_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8a77b770f159df829fb9ca548c206399e4595b355bf115a03a88908b1ecd6355"
+	product g2hl04s82mgtkpec {
+		manufacturer ElectriQ
+		model DESD9LW-V2
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Auto" value "auto" }
+				condition { raw "Heater" value "heat" }
+				condition { raw "Dehumidity" value "dry" }
+				condition { raw "Fan" value "fan_only" }
+			}
+		}
+		dp 2 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 4 string fan_mode {
+			map { raw "Low" value "low" }
+			map { raw "Medium" value "medium" }
+			map { raw "High" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 5 string mode {
+			hidden
+		}
+		dp 6 integer current_humidity
+		dp 7 integer current_temperature
+		dp 102 string swing_mode {
+			map { raw "90" value "off" }
+			map { raw "45" value "middle" }
+			map { raw "0_90" value "vertical" }
+		}
+		dp 101 integer temperature {
+			unit C
+			range 16 30
+		}
+	}
+	entity switch {
+		translation uv_sterilization
+		dp 15 boolean switch
+	}
+	entity switch {
+		translation ionizer
+		dp 12 boolean switch
+	}
+}

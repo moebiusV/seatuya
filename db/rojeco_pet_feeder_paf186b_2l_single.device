@@ -1,0 +1,52 @@
+# rojeco_pet_feeder_paf186b_2l_single: seatuya-device(5)
+model rojeco_pet_feeder_paf186b_2l_single {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d0503b38152e9304859dc77adc863197ba5890f5831f3fd10c94c4a1031116f9"
+	product xatwi1ep0ntk551r {
+		manufacturer Rojeco
+		model PAF-186B
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 40
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:paw"
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		name "Feed report"
+		category diagnostic
+		icon "mdi:paw"
+		dp 15 integer sensor {
+			unit portions
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+}

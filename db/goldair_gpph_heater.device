@@ -1,0 +1,106 @@
+# goldair_gpph_heater: seatuya-device(5)
+model goldair_gpph_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e1626e0bc64cc7cde9f6a062466c477ae431c4720ecd2bdd81570d1401e20e68"
+	legacy heater
+	entity climate {
+		translation-only swing_as_powerlevel
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 35
+			map { constraint preset_mode
+				condition { raw "ECO" redirect eco_temperature range 5 21 }
+				condition { raw "AF" value 5 invalid range 5 5 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "C" value "comfort" }
+			map { raw "ECO" value "eco" }
+			map { raw "AF" value "away" }
+		}
+		dp 101 string hvac_action {
+			map { raw "stop" value "idle" }
+			map { value "heating" }
+		}
+		dp 101 string power_level {
+			map { raw "stop" constraint swing_mode
+				condition { raw "stop" value "Stop" }
+			}
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+		}
+		dp 103 boolean timer_mode
+		dp 105 string swing_mode {
+			map { raw "stop" value "stop" constraint power_level
+				condition { raw "stop" value "stop" }
+			}
+			map { raw "auto" value "auto" }
+			map { raw "user" constraint power_level
+				condition { raw "1" value "1" }
+				condition { raw "2" value "2" }
+				condition { raw "3" value "3" }
+				condition { raw "4" value "4" }
+				condition { raw "5" value "5" }
+				condition { raw "stop" value "stop" }
+			}
+		}
+		dp 106 integer eco_temperature {
+			hidden
+			range 5 21
+			map { constraint preset_mode
+				condition { raw "C" invalid }
+				condition { raw "AF" invalid }
+			}
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 104 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity time {
+		category config
+		translation timer
+		dp 102 integer minute {
+			range 0 1440
+		}
+	}
+	entity sensor {
+		name "Power level"
+		category diagnostic
+		icon "mdi:signal"
+		dp 101 string sensor {
+			unit "%"
+			map { raw "stop" value 0 }
+			map { raw "auto" value 0 }
+			map { raw "1" value 20 }
+			map { raw "2" value 40 }
+			map { raw "3" value 60 }
+			map { raw "4" value 80 }
+			map { raw "5" value 100 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+}

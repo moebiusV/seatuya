@@ -1,0 +1,176 @@
+# minco_mh1823d_thermostat: seatuya-device(5)
+model minco_mh1823d_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b3bd6758da96088b92241082c8c9b81574ed38d0314db74dbce9cd0e50a5a9ab"
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "manual" value "heat" }
+				condition { raw "program" value "auto" }
+				condition { raw "holiday" value "auto" }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "program" value "program" }
+			map { raw "manual" value "manual" }
+			map { raw "holiday" value "away" }
+		}
+		dp 3 string hvac_action {
+			map { raw "stop" value "idle" }
+			map { raw "start" value "heating" }
+		}
+		dp 12 boolean unknown_12
+		dp 19 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 22 integer temperature {
+			range 5 50
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_f range 41 99 }
+			}
+		}
+		dp 23 integer temp_f {
+			hidden
+			range 41 99
+		}
+		dp 32 integer unknown_32
+		dp 33 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect current_temp_f }
+			}
+		}
+		dp 37 integer current_temp_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 45 integer unknown_45
+		dp 105 string unknown_105
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:thermometer"
+		dp 18 string option {
+			map { raw "in" value "Internal" }
+			map { raw "out" value "External" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Calibration offset internal"
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 35 integer value {
+			range -9 9
+			map { constraint unit
+				condition { raw "f" range -15 15 }
+			}
+		}
+		dp 19 string unit {
+			hidden
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		name "Calibration offset external"
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 103 integer value {
+			range -9 9
+			map { constraint unit
+				condition { raw "f" range -15 15 }
+			}
+		}
+		dp 19 string unit {
+			hidden
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		name "Calibration swing"
+		category config
+		icon "mdi:arrow-expand-vertical"
+		dp 104 integer value {
+			range 1 9
+			map { constraint unit
+				condition { raw "f" range 2 15 }
+			}
+		}
+		dp 19 string unit {
+			hidden
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 106 integer value {
+			range 5 65
+			map { constraint unit
+				condition { raw "f" redirect max_temp_f range 41 150 }
+			}
+		}
+		dp 107 integer max_temp_f {
+			hidden
+			range 41 150
+		}
+		dp 19 string unit {
+			hidden
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 39 string option {
+			map { raw "7" value "7 day" }
+			map { raw "6_1" value "6+1 day" }
+			map { raw "5_2" value "5+2 day" }
+		}
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		dp 101 integer sensor {
+			class measurement
+			map { scale 10 constraint unit
+				condition { raw "f" redirect extern_temp_f }
+			}
+		}
+		dp 102 integer extern_temp_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 19 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 5 boolean lock
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 9 boolean switch
+	}
+}

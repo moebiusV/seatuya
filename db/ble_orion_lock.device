@@ -1,0 +1,38 @@
+# ble_orion_lock: seatuya-device(5)
+model ble_orion_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1360444997f52ddf2ed0d6ce6cabff13eee7a060e2b8c1ec5ad9e6c2ceafa6dc"
+	product a6nttc41 {
+		manufacturer Orion
+		model DL021HA
+	}
+	entity lock {
+		dp 1 string unlock_method_register {
+			optional
+			sensitive
+		}
+		dp 2 string unlock_method_delete {
+			optional
+		}
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 33 boolean lock
+		dp 54 string sync_method {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+		}
+	}
+}

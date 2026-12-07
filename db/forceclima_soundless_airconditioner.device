@@ -1,0 +1,68 @@
+# forceclima_soundless_airconditioner: seatuya-device(5)
+model forceclima_soundless_airconditioner {
+	name "Portable air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2697637d5466baa57a0d1e341c6cebbd0bdc07bd971667e4b6a9bf8a10997599"
+	product njvdabnnx51jiqiq {
+		manufacturer ForceClima
+		model Soundless
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "wet" value "dry" }
+				condition { raw "hot" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 31
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "med" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 107 integer temp_set_f
+		dp 109 integer unknown_109
+		dp 110 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "vertical" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 103 boolean switch
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 20 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 4 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 20 bitfield description {
+			map { raw 1 value "Room temperature sensor fault" }
+			map { raw 2 value "Coil temperature sensor fault" }
+			map { value null }
+		}
+	}
+}

@@ -1,0 +1,36 @@
+# mirabella_genio_usb: seatuya-device(5)
+model mirabella_genio_usb {
+	name "Smartplug with timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:04de935b86e63e564b5e49364f93639100b2702db7af1d3a30eacd31ee8dcf86"
+	product PGEkBctAbtzKOZng {
+		manufacturer Maxcio
+		model W-DE004
+	}
+	product O0YnvNLlDWbJd4KC {
+		manufacturer Hyleton
+		model "315"
+	}
+	product "4cDeE8rvV1BXo39f" {
+		manufacturer Merkury
+		model MI-WW102
+	}
+	product A0F6MxOOAt2r3OoJ {
+		manufacturer ednet
+		model "Smart Plug"
+	}
+	product "8v1dfajcm0qazpws" {
+		model "SH 100"
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 2 integer second {
+			range 0 86400
+		}
+	}
+}

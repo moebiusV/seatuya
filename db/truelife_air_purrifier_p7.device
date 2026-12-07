@@ -1,0 +1,82 @@
+# truelife_air_purrifier_p7: seatuya-device(5)
+model truelife_air_purrifier_p7 {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c69ff9c2a5906d510474f55853217522d0903992e8e9bf999351c27ad60084e6"
+	product lpmzzlrklbkvsizu {
+		manufacturer TrueLife
+		model "Air Purifier P7 WIFI"
+	}
+	entity fan {
+		translation-only air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "AUTO" value "auto" }
+			map { raw "SLEEP" value "sleep" }
+			map { raw "MANUAL" value "manual" }
+		}
+		dp 4 string speed {
+			map { raw "LOW" value 33 }
+			map { raw "MID" value 66 }
+			map { raw "HI" value 100 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 16 integer sensor {
+			unit h
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancle" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 19 integer sensor {
+			unit min
+		}
+	}
+}

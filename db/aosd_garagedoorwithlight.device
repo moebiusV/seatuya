@@ -1,0 +1,28 @@
+# aosd_garagedoorwithlight: seatuya-device(5)
+model aosd_garagedoorwithlight {
+	name "Garage door with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4ed9aa7cff1256181cf5c954b51542e154209913c4c0966ec91a1110b2b0ca47"
+	entity cover {
+		class garage
+		dp 101 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 102 integer position {
+			range 0 100
+		}
+		dp 102 integer current_position
+		dp 107 string action {
+			map { raw "opened" value "open" }
+			map { raw "closed" value "closed" }
+			map { raw "opening" value "opening" }
+			map { raw "closing" value "closing" }
+			map { raw "partial_opening" }
+		}
+	}
+	entity light {
+		dp 105 boolean switch
+	}
+}

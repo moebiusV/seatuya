@@ -1,0 +1,71 @@
+# arlec_apr005ha_air_purifier: seatuya-device(5)
+model arlec_apr005ha_air_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:116742ba0dfccb2a26b7066682526bd9e2f9973fb103ceabc50328d80b0e86aa"
+	product dfgsetrdnabqeimr {
+		manufacturer Arlec
+		model APR005HA
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "Auto" value "auto" }
+			map { raw "Manual" value "manual" }
+			map { raw "Sleep" value "sleep" }
+		}
+		dp 4 integer speed {
+			range 1 3
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 17 integer sensor {
+			unit h
+		}
+	}
+}

@@ -1,0 +1,111 @@
+# zigbee_climate_alarm: seatuya-device(5)
+model zigbee_climate_alarm {
+	name "Climate alarm"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8745e9091dc9dc0fa18124bbf1f0d73891eb184b9324e1b3151e8e462b501a9c"
+	product qaaysllp
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 4 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "High temperature"
+		class temperature
+		category config
+		icon "mdi:thermometer-alert"
+		dp 10 integer value {
+			range -10 60
+		}
+	}
+	entity number {
+		name "Low temperature"
+		class temperature
+		category config
+		icon "mdi:thermometer-alert"
+		dp 11 integer value {
+			range -10 60
+		}
+	}
+	entity number {
+		name "High humidity"
+		class humidity
+		category config
+		icon "mdi:water-percent-alert"
+		dp 12 integer value {
+			range 0 100
+		}
+	}
+	entity number {
+		name "Low humidity"
+		class humidity
+		category config
+		icon "mdi:water-percent-alert"
+		dp 13 integer value {
+			range 0 100
+		}
+	}
+	entity select {
+		name "Temperature alarm"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 14 string option {
+			map { raw "loweralarm" value "Low temperature" }
+			map { raw "upperalarm" value "High temperature" }
+			map { raw "cancel" value "Not set" }
+		}
+	}
+	entity select {
+		name "Humidity alarm"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 15 string option {
+			map { raw "loweralarm" value "Low humidity" }
+			map { raw "upperalarm" value "High humidity" }
+			map { raw "cancel" value "Not set" }
+		}
+	}
+	entity sensor {
+		class illuminance
+		category diagnostic
+		dp 16 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity switch {
+		name Switch
+		category config
+		dp 21 boolean switch
+	}
+}

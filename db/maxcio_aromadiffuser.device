@@ -1,0 +1,91 @@
+# maxcio_aromadiffuser: seatuya-device(5)
+model maxcio_aromadiffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:88eddd2e17141e7c035ea068c241996207ade89ea65c210d4308462df32e3e0b"
+	product "7x87ndiyat1sv6os" {
+		manufacturer Asakuki
+		model "Cube WiFi"
+	}
+	product uwP5ueRSh5k5Ccuw {
+		manufacturer "Our Garden"
+		model GD-30W
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 1 boolean switch
+		dp 103 string speed {
+			map { raw "small" value 50 }
+			map { raw "big" value 100 }
+			map { raw "off" value 0 hidden }
+		}
+	}
+	entity light {
+		category config
+		dp 11 boolean switch
+		dp 108 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+		dp 109 string effect {
+			map { raw "white" value "white" hidden }
+			map { raw "colour" value "off" }
+			map { raw "scene" value "Scene" }
+			map { raw "scene1" value "Scene 1" }
+			map { raw "scene2" value "Scene 2" }
+			map { raw "scene3" value "Scene 3" }
+			map { raw "scene4" value "Scene 4" }
+		}
+		dp 111 integer brightness {
+			range 0 255
+		}
+	}
+	entity select {
+		name "Mood lighting"
+		category config
+		icon "mdi:candelabra-fire"
+		dp 110 string option {
+			optional
+			map { raw "1" value "Cycle" }
+			map { raw "2" value "Fixed" }
+			map { raw "3" value "Nightlight" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 13 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "3h" }
+			map { raw "3" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 14 integer sensor {
+			unit min
+			optional
+		}
+	}
+}

@@ -1,0 +1,81 @@
+# dyras_tf16wifi_towerfan: seatuya-device(5)
+model dyras_tf16wifi_towerfan {
+	name "Tower fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:21bfddd0f33ebcae0d5a4d021c4559b10b793d81043ad879e16ed338211b5d2d"
+	product "9ixetebvft0x1yyv" {
+		manufacturer Dyras
+		model TF-16WIFI
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 3 integer speed {
+			range 1 8
+		}
+		dp 5 boolean oscillate
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 9 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "30Min" value "30m" }
+			map { raw "1Hour" value "1h" }
+			map { raw "1Hour30Min" value "1h30m" }
+			map { raw "2Hour" value "2h" }
+			map { raw "2Hour30Min" value "2h30m" }
+			map { raw "3Hour" value "3h" }
+			map { raw "3Hour30Min" value "3h30m" }
+			map { raw "4Hour" value "4h" }
+			map { raw "4Hour30Min" value "4h30m" }
+			map { raw "5Hour" value "5h" }
+			map { raw "5Hour30Min" value "5h30m" }
+			map { raw "6Hour" value "6h" }
+			map { raw "6Hour30Min" value "6h30m" }
+			map { raw "7Hour" value "7h" }
+			map { raw "7Hour30Min" value "7h30m" }
+			map { raw "8Hour" value "8h" }
+			map { raw "8Hour30Min" value "8h30m" }
+			map { raw "9Hour" value "9h" }
+			map { raw "9Hour30Min" value "9h30m" }
+			map { raw "10Hour" value "10h" }
+			map { raw "11Hour" value "11h" }
+			map { raw "12Hour" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 23 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code
+	}
+}

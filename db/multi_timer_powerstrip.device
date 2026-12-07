@@ -1,0 +1,187 @@
+# multi_timer_powerstrip: seatuya-device(5)
+model multi_timer_powerstrip {
+	name Powerstrip
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cab2be93f707a6d2d88b0209ce66563f7d0f587b53608aa8c9b37d93ef88f19c"
+	legacy quad_power_timer
+	product key5nck4tavy43jp {
+		manufacturer Xystec
+		model "NX-4686-919 4xUSB"
+	}
+	product ckg60n4x6qakegxo {
+		manufacturer Xystec
+		model "NX-4986-919 4xUSB"
+	}
+	product fn2jtjtvkegj2oll {
+		manufacturer Powersav
+		model AHR-083
+	}
+	product nflvklbkgbbxegxj {
+		manufacturer "LSC Smart Connect"
+	}
+	product uebm8smvenxx8pil {
+		manufacturer Ucomen
+		model "3-outlet"
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "4"
+		hidden unavailable
+		dp 4 boolean switch {
+			optional
+		}
+		dp 4 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		hidden unavailable
+		dp 12 integer second {
+			optional
+			range 0 86400
+		}
+		dp 12 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		hidden unavailable
+		dp 38 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 38 string option {
+			optional
+			map {
+				condition { raw ["memory" "on" "off"]
+					map { raw "on" value "on" }
+					map { raw "off" value "off" }
+					map { raw "memory" value "memory" }
+				}
+				condition { raw ["power_off" "power_on" "last"]
+					map { raw "power_on" value "on" }
+					map { raw "power_off" value "off" }
+					map { raw "last" value "memory" }
+				}
+				condition { raw ["0" "1" "2"]
+					map { raw "0" value "off" }
+					map { raw "1" value "on" }
+					map { raw "2" value "memory" }
+				}
+				condition { raw null
+					map { raw "on" value "on" }
+					map { raw "off" value "off" }
+					map { raw "memory" value "memory" }
+				}
+			}
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		hidden unavailable
+		dp 40 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 40 string option {
+			optional
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 41 boolean lock {
+			optional
+		}
+		dp 41 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 42 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Random schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 43 string value {
+			optional
+		}
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 44 string value {
+			optional
+		}
+	}
+}

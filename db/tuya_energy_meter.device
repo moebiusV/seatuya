@@ -1,0 +1,138 @@
+# tuya_energy_meter: seatuya-device(5)
+model tuya_energy_meter {
+	name "Dual energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fe965328c09351db97dee4dd5a46bb9da4c0f452916538bd5c74c96432536e77"
+	product "79a7z01v3n35kytb" {
+		model V-WIFI-DL02-ES
+	}
+	entity sensor {
+		name "Total energy"
+		class energy
+		category diagnostic
+		dp 123 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+		dp 103 string device_state {
+			map { raw "close" value "close" }
+			map { raw "monitor" value "monitor" }
+			map { raw "working" value "working" }
+			map { raw "warning" value "warning" }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 105 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 107 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Total energy A"
+		class energy
+		category diagnostic
+		dp 108 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Today energy A"
+		class energy
+		category diagnostic
+		dp 109 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 115 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 116 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		dp 117 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Total energy B"
+		class energy
+		category diagnostic
+		dp 118 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Today energy B"
+		class energy
+		category diagnostic
+		dp 119 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+}

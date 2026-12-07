@@ -1,0 +1,38 @@
+# nhzs_fan_switch: seatuya-device(5)
+model nhzs_fan_switch {
+	name "Fan speed switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b88b31814cc1735b3541ed2d08a4f1fd606211e33b68fac602b603072771a9c4"
+	product cwwc6ga2gz8mvrqo {
+		manufacturer NHZS
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 integer speed {
+			range 1 20
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 2 integer minute {
+			optional
+			range 0 1440
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 11 string option {
+			optional
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 13 boolean switch
+	}
+}

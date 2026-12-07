@@ -1,0 +1,134 @@
+# protech_pt19dw_climateclock: seatuya-device(5)
+model protech_pt19dw_climateclock {
+	name "Climate sensor clock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:72594e0749e9c7b67ca17620c704a6cabffed007054dca0fa068638d787bdf63"
+	product vzsjt2vxirsibm6s {
+		manufacturer Protmex
+		model PT19DTW
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity sensor {
+		class humidity
+		category diagnostic
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 4 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation time_format
+		icon "mdi:clock"
+		dp 101 string option {
+			map { raw "0" value "12_hour" }
+			map { raw "1" value "24_hour" }
+		}
+		dp 107 string realtime {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 103 boolean switch
+	}
+	entity sensor {
+		name Comfort
+		class enum
+		category diagnostic
+		translation air_quality
+		dp 105 integer sensor {
+			map { raw 1 value "good" }
+			map { raw 2 value "moderate" }
+			map { raw 3 value "poor" }
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:alarm"
+		dp 106 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+			map { raw null value false hidden }
+		}
+		dp 102 string alarm {
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 108 integer value {
+			range -400 1000
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 109 integer value {
+			range -400 1000
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		name "Maximum humidity"
+		class humidity
+		category config
+		dp 110 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Minimum humidity"
+		class humidity
+		category config
+		dp 111 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+}

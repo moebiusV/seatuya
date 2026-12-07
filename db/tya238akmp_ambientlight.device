@@ -1,0 +1,122 @@
+# tya238akmp_ambientlight: seatuya-device(5)
+model tya238akmp_ambientlight {
+	name "TV sync backlight"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c592542381367a9b1b55496e706f3254dd6d5bef1ccebce0314c9f0b8d3aade1"
+	product apajjkjcr4wvhqmq {
+		model TV-TYA238-AK-2MP
+	}
+	entity light {
+		category config
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "none" hidden }
+			map { raw "colour" value "none" }
+			map { raw "scene" value "scene" }
+			map { raw "music" value "music" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 27 string music_data {
+			optional
+		}
+		dp 51 string dreamlight_scene_mode {
+			optional
+		}
+		dp 52 string dreamlightmic_music_data {
+			optional
+		}
+		dp 61 string paint_color_data {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86399
+		}
+	}
+	entity select {
+		name "Video scene"
+		category config
+		icon "mdi:multimedia"
+		dp 58 string option {
+			optional
+			map { raw "movie" value "Movie" }
+			map { raw "game" value "Game" }
+		}
+	}
+	entity select {
+		name "TV size"
+		category config
+		icon "mdi:image-size-select-large"
+		dp 60 string option {
+			map { raw "55_to_64_inch" value "55-64 inch" }
+			map { raw "65_to_74_inch" value "65-74 inch" }
+			map { raw "above_75_inch" value "75+ inch" }
+		}
+	}
+	entity select {
+		name "Video sync mode"
+		category config
+		icon "mdi:video-image"
+		dp 62 string option {
+			map { raw "nor_closed" value "None" }
+			map { raw "multiple_colour" value "Color" }
+			map { raw "single_colour" value "Monochrome" }
+		}
+	}
+	entity select {
+		name "Video intensity"
+		category config
+		icon "mdi:movie-filter"
+		dp 63 string option {
+			map { raw "low" value "Low" }
+			map { raw "middle" value "Medium" }
+			map { raw "high" value "High" }
+			map { raw "extreme" value "Extreme" }
+		}
+	}
+	entity select {
+		name "Strip input position"
+		category config
+		icon "mdi:artboard"
+		dp 65 string option {
+			optional
+			map { raw "up_right" value "Top right" }
+			map { raw "up_left" value "Top left" }
+			map { raw "low_right" value "Bottom right" }
+			map { raw "low_left" value "Bottom left" }
+		}
+	}
+	entity select {
+		name "Strip direction"
+		category config
+		icon "mdi:sync"
+		dp 66 string option {
+			optional
+			map { raw "clockwise" value "Clockwise" }
+			map { raw "anti_clockwise" value "Anti-clockwise" }
+		}
+	}
+	entity number {
+		name Saturation
+		category config
+		icon "mdi:format-color-fill"
+		dp 71 integer value {
+			range 0 100
+		}
+	}
+	entity number {
+		name "White balance"
+		category config
+		icon "mdi:contrast-box"
+		dp 72 integer value {
+			range 0 100
+		}
+	}
+}

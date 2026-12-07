@@ -1,0 +1,55 @@
+# rgbww_lightbulb: seatuya-device(5)
+model rgbww_lightbulb {
+	name "RGB warm white light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2221e80c8290487d31746ee3b4bb1175a8896989a13550ea5e36d8750b41b47f"
+	legacy feit_light_rgb_bulb
+	product hpaeslvkx4znwzae {
+		model "A60 RGB 1800-2700K"
+	}
+	product "8cr0olwf9sphi0u4" {
+		manufacturer Feit
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string color_mode {
+			optional
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw null value "color_temp" hidden }
+		}
+		dp 3 integer brightness {
+			optional
+			range 25 255
+		}
+		dp 4 integer color_temp {
+			optional
+			range 0 255
+			map { target-range 1800 2700 }
+		}
+		dp 5 hex rgbhsv {
+			optional
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+		dp 6 string scene_data {
+			optional
+		}
+		dp 7 string flash_scene_1 {
+			optional
+		}
+		dp 8 string flash_scene_2 {
+			optional
+		}
+		dp 9 string flash_scene_3 {
+			optional
+		}
+		dp 10 string flash_scene_4 {
+			optional
+		}
+	}
+}

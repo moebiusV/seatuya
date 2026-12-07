@@ -1,0 +1,74 @@
+# newpet_feeder: seatuya-device(5)
+model newpet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e3941a48c7657b6bb6472dff1bfa0087cc69f2baeb3561948ac3a19688a8e2ed"
+	product "13yxt7ukaktyacqi" {
+		manufacturer Newpet
+		model "DR Feeder"
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 20
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 8 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+		dp 13 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "pet_food_jam" }
+			map { raw 2 value "pet_food_shortages" }
+			map { raw 4 value "pet_food_run_out" }
+			map { raw 8 value "desiccant_exhausted" }
+			map { raw 16 value "battery_low" }
+			map { raw 64 value "pet_food_stuck" }
+		}
+	}
+	entity event {
+		name "Feed Report"
+		icon "mdi:paw"
+		dp 14 integer event {
+			optional
+			map { raw null value null }
+			map { value "fed" }
+		}
+		dp 14 integer portions {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 24 boolean button {
+			optional
+		}
+	}
+}

@@ -1,0 +1,269 @@
+# axen_ks100w_heatpump: seatuya-device(5)
+model axen_ks100w_heatpump {
+	name "Combo heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bf5bc64a3fcc5ba3886803e8f83c45cbb8454f8ebefa19844e942693ce5a4550"
+	product l01fseshej0xmz8x {
+		manufacturer Axen
+		model "KS-100W/EN8BP"
+	}
+	entity switch {
+		category config
+		dp 1 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code
+		dp 130 boolean fault_flag {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 101 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity climate {
+		dp 1 boolean available
+		dp 102 integer cool_temperature {
+			range 70 250
+			map { scale 10 step 10 }
+		}
+		dp 103 integer temperature {
+			unit C
+			range 250 650
+			map { scale 10 step 10 constraint hvac_mode
+				condition { raw ["cool" "cool_hot_water"] redirect cool_temperature range 70 250 }
+				condition { raw ["auto" "auto_dhw"] redirect auto_temperature range 70 600 }
+			}
+		}
+		dp 105 integer auto_temperature {
+			optional
+			range 70 600
+			map { scale 10 step 10 }
+		}
+		dp 109 string water_off {
+			hidden
+			map { raw "cool" value true }
+			map { raw "heat" value true }
+			map { raw "auto" value true }
+			map { value false }
+		}
+		dp 109 string water_on {
+			hidden
+			map { raw "cool" value false }
+			map { raw "heat" value false }
+			map { raw "auto" value false }
+			map { value true }
+		}
+		dp 109 string hvac_mode {
+			map { raw "cool" value "cool" available water_off }
+			map { raw "heat" value "heat" available water_off }
+			map { raw "auto" value "heat_cool" available water_off }
+			map { raw "hot_water" value "off" available water_on }
+			map { raw "cool_hot_water" value "cool" available water_on }
+			map { raw "heat_hot_water" value "heat" available water_on }
+			map { raw "auto_dhw" value "heat_cool" available water_on }
+		}
+		dp 117 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true constraint hvac_mode
+				condition { raw ["cool" "cool_hot_water"] value "cooling" }
+				condition { raw ["heat" "heat_hot_water"] value "heating" }
+				condition { raw "hot_water" value "idle" }
+				condition { raw ["auto" "auto_dhw"] value null }
+			}
+		}
+		dp 106 integer current_temperature {
+			map { scale 10 }
+		}
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 104 integer temperature {
+			unit C
+			range 250 600
+			map { scale 10 step 10 }
+		}
+		dp 108 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 165 boolean away_mode {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		category config
+		translation heat_pump_mode
+		dp 109 string option {
+			map { raw "cool" value "cool" }
+			map { raw "heat" value "heat" }
+			map { raw "auto" value "auto" }
+			map { raw "hot_water" value "hotwater" }
+			map { raw "cool_hot_water" value "hotwater_cool" }
+			map { raw "heat_hot_water" value "hotwater_heat" }
+			map { raw "auto_dhw" value "hotwater_auto" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		hidden
+		dp 107 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Frost protection"
+		class cold
+		category diagnostic
+		hidden
+		dp 114 boolean sensor
+		dp 110 boolean protect_indicator {
+			optional
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 115 boolean sensor
+	}
+	entity binary_sensor {
+		name Pump
+		class running
+		category diagnostic
+		dp 116 boolean sensor
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 118 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		hidden
+		dp 119 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Return temperature"
+		class temperature
+		category diagnostic
+		hidden
+		dp 120 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		hidden
+		dp 121 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Main EEV"
+		category diagnostic
+		hidden
+		dp 122 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Auxiliary EEV"
+		category diagnostic
+		hidden
+		dp 123 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "AC fan"
+		class enum
+		category diagnostic
+		hidden
+		icon "mdi:fan-auto"
+		dp 124 string sensor {
+			map { raw "close" value "off" }
+			map { raw "low_spd" value "low" }
+			map { raw "high_spd" value "high" }
+		}
+	}
+	entity sensor {
+		name "DC fan 1"
+		category diagnostic
+		hidden
+		icon "mdi:fan-speed-1"
+		dp 125 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "DC fan 2"
+		category diagnostic
+		hidden
+		icon "mdi:fan-speed-2"
+		dp 126 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity sensor {
+		class volume_flow_rate
+		category diagnostic
+		dp 127 integer sensor {
+			unit "m³/h"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 128 integer sensor {
+			unit V
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 129 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+}

@@ -1,0 +1,62 @@
+# chigo_air_conditioner: seatuya-device(5)
+model chigo_air_conditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:facddf4fbed25454c040c9ffecf7a62bd2cd0215a67351ea0d37c075265bd31e"
+	product jqfsu2e8pvpce5ra {
+		manufacturer Chigo
+		model FCH-12-UI-UE
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 32
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "1" value "auto" }
+			map { raw "2" value "low" }
+			map { raw "3" value "medium" }
+			map { raw "4" value "high" }
+		}
+		dp 103 boolean swing_horizontal_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 104 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity switch {
+		translation sleep
+		icon "mdi:power-sleep"
+		dp 101 boolean switch
+	}
+	entity switch {
+		name Turbo
+		icon "mdi:fan-plus"
+		dp 102 boolean switch
+	}
+	entity number {
+		translation timer
+		icon "mdi:timer-outline"
+		dp 105 integer value {
+			unit h
+			range 0 24
+		}
+	}
+}

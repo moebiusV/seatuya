@@ -1,0 +1,229 @@
+# petlibro_camera_feeder: seatuya-device(5)
+model petlibro_camera_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b4742d347ca044cba27a630a2a5f9867b694e78abc691dcfd9a7ee0303d4cf04"
+	product e1zs835joz1lc85q {
+		manufacturer Petlibro
+		model PLAF203
+	}
+	entity sensor {
+		translation status
+		icon "mdi:paw"
+		dp 233 string sensor {
+			optional
+		}
+		dp 237 string planned_feed_report {
+			optional
+		}
+		dp 247 string manual_feed_report {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 231 hex value
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity button {
+		name "Memory card format"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+		}
+		dp 110 integer status
+		dp 109 string capacity
+		dp 117 integer format_state
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 113 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Camera privacy"
+		icon "mdi:incognito"
+		dp 105 boolean switch
+	}
+	entity camera {
+		name Camera
+		deprecated "switch_camera_privacy, event_motion, switch_motion_detection"
+		dp 105 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 113 boolean motion_enable {
+			optional
+		}
+		dp 115 base64 snapshot {
+			optional
+			sensitive
+		}
+	}
+	entity switch {
+		name "Motion notification"
+		category config
+		icon "mdi:motion-sensor"
+		dp 134 boolean switch
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity switch {
+		name "Sound notification"
+		category config
+		icon "mdi:ear-hearing"
+		dp 139 boolean switch
+	}
+	entity select {
+		name "Sound sensitivity"
+		category config
+		icon "mdi:ear-hearing"
+		dp 140 string option {
+			optional
+			map { raw "0" value "Low" }
+			map { raw "1" value "High" }
+		}
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 232 integer value {
+			optional
+			no-persist
+			range 0 50
+			map { raw null value 0 }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 235 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Food empty"
+		class problem
+		category diagnostic
+		dp 236 bitfield sensor {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name Blocked
+		class problem
+		category diagnostic
+		dp 236 bitfield sensor {
+			optional
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 236 bitfield sensor {
+			optional
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 236 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { raw 1 value false }
+			map { raw 2 value false }
+			map { raw 8 value false }
+			map { value true }
+		}
+		dp 236 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		name "Voice playback times"
+		category config
+		icon "mdi:account-voice"
+		dp 238 integer value {
+			range 0 10
+		}
+		dp 239 string operation
+		dp 240 string voice
+		dp 242 string status
+		dp 248 string filename {
+			optional
+		}
+	}
+	entity sensor {
+		name "Food level"
+		category diagnostic
+		dp 241 string sensor
+	}
+	entity switch {
+		name Log
+		category config
+		icon "mdi:text-box-multiple-outline"
+		dp 244 boolean switch
+	}
+}

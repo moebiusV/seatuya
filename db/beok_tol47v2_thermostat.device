@@ -1,0 +1,169 @@
+# beok_tol47v2_thermostat: seatuya-device(5)
+model beok_tol47v2_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e901570e7736c6b3e384e7a2884e8b2c9e32b7230d87ccfb662b2c1283221262"
+	product "9cqoypoauuvhdjq4" {
+		manufacturer Beok
+		model "TOL47WIFI New"
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" available output_heat }
+			map { raw true value "cool" available output_cool }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 950
+			map { scale 10 step 5 constraint preset_mode
+				condition { raw "leave" scale 1 step 1 redirect away_temp range 6 16 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "home" value "home" }
+			map { raw "auto" value "program" }
+			map { raw "temporary" value "temp_override" }
+			map { raw "leave" value "away" }
+		}
+		dp 5 string hvac_action {
+			map { raw "0" value "idle" }
+			map { raw "1" constraint output_cool
+				condition { raw false value "heating" }
+				condition { raw true value "cooling" }
+			}
+		}
+		dp 15 integer max_temperature
+		dp 107 integer away_temp {
+			unit C
+			optional
+			hidden
+			range 6 16
+		}
+		dp 108 boolean output_cool {
+			hidden
+		}
+		dp 108 boolean output_heat {
+			hidden
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 9 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 15 integer value {
+			unit C
+			range 15 95
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 19 integer value {
+			unit C
+			range -99 99
+			map { scale 10 }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 28 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 101 integer value {
+			unit C
+			range 5 100
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "External temperature limit"
+		class temperature
+		category config
+		icon "mdi:thermometer-probe"
+		dp 102 integer value {
+			unit C
+			range 25 95
+		}
+		dp 110 string available {
+			map { raw "3" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 103 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 104 boolean button
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 106 string brightness {
+			map { raw "1" value 0 }
+			map { raw "2" value 128 }
+			map { raw "3" value 255 }
+		}
+	}
+	entity select {
+		name Output
+		category config
+		icon "mdi:electric-switch"
+		dp 108 boolean option {
+			map { raw false value "Heating" }
+			map { raw true value "Cooling" }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:home-thermometer"
+		dp 110 string option {
+			map { raw "1" value "Internal" }
+			map { raw "2" value "External" }
+			map { raw "3" value "Both" }
+		}
+	}
+	entity button {
+		name Wakeup
+		category config
+		icon "mdi:gesture-tap-button"
+		dp 113 boolean button {
+			optional
+		}
+	}
+}

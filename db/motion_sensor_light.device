@@ -1,0 +1,80 @@
+# motion_sensor_light: seatuya-device(5)
+model motion_sensor_light {
+	name "Motion sensor light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:268a950780a46d5261f0eb097aecaef6418aabb1f4fd313ecbfd3022b56cc1b1"
+	product oapo5mmfbcr2y7ox {
+		manufacturer Deta
+		model "360 Motion Sensor"
+	}
+	product "8mrw54ape8opgl69" {
+		manufacturer Deta
+		model "Light Motion Sensor"
+	}
+	product pxyhz90upglpoedu {
+		manufacturer Arlec
+		model MAL315HA
+	}
+	entity light {
+		dp 101 string effect {
+			map { raw "mode_off" value "off" }
+			map { raw "mode_auto" value "auto" }
+			map { raw "mode_on" value "on" default }
+		}
+		dp 102 boolean switch {
+			readonly
+		}
+	}
+	entity switch {
+		name "Auto mode"
+		icon "mdi:motion-sensor"
+		dp 101 string switch {
+			map { raw "mode_auto" value true }
+			map { raw "mode_on" constraint relay
+				condition { raw true value false }
+			}
+			map { raw "mode_off" constraint relay
+				condition { raw false value false }
+			}
+		}
+		dp 102 boolean relay {
+			hidden
+			readonly
+		}
+	}
+	entity number {
+		name Sensitivity
+		category config
+		icon "mdi:human-greeting-proximity"
+		dp 103 integer value {
+			range 0 4
+			map { invert }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 104 integer value {
+			unit s
+			range 10 900
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Light level"
+		class illuminance
+		category config
+		icon "mdi:theme-light-dark"
+		dp 105 integer value {
+			unit lx
+			range 0 3900
+			map { invert }
+		}
+	}
+	entity switch {
+		name "Auto reset"
+		category config
+		dp 106 boolean switch
+	}
+}

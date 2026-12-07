@@ -1,0 +1,57 @@
+# breville_easyair_purifier: seatuya-device(5)
+model breville_easyair_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f87d0dd72c6d4017ceea1428e26aee93b285796650d135220ab693580107c5ea"
+	product k2mlahbu9v4xxdlb {
+		manufacturer Breville
+		model "Easy Air"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 25 }
+			map { raw "mid" value 50 }
+			map { raw "high" value 75 }
+			map { raw "turbo" value 100 }
+		}
+	}
+	entity switch {
+		category config
+		translation night_mode
+		dp 8 boolean switch
+	}
+	entity switch {
+		name "Micro shield"
+		category config
+		icon "mdi:shield-bug"
+		dp 9 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 16 integer sensor {
+			unit d
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancle" value "cancel" }
+			map { raw "2" value "2h" }
+			map { raw "4" value "4h" }
+			map { raw "8" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+}

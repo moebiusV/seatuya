@@ -1,0 +1,108 @@
+# stepuptech_solar_inverter: seatuya-device(5)
+model stepuptech_solar_inverter {
+	name "Solar inverter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7b7fc5b8c139090b518d23208f7dca7bc1c4ebea152e589cc972a57fa4049402"
+	product r73jxzrtcda4uwwb {
+		manufacturer Stepuptech
+		model SP800
+	}
+	entity sensor {
+		name "Daily energy out"
+		class energy
+		dp 107 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "PV power"
+		class power
+		category diagnostic
+		dp 101 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "PV voltage"
+		class voltage
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 104 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "AC current"
+		class current
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Inverter switch"
+		category config
+		dp 108 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "AC power"
+		class power
+		category diagnostic
+		dp 109 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Power adjust"
+		category config
+		dp 110 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity sensor {
+		name "PV current"
+		class current
+		dp 111 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Total energy"
+		class energy
+		category diagnostic
+		dp 113 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "AC voltage"
+		class voltage
+		dp 114 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+}

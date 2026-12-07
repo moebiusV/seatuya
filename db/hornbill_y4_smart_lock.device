@@ -1,0 +1,252 @@
+# hornbill_y4_smart_lock: seatuya-device(5)
+model hornbill_y4_smart_lock {
+	name "Keypad lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dfd4b0ac49b5eb323762615787a02c2f9dba2af3ff5e77b38ef1f47d8ef91b75"
+	product g7rboh0x {
+		manufacturer Hornbill
+		model Y4
+	}
+	entity lock {
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+			range 0 999
+		}
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+			range 0 999
+		}
+		dp 15 integer unlock_card {
+			optional
+			no-persist
+			range 0 999
+		}
+		dp 18 boolean open_inside {
+			optional
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+			range 0 999
+		}
+		dp 20 string lock_record {
+			optional
+		}
+		dp 46 boolean lock {
+			optional
+		}
+		dp 47 boolean lock_state {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 55 integer unlock_temp_pwd {
+			optional
+			no-persist
+			range 0 999
+		}
+		dp 73 base64 set_unlock_code {
+			optional
+			sensitive
+		}
+		dp 61 base64 code_unlock {
+			optional
+			no-persist
+			sensitive
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+			range 0 999
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+			range 0 999
+		}
+		dp 67 string unlock_offline_pwd {
+			optional
+			no-persist
+			sensitive
+		}
+		dp 70 string check_code_set {
+			optional
+			no-persist
+			sensitive
+		}
+		dp 71 string ble_unlock_check {
+			optional
+			no-persist
+			sensitive
+		}
+	}
+	entity event {
+		name Alert
+		dp 21 string event {
+			optional
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "wrong_card" value "wrong_card" }
+			map { raw "wrong_face" value "wrong_face" }
+			map { raw "tongue_bad" value "tongue_bad" }
+			map { raw "too_hot" value "too_hot" }
+			map { raw "unclosed_time" value "unclosed_time" }
+			map { raw "tongue_not_out" value "tongue_not_out" }
+			map { raw "pry" value "pry" }
+			map { raw "key_in" value "key_in" }
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+			map { raw "shock" value "shock" }
+			map { raw "defense" value "defense" }
+			map { raw "wrong_unlock" value "wrong_unlock" }
+		}
+		dp 26 string event {
+			optional
+			map { raw "ding_0" value "ding_0" }
+			map { raw "ding_1" value "ding_1" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 28 string option {
+			optional
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "english" value "english" }
+		}
+	}
+	entity select {
+		name Volume
+		category config
+		dp 31 string option {
+			optional
+			map { raw "mute" value "Mute" }
+			map { raw "low" value "Low" }
+			map { raw "normal" value "Normal" }
+			map { raw "high" value "High" }
+		}
+	}
+	entity switch {
+		name "Automatic lock"
+		category config
+		icon "mdi:lock-reset"
+		dp 33 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Automatic lock delay"
+		category config
+		icon "mdi:lock-clock"
+		dp 36 integer value {
+			unit s
+			optional
+			range 1 1800
+		}
+	}
+	entity text {
+		name "New credential"
+		category config
+		hidden
+		icon "mdi:card-plus"
+		dp 1 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete credential"
+		category config
+		hidden
+		icon "mdi:card-minus"
+		dp 2 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify credential"
+		category config
+		hidden
+		icon "mdi:pencil-lock"
+		dp 3 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "New temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-plus"
+		dp 51 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-minus"
+		dp 52 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify temp password"
+		category config
+		hidden
+		icon "mdi:pencil-lock"
+		dp 53 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Sync credentials"
+		category config
+		hidden
+		icon "mdi:lock-reset"
+		dp 54 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Offline password timestamp"
+		category config
+		hidden
+		icon "mdi:clock-digital"
+		dp 64 string value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Used offline password"
+		category diagnostic
+		hidden
+		dp 65 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Cleared offline passwords"
+		category diagnostic
+		hidden
+		dp 66 base64 sensor {
+			optional
+			sensitive
+		}
+	}
+}

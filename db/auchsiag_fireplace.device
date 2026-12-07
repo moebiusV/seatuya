@@ -1,0 +1,93 @@
+# auchsiag_fireplace: seatuya-device(5)
+model auchsiag_fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:734cb1decb788b063f9539e40ec9dcb2b902374163fcf1908af245c7ee619ee8"
+	product cokyjkkw8gqwteww {
+		manufacturer Auchsiag
+	}
+	entity light {
+		translation embers
+		dp 1 boolean switch
+		dp 18 integer brightness {
+			range 1 5
+		}
+		dp 101 string named_color {
+			map { raw "light_1" value "red" }
+			map { raw "light_2" value "steelblue" }
+			map { raw "light_3" value "green" }
+			map { raw "light_4" value "pink" }
+			map { raw "light_5" value "yellow" }
+			map { raw "light_6" value "cyan" }
+			map { raw "light_7" value "purple" }
+			map { raw "light_8" value "white" }
+			map { raw "light_9" value "goldenrod" }
+			map { raw "light_10" value "skyblue" }
+			map { raw "light_11" value "seagreen" }
+			map { raw "light_12" value "cornflowerblue" }
+			map { raw "light_13" value "black" }
+		}
+	}
+	entity select {
+		name "Flame Color"
+		icon "mdi:fire"
+		dp 17 string option {
+			map { raw "auto" value "Auto" }
+			map { raw "light_red" value "Red" }
+			map { raw "light_yellow" value "Yellow" }
+			map { raw "light_blue" value "Blue" }
+			map { raw "light_orange" value "Orange" }
+			map { raw "light_red_yellow" value "Red + Yellow" }
+			map { raw "light_red_blue" value "Red + Blue" }
+			map { raw "light_red_white" value "Red + White" }
+			map { raw "light_yellow_blue" value "Yellow + Blue" }
+			map { raw "light_yellow_white" value "Yellow + White" }
+			map { raw "light_blue_white" value "Blue + White" }
+			map { raw "light_red_yellow_blue" value "Red + Yellow + Blue" }
+			map { raw "light_multicolor" value "Multicolor" }
+		}
+		dp 1 boolean available
+	}
+	entity select {
+		name "Flame Speed"
+		icon "mdi:speedometer"
+		dp 19 string option {
+			map { raw "level_1" value "Level 1" }
+			map { raw "level_2" value "Level 2" }
+			map { raw "level_3" value "Level 3" }
+			map { raw "level_4" value "Level 4" }
+			map { raw "level_5" value "Level 5" }
+		}
+		dp 1 boolean available
+	}
+	entity select {
+		name "Heat Level"
+		translation mode
+		icon "mdi:fireplace"
+		dp 5 string option {
+			map { raw "off" value "off" }
+			map { raw "low" value "low" }
+			map { raw "high" value "high" }
+		}
+		dp 1 boolean available
+	}
+	entity select {
+		translation timer
+		dp 13 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 14 integer sensor {
+			unit min
+		}
+	}
+}

@@ -1,0 +1,125 @@
+# efr_pro_fireplace: seatuya-device(5)
+model efr_pro_fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:46f1abbc96d7dc6f949b832135699db437c7e7fabc0ef61224ddf26083905432"
+	product m0chyz1cdsaltkmd {
+		model "EF-R Pro"
+	}
+	product "72a2jkpe9sqxjbih" {
+		manufacturer Xaralyn
+		model BI-R
+	}
+	entity climate {
+		translation fireplace
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 17 37
+			map { constraint temperature_unit
+				condition { raw "1" range 63 99 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "Lo" value "low" }
+			map { raw "HI" value "high" }
+			map { raw "OFF" value "flame_only" }
+		}
+		dp 13 string temperature_unit {
+			map { raw "1" value "F" }
+			map { value "C" }
+		}
+	}
+	entity light {
+		category config
+		translation flame
+		dp 1 boolean switch
+		dp 5 string named_color {
+			map { raw "F01" value "yellow" }
+			map { raw "F02" value "red" }
+			map { raw "F03" value "blue" }
+			map { raw "F04" value "lime" }
+			map { raw "F05" value "purple" }
+			map { raw "F06" value "cyan" }
+			map { raw "F07" value "brown" }
+			map { raw "F08" value "pink" }
+			map { raw "F09" value "lightblue" }
+			map { raw "F10" value "lightgreen" }
+			map { raw "F11" value "mediumpurple" }
+			map { raw "F12" value "lightcyan" }
+			map { raw "F13" value "lightgray" }
+			map { raw "F14" value "white" }
+		}
+		dp 5 string effect {
+			map { raw "F14" value "Cycle" }
+			map { raw "F01" value "off" }
+			map { value "off" hidden }
+		}
+	}
+	entity light {
+		category config
+		translation embers
+		dp 1 boolean switch
+		dp 101 string named_color {
+			map { raw "C01" value "yellow" }
+			map { raw "C02" value "red" }
+			map { raw "C03" value "blue" }
+			map { raw "C04" value "lime" }
+			map { raw "C05" value "purple" }
+			map { raw "C06" value "cyan" }
+			map { raw "C07" value "brown" }
+			map { raw "C08" value "pink" }
+			map { raw "C09" value "lightblue" }
+			map { raw "C10" value "lightgreen" }
+			map { raw "C11" value "mediumpurple" }
+			map { raw "C12" value "lightcyan" }
+			map { raw "C13" value "lightgray" }
+			map { raw "C14" value "white" }
+		}
+		dp 101 string effect {
+			map { raw "C14" value "Cycle" }
+			map { raw "C01" value "off" }
+			map { value "off" hidden }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 13 string option {
+			map { raw "0" value "celsius" }
+			map { raw "1" value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 23 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 23 bitfield fault_code {
+			optional
+		}
+	}
+}

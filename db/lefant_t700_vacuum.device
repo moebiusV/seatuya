@@ -1,0 +1,89 @@
+# lefant_t700_vacuum: seatuya-device(5)
+model lefant_t700_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8bb44708a07cfb486fd3c5994d63af07e4d50344fec8c61f4d83e56f6db23460"
+	product izivjmyjsajl9jdh {
+		manufacturer Lefant
+		model T700
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 2 boolean activate
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "smart" value "smart" }
+			map { raw "wall_follow" value "wall_follow" }
+			map { raw "spiral" value "clean_spot" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "random" value "random" }
+		}
+		dp 4 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "turn_left" }
+			map { raw "turn_right" value "turn_right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "0" value "standby" }
+			map { raw "1" value "cleaning" }
+			map { raw "2" value "mopping" }
+			map { raw "3" value "edge_cleaning" }
+			map { raw "4" value "charging" }
+			map { raw "5" value "charged" }
+			map { raw "6" value "spot_cleaning" }
+		}
+		dp 13 boolean locate {
+			optional
+		}
+		dp 15 string clean_record
+		dp 18 bitfield error {
+			hidden
+		}
+		dp 19 string map_config {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 101 string option {
+			map { raw "low" value "low" }
+			map { raw "nar" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+}

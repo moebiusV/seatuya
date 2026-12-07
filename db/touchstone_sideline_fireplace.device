@@ -1,0 +1,147 @@
+# touchstone_sideline_fireplace: seatuya-device(5)
+model touchstone_sideline_fireplace {
+	name "Electric fireplace"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ff0a94b85a55a5b7c69201ef2f49dbbacd53adab0f597ddea576c5366c1e5932"
+	product qhwld7e4eqvu5fbp {
+		manufacturer Touchstone
+		model Sideline
+	}
+	entity climate {
+		translation fireplace
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint heat_disable
+				condition { raw false value "heat" }
+				condition { raw true value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			range 19 30
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 67 86 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 5 string preset_mode {
+			map { raw "0" value "eco" }
+			map { raw "1" value "comfort" }
+			map { raw "2" value "boost" }
+		}
+		dp 13 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 14 integer temp_set_f {
+			hidden
+			range 67 86
+		}
+		dp 15 integer temp_current_f {
+			hidden
+		}
+		dp 107 boolean heat_disable {
+			hidden
+		}
+		dp 106 string timer {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 13 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity light {
+		category config
+		translation flame
+		dp 102 string brightness {
+			map { raw "1" value 51 }
+			map { raw "2" value 102 }
+			map { raw "3" value 153 }
+			map { raw "4" value 204 }
+			map { raw "5" value 255 }
+		}
+		dp 101 string effect {
+			map { raw "1" value "Orange" }
+			map { raw "2" value "Blue" }
+			map { raw "3" value "Yellow" }
+			map { raw "4" value "Orange+Blue" }
+			map { raw "5" value "Orange+Yellow" }
+			map { raw "6" value "Blue+Yellow" }
+		}
+	}
+	entity light {
+		category config
+		translation embers
+		dp 109 string brightness {
+			optional
+			map { raw "L0" value 0 }
+			map { raw "L1" value 51 }
+			map { raw "L2" value 102 }
+			map { raw "L3" value 153 }
+			map { raw "L4" value 204 }
+			map { raw "L5" value 255 }
+			map { raw null value 0 hidden }
+		}
+		dp 104 string named_color {
+			map { raw "1" value "orange" }
+			map { raw "2" value "red" }
+			map { raw "3" value "blue" }
+			map { raw "4" value "yellow" }
+			map { raw "5" value "green" }
+			map { raw "6" value "purple" }
+			map { raw "7" value "teal" }
+			map { raw "8" value "pink" }
+			map { raw "9" value "white" }
+			map { raw "10" value "peachpuff" }
+			map { raw "11" value "black" }
+			map { raw "12" value "grey" }
+		}
+		dp 104 string effect {
+			map { raw "12" value "Mystery" }
+			map { raw "11" value "Cycle" }
+			map { raw "1" value "off" }
+			map { value "off" hidden }
+		}
+	}
+	entity light {
+		category config
+		translation logs
+		dp 105 string brightness {
+			map { raw "1" value 21 }
+			map { raw "2" value 43 }
+			map { raw "3" value 64 }
+			map { raw "4" value 85 }
+			map { raw "5" value 106 }
+			map { raw "6" value 128 }
+			map { raw "7" value 149 }
+			map { raw "8" value 171 }
+			map { raw "9" value 192 }
+			map { raw "10" value 213 }
+			map { raw "11" value 234 }
+			map { raw "12" value 255 }
+		}
+	}
+	entity select {
+		name "Flame speed"
+		category config
+		icon "mdi:fire"
+		dp 103 string option {
+			map { raw "1" value "Slow" }
+			map { raw "2" value "Medium" }
+			map { raw "3" value "Fast" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 108 boolean lock
+	}
+}

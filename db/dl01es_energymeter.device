@@ -1,0 +1,133 @@
+# dl01es_energymeter: seatuya-device(5)
+model dl01es_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:47674b425076c977dc578a215c6ab689d4cca444ef76b3ed5905af5872c6428b"
+	product dyazpvq8orn3psn1 {
+		model V-WIFI-DL01-ES
+	}
+	entity sensor {
+		class energy
+		dp 108 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+		dp 109 integer today {
+			optional
+			map { scale 1000 }
+		}
+		dp 104 integer add_ele {
+			optional
+			map { scale 100 }
+		}
+		dp 112 integer add_today {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 105 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 107 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Power alert"
+		class safety
+		category diagnostic
+		dp 110 string sensor {
+			map { raw "warn" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Power limit"
+		class power
+		category config
+		dp 111 integer value {
+			unit W
+			range 200 50000
+			map { step 100 }
+		}
+	}
+	entity binary_sensor {
+		name Cloud
+		class connectivity
+		category diagnostic
+		dp 113 string sensor {
+			map { raw "cloud_net" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 113 string sensor {
+			map { raw "cloud_net" value true }
+			map { raw "local_net" value true }
+			map { value false }
+		}
+	}
+	entity event {
+		name "Sync request"
+		category diagnostic
+		dp 101 string event {
+			optional
+			map { raw "idle" value "idle" }
+			map { raw "request" value "request" }
+		}
+	}
+	entity button {
+		name "Sync idle"
+		category config
+		dp 102 string button {
+			optional
+			map { raw "idle" value true }
+		}
+	}
+	entity button {
+		name "Sync ok"
+		category config
+		dp 102 string button {
+			optional
+			map { raw "ok" value true }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 103 string sensor {
+			map { raw "close" value "close" }
+			map { raw "monitor" value "monitor" }
+			map { raw "working" value "working" }
+			map { raw "warning" value "warning" }
+		}
+	}
+}

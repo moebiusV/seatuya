@@ -1,0 +1,38 @@
+# anko_fan: seatuya-device(5)
+model anko_fan {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:96c312cc38f22058ae04755237f53a4d54b2f0359327d1da60a8dd42b55ac3d7"
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 3 string speed {
+			map { raw "1" value 13 }
+			map { raw "2" value 25 }
+			map { raw "3" value 37 }
+			map { raw "4" value 50 }
+			map { raw "5" value 63 }
+			map { raw "6" value 75 }
+			map { raw "7" value 87 }
+			map { raw "8" value 100 }
+		}
+		dp 4 string oscillate {
+			map { raw "auto" value true }
+			map { raw "off" value false }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 6 integer value {
+			unit h
+			range 0 9
+		}
+	}
+}

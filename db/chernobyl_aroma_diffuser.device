@@ -1,0 +1,76 @@
+# chernobyl_aroma_diffuser: seatuya-device(5)
+model chernobyl_aroma_diffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5cba3b105f76c6ef0adecd9404e7875fa9fb05653e5b198c288b3d176591fe02"
+	product rfautxbsykmgxthv {
+		manufacturer HOM
+		model Chernobyl
+	}
+	entity switch {
+		name Power
+		dp 1 boolean switch
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 2 boolean switch
+		dp 3 string preset_mode {
+			map { raw "middle" value "low" }
+			map { raw "large" value "high" }
+			map { raw "small" value "intermittent" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 4 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 5 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 6 boolean switch
+	}
+	entity light {
+		translation nightlight
+		dp 7 boolean switch
+		dp 8 integer brightness {
+			range 10 1000
+		}
+		dp 9 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "colourful1" value "Cycle" }
+		}
+		dp 10 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 11 bitfield sensor {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+		dp 11 bitfield fault_code
+	}
+}

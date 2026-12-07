@@ -1,0 +1,106 @@
+# haozee_ps10_presenceswitch: seatuya-device(5)
+model haozee_ps10_presenceswitch {
+	name "Presence lightswitch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:74bb4dced99e906dd57c1c738547ff284014d8be40b2b1e62b0f9591b50c28aa"
+	product o9a6at9cyfchb47y {
+		manufacturer Haozee
+		model PS10
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "presence" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Light switching"
+		category config
+		icon "mdi:lightbulb-question"
+		dp 101 string option {
+			map { raw "Auto" value "Auto" icon "mdi:lightbulb-auto" icon-priority 1 }
+			map { raw "Manual" value "Manual" }
+		}
+	}
+	entity binary_sensor {
+		class motion
+		category diagnostic
+		dp 102 string sensor {
+			map { raw "none" value false }
+			map { value true }
+		}
+		dp 102 string movement_type
+	}
+	entity number {
+		name "Presence delay"
+		class duration
+		category config
+		dp 103 integer value {
+			unit s
+			range 3 10
+		}
+	}
+	entity number {
+		name "Maximum distance"
+		class distance
+		category config
+		dp 104 integer value {
+			unit cm
+			range 150 600
+			map { step 75 }
+		}
+	}
+	entity number {
+		name "Motion sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 105 integer value {
+			range 0 7
+		}
+	}
+	entity number {
+		name "Breathing sensitivity"
+		category config
+		icon "mdi:sofa-single"
+		dp 106 integer value {
+			range 0 7
+		}
+	}
+	entity sensor {
+		class distance
+		category diagnostic
+		dp 107 integer sensor {
+			unit cm
+			class measurement
+		}
+	}
+	entity select {
+		name "Light threshold"
+		category config
+		icon "mdi:lightbulb-night"
+		dp 108 string option {
+			map { raw "10Lux" value "10 lux" }
+			map { raw "20Lux" value "20 lux" }
+			map { raw "50Lux" value "50 lux" }
+			map { raw "24H" value "Always" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		dp 109 integer value {
+			unit s
+			range 10 1800
+			map { step 10 }
+		}
+	}
+	entity light {
+		dp 110 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 111 boolean switch
+	}
+}

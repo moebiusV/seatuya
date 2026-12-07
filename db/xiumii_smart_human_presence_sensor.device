@@ -1,0 +1,72 @@
+# xiumii_smart_human_presence_sensor: seatuya-device(5)
+model xiumii_smart_human_presence_sensor {
+	name "Presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8fdf3215d996d3f560901a82bd4da7fc0c9e5f3fcd26d0ac908b1eeacd3d4a7d"
+	product "4ops1avp7zdwhyqu" {
+		manufacturer Xiumii
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "peaceful" value true }
+			map { raw "none" value false }
+		}
+	}
+	entity number {
+		name Range
+		class distance
+		dp 4 integer value {
+			unit cm
+			range 75 600
+			map { step 75 }
+		}
+	}
+	entity sensor {
+		class distance
+		dp 9 integer sensor {
+			unit cm
+			class measurement
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 101 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity sensor {
+		name "PIR delay"
+		class duration
+		dp 102 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity switch {
+		name PIR
+		icon "mdi:motion-sensor"
+		dp 103 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 104 boolean switch
+	}
+	entity sensor {
+		class duration
+		dp 105 integer sensor {
+			unit s
+		}
+	}
+	entity select {
+		name "PIR sensitivity"
+		icon "mdi:motion-sensor"
+		dp 106 string option {
+			map { raw "low" value "Low" }
+			map { raw "middle" value "Medium" }
+			map { raw "high" value "High" }
+		}
+	}
+}

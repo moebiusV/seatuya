@@ -1,0 +1,80 @@
+# arlec_pb88uha_s2_switch: seatuya-device(5)
+model arlec_pb88uha_s2_switch {
+	name "Quad powerboard"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:db437ff47ea0790587e910f9ea13978233d65c95436d62ce8e9a4226f2f9c129"
+	product vcbjjhz6pwwwkyek {
+		manufacturer Arlec
+		model "PB88UHA Series 2"
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 12 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "memory" value "memory" }
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+}

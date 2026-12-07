@@ -1,0 +1,172 @@
+# tonepie_t1pro_catlitterbox_v2: seatuya-device(5)
+model tonepie_t1pro_catlitterbox_v2 {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4f9215ba175bdbee10f1aecf3400ba26e3190c2eaebd3ea7ad75ad6c116160e0"
+	product jslbvsdfhzvi4pu4 {
+		manufacturer Tonepie
+		model "T1 Pro"
+	}
+	entity sensor {
+		name "Cat weight"
+		class weight
+		icon "mdi:cat"
+		dp 6 integer sensor {
+			unit kg
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Times per day"
+		icon "mdi:emoticon-poop"
+		dp 7 integer sensor {
+			unit visits
+		}
+	}
+	entity sensor {
+		name "Time spent today"
+		class duration
+		icon "mdi:emoticon-poop"
+		dp 8 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity switch {
+		name Deodorize
+		category config
+		icon "mdi:scent"
+		dp 17 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity button {
+		name Clean
+		icon "mdi:shimmer"
+		dp 107 boolean button
+	}
+	entity button {
+		name Empty
+		icon "mdi:delete-empty"
+		dp 109 boolean button
+	}
+	entity binary_sensor {
+		class occupancy
+		icon "mdi:cat"
+		dp 110 boolean sensor
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 4 boolean switch
+	}
+	entity switch {
+		name "Infrared detection"
+		category config
+		dp 104 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 103 boolean lock
+	}
+	entity number {
+		name "Clean wait time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 102 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity number {
+		name "Clean interval"
+		category config
+		icon "mdi:update"
+		dp 101 integer value {
+			unit min
+			range 0 120
+		}
+	}
+	entity switch {
+		name "Bin full notification"
+		category config
+		icon "mdi:message-alert"
+		dp 21 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name Odourless
+		category config
+		icon "mdi:flower"
+		dp 108 boolean switch
+	}
+	entity number {
+		name "Bin capacity calibration"
+		category config
+		icon "mdi:trash-can"
+		dp 14 integer value {
+			range 0 15
+		}
+	}
+	entity number {
+		name "Litter calibration"
+		category config
+		icon "mdi:grain"
+		dp 15 integer value {
+			range 0 6
+		}
+	}
+	entity switch {
+		name "Auto deodorize"
+		category config
+		icon "mdi:flower"
+		dp 13 boolean switch
+	}
+	entity number {
+		name "Detection sensitivity"
+		category config
+		icon "mdi:scale"
+		dp 106 integer value {
+			unit g
+			range 600 1500
+			map { step 100 }
+		}
+	}
+	entity binary_sensor {
+		name "Cat has left"
+		icon "mdi:cat"
+		dp 114 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Cleaning completed"
+		dp 112 boolean sensor
+	}
+	entity binary_sensor {
+		name "Clean taste completed"
+		dp 111 boolean sensor
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		icon "mdi:power-sleep"
+		dp 10 boolean switch
+	}
+}

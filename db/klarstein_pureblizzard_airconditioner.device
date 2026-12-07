@@ -1,0 +1,67 @@
+# klarstein_pureblizzard_airconditioner: seatuya-device(5)
+model klarstein_pureblizzard_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b6738aba521f240430b7cb795b4729969d1eba89362e96c212af87944bafb39d"
+	product yeojkkzveebndxdp {
+		manufacturer Klarstein
+		model "Pure Blizzard Smart"
+		model-id "YPF1-07,YPO6-07/09"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "COOL" value "cool" }
+				condition { raw "FAN" value "fan_only" }
+				condition { raw "DRY" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 31
+			map { constraint temperature_unit
+				condition { raw "F" range 61 88 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "1" value "high" }
+			map { raw "2" value "low" }
+		}
+		dp 19 string temperature_unit
+		dp 107 boolean preset_mode {
+			map { raw true value "sleep" }
+			map { raw false value "comfort" }
+		}
+		dp 103 integer timer {
+			optional
+		}
+		dp 105 integer countdown {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 106 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 106 bitfield fault_code {
+			optional
+		}
+	}
+}

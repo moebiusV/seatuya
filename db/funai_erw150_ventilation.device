@@ -1,0 +1,114 @@
+# funai_erw150_ventilation: seatuya-device(5)
+model funai_erw150_ventilation {
+	name "Ventilation fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:389622c11d3ea42dd483374456add287df90f69fb5be55a0e3447d208b6889a2"
+	product "9xaunhonta8om3zr" {
+		manufacturer Funai
+		model "Fuji ERW-150"
+	}
+	entity fan {
+		translation ventilation
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "sleep" value "sleep" }
+			map { raw "manual" value "manual" }
+		}
+		dp 101 integer speed {
+			range 1 9
+		}
+	}
+	entity select {
+		name "Damper control"
+		category config
+		icon "mdi:valve"
+		dp 102 string option {
+			map { raw "Manual" value "Manual" }
+			map { raw "Auto_1" value "Auto 1" }
+			map { raw "Auto_2" value "Auto 2" }
+		}
+	}
+	entity number {
+		name "Damper position"
+		category config
+		icon "mdi:valve-open"
+		dp 104 integer value {
+			range 1 5
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 4 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 5 boolean switch
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 13 boolean button
+	}
+	entity sensor {
+		class pm25
+		dp 3 integer sensor {
+			unit "µg/m³"
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 6 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 7 integer sensor {
+			unit ppb
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 9 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation air_quality
+		hidden unavailable
+		dp 23 string sensor {
+			map { raw "great" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "medium" value "moderate" }
+			map { raw "bad" value "poor" }
+		}
+	}
+	entity binary_sensor {
+		name "Cleaning reminder"
+		class problem
+		category diagnostic
+		icon "mdi:broom"
+		dp 103 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+}

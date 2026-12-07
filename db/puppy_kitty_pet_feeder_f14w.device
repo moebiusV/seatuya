@@ -1,0 +1,81 @@
+# puppy_kitty_pet_feeder_f14w: seatuya-device(5)
+model puppy_kitty_pet_feeder_f14w {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a538280c63fac298e90643f118d330a660e0212bfad3a1dbf881e7f18146e7ff"
+	product cyip5aunfcx3ftws {
+		manufacturer "Puppy Kitty"
+		model F14-W
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			optional
+			range 1 10
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "done" }
+		}
+		dp 112 string feed_record {
+			optional
+		}
+	}
+	entity sensor {
+		name "Meal plans"
+		icon "mdi:numeric-1-box-multiple-outline"
+		dp 101 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Battery voltage"
+		class voltage
+		category diagnostic
+		dp 106 integer sensor {
+			unit mV
+			class measurement
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 108 base64 value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 113 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 113 bitfield fault_code
+		dp 113 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 4 value "device_anomaly" }
+			map { raw 5 value "resolve_anomaly" }
+			map { raw 6 value "motor_grain" }
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 114 bitfield sensor {
+			optional
+			map { raw 8 value true }
+			map { value false }
+		}
+		dp 114 bitfield fault_code {
+			optional
+		}
+	}
+}

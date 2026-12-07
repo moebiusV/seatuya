@@ -1,0 +1,52 @@
+# currysmarter_6gen_rollershutter: seatuya-device(5)
+model currysmarter_6gen_rollershutter {
+	name "Roller shutter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:405e673c4f25ae13ce7a1434d995ef99cf8202b0670f6b616dd8fdcc99ba0f98"
+	product csgb8eqhczvjaetl {
+		manufacturer "Curry Smarter"
+		model "6Gen"
+	}
+	product xqvhthwkbmp3aghs {
+		manufacturer "Curry Smarter"
+		model "6Gen"
+	}
+	entity cover {
+		class shutter
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			range 0 100
+		}
+		dp 2 integer current_position {
+			range 0 100
+		}
+	}
+	entity select {
+		name Calibration
+		category config
+		icon "mdi:arrow-collapse-vertical"
+		dp 3 string option {
+			optional
+			map { raw "start" value "Start" }
+			map { raw "end" value "End" }
+			map { raw null value "Normal operation" hidden }
+		}
+	}
+	entity light {
+		translation backlight
+		dp 7 boolean switch
+	}
+	entity select {
+		name "Motor reverse mode"
+		category config
+		icon "mdi:sign-direction"
+		dp 8 string option {
+			map { raw "forward" value "Forward" }
+			map { raw "back" value "Back" }
+		}
+	}
+}

@@ -1,0 +1,183 @@
+# miheat_th11wf_thermostat: seatuya-device(5)
+model miheat_th11wf_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b8d2058c42d396e219d9ee0d5890fb8991965f80722ce8a081984d4c348d495a"
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" hidden }
+			map { raw true constraint mode
+				condition { raw "cool" value "cool" }
+				condition { raw "heat" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 400
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 111 string p_mode {
+			hidden
+		}
+		dp 113 boolean preset_mode {
+			map { raw true value "away" }
+			map { raw false constraint p_mode
+				condition { raw "manual" value "manual" }
+				condition { raw "program" value "program" }
+			}
+		}
+	}
+	entity switch {
+		name Eco
+		category config
+		icon "mdi:leaf"
+		dp 8 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 9 boolean lock
+	}
+	entity sensor {
+		class power
+		dp 10 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity number {
+		class temperature
+		category config
+		translation temperature_calibration
+		mode box
+		dp 19 integer value {
+			unit C
+			map { scale 10 step 5 range -100 100 }
+		}
+	}
+	entity number {
+		name "Anti-frost temperature"
+		class temperature
+		category config
+		mode box
+		dp 102 integer value {
+			unit C
+			map { scale 10 step 5 range 50 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 110 integer sensor {
+			unit kWh
+			class total_increasing
+			precision 0
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class window
+		dp 112 string sensor {
+			map { raw "open" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Away temperature"
+		class temperature
+		category config
+		mode box
+		dp 117 integer value {
+			unit C
+			map { scale 10 step 5 range 50 400 }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 119 integer sensor {
+			unit min
+		}
+	}
+	entity select {
+		name Boost
+		translation timer
+		icon "mdi:rocket-launch"
+		dp 120 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "5min" value "5m" }
+			map { raw "10min" value "10m" }
+			map { raw "15min" value "15m" }
+			map { raw "20min" value "20m" }
+			map { raw "25min" value "25m" }
+			map { raw "30min" value "30m" }
+			map { raw "35min" value "35m" }
+			map { raw "40min" value "40m" }
+			map { raw "45min" value "45m" }
+			map { raw "50min" value "50m" }
+			map { raw "55min" value "55m" }
+			map { raw "60min" value "1h" }
+			map { raw "65min" value "1h5m" }
+			map { raw "70min" value "1h10m" }
+			map { raw "75min" value "1h15m" }
+			map { raw "80min" value "1h20m" }
+			map { raw "85min" value "1h25m" }
+			map { raw "90min" value "1h30m" }
+			map { raw "95min" value "1h35m" }
+			map { raw "100min" value "1h40m" }
+			map { raw "105min" value "1h45m" }
+			map { raw "110min" value "1h50m" }
+			map { raw "115min" value "1h55m" }
+			map { raw "120min" value "2h" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 121 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 123 boolean switch
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		mode box
+		dp 166 integer value {
+			unit C
+			map { scale 10 step 5 range 150 350 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		mode box
+		dp 170 integer value {
+			unit C
+			map { scale 10 step 5 range 100 300 }
+		}
+	}
+}

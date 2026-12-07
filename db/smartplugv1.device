@@ -1,0 +1,69 @@
+# smartplugv1: seatuya-device(5)
+model smartplugv1 {
+	name "Energy monitoring smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5e9854b44e2d4004c290b18185c28b92cc5ff35e1257fccf14b19416707e145e"
+	legacy kogan_switch
+	product "37mnhia3pojleqfh" {
+		model SP111-A
+	}
+	product kOKEJBFoF9VNB5FR {
+		model HYS-U1S-13A
+	}
+	product bWBb4e6BTZGie0Lv {
+		manufacturer TopGreener
+		model TGWF115PRM
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 6 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 4 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 5 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Overcurrent alarm"
+		class problem
+		category diagnostic
+		hidden unavailable
+		dp 7 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 7 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 2 integer second {
+			range 0 86400
+		}
+	}
+}

@@ -1,0 +1,40 @@
+# digoo_dgsp01_dual_nightlight_switch: seatuya-device(5)
+model digoo_dgsp01_dual_nightlight_switch {
+	name "Switch with nightlight"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:47a5ab5982e66a778fe97e851d683d5273034d3a3a9bc3c4b067f9a99d4cc9ff"
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity light {
+		translation nightlight
+		dp 27 boolean switch
+		dp 28 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+			map { raw "scene_1" value "Scene 1" }
+			map { raw "scene_2" value "Scene 2" }
+			map { raw "scene_3" value "Scene 3" }
+			map { raw "scene_4" value "Scene 4" }
+		}
+		dp 29 integer brightness {
+			range 25 255
+		}
+		dp 31 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 100
+			field v 1 range 0 100
+		}
+		dp 32 hex unknown_32
+		dp 33 hex unknown_33
+		dp 34 hex unknown_34
+		dp 35 hex unknown_35
+		dp 36 hex unknown_36
+	}
+}

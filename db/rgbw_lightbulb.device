@@ -1,0 +1,47 @@
+# rgbw_lightbulb: seatuya-device(5)
+model rgbw_lightbulb {
+	name "RGBW lightbulb"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:698f769fa549634a4f359cf7c79da788401e4a54470820c0dc470c4777a80076"
+	product cqekgipywslyavsr {
+		manufacturer Merkury
+		model BW904
+	}
+	product p2i2oapbnxftdukj {
+		manufacturer Merkury
+		model BW904
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+		}
+		dp 3 integer brightness {
+			range 25 255
+		}
+		dp 5 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+		dp 6 hex scene {
+			optional
+		}
+		dp 7 hex flash_scene1 {
+			optional
+		}
+		dp 8 hex flash_scene2 {
+			optional
+		}
+		dp 9 hex flash_scene3 {
+			optional
+		}
+		dp 10 hex flash_scene4 {
+			optional
+		}
+	}
+}

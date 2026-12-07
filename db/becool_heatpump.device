@@ -1,0 +1,60 @@
+# becool_heatpump: seatuya-device(5)
+model becool_heatpump {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b7c86596f857bb14dc5064c00abf433ab78c7c71d7eb0fb8082d3e25c6ce3bb5"
+	product uguhaocoaqbi7c8s {
+		manufacturer "Be Cool"
+		model BC14KL2404FW
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "fan_only" constraint mode
+				condition { raw "0" value "heat_cool" }
+				condition { raw "1" value "fan_only" }
+				condition { raw "2" value "dry" }
+				condition { raw "3" value "cool" }
+				condition { raw "5" value "heat" }
+			}
+		}
+		dp 4 integer unknown_4
+		dp 5 string mode {
+			hidden
+		}
+		dp 6 integer temperature {
+			range 13 32
+			map { constraint temperature_unit
+				condition { raw true redirect temp_set_f range 55 90 }
+			}
+		}
+		dp 8 string fan_mode {
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+		dp 10 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 13 integer unknown_13
+		dp 14 integer unknown_14
+		dp 15 integer unknown_15
+		dp 16 boolean unknown_16
+		dp 17 boolean unknown_17
+		dp 18 integer temp_set_f {
+			optional
+			hidden
+			range 55 90
+		}
+		dp 19 boolean unknown_19
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 10 boolean option {
+			map { raw true value "fahrenheit" }
+			map { raw false value "celsius" }
+		}
+	}
+}

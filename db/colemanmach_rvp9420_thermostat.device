@@ -1,0 +1,477 @@
+# colemanmach_rvp9420_thermostat: seatuya-device(5)
+model colemanmach_rvp9420_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:713d9672ac0da2cb2b4b15a170193cc098dfceaf09778e94297a93342a66f16a"
+	product iarskv8rllonqsvo {
+		manufacturer Coleman-Mach
+		model "RVP 9420-391"
+	}
+	entity climate {
+		translation thermostat
+		dp 2 string hvac_mode {
+			map { raw "auto" value "heat_cool" }
+			map { raw "heat" value "heat" }
+			map { raw "cool" value "cool" }
+			map { raw "emer" value "heat" hidden }
+			map { raw "off" value "off" }
+			map { raw "auto_heat" value "heat" hidden }
+			map { raw "auto_cool" value "cool" hidden }
+		}
+		dp 23 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 101 string preset_mode {
+			map { raw "com" value "comfort" }
+			map { raw "eco" value "eco" }
+			map { raw "sch" value "program" }
+		}
+		dp 102 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "on" value "on" }
+			map { raw "low" value "low" }
+			map { raw "med" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 131 base64 current_temperature {
+			optional
+			mask FFFF0000000000000000
+		}
+		dp 103 integer temperature {
+			range 0 370
+			map { constraint temperature_unit
+				condition { raw "c" scale 10 step 5 redirect temp_c }
+				condition { raw "f" redirect temp_f }
+			}
+		}
+		dp 103 integer temp_c {
+			range 0 370
+			map { scale 10 step 5 constraint hvac_mode
+				condition { raw ["heat" "auto_heat" "emer"] redirect heat_temp_c range 0 320 }
+			}
+		}
+		dp 103 integer temp_f {
+			range 32 99
+			map { constraint hvac_mode
+				condition { raw ["heat" "auto_heat" "emer"] redirect heat_temp_f range 32 90 }
+			}
+		}
+		dp 104 integer heat_temp_c {
+			range 0 320
+			map { scale 10 step 5 }
+		}
+		dp 104 integer heat_temp_f {
+			range 32 90
+		}
+		dp 118 base64 hvac_action {
+			optional
+			mask "00000300"
+			map { raw 1 value "cooling" }
+			map { raw 2 value "heating" }
+			map { raw 0 value "idle" }
+			map { value null }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -45 45
+			map { scale 10 step 5 }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Schedule days"
+		category config
+		icon "mdi:calendar-week"
+		dp 105 string option {
+			map { raw "7_4" value "Daily" }
+			map { raw "5_2" value "Weekdays+Weekend" }
+			map { raw "5_1_1" value "Weekdays+Sat+Sun" }
+		}
+	}
+	entity select {
+		name "System type"
+		category config
+		dp 106 string option {
+			map { raw "1H1C_C" value "1H1C_C" }
+			map { raw "1H1C_HP" value "1H1C_HP" }
+			map { raw "HEAT_NO_FAN_C" value "HEAT_NO_FAN_C" }
+			map { raw "HEAT_WITH_FAN_C" value "HEAT_WITH_FAN_C" }
+			map { raw "HEAT_VAVLE_C" value "HEAT_VALVE_C" }
+			map { raw "COOL_C" value "COOL_C" }
+			map { raw "2H1C_AUX_HP" value "2H1C_AUX_HP" }
+			map { raw "2H1C_EMER_HP" value "2H1C_EMER_HP" }
+			map { raw "1H1C_1S_FUEL" value "1H1C_1S_FUEL" }
+			map { raw "2H2C_C" value "2H2C_C" }
+			map { raw "2H1C_C" value "2H1C_C" }
+			map { raw "1H2C_C" value "1H2C_C" }
+			map { raw "2H2C_HP" value "2H2C_HP" }
+			map { raw "3H2C_AUX_HP" value "3H2C_AUX_HP" }
+			map { raw "3H2C_EMER_HP" value "3H2C_EMER_HP" }
+			map { raw "4H2C_A_E_HP" value "4H2C_A_E_HP" }
+			map { raw "2H2C_1S_D_FUEL" value "2H2C_IS_D_FUEL" }
+			map { raw "2H2C_2S_D_FUEL" value "2H2C_2S_D_FUEL" }
+			map { raw "FC_WITH_3" value "FC_WITH_3" }
+			map { raw "FC_WITH_3_AC" value "FC_WITH_3_AC" }
+			map { raw "FC_WITH_3_ERV" value "FC_WITH_3_ERV" }
+			map { raw "FC_WITH_3_E_A" value "FC_WITH_3_E_A" }
+			map { raw "1H1C_HP_WITH_E" value "1H1C_HP_WITH_E" }
+			map { raw "2H1C_HP_WITH_EA" value "2H1C_HP_WITH_EA" }
+			map { raw "1H1C_HP_3" value "1H1C_HP_3" }
+			map { raw "1H1C_C_3" value "1H1C_C_3" }
+		}
+	}
+	entity text {
+		name "ERV mode"
+		category config
+		hidden
+		icon "mdi:hvac"
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 108 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name "Fan type"
+		category config
+		icon "mdi:fan"
+		dp 109 string option {
+			map { raw "gas_oil" value "Gas / Oil" }
+			map { raw "electric" value "Electric" }
+		}
+	}
+	entity select {
+		name "Valve direction"
+		category config
+		icon "mdi:valve"
+		dp 110 string option {
+			map { raw "cool" value "Cool" }
+			map { raw "heat" value "Heat" }
+		}
+	}
+	entity select {
+		name "Lock screen"
+		category config
+		icon "mdi:television-shimmer"
+		dp 111 string option {
+			map { raw "temp" value "Temperature" }
+			map { raw "main_menu" value "Main menu" }
+		}
+	}
+	entity select {
+		name "Auto mode"
+		category config
+		icon "mdi:auto-mode"
+		dp 112 string option {
+			map { raw "auto_changeover" value "Auto changeover" }
+			map { raw "manual_changeover" value "Manual changeover" }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		dp 113 integer value {
+			unit C
+			range 5 50
+			map { scale 10 step 5 }
+		}
+	}
+	entity text {
+		name "Hourly cycling"
+		category config
+		hidden
+		icon "mdi:sync"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name "Filter reminder"
+		category config
+		translation timer
+		dp 115 string option {
+			map { raw "off" value "cancel" }
+			map { raw "10_days" value "10d" }
+			map { raw "30_days" value "30d" }
+			map { raw "60_days" value "60d" }
+			map { raw "90_days" value "90d" }
+			map { raw "160_days" value "160d" }
+			map { raw "365_days" value "365d" }
+		}
+	}
+	entity select {
+		name "Compressor protection"
+		category config
+		icon "mdi:timer"
+		dp 116 string option {
+			map { raw "0" value "0" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+		}
+	}
+	entity text {
+		name "Temperature range"
+		category config
+		hidden
+		icon "mdi:thermometer-lines"
+		dp 117 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name Fan
+		class enum
+		category diagnostic
+		translation status
+		dp 118 base64 sensor {
+			optional
+			mask FF000000
+			map { raw 0 value "off" }
+			map { raw 1 value "low" }
+			map { raw 2 value "medium" }
+			map { raw 3 value "high" }
+			map { value null }
+		}
+	}
+	entity binary_sensor {
+		name ERV
+		class running
+		category diagnostic
+		dp 118 base64 sensor {
+			optional
+			mask "00010000"
+		}
+	}
+	entity binary_sensor {
+		name "Compressor protection"
+		class problem
+		category diagnostic
+		dp 118 base64 sensor {
+			optional
+			mask "00000001"
+		}
+	}
+	entity text {
+		name "Fan delay"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 119 base64 value {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 120 string lock {
+			map { raw "no_lock" value false }
+			map { raw "lock" value true }
+		}
+	}
+	entity number {
+		name "Dual fuel temperature"
+		class temperature
+		category config
+		dp 121 integer value {
+			unit C
+			range -50 500
+			map { scale 10 step 5 }
+		}
+	}
+	entity select {
+		name "Dual fuel temperature source"
+		category config
+		dp 122 string option {
+			map { raw "outdoor_sensor" value "Outdoor sensor" }
+			map { raw "cloud" value "Cloud" }
+		}
+	}
+	entity select {
+		name "Adaptive recovery"
+		category config
+		dp 123 string option {
+			map { raw "conventional" value "Conventional" }
+			map { raw "early" value "Early" }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 124 boolean switch
+	}
+	entity number {
+		name "Anti-frost temperature"
+		class temperature
+		category config
+		icon "mdi:snowflake-thermometer"
+		dp 125 integer value {
+			unit C
+			range -90 50
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Power on brightness"
+		category config
+		icon "mdi:television-ambient-light"
+		dp 126 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity number {
+		name "Standby brightness"
+		category config
+		icon "mdi:television-ambient-light"
+		dp 127 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity text {
+		name "Temperature compensation"
+		category config
+		hidden
+		dp 128 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Relay control"
+		category config
+		hidden
+		dp 129 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name "Clear fan runtime"
+		category config
+		dp 130 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		category diagnostic
+		dp 131 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF0000000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		category diagnostic
+		dp 131 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "0000FFFF000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Forecast temperature"
+		class temperature
+		category diagnostic
+		dp 131 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "00000000FFFF00000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		category diagnostic
+		dp 131 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask "000000000000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		translation problem
+		dp 131 base64 sensor {
+			optional
+			mask "0000000000000000FFFF"
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 131 base64 fault_code {
+			optional
+			mask "0000000000000000FFFF"
+		}
+	}
+	entity sensor {
+		name "Schedule period"
+		class enum
+		category diagnostic
+		dp 132 integer sensor {
+			map { raw 0 value "Default" }
+			map { raw 1 value "Time slot 1" }
+			map { raw 2 value "Time slot 2" }
+			map { raw 3 value "Time slot 3" }
+			map { raw 4 value "Time slot 4" }
+			map { raw 5 value "Override" }
+		}
+	}
+	entity text {
+		name Hysteresis
+		category config
+		hidden
+		dp 133 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name "Parameter query"
+		category config
+		dp 133 string option {
+			map { raw "temp_set_query" value "Temperature" }
+			map { raw "set_query" value "Settings" }
+			map { raw "sch_query" value "Schedule" }
+		}
+	}
+}

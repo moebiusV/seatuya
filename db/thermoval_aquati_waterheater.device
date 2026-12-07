@@ -1,0 +1,104 @@
+# thermoval_aquati_waterheater: seatuya-device(5)
+model thermoval_aquati_waterheater {
+	name "Electric water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:95cac0ec7e03567ea7c5df50c290c96964e9c59087967288477b96eae0541935"
+	product jxma5t0bc0sagddh {
+		manufacturer Thermoval
+		model "Aqua Ti"
+		model-id WS-42S-2
+	}
+	entity water_heater {
+		translation water_air
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "Manual" value "electric" }
+				condition { raw "Eco" value "eco" }
+				condition { raw "Turbo" value "performance" }
+				condition { raw ["jiheat" "yuyue"] redirect power_level available new_firmware }
+			}
+		}
+		dp 2 string work_mode {
+			hidden
+		}
+		dp 2 string orig_firmware {
+			hidden
+			map { raw "Manual" value true }
+			map { raw "Eco" value true }
+			map { raw "Turbo" value true }
+			map { value false }
+		}
+		dp 2 string new_firmware {
+			hidden
+			map { raw "jiheat" value true }
+			map { raw "yuyue" value true }
+			map { value false }
+		}
+		dp 9 integer temperature {
+			unit C
+			range 40 75
+			map { step 5 }
+		}
+		dp 10 integer current_temperature
+		dp 101 string power_level {
+			optional
+			map { raw "700W_800W" constraint operation_mode
+				condition { raw true value "eco" }
+			}
+			map { raw "1200W_1300W" constraint operation_mode
+				condition { raw true value "electric" }
+			}
+			map { raw "2000W" constraint operation_mode
+				condition { raw true value "performance" }
+			}
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 13 string sensor {
+			map { raw "Stop" value "idle" }
+			map { raw "Heating" value "heating" }
+			map { raw "Warm" value "keeping_warm" }
+			map { raw "standby" value "idle" }
+			map { raw "heating" value "heating" }
+			map { raw "warm" value "keeping_warm" }
+			map { raw "yuyue" value "scheduled" }
+			map { raw "fangdong" value "anti_freeze" }
+		}
+	}
+	entity switch {
+		name Schedule
+		category config
+		hidden unavailable
+		dp 2 string switch {
+			map { raw "jiheat" value false }
+			map { raw "yuyue" value true }
+			map { value null }
+		}
+		dp 2 string available {
+			map { raw "jiheat" value true }
+			map { raw "yuyue" value true }
+			map { value false }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 16 base64 value {
+			optional
+		}
+	}
+}

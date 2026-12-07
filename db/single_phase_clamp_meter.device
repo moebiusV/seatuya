@@ -1,0 +1,107 @@
+# single_phase_clamp_meter: seatuya-device(5)
+model single_phase_clamp_meter {
+	name "Clamp meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d447fc3a2cf2a2bcc2dc86bdd632974e113471b3986acdb9116e9b85c8533655"
+	product gk3jvsduy5ixzff3 {
+		manufacturer Meterk
+		model QS-WIFI-CT01
+	}
+	entity sensor {
+		class energy
+		dp 108 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+		dp 109 integer today {
+			map { scale 1000 }
+		}
+		dp 104 integer add_ele {
+			map { scale 100 }
+		}
+		dp 112 integer add_today {
+			map { scale 100 }
+		}
+	}
+	entity event {
+		name "Real time"
+		dp 101 string event {
+			map { raw "idle" value "idle" }
+			map { raw "request" value "request" }
+		}
+	}
+	entity select {
+		name "Real time"
+		category config
+		icon "mdi:connection"
+		dp 102 string option {
+			map { raw "ok" value "OK" }
+			map { raw "clear" value "Clear" }
+			map { raw "idle" value "Idle" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 103 string sensor {
+			map { raw "close" value "close" }
+			map { raw "monitor" value "monitor" }
+			map { raw "working" value "working" }
+			map { raw "warning" value "warning" }
+		}
+	}
+	entity sensor {
+		class power
+		dp 105 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 107 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Power warning"
+		class problem
+		category diagnostic
+		dp 110 string sensor {
+			map { raw "normal" value false }
+			map { raw "warn" value true }
+		}
+	}
+	entity number {
+		name "Warning power level"
+		class power
+		category config
+		dp 111 integer value {
+			unit W
+			range 200 50000
+		}
+	}
+	entity sensor {
+		name "Network status"
+		class enum
+		category diagnostic
+		dp 113 string sensor {
+			map { raw "cloud_net" value "Cloud" }
+			map { raw "local_net" value "Local" }
+			map { raw "no_net" value "Disconnected" }
+		}
+	}
+}

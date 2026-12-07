@@ -1,0 +1,9 @@
+# cooker: seatuya-device(5)
+model cooker {
+	name "Sous vide"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5e44ce0940eea0b87cc843ffd7536938cf0ccf0e994161745d720ed4d0a16b30"
+	entity climate {
+		dp 101 boolean hvac_mode
+	}
+}

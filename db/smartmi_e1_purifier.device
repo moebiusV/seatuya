@@ -1,0 +1,41 @@
+# smartmi_e1_purifier: seatuya-device(5)
+model smartmi_e1_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4eee27bc8614f68ccef261ba6697ce553a68a255dfccc5146dea4c5d249b2ef2"
+	product pwrmggdhwkz1lnvh {
+		manufacturer Smartmi
+		model E1
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "sleep" value "sleep" }
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 8 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 101 integer sensor {
+			unit h
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

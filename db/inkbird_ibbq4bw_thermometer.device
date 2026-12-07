@@ -1,0 +1,145 @@
+# inkbird_ibbq4bw_thermometer: seatuya-device(5)
+model inkbird_ibbq4bw_thermometer {
+	name "BBQ thermometer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:41fe5cb50363061a4a17a08d3baeb85c042a3929a7cde8a5032b2c405a856588"
+	product coa4tu1646wdybzy {
+		manufacturer Inkbird
+		model IBBQ-4BW
+	}
+	entity sensor {
+		name "Temperature probe 1"
+		class temperature
+		dp 107 integer sensor {
+			unit F
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 2"
+		class temperature
+		dp 108 integer sensor {
+			unit F
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 3"
+		class temperature
+		dp 109 integer sensor {
+			unit F
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 4"
+		class temperature
+		dp 110 integer sensor {
+			unit F
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "F" value "fahrenheit" }
+			map { raw "C" value "celsius" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 101 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		name "Screen timeout"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 102 integer value {
+			unit s
+			range 0 3600
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		dp 104 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 111 boolean switch
+	}
+	entity sensor {
+		name "Internal temperature"
+		class temperature
+		category diagnostic
+		dp 112 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		name "Calibration probe 1"
+		class temperature_delta
+		category config
+		icon "mdi:format-vertical-align-center"
+		dp 116 integer value {
+			range -126 126
+			map { scale 10 }
+		}
+		dp 19 string unit
+	}
+	entity number {
+		name "Calibration probe 2"
+		class temperature_delta
+		category config
+		icon "mdi:format-vertical-align-center"
+		dp 117 integer value {
+			range -126 126
+			map { scale 10 }
+		}
+		dp 19 string unit
+	}
+	entity number {
+		name "Calibration probe 3"
+		class temperature_delta
+		category config
+		icon "mdi:format-vertical-align-center"
+		dp 118 integer value {
+			range -126 126
+			map { scale 10 }
+		}
+		dp 19 string unit
+	}
+	entity number {
+		name "Calibration probe 4"
+		class temperature_delta
+		category config
+		icon "mdi:format-vertical-align-center"
+		dp 119 integer value {
+			range -126 126
+			map { scale 10 }
+		}
+		dp 19 string unit
+	}
+}

@@ -1,0 +1,184 @@
+# cooper_hunter_air_conditioner: seatuya-device(5)
+model cooper_hunter_air_conditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c1fa96c807fe5cdeed41ec2804e630361e4bc9977391f1e3d38fbb2d9eb04e07"
+	product a38i3yjbj4b4r9o0 {
+		manufacturer "Cooper and Hunter"
+		model "Nordic Evo NG"
+	}
+	entity climate {
+		translation-only aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 31
+			map { step 1 constraint mode
+				condition { raw "wet" invalid }
+				condition { raw "wind" invalid }
+			}
+		}
+		dp 150 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "quiet" value "quiet" }
+			map { raw "fan1" value "low" }
+			map { raw "fan2" value "medlow" }
+			map { raw "fan3" value "medium" }
+			map { raw "fan4" value "medhigh" }
+			map { raw "fan5" value "high" }
+		}
+		dp 31 string swing_mode {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "angle1" value "topmost" }
+			map { raw "angle2" value "top" }
+			map { raw "angle3" value "middle" }
+			map { raw "angle4" value "down" }
+			map { raw "angle5" value "downmost" }
+		}
+		dp 34 string swing_horizontal_mode {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 17 integer humidity {
+			unit "%"
+			optional
+			range 40 90
+			map { step 5 constraint mode
+				condition { raw "auto" invalid }
+				condition { raw "cold" invalid }
+				condition { raw "hot" invalid }
+				condition { raw "wind" invalid }
+			}
+		}
+		dp 152 integer current_humidity {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name Power
+		category config
+		icon "mdi:power"
+		dp 1 boolean switch
+	}
+	entity switch {
+		name Eco
+		category config
+		icon "mdi:flower"
+		dp 8 boolean switch
+	}
+	entity switch {
+		name Dry
+		category config
+		icon "mdi:sun-wireless"
+		dp 9 boolean switch {
+			map { constraint mode
+				condition { raw "auto" invalid }
+				condition { raw "wind" invalid }
+				condition { raw "hot" invalid }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 11 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 13 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 16 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 25 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name Health
+		category config
+		icon "mdi:shield-bug"
+		dp 26 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 181 boolean sensor {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 180 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "AC voltage"
+		class voltage
+		category diagnostic
+		dp 104 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity sensor {
+		name "AC current"
+		class current
+		category diagnostic
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit "°C"
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

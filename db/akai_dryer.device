@@ -1,0 +1,117 @@
+# akai_dryer: seatuya-device(5)
+model akai_dryer {
+	name Dryer
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b978452589620cddb78913e94d6a3a1f68da59e9b5dd48589cad22d9a84822b8"
+	product do3cbzmmdqfdpqxw {
+		manufacturer Akai
+		model "Heat pump dryer"
+	}
+	entity sensor {
+		class enum
+		icon "mdi:tumble-dryer"
+		dp 107 string sensor {
+			map { raw "off" value "off" }
+			map { raw "set" value "set" }
+			map { raw "run" value "run" }
+			map { raw "pause" value "pause" }
+			map { raw "delay" value "delay" }
+			map { raw "end" value "end" }
+			map { raw "err" value "error" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 7 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 7 bitfield fault_code
+	}
+	entity button {
+		name Start
+		icon "mdi:play"
+		dp 105 boolean button
+	}
+	entity button {
+		name Pause
+		icon "mdi:pause"
+		dp 105 boolean button {
+			map { raw false value true }
+		}
+	}
+	entity select {
+		name "Drying mode"
+		icon "mdi:tumble-dryer"
+		dp 5 string option {
+			map { raw "OFF" value "Off" }
+			map { raw "Standard" value "Standard" }
+			map { raw "Cotton" value "Cotton" }
+			map { raw "Synthetic" value "Synthetic" }
+			map { raw "Bulky_Ttem" value "Bulky Item" }
+			map { raw "Towel" value "Towel" }
+			map { raw "Wool" value "Wool" }
+			map { raw "Duvet" value "Duvet" }
+			map { raw "Baby_Care" value "Baby Care" }
+			map { raw "Warm_Air" value "Warm Air" }
+			map { raw "Refresh" value "Refresh" }
+			map { raw "Time" value "Time" }
+			map { raw "Underwear" value "Underwear" }
+			map { raw "Denim" value "Denim" }
+			map { raw "Shirts" value "Shirts" }
+			map { raw "Sportswear" value "Sportswear" }
+		}
+	}
+	entity select {
+		name "Drying level"
+		icon "mdi:signal"
+		dp 101 integer option {
+			map { raw 0 value "Auto" }
+			map { raw 1 value "Low" }
+			map { raw 2 value "Medium" }
+			map { raw 3 value "High" }
+		}
+	}
+	entity select {
+		name "Drying time"
+		dp 3 integer option {
+			map { raw 0 value "0:20" }
+			map { raw 1 value "0:30" }
+			map { raw 2 value "0:40" }
+			map { raw 3 value "0:50" }
+			map { raw 4 value "1:00" }
+			map { raw 5 value "1:10" }
+			map { raw 6 value "1:20" }
+			map { raw 7 value "1:30" }
+			map { raw 8 value "1:40" }
+			map { raw 9 value "1:50" }
+			map { raw 10 value "2:00" }
+			map { raw 11 value "2:10" }
+			map { raw 12 value "2:20" }
+			map { raw 13 value "2:30" }
+			map { raw 14 value "2:40" }
+			map { raw 15 value "2:50" }
+			map { raw 16 value "3:00" }
+			map { raw 17 value "3:10" }
+			map { raw 18 value "3:20" }
+			map { raw 19 value "3:30" }
+		}
+	}
+	entity switch {
+		name "Anti crease"
+		icon "mdi:iron"
+		dp 103 boolean switch
+	}
+	entity lock {
+		name Lock
+		dp 106 boolean lock
+	}
+	entity sensor {
+		name "Drying time remaining"
+		class duration
+		dp 4 integer sensor {
+			unit min
+		}
+	}
+}

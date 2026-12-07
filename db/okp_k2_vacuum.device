@@ -1,0 +1,149 @@
+# okp_k2_vacuum: seatuya-device(5)
+model okp_k2_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:42882b402c03f52094f61202800efdd31fad5812a5c2b3562cf13add410e48e7"
+	product "6k8pca2ywenbry2l" {
+		manufacturer OKP
+		model K2
+	}
+	product u9f7m5f6arevramo {
+		manufacturer OKP
+		model K2P
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 2 boolean activate
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "smart" value "smart" }
+			map { raw "random" value "random" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "right_bow" value "right_bow" }
+			map { raw "wall_follow" value "wall_follow" }
+			map { raw "spiral" value "spiral" }
+		}
+		dp 4 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart_clean" value "smart_clean" }
+			map { raw "wall_clean" value "wall_clean" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "paused" value "pause" }
+			map { raw "spot_clean" value "spot_clean" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+		}
+		dp 13 boolean locate {
+			optional
+		}
+		dp 15 string clean_record {
+			optional
+		}
+		dp 18 bitfield error {
+			hidden
+		}
+		dp 19 string map_config {
+			optional
+		}
+		dp 101 string fan_speed {
+			map { raw "low" value "Low" }
+			map { raw "nar" value "Medium" }
+			map { raw "high" value "High" }
+		}
+		dp 103 integer heading {
+			optional
+		}
+		dp 105 string wheel_status {
+			optional
+		}
+		dp 106 string charging_status {
+			optional
+		}
+		dp 107 string robot_status {
+			optional
+		}
+		dp 108 string log {
+			optional
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Motor temperature"
+		class temperature
+		category diagnostic
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+	entity select {
+		name "Bump sensitivity"
+		category config
+		hidden unavailable
+		dp 111 string option {
+			optional
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 111 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Carpet boost"
+		category config
+		hidden unavailable
+		dp 112 boolean switch {
+			optional
+		}
+		dp 112 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

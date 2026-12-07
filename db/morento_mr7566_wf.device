@@ -1,0 +1,97 @@
+# morento_mr7566_wf: seatuya-device(5)
+model morento_mr7566_wf {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2ae27e93b03c69af9c5e3b913dffcc278e58dfd7cb624628769c235b06f8c81a"
+	product l7eugrdimmatauv9 {
+		manufacturer Morento
+		model MR7566-WF
+	}
+	entity fan {
+		translation-only fan_with_presets
+		icon "mdi:air-purifier"
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "sleep" value "sleep" }
+			map { raw "auto" value "smart" }
+			map { raw "manual" value "normal" }
+		}
+		dp 4 integer speed {
+			range 1 4
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		icon "mdi:timer"
+		dp 19 integer sensor {
+			unit m
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "great" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "medium" value "moderate" }
+			map { raw "severe" value "severe" }
+		}
+	}
+}

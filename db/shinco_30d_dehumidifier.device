@@ -1,0 +1,140 @@
+# shinco_30d_dehumidifier: seatuya-device(5)
+model shinco_30d_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:38bef93bb1ca526f621106b3d2ac83ea015a23c4beab0621307609fd07b4d8a6"
+	legacy alecoair_d12_home_dehumidifier
+	product hp1sjssyokokbrsg {
+		manufacturer AlecoAir
+		model "D12/D16 Home"
+	}
+	product to4nyl9qxvkqmcmk {
+		manufacturer Klarstein
+		model "DryFy Connect"
+	}
+	product fvxjwu2oggajswbx {
+		manufacturer Shinco
+		model "SDZ/YDZ-series"
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 2 string mode {
+			map { raw "0" value "auto" }
+			map { raw "1" value "boost" }
+		}
+		dp 3 integer current_humidity
+		dp 4 integer humidity {
+			range 25 80
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 6 string speed {
+			map { raw "0" value 100 }
+			map { raw "1" value 50 }
+		}
+		dp 8 boolean oscillate {
+			optional
+			map { raw null invalid }
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 5 boolean switch {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 1 value true }
+			map { raw 2 value true }
+			map { raw 16 value true }
+			map { raw 32 value true }
+			map { value false }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 11 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 11 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 12 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		name "Inside drying"
+		category config
+		icon "mdi:hair-dryer"
+		dp 101 boolean switch {
+			optional
+			no-persist
+			map { raw null value false }
+		}
+	}
+	entity switch {
+		name "Water pump"
+		category config
+		icon "mdi:water-pump"
+		dp 102 boolean switch {
+			optional
+		}
+	}
+}

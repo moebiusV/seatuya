@@ -1,0 +1,92 @@
+# aquaviva_avh15s_heatpump: seatuya-device(5)
+model aquaviva_avh15s_heatpump {
+	name "Combo heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:12d1a1d28b5621b9ba78af7d392b63bf3800d0267d67b752d1bd3983cdcbe726"
+	product mfrh8y0aommygujq {
+		manufacturer Aquaviva
+		model AVH15S
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity water_heater {
+		dp 1 boolean available
+		dp 1 boolean power {
+			hidden
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 2 integer temperature {
+			range 8 80
+		}
+		dp 3 integer current_temperature
+		dp 4 string operation_mode {
+			map { raw "cool" value "off" available cool_mode }
+			map { raw "heat" value "off" available heat_mode }
+			map { raw "hot" redirect power available off_mode
+				condition { raw "hot" value "heat_pump" }
+				condition { raw "cool" value "off" }
+			}
+			map { raw "heat_hot" value "heat_pump" available heat_mode }
+			map { raw "cool_hot" value "heat_pump" available cool_mode }
+		}
+		dp 4 string cool_mode {
+			hidden
+			map { raw "cool" value true }
+			map { raw "cool_hot" value true }
+			map { value false }
+		}
+		dp 4 string heat_mode {
+			hidden
+			map { raw "heat" value true }
+			map { raw "heat_hot" value true }
+			map { value false }
+		}
+		dp 4 string off_mode {
+			hidden
+			map { raw "hot" value true }
+			map { value false }
+		}
+	}
+	entity climate {
+		dp 1 boolean available
+		dp 1 boolean power {
+			hidden
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			range 8 80
+		}
+		dp 3 integer current_temperature
+		dp 4 string hvac_mode {
+			map { raw "cool" value "cool" available water_off }
+			map { raw "heat" value "heat" available water_off }
+			map { raw "hot" value "off" redirect power available water_off }
+			map { raw "cool_hot" value "cool" available water_on }
+			map { raw "heat_hot" value "heat" available water_on }
+			map { raw "hot" value "off" available water_on }
+		}
+		dp 4 string water_off {
+			hidden
+			map { raw "cool" value true }
+			map { raw "heat" value true }
+			map { value false }
+		}
+		dp 4 string water_on {
+			hidden
+			map { raw "cool" value false }
+			map { raw "heat" value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+}

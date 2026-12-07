@@ -1,0 +1,190 @@
+# ti_pro25_catlitterbox: seatuya-device(5)
+model ti_pro25_catlitterbox {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:96182ac71e6239ec9f9d6d395b51ca1dd903fb6739d0f4f171a6880cae4e4520"
+	product yn6wqmizg7abe5k8 {
+		manufacturer Ti
+		model "Ti Pro25 Smart Cat Litter Box"
+	}
+	entity sensor {
+		name "Cat weight"
+		class weight
+		icon "mdi:cat"
+		dp 6 integer sensor {
+			class measurement
+			map { scale 10 constraint unit
+				condition { raw "kilogram" redirect weight_lb }
+			}
+		}
+		dp 116 string unit {
+			map { raw "kilogram" value "lb" }
+			map { raw "pound" value "kg" }
+		}
+		dp 134 integer weight_lb {
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Total visits"
+		icon "mdi:counter"
+		dp 7 integer sensor {
+			unit visits
+		}
+	}
+	entity sensor {
+		name "Visit duration"
+		class duration
+		dp 8 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 22 bitfield description {
+			map { raw 1 value "Motor malfunction" }
+			map { raw 2 value "Program error" }
+			map { raw 4 value "Weight sensor malfunction" }
+			map { raw 8 value "Fan malfunction" }
+			map { raw 16 value "Ozone generator malfunction" }
+			map { raw 32 value "Ball bunker not installed" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 24 string sensor {
+			optional
+			map { raw "standly" value "standby" }
+			map { raw "clean" value "cleaning" }
+			map { raw "empty" value "emptying" }
+			map { raw "clock" value "child lock" }
+			map { raw "sleep" value "sleep" }
+			map { raw "level" value "smoothing" }
+			map { raw "test" value "self check" }
+			map { raw "replace" value "full" }
+		}
+	}
+	entity button {
+		name Clean
+		icon "mdi:shimmer"
+		dp 101 boolean button
+	}
+	entity button {
+		name Empty
+		icon "mdi:delete-empty"
+		dp 102 boolean button
+	}
+	entity binary_sensor {
+		name "Bin full"
+		translation tank_full
+		icon "mdi:trash-can"
+		dp 103 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		class occupancy
+		icon "mdi:motion-sensor"
+		dp 104 boolean sensor
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 105 boolean switch
+	}
+	entity button {
+		name "Device restart"
+		dp 113 boolean button
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 114 boolean lock
+	}
+	entity select {
+		name Unit
+		category config
+		icon "mdi:dots-hexagon"
+		dp 116 string option {
+			map { raw "pound" value "kilogram" }
+			map { raw "kilogram" value "pound" }
+		}
+	}
+	entity number {
+		name "Clean wait time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 117 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity number {
+		name "Clean interval"
+		category config
+		icon "mdi:update"
+		dp 118 integer value {
+			unit min
+			range 0 120
+		}
+	}
+	entity number {
+		name "Bin Full Calibration"
+		category config
+		icon "mdi:delete-restore"
+		dp 123 integer value {
+			unit cleanings
+			range 15 35
+		}
+	}
+	entity sensor {
+		name "Number of cleanings"
+		icon "mdi:delete-restore"
+		dp 124 integer sensor {
+			unit cleanings
+			class measurement
+		}
+	}
+	entity switch {
+		name "Deep clean"
+		category config
+		icon "mdi:shimmer"
+		dp 125 boolean switch
+	}
+	entity button {
+		name "Level litter"
+		icon "mdi:arrow-collapse-down"
+		dp 126 boolean button
+	}
+	entity button {
+		name "Bag replace"
+		icon "mdi:sack"
+		dp 127 boolean button
+	}
+	entity switch {
+		name "Odor removal after cleaning"
+		category config
+		icon "mdi:flower"
+		dp 129 boolean switch
+	}
+	entity select {
+		name "Litter type"
+		category config
+		icon "mdi:dots-hexagon"
+		dp 131 string option {
+			map { raw "mineral_cat_litter" value "Mineral" }
+			map { raw "mix_cat_litter" value "Mixed" }
+		}
+	}
+}

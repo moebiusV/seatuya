@@ -1,0 +1,63 @@
+# zpmeter_ultrasonic_watermeter: seatuya-device(5)
+model zpmeter_ultrasonic_watermeter {
+	name "Water meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e74ce31c25c9d8cc5f1aa6c1ecdfd7ff13f85f78432666fbb5e6b072a4f97a84"
+	product zlwr0raf {
+		manufacturer ZPMeter
+		model "214C"
+	}
+	entity sensor {
+		class water
+		dp 1 integer sensor {
+			unit "m³"
+			class total_increasing
+			map { scale 1000 }
+		}
+		dp 16 string meter_id {
+			optional
+		}
+	}
+	entity select {
+		name "Reporting period"
+		category config
+		translation timer
+		icon "mdi:update"
+		dp 4 string option {
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "6h" value "6h" }
+			map { raw "8h" value "8h" }
+			map { raw "12h" value "12h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 5 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 5 bitfield fault_code
+	}
+	entity sensor {
+		class temperature
+		dp 22 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 26 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+}

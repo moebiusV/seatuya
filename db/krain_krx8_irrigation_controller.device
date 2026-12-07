@@ -1,0 +1,289 @@
+# krain_krx8_irrigation_controller: seatuya-device(5)
+model krain_krx8_irrigation_controller {
+	name "Irrigation controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:088cd4a76d355d32fffed5636680037e7b8280a738b92ec28239c9eb0ef4bbb3"
+	product o4lzusmr4igv5ux3 {
+		manufacturer KRain
+		model KRX8
+	}
+	product "9lgavgvaygh8ibgs" {
+		manufacturer KRain
+		model KRX6
+	}
+	entity switch {
+		category config
+		dp 1 boolean switch
+	}
+	entity binary_sensor {
+		class running
+		icon "mdi:sprinkler-variant"
+		dp 132 boolean sensor {
+			optional
+		}
+	}
+	entity valve {
+		name "Zone 1"
+		class water
+		dp 101 boolean valve
+	}
+	entity valve {
+		name "Zone 2"
+		class water
+		dp 102 boolean valve
+	}
+	entity valve {
+		name "Zone 3"
+		class water
+		dp 103 boolean valve
+	}
+	entity valve {
+		name "Zone 4"
+		class water
+		dp 104 boolean valve
+	}
+	entity valve {
+		name "Zone 5"
+		class water
+		dp 105 boolean valve
+	}
+	entity valve {
+		name "Zone 6"
+		class water
+		dp 106 boolean valve
+	}
+	entity valve {
+		name "Zone 7"
+		class water
+		hidden unavailable
+		dp 107 boolean valve {
+			optional
+		}
+		dp 107 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity valve {
+		name "Zone 8"
+		class water
+		hidden unavailable
+		dp 108 boolean valve {
+			optional
+		}
+		dp 108 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity button {
+		name "Start A"
+		icon "mdi:timer-play"
+		dp 117 boolean button
+	}
+	entity button {
+		name "Start B"
+		icon "mdi:timer-play"
+		dp 118 boolean button
+	}
+	entity button {
+		name "Start C"
+		icon "mdi:timer-play"
+		dp 119 boolean button
+	}
+	entity button {
+		name "Start D"
+		hidden unavailable
+		icon "mdi:timer-play"
+		dp 120 boolean button {
+			optional
+		}
+		dp 120 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Enable programs"
+		category config
+		icon "mdi:calendar-check"
+		dp 121 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Program A"
+		category config
+		icon "mdi:timetable"
+		dp 122 boolean switch {
+			optional
+		}
+		dp 121 boolean available {
+			optional
+			map { raw null value true }
+		}
+	}
+	entity switch {
+		name "Program B"
+		category config
+		icon "mdi:timetable"
+		dp 123 boolean switch {
+			optional
+		}
+		dp 121 boolean available {
+			optional
+			map { raw null value true }
+		}
+	}
+	entity switch {
+		name "Program C"
+		category config
+		icon "mdi:timetable"
+		dp 124 boolean switch {
+			optional
+		}
+		dp 121 boolean available {
+			optional
+			map { raw null value true }
+		}
+	}
+	entity switch {
+		name "Program D"
+		category config
+		hidden unavailable
+		icon "mdi:timetable"
+		dp 125 boolean switch {
+			optional
+		}
+		dp 125 boolean available {
+			optional
+			map { raw null value false }
+			map { redirect enabled }
+		}
+		dp 121 boolean enabled
+	}
+	entity binary_sensor {
+		class battery
+		dp 130 boolean sensor {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		class plug
+		dp 131 boolean sensor
+	}
+	entity switch {
+		name "Watering delay"
+		category config
+		icon "mdi:weather-pouring"
+		dp 136 boolean switch
+	}
+	entity number {
+		name "Watering delay"
+		class duration
+		category config
+		icon "mdi:weather-pouring"
+		dp 126 integer value {
+			unit d
+			optional
+			range 1 15
+		}
+		dp 136 boolean available
+	}
+	entity binary_sensor {
+		name Rain
+		class moisture
+		dp 137 boolean sensor
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 127 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone config"
+		category config
+		hidden
+		icon "mdi:view-grid-outline"
+		dp 128 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Date and time"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 129 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Manual command"
+		category config
+		hidden
+		icon "mdi:account-cog"
+		dp 133 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Watering delay"
+		class duration
+		category diagnostic
+		dp 134 base64 sensor {
+			unit d
+			class measurement
+			mask "0000FF00"
+		}
+		dp 134 base64 technical_info
+	}
+	entity sensor {
+		name "Battery voltage"
+		class voltage
+		category diagnostic
+		dp 134 base64 sensor {
+			unit V
+			class measurement
+			mask FF00000000000000000000000000000000000000000000000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Supply voltage"
+		class voltage
+		category diagnostic
+		dp 134 base64 sensor {
+			unit V
+			class measurement
+			mask FF000000000000000000000000000000000000000000000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 134 base64 sensor {
+			unit min
+			mask FF0000000000000000000000000000000000000000000000000000
+		}
+	}
+	entity sensor {
+		class signal_strength
+		category diagnostic
+		dp 134 base64 sensor {
+			unit dBm
+			class measurement
+			mask FF0000000000000000000000000000000000000000
+			mask-signed
+		}
+	}
+}

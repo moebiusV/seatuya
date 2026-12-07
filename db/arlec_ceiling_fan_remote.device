@@ -1,0 +1,24 @@
+# arlec_ceiling_fan_remote: seatuya-device(5)
+model arlec_ceiling_fan_remote {
+	name "Ceiling fan remote"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:962275d65db04a40c329d1cf50b037a0e232d202cedd0cf4e5b724133d38852c"
+	legacy sulion_ceiling_fan_remote
+	product "0000008sff" {
+		manufacturer Sulion
+		model Cadillac
+	}
+	product b8bofb3ruee9zwxc {
+		manufacturer Arlec
+		model CFR225HA
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 integer speed {
+			range 1 3
+		}
+	}
+	entity light {
+		dp 15 boolean switch
+	}
+}

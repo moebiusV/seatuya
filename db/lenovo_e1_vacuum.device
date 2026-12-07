@@ -1,0 +1,171 @@
+# lenovo_e1_vacuum: seatuya-device(5)
+model lenovo_e1_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:495ffca3a15c02fab50adb4b7f2610ac117474754de81fe3af67ece27bc5ad94"
+	product lec6zthbnidtvk2g {
+		manufacturer Lenovo
+		model E1
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 17 bitfield error {
+			hidden
+		}
+		dp 101 string status {
+			map { raw "SLEEP" value "standby" }
+			map { raw "HALTING" value "halting" }
+			map { raw "CLEANING" value "cleaning" }
+			map { raw "CLEAN_COMP" value "cleaning_complete" }
+			map { raw "FIND_STA" value "returning" }
+			map { raw "CHARGING_STA" value "charging" }
+			map { raw "CHARGING_DC" value "charging" }
+			map { raw "CHARG_COMP" value "standby" }
+		}
+		dp 102 string command {
+			map { raw "clean_auto" value "auto" }
+			map { raw "clean_random" value "random" }
+			map { raw "clean_wall" value "wall_follow" }
+			map { raw "clean_spot" value "clean_spot" }
+			map { raw "clean_sroom" value "clean_room" }
+			map { raw "find_sta" value "return_to_base" }
+			map { raw "null" value "unknown" }
+		}
+		dp 104 string fan {
+			map { raw "FANHALTING" value "low" }
+			map { raw "FANNORAM" value "mid" }
+			map { raw "FANMAX" value "high" }
+		}
+		dp 105 string direction_control {
+			map { raw "MoveForward" value "forward" }
+			map { raw "MoveBackward" value "backward" }
+			map { raw "MoveLeft" value "left" }
+			map { raw "MoveRight" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 112 string activate {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+		dp 116 boolean locate {
+			optional
+		}
+		dp 118 integer model
+		dp 119 integer data_sample
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 14 integer sensor {
+			unit m2
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 107 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class battery
+		dp 108 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Brush life"
+		category diagnostic
+		icon "mdi:pinwheel"
+		dp 109 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Roller brush life"
+		category diagnostic
+		icon "mdi:tire"
+		dp 110 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "HEPA filter life"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 111 integer sensor {
+			unit "%"
+		}
+	}
+	entity button {
+		name "Reset brush"
+		category config
+		icon "mdi:pinwheel"
+		dp 113 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset roller brush"
+		category config
+		icon "mdi:tire"
+		dp 114 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset HEPA filter"
+		category config
+		icon "mdi:air-filter"
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Scheduled clean"
+		category config
+		icon "mdi:robot-vacuum"
+		dp 117 string option {
+			map { raw "clean_auto" value "auto" }
+			map { raw "clean_random" value "random" }
+			map { raw "clean_wall" value "wall" }
+			map { raw "clean_spot" value "spot" }
+			map { raw "find_sta" value "dock" }
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 120 string option {
+			map { raw "water_small" value "low" }
+			map { raw "water_big" value "high" }
+			map { raw "water_auto" value "auto" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 17 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 17 bitfield fault_code
+		dp 17 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "cliff" }
+			map { raw 2 value "impact" }
+			map { raw 4 value "wheel" }
+			map { raw 8 value "brush" }
+			map { raw 16 value "fan" }
+			map { raw 32 value "roller_brush" }
+			map { raw 64 value "low_power" }
+			map { raw 128 value "give_up" }
+			map { raw 256 value "no_dust" }
+			map { raw 512 value "none" }
+		}
+	}
+}

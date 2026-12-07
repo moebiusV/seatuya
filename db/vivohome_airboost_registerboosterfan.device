@@ -1,0 +1,108 @@
+# vivohome_airboost_registerboosterfan: seatuya-device(5)
+model vivohome_airboost_registerboosterfan {
+	name "Register booster fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:969a9889dcb14a87f9b4ca260b7be10b593ec436ebef61ab43d898e904ef7237"
+	product smagt9q8bb74cqgr {
+		manufacturer VIVOHOME
+		model "AirBoost Louver Series"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint operating_mode
+				condition { raw "Heat" value "heat" }
+				condition { raw "Cold" value "cool" }
+				condition { raw "Wind" value "fan_only" }
+			}
+		}
+		dp 2 string operating_mode {
+			hidden
+		}
+		dp 21 integer current_temperature
+		dp 20 integer temperature {
+			range 0 60
+		}
+		dp 3 integer fan_mode {
+			map { raw 1 value "1" }
+			map { raw 2 value "2" }
+			map { raw 3 value "3" }
+			map { raw 4 value "4" }
+			map { raw 5 value "5" }
+			map { raw 6 value "6" }
+			map { raw 7 value "7" }
+			map { raw 8 value "8" }
+			map { raw 9 value "9" }
+			map { raw 10 value "10" }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 integer speed {
+			range 0 10
+		}
+	}
+	entity select {
+		name "Louver angle"
+		icon "mdi:angle-acute"
+		dp 8 string option {
+			map { raw "60" value "60°" }
+			map { raw "70" value "70°" }
+			map { raw "80" value "80°" }
+			map { raw "90" value "90°" }
+			map { raw "100" value "100°" }
+			map { raw "110" value "110°" }
+			map { raw "120" value "120°" }
+			map { raw "all" value "Auto" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "off" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 23 integer sensor {
+			unit min
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 28 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name "Standby louver"
+		category config
+		icon "mdi:valve"
+		dp 104 string option {
+			map { raw "Open" value "Open" }
+			map { raw "Close" value "Close" }
+		}
+	}
+	entity switch {
+		name Mute
+		category config
+		icon "mdi:volume-mute"
+		dp 105 boolean switch
+	}
+}

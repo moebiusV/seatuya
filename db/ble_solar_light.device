@@ -1,0 +1,147 @@
+# ble_solar_light: seatuya-device(5)
+model ble_solar_light {
+	name "Motion light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4659a1579fd4a281ccc6d4497102d54cf319164a7cf9c644be3de47abcd98952"
+	product bt1raf68 {
+		manufacturer "Smart Ape"
+		model "Solar garden light"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 3 integer brightness {
+			range 10 1000
+			map { constraint standby
+				condition { raw true redirect standby_brightness }
+			}
+		}
+		dp 4 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 5 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 6 hex scene_data
+		dp 8 hex music_data {
+			optional
+		}
+		dp 59 integer standby_brightness {
+			optional
+			hidden
+			range 0 1000
+		}
+		dp 61 boolean standby {
+			optional
+			hidden
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		icon "mdi:lightbulb-auto"
+		dp 51 string option {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity event {
+		class motion
+		category diagnostic
+		dp 52 string event {
+			optional
+			map { raw "pir" value "detected" }
+			map { raw "none" value "clear" }
+			map { value null }
+		}
+	}
+	entity select {
+		name "Daylight cutoff"
+		category config
+		icon "mdi:contrast-box"
+		dp 53 string option {
+			optional
+			map { raw "2000lux" value "Shade" }
+			map { raw "300lux" value "Light Cloud" }
+			map { raw "50lux" value "Dark Cloud" }
+			map { raw "10lux" value "Sunset" }
+			map { raw "5lux" value "Twilight" }
+		}
+	}
+	entity select {
+		name "PIR sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 54 string option {
+			optional
+			map { raw "low" value "Low" }
+			map { raw "middle" value "Medium" }
+			map { raw "high" value "High" }
+		}
+	}
+	entity number {
+		name "PIR delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 55 integer value {
+			unit s
+			optional
+			range 5 3600
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 56 boolean switch
+	}
+	entity number {
+		name "Standby time"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 58 integer value {
+			unit min
+			optional
+			range 1 480
+		}
+	}
+	entity switch {
+		name "Group sync"
+		category config
+		dp 60 boolean switch
+	}
+	entity switch {
+		name Standby
+		category config
+		icon "mdi:power-standby"
+		dp 61 boolean switch {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 62 string sensor {
+			unit "%"
+			map { raw "low" value 20 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 80 }
+		}
+	}
+}

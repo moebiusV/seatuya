@@ -1,0 +1,150 @@
+# fujicool_yuzu_heatpump: seatuya-device(5)
+model fujicool_yuzu_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:050b3df92330f1ecc9da97780ca4f82fa4b2221a9fd18ce1aa1c69e2e24559d6"
+	entity climate {
+		translation-only aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 160 260
+			map { scale 10 step 10 }
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "mute" value "quiet" }
+			map { raw "low" value "low" }
+			map { raw "mid_low" value "medlow" }
+			map { raw "mid" value "medium" }
+			map { raw "mid_high" value "medhigh" }
+			map { raw "high" value "high" }
+			map { raw "strong" value "strong" }
+		}
+		dp 18 integer current_humidity
+		dp 105 string sleep_mode
+		dp 110 bitfield flags
+		dp 113 string swing_mode {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { value "on" hidden }
+		}
+		dp 114 string swing_horizontal_mode {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { value "on" hidden }
+		}
+		dp 119 string electricity_management
+		dp 120 string gen_mode
+		dp 123 hex flags_2
+		dp 128 string model_code
+		dp 129 string energy
+		dp 130 integer eco_temp
+		dp 132 boolean hot_cool
+		dp 133 string swing_action
+		dp 134 json statistics
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+	entity select {
+		name "Vertical swing"
+		category config
+		icon "mdi:arrow-up-down-bold"
+		dp 113 string option {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Full" }
+			map { raw "2" value "Upper" }
+			map { raw "3" value "Lower" }
+		}
+	}
+	entity select {
+		name "Vertical position"
+		category config
+		icon "mdi:unfold-more-horizontal"
+		dp 126 string option {
+			map { raw "0" value "Unknown" }
+			map { raw "1" value "Top" }
+			map { raw "2" value "Slightly up" }
+			map { raw "3" value "Middle" }
+			map { raw "4" value "Slightly down" }
+			map { raw "5" value "Bottom" }
+		}
+	}
+	entity select {
+		name "Horizontal swing"
+		category config
+		icon "mdi:arrow-left-right-bold"
+		dp 114 string option {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Full" }
+			map { raw "2" value "Left" }
+			map { raw "3" value "Center" }
+			map { raw "4" value "Right" }
+		}
+	}
+	entity select {
+		name "Horizontal position"
+		category config
+		icon "mdi:unfold-more-vertical"
+		dp 127 string option {
+			map { raw "0" value "Unknown" }
+			map { raw "1" value "Leftmost" }
+			map { raw "2" value "Slight Left" }
+			map { raw "3" value "Center" }
+			map { raw "4" value "Slight Right" }
+			map { raw "5" value "Rightmost" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 123 hex switch {
+			mask "0008"
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 123 hex switch {
+			mask "0010"
+		}
+	}
+	entity sensor {
+		class pm25
+		category diagnostic
+		dp 101 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+		dp 125 string air_quality {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Filter
+		class problem
+		category diagnostic
+		dp 131 boolean sensor
+	}
+}

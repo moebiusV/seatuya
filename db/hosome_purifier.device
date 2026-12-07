@@ -1,0 +1,43 @@
+# hosome_purifier: seatuya-device(5)
+model hosome_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8962299c7f7b3ed64d09a0d5c5a08d9ce02e6b525e98477e6a03201d514b3d4b"
+	product sferhht3hjkc942e {
+		manufacturer Hosome
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "Auto" value "auto" }
+			map { raw "Manual" value "manual" }
+			map { raw "Sleep" value "sleep" }
+		}
+		dp 4 string speed {
+			map { raw "1" value 33 }
+			map { raw "2" value 67 }
+			map { raw "3" value 100 }
+		}
+		dp 22 string unknown_22
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+}

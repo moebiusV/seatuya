@@ -1,0 +1,74 @@
+.TH TUYALOCAL2DEV 1 2026-12-03 seatuya "User Commands"
+.SH NAME
+tuyalocal2dev \- import tuya-local's device files into seatuya's device database
+.SH SYNOPSIS
+.B tools/tuyalocal2dev
+.RB [ \-n ]
+.B \-r
+.I version
+.I devdir dbdir
+.RI [ stem " ...]"
+.br
+.B make import-tuya-local
+.SH DESCRIPTION
+.B tuyalocal2dev
+reads every
+.IB devdir / stem .yaml
+of tuya-local (see
+.BR tuya-device.yaml (5)),
+or only the
+.IR stem s
+named, and writes
+.IB dbdir / stem .device
+(see
+.BR seatuya-device (5))
+in canonical form, with
+.B origin tuya-local
+.I version
+and a
+.B checksum
+of what it wrote.
+A file that does not parse, or has no entities, is skipped and named.
+.PP
+A file already in
+.I dbdir
+is replaced only when it is as the last import wrote it: its checksum is
+that of its text.
+A file edited by hand since is kept and named, for a merge by hand;
+seatuya's own additions belong in
+.B amend
+blocks in
+.IR db/amend/ ,
+which an import never touches.
+.PP
+Every key of the YAML is carried over or refused: an unknown key, or a
+value of a kind the format has no place for, stops the import with the
+file and the key, so nothing is dropped unseen.
+A boolean that YAML 1.1 reads as 0 (false, no, off) is written
+.BR false .
+.PP
+.B make import-tuya-local
+runs it on
+.I vendor/tuya-local
+(made by
+.BR "make update-db" )
+into
+.IR db/ ,
+with the release named in
+.IR vendor/tuya-local/VERSION .
+.SH OPTIONS
+.TP
+.B \-n
+Write nothing; say which files would be written.
+.TP
+.BI \-r " version"
+the tuya-local release imported.
+.SH EXIT STATUS
+0 on success; 1 on an error, which names the file; 2 for a usage error.
+.SH SEE ALSO
+.BR devfmt (1),
+.BR gencat (1),
+.BR seatuya-device (5),
+.BR tuya-device.yaml (5)
+.SH AUTHORS
+David Walther

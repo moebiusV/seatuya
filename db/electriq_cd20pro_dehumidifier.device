@@ -1,0 +1,73 @@
+# electriq_cd20pro_dehumidifier: seatuya-device(5)
+model electriq_cd20pro_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:90d8e8cde1fb00b51c4f1de995c770cee60c782a127658a4579813b52218c3d4"
+	legacy klarstein_dryfy_pro_connect_dehumidifier
+	product b07ueqf4ymelhbi9 {
+		manufacturer Klarstein
+		model "DryFy Pro Connect"
+	}
+	product "6cguug02fnygou5c" {
+		manufacturer Klarstein
+		model "Dryfy Pro Connect"
+	}
+	product m0wtqltrepknlpdj {
+		manufacturer Morris
+		model "Premier Plus"
+	}
+	product lovfhvt2xkrexf8z {
+		manufacturer Electriq
+		model CD12PRO-LE
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 string mode {
+			optional
+			map { raw "auto" value "auto" }
+			map { raw "low" value "eco" }
+			map { raw "high" value "laundry" }
+			map { raw "fan" value "purify" }
+		}
+		dp 3 integer current_humidity
+		dp 4 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+	}
+	entity select {
+		name Direction
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 102 string option {
+			optional
+			map { raw "0_90" value "45°-90°" }
+			map { raw "45" value "45°" }
+			map { raw "90" value "90°" }
+		}
+	}
+	entity switch {
+		translation uv_sterilization
+		dp 10 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 101 boolean switch
+	}
+	entity switch {
+		translation ionizer
+		dp 5 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

@@ -1,0 +1,78 @@
+# stadlerform_roger_purifier: seatuya-device(5)
+model stadlerform_roger_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:80183c7ce3359fffd0fe2afc0d7d771bec0609d0a43ade105cfe47f46ea1033a"
+	product bff126249136f505 {
+		manufacturer "Stadler Form"
+		model Roger
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "sleep" value 20 }
+			map { raw "low" value 40 }
+			map { raw "mid" value 60 }
+			map { raw "high" value 80 }
+			map { raw "auto" value 100 }
+		}
+		dp 101 boolean preset_mode {
+			map { raw false value "manual" }
+			map { raw true value "auto" }
+		}
+	}
+	entity lock {
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity light {
+		category config
+		dp 8 boolean switch
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Filter remaining"
+		class duration
+		category diagnostic
+		dp 16 integer sensor {
+			unit d
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Total volatile organic compunds"
+		icon "mdi:air-filter"
+		dp 14 integer sensor
+	}
+	entity sensor {
+		translation air_quality
+		dp 21 string sensor
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+		}
+	}
+}

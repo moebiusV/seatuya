@@ -1,0 +1,73 @@
+# scheeair_nova100_ventilationfan: seatuya-device(5)
+model scheeair_nova100_ventilationfan {
+	name "Ventilation fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c1d82eca94d0bac9f221c50943abb0b45086443f8c8e99c39ec0e0521f34c507"
+	product v5yzxit33hd1btwx {
+		manufacturer Scheeair
+		model "Nova 100"
+	}
+	entity switch {
+		category config
+		dp 1 boolean switch
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 3 integer speed {
+			range 0 2
+		}
+		dp 103 string preset_mode {
+			map { raw "stop" value "off" }
+			map { raw "low" value "low" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity humidifier {
+		name "Humidity control"
+		dp 10 boolean switch
+		dp 101 integer current_humidity
+		dp 104 integer humidity {
+			range 40 100
+			map { step 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		class enum
+		category diagnostic
+		dp 102 string sensor {
+			map { raw "stop" value "stopped" }
+			map { raw "low" value "low" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity binary_sensor {
+		class motion
+		category diagnostic
+		dp 106 string sensor {
+			map { raw "pir" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 107 boolean switch
+	}
+	entity number {
+		name "Stop delay"
+		class duration
+		category config
+		dp 109 integer value {
+			unit min
+			range 1 60
+		}
+	}
+}

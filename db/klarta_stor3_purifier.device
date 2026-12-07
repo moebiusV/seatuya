@@ -1,0 +1,104 @@
+# klarta_stor3_purifier: seatuya-device(5)
+model klarta_stor3_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:50f53c3bfe6e06a1fb87260685ac8da35e5aed5b33e8dc496ebc1eaa1b0d8456"
+	product d3t8x46xs23ncow8 {
+		manufacturer Klarta
+		model "Stor 3"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+			map { raw "sleep" value "sleep" }
+			map { raw "screenoff" value "displayoff" }
+		}
+		dp 4 integer speed {
+			map { raw 1 value 17 }
+			map { raw 2 value 33 }
+			map { raw 3 value 50 }
+			map { raw 4 value 67 }
+			map { raw 5 value 83 }
+			map { raw 6 value 100 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity select {
+		name "Auto mode"
+		translation mode
+		dp 101 string option {
+			map { raw "sleep" value "sleep" }
+			map { raw "normal" value "medium" }
+			map { raw "turbo" value "high" }
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 12 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 13 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "good" value "excellent" }
+			map { raw "moderate" value "good" }
+			map { raw "mild" value "moderate" }
+			map { raw "medium" value "moderate" }
+			map { raw "unhealthy" value "poor" }
+			map { raw "severe" value "severe" }
+			map { raw "hazard" value "danger" }
+		}
+	}
+}

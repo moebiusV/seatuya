@@ -1,0 +1,103 @@
+# zemismart_roller_shade: seatuya-device(5)
+model zemismart_roller_shade {
+	name "Roller shade"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4ebc10af0e57cf1adb3037b3fbf7f37128b9347905794391b8bef1f7887772c0"
+	product jzmy5ut0vishwscm {
+		manufacturer Zemismart
+		model ZM25TQ
+	}
+	entity cover {
+		class shade
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+			map { raw "continue" value "continue" }
+		}
+		dp 2 integer position {
+			range 0 100
+		}
+		dp 3 integer current_position {
+			range 0 100
+		}
+		dp 7 string unreliable_action {
+			map { raw "opening" value "opening" constraint current_position
+				condition { raw 0 value "opened" }
+			}
+			map { raw "closing" value "closing" constraint current_position
+				condition { raw 100 value "closed" }
+			}
+		}
+	}
+	entity select {
+		name Direction
+		category config
+		icon "mdi:swap-horizontal"
+		dp 5 string option {
+			map { raw "forward" value "Forward" }
+			map { raw "back" value "Reverse" }
+		}
+	}
+	entity sensor {
+		name Situation
+		class enum
+		category diagnostic
+		dp 11 string sensor {
+			map { raw "fully_open" value "Fully open" }
+			map { raw "fully_close" value "Fully closed" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity select {
+		name "Motor mode"
+		category config
+		icon "mdi:cog-transfer"
+		dp 106 string option {
+			map { raw "contiuation" value "Auto" }
+			map { raw "point" value "Manual" }
+		}
+	}
+	entity button {
+		name "Upper limit reset"
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 103 boolean button
+	}
+	entity button {
+		name "Intermediate limit reset"
+		category config
+		icon "mdi:format-vertical-align-center"
+		dp 104 boolean button
+	}
+	entity button {
+		name "Lower limit reset"
+		category config
+		icon "mdi:arrow-collapse-down"
+		dp 105 boolean button
+	}
+	entity button {
+		name "Remote pairing"
+		category config
+		icon "mdi:remote"
+		dp 101 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "All limits reset"
+		class restart
+		category config
+		dp 102 boolean button {
+			optional
+		}
+	}
+}

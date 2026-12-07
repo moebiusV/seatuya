@@ -1,0 +1,85 @@
+# moes_presencesensor: seatuya-device(5)
+model moes_presencesensor {
+	name "Presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:507c7933d2c1b32e0a85761e78cf3361fadc9337378fa9b84451ac38281df607"
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "presence" value true }
+			map { value false }
+		}
+		dp 6 string selftest_result
+	}
+	entity number {
+		name Sensitivity
+		category config
+		icon "mdi:motion-sensor"
+		dp 2 integer value {
+			range 0 9
+		}
+	}
+	entity number {
+		name "Minimum distance"
+		class distance
+		category config
+		dp 3 integer value {
+			unit m
+			range 0 950
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Maximum distance"
+		class distance
+		category config
+		dp 4 integer value {
+			unit m
+			range 0 950
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Detect delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 101 integer value {
+			unit s
+			range 0 500
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Clear delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 102 integer value {
+			unit s
+			range 0 15000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 104 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity number {
+		name "Identify level"
+		category config
+		dp 107 integer value {
+			range 0 3
+		}
+	}
+	entity number {
+		name "Trigger level"
+		category config
+		dp 108 integer value {
+			range 0 3
+		}
+	}
+}

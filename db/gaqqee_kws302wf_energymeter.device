@@ -1,0 +1,264 @@
+# gaqqee_kws302wf_energymeter: seatuya-device(5)
+model gaqqee_kws302wf_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:de8bdab7089567e82cb4df47881a0fd2bb2c94e200b775445b7ceec28e0383dd"
+	product tadm13agjigbdtxd {
+		manufacturer Gaqqee
+		model KWS-302-WF
+	}
+	product z5ow5tmqo2lbsjmy {
+		manufacturer Gaqqee
+		model "KWS-303WF CBU"
+	}
+	entity sensor {
+		class energy
+		dp 105 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+		dp 116 string state_flag
+		dp 117 string flag_save {
+			optional
+		}
+		dp 123 integer add_ele {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		dp 16 boolean switch
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 101 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		dp 104 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 106 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 107 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		name "Low voltage"
+		class voltage
+		category config
+		dp 109 integer value {
+			unit V
+			optional
+			range 100 220
+		}
+	}
+	entity number {
+		name Overvoltage
+		class voltage
+		category config
+		dp 110 integer value {
+			unit V
+			optional
+			range 130 290
+		}
+	}
+	entity number {
+		name Overcurrent
+		class current
+		category config
+		dp 111 integer value {
+			unit A
+			optional
+			range 0 100000
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Power off time"
+		class duration
+		category config
+		translation timer
+		dp 112 integer value {
+			unit min
+			optional
+			range 0 60000
+			map { step 30 }
+		}
+	}
+	entity number {
+		name "Over energy"
+		class energy
+		category config
+		dp 113 integer value {
+			unit kWh
+			optional
+			range 0 99999999
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Over power"
+		class power
+		category config
+		dp 114 integer value {
+			unit kW
+			optional
+			range 0 22000
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Over temperature"
+		class temperature
+		category config
+		dp 115 integer value {
+			unit C
+			optional
+			range -20 150
+		}
+	}
+	entity button {
+		name "Clear flag"
+		category config
+		dp 118 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Screen timeout"
+		class duration
+		category config
+		translation timer
+		icon "mdi:television-ambient-light"
+		dp 119 integer value {
+			unit min
+			optional
+			range 0 59
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 120 boolean button {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 121 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity switch {
+		name Schedule
+		category config
+		dp 122 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		hidden unavailable
+		dp 10 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code {
+			optional
+		}
+		dp 10 bitfield available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Screen orientation"
+		category config
+		hidden unavailable
+		icon "mdi:screen-rotation"
+		dp 124 boolean option {
+			optional
+			map { raw false value "Normal" }
+			map { raw true value "Inverted" }
+			map { value "Normal" hidden }
+		}
+		dp 10 bitfield available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		hidden unavailable
+		dp 125 string option {
+			optional
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+		dp 10 bitfield available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

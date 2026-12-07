@@ -1,0 +1,67 @@
+# rectec_rt700_grill: seatuya-device(5)
+model rectec_rt700_grill {
+	name Grill
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a080380cdff1697b857c8f42db103b3916abc787dd910f05705160b8459db3a3"
+	entity climate {
+		icon "mdi:grill"
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 102 integer temperature {
+			unit F
+			range 180 500
+		}
+		dp 103 integer current_temperature {
+			unit F
+		}
+	}
+	entity sensor {
+		name "Probe A Temperature"
+		class temperature
+		dp 105 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Probe B Temperature"
+		class temperature
+		dp 106 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity number {
+		name "Minimum feed rate"
+		dp 104 integer value {
+			range 5 255
+			map { step 5 }
+		}
+	}
+	entity number {
+		name "Temperature compensation"
+		class temperature_delta
+		category config
+		dp 107 integer value {
+			unit F
+			range -127 128
+		}
+	}
+	entity binary_sensor {
+		name "Power failure"
+		class problem
+		dp 109 boolean sensor
+	}
+	entity binary_sensor {
+		name "Ignition failure"
+		class problem
+		dp 110 boolean sensor
+	}
+	entity binary_sensor {
+		name "Probe fault"
+		class problem
+		dp 111 boolean sensor
+	}
+}

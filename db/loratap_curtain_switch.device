@@ -1,0 +1,45 @@
+# loratap_curtain_switch: seatuya-device(5)
+model loratap_curtain_switch {
+	name "Simple curtain switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:58853952e27b2445e40c2f899836ef56df0574fab13b9f439cb293fb7357b448"
+	product tuh2eatk4hsq336s {
+		manufacturer Loratap
+		model SC500W-V1
+	}
+	product n3xgr5pdmpinictg {
+		manufacturer LoraTap
+		model SC500W-V2
+	}
+	product hwbhrbadjynv7w70 {
+		manufacturer Zemismart
+		model ZM16L
+	}
+	entity cover {
+		class blind
+		dp 1 string control {
+			map {
+				condition { raw ["1" "2" "3"]
+					map { raw "1" value "open" }
+					map { raw "2" value "close" }
+					map { raw "3" value "stop" }
+				}
+				condition { raw ["open" "close" "stop" "continue"]
+					map { raw "open" value "open" }
+					map { raw "close" value "close" }
+					map { raw "stop" value "stop" }
+				}
+				condition { raw ["ZZ" "FZ" "STOP"]
+					map { raw "ZZ" value "open" }
+					map { raw "FZ" value "close" }
+					map { raw "STOP" value "stop" }
+				}
+				condition { raw null
+					map { raw "open" value "open" }
+					map { raw "close" value "close" }
+					map { raw "stop" value "stop" }
+				}
+			}
+		}
+	}
+}

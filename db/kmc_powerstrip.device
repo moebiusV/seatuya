@@ -1,0 +1,69 @@
+# kmc_powerstrip: seatuya-device(5)
+model kmc_powerstrip {
+	name Powerstrip
+	origin tuya-local "2026.11.2"
+	checksum "sha256:832165df81d634eebc8feae572150a2f019d7e67caa53018bda6f72cddbd5a2c"
+	product ZaXzIupxIMaZlwHx {
+		manufacturer KMC
+		model "Smart tap"
+		model-id "30608"
+	}
+	entity switch {
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity sensor {
+		name "Add electricity"
+		category diagnostic
+		hidden
+		dp 101 integer sensor {
+			unit kWh
+			optional
+			map { scale 1000 }
+		}
+		dp 109 integer ref
+	}
+	entity sensor {
+		class current
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+		dp 107 integer ref
+	}
+	entity sensor {
+		class power
+		dp 103 integer sensor {
+			unit W
+			class measurement
+		}
+		dp 108 integer ref
+	}
+	entity sensor {
+		class voltage
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 109 integer ref
+	}
+	entity sensor {
+		name "Factory test result"
+		category diagnostic
+		hidden
+		dp 105 integer sensor
+	}
+}

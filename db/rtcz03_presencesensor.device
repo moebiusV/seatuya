@@ -1,0 +1,93 @@
+# rtcz03_presencesensor: seatuya-device(5)
+model rtcz03_presencesensor {
+	name "Human presence detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1535b2291e44c7ed1031caf1a8a9dedcba6878471078f3de5d7d835653341633"
+	product e833v6jexwfkjrij {
+		model RTCZ-03
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "peaceful" value false }
+			map { raw "presence" value true }
+			map { raw "small_move" value true }
+			map { raw "large_move" value true }
+			map { raw "none" value false }
+		}
+		dp 1 string raw_state
+		dp 120 string debug
+	}
+	entity binary_sensor {
+		class motion
+		dp 1 string sensor {
+			map { raw "peaceful" value false }
+			map { raw "presence" value false }
+			map { raw "small_move" value true }
+			map { raw "large_move" value true }
+			map { raw "none" value false }
+		}
+	}
+	entity sensor {
+		class distance
+		dp 101 integer sensor {
+			unit cm
+			class measurement
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 102 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity number {
+		name "Clear delay"
+		dp 103 integer value {
+			unit s
+			range 0 28799
+		}
+		dp 105 integer minutes {
+			unit min
+		}
+		dp 106 integer seconds {
+			unit s
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 104 boolean switch
+	}
+	entity number {
+		name "Maximum detection distance"
+		category config
+		dp 107 integer value {
+			unit cm
+			range 0 840
+		}
+	}
+	entity number {
+		name "Minimum detection distance"
+		category config
+		dp 108 integer value {
+			unit cm
+			range 0 840
+		}
+	}
+	entity number {
+		name "Detection sensitivity"
+		category config
+		dp 111 integer value {
+			range 0 10
+		}
+	}
+	entity number {
+		name "Hold sensitivity"
+		category config
+		dp 112 integer value {
+			range 0 10
+		}
+	}
+}

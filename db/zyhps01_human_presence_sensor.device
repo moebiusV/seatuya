@@ -1,0 +1,106 @@
+# zyhps01_human_presence_sensor: seatuya-device(5)
+model zyhps01_human_presence_sensor {
+	name "Human presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c434de96f63b58aa42e94f85cfd59d4b1597aa05e7a68fe02d71f678b7143fc0"
+	product wzp9yjsobanavsut {
+		model ZY-HPS01-5.8G
+	}
+	product bemwtiswj5euk9rr {
+		model ZY-HPS01-2.4G
+	}
+	entity binary_sensor {
+		class motion
+		dp 101 string sensor {
+			map { raw "presence" value true }
+			map { raw "none" value false }
+		}
+	}
+	entity sensor {
+		class distance
+		hidden unavailable
+		dp 102 integer sensor {
+			unit cm
+			class measurement
+			optional
+		}
+		dp 102 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 103 integer sensor {
+			unit lx
+			class measurement
+			optional
+			map { raw null redirect alt }
+		}
+		dp 11 integer alt {
+			optional
+		}
+	}
+	entity number {
+		name "Presence delay"
+		category config
+		dp 104 integer value {
+			unit s
+			range 0 180
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Motion sensitivity"
+		category config
+		dp 105 integer value {
+			unit x
+			range 0 10
+		}
+	}
+	entity number {
+		name "Breath sensitivity"
+		category config
+		dp 107 integer value {
+			unit x
+			range 0 10
+		}
+	}
+	entity number {
+		name "Motion maximum distance"
+		category config
+		dp 109 integer value {
+			unit cm
+			range 0 600
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Motion minimum distance"
+		category config
+		dp 110 integer value {
+			unit cm
+			range 0 600
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Breath maximum distance"
+		category config
+		dp 111 integer value {
+			unit cm
+			range 0 600
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Breath minimum distance"
+		category config
+		dp 112 integer value {
+			unit cm
+			range 0 600
+			map { step 10 }
+		}
+	}
+}

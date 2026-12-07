@@ -1,0 +1,62 @@
+# etop_fcu_thermostat: seatuya-device(5)
+model etop_fcu_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f24b3f5f0d31d1cafae275ab5431ce98d5fecbfd9ce6e2c48d07543513a7340e"
+	product psetc59fvtm5gexl {
+		manufacturer "ETOP / Jaga"
+		model "FCU / JRT-100TW"
+	}
+	entity climate {
+		translation thermostat
+		dp 2 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "fan" value "fan_only" }
+				condition { raw "heat" value "heat" }
+				condition { raw "cold" value "cool" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 4 string work_mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 14 string work_state
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name "Programming mode"
+		category config
+		icon "mdi:clock-outline"
+		dp 11 string option {
+			map { raw "Disable" value "Manual" }
+			map { raw "Enable" value "Automatic" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+}

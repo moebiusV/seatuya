@@ -1,0 +1,120 @@
+# avatto_cls02_curtainduallights: seatuya-device(5)
+model avatto_cls02_curtainduallights {
+	name "Curtain and lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a4fa582048c655e1f19683e64447b3790a44548dd467b822949e1e31a732d926"
+	product jcw6pwi3f7ew4s0f {
+		manufacturer Avatto
+		model SYS-CLS02
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			unit "%"
+			range 0 100
+			map { step 10 }
+		}
+	}
+	entity light {
+		name "Light 1"
+		dp 102 boolean switch
+	}
+	entity light {
+		name "Light 2"
+		dp 105 boolean switch
+	}
+	entity select {
+		name Calibration
+		category config
+		icon "mdi:curtains"
+		dp 3 string option {
+			optional
+			map { raw "start" value "Start" }
+			map { raw "end" value "End" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 7 boolean switch
+	}
+	entity select {
+		name Direction
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 8 string option {
+			map { raw "forward" value "Forward" }
+			map { raw "back" value "Back" }
+		}
+	}
+	entity number {
+		name "Travel time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 10 integer value {
+			unit s
+			range 10 120
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 104 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 107 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity select {
+		name "Percentage switch"
+		category config
+		icon "mdi:percent-box"
+		dp 101 boolean option {
+			map { raw true value "percent_on" }
+			map { raw false value "percent_off" }
+		}
+	}
+	entity text {
+		name "Random schedule 1"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 103 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Random schedule 2"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Calibration position"
+		category config
+		icon "mdi:curtains"
+		dp 108 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+}

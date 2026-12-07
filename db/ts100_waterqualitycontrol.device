@@ -1,0 +1,196 @@
+# ts100_waterqualitycontrol: seatuya-device(5)
+model ts100_waterqualitycontrol {
+	name "Water quality controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:04eb1da91dd420c5a7538b9f03712ea7994ed65426a2e8afce41f213d7310a29"
+	product momdb5fyxnl6x41g {
+		model TS100
+	}
+	entity sensor {
+		class ph
+		dp 101 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+		dp 118 integer firmware_version
+	}
+	entity sensor {
+		name ORP
+		class voltage
+		dp 102 integer sensor {
+			unit mV
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 103 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 104 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 103 boolean unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity number {
+		name "pH calibration"
+		class ph
+		category config
+		hidden
+		dp 105 integer value {
+			optional
+			range 0 1200
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "ORP calibration"
+		class voltage
+		category config
+		hidden
+		dp 106 integer value {
+			unit mV
+			optional
+			range 0 1000
+		}
+	}
+	entity select {
+		name "pH calibration type"
+		category config
+		icon "mdi:ph"
+		dp 107 string option {
+			map { raw "EP_USP" value "EP/USP Pharmaceutical" }
+			map { raw "NIST" value "NIST" }
+		}
+	}
+	entity select {
+		name "pH dosing mode"
+		category config
+		translation mode
+		icon "mdi:ph"
+		dp 108 string option {
+			map { raw "Manual" value "manual" }
+			map { raw "Automatic" value "auto" }
+		}
+	}
+	entity number {
+		name "Dosing speed"
+		category config
+		dp 109 integer value {
+			unit "%"
+			range 50 100
+		}
+	}
+	entity number {
+		name "Dosing time"
+		class duration
+		category config
+		dp 110 integer value {
+			unit min
+			range 1 30
+		}
+	}
+	entity switch {
+		name "Dosing pump"
+		category config
+		dp 111 boolean switch
+	}
+	entity number {
+		class ph
+		category config
+		dp 112 integer value {
+			range 720 780
+			map { scale 100 step 10 }
+		}
+	}
+	entity binary_sensor {
+		name Water
+		class running
+		category diagnostic
+		dp 113 boolean sensor
+	}
+	entity button {
+		name "Probe reset"
+		category config
+		dp 114 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Probe usage"
+		class duration
+		category diagnostic
+		dp 115 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Probe replacement"
+		class duration
+		category diagnostic
+		dp 116 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Probe warning"
+		class problem
+		category diagnostic
+		dp 117 boolean sensor
+	}
+	entity number {
+		name "Pool volume"
+		class volume_storage
+		category config
+		icon "mdi:pool"
+		dp 119 integer value {
+			range 1000 1000000
+			map { scale 1000 step 1000 }
+		}
+		dp 103 boolean unit {
+			map { raw true value "gal" }
+			map { value "L" }
+		}
+	}
+	entity sensor {
+		name "Calibration status"
+		class enum
+		category diagnostic
+		translation status
+		hidden
+		dp 120 string sensor {
+			map { raw "Free" value "idle" }
+			map { raw "Busy" value "working" }
+			map { raw "Success" value "done" }
+			map { raw "Failed" value "failed" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 121 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 121 bitfield fault_code
+	}
+	entity sensor {
+		name "Auto pH adjustment cycles"
+		category diagnostic
+		dp 122 integer sensor {
+			unit times
+			class total_increasing
+		}
+	}
+}

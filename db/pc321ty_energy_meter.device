@@ -1,0 +1,294 @@
+# pc321ty_energy_meter: seatuya-device(5)
+model pc321ty_energy_meter {
+	name "Power clamp meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bf417a7e0eeade11250ea50664420ae0e15f5e549313602c23e882bac84d43a9"
+	product r64livttuufctble {
+		model PC321-TY
+	}
+	product "9rjjf6rdkca9woju" {
+		model "PC321-TY 80A"
+	}
+	product gqmmtjclqb7reg5p {
+		manufacturer Owon
+		model "PCT321-W-TY 80A"
+	}
+	entity sensor {
+		class energy
+		dp 131 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		hidden unavailable
+		dp 139 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 139 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 101 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		hidden
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		hidden
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		category diagnostic
+		hidden
+		dp 104 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "A"
+		hidden
+		dp 106 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "A"
+		hidden
+		dp 107 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		hidden
+		dp 111 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		hidden
+		dp 112 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		hidden
+		dp 113 integer sensor {
+			unit W
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		category diagnostic
+		hidden
+		dp 114 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "B"
+		hidden
+		dp 116 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "B"
+		hidden
+		dp 117 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "C"
+		hidden
+		dp 121 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "C"
+		hidden
+		dp 122 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "C"
+		hidden
+		dp 123 integer sensor {
+			unit W
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		name "Power factor C"
+		class power_factor
+		category diagnostic
+		hidden
+		dp 124 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "C"
+		hidden
+		dp 126 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "C"
+		hidden
+		dp 127 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 132 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 133 integer sensor {
+			unit W
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 135 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 136 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

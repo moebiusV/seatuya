@@ -1,0 +1,221 @@
+# eload_gen2_evcharger: seatuya-device(5)
+model eload_gen2_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d3d7d29d7ec5026bac5cb0cb761868615d00a5748e9f7949abd31dcc9b476cd5"
+	product wgtkomhkmkvrweel {
+		manufacturer eLoad
+		model Gen2
+	}
+	product jmbob4xuffrogjkd {
+		manufacturer Gen2
+		model "EcoPower 11kW"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 3 string sensor {
+			optional
+			map { raw "charger_free" value "available" }
+			map { raw "charger_insert" value "plugged_in" }
+			map { raw "charger_free_fault" value "fault_unplugged" }
+			map { raw "charger_wait" value "waiting" }
+			map { raw "charger_charging" value "charging" }
+			map { raw "charger_pause" value "paused" }
+			map { raw "charger_end" value "charged" }
+			map { raw "charger_fault" value "fault" }
+		}
+		dp 23 string system_version {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+	}
+	entity text {
+		name "Alarm 1"
+		category config
+		hidden
+		icon "mdi:bell-cog"
+		dp 11 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm 2"
+		category config
+		hidden
+		icon "mdi:bell-cog"
+		dp 12 base64 value {
+			optional
+		}
+	}
+	entity select {
+		translation charging_mode
+		dp 14 string option {
+			optional
+			map { raw "charge_now" value "immediate" }
+			map { raw "charge_pct" value "charge_to_percent" }
+			map { raw "charge_energy" value "fixed_charge" }
+			map { raw "charge_schedule" value "scheduled_charge" }
+			map { raw "charge_delay" value "delayed_charge" }
+		}
+	}
+	entity sensor {
+		name Remaining
+		class energy_storage
+		dp 15 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity button {
+		name "Clear energy"
+		class restart
+		category config
+		dp 16 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		icon "mdi:ev-station"
+		dp 18 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name Charge
+		class energy_storage
+		dp 25 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name Refresh
+		category config
+		icon "mdi:sync"
+		dp 27 string button {
+			optional
+			map { raw "online" value true }
+		}
+	}
+	entity sensor {
+		name "Device status"
+		class enum
+		category diagnostic
+		translation status
+		dp 101 string sensor {
+			map { raw "no_connect" value "available" }
+			map { raw "connect" value "plugged_in" }
+			map { raw "charing" value "charging" }
+			map { raw "wait_rfid" value "waiting_for_authorization" }
+			map { raw "finish" value "done" }
+			map { raw "wait_charing" value "waiting" }
+			map { raw "error" value "fault" }
+		}
+	}
+	entity number {
+		class current
+		dp 102 integer value {
+			unit A
+			optional
+			range 8 32
+			map { constraint support_32a
+				condition { raw false redirect set_16a range 8 16 }
+			}
+		}
+		dp 103 boolean support_32a
+		dp 111 integer set_16a {
+			optional
+			range 8 16
+		}
+	}
+	entity number {
+		name "Charging delay"
+		class duration
+		dp 104 integer value {
+			unit h
+			range 0 15
+		}
+	}
+	entity switch {
+		name Authentication
+		category config
+		dp 105 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		dp 106 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 107 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 108 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 109 integer sensor {
+			unit kW
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 110 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "RFID swipe"
+		category config
+		dp 112 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		dp 113 integer sensor {
+			unit h
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Charge duration"
+		class duration
+		dp 114 integer value {
+			unit h
+			range 0 15
+		}
+	}
+}

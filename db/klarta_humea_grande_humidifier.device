@@ -1,0 +1,120 @@
+# klarta_humea_grande_humidifier: seatuya-device(5)
+model klarta_humea_grande_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9aece3fb13643815fc81e7807d45ee92e9fad1dd92d0fd96eb73b79230ad8ae3"
+	product axwrpqctnpq9t2rv {
+		manufacturer Klarta
+		model "Humea Grande"
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 101 string humidity {
+			map { raw "40RH" value 40 }
+			map { raw "45RH" value 45 }
+			map { raw "50RH" value 50 }
+			map { raw "55RH" value 55 }
+			map { raw "60RH" value 60 }
+			map { raw "65RH" value 65 }
+			map { raw "70RH" value 70 }
+			map { raw "75RH" value 75 }
+			map { raw "CO" value 80 }
+		}
+		dp 14 integer current_humidity
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		name Backlight
+		category config
+		dp 6 string option {
+			map { raw "Cancel" value "Off" }
+			map { raw "7_color_circle" value "7 color circle" }
+			map { raw "Skin_white" value "Green white" }
+			map { raw "Light_leaf_green" value "Sprout green" }
+			map { raw "Mustard_yellow_green" value "Mustard green" }
+			map { raw "Light_rose_pink" value "Sakura pink" }
+			map { raw "Light_blueviolet" value "Light blueviolet" }
+			map { raw "Dark_lake_bule" value "Dark lake blue" }
+			map { raw "Ice_lake_blue" value "Light lake blue" }
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 16 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 29 boolean lock
+	}
+	entity fan {
+		name "Spray level"
+		category config
+		icon "mdi:spray"
+		dp 1 boolean switch
+		dp 103 string speed {
+			map { raw "Low_speed" value 25 }
+			map { raw "Medium_speed" value 50 }
+			map { raw "High_speed" value 75 }
+			map { raw "Turbo_speed" value 100 }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 102 string sensor {
+			map { raw "Lack_of_water" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Tank removed"
+		class problem
+		category diagnostic
+		dp 102 string sensor {
+			map { raw "Tank_removed" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 104 integer sensor {
+			unit d
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "CO" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+}

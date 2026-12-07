@@ -1,0 +1,24 @@
+# illumanance_v2_sensor: seatuya-device(5)
+model illumanance_v2_sensor {
+	name "Light sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d6d1547f390f8ec4f68b53f67f29fab7af0290d7769a3c6e0e3d60013a618789"
+	entity sensor {
+		class illuminance
+		dp 7 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Light level"
+		class enum
+		category diagnostic
+		icon "mdi:brightness-4"
+		dp 6 string sensor {
+			map { raw "low" value "Low" }
+			map { raw "middle" value "Medium" }
+			map { raw "high" value "High" }
+		}
+	}
+}

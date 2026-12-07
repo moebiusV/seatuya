@@ -1,0 +1,40 @@
+# weau_pool_heatpump: seatuya-device(5)
+model weau_pool_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:60441199b52a930ff95a5a83818b4b516ceb1fab15ad50d85056d60bd00d2038"
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "eco" value "heat" }
+				condition { raw "hot" value "heat" }
+				condition { raw "cold" value "cool" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 7 60
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "hot" value "quick_heat" }
+			map { raw "eco" value "quiet_heat" }
+			map { raw "cold" value "quiet_cool" }
+			map { raw "auto" value "auto" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code
+	}
+}

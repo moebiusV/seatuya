@@ -1,0 +1,98 @@
+# inline_ultrasonic_aromadiffuser: seatuya-device(5)
+model inline_ultrasonic_aromadiffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:824841c4c2b12d73970ac7d361d81e3f87827c4fdc700eea739c98629c78cf64"
+	product jhScexmS2WhfeOnt {
+		manufacturer InLine
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 1 boolean switch
+		dp 2 string speed {
+			optional
+			map { raw "large" value 100 }
+			map { raw "middle" value 66 }
+			map { raw "small" value 33 }
+		}
+	}
+	entity light {
+		translation nightlight
+		dp 5 boolean switch {
+			optional
+		}
+		dp 6 string effect {
+			optional
+			map { raw "colour" value "off" }
+			map { raw "colourful1" value "Colorful" }
+			map { value "off" hidden }
+		}
+		dp 7 integer brightness {
+			optional
+			range 0 255
+		}
+		dp 8 hex rgbhsv {
+			optional
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 3 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "3" value "3h" }
+			map { raw "6" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 4 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code {
+			optional
+		}
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 22 bitfield sensor {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		dp 10 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 101 boolean switch {
+			optional
+		}
+	}
+}

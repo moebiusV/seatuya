@@ -1,0 +1,143 @@
+# lsc_smart_ceiling_light: seatuya-device(5)
+model lsc_smart_ceiling_light {
+	name "CCT + RGB ceiling light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3eb354564a023508acee039eac92671bcab20c1618c32c26b810d2efcf5d5fc3"
+	product bwyutsrcsnwf3p5o {
+		manufacturer "LSC Smart Connect"
+	}
+	entity switch {
+		dp 20 boolean switch
+	}
+	entity light {
+		icon "mdi:circle"
+		dp 63 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity light {
+		name Halo
+		icon "mdi:circle-outline"
+		dp 54 boolean switch
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 24 hex brightness {
+			range 0 1000
+			mask "00000000FFFF"
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 21 string option {
+			map { raw "white" value "White" }
+			map { raw "colour" value "Colour" }
+			map { raw "scene" value "Scene" }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 34 boolean option {
+			map { raw true value "off" }
+			map { raw false value "on" }
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 56 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 56 string option {
+			optional
+			map { raw "ARUKUlLgAABkAMFhALQwALVSAMRj" value "Iceland blue" }
+			map { raw "ARYKZGRgAABkAJJfAMZg" value "Glacier express" }
+			map { raw "ARcDXl5gAABkADgvAB5cANVFARpk" value "Sea of clouds" }
+			map { raw "ARgDZGTgAABkALI5AQpkAS1kAT9k" value "Fireworks at sea" }
+			map { raw "ARkKVFRgAABkALEsAMBk" value "Hut in the snow" }
+			map { raw "ARoDS0vgAABkAOA5AQlT" value "Firefly night" }
+			map { raw "ARsDX19gAABkAK45AMRdAPlk" value "Northland" }
+			map { raw "ARwKWlrgAABSAJ1kAI5k" value "Grassland" }
+			map { raw "AR0DUlLgAABkAK5kAKZkAMFkAMxk" value "Northern lights" }
+			map { raw "AR4KUlLgAABkABlkACJeACxbABRkAAxk" value "Late autumn" }
+			map { raw "AUcFTU0AAABkAQNFAMFD" value "Dream meteor" }
+			map { raw "AUgGMjIAAABkAU5BAB9J" value "Early spring" }
+			map { raw "AUkHDg4AAABkANo3AVJBAFw3" value "Spring outing" }
+			map { raw "AUoIMjIAAABkAPdQAClPAQ04AKMn" value "Night service" }
+			map { raw "AUsJMjIAAABkAQNFAEE6ACVLAF5C" value "Wind chime" }
+			map { raw "AUwMMjIAAABkANhNAMFDAQNFAFw3" value "City lights" }
+			map { raw "AU0NMjIAAABkAChkAF5CAMFkAP9Q" value "Color marbles" }
+			map { raw "AU4OMjIAAABkAD5fAL5c" value "Summer train" }
+			map { raw "AU8PGRkAAABkALxkAC1OAABkAGQ8" value "Christmas eve" }
+			map { raw "AVAQMjIAAABkAOZHAGQ8ARlNALg5" value "Dream sea" }
+			map { raw "AR8CX19gAABkARBkANJkAK1kAItk" value "gaming" }
+			map { raw "ASAKVVVgAABkAMJYAT4zAP9GAR1k" value "vacation" }
+			map { raw "ASEDPDxgAABkAL8YAQQX" value "working" }
+			map { raw "ASIEZGRgAABkANdcALxTADceACw/AWE/" value "party" }
+			map { raw "ASMCZGRgAABkAQhLALEvAM1X" value "Trend" }
+			map { raw "ASQKS0tgAABkALwmANZVARhkAPlN" value "Sport" }
+			map { raw "ASUDQ0NgAABkALc1AJtUAM1h" value "relax" }
+			map { raw "ASYBWVngAABkARlHAUk9AM1hACZk" value "romantic" }
+			map { raw "ASkCYWHgAABkAAtkANlkACtkAJFkALlk" value "Christmas" }
+			map { raw "ASoBZGRgAABkARVkAQVkAUVkAS9k" value "Valentine's day" }
+			map { raw "ASsDWlrgAABkAABXARZkANpkALNkAJVk" value "Halloween" }
+			map { raw "ASwKSEhgAABkAD1kAQxbALpJABdh" value "Thanksgiving day" }
+			map { raw "AS0CWVlgAABkAJxjALxiAHtg" value "Forest day" }
+			map { raw "AS4DWlpgAABkAT42AQxWAR8j" value "Mother's day" }
+			map { raw "AS8CZGTgAABkANxCALZKAOFN" value "Father's day" }
+			map { raw "ATACXl5gAABkAABkAHhkALtk" value "Football day" }
+			map { raw "ATMDUlJgAABkAIhQANI5APsn" value "Summer idyll" }
+			map { raw "ATQDXV1gAABkAPc2ATUrAMY0AJEp" value "Dream of the sea" }
+			map { raw "ATUDUlJgAABNARJiATBd" value "Love and dream" }
+			map { raw "ATYCSUlgAABkAGY8ADxJAB5k" value "Spring fishing" }
+			map { raw "ATcKWlpgAABkADNYABhkAQBFAONeAKww" value "Neon world" }
+			map { raw "ATgCV1fgAABkAQxkARpBAUdZABVkADw4" value "Dreamland" }
+			map { raw "ATkCV1fgAABkAQxkARpBAUdZABVkADw4" value "Summer wind" }
+			map { raw "AToCXV3gAABNALReARxkAOhJAMZf" value "Planet journey" }
+		}
+	}
+	entity select {
+		name "Combination color"
+		category config
+		icon "mdi:palette"
+		dp 61 string option {
+			optional
+			map { raw "AAMAFAABUwFIA70BUgKLA+gBUgNrA+gBUwPQA9g=" value "Combination 1" }
+			map { raw "AAMAFAABHAGpA+QBHAGpA+QA2wFZA+gAwgGhA9w=" value "Combination 2" }
+			map { raw "AAMAFAAA2QPoA+ABAgMpAroBUwPQA9gAOwLoA+Q=" value "Combination 3" }
+			map { raw "AAMAFAAABgKtA+QAJQLwA+QAQQJBA6kAwQPkA9w=" value "Combination 4" }
+			map { raw "AAMAFAAAxQDMA+gAwgGhA9wAwQKjA9wAwQPkA9w=" value "Combination 5" }
+			map { raw "AAMAFAAAXgKSAt0AXAImAzsAXAFzA2MAQgEDA8k=" value "Combination 6" }
+			map { raw "AAMAFAAAXgKSAt0AQgL/A50AKAPkA+gAGQPoA+g=" value "Combination 7" }
+			map { raw "AAMAFAAACwOWA+gAGQPoA+gAKAPkA+gAXgKSAt0=" value "Combination 8" }
+			map { raw "AAMAFAABAgMpAroA2QPoA+ABGwMCA7kAOQJEA+g=" value "Combination 9" }
+			map { raw "AAMAFAABAwHBA+QBAwKwA+AA/wMcA5oBAgMpAro=" value "Combination 10" }
+			map { raw "AAMAFAAAKAPkA+gAJQLwA+QAJAITA+QAIgFTA+Q=" value "Combination 11" }
+			map { raw "AAMAFAAAKAPkA+gAwQPkA9wA/wMcA5oACwOWA+g=" value "Combination 12" }
+			map { raw "AAMAFAAAXAFzA2MAwQKjA9wAwQPkA9wBAwKwA+A=" value "Combination 13" }
+			map { raw "AAMAFAABHQMJAuEBUgKLA+gBUwPQA9gAGQPoA+gAOwLoA+Q=" value "Combination 14" }
+			map { raw "AAMAFAABAgMpAroA/wMcA5oBAwKwA+ABAwHBA+QBAQDRA+Q=" value "Combination 15" }
+			map { raw "AAMAFAAAAAItA+gAAAKtA+QAAAMEA+QAAANLA+gAAAPoA+g=" value "Combination 16" }
+			map { raw "AAMAFAAA2QPoA+AA2gIhA+gAJAITA+QAKAPkA+gAGQPoA+g=" value "Combination 17" }
+			map { raw "AAMAFAABHAGpA+QAOQJEA+gAXAImAzsAwQKjA9wBAwHBA+Q=" value "Combination 18" }
+			map { raw "AAMAFAAA2AMDA+AA/wMcA5oBYgPQA9gAGQPoA+gAKAPkA+g=" value "Combination 19" }
+			map { raw "AAMAFAAAXgKSAt0AXAImAzsAXAFzA2MAQgL/A50AQQGZA7U=" value "Combination 20" }
+			map { raw "AAMAFAAAwQKjA9wAJQLwA+QAGQPoA+gBHQKRA+QBHQMJAuE=" value "Combination 21" }
+			map { raw "AAMAFAABVgEvA9gBTwHEA9QBUgKbA9ABXgJ3A9ABaALDA9AAAQPkA80=" value "Combination 22" }
+		}
+	}
+}

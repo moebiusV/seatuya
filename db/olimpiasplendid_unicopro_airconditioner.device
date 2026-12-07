@@ -1,0 +1,93 @@
+# olimpiasplendid_unicopro_airconditioner: seatuya-device(5)
+model olimpiasplendid_unicopro_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4b2c1fa77317fd9ccf49869fdefd2a8803dacf68e595e081dadb1b2c6fda4f5c"
+	product fzawbjqmucsvttvc {
+		manufacturer "Olimpia Splendid"
+		model "Unico Pro"
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cool" value "cool" }
+				condition { raw "dehum" value "dry" }
+				condition { raw "fan" value "fan_only" }
+				condition { raw "heat" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 32
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 60 90 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 15 string swing_mode {
+			map { raw "OFF" value "off" }
+			map { raw "ON" value "on" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 24 integer temp_set_f {
+			optional
+			hidden
+			range 60 90
+		}
+		dp 115 integer temp_current_f {
+			optional
+			hidden
+		}
+		dp 8 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 36 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 25 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

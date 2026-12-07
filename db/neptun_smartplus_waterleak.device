@@ -1,0 +1,75 @@
+# neptun_smartplus_waterleak: seatuya-device(5)
+model neptun_smartplus_waterleak {
+	name "Water leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:60fa93c0efd58432f21d9d937591991ebbfdfbe52af17231e46123767b49b422"
+	product fbewfxzogbzphuy3 {
+		manufacturer Neptun
+		model "Smart+"
+	}
+	entity binary_sensor {
+		class moisture
+		dp 1 string sensor {
+			optional
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 3 string sensor {
+			unit "%"
+			optional
+			map { raw "low" value 20 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 80 }
+		}
+	}
+	entity button {
+		name Mute
+		icon "mdi:volume-mute"
+		dp 7 boolean button {
+			optional
+		}
+	}
+	entity siren {
+		category config
+		dp 8 string volume_level {
+			optional
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.33 }
+			map { raw "middle" value 0.66 }
+			map { raw "high" value 1.0 }
+		}
+		dp 141 integer duration {
+			range 0 255
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 108 boolean lock {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 119 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 119 bitfield fault_code
+		dp 121 base64 serial_number
+		dp 139 integer line_sensor_errors
+		dp 140 integer error_code
+	}
+	entity event {
+		translation notification
+		dp 120 boolean event {
+			optional
+			map { raw true value "alert" }
+			map { raw false value "cleared" }
+		}
+	}
+}

@@ -1,0 +1,5 @@
+# want: name is given twice
+model m {
+	name a
+	name b
+}

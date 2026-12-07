@@ -1,0 +1,20 @@
+# simple_dual_switch: seatuya-device(5)
+model simple_dual_switch {
+	name "Dual switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:50bbc30215f27bcf75317cf0dcdfc8a979115b6a3e479041cd2030eb379f1543"
+	product jupECyrdMrUifHd8 {
+		manufacturer eMylo
+		model "WiFi/RF 2 Gang"
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+}

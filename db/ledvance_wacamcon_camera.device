@@ -1,0 +1,233 @@
+# ledvance_wacamcon_camera: seatuya-device(5)
+model ledvance_wacamcon_camera {
+	name "PTZ floodlight camera"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8683ba356e2a375d14abfcde7a6547d1964f4b434eab574a79b8551279e6bc4f"
+	product derumwjnpzfopvn0 {
+		manufacturer Ledvance
+		model "WiFi Smart+ wall camera control"
+	}
+	entity light {
+		name Floodlight
+		dp 138 boolean switch
+		dp 158 integer brightness {
+			optional
+			range 1 100
+		}
+	}
+	entity switch {
+		name Siren
+		category config
+		dp 159 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity button {
+		name "PTZ stop"
+		category config
+		dp 116 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "PTZ up"
+		category config
+		dp 119 string button {
+			optional
+			map { raw "0" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right-up"
+		category config
+		dp 119 string button {
+			optional
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right"
+		category config
+		dp 119 string button {
+			optional
+			map { raw "2" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right-down"
+		category config
+		dp 119 string button {
+			optional
+			map { raw "3" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ down"
+		category config
+		dp 119 string button {
+			optional
+			map { raw "4" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left-down"
+		category config
+		dp 119 string button {
+			optional
+			map { raw "5" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left"
+		category config
+		dp 119 string button {
+			optional
+			map { raw "6" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left-up"
+		category config
+		dp 119 string button {
+			optional
+			map { raw "7" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" hidden }
+		}
+		dp 109 string capacity {
+			optional
+		}
+	}
+	entity button {
+		name "SD format"
+		category config
+		dp 111 boolean button {
+			optional
+			no-persist
+		}
+		dp 117 integer status {
+			optional
+			no-persist
+			map { raw 0 value "Formatted" }
+			map { raw 100 value "Formatted" }
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format error" }
+			map { raw 2002 value "No SD card" }
+			map { raw 2003 value "Card error" }
+		}
+	}
+	entity switch {
+		category config
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			optional
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity select {
+		name "PIR sensitivity"
+		category config
+		dp 152 string option {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+	}
+	entity select {
+		name "PIR light duration"
+		category config
+		dp 232 integer option {
+			optional
+			map { raw 5 value "5s" }
+			map { raw 10 value "10s" }
+			map { raw 30 value "30s" }
+			map { raw 60 value "60s" }
+			map { raw 120 value "120s" }
+			map { raw 360 value "360s" }
+		}
+	}
+}

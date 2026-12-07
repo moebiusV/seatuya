@@ -1,0 +1,60 @@
+# friedrich_airconditioner: seatuya-device(5)
+model friedrich_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c1996bf651e53721c815311465bdd77274bc77d18d213834151f887b832676a0"
+	product vfdma8hzkgpdkwlm {
+		manufacturer Friedrich
+		model "Chill Premier"
+		model-id "UCT14A30/UCT12A30/CCW08B10C"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "auto" value "auto" }
+			}
+		}
+		dp 2 integer temperature {
+			unit F
+			range 61 89
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 integer fan_mode {
+			map { raw 3 value "low" }
+			map { raw 2 value "medium" }
+			map { raw 1 value "high" }
+			map { raw 4 value "auto" }
+		}
+		dp 8 boolean preset_mode {
+			optional
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+			map { raw null value "comfort" hidden }
+		}
+		dp 102 boolean info_temp_unit {
+			map { raw true value "°F" }
+			map { raw false value "°C" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 101 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+}

@@ -1,0 +1,130 @@
+# elspet_orbitie_litterbox: seatuya-device(5)
+model elspet_orbitie_litterbox {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:323a16b5ddbd132af2946d79572065731be5e0049aa9830d664657d39698cdf8"
+	product nbkqubgxxmanacsv {
+		manufacturer Elspet
+		model Orbitie
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 109 string sensor {
+			map { raw "satnd_by" value "standby" }
+			map { raw "caking" value "caking" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "sleeping" value "sleep" }
+			map { raw "UV" value "sterilizing" }
+			map { raw "cat_inside" value "occupied" }
+		}
+	}
+	entity button {
+		name "Manual clean"
+		category config
+		icon "mdi:shimmer"
+		dp 107 boolean button
+	}
+	entity number {
+		name "Clean delay"
+		class duration
+		category config
+		translation timer
+		dp 101 integer value {
+			unit s
+			range 0 1800
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 116 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 117 boolean switch
+	}
+	entity switch {
+		name "Kitten mode"
+		category config
+		icon "mdi:cat"
+		dp 111 boolean switch
+	}
+	entity switch {
+		name "Automatic homing"
+		category config
+		icon "mdi:refresh-auto"
+		dp 119 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 102 boolean switch
+	}
+	entity time {
+		name "Sleep start"
+		category config
+		dp 103 integer minute {
+			range 0 1440
+		}
+	}
+	entity time {
+		name "Sleep end"
+		category config
+		dp 104 integer minute {
+			range 0 1440
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 114 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 118 bitfield fault_code
+		dp 118 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "stuck" }
+			map { raw 2 value "dislocation" }
+		}
+	}
+	entity sensor {
+		name "Clean count"
+		category diagnostic
+		icon "mdi:counter"
+		dp 105 integer sensor
+	}
+	entity sensor {
+		name Litter
+		class enum
+		category diagnostic
+		icon "mdi:tray"
+		dp 112 string sensor {
+			map { raw "full" value "Full" icon "mdi:tray-full" }
+			map { raw "half" value "Half" icon "mdi:tray-minus" }
+			map { raw "empty" value "Empty" icon "mdi:tray" }
+		}
+	}
+	entity button {
+		name "Reset litter"
+		category config
+		icon "mdi:delete-empty"
+		dp 113 boolean button
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 115 boolean button
+	}
+	entity button {
+		name "Weight reset"
+		category config
+		dp 108 boolean button {
+			optional
+		}
+	}
+}

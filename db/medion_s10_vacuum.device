@@ -1,0 +1,93 @@
+# medion_s10_vacuum: seatuya-device(5)
+model medion_s10_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e8c5ab9b9f3d4a9bde7b94f37002d3037e066559ca11fd92c186a5824f1bc388"
+	product dxzaldz77vzlxauh {
+		manufacturer Medion
+		model "S10 SW"
+		model-id MD19601
+	}
+	entity vacuum {
+		dp 1 boolean power {
+			optional
+		}
+		dp 2 boolean activate {
+			optional
+		}
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "spiral" value "clean_spot" }
+			map { raw "smart" value "smart" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "wall_follow" value "wall_follow" }
+		}
+		dp 4 string direction_control {
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "0" value "standby" }
+			map { raw "1" value "smart" }
+			map { raw "3" value "wall_follow" }
+			map { raw "4" value "returning_to_base" }
+			map { raw "5" value "charging" }
+			map { raw "6" value "clean_spot" }
+		}
+		dp 13 boolean locate {
+			optional
+		}
+		dp 14 string fan_speed {
+			map { raw "quiet" value "quiet" }
+			map { raw "normal" value "normal" }
+			map { raw "strong" value "strong" }
+		}
+		dp 18 bitfield error {
+			optional
+			hidden
+		}
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit m2
+			class measurement
+		}
+		dp 15 string clean_record {
+			optional
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code {
+			optional
+		}
+	}
+}

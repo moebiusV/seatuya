@@ -1,0 +1,42 @@
+# shuangri_sr223_solarcontroller: seatuya-device(5)
+model shuangri_sr223_solarcontroller {
+	name "Solar water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4969a2a3d6be8e586a5f04f134ca38500fa787002c2c9e64e46d477114080ef8"
+	product mlezgpkhb08dvjjx {
+		manufacturer Shuangri
+		model SR223
+	}
+	entity sensor {
+		name "Solar collector temperature"
+		class temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Tank temperature"
+		class temperature
+		dp 22 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Pump speed"
+		dp 112 integer sensor {
+			unit rpm
+		}
+	}
+	entity sensor {
+		class signal_strength
+		category diagnostic
+		dp 107 integer sensor {
+			unit dBm
+			class measurement
+		}
+	}
+}

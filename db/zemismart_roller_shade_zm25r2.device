@@ -1,0 +1,88 @@
+# zemismart_roller_shade_zm25r2: seatuya-device(5)
+model zemismart_roller_shade_zm25r2 {
+	name "Roller shade"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a0d7c344a6256a2fecc561ef1833579fc808bd59e191be01d837f6519a7a88cd"
+	product "8nuvcigdwbth6dj7" {
+		manufacturer Zemismart
+		model ZM25R2
+	}
+	entity cover {
+		class shade
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+			map { raw "continue" value "continue" }
+		}
+		dp 2 integer position {
+			optional
+			range 0 100
+			map { invert }
+		}
+		dp 3 integer current_position {
+			range 0 100
+			map { invert }
+		}
+		dp 5 string control_back {
+			map { raw "forward" value "forward" }
+			map { raw "back" value "back" }
+		}
+		dp 7 string unreliable_action {
+			map { raw "opening" value "opening" constraint current_position
+				condition { raw 0 value "opened" }
+			}
+			map { raw "closing" value "closing" constraint current_position
+				condition { raw 100 value "closed" }
+			}
+		}
+	}
+	entity select {
+		category config
+		translation curtain_mode
+		icon "mdi:theme-light-dark"
+		dp 4 string option {
+			optional
+			map { raw "morning" value "morning" }
+			map { raw "night" value "night" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+	entity sensor {
+		name "Travel time"
+		category diagnostic
+		icon "mdi:hourglass"
+		dp 10 integer sensor {
+			unit ms
+			optional
+		}
+	}
+	entity select {
+		name "Click control"
+		category config
+		icon "mdi:theme-light-dark"
+		dp 20 string option {
+			optional
+			map { raw "continuous" value "Continuous" }
+			map { raw "Intermittently" value "Intermittent" }
+		}
+	}
+	entity button {
+		name "Remote pairing"
+		category config
+		icon "mdi:remote"
+		dp 101 boolean button
+	}
+}

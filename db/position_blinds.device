@@ -1,0 +1,24 @@
+# position_blinds: seatuya-device(5)
+model position_blinds {
+	name "Blind controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7e1d9b288b0cddb4284ba6cd6f36410c64099bc599cd85f189bd108c7fec44f7"
+	entity cover {
+		class blind
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			range 0 100
+			map { invert }
+		}
+		dp 2 integer current_position {
+			range 0 100
+			map { invert }
+		}
+		dp 5 boolean control_back_mode
+		dp 7 string work_state
+	}
+}

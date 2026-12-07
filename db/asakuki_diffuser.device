@@ -1,0 +1,51 @@
+# asakuki_diffuser: seatuya-device(5)
+model asakuki_diffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e5e56b16c7e3503c5ed39524c041a119023f15031466d881ce4b1968f546fc6a"
+	product "6ASdNwe9IdaewQEl" {
+		manufacturer Asakuki
+		model "Cube light"
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 11 boolean switch
+		dp 13 string speed {
+			map { raw "0" value 50 }
+			map { raw "1" value 100 }
+		}
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 109 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "colourfull" value "Mood" }
+		}
+		dp 111 integer brightness {
+			range 0 255
+		}
+		dp 108 string named_color {
+			map { raw "ff00000064ff" value "red" }
+			map { raw "ffa5002764ff" value "orange" }
+			map { raw "ffff003c64ff" value "yellow" }
+			map { raw "008000786480" value "green" }
+			map { raw "0000fff064ff" value "blue" }
+			map { raw "4b008201136482" value "indigo" }
+			map { raw "ee82ee012c2dee" value "violet" }
+			map { raw "00ff007864ff" value "lime" }
+			map { raw "ffc0cb015e19ff" value "pink" }
+			map { raw "00ffff8464ff" value "cyan" }
+		}
+	}
+	entity select {
+		name Mood
+		category config
+		icon "mdi:palette"
+		dp 110 string option {
+			map { raw "1" value "Mood 1" }
+			map { raw "2" value "Mood 2" }
+			map { raw "3" value "Mood 3" }
+		}
+	}
+}

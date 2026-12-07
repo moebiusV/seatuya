@@ -1,0 +1,232 @@
+# t5e_wf_thermostat: seatuya-device(5)
+model t5e_wf_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:389887ae4905e9b9fe8c87b7cf560ba01202f85ec480cbdcc6193e66118f5364"
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint temp_mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+			}
+		}
+		dp 2 string temp_mode {
+			hidden
+		}
+		dp 3 string hvac_action {
+			map { raw "auto" constraint temp_mode
+				condition { raw "cold" value "cooling" }
+				condition { raw "hot" value "heating" }
+			}
+			map { raw "auxiliary_heat" value "preheating" }
+			map { raw "cold" value "cooling" }
+			map { raw "comfortable" constraint temp_mode
+				condition { raw "cold" value "cooling" }
+				condition { raw "hot" value "heating" }
+			}
+			map { raw "dry" value "drying" }
+			map { raw "eco" constraint temp_mode
+				condition { raw "cold" value "cooling" }
+				condition { raw "hot" value "heating" }
+			}
+			map { raw "energy" constraint temp_mode
+				condition { raw "cold" value "cooling" }
+				condition { raw "hot" value "heating" }
+			}
+			map { raw "floor_heat" value "heating" }
+			map { raw "holiday" value "idle" }
+			map { raw "hot" value "heating" }
+			map { raw "manual" constraint temp_mode
+				condition { raw "cold" value "cooling" }
+				condition { raw "hot" value "heating" }
+			}
+			map { raw "program" constraint temp_mode
+				condition { raw "cold" value "cooling" }
+				condition { raw "hot" value "heating" }
+			}
+			map { raw "sleep" constraint temp_mode
+				condition { raw "cold" value "cooling" }
+				condition { raw "hot" value "heating" }
+			}
+			map { raw "wind" value "fan" }
+			map { raw "wait" value "idle" }
+		}
+		dp 4 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 16 integer temperature {
+			range 0 400
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "f" step 10 redirect temp_set_f }
+			}
+		}
+		dp 17 integer temp_set_f {
+			hidden
+			range 320 1040
+			map { scale 10 step 10 }
+		}
+		dp 18 integer upper_temp_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect upper_temp_f }
+			}
+		}
+		dp 20 integer lower_temp_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 24 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect curr_temp_f }
+			}
+		}
+		dp 26 integer min_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect lower_temp_f }
+			}
+		}
+		dp 29 integer curr_temp_f
+		dp 43 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 58 string unknown_58
+		dp 43 boolean unknown_43
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 18 integer upper_temp_f {
+			hidden
+			range 370 1040
+			map { scale 10 step 10 }
+		}
+		dp 19 integer value {
+			range 25 400
+			map { scale 10 step 5 constraint unit
+				condition { raw "f" step 10 redirect upper_temp_f }
+			}
+		}
+		dp 43 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 20 integer lower_temp_f {
+			hidden
+			range 330 1000
+			map { scale 10 step 10 }
+		}
+		dp 26 integer value {
+			range 5 380
+			map { scale 10 step 5 constraint unit
+				condition { raw "f" step 10 redirect lower_temp_f }
+			}
+		}
+		dp 43 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 43 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		name "Working status"
+		category diagnostic
+		icon "mdi:cogs"
+		dp 3 string sensor
+	}
+	entity switch {
+		name "Window check"
+		category config
+		icon "mdi:window-closed-variant"
+		dp 8 boolean switch
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity sensor {
+		class power
+		dp 22 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Window sensor"
+		class window
+		category diagnostic
+		dp 25 string sensor {
+			map { raw "close" value false }
+			map { raw "open" value true }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			range -10 10
+		}
+		dp 43 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 31 string option {
+			map { raw "5_2" value "5 + 2" }
+			map { raw "6_1" value "6 + 1" }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 44 integer brightness {
+			range 10 100
+			map { step 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+}

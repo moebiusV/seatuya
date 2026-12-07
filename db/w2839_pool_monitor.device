@@ -1,0 +1,97 @@
+# w2839_pool_monitor: seatuya-device(5)
+model w2839_pool_monitor {
+	name "Water quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:20b2e5266734d165c7b57749cf216532dca72deea83a5893c6485edd24f9e4e9"
+	product muwcszgae41ccndk {
+		model W-2839
+	}
+	entity sensor {
+		class temperature
+		icon "mdi:water-thermometer"
+		dp 8 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class ph
+		dp 106 integer sensor {
+			class measurement
+			map { scale 100 }
+			map { raw 1500 value null }
+		}
+	}
+	entity sensor {
+		name "Oxidation reduction potential"
+		icon "mdi:virus-off"
+		dp 131 integer sensor {
+			unit mV
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 102 integer value {
+			unit C
+			optional
+			range -100 1100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 103 integer value {
+			unit C
+			optional
+			range -100 1100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Maximum pH"
+		class ph
+		category config
+		dp 107 integer value {
+			optional
+			range 0 1500
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Minimum pH"
+		class ph
+		category config
+		dp 108 integer value {
+			optional
+			range 0 1500
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Maximum ORP"
+		category config
+		icon "mdi:virus-off"
+		dp 132 integer value {
+			unit mV
+			optional
+			range -2000 2000
+		}
+	}
+	entity number {
+		name "Minimum ORP"
+		category config
+		icon "mdi:virus-off"
+		dp 133 integer value {
+			unit mV
+			optional
+			range -2000 2000
+		}
+	}
+}

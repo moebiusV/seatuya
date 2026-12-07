@@ -1,0 +1,79 @@
+# electriq_cd20prolev4_dehumidifier: seatuya-device(5)
+model electriq_cd20prolev4_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f1f9bec730424e920362539667359938ff6ed1a7d4fd71f09be12b902d2679c7"
+	product qdxoacewdnbqrgeh {
+		manufacturer ElectriQ
+		model CD20PRO-LE-V4
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 3 integer current_humidity
+		dp 5 string mode {
+			map { raw "Smart" value "auto" }
+			map { raw "Dry" value "normal" }
+			map { raw "Fan" value "purify" }
+			map { raw "Laundry" value "laundry" }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "F1" value 16 }
+			map { raw "F2" value 33 }
+			map { raw "F3" value 50 }
+			map { raw "F4" value 66 }
+			map { raw "F5" value 83 }
+			map { raw "F6" value 100 }
+		}
+		dp 102 boolean oscillate
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 10 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 13 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity light {
+		category config
+		translation display
+		dp 101 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 104 boolean switch
+	}
+}

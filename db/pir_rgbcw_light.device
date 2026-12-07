@@ -1,0 +1,166 @@
+# pir_rgbcw_light: seatuya-device(5)
+model pir_rgbcw_light {
+	name "PIR RGBCW light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9bebac0e868f26cc2bad48acb9cf2101baa56a14689dbeaf2db6616675f02ef3"
+	product hbmq4wdi5vyx9qgu {
+		manufacturer Kojima
+	}
+	product lgekqfxdabipm3tn {
+		manufacturer Smartrul
+		model SMR-YD002W
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 28 string control_data {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 hex option {
+			optional
+			map { raw "00303000002e03e802c600000000" value "Good night" }
+			map { raw "013030000084000003e800000000" value "reading" }
+			map { raw "02303000001403e803e800000000" value "working" }
+			map { raw "0330300000e8037a031600000000" value "leisure" }
+			map { raw "04525202007803e803e800000000525202007803e8000a00000000" value "Grassland" }
+			map { raw "05525201000003e803e800000000525201007803e803e80000000052520100f003e803e800000000525201003d03e803e80000000052520100ae03e803e800000000525201011303e803e800000000" value "Colorful" }
+			map { raw "06525201000003e803e800000000525201007803e803e80000000052520100f003e803e800000000" value "Dazzling" }
+			map { raw "07525202000003e803e800000000525202007803e803e80000000052520200f003e803e800000000525202003d03e803e80000000052520200ae03e803e800000000525202011303e803e800000000" value "Gorgeous" }
+			map { raw "08282800001e0320012c00000000" value "night" }
+			map { raw "1452520200ae03e803e80000000052520200b4012c03e80000000052520200b4003203e800000000" value "Blue Sky" }
+			map { raw "1546460200f003e800640000000046460200f003e803e800000000464602012703e802ee00000000464602000003e803e800000000464602001302ee03e8000000004646020032025803e800000000464602005a038403e800000000" value "Sunrise" }
+			map { raw "16464602005a0384006400000000464602005a038403e8000000004646020032025803e800000000464602001e02ee03e800000000464602000003e803e800000000" value "Sunset glow" }
+			map { raw "1746460200f003e803e80000000046460200dc02bc03e800000000" value "Ocean" }
+			map { raw "185252020028032003e800000000525202001e038403e8000000005252020014038403e800000000" value "Sunflower" }
+			map { raw "19525201007803e803e800000000525201006e0320025800000000525201005a038403e800000000" value "Forest" }
+			map { raw "1a525202000a038403e800000000525202000003e803e800000000" value "Kung Fu" }
+			map { raw "1b525202001803e803e800000000" value "Candlelight" }
+			map { raw "1c5252020104032003e800000000525202011802bc03e800000000525202011303e803e800000000" value "Dream" }
+			map { raw "1d646401000003e803e80000000064640100f003e803e800000000646401007803e803e800000000646401003d03e803e800000000" value "Mediterranean" }
+			map { raw "1e464601015e01f403e800000000464601003201f403e80000000046460100a001f403e800000000" value "French Street" }
+			map { raw "1f52520100dc02bc03e800000000525201006e03200258000000005252010014038403e800000000525201012703e802ee0000000052520100000384028a00000000" value "American" }
+			map { raw "20646401003d03e803e800000000646401007803e803e800000000646401011303e803e80000000064640100ae03e803e800000000646401003201f403e800000000646401000003e803e800000000" value "Birthday" }
+			map { raw "21464602015e01f403e800000000464602011303e803e800000000" value "Wedding day" }
+			map { raw "225e5e0100f003e803e8000000005e5e01003d03e803e8000000005e5e01000003e803e8000000005e5e0100ae03e803e8000000005e5e01011303e803e8000000005e5e01007803e803e800000000" value "Christmas" }
+			map { raw "23585802000003e803e80000000058580200f003e803e800000000" value "Independence day" }
+			map { raw "24525202000003e803e800000000525202003d03e803e800000000525202011303e803e80000000052520200f003e803e800000000525202007803e803e800000000" value "Diwali" }
+			map { raw "25525201011303e803e800000000525201000003e803e800000000525201003d03e803e8000000005252010154032003e8000000005252010140032003e800000000525201001e02ee03e800000000" value "Holi" }
+			map { raw "265e5e020014006403e8000000005e5e02000003e803e800000000" value "Victory Day" }
+			map { raw "275e5e020014006403e8000000005e5e02000003e803e8000000005e5e02015e01f403e8000000005e5e02011303e803e800000000" value "Easter" }
+			map { raw "28525201011303e803e800000000525201001e03e803e800000000" value "Halloween" }
+			map { raw "006262020000000003e800000000626202002c008203de00000000" value "Aquarium daylight" }
+			map { raw "01565602002c008203de00000000565602012c012c022600000000" value "Aquarium sunrise" }
+			map { raw "0262620200f003e803e80000000062620200e5035c00e600000000" value "Aquarium moonlight" }
+			map { raw "0366660200d100a0026c0000000066660200c102bc01ae0000000066660200bb03c0035c00000000" value "Aquarium rain storm" }
+			map { raw "046666020000000003e80000000066660200c7004603a200000000666602002c008203de00000000" value "Aquarium cloudy" }
+			map { raw "0666660200e6038e03e80000000066660200fe03ca02580000000066660200c9035203e800000000" value "Aquarium glow" }
+			map { raw "0762620200d002940384000000006262020000000003e800000000" value "Aquarium stream" }
+			map { raw "0866660200d7033402440000000066660200c603e801f400000000666602011702b2023a00000000" value "Aquarium deepwater" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity switch {
+		name "Manual mode"
+		category config
+		dp 51 string switch {
+			map { raw "auto" value false }
+			map { raw "manual" value true }
+		}
+	}
+	entity switch {
+		name "PIR enabled"
+		category config
+		dp 56 boolean switch
+	}
+	entity binary_sensor {
+		class motion
+		dp 52 string sensor {
+			map { raw "pir" value true }
+			map { raw "none" value false }
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 54 string option {
+			map { raw "high" value "high" }
+			map { raw "middle" value "medium" }
+			map { raw "low" value "low" }
+		}
+	}
+	entity number {
+		name "PIR delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 55 integer value {
+			unit s
+			range 5 3600
+		}
+	}
+	entity number {
+		name "Standby delay"
+		category config
+		dp 58 integer value {
+			unit min
+			range 1 480
+			map { scale 1 }
+			map { raw null }
+		}
+	}
+	entity number {
+		name "Standby brightness"
+		category config
+		dp 59 integer value {
+			unit min
+			range 0 1000
+			map { scale 1 }
+			map { raw null }
+		}
+	}
+	entity select {
+		name "Ambient light sensor"
+		category config
+		dp 53 string option {
+			map { raw "2000lux" value "2000lux" }
+			map { raw "300lux" value "300lux" }
+			map { raw "50lux" value "50lux" }
+			map { raw "10lux" value "10lux" }
+			map { raw "5lux" value "5lux" }
+		}
+	}
+}

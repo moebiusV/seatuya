@@ -1,0 +1,138 @@
+# ir_moes_heatpump: seatuya-device(5)
+model ir_moes_heatpump {
+	name "IR heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d1cc0042e3ced48a93d8d2de8baaf98d3b178c664da2088e6fbd14033da344be"
+	product aqlyorlybbtn6ox7 {
+		manufacturer Moes
+		model "IR thermostat"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "warm" value "heat" }
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "air" value "fan_only" }
+				condition { raw "dehumidify" value "dry" }
+			}
+		}
+		dp 2 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 3 integer temperature {
+			unit C
+			range 16 30
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 9 integer max_temperature
+		dp 10 integer min_temperature
+		dp 12 integer current_humidity
+		dp 15 string scene
+		dp 16 string status
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 7 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 8 integer sensor {
+			unit h
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 9 integer value {
+			unit C
+			range 16 30
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 10 integer value {
+			unit C
+			range 16 30
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 11 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		name "Running time"
+		class duration
+		category diagnostic
+		dp 18 integer sensor {
+			unit h
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 19 boolean sensor {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+			map { raw null value true }
+		}
+	}
+	entity button {
+		name "Run time reset"
+		class restart
+		category config
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity remote {
+		dp 201 string send {
+			optional
+		}
+		dp 202 string receive {
+			optional
+			no-persist
+		}
+	}
+	entity infrared {
+		dp 201 string send {
+			optional
+		}
+	}
+}

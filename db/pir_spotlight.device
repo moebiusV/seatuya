@@ -1,0 +1,114 @@
+# pir_spotlight: seatuya-device(5)
+model pir_spotlight {
+	name "PIR spotlight"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7ff59ab8d3e9f9d34470a1396134164cf8146b650d97b6ab6baf70dfb44f7970"
+	product reldobj3ny6fbgvw {
+		model "Duo LED"
+		model-id "WFD 3050 P"
+	}
+	product "2twfjfhdvygxxqtq" {
+		manufacturer Nedis
+		model "Outdoor floodlight"
+	}
+	product key3pw4guvnat9ad {
+		manufacturer LSC
+		model "Floodlight with sensor"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string work_mode
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity switch {
+		name "Manual mode"
+		category config
+		dp 51 string switch {
+			optional
+			map { raw "auto" value false }
+			map { raw "manual" value true }
+		}
+	}
+	entity switch {
+		name "PIR enabled"
+		category config
+		dp 56 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 52 string event {
+			map { raw "pir" value "detected" }
+			map { raw "none" value "clear" }
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 54 string option {
+			optional
+			map { raw "high" value "high" }
+			map { raw "middle" value "medium" }
+			map { raw "low" value "low" }
+		}
+	}
+	entity number {
+		name "Full light duration"
+		category config
+		icon "mdi:timer"
+		dp 55 integer value {
+			unit s
+			optional
+			range 5 3600
+		}
+	}
+	entity number {
+		name "Standby delay"
+		category config
+		dp 58 integer value {
+			unit min
+			optional
+			range 1 480
+		}
+	}
+	entity number {
+		name "Standby brightness"
+		category config
+		dp 59 integer value {
+			unit "%"
+			optional
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Ambient light sensor"
+		category config
+		dp 53 string option {
+			optional
+			map { raw "10lux" value "10lux" }
+			map { raw "2000lux" value "2000lux" }
+			map { raw "300lux" value "300lux" }
+			map { raw "50lux" value "50lux" }
+			map { raw "10lux" value "10lux" }
+			map { raw "5lux" value "5lux" }
+			map { raw "now" value "Now" }
+		}
+	}
+}

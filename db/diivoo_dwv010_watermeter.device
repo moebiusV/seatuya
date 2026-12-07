@@ -1,0 +1,101 @@
+# diivoo_dwv010_watermeter: seatuya-device(5)
+model diivoo_dwv010_watermeter {
+	name "Dual water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5bd53b77be8b16f2815d4528f7854924f09bf024a16994f470c4f6e3e5f28b75"
+	legacy diivoo_dwv010
+	product r6ya07uz {
+		manufacturer Diivoo
+		model DWV010
+	}
+	entity valve {
+		name "Valve 1"
+		class water
+		dp 1 boolean valve
+		dp 12 string operation
+	}
+	entity valve {
+		name "Valve 2"
+		class water
+		dp 121 boolean valve
+		dp 126 string operation
+	}
+	entity sensor {
+		name "Water use"
+		class volume
+		category diagnostic
+		dp 112 integer sensor {
+			unit L
+			class total_increasing
+		}
+		dp 6 integer daily
+	}
+	entity sensor {
+		class battery
+		dp 7 integer sensor {
+			unit "%"
+		}
+	}
+	entity select {
+		name "Weather delay 1"
+		category config
+		icon "mdi:weather-cloudy-clock"
+		dp 10 string option {
+			map { raw "OFF" value "Off" }
+			map { raw "1" value "1 day" }
+			map { raw "2" value "2 days" }
+			map { raw "3" value "3 days" }
+			map { raw "4" value "4 days" }
+			map { raw "5" value "5 days" }
+			map { raw "6" value "6 days" }
+			map { raw "7" value "7 days" }
+		}
+	}
+	entity select {
+		name "Weather delay 2"
+		category config
+		icon "mdi:weather-cloudy-clock"
+		dp 124 string option {
+			map { raw "OFF" value "Off" }
+			map { raw "1" value "1 day" }
+			map { raw "2" value "2 days" }
+			map { raw "3" value "3 days" }
+			map { raw "4" value "4 days" }
+			map { raw "5" value "5 days" }
+			map { raw "6" value "6 days" }
+			map { raw "7" value "7 days" }
+		}
+	}
+	entity time {
+		name "Irrigation time 1"
+		category config
+		dp 15 integer minute {
+			optional
+			range 0 1440
+		}
+	}
+	entity time {
+		name "Irrigation time 2"
+		category config
+		dp 127 integer minute {
+			optional
+			range 0 1440
+		}
+	}
+	entity sensor {
+		name "Time remaining 1"
+		class duration
+		category diagnostic
+		dp 11 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Time remaining 2"
+		class duration
+		category diagnostic
+		dp 125 integer sensor {
+			unit s
+		}
+	}
+}

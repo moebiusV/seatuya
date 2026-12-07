@@ -1,0 +1,65 @@
+# somgom_single_switch: seatuya-device(5)
+model somgom_single_switch {
+	name Switch
+	origin tuya-local "2026.11.2"
+	checksum "sha256:292daf827677a83c354aaf0073cb6ab633d27ac5aa50f779a5405aeb8b770363"
+	product nqodepctqralr6su {
+		manufacturer Novadigital
+	}
+	product vxo9yezswiumvync {
+		manufacturer PST
+		model WT-E1
+	}
+	product dcqi7rv16ft3oneb {
+		manufacturer Andeli
+		model "Smart Boiler"
+	}
+	product oisqyl4o {
+		manufacturer Outsmart
+		model "A-ZB 40A water heater"
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			optional
+			map {
+				condition { raw ["0" "1" "2"]
+					map { raw "0" value "off" }
+					map { raw "1" value "on" }
+					map { raw "2" value "memory" }
+				}
+				condition { raw ["memory" "off" "on"]
+					map { raw "off" value "off" }
+					map { raw "on" value "on" }
+					map { raw "memory" value "memory" }
+				}
+				condition { raw ["power_off" "power_on" "last"]
+					map { raw "power_off" value "off" }
+					map { raw "power_on" value "on" }
+					map { raw "last" value "memory" }
+				}
+				condition { raw null
+					map { raw "power_off" value "off" }
+					map { raw "power_on" value "on" }
+					map { raw "last" value "memory" }
+				}
+			}
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 16 boolean switch
+	}
+}

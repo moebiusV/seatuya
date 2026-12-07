@@ -1,0 +1,110 @@
+# eta_2625solesmart_heater: seatuya-device(5)
+model eta_2625solesmart_heater {
+	name "Panel heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:33a92d4602b3010043a13c369b232d21f75635fe5649f0aa6c10f5ac87a63dca"
+	product gshakqhah24xdssy {
+		manufacturer ETA
+		model "2625 Sole Smart"
+		model-id ETA-YBX04-EW
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 35
+		}
+		dp 4 string preset_mode {
+			map { raw "CF" value "comfort" }
+			map { raw "AF" value "away" }
+			map { raw "ST" value "program" }
+		}
+		dp 101 string fan_mode {
+			optional
+			map { raw "H1" value "low" }
+			map { raw "H2" value "medium" }
+			map { raw "H3" value "high" }
+		}
+		dp 11 string hvac_action {
+			map { raw "standby" value "idle" }
+			map { raw "working" value "heating" }
+		}
+	}
+	entity switch {
+		category config
+		translation night_mode
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 26 base64 value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+		dp 21 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "temperature_probe_open" }
+			map { raw 2 value "temperature_probe_short" }
+		}
+	}
+}

@@ -1,0 +1,274 @@
+# laresar_l6nex_vacuum: seatuya-device(5)
+model laresar_l6nex_vacuum {
+	name "Robot vacuum and mop"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:49c039b4799f5ff225af07b598dd9e716d2b47767c48119056d2c227a116cc61"
+	product pi5tljdjcchcn0mr {
+		manufacturer Laresar
+		model "L6 Nex"
+	}
+	entity vacuum {
+		dp 5 string status {
+			readonly
+			map { raw "charge_done" value "docked" }
+			map { raw "charging" value "docked" }
+			map { raw "standby" value "idle" }
+			map { raw "smart" value "cleaning" }
+			map { raw "zone_clean" value "cleaning" }
+			map { raw "part_clean" value "cleaning" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "paused" value "paused" }
+			map { raw "goto_pos" value "returning" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "pos_arrived" value "idle" }
+			map { raw "sleep" value "idle" }
+			map { raw "pos_unarrive" value "error" }
+		}
+		dp 4 string command {
+			map { raw "chargego" value "return_to_base" }
+		}
+		dp 9 string fan_speed {
+			map { raw "Close" value "off" }
+			map { raw "gentle" value "gentle" }
+			map { raw "normal" value "normal" }
+			map { raw "strong" value "strong" }
+		}
+		dp 11 boolean locate
+		dp 1 boolean activate
+		dp 2 boolean pause {
+			hidden
+		}
+	}
+	entity button {
+		name "Collect dust now"
+		category config
+		icon "mdi:vacuum"
+		dp 38 boolean button
+	}
+	entity button {
+		name "Reset edge brush"
+		category config
+		icon "mdi:brush"
+		dp 18 boolean button
+	}
+	entity button {
+		name "Reset roll brush"
+		category config
+		icon "mdi:brush"
+		dp 20 boolean button
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 22 boolean button
+	}
+	entity button {
+		name "Reset map"
+		category config
+		icon "mdi:map-outline"
+		dp 13 boolean button
+	}
+	entity select {
+		name "Cleaning pattern"
+		category config
+		icon "mdi:robot-vacuum"
+		dp 4 string option {
+			map { raw "smart" value "Auto" }
+			map { raw "chargego" value "Return to charge" }
+			map { raw "zone" value "Zone clean" }
+			map { raw "pose" value "Spot clean" }
+			map { raw "part" value "Room clean" }
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 40 string available {
+			map { raw "installed" value true }
+			map { raw "none" value false }
+		}
+		dp 10 string option {
+			map { raw "closed" value "off" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation cleaning_mode
+		dp 41 string option {
+			map { raw "both_work" value "sweep_and_mop" }
+			map { raw "only_sweep" value "sweep" }
+			map { raw "only_mop" value "mop" }
+		}
+	}
+	entity select {
+		name "Carpet clean preference"
+		category config
+		icon "mdi:rug"
+		dp 44 string option {
+			map { raw "adaptive" value "Zig zag cleaning" }
+			map { raw "evade" value "Y shaped cleaning" }
+			map { raw "ignore" value "Edge clean only" }
+		}
+	}
+	entity select {
+		name "Dust collection frequency"
+		category config
+		icon "mdi:vacuum"
+		dp 37 integer option {
+			map { raw 0 value "Never" }
+			map { raw 1 value "Once per clean" }
+			map { raw 2 value "Twice per clean" }
+			map { raw 3 value "3 times per clean" }
+			map { raw 4 value "4 times per clean" }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 36 string option {
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "chinese_traditional" value "chinese_traditional" }
+			map { raw "english" value "english" }
+			map { raw "german" value "german" }
+			map { raw "french" value "french" }
+			map { raw "russian" value "russian" }
+			map { raw "spanish" value "spanish" }
+			map { raw "korean" value "korean" }
+			map { raw "latin" value "latin" }
+			map { raw "portuguese" value "portuguese" }
+			map { raw "japanese" value "japanese" }
+			map { raw "italian" value "italian" }
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 25 boolean switch
+	}
+	entity switch {
+		name "Resume cleaning"
+		category config
+		icon "mdi:backup-restore"
+		dp 27 boolean switch
+	}
+	entity switch {
+		name "Customize mode"
+		category config
+		icon "mdi:cog"
+		dp 39 boolean switch
+	}
+	entity switch {
+		name "Auto boost"
+		category config
+		icon "mdi:rocket-launch"
+		dp 45 boolean switch
+	}
+	entity number {
+		category config
+		translation volume
+		dp 26 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 6 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 7 integer sensor {
+			unit "m²"
+		}
+	}
+	entity sensor {
+		name "Edge brush life"
+		category diagnostic
+		icon "mdi:brush"
+		dp 17 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Roll brush life"
+		category diagnostic
+		icon "mdi:brush"
+		dp 19 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 21 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Mop life"
+		category diagnostic
+		icon "mdi:broom"
+		dp 40 string available {
+			map { raw "installed" value true }
+			map { raw "none" value false }
+		}
+		dp 23 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Total clean area"
+		class area
+		category diagnostic
+		dp 29 integer sensor {
+			unit "m²"
+		}
+	}
+	entity sensor {
+		name "Total clean count"
+		category diagnostic
+		dp 30 integer sensor
+	}
+	entity sensor {
+		name "Total clean time"
+		class duration
+		category diagnostic
+		dp 31 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Mop state"
+		class enum
+		category diagnostic
+		icon "mdi:broom"
+		dp 40 string sensor {
+			map { raw "installed" value "Installed" }
+			map { raw "none" value "Not installed" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 28 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 28 bitfield fault_code
+	}
+}

@@ -1,0 +1,40 @@
+# arlec_fan_atf4602bha: seatuya-device(5)
+model arlec_fan_atf4602bha {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:da2c14af868deb2b51888fcd68a029288649a05a00b61408c3b21388a2fa4102"
+	product a0afnelsa0poigzr {
+		manufacturer Arlec
+		model ATF4602BHA
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 3 integer speed {
+			range 1 12
+		}
+		dp 5 boolean oscillate
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1_0" value "1h" }
+			map { raw "2_0" value "2h" }
+			map { raw "3_0" value "3h" }
+			map { raw "4_0" value "4h" }
+			map { raw "5_0" value "5h" }
+			map { raw "6_0" value "6h" }
+			map { raw "7_0" value "7h" }
+			map { raw "8_0" value "8h" }
+			map { raw "9_0" value "9h" }
+			map { raw "10_0" value "10h" }
+		}
+	}
+}

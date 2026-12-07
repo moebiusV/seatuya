@@ -1,0 +1,475 @@
+# conow_cbe2000pro_battery: seatuya-device(5)
+model conow_cbe2000pro_battery {
+	name "Battery storage"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0ffdfa0e11f0ed8063a5ebf2e41e848c5b95db20bb971804ff5c78739c2485af"
+	product c4ilzd7aybycece9 {
+		manufacturer Conow
+		model "CBE2000 Pro"
+	}
+	entity sensor {
+		name "Battery capacity"
+		class energy_storage
+		category diagnostic
+		dp 2 integer sensor {
+			unit kWh
+			map { scale 1000 }
+		}
+		dp 14 string hardware_version {
+			optional
+		}
+		dp 15 string software_version {
+			optional
+		}
+		dp 1 string serial_number
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 string error_code
+		dp 11 bitfield fault_code
+		dp 11 bitfield description {
+			map { raw 0 value "No Fault" }
+			map { raw 1 value "pack1_warning" }
+			map { raw 2 value "pack2_warning" }
+			map { raw 4 value "pack3_warning" }
+			map { raw 8 value "pack4_warning" }
+			map { raw 16 value "pack5_warning" }
+			map { raw 32 value "pack6_warning" }
+			map { raw 64 value "infrared_module_failure" }
+			map { raw 128 value "led_strip_comm_fault" }
+			map { raw 256 value "master_slave_comm_fault" }
+			map { raw 512 value "panel_comm_fault" }
+			map { raw 1024 value "inverter_comm_fault" }
+			map { raw 2048 value "inverter_failure" }
+			map { raw 4096 value "wifi_module_comm_fault" }
+			map { raw 8192 value "pv1_fault" }
+			map { raw 16384 value "pv2_fault" }
+			map { raw 32768 value "pv3_fault" }
+			map { raw 65536 value "pv4_fault" }
+			map { raw 131072 value "grid_failure" }
+			map { raw 262144 value "inverter_output_fault" }
+			map { raw 524288 value "inverter_other_fault" }
+			map { raw 1048576 value "meter_comm_failure" }
+			map { raw 2097152 value "system_temp_diff_protection" }
+		}
+	}
+	entity sensor {
+		name "Connection state"
+		class enum
+		category diagnostic
+		hidden
+		dp 12 string sensor {
+			map { raw "paired_connected" value "Paired and connected" }
+			map { raw "unpaired_uncon" value "Unpaired and not connected" }
+			map { raw "paired_uncon" value "Paired and not connected" }
+		}
+	}
+	entity sensor {
+		class signal_strength
+		category diagnostic
+		hidden
+		dp 13 integer sensor {
+			unit dBm
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Cell heating"
+		category diagnostic
+		dp 16 boolean sensor
+	}
+	entity sensor {
+		name "Expansion pack count"
+		category diagnostic
+		dp 17 integer sensor
+	}
+	entity binary_sensor {
+		name "Human presence"
+		class occupancy
+		dp 18 boolean sensor
+	}
+	entity sensor {
+		name "PV power total"
+		class power
+		dp 20 integer sensor {
+			unit W
+		}
+	}
+	entity sensor {
+		name "PV power port 1"
+		class power
+		dp 21 integer sensor {
+			unit W
+		}
+	}
+	entity sensor {
+		name "PV power port 2"
+		class power
+		dp 22 integer sensor {
+			unit W
+		}
+	}
+	entity sensor {
+		name "PV power port 3"
+		class power
+		dp 36 integer sensor {
+			unit W
+		}
+	}
+	entity sensor {
+		name "PV power port 4"
+		class power
+		dp 37 integer sensor {
+			unit W
+		}
+	}
+	entity sensor {
+		name "Unit SoC"
+		class battery
+		dp 23 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Load state"
+		class enum
+		translation status
+		dp 24 string sensor {
+			map { raw "charging" value "charging" }
+			map { raw "discharging" value "discharging" }
+			map { raw "idle" value "idle" }
+		}
+	}
+	entity sensor {
+		name "Battery power"
+		class power
+		dp 25 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Grid power"
+		class power
+		dp 26 integer sensor {
+			unit W
+		}
+	}
+	entity sensor {
+		name "Inverter output power"
+		class power
+		dp 27 integer sensor {
+			unit W
+			range -20000 20000
+		}
+	}
+	entity sensor {
+		name "PV charging power"
+		class power
+		dp 28 integer sensor {
+			unit W
+			optional
+		}
+	}
+	entity sensor {
+		name "Grid charging power"
+		class power
+		dp 29 integer sensor {
+			unit W
+			optional
+		}
+	}
+	entity sensor {
+		name "SoC battery array"
+		class battery
+		hidden
+		dp 30 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Expansion pack 1 SoC"
+		class battery
+		hidden
+		dp 31 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Expansion pack 2 SoC"
+		class battery
+		hidden
+		dp 32 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Expansion pack 3 SoC"
+		class battery
+		hidden
+		dp 33 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Expansion pack 4 SoC"
+		class battery
+		hidden
+		dp 34 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Expansion pack 5 SoC"
+		class battery
+		hidden
+		dp 35 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Offgrid export power"
+		class power
+		dp 38 integer sensor {
+			unit W
+		}
+	}
+	entity sensor {
+		name "Cumulative PV energy generated"
+		class energy
+		dp 40 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Cumulative inverter energy output"
+		class energy
+		dp 41 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Cumulative energy discharged"
+		class energy
+		dp 42 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Cumulative energy charged"
+		class energy
+		dp 43 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Cumulative PV energy charged"
+		class energy
+		dp 44 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Cumulative grid energy charged"
+		class energy
+		dp 45 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Cumulative energy exported offgrid"
+		class energy
+		dp 46 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Cumulative energy imported offgrid"
+		class energy
+		dp 47 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Backup reserve"
+		category config
+		mode slider
+		dp 50 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 51 string option {
+			map { raw "self_powered" value "Self Powered" }
+			map { raw "time_of_use" value "schedule" }
+			map { raw "manual" value "manual" }
+			map { raw "plug" value "Plug" }
+			map { raw "diy" value "Custom" }
+		}
+	}
+	entity number {
+		name "Output power limit"
+		category config
+		mode box
+		dp 53 integer value {
+			unit W
+			range 0 100000
+		}
+	}
+	entity switch {
+		name "Feedin power limit enable"
+		category config
+		dp 54 boolean switch
+	}
+	entity number {
+		name "Feedin power limit"
+		category config
+		mode box
+		dp 55 integer value {
+			unit W
+			range 0 100000
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 57 string option {
+			map { raw "eco" value "auto" }
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+	}
+	entity sensor {
+		name "Smart meter type"
+		class enum
+		dp 58 string sensor {
+			optional
+			map { raw "none" value "None" }
+			map { raw "ty_lan" value "Lan" }
+			map { raw "ty_rs485" value "RS485" }
+		}
+	}
+	entity button {
+		name "Recalibrate battery"
+		category config
+		dp 59 boolean button
+	}
+	entity switch {
+		name "Offgrid port enable"
+		category config
+		dp 60 boolean switch
+	}
+	entity switch {
+		name "Peak shaving enable"
+		category config
+		dp 63 boolean switch
+	}
+	entity number {
+		name "Peak shaving threshold"
+		category config
+		mode box
+		dp 64 integer value {
+			unit W
+			range 0 30000
+		}
+	}
+	entity select {
+		name "Vibe light mode"
+		category config
+		dp 65 string option {
+			map { raw "scene" value "Scene" }
+			map { raw "off" value "Off" }
+		}
+	}
+	entity select {
+		name "Offgrid mode"
+		category config
+		dp 68 string option {
+			map { raw "backup" value "Backup" }
+			map { raw "plugin" value "Plugin" }
+		}
+	}
+	entity number {
+		name "Inverter input power limit"
+		category config
+		mode box
+		dp 69 integer value {
+			unit W
+			range 0 2500
+		}
+	}
+	entity switch {
+		name "Reserve priority"
+		category config
+		dp 70 boolean switch
+	}
+	entity select {
+		name "LED items"
+		category config
+		dp 73 string option {
+			map { raw "led_all" value "Cycle All" }
+			map { raw "led_pv" value "PV" }
+			map { raw "led_bypass" value "Bypass" }
+		}
+	}
+	entity select {
+		name "Baseline strategy"
+		category config
+		dp 78 string option {
+			map { raw "self_powered" value "Self Powered" }
+			map { raw "pv_only" value "PV Only" }
+		}
+	}
+	entity sensor {
+		name "Regulation grid export power limit"
+		category diagnostic
+		dp 84 integer sensor {
+			unit W
+		}
+		dp 56 integer country_code
+	}
+	entity switch {
+		name "LP sleep"
+		category config
+		hidden
+		dp 85 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Base load"
+		category config
+		mode box
+		dp 91 integer value {
+			unit W
+			range 0 99999
+		}
+	}
+}

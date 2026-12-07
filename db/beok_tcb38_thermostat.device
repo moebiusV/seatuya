@@ -1,0 +1,157 @@
+# beok_tcb38_thermostat: seatuya-device(5)
+model beok_tcb38_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:715640927b400c12487115b37cf4d15e0fa483c3db56eacb33e7925812a76276"
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "manual" value "heat" }
+				condition { raw "auto" value "auto" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 990
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 21 integer max_temperature
+		dp 22 integer min_temperature
+		dp 35 string hvac_action {
+			map { raw "open" value "heating" }
+			map { raw "close" value "idle" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 8 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 16 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 16 bitfield fault_code
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 20 integer value {
+			unit C
+			range -95 95
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 21 integer value {
+			unit C
+			range 5 99
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 22 integer value {
+			unit C
+			range 5 99
+		}
+	}
+	entity select {
+		name "Temperature probe"
+		category config
+		icon "mdi:thermometer"
+		dp 25 string option {
+			map { raw "0" value "Air" }
+			map { raw "1" value "Floor" }
+			map { raw "2" value "Both" }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 26 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 31 boolean button
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar"
+		dp 42 string option {
+			map { raw "1" value "Weekdays+Weekend" }
+			map { raw "2" value "Mon-Sat+Sun" }
+			map { raw "3" value "Daily" }
+		}
+		dp 43 string program {
+			optional
+		}
+	}
+	entity number {
+		name "Floor temperature"
+		category config
+		icon "mdi:thermometer"
+		dp 101 integer value {
+			unit C
+			range 5 99
+		}
+	}
+	entity sensor {
+		name "Floor temperature"
+		class temperature
+		category diagnostic
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Room temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-lines"
+		dp 103 integer value {
+			unit C
+			range 5 30
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Floor temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-lines"
+		dp 104 integer value {
+			unit C
+			range 1 9
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 105 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "memory" }
+		}
+	}
+}

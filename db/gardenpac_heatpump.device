@@ -1,0 +1,72 @@
+# gardenpac_heatpump: seatuya-device(5)
+model gardenpac_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:91815c4b00a454edec0cc1c77cf24fc25d0ac793b4df9f5377a2b1a86b872070"
+	product koAASpds906awojG {
+		manufacturer "Garden PAC"
+		model "InverTech GHD-150-0356"
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 102 integer current_temperature
+		dp 103 boolean temperature_unit {
+			map { raw false value "F" }
+			map { raw true value "C" }
+		}
+		dp 105 string work_mode
+		dp 106 integer temperature {
+			range 18 45
+			map { constraint temperature_unit
+				condition { raw false range 60 115 }
+			}
+		}
+		dp 107 integer min_temperature
+		dp 108 integer max_temperature
+		dp 117 boolean preset_mode {
+			map { raw false value "quiet" }
+			map { raw true value "smart" }
+		}
+	}
+	entity sensor {
+		name "Power level"
+		category diagnostic
+		icon "mdi:signal"
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 115 bitfield sensor {
+			map { raw 4 value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 103 boolean option {
+			map { raw false value "fahrenheit" }
+			map { raw true value "celsius" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 116 bitfield sensor {
+			map { raw 0 value true constraint fault_code
+				condition { raw [0 4] value false }
+			}
+			map { value true }
+		}
+		dp 115 bitfield fault_code
+		dp 116 bitfield fault_code_2
+	}
+}

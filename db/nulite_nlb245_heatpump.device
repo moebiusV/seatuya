@@ -1,0 +1,81 @@
+# nulite_nlb245_heatpump: seatuya-device(5)
+model nulite_nlb245_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9abe961aadd72c44373b4e9feaa9a618c3bfe252504d5e9f033f763e51454161"
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" available air_only }
+			map { raw true constraint mode
+				condition { raw "Heat" value "heat" available air_only }
+				condition { raw "Cool" value "cool" available air_only }
+				condition { raw "HotWater" value "off" available dhw }
+				condition { raw "Heat_HotWater" value "heat" available dhw }
+				condition { raw "Cool_HotWater" value "cool" available dhw }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 8 60
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 4 string dhw {
+			map { value false
+				condition { raw ["HotWater" "Heat_HotWater" "Cool_HotWater"] value true }
+			}
+		}
+		dp 4 string air_only {
+			map { value true
+				condition { raw ["HotWater" "Heat_HotWater" "Cool_HotWater"] value false }
+			}
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" available dhw_only }
+			map { raw true constraint mode
+				condition { raw "Heat" value "off" available air_heat }
+				condition { raw "Cool" value "off" available air_cool }
+				condition { raw "HotWater" value "heat_pump" available dhw_only }
+				condition { raw "Heat_HotWater" value "heat_pump" available air_heat }
+				condition { raw "Cool_HotWater" value "heat_pump" available air_cool }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 4 string dhw_only {
+			hidden
+			map { raw "HotWater" value true }
+			map { value false }
+		}
+		dp 4 string air_heat {
+			hidden
+			map { raw "Heat" value true }
+			map { raw "Heat_HotWater" value true }
+			map { value false }
+		}
+		dp 4 string air_cool {
+			hidden
+			map { raw "Cool" value true }
+			map { raw "Cool_HotWater" value true }
+			map { value false }
+		}
+		dp 101 integer temperature {
+			unit C
+			range 20 50
+		}
+	}
+}

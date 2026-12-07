@@ -1,0 +1,110 @@
+# fisher_water_heatpump: seatuya-device(5)
+model fisher_water_heatpump {
+	name "Radiator heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c7a56576bb6e86a216bed12dd9474c6c66153ef69d81c61a504a00cb505fb1aa"
+	product "3gabjnrhtblg3ub6" {
+		manufacturer Fisher
+		model e-HeatR
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" hidden }
+			map { raw true constraint mode
+				condition { raw "cool" value "cool" hidden }
+				condition { raw "heat" value "heat" hidden }
+				condition { raw "DHW" value "off" }
+				condition { raw "COOLDHW" value "cool" }
+				condition { raw "HEATDHW" value "heat" }
+			}
+		}
+		dp 2 string mode
+		dp 9 integer temperature {
+			unit C
+			range 5 65
+		}
+		dp 10 integer current_temperature
+		dp 26 integer temp_current_f
+	}
+	entity water_heater {
+		dp 7 boolean operation_mode {
+			map { raw true value "electric" }
+			map { raw false value "heatpump" }
+		}
+		dp 104 integer temperature {
+			unit C
+			range 40 60
+		}
+		dp 107 integer current_temperature
+		dp 16 string schedule {
+			optional
+		}
+		dp 102 boolean away_mode
+		dp 108 integer power_level
+		dp 109 integer pump_speed
+	}
+	entity switch {
+		name Power
+		category config
+		icon "mdi:heat-pump"
+		dp 1 boolean switch
+	}
+	entity select {
+		name "Combined mode"
+		category config
+		icon "mdi:heat-pump"
+		dp 2 string option {
+			map { raw "cool" value "Cooling only" }
+			map { raw "heat" value "Heating only" }
+			map { raw "DHW" value "Hot water only" }
+			map { raw "COOLDHW" value "Hot water + cooling" }
+			map { raw "HEATDHW" value "Hot water + heating" }
+		}
+	}
+	entity switch {
+		name Disinfection
+		category config
+		dp 4 boolean switch
+	}
+	entity switch {
+		name "Instant heating"
+		category config
+		icon "mdi:fire-circle"
+		dp 15 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		dp 105 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 106 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

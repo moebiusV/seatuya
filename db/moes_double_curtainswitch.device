@@ -1,0 +1,79 @@
+# moes_double_curtainswitch: seatuya-device(5)
+model moes_double_curtainswitch {
+	name "Double curtain switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ea60373723004f8ee497b63d64aa14e8855b499a05fd7ce16ce873b1265dac19"
+	product uri85umga4f86p2j {
+		manufacturer Moes
+		model WS-USR-2C
+	}
+	entity cover {
+		name "Curtain 1"
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			range 0 100
+		}
+		dp 2 integer current_position
+	}
+	entity cover {
+		name "Curtain 2"
+		class curtain
+		dp 4 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 integer position {
+			range 0 100
+		}
+		dp 5 integer current_position
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 10 integer value {
+			unit s
+			range 2 240
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 11 integer value {
+			unit s
+			range 2 240
+		}
+	}
+	entity select {
+		name "Direction 1"
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 8 string option {
+			map { raw "forward" value "forward" }
+			map { raw "back" value "back" }
+		}
+	}
+	entity select {
+		name "Direction 2"
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 9 string option {
+			map { raw "forward" value "forward" }
+			map { raw "back" value "back" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 7 boolean switch
+	}
+}

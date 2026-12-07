@@ -1,0 +1,119 @@
+# wilfa_moistc_humidifier: seatuya-device(5)
+model wilfa_moistc_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9494ef8b4e30d9dce4398a24f3e4da3cbe8489e38df5c79bf8549fca08dc113a"
+	product d6i3plbgjh3urikx {
+		manufacturer Wilfa
+		model "Moist C"
+		model-id HU-430CW
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch {
+			map { raw true icon "mdi:air-humidifier" }
+			map { raw false icon "mdi:air-humidifier-off" }
+		}
+		dp 13 integer humidity {
+			range 30 90
+			map { step 5 }
+		}
+		dp 14 integer current_humidity
+	}
+	entity switch {
+		name "Continuous Mode"
+		category config
+		icon "mdi:infinity"
+		dp 13 integer switch {
+			map { raw 95 value true }
+			map { raw 40 value false }
+		}
+	}
+	entity fan {
+		name "Mist Level"
+		dp 1 boolean switch
+		dp 23 string speed {
+			map { raw "level_1" value 30 }
+			map { raw "level_2" value 60 }
+			map { raw "level_3" value 100 }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 16 boolean switch
+	}
+	entity switch {
+		name Heat
+		category config
+		icon "mdi:fire"
+		dp 26 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 35 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			class measurement
+		}
+		dp 18 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 18 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

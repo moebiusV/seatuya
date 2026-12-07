@@ -1,0 +1,100 @@
+# homemedics_c500_airpurifier: seatuya-device(5)
+model homemedics_c500_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3912a5b0f9a89e860aac6a402a720286ecd90787f2c5daae47a90dcba8b64b4a"
+	product tpefq1aiaabes8mt {
+		manufacturer Homemedics
+		model C500
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+		}
+		dp 4 string speed {
+			map { raw "sleep" value 20 }
+			map { raw "low" value 40 }
+			map { raw "mid" value 60 }
+			map { raw "high" value 80 }
+			map { raw "max" value 100 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+		dp 16 integer days
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity light {
+		category config
+		translation display
+		dp 8 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 19 integer sensor {
+			unit min
+		}
+		dp 101 boolean available
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "great" value "good" }
+			map { raw "mild" value "moderate" }
+			map { raw "good" value "poor" }
+			map { raw "medium" value "severe" }
+		}
+	}
+	entity switch {
+		category config
+		translation timer
+		dp 101 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 102 integer minute {
+			optional
+			range 0 1439
+		}
+		dp 101 boolean available
+	}
+}

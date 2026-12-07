@@ -1,0 +1,375 @@
+# holman_wx1_taptimer: seatuya-device(5)
+model holman_wx1_taptimer {
+	name "Tap timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c6ce43ceca3c9a489b886489df227dd21d35804f9cd853048cf07515a09f66af"
+	legacy garza_irrigation_system
+	product zrsgzc8jktsricjj {
+		manufacturer Holman
+		model WX1
+	}
+	product ixckfr3zke5fgach {
+		manufacturer RainPoint
+		model TCS005FRF
+	}
+	product xnajzurgqo1ugohn {
+		manufacturer Garza
+		model ITV103W
+	}
+	entity valve {
+		name Manual
+		class water
+		dp 108 boolean valve {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 127 string version {
+			optional
+		}
+	}
+	entity sensor {
+		name "Soil temperature"
+		class temperature
+		hidden unavailable
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+		dp 115 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity sensor {
+		name "Soil moisture"
+		class moisture
+		hidden unavailable
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 102 integer available {
+			optional
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { raw -1 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Water flow"
+		class water
+		dp 103 integer sensor {
+			unit L
+			class total_increasing
+		}
+	}
+	entity sensor {
+		class battery
+		dp 105 integer sensor {
+			unit "%"
+			map { raw 0 value 10 }
+			map { raw 1 value 50 }
+			map { raw 2 value 100 }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 106 integer sensor {
+			map { raw 0 value "idle" }
+			map { raw 1 value "manual" }
+			map { raw 2 value "auto" }
+			map { raw 3 value "rain_delay" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 107 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 109 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		name "Start A encoded"
+		category diagnostic
+		dp 110 base64 sensor {
+			optional
+		}
+		dp 110 base64 days {
+			optional
+			mask FF000000
+		}
+		dp 110 base64 minutes_duration {
+			optional
+			mask FF00000000
+		}
+		dp 110 base64 hours_duration {
+			optional
+			mask FF0000000000
+		}
+		dp 110 base64 minutes_start {
+			optional
+			mask FF000000000000
+		}
+		dp 110 base64 hours_start {
+			optional
+			mask FF00000000000000
+		}
+	}
+	entity sensor {
+		name "Start B encoded"
+		category diagnostic
+		dp 111 string sensor {
+			optional
+		}
+		dp 111 base64 days {
+			optional
+			mask FF000000
+		}
+		dp 111 base64 minutes_duration {
+			optional
+			mask FF00000000
+		}
+		dp 111 base64 hours_duration {
+			optional
+			mask FF0000000000
+		}
+		dp 111 base64 minutes_start {
+			optional
+			mask FF000000000000
+		}
+		dp 111 base64 hours_start {
+			optional
+			mask FF00000000000000
+		}
+	}
+	entity sensor {
+		name "Start C encoded"
+		category diagnostic
+		dp 112 string sensor {
+			optional
+		}
+		dp 112 base64 days {
+			optional
+			mask FF000000
+		}
+		dp 112 base64 minutes_duration {
+			optional
+			mask FF00000000
+		}
+		dp 112 base64 hours_duration {
+			optional
+			mask FF0000000000
+		}
+		dp 112 base64 minutes_start {
+			optional
+			mask FF000000000000
+		}
+		dp 112 base64 hours_start {
+			optional
+			mask FF00000000000000
+		}
+	}
+	entity select {
+		name "Watering delay"
+		category config
+		translation timer
+		dp 113 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "24" value "24h" }
+			map { raw "48" value "48h" }
+			map { raw "72" value "72h" }
+		}
+	}
+	entity select {
+		category config
+		translation time_format
+		dp 114 string option {
+			optional
+			map { raw "12" value "12_hour" }
+			map { raw "24" value "24_hour" }
+		}
+	}
+	entity binary_sensor {
+		name "Soil sensor power OK"
+		category diagnostic
+		hidden unavailable
+		dp 117 boolean sensor {
+			optional
+		}
+		dp 115 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity select {
+		name Units
+		category config
+		dp 119 string option {
+			optional
+			map { raw "1" value "l/C" }
+			map { raw "2" value "gal/F" }
+		}
+	}
+	entity sensor {
+		name "Alarm status"
+		category diagnostic
+		dp 120 integer sensor
+	}
+	entity sensor {
+		name "Flow count encoded"
+		category diagnostic
+		dp 121 base64 sensor {
+			optional
+		}
+		dp 121 base64 "10_days" {
+			optional
+			mask FF
+		}
+		dp 121 base64 "10_days_256" {
+			optional
+			mask FF00
+		}
+		dp 121 base64 "9_days" {
+			optional
+			mask FF0000
+		}
+		dp 121 base64 "9_days_256" {
+			optional
+			mask FF000000
+		}
+		dp 121 base64 "8_days" {
+			optional
+			mask FF00000000
+		}
+		dp 121 base64 "8_days_256" {
+			optional
+			mask FF0000000000
+		}
+		dp 121 base64 "7_days" {
+			optional
+			mask FF000000000000
+		}
+		dp 121 base64 "7_days_256" {
+			optional
+			mask FF00000000000000
+		}
+		dp 121 base64 "6_days" {
+			optional
+			mask FF0000000000000000
+		}
+		dp 121 base64 "6_days_256" {
+			optional
+			mask FF000000000000000000
+		}
+		dp 121 base64 "5_days" {
+			optional
+			mask FF00000000000000000000
+		}
+		dp 121 base64 "5_days_256" {
+			optional
+			mask FF0000000000000000000000
+		}
+		dp 121 base64 "4_days" {
+			optional
+			mask FF000000000000000000000000
+		}
+		dp 121 base64 "4_days_256" {
+			optional
+			mask FF00000000000000000000000000
+		}
+		dp 121 base64 "3_days" {
+			optional
+			mask FF0000000000000000000000000000
+		}
+		dp 121 base64 "3_days_256" {
+			optional
+			mask FF000000000000000000000000000000
+		}
+		dp 121 base64 "2_days" {
+			optional
+			mask FF00000000000000000000000000000000
+		}
+		dp 121 base64 "2_days_256" {
+			optional
+			mask FF0000000000000000000000000000000000
+		}
+		dp 121 base64 "1_day" {
+			optional
+			mask FF000000000000000000000000000000000000
+		}
+		dp 121 base64 "1_day_256" {
+			optional
+			mask FF00000000000000000000000000000000000000
+		}
+	}
+	entity sensor {
+		name "Temperature count encoded"
+		category diagnostic
+		dp 122 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Moisture count encoded"
+		category diagnostic
+		dp 123 base64 sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Postponed due to rain"
+		category diagnostic
+		hidden unavailable
+		dp 125 boolean sensor {
+			optional
+		}
+		dp 116 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity sensor {
+		name "Next watering encoded"
+		category diagnostic
+		dp 128 base64 sensor {
+			optional
+		}
+		dp 128 base64 minute {
+			optional
+			mask FF
+		}
+		dp 128 base64 hour {
+			optional
+			mask FF00
+		}
+		dp 128 base64 day {
+			optional
+			mask FF0000
+		}
+		dp 128 base64 month {
+			optional
+			mask FF000000
+		}
+		dp 128 base64 year {
+			optional
+			mask FF00000000
+		}
+	}
+}

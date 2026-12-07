@@ -1,0 +1,172 @@
+# emmeti_zona_thermostat: seatuya-device(5)
+model emmeti_zona_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:92fe4534c864c49c21b256b41233d1c60485a6145b2c5d6b8d30ba392a4f3d17"
+	product snflej6i7rpqnmhv {
+		manufacturer Emmeti
+		model Zona
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "1" value "home" }
+			map { raw "2" value "away" }
+			map { raw "3" value "program" }
+			map { raw "4" value "manual" }
+		}
+		dp 105 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true value "heating" }
+		}
+		dp 107 string mcu_date
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity sensor {
+		name "Floor temperature"
+		class temperature
+		category diagnostic
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:home-thermometer"
+		dp 102 string option {
+			map { raw "0" value "Internal" }
+			map { raw "1" value "External" }
+			map { raw "2" value "Both" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 103 integer value {
+			unit C
+			range -9 9
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 104 integer value {
+			unit C
+			range 1 9
+		}
+	}
+	entity text {
+		name "Temporary program"
+		category config
+		hidden
+		icon "mdi:home-clock"
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Optimum startup"
+		category config
+		icon "mdi:progress-check"
+		dp 108 boolean switch
+	}
+	entity switch {
+		name Geofencing
+		category config
+		icon "mdi:map-marker-radius"
+		dp 109 boolean switch
+	}
+	entity switch {
+		name Boost
+		category config
+		icon "mdi:rocket-launch"
+		dp 110 boolean switch
+	}
+	entity number {
+		name "Boost time"
+		class duration
+		category config
+		icon "mdi:clock-end"
+		dp 111 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity number {
+		name "Boost temperature"
+		class temperature
+		category config
+		dp 112 integer value {
+			unit C
+			range 50 350
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name Holiday
+		category config
+		icon "mdi:beach"
+		dp 113 boolean switch
+	}
+	entity number {
+		name "Holiday length"
+		class duration
+		category config
+		icon "mdi:airplane-clock"
+		dp 114 integer value {
+			unit d
+			range 0 300
+		}
+	}
+	entity number {
+		name "Holiday temperature"
+		category config
+		icon "mdi:home-thermometer-outline"
+		dp 115 integer value {
+			unit C
+			range 50 350
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Program mode"
+		category config
+		icon "mdi:calendar-expand-horizontal"
+		dp 116 string option {
+			map { raw "0" value "7 days" }
+			map { raw "1" value "5+2 days" }
+			map { raw "2" value "6+1 days" }
+		}
+	}
+}

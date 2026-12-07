@@ -1,0 +1,175 @@
+# feyree_epro32a_evcharger: seatuya-device(5)
+model feyree_epro32a_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:249e1f69ce15392bd99e09799753295c1912c0068923ca61673834b80261cafd"
+	product jca7v0q3kx9afren {
+		manufacturer Feyree
+		model "EPro 32A Public"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 3 string sensor {
+			map { raw "charger_free" value "available" }
+			map { raw "charger_insert" value "plugged_in" }
+			map { raw "charger_free_fault" value "fault_unplugged" }
+			map { raw "charger_charging" value "charging" }
+			map { raw "charger_fault" value "fault" }
+			map { raw "charger_stop_wait" value "paused" }
+			map { raw "charger_start_wait" value "waiting" }
+		}
+		dp 23 string system_version
+		dp 101 string serial_number
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity number {
+		class current
+		category config
+		icon "mdi:ev-plug-type2"
+		dp 4 integer value {
+			unit A
+			range 6 32
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 9 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+		dp 10 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "ov_cr" }
+			map { raw 2 value "ov_vol" }
+			map { raw 4 value "undervoltage_alarm" }
+			map { raw 8 value "contactor_fault" }
+			map { raw 16 value "earth_fault" }
+			map { raw 32 value "cp_fault" }
+			map { raw 64 value "cir_short_fault" }
+			map { raw 128 value "self_test_alarm" }
+			map { raw 256 value "leakagecurr_alarm" }
+			map { raw 512 value "mcu_temp_over" }
+			map { raw 1024 value "plug_temp_over" }
+			map { raw 2048 value "relay_fault" }
+			map { raw 4096 value "mcu_temp_fault" }
+			map { raw 8192 value "plug_temp_fault" }
+			map { raw 16384 value "connector_temp_over" }
+			map { raw 32768 value "connector_temp_fault" }
+		}
+	}
+	entity select {
+		category config
+		translation charging_mode
+		dp 14 string option {
+			map { raw "charge_now" value "immediate" }
+			map { raw "charge_pct" value "charge_to_percent" }
+			map { raw "charge_energy" value "fixed_charge" }
+			map { raw "charge_schedule" value "scheduled_charge" }
+			map { raw "charge_delay" value "delayed_charge" }
+		}
+	}
+	entity switch {
+		icon "mdi:ev-station"
+		dp 18 boolean switch
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+			range -40 200
+		}
+	}
+	entity sensor {
+		name "Last charge"
+		class energy_storage
+		dp 25 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Live updates"
+		category config
+		icon "mdi:chart-bar"
+		dp 27 string switch {
+			map { raw "online" value true }
+			map { raw "offline" value false }
+			map { value false hidden }
+		}
+	}
+	entity text {
+		name "Charging config"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 102 base64 value {
+			optional
+		}
+	}
+}

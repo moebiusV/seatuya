@@ -1,0 +1,59 @@
+# nwt_wdh10en_dehumidifier: seatuya-device(5)
+model nwt_wdh10en_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:60818a50b7150600f3fbec4adfde045692144b41b816385e4052738517773f29"
+	product "7pfhrzcnbmc6clf8" {
+		manufacturer "New WideTech"
+		model WDH-10EN
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 30 90
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "dehumidify" value "normal" }
+			map { raw "sleep" value "sleep" }
+			map { raw "dry" value "laundry" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 4 string speed {
+			map { raw "low" value 50 }
+			map { raw "high" value 100 }
+		}
+		dp 8 boolean oscillate
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Temperature sensor" }
+			map { raw 2 value "Copper tube sensor" }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		translation defrost
+		dp 102 boolean sensor
+	}
+	entity binary_sensor {
+		name Filter
+		category diagnostic
+		dp 103 boolean sensor
+	}
+}

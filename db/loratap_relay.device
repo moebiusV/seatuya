@@ -1,0 +1,52 @@
+# loratap_relay: seatuya-device(5)
+model loratap_relay {
+	name "Relay switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:371b632b5226c1596fef29183ec7a6a0e241b3bb6179155d01ddc73040500888"
+	product owzofmjyg7foteb6 {
+		manufacturer Loratap
+		model RR500W
+	}
+	entity switch {
+		dp 1 boolean switch
+		dp 42 string cycle_time {
+			optional
+		}
+		dp 43 string random_time {
+			optional
+		}
+		dp 44 string inching {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 39 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 40 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+}

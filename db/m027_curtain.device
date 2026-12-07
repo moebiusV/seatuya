@@ -1,0 +1,69 @@
+# m027_curtain: seatuya-device(5)
+model m027_curtain {
+	name Curtain
+	origin tuya-local "2026.11.2"
+	checksum "sha256:18261381480f6568ce6696404311f3f4ff47fec2c46b85e3342947d0c7ed6615"
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			unit "%"
+			range 0 100
+		}
+		dp 3 integer current_position {
+			unit "%"
+			optional
+		}
+		dp 7 string action {
+			optional
+			no-persist
+			map { raw "opening" value "opening" constraint current_position
+				condition { raw 100 value "opened" }
+				condition { raw null value "opened" }
+			}
+			map { raw "closing" value "closing" constraint current_position
+				condition { raw 0 value "closed" }
+				condition { raw null value "closed" }
+			}
+		}
+		dp 101 boolean unknown_101
+	}
+	entity select {
+		category config
+		translation curtain_mode
+		dp 4 string option {
+			map { raw "morning" value "morning" }
+			map { raw "night" value "night" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 9 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		name "Travel time"
+		category diagnostic
+		icon "mdi:hourglass"
+		dp 10 integer sensor {
+			unit ms
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+}

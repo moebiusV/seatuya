@@ -1,0 +1,49 @@
+# yidi_fan_light_switch: seatuya-device(5)
+model yidi_fan_light_switch {
+	name "Wall switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6c99109a27f50bdac4e6f56cfe6cdcfae6cf134315d3761c1777cf730adccd04"
+	product "66urzkokqdufersv" {
+		manufacturer NHZS
+		model "Fan and light switch"
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 integer speed {
+			range 1 100
+		}
+	}
+	entity light {
+		hidden unavailable
+		dp 5 boolean switch {
+			optional
+		}
+		dp 5 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 2 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 11 string option {
+			optional
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 13 boolean switch
+	}
+}

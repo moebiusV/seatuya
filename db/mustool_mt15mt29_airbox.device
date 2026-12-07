@@ -1,0 +1,331 @@
+# mustool_mt15mt29_airbox: seatuya-device(5)
+model mustool_mt15mt29_airbox {
+	name "Air box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:24291887660ac536f6c902883b636b8026572f03be488dc23d4b75184ab8e23c"
+	product owmkja70doamcxkh {
+		manufacturer Mustool
+		model "MT15/MT29"
+	}
+	product tf5vafuyq3hiibs4 {
+		manufacturer Mustool
+		model MT13W
+	}
+	product reafe2yey3ww7el0 {
+		manufacturer Mustool
+		model MT13W
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 1 string sensor {
+			optional
+			map { raw "level_1" value "excellent" }
+			map { raw "level_2" value "good" }
+			map { raw "level_3" value "moderate" }
+			map { raw "level_4" value "poor" }
+			map { raw "level_5" value "severe" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 4 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		name Formaldehyde
+		class volatile_organic_compounds
+		dp 5 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 7 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm1
+		dp 8 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 9 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 22 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 23 boolean sensor
+	}
+	entity select {
+		name "Alarm volume"
+		category config
+		hidden unavailable
+		icon "mdi:alarm-multiple"
+		dp 28 string option {
+			optional
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "mute" value "mute" }
+		}
+		dp 28 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 101 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class carbon_monoxide
+		dp 102 integer sensor {
+			unit ppm
+			class measurement
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		hidden unavailable
+		dp 103 string brightness {
+			optional
+			map { raw "level_1" value 64 }
+			map { raw "level_2" value 128 }
+			map { raw "level_3" value 192 }
+			map { raw "level_4" value 255 }
+		}
+		dp 103 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "CO2 alarm threshold"
+		class carbon_dioxide
+		category config
+		dp 104 integer value {
+			unit ppm
+			optional
+			range 500 3000
+			map { step 100 }
+		}
+		dp 106 boolean available {
+			optional
+		}
+	}
+	entity number {
+		name "Sleep timer"
+		class duration
+		category config
+		icon "mdi:bed-clock"
+		dp 105 integer value {
+			unit min
+			optional
+			range 0 100
+		}
+	}
+	entity switch {
+		name "Enable alarms"
+		icon "mdi:bullhorn"
+		dp 106 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "PM 0.3"
+		dp 107 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 108 integer value {
+			unit min
+			optional
+			range 0 599
+		}
+	}
+	entity time {
+		name "Alarm 1"
+		category config
+		hidden unavailable
+		dp 109 integer minute {
+			optional
+			range 0 1440
+		}
+		dp 116 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		name "Alarm 2"
+		category config
+		hidden unavailable
+		dp 110 integer minute {
+			optional
+			range 0 1440
+		}
+		dp 117 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		name "Alarm 3"
+		category config
+		hidden unavailable
+		dp 111 integer minute {
+			optional
+			range 0 1440
+		}
+		dp 118 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 112 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "CO alarm threshold"
+		class carbon_monoxide
+		category config
+		dp 113 integer value {
+			unit ppm
+			optional
+			range 10 500
+			map { step 10 }
+		}
+		dp 106 boolean available {
+			optional
+		}
+	}
+	entity number {
+		name "PM2.5 alarm threshold"
+		class pm25
+		category config
+		dp 114 integer value {
+			unit ugm3
+			optional
+			range 50 300
+			map { step 10 }
+		}
+		dp 106 boolean available {
+			optional
+		}
+	}
+	entity number {
+		name "Formaldehyde alarm threshold"
+		category config
+		icon "mdi:alert"
+		dp 115 integer value {
+			unit ugm3
+			optional
+			range 8 199
+			map { scale 0.1 }
+		}
+		dp 106 boolean available {
+			optional
+		}
+	}
+	entity switch {
+		name "Alarm 1"
+		category config
+		hidden unavailable
+		icon "mdi:alarm"
+		dp 116 boolean switch {
+			optional
+		}
+		dp 116 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Alarm 2"
+		category config
+		hidden unavailable
+		icon "mdi:alarm"
+		dp 117 boolean switch {
+			optional
+		}
+		dp 117 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Alarm 3"
+		category config
+		hidden unavailable
+		icon "mdi:alarm"
+		dp 118 boolean switch {
+			optional
+		}
+		dp 118 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

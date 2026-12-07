@@ -1,0 +1,258 @@
+# zemismart_dpwbs01_sprinklercontroller: seatuya-device(5)
+model zemismart_dpwbs01_sprinklercontroller {
+	name "Sprinkler controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0f25e2f7a9f933d44d23b2e44a1a8a054c84a59188083879c47e427430b1f0b6"
+	product e1epsoiywcirul2u {
+		manufacturer Zemismart
+		model DP-WBS01
+	}
+	entity valve {
+		name Main
+		class water
+		dp 40 string valve {
+			optional
+			map { raw "on" value true }
+			map { raw "off" value false }
+			map { raw null value false }
+		}
+		dp 38 string schedule
+	}
+	entity valve {
+		name "Sprinkler 1"
+		class water
+		dp 1 boolean valve
+	}
+	entity valve {
+		name "Sprinkler 2"
+		class water
+		dp 2 boolean valve
+	}
+	entity valve {
+		name "Sprinkler 3"
+		class water
+		dp 3 boolean valve
+	}
+	entity valve {
+		name "Sprinkler 4"
+		class water
+		dp 4 boolean valve
+	}
+	entity valve {
+		name "Sprinkler 5"
+		class water
+		dp 5 boolean valve
+	}
+	entity valve {
+		name "Sprinkler 6"
+		class water
+		dp 6 boolean valve
+	}
+	entity valve {
+		name "Sprinkler 7"
+		class water
+		dp 7 boolean valve
+	}
+	entity valve {
+		name "Sprinkler 8"
+		class water
+		dp 8 boolean valve
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 13 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 14 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 15 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 16 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "5"
+		dp 17 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "6"
+		dp 18 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "7"
+		dp 19 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "8"
+		dp 20 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		name "Time used 1"
+		class duration
+		category diagnostic
+		dp 25 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Time used 2"
+		class duration
+		category diagnostic
+		dp 26 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Time used 3"
+		class duration
+		category diagnostic
+		dp 27 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Time used 4"
+		class duration
+		category diagnostic
+		dp 28 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Time used 5"
+		class duration
+		category diagnostic
+		dp 29 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Time used 6"
+		class duration
+		category diagnostic
+		dp 30 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Time used 7"
+		class duration
+		category diagnostic
+		dp 31 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Time used 8"
+		class duration
+		category diagnostic
+		dp 32 integer sensor {
+			unit s
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 37 string option {
+			map { raw "24h" value "24h" }
+			map { raw "48h" value "48h" }
+			map { raw "72h" value "72h" }
+			map { raw "cancel" value "cancel" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		icon "mdi:sprinkler"
+		dp 39 string sensor {
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+			map { raw "idle" value "idle" }
+		}
+	}
+	entity sensor {
+		name "Smart weather"
+		class enum
+		category diagnostic
+		dp 41 string sensor {
+			optional
+			map { raw "sunny" value "sunny" icon "mdi:weather-sunny" }
+			map { raw "cloudy" value "cloudy" icon "mdi:weather-cloudy" }
+			map { raw "rainy" value "rainy" icon "mdi:weather-rainy" }
+			map { raw "snowy" value "snowy" icon "mdi:weather-snowy" }
+			map { raw null value "unavailable" icon "mdi:weather-sunny-off" }
+		}
+	}
+	entity switch {
+		name Weather
+		category config
+		dp 42 boolean switch {
+			map { raw true icon "mdi:weather-sunny" }
+			map { raw false icon "mdi:weather-sunny-off" }
+		}
+	}
+	entity switch {
+		name Skip
+		category config
+		dp 43 boolean switch {
+			optional
+			map { raw true icon "mdi:debug-step-over" }
+			map { raw false icon "mdi:play" }
+			map { raw false hidden icon "mdi:play" }
+		}
+	}
+	entity select {
+		name "Irrigation mode"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 44 string option {
+			optional
+			map { raw "order" value "Sequential" }
+			map { raw "together" value "Together" }
+			map { raw null value "Sequential" hidden }
+		}
+		dp 45 string schedule {
+			optional
+		}
+		dp 46 string timing
+	}
+}

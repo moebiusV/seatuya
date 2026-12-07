@@ -1,0 +1,439 @@
+# mppt_4048_solarcharger: seatuya-device(5)
+model mppt_4048_solarcharger {
+	name "Solar charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:aef1e2897e1eb80dd3bd92347dbae26231fa5d9b62901a3c66dc4711c816ccbd"
+	product vf7vdxbt6zd5xyuz {
+		manufacturer Demuda
+		model "LM 4048/6048"
+	}
+	product "5idear0gjcqrbvno" {
+		model HM-6069
+	}
+	entity sensor {
+		class energy
+		dp 103 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+		dp 102 integer daily {
+			map { scale 100 }
+		}
+		dp 118 string model
+		dp 119 string mac_address
+	}
+	entity switch {
+		hidden
+		dp 6 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name USB
+		hidden
+		dp 17 boolean switch {
+			optional
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		dp 14 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 16 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name Refresh
+		dp 120 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Save value"
+		category config
+		dp 109 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Read value"
+		category config
+		dp 107 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name Load
+		category config
+		hidden
+		dp 15 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		class voltage
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over voltage"
+		dp 11 integer value {
+			unit V
+			optional
+			range 0 9999
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class voltage
+		category config
+		translation sensor_threshold
+		placeholder sensor "Under voltage"
+		dp 12 integer value {
+			unit V
+			optional
+			range 0 9999
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Recovery voltage"
+		class voltage
+		category config
+		dp 110 integer value {
+			unit V
+			optional
+			range 0 9999
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Charging method"
+		category config
+		hidden
+		dp 1 string option {
+			optional
+			map { raw "mode_1" value "mode 1" }
+			map { raw "mode_2" value "mode 2" }
+			map { raw "mode_3" value "mode 3" }
+		}
+	}
+	entity number {
+		name "Load voltage"
+		class voltage
+		category config
+		hidden
+		dp 3 integer value {
+			unit V
+			optional
+			range 0 9999
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Load power"
+		class power
+		category config
+		hidden
+		dp 5 integer value {
+			unit W
+			optional
+			range 0 10000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Load mode"
+		category config
+		hidden
+		dp 8 string value {
+			optional
+			range 1 9999
+		}
+	}
+	entity select {
+		name "Battery voltage"
+		category config
+		dp 111 string option {
+			optional
+			map { raw "12V" value "12V-14.8V" }
+			map { raw "24V" value "24V-29.6V" }
+			map { raw "36V" value "36V-44.4V" }
+			map { raw "48V" value "48V-59.2" }
+			map { raw "auto" value "auto" }
+			map { raw "USER" value "User Custom" }
+		}
+	}
+	entity select {
+		name "Battery type"
+		category config
+		dp 112 string option {
+			optional
+			map { raw "USE" value "Custom" }
+			map { raw "FLD" value "Flooded" }
+			map { raw "GEL" value "Gelled electrolyte" }
+			map { raw "SLD" value "Sealed" }
+			map { raw "Li" value "Lithium" }
+		}
+	}
+	entity number {
+		name "Load time"
+		class duration
+		category config
+		mode box
+		dp 113 integer value {
+			unit h
+			optional
+			range 0 24
+		}
+	}
+	entity number {
+		name "Charging power"
+		class battery
+		category config
+		mode box
+		dp 114 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+	entity number {
+		name "Over-current protection"
+		class current
+		category config
+		hidden
+		dp 13 integer value {
+			unit A
+			optional
+			range 1 999
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Battery power"
+		class power
+		category diagnostic
+		dp 101 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Photovoltaic voltage"
+		class voltage
+		category diagnostic
+		hidden
+		dp 2 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Load current 2"
+		class current
+		category diagnostic
+		hidden
+		dp 4 integer sensor {
+			unit A
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 7 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { raw 64 value false }
+			map { value true }
+		}
+		dp 7 bitfield fault_code
+		dp 7 bitfield description {
+			map { raw 0 value "No status" }
+			map { raw 1 value "Standby" }
+			map { raw 2 value "Bat_over-voltage" }
+			map { raw 4 value "Bat_under-voltage" }
+			map { raw 8 value "Pv_over-voltage" }
+			map { raw 16 value "Load_short-circuit" }
+			map { raw 32 value "Load_over-voltage" }
+			map { raw 64 value "Charging" }
+			map { raw 128 value "Discharging" }
+		}
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		hidden
+		dp 9 string sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Total energy"
+		class energy
+		category diagnostic
+		hidden
+		dp 10 string sensor {
+			unit kWh
+			class total
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "PV voltage"
+		class voltage
+		category diagnostic
+		dp 104 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF00000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "PV current"
+		class current
+		category diagnostic
+		dp 104 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "PV power"
+		class power
+		category diagnostic
+		dp 104 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "00000000FFFF"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Battery voltage"
+		class voltage
+		category diagnostic
+		dp 105 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF00000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Battery current"
+		class current
+		category diagnostic
+		dp 105 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 105 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask "00000000FFFF"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Load voltage"
+		class voltage
+		category diagnostic
+		dp 106 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF00000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Load current"
+		class current
+		category diagnostic
+		dp 106 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Load power"
+		class power
+		category diagnostic
+		dp 106 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "00000000FFFF"
+			map { scale 10 }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		hidden unavailable
+		dp 116 boolean switch {
+			optional
+		}
+		dp 116 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Balance voltage"
+		class voltage
+		category config
+		hidden unavailable
+		dp 117 integer value {
+			unit V
+			optional
+			range 0 9999
+			map { scale 10 }
+		}
+		dp 117 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

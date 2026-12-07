@@ -1,0 +1,27 @@
+# inkbird_pth9cw_airquality: seatuya-device(5)
+model inkbird_pth9cw_airquality {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f126c23e895b541909c1d81a8f0b250146dbf22dd626e7b20daebf2afd96ed53"
+	entity sensor {
+		class carbon_dioxide
+		dp 2 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 18 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 19 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+}

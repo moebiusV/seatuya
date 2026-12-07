@@ -1,0 +1,149 @@
+# kw02_video_doorbell: seatuya-device(5)
+model kw02_video_doorbell {
+	name "Video doorbell"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2c7987ceabdea5ac56492d56d6147c8c539db8d846509a61b97e1f317fadc815"
+	product "0ukszkfaejkqpz9o" {
+		model KW02
+	}
+	entity button {
+		name Door
+		icon "mdi:gate"
+		dp 148 boolean button {
+			optional
+		}
+	}
+	entity siren {
+		name Doorbell
+		dp 156 string tone {
+			optional
+			map { raw "1" value "Tone 1" }
+			map { raw "2" value "Tone 2" }
+			map { raw "3" value "Tone 3" }
+			map { raw "4" value "Tone 4" }
+		}
+		dp 157 integer volume_level {
+			optional
+			range 0 10
+			map { scale 10 }
+		}
+		dp 166 integer duration {
+			optional
+			range 5 60
+		}
+		dp 186 string alarm_report {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity button {
+		name "SD format"
+		category config
+		icon "mdi:sd"
+		dp 111 boolean button {
+			optional
+		}
+		dp 109 string capacity {
+			optional
+		}
+		dp 110 integer sd_status {
+			optional
+		}
+		dp 117 integer formatting_status {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity event {
+		name "Door image"
+		class doorbell
+		dp 154 base64 event {
+			optional
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 154 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "event_motion, event_door_image, switch_motion_detection"
+		dp 115 base64 motion_detected {
+			optional
+		}
+		dp 134 boolean motion_enable {
+			optional
+		}
+		dp 154 base64 snapshot {
+			optional
+			map { raw null redirect motion_detected }
+		}
+	}
+	entity event {
+		class doorbell
+		dp 136 string event {
+			optional
+			map { raw "" value null }
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 136 string raw_event {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 160 integer value {
+			unit "%"
+			optional
+			range 1 10
+			map { scale 0.1 }
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 162 boolean button {
+			optional
+		}
+	}
+}

@@ -1,0 +1,82 @@
+# zym201_presence_sensor: seatuya-device(5)
+model zym201_presence_sensor {
+	name "mmWave presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:06bf5d787b8066c8983f7b101bc6c7ca7ee50eebf087eae906999564c86e7d3e"
+	product n3bow00a2vpwgtvx {
+		model ZY-M201-WIFI24G
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 101 string sensor {
+			map { raw "exist" value true }
+			map { raw "nobody" value false }
+		}
+	}
+	entity sensor {
+		name "Presence state"
+		class enum
+		icon "mdi:cursor-move"
+		dp 1 string sensor {
+			map { raw "none" value "None" icon "mdi:motion-sensor-off" }
+			map { raw "presence" value "Still" icon "mdi:human-handsdown" }
+			map { raw "move" value "Moving" icon "mdi:walk" }
+		}
+	}
+	entity number {
+		name Sensitivity
+		category config
+		icon "mdi:human-greeting-proximity"
+		dp 2 integer value {
+			optional
+			range 1 10
+		}
+	}
+	entity number {
+		name "Maximum detection distance"
+		category config
+		icon "mdi:arrow-collapse-right"
+		dp 4 integer value {
+			unit m
+			range 150 550
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Target distance"
+		class distance
+		icon "mdi:tape-measure"
+		dp 9 integer sensor {
+			unit m
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Fading time"
+		class duration
+		category config
+		icon "mdi:timer-sand-complete"
+		dp 102 integer value {
+			unit s
+			range 5 1500
+			map { scale 10 step 5 }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 104 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity number {
+		name "Static sensitivity"
+		category config
+		icon "mdi:human-greeting-proximity"
+		dp 111 integer value {
+			optional
+			range 1 10
+		}
+	}
+}

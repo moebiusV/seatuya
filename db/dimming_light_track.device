@@ -1,0 +1,23 @@
+# dimming_light_track: seatuya-device(5)
+model dimming_light_track {
+	name "Dimming CCT light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2c40afec58c818e71423b6240e94ffeff99dc11cfeed105cc6afd7035f5aceb6"
+	product fkxcslivaluonzdp {
+		manufacturer LightStar
+		model "Track light"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 5 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 3000 6000 }
+		}
+		dp 106 string identity {
+			optional
+		}
+	}
+}

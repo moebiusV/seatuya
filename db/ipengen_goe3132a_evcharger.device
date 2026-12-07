@@ -1,0 +1,394 @@
+# ipengen_goe3132a_evcharger: seatuya-device(5)
+model ipengen_goe3132a_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:02042f33012bebbb1c5b31a89750b93d633e34fd83b1b4866cac240f829b1841"
+	product cyoerhaalrfq5zds {
+		manufacturer Ipengen
+		model GO-E31-32A
+	}
+	entity sensor {
+		class energy
+		dp 17 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+		dp 1 integer total_forward_energy {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Charging current"
+		class current
+		dp 4 integer value {
+			unit A
+			optional
+			range 8 32
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 6 base64 phase_data {
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+		dp 109 integer sensor {
+			unit V
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 6 base64 phase_data {
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+		dp 103 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		dp 7 base64 phase_data {
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 7 base64 phase_data {
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "C"
+		dp 8 base64 phase_data {
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+		dp 105 integer sensor {
+			unit V
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "C"
+		dp 8 base64 phase_data {
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+		dp 107 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 108 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+		dp 9 integer std {
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		icon "mdi:ev-plug-ccs2"
+		dp 13 string control_status {
+			optional
+			map { raw "controlpi_12v" value "available" }
+			map { raw "controlpi_12v_pwm" value "monitor" }
+			map { raw "controlpi_9v" value "starting" }
+			map { raw "controlpi_9v_pwm" value "plugged_in" }
+			map { raw "controlpi_6v" value "waiting" }
+			map { raw "controlpi_6v_pwm" value "charging" }
+			map { raw "controlpi_error" value "fault" }
+		}
+		dp 3 string sensor {
+			optional
+			map { raw "0" value "available" }
+			map { raw "1" value "waiting_for_authorization" }
+			map { raw "2" value "plugged_in" }
+			map { raw "3" value "unknown_3" }
+			map { raw "4" value "charging" }
+			map { raw "5" value "charged" }
+			map { raw "6" value "scheduled" }
+			map { raw "7" value "unknown_7" }
+			map { raw "8" value "unknown_8" }
+		}
+		dp 118 string status {
+			optional
+		}
+	}
+	entity number {
+		name "Fixed charge"
+		class energy_storage
+		category config
+		hidden
+		dp 17 integer value {
+			unit kWh
+			optional
+			range 0 2000000
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		icon "mdi:ev-station"
+		dp 18 boolean switch {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 19 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Last charge"
+		category diagnostic
+		icon "mdi:car-electric"
+		dp 25 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Delayed charge"
+		class duration
+		category config
+		translation timer
+		dp 28 integer value {
+			unit h
+			optional
+			range 0 15
+		}
+	}
+	entity text {
+		name "Preset settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name Preset
+		category config
+		icon "mdi:ev-station"
+		dp 101 string option {
+			optional
+			map { raw "mode_1" value "Mode 1" }
+			map { raw "mode_2" value "Mode 2" }
+			map { raw "mode_3" value "Mode 3" }
+			map { raw "mode_4" value "Mode 4" }
+			map { raw "mode_5" value "Mode 5" }
+			map { raw "mode_6" value "Mode 6" }
+			map { raw "mode_7" value "Mode 7" }
+			map { raw "mode_8" value "Mode 8" }
+		}
+	}
+	entity sensor {
+		name Runtime
+		class duration
+		category diagnostic
+		dp 110 integer sensor {
+			unit s
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		name "Charging duration"
+		class duration
+		category config
+		dp 111 integer value {
+			unit h
+			optional
+			range 0 12
+		}
+	}
+	entity number {
+		name "Connection duration"
+		class duration
+		category config
+		dp 112 integer value {
+			unit h
+			optional
+			range 0 15
+		}
+	}
+	entity text {
+		name "Timer synchronization"
+		category config
+		hidden
+		icon "mdi:wrench-clock"
+		dp 113 string value {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 114 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity number {
+		name "Ready time"
+		class duration
+		category config
+		dp 115 integer value {
+			unit min
+			optional
+			range 0 9999
+		}
+	}
+	entity switch {
+		name Charge
+		category config
+		dp 116 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity number {
+		name Appointment
+		class duration
+		category config
+		dp 117 integer value {
+			unit h
+			optional
+			range 0 15
+		}
+	}
+	entity switch {
+		name "Swipe enable"
+		category config
+		dp 119 boolean switch {
+			optional
+		}
+	}
+}

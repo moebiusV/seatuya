@@ -1,0 +1,99 @@
+# haoqi_hq001_humidifier: seatuya-device(5)
+model haoqi_hq001_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:41b753e22fcc1e72b5aacec574fd3c423aaee6ad1411f60e873e6d9b215dfdc1"
+	product hmxaecm1akdukotj {
+		manufacturer Haoqi
+		model "HQ 001"
+	}
+	entity humidifier {
+		class humidifier
+		translation extended
+		dp 2 boolean switch
+		dp 13 integer humidity {
+			range 45 95
+			map { step 5 }
+		}
+		dp 14 integer current_humidity
+		dp 101 boolean mode {
+			map { raw false value "normal" }
+			map { raw true value "continuous" }
+		}
+	}
+	entity light {
+		category config
+		translation ambient_light
+		dp 5 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 16 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity fan {
+		dp 2 boolean switch
+		dp 23 string speed {
+			map { raw "level_1" value 25 }
+			map { raw "level_2" value 50 }
+			map { raw "level_3" value 75 }
+			map { raw "level_4" value 100 }
+		}
+	}
+}

@@ -1,0 +1,99 @@
+# adpow_gob6pro_evcharger: seatuya-device(5)
+model adpow_gob6pro_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f15e12d19c5a6241289c9ca0f31ac28591672be73179bd8f1be3c1860cfe9863"
+	product lvoduiglznasnnsr {
+		manufacturer ADPOW
+		model "GO-B6 Pro 32A"
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Charge current"
+		class current
+		category config
+		dp 4 integer value {
+			unit A
+			range 13 32
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 9 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Connection state"
+		class enum
+		category diagnostic
+		translation status
+		icon "mdi:ev-plug-type2"
+		dp 13 string sensor {
+			optional
+			map { raw "controlpi_12v" value "standby" }
+			map { raw "controlpi_12v_pwm" value "Communication initialising" }
+			map { raw "controlpi_9v" value "Vehicle detected" }
+			map { raw "controlpi_9v_pwm" value "Vehicle connected" }
+			map { raw "controlpi_6v" value "Ready to charge" }
+			map { raw "controlpi_6v_pwm" value "charging" }
+			map { raw "controlpi_error" value "fault" }
+		}
+		dp 3 string unknown_3
+		dp 10 integer unknown_10
+		dp 103 integer unknown_103
+		dp 104 integer unknown_104
+		dp 105 integer unknown_105
+		dp 106 integer unknown_106
+		dp 107 integer unknown_107
+		dp 108 integer unknown_108
+		dp 109 integer unknown_109
+		dp 112 integer unknown_112
+		dp 114 integer unknown_114
+		dp 117 integer unknown_117
+	}
+	entity number {
+		name "Charge energy"
+		class energy_storage
+		category config
+		dp 17 integer value {
+			unit kWh
+			range 0 2000000
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		icon "mdi:power"
+		dp 18 boolean switch
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Last charge"
+		category diagnostic
+		dp 25 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+}

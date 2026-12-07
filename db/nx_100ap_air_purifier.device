@@ -1,0 +1,88 @@
+# nx_100ap_air_purifier: seatuya-device(5)
+model nx_100ap_air_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:095e9fce7486b0b71220a08c30b8bd456a761f8f67978c0e78dd64f0c8e4bf8e"
+	product xhrfqobcbyk2br0z {
+		model "NX-100AP Rapid"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "Sleep" value "sleep" }
+			map { raw "M" value "manual" }
+			map { raw "H" value "strong" }
+			map { raw "Auto" value "auto" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 19 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "good" value "good" }
+			map { raw "medium" value "poor" }
+			map { raw "severe" value "severe" }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "Cancel" value "cancel" }
+			map { raw "2H" value "2h" }
+			map { raw "4H" value "4h" }
+			map { raw "6H" value "6h" }
+			map { raw "8H" value "8h" }
+			map { raw "10H" value "10h" }
+			map { raw "12H" value "12h" }
+			map { raw "24H" value "24h" }
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

@@ -1,0 +1,84 @@
+# euroster4040_thermostat: seatuya-device(5)
+model euroster4040_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:07b258402ae35c7f11e63d807fc172dfb71097e45388aaaacbfd5946863dada8"
+	product f8oamfazwp5wo8go {
+		manufacturer Euroster
+		model "4040 Smart"
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_cool" }
+		}
+		dp 103 base64 temperature {
+			unit C
+			optional
+			range 5 35
+			mask "0000000000000000FF000000000000000000"
+		}
+		dp 103 base64 current_temperature {
+			optional
+			mask "00000000000000000000FF00000000000000"
+		}
+		dp 103 base64 current_temperature_decimal {
+			optional
+			mask "0000000000000000000000FF000000000000"
+			map { scale 10 }
+		}
+		dp 103 base64 hvac_action {
+			optional
+			mask "0F0000000000000000000000000000000000"
+			map { raw 1 value "preheating" }
+			map { raw 5 value "heating" }
+			map { value "idle" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 17 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Set temperature decimal"
+		category diagnostic
+		hidden
+		dp 103 base64 value {
+			optional
+			mask "000000000000000000FF0000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 103 base64 sensor {
+			optional
+			mask "0F0000000000000000000000000000000000"
+			map { raw 7 value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Update sensors"
+		category config
+		icon "mdi:refresh"
+		dp 101 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Fetch schedule"
+		category config
+		hidden
+		icon "mdi:calendar-sync"
+		dp 102 boolean button {
+			optional
+		}
+	}
+}

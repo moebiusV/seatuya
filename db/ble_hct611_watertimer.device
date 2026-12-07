@@ -1,0 +1,91 @@
+# ble_hct611_watertimer: seatuya-device(5)
+model ble_hct611_watertimer {
+	name "Water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9953a0fc5bcbbcda9f20c20741f30c5478d12911477c795617ad3e6c6bf5990c"
+	product tqzkwarw {
+		model HCT-611
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+		dp 12 string state {
+			optional
+		}
+		dp 110 boolean switch_record
+		dp 101 base64 program_1 {
+			optional
+		}
+		dp 102 base64 program_2 {
+			optional
+		}
+		dp 103 base64 program_3 {
+			optional
+		}
+		dp 104 base64 program_4 {
+			optional
+		}
+		dp 105 base64 program_5 {
+			optional
+		}
+		dp 106 base64 program_6 {
+			optional
+		}
+		dp 107 base64 program_7 {
+			optional
+		}
+		dp 108 base64 program_8 {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 7 integer sensor {
+			unit "%"
+			map { scale 0.05 }
+		}
+		dp 8 string state
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 10 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "24h" }
+			map { raw "48h" value "48h" }
+			map { raw "72h" value "72h" }
+			map { raw null value "not set" hidden }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 11 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity select {
+		name "Smart weather"
+		category config
+		icon "mdi:sun-wireless"
+		dp 13 string option {
+			map { raw "sunny" value "sunny" }
+			map { raw "clear" value "clear-night" }
+			map { raw "cloud" value "partlycloudy" }
+			map { raw "cloudy" value "cloudy" }
+			map { raw "rainy" value "rainy" }
+			map { raw "snow" value "snowy" }
+			map { raw "fog" value "fog" }
+		}
+	}
+	entity switch {
+		name "Smart weather switch"
+		category config
+		icon "mdi:weather-partly-cloudy"
+		dp 14 boolean switch
+	}
+}

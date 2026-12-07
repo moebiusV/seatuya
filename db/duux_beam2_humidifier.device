@@ -1,0 +1,99 @@
+# duux_beam2_humidifier: seatuya-device(5)
+model duux_beam2_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0ac971c7bb00b84c98bf6760cc60f883d07f924ee8248fe00393d59773e15ad1"
+	product wksnqcoh6yzpoam9 {
+		manufacturer Duux
+		model "Beam 2"
+	}
+	entity humidifier {
+		class humidifier
+		translation extended
+		dp 1 boolean switch
+		dp 15 integer humidity {
+			optional
+			range 40 90
+			map { step 5 }
+		}
+		dp 16 integer current_humidity
+		dp 12 string mode {
+			optional
+			map { raw "auto" value "auto" }
+			map { raw "general" value "continuous" }
+		}
+	}
+	entity fan {
+		icon "mdi:spray"
+		dp 1 boolean switch
+		dp 2 string speed {
+			optional
+			map { raw "large" value 33 }
+			map { raw "middle" value 50 }
+			map { raw "small" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation nightlight
+		dp 5 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 14 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 3 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 21 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		dp 10 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code {
+			optional
+		}
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 9 bitfield sensor {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+}

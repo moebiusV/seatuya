@@ -1,0 +1,19 @@
+# nwt_7speed_fan: seatuya-device(5)
+model nwt_7speed_fan {
+	name "Pedestal 7 speed fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:83f54f91b6cb5b6df8952a98d3409181fb1c882f0d9b9041fc92406b7cd4fee2"
+	product qdxgvuj2ncbx5aha {
+		manufacturer "NEW WIDETECH"
+		model WPF-16SW5
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 integer speed {
+			range 1 7
+		}
+	}
+	entity light {
+		dp 15 boolean switch
+	}
+}

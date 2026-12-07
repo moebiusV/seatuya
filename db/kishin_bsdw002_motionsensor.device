@@ -1,0 +1,27 @@
+# kishin_bsdw002_motionsensor: seatuya-device(5)
+model kishin_bsdw002_motionsensor {
+	name "Motion sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dda4b5a54fc13a6702d7e79d904b89253864a9197a04579dd425b14099808778"
+	product "7i8vqgkql9wjn9gj" {
+		manufacturer Kishin
+		model BS-DW002
+	}
+	entity binary_sensor {
+		class motion
+		category diagnostic
+		dp 1 string sensor {
+			map { raw "pir" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 3 string sensor {
+			unit "%"
+			map { raw "low" value 20 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 80 }
+		}
+	}
+}

@@ -1,0 +1,43 @@
+# graywind_shades: seatuya-device(5)
+model graywind_shades {
+	name "Window shade"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c2aea79c37c0801ea15b14e30b866db6f0de231392e3fb040513245f7c60e1b1"
+	product hldq12vsaqalcfer {
+		manufacturer Graywind
+		model "Hardwired blackout"
+	}
+	entity cover {
+		class shade
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			range 0 100
+		}
+	}
+	entity select {
+		name "Motor direction"
+		category config
+		icon "mdi:sign-direction"
+		dp 5 string option {
+			map { raw "forward" value "Forward" }
+			map { raw "back" value "Back" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+}

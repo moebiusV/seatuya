@@ -1,0 +1,163 @@
+# modena_es15sky_waterheater: seatuya-device(5)
+model modena_es15sky_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dff60f926fa2bcf875e53b18a3fb91e819b95157cbca5e5e748f99ca4683ec8a"
+	product sbno8dlqbq1kjlku {
+		manufacturer Modena
+		model ES-15-SKY
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 103 integer temperature {
+			unit C
+			range 30 75
+		}
+		dp 108 integer current_temperature
+		dp 115 integer reserve1 {
+			optional
+		}
+		dp 116 integer reserve2 {
+			optional
+		}
+		dp 117 integer reserve3 {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 101 integer option {
+			map { raw 0 value "high" }
+			map { raw 1 value "medium" }
+			map { raw 2 value "low" }
+			map { raw 3 value "Mode 3" hidden }
+			map { raw 4 value "Mode 4" hidden }
+			map { raw 5 value "Mode 5" hidden }
+			map { raw 6 value "Mode 6" hidden }
+			map { raw 7 value "Mode 7" hidden }
+			map { raw 8 value "Mode 8" hidden }
+			map { raw 9 value "Mode 9" hidden }
+			map { raw 10 value "Mode 10" hidden }
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 10 integer sensor {
+			unit kWh
+		}
+	}
+	entity number {
+		name "Boost temperature"
+		class temperature
+		category config
+		dp 102 integer value {
+			unit C
+			optional
+			range 30 75
+		}
+	}
+	entity number {
+		name "Eco temperature"
+		class temperature
+		category config
+		dp 104 integer value {
+			unit C
+			range 30 75
+		}
+	}
+	entity number {
+		name "Schedule 1 temperature"
+		class temperature
+		category config
+		dp 105 integer value {
+			unit C
+			range 30 75
+		}
+	}
+	entity number {
+		name "Schedule 2 temperature"
+		class temperature
+		category config
+		dp 106 integer value {
+			unit C
+			range 30 75
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 107 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 107 bitfield fault_code
+	}
+	entity number {
+		class volume
+		category config
+		dp 109 integer value {
+			unit L
+			range 0 10
+			map { target-range 5 105 }
+		}
+	}
+	entity number {
+		name "Schedule 1 hour"
+		category config
+		icon "mdi:clock"
+		dp 111 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity number {
+		name "Schedule 1 minute"
+		category config
+		icon "mdi:clock"
+		dp 110 integer value {
+			unit h
+			range 0 59
+		}
+	}
+	entity number {
+		name "Schedule 2 hour"
+		category config
+		icon "mdi:clock"
+		dp 112 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity number {
+		name "Schedule 2 minute"
+		category config
+		icon "mdi:clock"
+		dp 113 integer value {
+			unit h
+			range 0 59
+		}
+	}
+	entity binary_sensor {
+		class running
+		category diagnostic
+		dp 114 boolean sensor
+	}
+	entity switch {
+		name Morning
+		category config
+		icon "mdi:weather-sunset-up"
+		dp 118 boolean switch
+	}
+	entity switch {
+		name Afternoon
+		category config
+		icon "mdi:weather-sunset-down"
+		dp 118 boolean switch
+	}
+}

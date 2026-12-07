@@ -1,0 +1,284 @@
+# ezaiot_lite_socket_thermostat: seatuya-device(5)
+model ezaiot_lite_socket_thermostat {
+	name "Socket thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8517f6c2a2899c074f529cae288228effcb3e81a4562dd94d4cd4fd51a4781f9"
+	product lzfux5zela3cbpnd {
+		manufacturer ezAIoT
+		model Lite
+	}
+	entity climate {
+		translation thermostat
+		dp 45 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "heat" value "heat" }
+				condition { raw "cool" value "cool" }
+				condition { raw ["prg" "cycle" "plug"] value "off" hidden }
+			}
+		}
+		dp 110 string mode {
+			hidden
+		}
+		dp 114 integer hvac_action {
+			map { raw 0 value "idle" }
+			map { raw 1 constraint mode
+				condition { raw "heat" value "heating" }
+				condition { raw "cool" value "cooling" }
+				condition { raw ["prg" "cycle" "plug"] value "off" }
+			}
+		}
+		dp 125 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 126 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 135 integer temperature {
+			unit C
+			range -500 3000
+			map { scale 10 step 5 }
+		}
+		dp 127 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 130 integer min_temperature {
+			map { scale 10 }
+		}
+	}
+	entity select {
+		translation mode
+		dp 45 boolean option {
+			map { raw false value "Off" }
+			map { raw true constraint mode
+				condition { raw "heat" value "Heat" }
+				condition { raw "cool" value "Cool" }
+				condition { raw "prg" value "Program" }
+				condition { raw "cycle" value "Cycle timer" }
+				condition { raw "plug" value "Socket" }
+			}
+		}
+		dp 110 string mode {
+			hidden
+		}
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+		dp 45 boolean available {
+			map { raw false value false }
+			map { raw true constraint mode
+				condition { raw "plug" value true }
+				condition { raw ["heat" "cool" "prg" "cycle"] value false }
+			}
+		}
+		dp 110 string mode {
+			hidden
+		}
+	}
+	entity number {
+		category config
+		translation timer
+		dp 9 integer value {
+			unit min
+			optional
+			range 0 3600
+			map { scale 60 step 60 }
+		}
+		dp 110 string available {
+			map { raw "plug" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Cycle on time"
+		category config
+		icon "mdi:timer-play"
+		dp 109 base64 value {
+			unit min
+			optional
+			force
+			range 0 35940
+			mask FFFFFFFF00000000
+			map { scale 60 step 60 }
+		}
+		dp 110 string available {
+			map { raw "cycle" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Cycle off time"
+		category config
+		icon "mdi:timer-pause"
+		dp 109 base64 value {
+			unit min
+			optional
+			range 0 35940
+			mask "00000000FFFFFFFF"
+			map { scale 60 step 60 }
+		}
+		dp 110 string available {
+			map { raw "cycle" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Program mode"
+		category config
+		translation heat_pump_mode
+		icon "mdi:calendar-clock"
+		dp 108 string option {
+			optional
+			map { raw "heat" value "heat" }
+			map { raw "cool" value "cool" }
+		}
+		dp 110 string available {
+			map { raw "prg" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 114 integer sensor {
+			map { raw 0 value false }
+			map { raw 1 value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 113 boolean switch
+	}
+	entity switch {
+		name "Cooling delay"
+		category config
+		icon "mdi:timer-sand"
+		dp 133 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Cooling delay time"
+		category config
+		icon "mdi:timer-sand"
+		dp 134 integer value {
+			unit min
+			optional
+			range 0 10
+		}
+	}
+	entity switch {
+		name "High temperature alarm"
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 128 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "High temperature alarm"
+		class temperature
+		category config
+		icon "mdi:thermometer-alert"
+		dp 129 integer value {
+			unit C
+			optional
+			range -500 3000
+			map { scale 10 step 10 }
+		}
+	}
+	entity switch {
+		name "Low temperature alarm"
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 131 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Low temperature alarm"
+		class temperature
+		category config
+		icon "mdi:thermometer-alert"
+		dp 132 integer value {
+			unit C
+			optional
+			range -500 3000
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		mode box
+		dp 111 integer value {
+			unit C
+			optional
+			range 1 300
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 136 integer value {
+			unit C
+			optional
+			range -150 150
+			map { scale 10 }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 115 string brightness {
+			optional
+			map { raw "Low" value 85 }
+			map { raw "Middle" value 170 }
+			map { raw "High" value 255 }
+		}
+	}
+	entity select {
+		name "Display timeout"
+		category config
+		translation timer
+		icon "mdi:timer-outline"
+		dp 117 string option {
+			optional
+			map { raw "15s" value "15s" }
+			map { raw "30s" value "30s" }
+			map { raw "60s" value "1m" }
+			map { raw "120s" value "2m" }
+			map { raw "never" value "continuous" }
+		}
+	}
+	entity button {
+		name "Display on"
+		category config
+		icon "mdi:monitor"
+		dp 118 boolean button {
+			optional
+		}
+	}
+}

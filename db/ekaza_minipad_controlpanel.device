@@ -1,0 +1,81 @@
+# ekaza_minipad_controlpanel: seatuya-device(5)
+model ekaza_minipad_controlpanel {
+	name "Control panel"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:551ff59adc7689a4683514ff7d83914150bbfd2e03ff4676ebfc886532914481"
+	entity switch {
+		category config
+		translation switch_x
+		placeholder x "1"
+		dp 16 boolean switch
+	}
+	entity switch {
+		category config
+		translation switch_x
+		placeholder x "2"
+		dp 17 boolean switch
+	}
+	entity media_player {
+		class speaker
+		dp 80 integer volume {
+			range 0 100
+			map { scale 100 }
+		}
+		dp 82 boolean play {
+			optional
+		}
+		dp 83 string source {
+			optional
+			map { raw "smart_speaker" value "Smart speaker" }
+			map { raw "bluetooth" value "Bluetooth" }
+		}
+		dp 85 boolean prev {
+			optional
+		}
+		dp 86 boolean next {
+			optional
+		}
+		dp 87 string shuffle {
+			optional
+			map { raw "random" value true }
+			map { raw "order" value false }
+			map { value false hidden }
+		}
+		dp 87 string repeat {
+			optional
+			map { raw "repeat_all" value "all" }
+			map { raw "repeat_one" value "one" }
+			map { raw "order" value "off" }
+			map { value "off" hidden }
+		}
+	}
+	entity switch {
+		name Microphone
+		category config
+		dp 81 boolean switch
+	}
+	entity switch {
+		name Bluetooth
+		category config
+		icon "mdi:bluetooth"
+		dp 84 boolean switch
+	}
+	entity text {
+		name "Alarm clock"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 88 string value {
+			optional
+		}
+	}
+	entity text {
+		name Alert
+		category config
+		hidden
+		icon "mdi:message-alert"
+		dp 89 string value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,31 @@
+# kkt_kolbe_solo_hcm: seatuya-device(5)
+model kkt_kolbe_solo_hcm {
+	name "Kitchen Hood"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:103f6de7fbb2ae61be7fd6c63105037bd9022dbd289166160d65a7fcd7990caf"
+	product bgvbvjwomgbisd8x {
+		manufacturer "KKT Kolbe"
+		model "SOLO HCM"
+	}
+	entity fan {
+		name "Hood fan"
+		dp 1 boolean switch
+		dp 102 integer speed {
+			range 1 9
+		}
+	}
+	entity light {
+		name "Auxiliary light"
+		dp 4 boolean switch
+	}
+	entity light {
+		name "Main light"
+		dp 104 boolean switch
+		dp 106 integer brightness {
+			range 29 1000
+		}
+		dp 107 string mode {
+			map { raw "white" value "white" }
+		}
+	}
+}

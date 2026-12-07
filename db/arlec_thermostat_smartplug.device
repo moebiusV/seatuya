@@ -1,0 +1,198 @@
+# arlec_thermostat_smartplug: seatuya-device(5)
+model arlec_thermostat_smartplug {
+	name "Thermostat smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:95e287cc2e528e2019c5c2fd2f35b8ff24e56df8975536fb9e5a655da8e466f0"
+	product "1z2w76xtiawhxleg" {
+		manufacturer Arlec
+		model PCTH01HA
+	}
+	entity climate {
+		dp 9 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "hot" value "heat" }
+				condition { raw "dehumidify" value "dry" }
+				condition { raw "colding" value "cool" }
+				condition { raw "wet" value "fan_only" }
+			}
+		}
+		dp 7 string cycle_time {
+			optional
+		}
+		dp 8 string work_mode {
+			hidden
+		}
+		dp 19 bitfield factory_test {
+			optional
+		}
+		dp 20 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 21 integer temp_set_f {
+			hidden
+			range -40 2210
+			map { scale 10 step 5 }
+		}
+		dp 22 integer temperature {
+			range -200 1050
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range -40 2210 }
+			}
+		}
+		dp 27 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect cur_temp_f }
+			}
+		}
+		dp 28 integer cur_temp_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 41 integer humidity {
+			range 1 99
+		}
+		dp 46 integer current_humidity
+	}
+	entity switch {
+		name "Manual switch"
+		class switch
+		dp 2 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 4 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 11 integer sensor {
+			unit mA
+			class measurement
+		}
+		dp 15 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 12 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 10 integer add_ele {
+			optional
+		}
+		dp 17 integer ele_calibration {
+			optional
+		}
+		dp 16 integer calibration {
+			optional
+		}
+		dp 18 integer limit {
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 13 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 14 integer calibration {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 20 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		category config
+		icon "mdi:arrow-collapse-vertical"
+		dp 29 integer value {
+			range 10 90
+			map { scale 10 step 5 }
+		}
+		dp 20 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 30 integer value {
+			range -9 9
+		}
+		dp 20 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		name "Humidity hysteresis"
+		class humidity
+		category config
+		icon "mdi:arrow-collapse-vertical"
+		dp 42 integer value {
+			unit "%"
+			range 2 20
+			map { step 2 }
+		}
+	}
+	entity number {
+		name "Humidity correction"
+		class humidity
+		category config
+		icon "mdi:pan-vertical"
+		dp 47 integer value {
+			unit "%"
+			range -9 9
+		}
+	}
+	entity number {
+		name "Cold delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 55 integer value {
+			unit min
+			range 0 10
+		}
+	}
+	entity switch {
+		name "Cold delay enable"
+		category config
+		icon "mdi:camera-timer"
+		dp 56 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 50 bitfield sensor {
+			optional
+			no-persist
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 50 bitfield fault_code {
+			optional
+		}
+	}
+}

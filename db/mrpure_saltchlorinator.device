@@ -1,0 +1,424 @@
+# mrpure_saltchlorinator: seatuya-device(5)
+model mrpure_saltchlorinator {
+	name "Salt chlorinator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e904a72623652151849487a741c255e91fd5282b7b4a7497aacba4b23b61187a"
+	product yvsy0qxx6wboxoyh {
+		manufacturer Aquark
+		model Mr.Pure
+	}
+	product "5ls2jw49hpczwqng" {
+		manufacturer Fairland
+		model Mr.Pure
+	}
+	product "5x5lnhkwee1l1fuu" {
+		manufacturer Aquark
+		model InverClear
+	}
+	product hkkucfvllhqdatto {
+		manufacturer Aquark
+		model "InverClear Basic"
+	}
+	entity sensor {
+		name Salinity
+		dp 101 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		hidden unavailable
+		icon "mdi:pool-thermometer"
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 133 integer f {
+			optional
+			map { scale 10 }
+		}
+		dp 102 integer available {
+			optional
+			map { raw null value true constraint f
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+	entity switch {
+		dp 103 boolean switch
+		dp 127 string config {
+			optional
+		}
+		dp 134 string model {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		hidden unavailable
+		dp 104 boolean option {
+			optional
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+		dp 104 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Chassis temperature"
+		class temperature
+		hidden unavailable
+		dp 105 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Electrolysis voltage"
+		class voltage
+		dp 106 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name Turbo
+		category config
+		dp 107 boolean switch
+	}
+	entity number {
+		name ORP
+		class voltage
+		category config
+		dp 108 integer value {
+			unit mV
+			range 650 800
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Pool volume"
+		class water
+		category config
+		dp 109 integer value {
+			unit "m³"
+			range 5 150
+			map { step 5 }
+		}
+	}
+	entity number {
+		class ph
+		category config
+		dp 110 integer value {
+			unit pH
+			range 72 76
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name ORP
+		class voltage
+		hidden unavailable
+		dp 111 integer sensor {
+			unit mV
+			class measurement
+			optional
+		}
+		dp 111 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class ph
+		hidden unavailable
+		dp 112 integer sensor {
+			unit pH
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 112 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Chlorine produced"
+		dp 113 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 114 boolean sensor {
+			optional
+			map { raw true value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Low acidity"
+		class problem
+		category diagnostic
+		dp 115 boolean sensor {
+			optional
+			map { raw true value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Calibration required"
+		class problem
+		category diagnostic
+		dp 116 boolean sensor {
+			optional
+			map { raw true value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Low salt"
+		class problem
+		category diagnostic
+		dp 117 boolean sensor {
+			optional
+			map { raw true value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Sensor fault"
+		class problem
+		category diagnostic
+		dp 118 boolean sensor {
+			optional
+			map { raw true value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name "Water quality"
+		class enum
+		translation air_quality
+		hidden unavailable
+		dp 119 string sensor {
+			optional
+			map { raw "WAIT" value "poor" }
+			map { raw "GOOD" value "good" }
+			map { raw "GREAT" value "excellent" }
+		}
+		dp 119 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Electrolytic chip size"
+		category config
+		dp 120 integer value {
+			unit g
+			range 0 100
+		}
+	}
+	entity switch {
+		category config
+		translation timer
+		dp 121 boolean switch
+	}
+	entity select {
+		name "Polarity reversal interval"
+		category config
+		translation timer
+		dp 122 string option {
+			map { raw "2" value "2h" }
+			map { raw "4" value "4h" }
+			map { raw "6" value "6h" }
+		}
+	}
+	entity button {
+		name "Salinity check"
+		category config
+		dp 123 boolean button
+	}
+	entity sensor {
+		name "Electrolysis power"
+		class power
+		dp 124 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name Yield
+		category config
+		dp 125 integer value {
+			unit "%"
+			range 0 100
+			map { step 10 }
+		}
+	}
+	entity number {
+		name "Acid addition rate"
+		category config
+		dp 126 integer value {
+			unit "mL/day"
+			range 0 990
+			map { step 10 }
+		}
+	}
+	entity sensor {
+		name "Electrolysis current"
+		class current
+		dp 130 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation chlorination_mode
+		dp 132 string option {
+			map { raw "inverter" value "inverter" }
+			map { raw "auto_ph" value "auto_ph" }
+			map { raw "smart" value "smart" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 129 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 129 bitfield fault_code {
+			optional
+		}
+	}
+	entity text {
+		name "Display config"
+		category config
+		hidden
+		icon "mdi:television"
+		dp 128 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Timer 1"
+		category config
+		icon "mdi:timer"
+		dp 135 base64 switch {
+			optional
+			mask "00000000000000000001"
+		}
+		dp 121 boolean available
+	}
+	entity switch {
+		name "Timer 2"
+		category config
+		icon "mdi:timer"
+		dp 135 base64 switch {
+			optional
+			mask "00000000000000000100"
+		}
+		dp 121 boolean available
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1 on"
+		dp 135 base64 hour {
+			optional
+			range 0 23
+			mask "00000000000000FF0000"
+		}
+		dp 135 base64 minute {
+			optional
+			range 0 59
+			mask "000000000000FF000000"
+		}
+		dp 121 boolean available
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1 off"
+		dp 135 base64 hour {
+			optional
+			range 0 23
+			mask "0000000000FF00000000"
+		}
+		dp 135 base64 minute {
+			optional
+			range 0 59
+			mask "00000000FF0000000000"
+		}
+		dp 121 boolean available
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2 on"
+		dp 135 base64 hour {
+			optional
+			range 0 23
+			mask "000000FF000000000000"
+		}
+		dp 135 base64 minute {
+			optional
+			range 0 59
+			mask "0000FF00000000000000"
+		}
+		dp 121 boolean available
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2 off"
+		dp 135 base64 hour {
+			optional
+			range 0 23
+			mask "00FF0000000000000000"
+		}
+		dp 135 base64 minute {
+			optional
+			range 0 59
+			mask FF000000000000000000
+		}
+		dp 121 boolean available
+	}
+	entity sensor {
+		name "Chip lifespan"
+		class duration
+		dp 145 integer sensor {
+			unit h
+			optional
+		}
+	}
+}

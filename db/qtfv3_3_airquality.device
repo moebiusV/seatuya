@@ -1,0 +1,87 @@
+# qtfv3_3_airquality: seatuya-device(5)
+model qtfv3_3_airquality {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c018cda355135a819caf7d09418ae5d58f89c69a84276e48c90377eb8d798b60"
+	product aajelg2jwwtcw65u {
+		model QTFV3-3
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 1 string sensor {
+			map { raw "level_1" value "excellent" }
+			map { raw "level_2" value "good" }
+			map { raw "level_3" value "moderate" }
+			map { raw "level_4" value "poor" }
+			map { raw "level_5" value "severe" }
+			map { raw "level_6" value "danger" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 4 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		name HCHO
+		class volatile_organic_compounds
+		dp 5 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 6 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 7 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm1
+		dp 8 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 9 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 22 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+}

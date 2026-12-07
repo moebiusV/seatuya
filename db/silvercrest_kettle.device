@@ -1,0 +1,57 @@
+# silvercrest_kettle: seatuya-device(5)
+model silvercrest_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2a22de320d5ec2630ca1b7c7fad2bc870cf478ff712de16e196660d413fd30de"
+	product il4ofqon04yai1xe {
+		manufacturer Silvercrest
+		model WK0828RT
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+			map { raw null value "electric" hidden }
+		}
+		dp 2 integer current_temperature
+		dp 8 integer temperature {
+			unit C
+			range 40 100
+			map { step 5 }
+		}
+		dp 15 string unknown_15
+		dp 16 string unknown_16
+		dp 103 boolean unknown_103
+		dp 104 integer unknown_104
+	}
+	entity switch {
+		name "Keep warm"
+		icon "mdi:kettle-steam"
+		dp 13 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity number {
+		name "Warm time"
+		class duration
+		category config
+		translation timer
+		dp 14 integer value {
+			unit min
+			optional
+			range 0 120
+			map { step 30 }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+			optional
+		}
+	}
+}

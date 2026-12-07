@@ -1,0 +1,61 @@
+# faroro_pettreat_camera: seatuya-device(5)
+model faroro_pettreat_camera {
+	name "Camera pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:00e7afbef14335ed7d3025c7c53d7045bd1ab0ad23559331e287f399566e683a"
+	product m6xa97cporn9eqzy {
+		manufacturer Faroro
+		model "Pet Treat Camera"
+		model-id TD20
+	}
+	entity button {
+		name Feed
+		icon "mdi:paw"
+		dp 231 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "on" }
+			map { raw "2" value "off" }
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch
+	}
+	entity switch {
+		name "Limit motion area"
+		category config
+		icon "mdi:picture-in-picture-bottom-right"
+		dp 168 boolean switch
+	}
+	entity text {
+		name "Motion area"
+		category config
+		hidden
+		icon "mdi:picture-in-picture-bottom-right"
+		dp 169 string value
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		icon "mdi:paw"
+		dp 236 integer sensor {
+			optional
+			map { raw 0 value "fault" }
+			map { raw 1 value "feeding_complete" }
+		}
+	}
+}

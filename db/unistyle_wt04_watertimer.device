@@ -1,0 +1,236 @@
+# unistyle_wt04_watertimer: seatuya-device(5)
+model unistyle_wt04_watertimer {
+	name "Water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6abd90cec4e9f4d505c3452ed5dd1512c47b9cb03ae35f74d448a326f20a5c9e"
+	product ojrvmfkk {
+		manufacturer Unistyle
+		model WT-04W
+	}
+	entity valve {
+		translation valve_x
+		placeholder x "1"
+		dp 1 boolean valve
+		dp 102 base64 irrigation_log {
+			optional
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 10 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1day" value "1d" }
+			map { raw "2day" value "2d" }
+			map { raw "3day" value "3d" }
+			map { raw "4day" value "4d" }
+			map { raw "5day" value "5d" }
+			map { raw "6day" value "6d" }
+			map { raw "7day" value "7d" }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		name "Valve 1 status"
+		class enum
+		category diagnostic
+		translation status
+		dp 12 string sensor {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+			map { raw "idle" value "idle" }
+			map { raw "spray" value "working" }
+			map { raw "delay" value "rain_delay" }
+		}
+	}
+	entity select {
+		name Weather
+		category config
+		icon "mdi:weather-cloudy"
+		dp 13 string option {
+			optional
+			map { raw "sunny" value "Sunny" icon "mdi:weather-sunny" icon-priority 1 }
+			map { raw "rainy" value "Rainy" icon "mdi:weather-pouring" icon-priority 1 }
+		}
+	}
+	entity switch {
+		name "Use weather"
+		category config
+		icon "mdi:weather-cloudy"
+		dp 14 boolean switch
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 101 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining_x
+		placeholder x "1"
+		dp 103 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity text {
+		name "Valve 1 schedule 1"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 104 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 1 schedule 2"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 105 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 1 schedule 3"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 1 schedule 4"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 1 cyclic schedule"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 108 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 1 schedule 5"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 2 cyclic schedule"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity valve {
+		translation valve_x
+		placeholder x "2"
+		dp 121 boolean valve
+		dp 112 base64 irrigation_log {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 2 schedule 1"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 113 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 2 schedule 2"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 2 schedule 3"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 115 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 2 schedule 4"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 116 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Valve 2 schedule 5"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 117 base64 value {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 122 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		name "Valve 2 status"
+		class enum
+		category diagnostic
+		translation status
+		dp 123 string sensor {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+			map { raw "idle" value "idle" }
+			map { raw "spray" value "working" }
+			map { raw "delay" value "rain_delay" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining_x
+		placeholder x "2"
+		dp 124 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+}

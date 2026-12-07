@@ -1,0 +1,97 @@
+# qlima_ms_ac_5002_air_conditioner: seatuya-device(5)
+model qlima_ms_ac_5002_air_conditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8983de52bda6050c2c71deb3bcc38f5e65551fc82cbbcc7dc27e5aaa25f4d82a"
+	product ryylocvd0dyrdekd {
+		manufacturer Qlima
+		model "MS-AC 5002"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "COOL" value "cool" }
+				condition { raw "SLEEP" value "cool" hidden }
+				condition { raw "FAN" value "fan_only" }
+				condition { raw "DRY" value "dry" }
+				condition { raw "HEAT" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			optional
+			range 16 30
+			map { constraint temperature_unit
+				condition { raw "F" range 60 86 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 integer fan_mode {
+			map { raw 1 value "low" }
+			map { raw 2 value "high" }
+		}
+		dp 19 string temperature_unit
+		dp 104 boolean swing_mode {
+			map { raw true value "vertical" }
+			map { raw false value "off" }
+		}
+		dp 110 integer model_code
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 4 string switch {
+			map { raw "SLEEP" value true }
+			map { raw "COOL" value false }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 102 boolean sensor
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 105 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 106 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+		dp 106 bitfield fault_code
+		dp 111 bitfield fault_code_2 {
+			optional
+		}
+	}
+}

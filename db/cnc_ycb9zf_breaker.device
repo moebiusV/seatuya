@@ -1,0 +1,102 @@
+# cnc_ycb9zf_breaker: seatuya-device(5)
+model cnc_ycb9zf_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c44cf7a88c1d2649e06c6d20176f4cb3ad93b30579138bfed2bdb6d9cd32fa3a"
+	product bryydwbntbjkq8pk {
+		manufacturer Faens
+		model "FSZN03-100AP 2P"
+	}
+	entity switch {
+		icon "mdi:fuse"
+		dp 1 boolean switch
+		dp 101 string event
+		dp 110 string version {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 22 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 25 integer calibration
+	}
+	entity number {
+		name "Overvoltage threshold"
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 102 integer value {
+			unit "%"
+			range 110 200
+		}
+	}
+	entity number {
+		name "Undervoltage threshold"
+		category config
+		icon "mdi:arrow-collapse-down"
+		dp 103 integer value {
+			unit "%"
+			range 50 90
+		}
+	}
+	entity number {
+		name "Rated voltage"
+		class voltage
+		category config
+		dp 104 integer value {
+			unit V
+			range 150 300
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Overvoltage"
+		dp 105 string option {
+			map { raw "Shut" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Undervoltage"
+		dp 106 string option {
+			map { raw "Shut" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity number {
+		name "Overvoltage delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 107 integer value {
+			unit s
+			range 100 10000
+			map { scale 1000 step 100 }
+		}
+	}
+	entity number {
+		name "Undervoltage delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 108 integer value {
+			unit s
+			range 1 10
+		}
+	}
+	entity switch {
+		name "Auto reset"
+		category config
+		icon "mdi:refresh-auto"
+		dp 109 boolean switch
+	}
+}

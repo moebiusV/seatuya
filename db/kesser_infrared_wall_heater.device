@@ -1,0 +1,51 @@
+# kesser_infrared_wall_heater: seatuya-device(5)
+model kesser_infrared_wall_heater {
+	name "Infrared wall heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c83aa466f3a815e8ef5dc49fcaca7e5fb6e4bd0749396ddf53866fbeab842451"
+	product ajlnotpa7oymbbte {
+		manufacturer Kesser
+		model "400W"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 7 30
+		}
+		dp 3 integer current_temperature
+		dp 11 string hvac_action {
+			map { raw "heating" value "idle" }
+			map { raw "standby" value "heating" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 102 integer value {
+			unit C
+			range -9 9
+		}
+	}
+	entity switch {
+		name "Window check"
+		category config
+		icon "mdi:window-open-variant"
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 103 boolean switch
+	}
+}

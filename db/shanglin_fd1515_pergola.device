@@ -1,0 +1,124 @@
+# shanglin_fd1515_pergola: seatuya-device(5)
+model shanglin_fd1515_pergola {
+	name Pergola
+	origin tuya-local "2026.11.2"
+	checksum "sha256:59c5dd9dd9d39c6fc9977f58b53fc5bdf290969ef1f65bbacfba47c1118dd482"
+	product pyfin3kae081iczb {
+		manufacturer "Shanglin Motor"
+		model FD-1515
+	}
+	entity cover {
+		name Front
+		class shade
+		dp 101 string shade {
+			hidden
+		}
+		dp 102 string control {
+			optional
+			map { raw "up" constraint shade
+				condition { raw "front" value "open" }
+			}
+			map { raw "down" constraint shade
+				condition { raw "front" value "close" }
+			}
+			map { raw "stop" constraint shade
+				condition { raw "front" value "stop" }
+			}
+		}
+		dp 107 bitfield open {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity cover {
+		name Back
+		class shade
+		dp 101 string shade {
+			hidden
+		}
+		dp 102 string control {
+			optional
+			map { raw "up" constraint shade
+				condition { raw "back" value "open" }
+			}
+			map { raw "down" constraint shade
+				condition { raw "back" value "close" }
+			}
+			map { raw "stop" constraint shade
+				condition { raw "back" value "stop" }
+			}
+		}
+		dp 107 bitfield open {
+			optional
+			map { raw 256 value true }
+			map { value false }
+		}
+	}
+	entity cover {
+		name Left
+		class shade
+		dp 101 string shade {
+			hidden
+		}
+		dp 102 string control {
+			optional
+			map { raw "up" constraint shade
+				condition { raw "left" value "open" }
+			}
+			map { raw "down" constraint shade
+				condition { raw "left" value "close" }
+			}
+			map { raw "stop" constraint shade
+				condition { raw "left" value "stop" }
+			}
+		}
+		dp 107 bitfield open {
+			optional
+			map { raw 65536 value true }
+			map { value false }
+		}
+	}
+	entity cover {
+		name Right
+		class shade
+		dp 101 string shade {
+			hidden
+		}
+		dp 102 string control {
+			optional
+			map { raw "up" constraint shade
+				condition { raw "right" value "open" }
+			}
+			map { raw "down" constraint shade
+				condition { raw "right" value "close" }
+			}
+			map { raw "stop" constraint shade
+				condition { raw "right" value "stop" }
+			}
+		}
+		dp 107 bitfield open {
+			optional
+			map { raw 16777216 value true }
+			map { value false }
+		}
+	}
+	entity light {
+		dp 103 boolean switch
+		dp 104 integer brightness {
+			range 10 100
+		}
+	}
+	entity cover {
+		class blind
+		dp 105 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 106 string open {
+			map { raw "open" value true }
+			map { value false }
+		}
+	}
+}

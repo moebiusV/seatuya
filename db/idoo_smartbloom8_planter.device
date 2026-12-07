@@ -1,0 +1,97 @@
+# idoo_smartbloom8_planter: seatuya-device(5)
+model idoo_smartbloom8_planter {
+	name "Hydroponic system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2163d1d7c718f92c56a2c55b3087fed701459afc4630980ba2bff1f7498525d3"
+	product prrqdilbrficdp1c {
+		manufacturer idoo
+		model "Smart Bloom 8"
+		model-id ID-IG307S
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity valve {
+		class water
+		dp 2 boolean valve
+	}
+	entity light {
+		dp 3 boolean switch
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 101 boolean sensor
+	}
+	entity time {
+		name "Light on"
+		category config
+		dp 102 integer hour {
+			range 0 23
+		}
+		dp 103 integer minute {
+			range 0 59
+		}
+	}
+	entity time {
+		name "Light off"
+		category config
+		dp 112 integer hour {
+			range 0 23
+		}
+		dp 113 integer minute {
+			range 0 59
+		}
+	}
+	entity time {
+		name "Watering on"
+		category config
+		dp 104 integer minute {
+			range 10 1440
+			map { step 10 }
+		}
+	}
+	entity time {
+		name "Watering off"
+		category config
+		dp 105 integer minute {
+			range 10 1440
+			map { step 10 }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 107 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		name "Plant type"
+		category config
+		icon "mdi:sprout"
+		dp 108 string option {
+			map { raw "Fruits" value "Fruit" }
+			map { raw "vegetables" value "Vegetable" }
+		}
+	}
+	entity binary_sensor {
+		class light
+		category diagnostic
+		dp 109 boolean sensor
+	}
+	entity binary_sensor {
+		name Watering
+		class running
+		category diagnostic
+		dp 110 boolean sensor
+	}
+	entity binary_sensor {
+		name Fan
+		class running
+		category diagnostic
+		dp 111 boolean sensor {
+			optional
+		}
+	}
+}

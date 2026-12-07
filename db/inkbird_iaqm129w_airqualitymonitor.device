@@ -1,0 +1,99 @@
+# inkbird_iaqm129w_airqualitymonitor: seatuya-device(5)
+model inkbird_iaqm129w_airqualitymonitor {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:432ce9a11bd51ed23c578f69646e34ee27c439a9772e1838f005c2dc56e7acd9"
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 1 string sensor {
+			map { raw "Good" value "good" }
+			map { raw "Medium" value "moderate" }
+			map { raw "Serious" value "poor" }
+		}
+	}
+	entity sensor {
+		class aqi
+		dp 2 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 18 integer sensor {
+			class measurement
+		}
+		dp 101 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 19 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 20 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 21 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 22 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 102 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity switch {
+		name Eco
+		category config
+		dp 103 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 104 boolean switch
+	}
+	entity select {
+		category config
+		translation time_format
+		icon "mdi:clock-digital"
+		dp 105 boolean option {
+			map { raw false value "12_hour" }
+			map { raw true value "24_hour" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 108 boolean switch
+	}
+}

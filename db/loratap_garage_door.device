@@ -1,0 +1,47 @@
+# loratap_garage_door: seatuya-device(5)
+model loratap_garage_door {
+	name "Garage door"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:07ed3a911152f5c150e56e1656e48283553166161e5d419266f18ddba1887e07"
+	product kksjmhr9nhjudvzo {
+		manufacturer LoraTap
+		model GDC100W
+	}
+	product keyftvxappyrem5a {
+		manufacturer LoraTap
+	}
+	entity cover {
+		class garage
+		dp 1 boolean control {
+			optional
+			map { raw true value "open" }
+			map { raw false value "close" }
+		}
+		dp 101 boolean open
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Travel time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 102 integer value {
+			unit s
+			range 10 120
+		}
+	}
+	entity time {
+		name "Alarm timer"
+		category config
+		icon "mdi:alarm"
+		dp 103 integer second {
+			range 0 86400
+		}
+	}
+}

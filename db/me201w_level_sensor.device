@@ -1,0 +1,97 @@
+# me201w_level_sensor: seatuya-device(5)
+model me201w_level_sensor {
+	name "Level sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1614e2c3882a4474bb61b0638c9360ef86d1608b78d42239d1ec4a3d8fbaa28e"
+	product "4u9z7qg3je42rsw8" {
+		model ME201W
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 1 string sensor {
+			map { raw "normal" value "normal" }
+			map { raw "lower_alarm" value "low" }
+			map { raw "upper_alarm" value "high" }
+		}
+	}
+	entity sensor {
+		name Depth
+		class distance
+		dp 2 integer sensor {
+			unit m
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Battery voltage"
+		class voltage
+		category diagnostic
+		hidden unavailable
+		dp 5 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 5 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "High level"
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 7 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+	entity number {
+		name "Low level"
+		category config
+		icon "mdi:arrow-collapse-down"
+		dp 8 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+	entity number {
+		name "Installation height"
+		class distance
+		category config
+		icon "mdi:human-male-height"
+		dp 19 integer value {
+			unit m
+			optional
+			range 10 500
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Maximum depth"
+		class distance
+		category config
+		icon "mdi:wave-arrow-up"
+		dp 21 integer value {
+			unit m
+			optional
+			range 10 500
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name Level
+		category diagnostic
+		icon "mdi:water-percent"
+		dp 22 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+}

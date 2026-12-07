@@ -1,0 +1,181 @@
+# atorch_at4ptw_thermostat: seatuya-device(5)
+model atorch_at4ptw_thermostat {
+	name "Thermostat switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8ab90c827e0f4ffa5344b2358a98b721a0565d73e353159d21a7e7592387a974"
+	product mebqypa73rdhby90 {
+		manufacturer Atorch
+		model AT4PTW
+	}
+	entity climate {
+		translation thermostat
+		dp 101 string hvac_mode {
+			map { raw "socket" value "off" }
+			map { raw "hot" value "heat" }
+			map { raw "colding" value "cool" }
+		}
+		dp 102 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 103 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true constraint hvac_mode
+				condition { raw "hot" value "heating" }
+				condition { raw "colding" value "cooling" }
+				condition { raw "socket" value "off" }
+			}
+		}
+		dp 104 integer target_temp_low {
+			unit C
+			range -200 1200
+			map { scale 10 constraint hvac_mode
+				condition { raw "colding" redirect cryogenic_temp_stop }
+			}
+		}
+		dp 105 integer cryogenic_temp_start {
+			hidden
+			range -200 1200
+			map { scale 10 }
+		}
+		dp 106 integer target_temp_high {
+			unit C
+			range -200 1200
+			map { scale 10 constraint hvac_mode
+				condition { raw "colding" redirect cryogenic_temp_start }
+			}
+		}
+		dp 107 integer cryogenic_temp_stop {
+			hidden
+			range -200 1200
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		dp 103 boolean switch
+		dp 101 string available {
+			map { raw "socket" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 108 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 109 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 110 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 111 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 127 integer add_ele {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Electricity price"
+		category config
+		icon "mdi:cash"
+		dp 112 integer value {
+			range 0 99999
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Maximum voltage"
+		class voltage
+		category config
+		dp 113 integer value {
+			unit V
+			range 0 2700
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Maximum current"
+		class current
+		category config
+		dp 114 integer value {
+			unit A
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Maximum power"
+		class power
+		category config
+		dp 115 integer value {
+			unit W
+			range 0 27000
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 116 boolean lock
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 117 integer value {
+			unit C
+			range -50 50
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 118 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+		dp 119 integer temp_calibration_f
+		dp 120 integer heating_temp_start_f
+		dp 121 integer cryogenic_temp_start_f
+		dp 122 integer heating_temp_stop_f
+		dp 123 integer cryogenic_temp_stop_f
+		dp 124 integer temp_current_f
+	}
+	entity sensor {
+		name Cost
+		category diagnostic
+		icon "mdi:cash"
+		dp 125 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		name Sensor
+		class plug
+		category diagnostic
+		dp 126 boolean sensor
+	}
+}

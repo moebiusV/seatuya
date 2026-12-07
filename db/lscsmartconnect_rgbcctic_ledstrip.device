@@ -1,0 +1,82 @@
+# lscsmartconnect_rgbcctic_ledstrip: seatuya-device(5)
+model lscsmartconnect_rgbcctic_ledstrip {
+	name "Light strip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b3a93ba30255bcf3a9c2d762989a14780462eb5cbb534a4e9ed746c5c7bf34d5"
+	product a5mzajl6cinrnfwi {
+		manufacturer "LSC Smart Connect"
+		model "RGB/IC + CCT/IC Smart LED Strip 3m"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86399
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Dreamlight music"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 101 base64 value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 102 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Paint
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 103 base64 value {
+			optional
+		}
+	}
+}

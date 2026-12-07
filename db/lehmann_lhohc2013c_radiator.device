@@ -1,0 +1,95 @@
+# lehmann_lhohc2013c_radiator: seatuya-device(5)
+model lehmann_lhohc2013c_radiator {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:058c0dbeed3a5933ec5dd4467bad9badc82fe37eaecae8ff3390e115aab0069b"
+	product wcpmk08nnnynbhy7 {
+		manufacturer Lehmann
+		model LHOHC-2013C
+	}
+	product qhpaegcadawabwct {
+		manufacturer Jocel
+		model JCT007452
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 37
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "auto" constraint level
+				condition { raw "1" value "eco" }
+				condition { raw "2" value "comfort" }
+				condition { raw "3" value "boost" }
+				condition { raw "4" value "none" }
+			}
+			map { raw "smart" value "away" }
+			map { raw "standby" value "sleep" }
+		}
+		dp 5 string level {
+			hidden
+		}
+		dp 9 boolean fan_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 11 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 12 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code {
+			optional
+		}
+	}
+}

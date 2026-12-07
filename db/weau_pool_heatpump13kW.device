@@ -1,0 +1,107 @@
+# weau_pool_heatpump13kW: seatuya-device(5)
+model weau_pool_heatpump13kW {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7eec0e03b15013408697927d5957d07100f767c893e5f371b500fd55ecdb5916"
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "eco" value "heat" }
+				condition { raw "hot" value "heat" }
+				condition { raw "cold" value "cool" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 7 60
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "hot" value "quick_heat" }
+			map { raw "eco" value "quiet_heat" }
+			map { raw "cold" value "quiet_cool" }
+			map { raw "auto" value "auto" }
+		}
+		dp 101 integer unknown_101
+		dp 103 integer unknown_103
+		dp 106 integer unknown_106
+		dp 110 integer unknown_110
+		dp 111 integer unknown_111
+		dp 113 boolean unknown_113
+		dp 114 boolean unknown_114
+		dp 117 boolean unknown_117
+		dp 118 boolean unknown_118
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code
+	}
+	entity sensor {
+		name "Air inlet temperature"
+		class temperature
+		dp 102 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Gas out temperature"
+		class temperature
+		dp 104 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Air outlet temperature"
+		class temperature
+		dp 105 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Condensor temperature"
+		class temperature
+		dp 107 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Water inlet temperature"
+		class temperature
+		dp 108 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Water outlet temperature"
+		class temperature
+		dp 109 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Compressor active"
+		dp 112 boolean sensor
+	}
+	entity binary_sensor {
+		name "Fan active"
+		dp 115 boolean sensor
+	}
+	entity binary_sensor {
+		name "Circulation active"
+		dp 116 boolean sensor
+	}
+}

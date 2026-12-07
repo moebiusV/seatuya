@@ -1,0 +1,65 @@
+# orbegozo_rrw_emisor_termico: seatuya-device(5)
+model orbegozo_rrw_emisor_termico {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:04fa12b34ae59f0c7fc63cac05e23f3cbad750b699c7865e2a9a50edddb815e1"
+	product xnljzcjrdqus2tka {
+		manufacturer Orbegozo
+		model "RRW Emisor Termico"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 7 35
+			map { constraint preset_mode
+				condition { raw "ANTIFROST" range 7 28 }
+			}
+			map { constraint preset_mode
+				condition { raw "ECONOMY" range 4 32 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "COMFORT" value "comfort" }
+			map { raw "ECONOMY" value "eco" }
+			map { raw "ANTIFROST" value "away" }
+			map { raw "PROGRAMME" value "home" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		icon "mdi:window-closed-variant"
+		dp 101 boolean switch
+	}
+	entity number {
+		category config
+		translation temperature_calibration
+		dp 102 integer value {
+			range -7 7
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code {
+			optional
+		}
+	}
+}

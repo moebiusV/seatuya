@@ -1,0 +1,58 @@
+# feit_dimmer: seatuya-device(5)
+model feit_dimmer {
+	name "Dimmable light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9dc000ce6ce7e73b6d3b9321c3efb820496aac06d0faf701808bb55159f03064"
+	product tebc75erlgslgpn5 {
+		manufacturer Feit
+	}
+	product wfdsj5zxjwmcqezm {
+		manufacturer Moes
+		model WS-SY-EUD-WH-MS
+	}
+	product aahxaxzdyuriashj {
+		manufacturer Treatlife
+	}
+	product uwajjpe6u24lmjqf {
+		manufacturer Moes
+		model MS-105
+	}
+	entity light {
+		dp 1 boolean switch {
+			optional
+			map { raw null value false }
+		}
+		dp 2 integer brightness {
+			range 10 1000
+		}
+		dp 3 integer minimum_brightness {
+			optional
+		}
+	}
+	entity select {
+		name "Light type"
+		category config
+		icon "mdi:lightbulb-variant"
+		dp 4 string option {
+			optional
+			map { raw "incandescent" value "Incandescent" }
+			map { raw "halogen" value "LED" }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		hidden unavailable
+		dp 101 string brightness {
+			optional
+			map { raw "off" value 0 }
+			map { raw "low" value 128 }
+			map { raw "high" value 255 }
+		}
+		dp 101 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

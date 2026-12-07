@@ -1,0 +1,179 @@
+# zitech_basic30_door: seatuya-device(5)
+model zitech_basic30_door {
+	name "Sliding door"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dede958c8658a3cf33baa5208dc111c90e7d6cc0ba5d03557aef50517fb4924a"
+	product zfdp0ndsfka3vfni {
+		manufacturer Zitech
+		model "Basic 3.0"
+	}
+	entity cover {
+		class door
+		dp 1 boolean control {
+			map { raw true value "open" }
+			map { raw false constraint close_control
+				condition { raw true value "close" redirect close_control }
+				condition { raw false value "stop" redirect stop_control }
+			}
+		}
+		dp 2 boolean close_control {
+			hidden
+			map { raw true value "close" }
+			map { redirect stop_control }
+		}
+		dp 3 boolean stop_control {
+			hidden
+			map { raw true value "stop" }
+			map { value null }
+		}
+		dp 114 integer position {
+			range 0 100
+			map { constraint percent_available
+				condition { raw false value null }
+			}
+		}
+		dp 114 integer current_position {
+			map { constraint percent_available
+				condition { raw false value null }
+			}
+		}
+		dp 116 boolean percent_available {
+			hidden
+		}
+	}
+	entity lock {
+		dp 4 boolean lock
+	}
+	entity switch {
+		name "Alarm notifications"
+		category config
+		dp 6 boolean switch {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 16 boolean switch
+	}
+	entity binary_sensor {
+		class door
+		dp 101 boolean sensor
+	}
+	entity switch {
+		name "Door alarm"
+		category config
+		dp 102 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 103 string option {
+			map { raw "mode_1" value "Mode 1" }
+			map { raw "mode_2" value "Mode 2" }
+			map { raw "mode_3" value "Mode 3" }
+			map { raw "mode_4" value "Mode 4" }
+			map { raw "mode_5" value "Mode 5" }
+			map { raw "mode_6" value "Mode 6" }
+			map { raw "mode_7" value "Mode 7" }
+			map { raw "mode_8" value "Mode 8" }
+			map { raw "mode_9" value "Mode 9" }
+			map { raw "mode_10" value "Mode 10" }
+			map { raw "mode_11" value "Mode 11" }
+			map { raw "mode_12" value "Mode 12" }
+			map { raw "mode_13" value "Mode 13" }
+			map { raw "mode_14" value "Mode 14" }
+			map { raw "mode_15" value "Mode 15" }
+			map { raw "mode_16" value "Mode 16" }
+			map { raw "mode_17" value "Mode 17" }
+			map { raw "mode_18" value "Mode 18" }
+			map { raw "mode_19" value "Mode 19" }
+		}
+	}
+	entity button {
+		name "Unpair remote"
+		category config
+		hidden
+		dp 104 boolean button
+	}
+	entity binary_sensor {
+		name "AC power"
+		class connectivity
+		category diagnostic
+		icon "mdi:lightning-bolt"
+		dp 105 string sensor {
+			map { raw "ON" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "DC power"
+		class connectivity
+		category diagnostic
+		icon "mdi:current-dc"
+		dp 106 string sensor {
+			map { raw "ON" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Auto stop wire"
+		class connected
+		category diagnostic
+		dp 107 string sensor {
+			map { raw "connected" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class window
+		category diagnostic
+		dp 108 string sensor {
+			map { raw "OPEN" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 109 string sensor {
+			map { raw "ON" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name Cruise
+		category config
+		dp 110 boolean switch
+	}
+	entity number {
+		name Calibration
+		category config
+		dp 111 integer value {
+			range 0 900
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 112 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 115 boolean lock {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Fire
+		class smoke
+		category diagnostic
+		dp 117 string sensor {
+			map { raw "fire_alarm" value true }
+			map { value false }
+		}
+	}
+}

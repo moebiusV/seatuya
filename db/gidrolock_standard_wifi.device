@@ -1,0 +1,19 @@
+# gidrolock_standard_wifi: seatuya-device(5)
+model gidrolock_standard_wifi {
+	name "Water leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c346ccd30a340f78a432645505e928e2aba27ce7dcd0262d0d9f53a376899b00"
+	entity valve {
+		class water
+		dp 1 boolean valve
+	}
+	entity binary_sensor {
+		class moisture
+		dp 101 boolean sensor
+	}
+	entity switch {
+		name "Cleaning mode"
+		icon "mdi:spray-bottle"
+		dp 103 boolean switch
+	}
+}

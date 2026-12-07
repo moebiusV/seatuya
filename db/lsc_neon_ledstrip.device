@@ -1,0 +1,133 @@
+# lsc_neon_ledstrip: seatuya-device(5)
+model lsc_neon_ledstrip {
+	name "RGBW light strip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8c76b78cff3bfbc295e01a6dba29eb8745434a17241303af540aa5dae0f079d0"
+	product zptxb3enehf8a1uz {
+		manufacturer "LSC Smart Connect"
+		model "Neon LED strip"
+	}
+	product keyj3w8cmutjmwk5 {
+		manufacturer "LSC Smart Connect"
+		model "Neon LED strip"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 46 integer length_cm {
+			optional
+		}
+		dp 47 integer pixels
+		dp 51 string dreamlight_scene {
+			optional
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:tune"
+		dp 28 hex value {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity number {
+		name Pixels
+		category config
+		icon "mdi:dots-grid"
+		dp 53 integer value {
+			range 1 1000
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 51 string option {
+			optional
+			map { raw "ARUKUlLgAABkAMFhALQwALVSAMRj" value "Iceland blue" }
+			map { raw "ARYKZGRgAABkAJJfAMZg" value "Glacier express" }
+			map { raw "ARcDXl5gAABkADgvAB5cANVFARpk" value "Sea of clouds" }
+			map { raw "ARgCZGTgAABkALI5AQpkAS1kAT9k" value "Fireworks at sea" }
+			map { raw "ARkKVFRgAABkALEsAMBk" value "Hut in the snow" }
+			map { raw "ARoDS0vgAABkAOA5AQlT" value "Firefly night" }
+			map { raw "ARsDX19gAABkAK45AMRdAPlk" value "Northland" }
+			map { raw "ARwKWlrgAABSAJ1kAI5k" value "Grassland" }
+			map { raw "AR0DUlLgAABkAK5kAKZkAMFkAMxk" value "Northern lights" }
+			map { raw "AR4KUlLgAABkABlkACJeACxbABRkAAxk" value "Late autumn" }
+			map { raw "AUcFTU0AAABkAQNFAMFD" value "Dream meteor" }
+			map { raw "AUgGMjIAAABkAU5BAB9J" value "Early spring" }
+			map { raw "AUkHDg4AAABkANo3AVJBAFw3" value "Spring outing" }
+			map { raw "AUoIMjIAAABkAPdQAClPAQ04AKMn" value "Night service" }
+			map { raw "AUsJMjIAAABkAQNFAEE6ACVLAF5C" value "Wind chime" }
+			map { raw "AUwMMjIAAABkANhNAMFDAQNFAFw3" value "City lights" }
+			map { raw "AU0NMjIAAABkAChkAF5CAMFkAP9Q" value "Colour marbles" }
+			map { raw "AU4OMjIAAABkAD5fAL5c" value "Summer train" }
+			map { raw "AU8PGRkAAABkALxkAC1OAABkAGQ8" value "Christmas eve" }
+			map { raw "AVAQMjIAAABkAOZHAGQ8ARlNALg5" value "Dream sea" }
+			map { raw "AR8CX19gAABkARBkANJkAK1kAItk" value "Game" }
+			map { raw "ASAKVVVgAABkAMJYAT4zAP9GAR1k" value "Holiday" }
+			map { raw "ASEDPDxgAABkAL8YAQQX" value "Work" }
+			map { raw "ASIEZGRgAABkANdcALxTADceACw/AWE/" value "Party" }
+			map { raw "ASMCZGRgAABkAQhLALEvAM1X" value "Trend" }
+			map { raw "ASQKS0tgAABkALwmANZVARhkAPlN" value "Sports" }
+			map { raw "ASUDQ0NgAABkALc1AJtUAM1h" value "Meditation" }
+			map { raw "ASYBWVngAABkARlHAUk9AM1hACZk" value "Dating" }
+			map { raw "ASkCYWHgAABkAAtkANlkACtkAJFkALlk" value "Christmas" }
+			map { raw "ASoBZGRgAABkARVkAQVkAUVkAS9k" value "Valentines's Day" }
+			map { raw "ASsDWlrgAABkAABXARZkANpkALNkAJVk" value "Halloween" }
+			map { raw "ASwKSEhgAABkAD1kAQxbALpJABdh" value "Thanksgiving Day" }
+			map { raw "AS0CWVlgAABkAJxjALxiAHtg" value "Forest Day" }
+			map { raw "AS4DWlpgAABkAT42AQxWAR8j" value "Mothers Day" }
+			map { raw "AS8CZGTgAABkANxCALZKAOFN" value "Fathers Day" }
+			map { raw "ATACXl5gAABkAABkAHhkALtk" value "Football Day" }
+			map { raw "ATMDUlJgAABkAIhQANI5APsn" value "Summer idyll" }
+			map { raw "ATQDXV1gAABkAPc2ATUrAMY0AJEp" value "Dream of the sea" }
+			map { raw "ATUDUlJgAABNARJiATBd" value "Love and dream" }
+			map { raw "ATYCSUlgAABkAGY8ADxJAB5k" value "Spring fishing" }
+			map { raw "ATcKWlpgAABkADNYABhkAQBFAONeAKww" value "Neon world" }
+			map { raw "ATgCV1fgAABkAQxkARpBAUdZABVkADw4" value "Dreamland" }
+			map { raw "ATkDSEjgAABkAFlkALNH" value "Summer wind" }
+			map { raw "AToCXV3gAABNALReARxkAOhJAMZf" value "Planet journey" }
+		}
+	}
+	entity text {
+		name Paint
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 61 base64 value {
+			optional
+		}
+	}
+}

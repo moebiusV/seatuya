@@ -1,0 +1,100 @@
+# aziot_quad_switch: seatuya-device(5)
+model aziot_quad_switch {
+	name "Quad switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3cddf203653c5bd505cea2567419ae619df11ffec6dc556abf98871f55cd8eca"
+	product vbjatuxv6yoezkk5 {
+		manufacturer Aziot
+		model "4 Node smart switch"
+	}
+	product yiijiejtycigal7g {
+		manufacturer Aziot
+		model "4 Node smart switch"
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity time {
+		translation timer_x
+		placeholder x "1"
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		translation timer_x
+		placeholder x "2"
+		dp 8 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		translation timer_x
+		placeholder x "3"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		translation timer_x
+		placeholder x "4"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 15 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 17 string value
+	}
+	entity text {
+		name "Random schedule"
+		category config
+		hidden
+		icon "mdi:airplane-clock"
+		dp 18 string value
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 19 string value
+	}
+}

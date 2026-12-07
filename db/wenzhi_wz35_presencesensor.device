@@ -1,0 +1,222 @@
+# wenzhi_wz35_presencesensor: seatuya-device(5)
+model wenzhi_wz35_presencesensor {
+	name "Presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f8285b8e80a779a532f8c4a8e53ea0c4a62560dbc0e8d71e881783e9b0a33b5f"
+	product "19m3dfjwe46njety" {
+		manufacturer Wenzhi
+		model "WZ35 24GHz"
+		model-id MTG236-WF-RL
+	}
+	product pmnjl6jvjbmrdw9s {
+		manufacturer Wenzhi
+		model "WZ75 24GHz"
+		model-id MTG276-WF-RL
+	}
+	entity binary_sensor {
+		class occupancy
+		category diagnostic
+		dp 1 string sensor {
+			optional
+			map { raw "presence" value true }
+			map { value false }
+		}
+		dp 103 string cline {
+			optional
+		}
+	}
+	entity number {
+		name Sensitivity
+		category config
+		icon "mdi:motion-sensor"
+		dp 2 integer value {
+			optional
+			range 1 9
+		}
+	}
+	entity number {
+		name "Nearest range"
+		class distance
+		category config
+		icon "mdi:face-recognition"
+		dp 3 integer value {
+			unit m
+			optional
+			range 0 1000
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Furthest range"
+		class distance
+		category config
+		icon "mdi:walk"
+		dp 4 integer value {
+			unit m
+			optional
+			range 150 1000
+			map { scale 100 step 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 string sensor {
+			optional
+			map { raw "check_failure" value true }
+			map { raw "comm_fault" value true }
+			map { raw "radar_fault" value true }
+			map { raw "others" value true }
+			map { value false }
+		}
+		dp 6 string description {
+			optional
+		}
+		dp 113 string param_result {
+			optional
+		}
+	}
+	entity sensor {
+		class distance
+		dp 9 integer sensor {
+			unit m
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Detection delay"
+		category config
+		icon "mdi:run"
+		dp 101 integer value {
+			unit s
+			optional
+			range 0 200
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Departure delay"
+		category config
+		icon "mdi:exit-run"
+		dp 102 integer value {
+			unit s
+			optional
+			range 5 1500
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 104 integer sensor {
+			unit lx
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Trigger sensitivity"
+		category config
+		icon "mdi:toggle-switch"
+		dp 105 integer value {
+			optional
+			range 1 9
+		}
+	}
+	entity number {
+		name "Trigger distance"
+		class distance
+		category config
+		dp 106 integer value {
+			unit m
+			range 0 1000
+			map { scale 100 }
+		}
+	}
+	entity select {
+		name "Relay mode"
+		category config
+		icon "mdi:toggle-switch"
+		dp 107 string option {
+			optional
+			map { raw "standard" value "Manual control" }
+			map { raw "local" value "Presence control" }
+			map { raw "force" value "Force" }
+			map { raw "none" value "Sensor only" }
+			map { raw null value "Sensor only" hidden }
+		}
+	}
+	entity switch {
+		name Relay
+		dp 108 string switch {
+			optional
+			map { raw "off" value false }
+			map { raw "on" value true }
+		}
+	}
+	entity binary_sensor {
+		class running
+		category diagnostic
+		dp 109 string sensor {
+			optional
+			map { raw "off" value false }
+			map { raw "on" value true }
+		}
+	}
+	entity number {
+		name "Light threshold"
+		class illuminance
+		category config
+		icon "mdi:weather-sunset"
+		dp 110 integer value {
+			unit lx
+			optional
+			range 0 10000
+			map { scale 10 step 25 }
+		}
+	}
+	entity select {
+		name "Relay polarity"
+		category config
+		icon "mdi:swap-horizontal"
+		dp 111 string option {
+			optional
+			map { raw "close" value "Normally closed" }
+			map { raw "open" value "Normally open" }
+		}
+	}
+	entity number {
+		name "Re-entry delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 112 integer value {
+			unit s
+			optional
+			range 1 600
+			map { scale 10 }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 114 string button {
+			optional
+			map { raw "reset_setting" value true }
+		}
+	}
+	entity select {
+		name "Sensor mode"
+		category config
+		icon "mdi:motion-sensor"
+		dp 115 string option {
+			optional
+			map { raw "no" value "Turn on" }
+			map { raw "off" value "Turn off" }
+			map { raw "occupy" value "Occupied" }
+			map { raw "unoccupy" value "Unoccupied" }
+		}
+	}
+}

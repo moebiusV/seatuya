@@ -1,0 +1,81 @@
+# vidapool_vtx016_poolheater: seatuya-device(5)
+model vidapool_vtx016_poolheater {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:27f9fef20c23dfc64455ab4b991d18544f77f6bc289eb163ea3823f858952f1c"
+	product tujtt0l6dup0is9d {
+		manufacturer Vidapool
+		model "16000 BTU Pool Heat Pump"
+	}
+	entity climate {
+		class temperature
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "HEAT" value "heat" }
+				condition { raw "COOL" value "cool" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 34 integer temperature {
+			range 18 40
+		}
+		dp 6 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 35 integer current_temperature
+		dp 27 boolean hvac_action {
+			map { raw true constraint mode
+				condition { raw "HEAT" value "heating" }
+				condition { raw "COOL" value "cooling" }
+			}
+			map { raw false value "idle" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 38 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coiler Temperature"
+		class temperature
+		dp 21 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Defrost Timer"
+		class duration
+		category diagnostic
+		dp 41 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		name "Four-way Valve"
+		category diagnostic
+		icon "mdi:valve"
+		dp 28 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 110 boolean sensor
+	}
+	entity binary_sensor {
+		name "High Pressure Switch"
+		class opening
+		category diagnostic
+		icon "mdi:gauge"
+		dp 107 boolean sensor
+	}
+}

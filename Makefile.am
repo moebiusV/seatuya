@@ -119,11 +119,13 @@ tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -std=c17 -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 check_PROGRAMS = tools/genapi
-TESTS = tests/api.sh
+check_DATA = tools/devfmt
+TESTS = tests/api.sh tests/device.sh
 TEST_EXTENSIONS = .sh
 SH_LOG_COMPILER = $(SHELL)
-AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI;
-CLEANFILES = tools/genapi
+AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI; \
+	DEVFMT=$(abs_top_builddir)/tools/devfmt; export DEVFMT; DEVDIR=$(abs_srcdir)/tests/device; export DEVDIR;
+CLEANFILES = tools/genapi tools/devfmt tools/tuyalocal2dev tools/*.o
 
 api: tools/genapi
 	tools/genapi -o $(srcdir)/include/seatuya.h -s $(srcdir)/src/seatuya.sym \
@@ -182,3 +184,44 @@ regen-parsers:
 fuzz:
 	cd tests && $(MAKE) $(AM_MAKEFLAGS) fuzz
 .PHONY: fuzz
+
+# The device database (POLICIES 4.8): db/ holds one seatuya-device(5) file per model.  devfmt(1) reads
+# and writes that format, tuyalocal2dev(1) imports tuya-local's YAML into db/ (make import-tuya-local);
+# both are tools of the build, not installed, made with the parser hbnf generated from
+# grammars/seatuya-device.hbnf (src/model/device_parse.c) and from grammars/tuya-device.yaml.hbnf
+# (tools/tuya_yaml.c).  Each hbnf parser exports parse_text, so each is renamed where it is compiled.
+MODEL_CC = $(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/src/core -I$(srcdir)/src/model -I$(srcdir)/tools
+MODEL_OBJ = tools/devmodel.o tools/devfile.o tools/tool.o tools/sa.o tools/sha256.o
+MODEL_HDR = src/model/devmodel.h src/model/devfile.h src/model/device_kw.h src/model/hbnf_tape.h \
+	src/core/sa.h tools/tool.h
+tools/devmodel.o: src/model/devmodel.c $(MODEL_HDR)
+	$(MODEL_CC) -c $(srcdir)/src/model/devmodel.c -o $@
+tools/devfile.o: src/model/devfile.c src/model/device_parse.c $(MODEL_HDR)
+	$(MODEL_CC) -Dparse_text=tuya_device_parse_text -Wno-unused-variable -c $(srcdir)/src/model/devfile.c -o $@
+tools/tool.o: tools/tool.c $(MODEL_HDR)
+	$(MODEL_CC) -c $(srcdir)/tools/tool.c -o $@
+tools/sa.o: src/core/sa.c src/core/sa.h
+	$(MODEL_CC) -c $(srcdir)/src/core/sa.c -o $@
+tools/sha256.o: src/core/vendor/sha256.c src/core/vendor/sha256.h
+	$(MODEL_CC) -c $(srcdir)/src/core/vendor/sha256.c -o $@
+tools/devfmt: tools/devfmt.c $(MODEL_OBJ)
+	$(MODEL_CC) -o $@ $(srcdir)/tools/devfmt.c $(MODEL_OBJ) -lm
+tools/tuyalocal2dev: tools/tuyalocal2dev.c tools/yamldoc.c tools/tuya_yaml.c $(MODEL_OBJ)
+	$(MODEL_CC) -Dparse_text=yaml_parse_text -o $@ $(srcdir)/tools/tuyalocal2dev.c $(MODEL_OBJ) -lm
+
+# bring db/ up to the tuya-local in vendor/: each model is written anew unless it was edited by hand
+# since the last import (tuyalocal2dev(1) names those)
+TUYA_LOCAL_DEVICES = $(srcdir)/vendor/tuya-local/custom_components/tuya_local/devices
+import-tuya-local: tools/tuyalocal2dev
+	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db
+.PHONY: import-tuya-local
+
+EXTRA_DIST += src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
+	src/model/device_kw.h src/model/hbnf_tape.h src/model/device_parse.c \
+	tools/tool.c tools/tool.h tools/devfmt.c tools/tuyalocal2dev.c tools/yamldoc.c tools/tuya_yaml.c \
+	grammars/seatuya-device.hbnf grammars/tuya-device.yaml.hbnf grammars/yaml-tokens.hbnf \
+	seatuya-device.5 tuya-device.yaml.5 tuyalocal2dev.1 devfmt.1 \
+	tests/device.sh research/2026-12-03-db research/2026-12-03-hbnf-yaml
+dist-hook:
+	cp -R $(srcdir)/db $(distdir)/db
+	cp -R $(srcdir)/tests/device $(distdir)/tests/

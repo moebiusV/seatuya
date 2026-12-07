@@ -1,0 +1,101 @@
+# zigbee_smart_bulb: seatuya-device(5)
+model zigbee_smart_bulb {
+	name Light
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b1fdb03df0a9cb85627df09f891c9a26c8083e505b9736aa594188d6fec792ae"
+	legacy peteme_smart_recessed_lighting
+	product mja6r5ix {
+		manufacturer Moes
+	}
+	product it1u8ahz {
+		manufacturer Moes
+	}
+	product rcggc0ys {
+		manufacturer Moes
+		model "ZC-TD SW zigbee GU10"
+	}
+	product sjaun9de {
+		manufacturer Peteme
+		model SIG_DL_RGBCW
+	}
+	product mz2q6zlu {
+		manufacturer Kojima
+		model "GU10 smart bulb"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string color_mode {
+			optional
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "scene" }
+			map { raw "music" value "music" }
+			map { raw null value "color_temp" hidden }
+		}
+		dp 3 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 4 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 5 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 6 string option {
+			optional
+			map { raw "00282800012e0081015c00000000" value "night" }
+			map { raw "010e0d0000000000000003e801f4" value "reading" }
+			map { raw "020e0d0000000000000003e803e8" value "working" }
+			map { raw "030e0d0000000000000001f401f4" value "leisure" }
+			map { raw "04464602007803e803e800000000464602007803e8000a00000000" value "Soft" }
+			map { raw "05464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000464601003d03e803e80000000046460100ae03e803e800000000464601011303e803e800000000" value "Colorful" }
+			map { raw "06464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000" value "Dazzling" }
+			map { raw "07464602000003e803e800000000464602007803e803e80000000046460200f003e803e800000000464602003d03e803e80000000046460200ae03e803e800000000464602011303e803e800000000" value "Gorgeous" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		hidden unavailable
+		dp 7 integer second {
+			optional
+			range 0 86400
+		}
+		dp 7 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		hidden unavailable
+		dp 34 boolean switch {
+			optional
+		}
+		dp 34 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		dp 33 base64 value {
+			optional
+		}
+	}
+}

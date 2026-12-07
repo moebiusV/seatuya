@@ -1,0 +1,153 @@
+# beok_tr8b_thermostat: seatuya-device(5)
+model beok_tr8b_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:33cc976204888d6626febb3c1f6434fa5313c2d521fa3bf5c790dfd3f41a5c45"
+	entity climate {
+		translation-only combo_floor
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "cool" value "cool" }
+				condition { raw "ventil" value "fan_only" }
+				condition { raw "heat" value "heat" }
+				condition { raw "floor" value "cool" }
+				condition { raw "floor_heat" value "heat" }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "cool" value "cool" }
+			map { raw "ventil" value "fan_only" }
+			map { raw "heat" value "heat" }
+			map { raw "floor" value "floor_cool" }
+			map { raw "floor_heat" value "floor_heat" }
+		}
+		dp 16 integer temperature {
+			range 50 2000
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "f" step 10 }
+			}
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 23 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			map { scale 10 }
+		}
+		dp 28 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 36 string hvac_action {
+			map { raw "open" value "idle" constraint preset_mode
+				condition { raw ["cool" "floor"] value "cooling" }
+				condition { raw ["heat" "floor_heat"] value "heating" }
+			}
+			map { raw "close" value "idle" }
+		}
+		dp 101 bitfield features
+		dp 102 integer temperature_step {
+			map { scale 10 }
+		}
+		dp 104 bitfield valid_modes
+		dp 105 string model
+		dp 106 string light_mode
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			range 50 2000
+			map { scale 10 step 10 }
+		}
+		dp 23 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			range 50 2000
+			map { scale 10 step 10 }
+		}
+		dp 23 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 31 string option {
+			map { raw "5_2" value "Weekdays+weekend" }
+			map { raw "6_1" value "Mon-Sat+Sun" }
+			map { raw "7" value "Daily" }
+		}
+		dp 30 string week_program
+		dp 103 string schedule
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+	entity sensor {
+		class battery
+		dp 107 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 109 integer value {
+			range -99 99
+			map { scale 10 }
+		}
+		dp 23 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 108 integer step {
+			map { scale 10 }
+		}
+	}
+}

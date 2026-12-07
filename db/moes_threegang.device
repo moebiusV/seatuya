@@ -1,0 +1,60 @@
+# moes_threegang: seatuya-device(5)
+model moes_threegang {
+	name "Triple switch with timer and backlight"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c976f1f24a18c1b6061216d893ef8706c12e946e3fdca0708641477a7b12b950"
+	product m4viuhaiez8qjswh {
+		manufacturer Moes
+	}
+	entity light {
+		name "Gang 1"
+		dp 1 boolean switch
+	}
+	entity light {
+		name "Gang 2"
+		dp 2 boolean switch
+	}
+	entity light {
+		name "Gang 3"
+		dp 3 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 16 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 8 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			optional
+			map { raw "0" value "on" }
+			map { raw "1" value "off" }
+			map { raw "2" value "memory" }
+		}
+	}
+}

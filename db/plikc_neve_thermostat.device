@@ -1,0 +1,325 @@
+# plikc_neve_thermostat: seatuya-device(5)
+model plikc_neve_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6c072ddea4a82994ab56339049c061c21c07ddb1755da21ee85dcc7de39bf0fe"
+	product qgmh0aak7xcmrlf3 {
+		manufacturer Plikc
+		model "Neve X RFW"
+	}
+	product "5kwgvcaqzzkzrftu" {
+		manufacturer Plikc
+		model "Neve X W"
+	}
+	product "9myqvomgygt9zgcs" {
+		manufacturer Plikc
+		model "Neve Pro W"
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_cool" }
+		}
+		dp 2 string preset_mode {
+			map { raw "auto" value "program" }
+			map { raw "manual" value "manual" }
+			map { raw "temporary" value "temp_override" hidden }
+			map { raw "holiday" value "away" constraint holiday_duration
+				condition { raw 0 value "Set holiday length!" hidden }
+			}
+		}
+		dp 3 string hvac_action {
+			map { raw "heat" value "heating" }
+			map { raw "cold" value "cooling" }
+			map { raw "cool" value "cooling" }
+			map { raw "off" value "idle" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 constraint preset_mode
+				condition { raw "holiday" redirect holiday_temp_set }
+			}
+		}
+		dp 19 integer max_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 32 integer holiday_temp_set {
+			optional
+			hidden
+			range 50 350
+			map { scale 10 }
+		}
+		dp 33 integer holiday_duration {
+			hidden
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -30 30
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Holiday length"
+		category config
+		icon "mdi:calendar-range"
+		dp 33 integer value {
+			unit d
+			range 0 99
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 42 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		name "Temporary time"
+		class duration
+		category config
+		translation timer
+		dp 101 integer value {
+			unit min
+			optional
+			range 0 2880
+		}
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 102 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		name "Anti-frost temperature"
+		class temperature
+		category config
+		dp 103 integer value {
+			unit C
+			optional
+			range 5 150
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:arrow-collapse-vertical"
+		dp 104 integer value {
+			unit C
+			optional
+			range 2 20
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		hidden unavailable
+		dp 19 integer value {
+			unit C
+			optional
+			range 50 350
+			map { scale 10 }
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		hidden unavailable
+		dp 26 integer value {
+			unit C
+			optional
+			range 50 350
+			map { scale 10 }
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Time period"
+		category diagnostic
+		hidden unavailable
+		dp 105 integer sensor {
+			optional
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 37 string week_program {
+			optional
+		}
+		dp 107 string current_program {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		hidden unavailable
+		dp 106 integer sensor {
+			unit W
+			class measurement
+			optional
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "System mode"
+		category config
+		hidden unavailable
+		icon "mdi:help-box-multiple"
+		dp 108 string option {
+			optional
+			map { raw "hc_heat" value "HC heat" }
+			map { raw "hc_cool" value "HC cool" }
+			map { raw "heat" value "Heat" }
+			map { raw "cool" value "Cool" }
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		hidden unavailable
+		dp 109 boolean switch {
+			optional
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "PIN protect"
+		category config
+		hidden unavailable
+		icon "mdi:dialpad"
+		dp 110 boolean switch {
+			optional
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Off mode"
+		category config
+		hidden unavailable
+		icon "mdi:power-standby"
+		dp 111 boolean option {
+			optional
+			map { raw true value "Power off" }
+			map { raw false value "Standby" }
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "PIN code"
+		category config
+		hidden unavailable
+		icon "mdi:dialpad"
+		dp 116 integer value {
+			optional
+			range 0 9999
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity lock {
+		name "Partial key lock"
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 118 boolean lock {
+			optional
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

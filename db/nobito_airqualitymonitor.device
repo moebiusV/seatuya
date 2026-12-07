@@ -1,0 +1,187 @@
+# nobito_airqualitymonitor: seatuya-device(5)
+model nobito_airqualitymonitor {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:051d6c0781d3e13f9a8f7578b08525f03240ba39a17150487c131e12ed06a157"
+	product ofq1jlyksn2rys3o {
+		manufacturer Nobito
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 1 string sensor {
+			map { raw "level_1" value "excellent" }
+			map { raw "level_2" value "good" }
+			map { raw "level_3" value "poor" }
+			map { raw "level_4" value "severe" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 4 integer sensor {
+			unit ppm
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name HCHO
+		class volatile_organic_compounds
+		dp 5 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 6 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 7 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class pm1
+		dp 8 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 9 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 22 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 21 string status {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 23 boolean sensor {
+			optional
+		}
+	}
+	entity sensor {
+		class carbon_monoxide
+		dp 101 integer sensor {
+			unit ppm
+			class measurement
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 102 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 103 boolean switch
+	}
+	entity switch {
+		name "Alarm 1"
+		category config
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Alarm 2"
+		category config
+		dp 105 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Alarm temperature"
+		class temperature
+		category config
+		dp 106 integer value {
+			optional
+			range 0 60
+			map { constraint unit
+				condition { raw "f" scale 10 redirect value_f range -158 1760 }
+			}
+		}
+		dp 109 integer value_f {
+			optional
+			range -158 1760
+			map { scale 10 }
+		}
+		dp 102 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 108 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 107 integer minute {
+			optional
+			range 0 1439
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 111 integer minute {
+			optional
+			range 0 1439
+		}
+	}
+}

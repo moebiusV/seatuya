@@ -1,0 +1,127 @@
+# kanchou_petfountain: seatuya-device(5)
+model kanchou_petfountain {
+	name "Pet fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:857c8b9833930336b31a78a2f5c55b3f166f154c9423cbf8f1cabdedb235e7d9"
+	product akln8rb04cav403q {
+		manufacturer Kanchou
+	}
+	product kk8qdeaunqdyp8z5 {
+		manufacturer Kanchou
+	}
+	product cafirr70niv1hj2x {
+		manufacturer "Fontanna Smart"
+		model FONT7-SMART-B
+	}
+	entity select {
+		category config
+		translation activation_mode
+		dp 2 string option {
+			map { raw "normal" value "normal" }
+			map { raw "night" value "night" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 3 integer sensor {
+			unit d
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Pump cleaning due"
+		class duration
+		category diagnostic
+		icon "mdi:pump"
+		dp 4 integer sensor {
+			unit d
+			class measurement
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 5 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Pump clean reset"
+		category config
+		icon "mdi:pump"
+		dp 6 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Filter change interval"
+		category config
+		icon "mdi:air-filter"
+		dp 7 integer value {
+			unit d
+			optional
+			range 0 30
+		}
+	}
+	entity number {
+		name "Pump clean interval"
+		category config
+		icon "mdi:pump"
+		dp 8 integer value {
+			unit d
+			optional
+			range 0 15
+		}
+	}
+	entity sensor {
+		class volume_storage
+		translation water_level
+		dp 102 integer sensor {
+			unit mL
+			class measurement
+		}
+		dp 9 string status {
+			optional
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 10 integer percent {
+			optional
+		}
+	}
+	entity sensor {
+		name "Water consumption"
+		class volume
+		dp 22 integer sensor {
+			unit mL
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 23 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 23 bitfield fault_code {
+			optional
+		}
+		dp 23 bitfield description {
+			optional
+			map { raw 0 value "ok" }
+			map { raw 1 value "tank_empty" }
+			map { raw 2 value "filter_used" }
+			map { raw 4 value "pump_dirty" }
+			map { raw 8 value "battery_low" }
+			map { raw 16 value "pump_blocked" }
+		}
+	}
+}

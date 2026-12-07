@@ -1,0 +1,499 @@
+# ilife_v30_vacuum: seatuya-device(5)
+model ilife_v30_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8810ac73238ed7b50c368948a8d301790c521d3e2eda6fe05b9cbb8ed18ef0ed"
+	product kkwwtmio4plq4d9r {
+		manufacturer ILIFE
+		model V30
+	}
+	entity vacuum {
+		dp 1 boolean activate {
+			map { raw false constraint pause
+				condition { raw true value false }
+				condition { raw false value false hidden }
+			}
+			map { raw true constraint pause
+				condition { raw false value true }
+				condition { raw true value true hidden }
+			}
+		}
+		dp 2 boolean pause {
+			hidden
+		}
+		dp 4 string command {
+			map { raw "smart" value "smart" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "zone" value "zone" }
+			map { raw "pose" value "clean_spot" }
+			map { raw "part" value "partial" }
+			map { raw "edge" value "edge" }
+			map { raw "explore" value "mapping" }
+			map { raw "exploreclean" value "clean_while_mapping" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart" value "smart" }
+			map { raw "zone_clean" value "zone" }
+			map { raw "part_clean" value "partial" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "paused" value "paused" }
+			map { raw "goto_pos" value "seeking_spot" }
+			map { raw "pos_arrived" value "located spot" }
+			map { raw "pos_unarrive" value "left_spot" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "sleep" value "sleep" }
+			map { raw "edge" value "edge_cleaning" }
+			map { raw "explore" value "mapping" }
+			map { raw "explore_clean" value "cleaning_and_mapping" }
+			map { raw "base_charging" value "charging" }
+			map { raw "adapter_charging" value "charging" }
+			map { raw "base_sleeping" value "charged" }
+			map { raw "adapter_sleeping" value "charged" }
+			map { raw "continuation_charging" value "charging" }
+		}
+		dp 9 string fan_speed {
+			map { raw "closed" value "Off" }
+			map { raw "gentle" value "Low" }
+			map { raw "normal" value "Medium" }
+			map { raw "strong" value "High" }
+			map { raw "max" value "Max" }
+		}
+		dp 11 boolean locate {
+			optional
+		}
+		dp 12 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "backward" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 28 bitfield error {
+			hidden
+		}
+		dp 148 string wifi_info {
+			optional
+		}
+	}
+	entity switch {
+		name Charge
+		category config
+		icon "mdi:battery-charging"
+		dp 3 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "Cleaning time"
+		class duration
+		category diagnostic
+		icon "mdi:progress-clock"
+		dp 6 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		name "Cleaning area"
+		class area
+		category diagnostic
+		dp 7 integer sensor {
+			unit m2
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 10 string option {
+			map { raw "closed" value "off" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity text {
+		name "Path data"
+		category config
+		hidden
+		icon "mdi:floor-plan"
+		dp 14 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Command
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 15 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name Request
+		category config
+		hidden
+		icon "mdi:message-question"
+		dp 16 string option {
+			optional
+			map { raw "get_map" value "Map" }
+			map { raw "get_path" value "Path" }
+			map { raw "get_both" value "Both" }
+		}
+	}
+	entity sensor {
+		name "Edge brush life"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		name "Roll brush life"
+		class duration
+		category diagnostic
+		dp 19 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 21 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 26 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+	entity sensor {
+		name "Total cleaning area"
+		class area
+		category diagnostic
+		dp 29 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		name "Total cleaning times"
+		category diagnostic
+		icon "mdi:counter"
+		dp 30 integer sensor
+	}
+	entity sensor {
+		name "Total cleaning time"
+		class duration
+		category diagnostic
+		icon "mdi:history"
+		dp 31 integer sensor {
+			unit min
+		}
+	}
+	entity button {
+		name "Reset map"
+		category config
+		icon "mdi:map-marker-remove"
+		dp 13 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset edge brush"
+		class restart
+		category config
+		dp 18 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset roll brush"
+		class restart
+		category config
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset filter"
+		category config
+		icon "mdi:air-filter"
+		dp 22 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 25 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Break clean"
+		category config
+		icon "mdi:clock-star-four-points"
+		dp 27 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Auto boost"
+		category config
+		icon "mdi:car-turbocharger"
+		dp 45 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 28 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 28 bitfield fault_code
+		dp 127 integer init_status {
+			optional
+		}
+	}
+	entity text {
+		name "Voice data"
+		category config
+		hidden
+		icon "mdi:account-voice"
+		dp 35 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Dust collection frequency"
+		category config
+		icon "mdi:trash-can"
+		dp 37 integer value {
+			range 0 99999
+		}
+	}
+	entity switch {
+		name "Dust collection"
+		category config
+		icon "mdi:trash-can"
+		dp 38 boolean switch {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 1"
+		category config
+		translation schedule
+		hidden
+		dp 120 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 2"
+		category config
+		translation schedule
+		hidden
+		dp 121 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 3"
+		category config
+		translation schedule
+		hidden
+		dp 122 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 4"
+		category config
+		translation schedule
+		hidden
+		dp 123 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 5"
+		category config
+		translation schedule
+		hidden
+		dp 124 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 6"
+		category config
+		translation schedule
+		hidden
+		dp 125 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 7"
+		category config
+		translation schedule
+		hidden
+		dp 126 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Save map"
+		category config
+		hidden
+		icon "mdi:map-check"
+		dp 128 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Clear room data"
+		category config
+		hidden
+		icon "mdi:floor-plan"
+		dp 129 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Add room"
+		category config
+		hidden
+		icon "mdi:door"
+		dp 130 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Delete room"
+		category config
+		hidden
+		icon "mdi:door-closed-cancel"
+		dp 131 string value {
+			optional
+		}
+	}
+	entity text {
+		name "App notifications"
+		category config
+		hidden
+		icon "mdi:message-alert"
+		dp 132 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Clean settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 136 base64 value {
+			optional
+		}
+		dp 137 bitfield robot_info {
+			optional
+		}
+		dp 138 integer language
+	}
+	entity text {
+		name "Do not disturb schedule"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 143 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Map name"
+		category config
+		icon "mdi:map"
+		dp 144 string value {
+			optional
+		}
+		dp 145 integer pending {
+			optional
+		}
+	}
+	entity switch {
+		name "Y mopping"
+		category config
+		dp 149 boolean switch
+	}
+	entity binary_sensor {
+		name "Clean edge brush"
+		class problem
+		category diagnostic
+		dp 150 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		name "Clean roll brush"
+		class problem
+		category diagnostic
+		dp 151 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		name "Clean filter"
+		class problem
+		category diagnostic
+		dp 152 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity select {
+		name "Cleaning efficiency"
+		category config
+		icon "mdi:vacuum"
+		dp 155 string option {
+			map { raw "careful" value "Careful" }
+			map { raw "normal" value "Normal" }
+			map { raw "fast" value "Fast" }
+		}
+	}
+	entity text {
+		name Maintenance
+		category config
+		hidden
+		icon "mdi:wrench"
+		dp 157 base64 value {
+			optional
+		}
+	}
+}

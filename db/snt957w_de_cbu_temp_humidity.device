@@ -1,0 +1,114 @@
+# snt957w_de_cbu_temp_humidity: seatuya-device(5)
+model snt957w_de_cbu_temp_humidity {
+	name "Temperature and humidity sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f32e73791e05cadc7ee76e3b7fee057f9c9c6d89266b5fd1cc7c6d1c269eaa7f"
+	product dnoq3j5m9nhxw9a1 {
+		model "SNT957W-DE CBU"
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			optional
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 10 integer value {
+			unit C
+			range -400 1200
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 11 integer value {
+			unit C
+			range -400 1200
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "High humidity limit"
+		class humidity
+		category config
+		dp 12 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Low humidity limit"
+		class humidity
+		category config
+		dp 13 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Temperature alarm"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 14 string option {
+			map { raw "loweralarm" value "Low temperature" }
+			map { raw "upperalarm" value "High temperature" }
+			map { raw "cancel" value "Not set" }
+		}
+	}
+	entity select {
+		name "Humidity alarm"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 15 string option {
+			map { raw "loweralarm" value "Low humidity" }
+			map { raw "upperalarm" value "High humidity" }
+			map { raw "cancel" value "Not set" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 23 integer value {
+			unit C
+			range -100 100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity calibration"
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 24 integer value {
+			unit "%"
+			range -100 100
+			map { scale 10 }
+		}
+	}
+}

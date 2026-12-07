@@ -1,0 +1,266 @@
+# atorch_dt20_energymeter: seatuya-device(5)
+model atorch_dt20_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eae2147217576a70fc18b444bc060fcb24e6f0eac1070aadc8c2c50b5d946937"
+	product "1xgihnuztyo12pqv" {
+		manufacturer Atorch
+		model DT20HBW
+	}
+	entity sensor {
+		class current
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Relay control"
+		category config
+		dp 102 boolean switch
+	}
+	entity sensor {
+		class battery
+		dp 103 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Overvoltage threshold"
+		class voltage
+		category config
+		dp 104 integer value {
+			unit V
+			range 0 42000
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Over temperature threshold"
+		class temperature
+		category config
+		dp 105 integer value {
+			unit C
+			range 1 1500
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Overpower threshold"
+		class power
+		category config
+		dp 106 integer value {
+			unit W
+			range 1 252000
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 107 string option {
+			map { raw "chinese" value "chinese" }
+			map { raw "english" value "english" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 108 integer brightness {
+			range 1 9
+		}
+	}
+	entity light {
+		name "Standby display"
+		category config
+		translation display
+		dp 109 integer brightness {
+			range 0 9
+		}
+	}
+	entity number {
+		name "Display timeout"
+		class duration
+		category config
+		icon "mdi:sun-clock"
+		dp 110 integer value {
+			unit s
+			range 3 99
+		}
+	}
+	entity switch {
+		name "Real-time data"
+		category config
+		dp 101 boolean switch
+	}
+	entity button {
+		name "Reset data"
+		class restart
+		category config
+		dp 113 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset Wi-Fi"
+		class restart
+		category config
+		hidden
+		dp 114 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Exit settings"
+		category config
+		icon "mdi:exit-run"
+		dp 116 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Display control"
+		category config
+		icon "mdi:menu"
+		dp 118 string option {
+			map { raw "front" value "Measurement" }
+			map { raw "back" value "Settings" }
+			map { raw "display_off" value "Off" }
+		}
+	}
+	entity number {
+		name "Undervoltage threshold"
+		class voltage
+		category config
+		dp 119 integer value {
+			unit V
+			optional
+			range 0 42000
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Mini measure amp"
+		category config
+		icon "mdi:resize-bottom-right"
+		dp 121 integer value {
+			unit mA
+			range 2 99
+		}
+	}
+	entity sensor {
+		class energy
+		dp 123 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Data refresh interval"
+		class duration
+		category config
+		icon "mdi:timer-refresh-outline"
+		dp 125 integer value {
+			unit s
+			optional
+			range 1 90
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 132 string sensor {
+			optional
+			map { raw null value false }
+			map { raw "" value false }
+			map { value true }
+		}
+		dp 132 string description {
+			optional
+			map { raw null value "ok" }
+			map { raw "" value "ok" }
+			map { raw "off" value "off" }
+			map { raw "ovp" value "Over voltage" }
+			map { raw "opp" value "Over power" }
+			map { raw "lvp" value "Under voltage" }
+			map { raw "otp" value "Over temperature" }
+		}
+	}
+	entity sensor {
+		name "Total charge"
+		dp 133 integer sensor {
+			unit Ah
+			class total
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name Resistance
+		icon "mdi:omega"
+		dp 134 integer sensor {
+			unit "Ω"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 122 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "CPU temperature"
+		class temperature
+		category diagnostic
+		dp 135 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		name "Shunt size"
+		category config
+		icon "mdi:resize"
+		dp 136 string option {
+			map { raw "30A" value "30 amp" }
+			map { raw "100A" value "100 amp" }
+			map { raw "200A" value "200 amp" }
+			map { raw "300A" value "300 amp" }
+			map { raw "400A" value "400 amp" }
+			map { raw "500A" value "500 amp" }
+			map { raw "600A" value "600 amp" }
+			map { raw "1000A" value "1000 amp" }
+		}
+	}
+}

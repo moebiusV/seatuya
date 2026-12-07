@@ -1,0 +1,129 @@
+# zemismart_spm01_energymeter: seatuya-device(5)
+model zemismart_spm01_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e4f96e3dc333cd93fe7b56a20e287a33ccf2090666b995a41db1ce59b17e21c3"
+	product qhlxve78 {
+		manufacturer Zemismart
+		model "SPM01 Zigbee"
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 6 base64 phase_a {
+			optional
+		}
+		dp 17 string alarm_set_1 {
+			optional
+		}
+		dp 18 string alarm_set_2 {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "short_circuit" }
+			map { raw 2 value "surge" }
+			map { raw 4 value "overload" }
+			map { raw 8 value "earth_leak" }
+			map { raw 16 value "temperature_difference" }
+			map { raw 32 value "fire" }
+			map { raw 64 value "high_power" }
+			map { raw 128 value "self_test" }
+			map { raw 256 value "over_current" }
+			map { raw 512 value "unbalanced" }
+			map { raw 1024 value "over_voltage" }
+			map { raw 2048 value "under_voltage" }
+			map { raw 4096 value "miss_phase" }
+			map { raw 8192 value "outage" }
+			map { raw 16384 value "magnetism" }
+			map { raw 32768 value "credit_low" }
+			map { raw 65536 value "credit_expired" }
+		}
+	}
+	entity sensor {
+		name "Earth leakage"
+		class current
+		category diagnostic
+		dp 15 integer sensor {
+			unit mA
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		category config
+		translation breaker
+		dp 16 boolean switch
+	}
+	entity select {
+		name "Refresh mode"
+		category config
+		icon "mdi:refresh"
+		dp 35 string option {
+			optional
+			map { raw "online" value "Real time" }
+			map { raw "offline" value "Power saving" }
+			map { raw null value "Power saving" hidden }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 101 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 103 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 104 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+}

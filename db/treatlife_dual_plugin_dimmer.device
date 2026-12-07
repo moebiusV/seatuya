@@ -1,0 +1,81 @@
+# treatlife_dual_plugin_dimmer: seatuya-device(5)
+model treatlife_dual_plugin_dimmer {
+	name "Dual dimmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bcd1508b07950cd3b61d2ac71a6828d7cbb5a782f5aea999edc38b7143b9764d"
+	product qga0e955v5hmg21x {
+		manufacturer Treatlife
+		model "Dimmer with two sockets"
+	}
+	entity light {
+		name "Light 1"
+		category config
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+		dp 3 integer min_brightness
+		dp 101 string away_program {
+			optional
+		}
+		dp 102 string sleep_program {
+			optional
+		}
+		dp 103 string awake_program {
+			optional
+		}
+	}
+	entity light {
+		name "Light 2"
+		dp 7 boolean switch
+		dp 8 integer brightness {
+			range 0 1000
+		}
+		dp 9 integer min_brightness
+	}
+	entity select {
+		name "Light 1 type"
+		category config
+		icon "mdi:lightbulb"
+		dp 4 string option {
+			map { raw "led" value "LED" }
+			map { raw "incandescent" value "Incandescent" }
+			map { raw "halogen" value "Halogen" }
+		}
+	}
+	entity select {
+		name "Light 2 type"
+		category config
+		icon "mdi:lightbulb"
+		dp 10 string option {
+			map { raw "led" value "LED" }
+			map { raw "incandescent" value "Incandescent" }
+			map { raw "halogen" value "Halogen" }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 6 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 12 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 21 string option {
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+		}
+	}
+}

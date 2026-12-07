@@ -1,0 +1,166 @@
+# simple_multi_switch: seatuya-device(5)
+model simple_multi_switch {
+	name "Multi switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:450fdb94dd77ad52872b6ffb2ca9181de70e499584489fcfe71a5c9056b228bd"
+	product iHRCXog1Au8bh7XG {
+		manufacturer eMylo
+		model "US-08e3 2 gang+USB wall outlet"
+	}
+	product higlgjzngsrapyev {
+		manufacturer "Nine&One"
+		model HYS-02-017
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		hidden unavailable
+		dp 2 boolean switch {
+			optional
+		}
+		dp 2 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		hidden unavailable
+		dp 3 boolean switch {
+			optional
+		}
+		dp 3 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		hidden unavailable
+		dp 4 boolean switch {
+			optional
+		}
+		dp 4 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "5"
+		hidden unavailable
+		dp 5 boolean switch {
+			optional
+		}
+		dp 5 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "6"
+		hidden unavailable
+		dp 6 boolean switch {
+			optional
+		}
+		dp 6 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "7"
+		hidden unavailable
+		dp 7 boolean switch {
+			optional
+		}
+		dp 7 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "8"
+		hidden unavailable
+		dp 8 boolean switch {
+			optional
+		}
+		dp 8 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Add electricity"
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		hidden unavailable
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+		dp 18 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class power
+		hidden unavailable
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 19 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class voltage
+		hidden unavailable
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 20 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,195 @@
+# shrivee_dualrf_watertimer: seatuya-device(5)
+model shrivee_dualrf_watertimer {
+	name "Dual water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4b1600fa30120522e5f761462ff53b58002abbe8392c29cb3974eb8ad7c6d1ff"
+	product zjqxgxxesv29cpkn {
+		manufacturer Shrivee
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "1"
+		dp 1 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "2"
+		dp 2 boolean valve
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 17 integer value {
+			unit min
+			range 0 43200
+			map { scale 60 step 60 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 18 integer value {
+			unit min
+			range 0 43200
+			map { scale 60 step 60 }
+		}
+	}
+	entity sensor {
+		name "Weather delay remaining"
+		class duration
+		category diagnostic
+		icon "mdi:weather-cloudy-clock"
+		dp 42 integer sensor {
+			unit h
+		}
+	}
+	entity switch {
+		name "Smart weather delay"
+		category config
+		icon "mdi:weather-cloudy-clock"
+		dp 43 boolean switch
+	}
+	entity sensor {
+		name Weather
+		class enum
+		category diagnostic
+		dp 44 string sensor {
+			optional
+			map { raw "sunny" value "sunny" icon "mdi:weather-sunny" }
+			map { raw "cloudy" value "cloudy" icon "mdi:weather-cloudy" }
+			map { raw "rainy" value "rainy" icon "mdi:weather-rainy" }
+			map { raw "snowy" value "snowy" icon "mdi:weather-snowy" }
+			map { raw null hidden icon "mdi:weather-sunny-off" }
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 45 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1d" }
+			map { raw "2" value "2d" }
+			map { raw "3" value "3d" }
+			map { raw "4" value "4d" }
+			map { raw "5" value "5d" }
+			map { raw "6" value "6d" }
+			map { raw "7" value "7d" }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 47 string sensor {
+			unit "%"
+			map { raw "6" value 100 }
+			map { raw "5" value 83 }
+			map { raw "4" value 67 }
+			map { raw "3" value 50 }
+			map { raw "2" value 33 }
+			map { raw "1" value 17 }
+			map { raw "0" value 0 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 53 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 53 bitfield fault_code
+		dp 53 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "low_battery" }
+		}
+	}
+	entity binary_sensor {
+		name "Valve 1 irrigating"
+		class running
+		category diagnostic
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		name "Valve 2 irrigating"
+		class running
+		category diagnostic
+		dp 102 boolean sensor
+	}
+	entity switch {
+		name "Signal boost"
+		category config
+		icon "mdi:signal-variant"
+		dp 117 boolean switch
+	}
+	entity sensor {
+		class signal_strength
+		category diagnostic
+		dp 118 integer sensor {
+			unit dBm
+		}
+	}
+	entity sensor {
+		name "Valve 1 state"
+		class enum
+		category diagnostic
+		translation status
+		dp 119 string sensor {
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "spray" value "working" }
+			map { raw "timing" value "scheduled" }
+		}
+		dp 38 string schedule {
+			optional
+		}
+	}
+	entity sensor {
+		name "Valve 2 state"
+		class enum
+		category diagnostic
+		translation status
+		dp 120 string sensor {
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "spray" value "working" }
+			map { raw "timing" value "scheduled" }
+		}
+		dp 113 string schedule {
+			optional
+		}
+	}
+	entity sensor {
+		name "Upgrade status"
+		class enum
+		category diagnostic
+		icon "mdi:package-down"
+		dp 123 string sensor {
+			map { raw "upgrade_complete" value "complete" }
+			map { raw "upgrade_begin" value "in_progress" }
+		}
+	}
+	entity sensor {
+		name "Valve 1 last runtime"
+		class duration
+		category diagnostic
+		dp 131 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Valve 2 last runtime"
+		class duration
+		category diagnostic
+		dp 132 integer sensor {
+			unit s
+		}
+	}
+}

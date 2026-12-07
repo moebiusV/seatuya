@@ -1,0 +1,4 @@
+# want: expected
+model m {
+	entity e { dp 1 integer x { map { value off } } }
+}

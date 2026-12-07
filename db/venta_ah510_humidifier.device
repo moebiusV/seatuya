@@ -1,0 +1,79 @@
+# venta_ah510_humidifier: seatuya-device(5)
+model venta_ah510_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0e334ad3925697b707e1d3dd55f3ccd9d6bcbb5946162131ad50125698d91764"
+	product ecihf2xeg7ghlfnh {
+		manufacturer Venta
+		model "Original Connect"
+		model-id "AH510/AH515"
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch {
+			optional
+		}
+		dp 13 integer humidity {
+			optional
+			range 30 70
+			map { step 5 }
+		}
+		dp 14 integer current_humidity
+		dp 24 string mode {
+			optional
+			map { raw "natural_evaporation" value "normal" }
+			map { raw "heating_evaporation" value "sleep" }
+			map { raw "ultrasonic_evaporation" value "auto" }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch {
+			optional
+		}
+		dp 101 string speed {
+			optional
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 18 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code {
+			optional
+		}
+	}
+}

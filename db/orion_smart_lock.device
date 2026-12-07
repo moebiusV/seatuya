@@ -1,0 +1,87 @@
+# orion_smart_lock: seatuya-device(5)
+model orion_smart_lock {
+	name "Smart lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:af64039d0eb5776f42554074bc462c160f07c38b50a6fd325b2f747ff83ed12d"
+	entity lock {
+		dp 1 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 2 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 3 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 4 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 5 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 8 bitfield jammed {
+			map { raw 16 value true }
+			map { raw 128 value true }
+			map { value false }
+		}
+		dp 9 integer request_unlock
+		dp 10 boolean approve_unlock
+		dp 15 integer unlock_app
+		dp 25 hex fingers_enrolled {
+			optional
+		}
+		dp 26 hex passwords_enrolled {
+			optional
+		}
+		dp 27 hex cards_enrolled {
+			optional
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		icon "mdi:alert"
+		dp 8 bitfield sensor {
+			map { raw 1 value "wrong_finger" }
+			map { raw 2 value "wrong_password" }
+			map { raw 4 value "wrong_card" }
+			map { raw 8 value "wrong_face" }
+			map { raw 16 value "lock_jammed_closed" }
+			map { raw 32 value "high_temperature" }
+			map { raw 64 value "open_too_long" }
+			map { raw 128 value "lock_jammed_open" }
+			map { raw 256 value "lock_forced" }
+			map { raw 512 value "key_left_in" }
+			map { raw 1024 value "battery_low" }
+			map { raw 2048 value "battery_dead" }
+			map { raw 4096 value "shock" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 12 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		name Duress
+		class safety
+		dp 16 boolean sensor
+	}
+	entity binary_sensor {
+		name Tampered
+		class tamper
+		dp 8 bitfield sensor {
+			map { raw 32 value true }
+			map { raw 256 value true }
+			map { raw 4096 value true }
+			map { value false }
+		}
+	}
+}

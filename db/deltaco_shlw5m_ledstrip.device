@@ -1,0 +1,28 @@
+# deltaco_shlw5m_ledstrip: seatuya-device(5)
+model deltaco_shlw5m_ledstrip {
+	name "LED strip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bdf2d8fce0e83bb252b24ca0d1a663bcbc1d63ba126ee0d26aad19753a194952"
+	product gplzywt8cht24mhs {
+		manufacturer Deltaco
+		model SH-LW5M
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 3 integer brightness {
+			optional
+			range 25 255
+		}
+		dp 104 string effect {
+			optional
+			map { raw "1" value "Combination" }
+			map { raw "2" value "In Wave" }
+			map { raw "3" value "Sequence" }
+			map { raw "4" value "Slo-glo" }
+			map { raw "5" value "Chasing" }
+			map { raw "6" value "Fade" }
+			map { raw "7" value "Twinkle" }
+			map { raw "8" value "Steady" }
+		}
+	}
+}

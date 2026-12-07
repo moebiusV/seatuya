@@ -1,0 +1,136 @@
+# medion_s20_vacuum: seatuya-device(5)
+model medion_s20_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b020edb1097dafd8ee970a948680ececc4dc38da2da37324f41c33bbdece735d"
+	product ltp2oxcyx2l80unp {
+		manufacturer Medion
+		model S20-SW
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 2 boolean activate {
+			optional
+		}
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "random" value "random" }
+			map { raw "spiral" value "clean_spot" }
+			map { raw "smart" value "smart" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "wall_follow" value "wall_follow" }
+		}
+		dp 4 string direction_control {
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "random_clean" value "random" }
+			map { raw "spot_clean" value "clean_spot" }
+			map { raw "smart_clean" value "smart" }
+			map { raw "goto_charge" value "returning_to_base" }
+			map { raw "wall_clean" value "wall_follow" }
+			map { raw "sleep" value "sleep" }
+			map { raw "remote" value "remote" }
+			map { raw "charging_line" value "charging" }
+			map { raw "charging_base" value "charging" }
+			map { raw "low_power" value "low_power" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "paused" value "paused" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "mop_clean" value "mopping" }
+			map { raw "in_trouble" value "error" }
+		}
+		dp 13 boolean locate
+		dp 14 string fan_speed {
+			map { raw "normal" value "normal" }
+			map { raw "strong" value "strong" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Edge brush"
+		category diagnostic
+		dp 7 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 9 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity button {
+		name "Reset edge brush"
+		class restart
+		category config
+		dp 10 boolean button
+	}
+	entity button {
+		name "Reset filter"
+		class restart
+		category config
+		dp 12 boolean button
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit m2
+			class measurement
+		}
+		dp 15 string clean_record {
+			optional
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 20 string option {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 101 boolean button
+	}
+}

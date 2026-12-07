@@ -1,0 +1,87 @@
+# mirabella_geniopixel_light: seatuya-device(5)
+model mirabella_geniopixel_light {
+	name "RGBIC light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:39fc7e4597b509e07da1f3a3f9da166d5bf71884bd614902eb6600c3a22dd65d"
+	product kllgg1iuwrtcvlnp {
+		manufacturer "Mirabella Genio"
+		model "Pixel LED Oval ceiling light"
+	}
+	product k1opzwpazlauaaih {
+		manufacturer Saiming
+		model "5050RGB-02 floor lamp"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "static" value "Static" }
+			map { raw "pre_set" value "Preset" }
+			map { raw "custom" value "Custom" }
+			map { raw "local_music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 25 hex scene_data {
+			optional
+		}
+		dp 101 string scene_num
+		dp 105 base64 debug_info {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Scene data reset"
+		category config
+		icon "mdi:palette"
+		dp 102 integer value {
+			optional
+			range 0 255
+		}
+	}
+	entity number {
+		name "LED number"
+		category config
+		icon "mdi:counter"
+		dp 103 integer value {
+			range 1 150
+		}
+	}
+	entity number {
+		name "Scene index"
+		category config
+		icon "mdi:palette"
+		dp 104 integer value {
+			range 0 11
+		}
+	}
+	entity number {
+		name "Scene speed"
+		category config
+		icon "mdi:speedometer"
+		dp 25 hex value {
+			unit "%"
+			optional
+			range 0 100
+			mask "0000FF000"
+		}
+	}
+}

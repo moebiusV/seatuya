@@ -1,0 +1,111 @@
+# zemismart_zm85el1x_rollershade: seatuya-device(5)
+model zemismart_zm85el1x_rollershade {
+	name "Roller blinds"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9e46eb9a9fdd4249b809bb557249a0c64d1cd24d88a1e28bae794b246883a79f"
+	product nwxr8qcu4seltoro {
+		manufacturer Zemismart
+		model ZM85EL-1x
+	}
+	entity cover {
+		class blind
+		dp 1 string control {
+			optional
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			range 0 100
+			map { invert }
+		}
+		dp 3 integer current_position {
+			range 0 100
+			map { invert }
+		}
+		dp 7 string work_state {
+			optional
+		}
+		dp 11 string action {
+			optional
+			no-persist
+			map { raw "fully_open" value "opened" }
+			map { raw "fully_close" value "closed" }
+		}
+	}
+	entity select {
+		category config
+		translation curtain_mode
+		dp 4 string option {
+			optional
+			map { raw "morning" value "morning" }
+			map { raw "night" value "night" }
+		}
+	}
+	entity switch {
+		name Reverse
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 5 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 13 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		name "Border setting"
+		category config
+		icon "mdi:arrow-expand-vertical"
+		dp 16 string option {
+			optional
+			map { raw "up" value "Set top" }
+			map { raw "down" value "Set bottom" }
+			map { raw "up_delete" value "Clear top" }
+			map { raw "down_delete" value "Clear bottom" }
+			map { raw "remove_top_bottom" value "Clear all" }
+		}
+	}
+	entity number {
+		name "Saved position"
+		category config
+		icon "mdi:blinds-horizontal"
+		dp 19 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+	entity button {
+		name Up
+		hidden
+		icon "mdi:arrow-up-bold-circle"
+		dp 20 string button {
+			optional
+			map { raw "up" value true }
+		}
+	}
+	entity button {
+		name Down
+		hidden
+		icon "mdi:arrow-down-bold-circle"
+		dp 20 string button {
+			optional
+			map { raw "down" value true }
+		}
+	}
+}

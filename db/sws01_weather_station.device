@@ -1,0 +1,87 @@
+# sws01_weather_station: seatuya-device(5)
+model sws01_weather_station {
+	name "Weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:90ec4c257c70be9726134b9ff9d45115543123be8a264ea22a25ec539f5510b9"
+	product fpgistthfiweyaqr {
+		model SWS-01
+	}
+	entity sensor {
+		name "Internal temperature"
+		class temperature
+		dp 131 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Internal humidity"
+		class humidity
+		dp 132 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Temperature 1"
+		class temperature
+		dp 133 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Humidity 1"
+		class humidity
+		dp 134 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Temperature 2"
+		class temperature
+		dp 135 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Humidity 2"
+		class humidity
+		dp 136 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Temperature 3"
+		class temperature
+		dp 137 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Humidity 3"
+		class humidity
+		dp 138 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 106 integer brightness {
+			map { raw 0 value 0 }
+			map { raw 1 value 85 }
+			map { raw 2 value 170 }
+			map { raw 3 value 255 }
+		}
+	}
+}

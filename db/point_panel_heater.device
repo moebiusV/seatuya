@@ -1,0 +1,38 @@
+# point_panel_heater: seatuya-device(5)
+model point_panel_heater {
+	name "Panel heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:82714eb3bf4fcdaca5d784e74ec247d9cc9d2a3ad15ce09409408f0597989efa"
+	product nqj51hxb2tx5kklv {
+		manufacturer Point
+		model POPANW600
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 500
+			map { scale 10 }
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			optional
+			map { raw "ECO" value "eco" }
+			map { raw "Comfort" value "comfort" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity light {
+		category config
+		translation display
+		dp 109 boolean switch
+	}
+}

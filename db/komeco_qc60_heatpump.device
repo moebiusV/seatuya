@@ -1,0 +1,30 @@
+# komeco_qc60_heatpump: seatuya-device(5)
+model komeco_qc60_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c16cfe91b49d924cd2fae13559ce9b5210dd26ec6d62c58ee1107c525f24ec9e"
+	product zb3ismuzrxcsbe6z {
+		manufacturer Komeco
+		model QC60
+	}
+	entity climate {
+		name "Heat pump"
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "hot" value "heat" }
+				condition { raw "cold" value "cool" }
+				condition { raw "eco" value "heat_cool" }
+				condition { raw "auto" value "auto" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 7 40
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+	}
+}

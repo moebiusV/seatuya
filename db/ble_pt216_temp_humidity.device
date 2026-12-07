@@ -1,0 +1,60 @@
+# ble_pt216_temp_humidity: seatuya-device(5)
+model ble_pt216_temp_humidity {
+	name "Temperature and humidity sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:60ed038baa61632ab78f072dde0e502f4dfb89593311322979cbae0956474353"
+	product "04nb6kdt" {
+		model "PT216 / PT19DB-2"
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 4 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		name "Report interval"
+		category config
+		icon "mdi:clock"
+		dp 17 integer value {
+			unit s
+			range 5 60
+		}
+	}
+	entity number {
+		name "Temperature sensitivity"
+		category config
+		icon "mdi:thermometer"
+		dp 19 integer value {
+			unit C
+			range 1 10
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity sensitivity"
+		category config
+		icon "mdi:water-percent"
+		dp 20 integer value {
+			unit "%"
+			range 3 10
+		}
+	}
+}

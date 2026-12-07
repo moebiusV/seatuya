@@ -1,0 +1,223 @@
+# hydrotherm_dynamic_x8_water_heaterv6: seatuya-device(5)
+model hydrotherm_dynamic_x8_water_heaterv6 {
+	name "Hot water"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6ad17a96ff4602d3a6ca710385d14fc62a29bdea0ebd37f8f6502142af1ef5e6"
+	product p2gjmmancu4t4ceg {
+		manufacturer Hydrotherm
+		model "Dynamic X8 gen 6"
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Stand" value "heat_pump" }
+				condition { raw "ECO" value "eco" }
+				condition { raw "HYB" value "high_demand" }
+				condition { raw "HYB1" value "performance" }
+				condition { raw "ELE" value "electric" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			unit C
+			range 15 75
+		}
+		dp 16 integer current_temperature {
+			optional
+			map { raw null redirect inlet_temp }
+		}
+		dp 21 integer inlet_temp
+		dp 7 boolean away_mode
+		dp 14 integer eev
+		dp 40 integer model_number
+		dp 108 boolean dip_switch_1
+		dp 109 boolean dip_switch_2
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+	entity binary_sensor {
+		class running
+		category diagnostic
+		dp 17 string sensor {
+			map { raw "normal" value true }
+			map { value false }
+		}
+		dp 17 string work_state
+	}
+	entity sensor {
+		name "Energy today"
+		class energy
+		category diagnostic
+		dp 18 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name Flow
+		class enum
+		category diagnostic
+		icon "mdi:waves-arrow-right"
+		dp 19 string sensor {
+			map { raw "OFF" value "Off" }
+			map { raw "LOW" value "Low" }
+			map { raw "High" value "High" }
+		}
+	}
+	entity sensor {
+		name "Return air temperature"
+		class temperature
+		category diagnostic
+		dp 20 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 22 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		dp 27 boolean sensor
+	}
+	entity binary_sensor {
+		name "Four-way valve"
+		class opening
+		category diagnostic
+		dp 28 boolean sensor
+	}
+	entity binary_sensor {
+		name "Low pressure valve"
+		class opening
+		category diagnostic
+		dp 29 boolean sensor
+	}
+	entity binary_sensor {
+		name "Fluoride cycle"
+		class running
+		category diagnostic
+		dp 30 boolean sensor
+	}
+	entity binary_sensor {
+		name Pump
+		class running
+		category diagnostic
+		dp 31 boolean sensor
+	}
+	entity binary_sensor {
+		name Element
+		class running
+		category diagnostic
+		dp 32 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 33 boolean sensor
+		dp 41 integer minutes_until
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 101 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 104 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 105 boolean sensor
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 106 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 107 boolean sensor
+	}
+}

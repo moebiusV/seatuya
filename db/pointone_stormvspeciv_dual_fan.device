@@ -1,0 +1,72 @@
+# pointone_stormvspeciv_dual_fan: seatuya-device(5)
+model pointone_stormvspeciv_dual_fan {
+	name "Corner fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:811a80b3f786782e00b8f6dfca2adfe67114cfc6c8b3ba80bd28c227e9edbcdf"
+	product lzjzcjqgzwkt6ked {
+		manufacturer "Point One Technology"
+		model "Storm VSPEC-IV Dual-axis Smart Corner Fan"
+	}
+	entity light {
+		dp 108 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity fan {
+		dp 101 boolean switch
+		dp 102 string mode {
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fresh" value "fresh" }
+			map { raw "strong" value "strong" }
+		}
+		dp 103 integer speed {
+			range 1 6
+		}
+		dp 105 boolean oscillate
+		dp 107 boolean fan_sound
+	}
+	entity switch {
+		name "Vertical oscillation"
+		dp 104 boolean switch
+	}
+	entity switch {
+		name "Full rotation"
+		dp 112 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 109 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 110 integer sensor {
+			unit min
+			range 0 360
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 111 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 111 bitfield fault_code
+	}
+}

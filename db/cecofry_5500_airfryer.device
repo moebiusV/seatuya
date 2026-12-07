@@ -1,0 +1,109 @@
+# cecofry_5500_airfryer: seatuya-device(5)
+model cecofry_5500_airfryer {
+	name "Air fryer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5be8f6e81e09aba4f9775eb4f16fdd828dd1c8e1a45ab31f4ccea91cc8e1cda0"
+	product xxwvfk9qrn56r4n6 {
+		manufacturer Cecofry
+		model "5500 Connected"
+	}
+	entity switch {
+		icon "mdi:toaster-oven"
+		dp 1 boolean switch {
+			optional
+		}
+		dp 11 string multistep {
+			optional
+		}
+		dp 22 string cloud_recipe_id {
+			optional
+		}
+		dp 23 string cooking_history_id {
+			optional
+		}
+		dp 101 string device_version {
+			optional
+		}
+	}
+	entity button {
+		name Start
+		icon "mdi:play"
+		dp 2 boolean button
+	}
+	entity button {
+		name Pause
+		icon "mdi:pause"
+		dp 13 boolean button
+	}
+	entity select {
+		translation recipe
+		dp 3 string option {
+			map { raw "pizza" value "pizza" }
+			map { raw "fries" value "fries" }
+			map { raw "chicken" value "chicken" }
+			map { raw "shrimp" value "shrimp" }
+			map { raw "fish" value "fish" }
+			map { raw "chicken_drumsticks" value "chicken_drumsticks" }
+			map { raw "vegetables" value "vegetables" }
+			map { raw "desserts" value "desserts" }
+			map { raw "none" value "none" }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 5 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "cooking" value "cooking" }
+			map { raw "done" value "done" }
+			map { raw "door_open" value "door_open" }
+			map { raw "1_done" value "done_stage_1" }
+			map { raw "2_done" value "done_stage_2" }
+			map { raw "3_done" value "done_stage_3" }
+			map { raw "4_done" value "done_stage_4" }
+			map { raw "5_done" value "done_stage_5" }
+			map { raw "6_done" value "done_stage_6" }
+			map { raw "7_done" value "done_stage_7" }
+			map { raw "8_done" value "done_stage_8" }
+			map { raw "9_done" value "done_stage_9" }
+			map { raw "10_done" value "done_stage_10" }
+		}
+	}
+	entity number {
+		class temperature
+		dp 6 integer value {
+			unit C
+			range 80 200
+			map { step 5 }
+		}
+	}
+	entity number {
+		name "Cooking time"
+		class duration
+		translation timer
+		dp 9 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 10 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+}

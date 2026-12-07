@@ -1,0 +1,100 @@
+# besttherm_nessaconnect_heater: seatuya-device(5)
+model besttherm_nessaconnect_heater {
+	name "Panel heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:073582e97716b80ec0fd05d5690a0af3de7212ebed1f2ca1d17a35dad805da2a"
+	product cah82hbbptejszgh {
+		manufacturer Bestherm
+		model "Nessa Connect"
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 15 290
+			map { scale 10 step 5 }
+		}
+		dp 4 string preset_mode {
+			map { raw "comfor" value "comfort" }
+			map { raw "economics" value "eco" }
+			map { raw "antifreezing" value "away" }
+			map { raw "p1" value "program_1" }
+			map { raw "p2" value "program_2" }
+			map { raw "p3" value "program_3" }
+			map { raw "prog" value "external_control" }
+		}
+		dp 11 string hvac_action {
+			map { raw "standby" value "idle" }
+			map { raw "antifreezing" value "defrosting" }
+			map { raw "p_standby" value "idle" }
+			map { raw "p_antifreezing" value "defrosting" }
+			map { value "heating" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 101 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Hourly usage"
+		class duration
+		category diagnostic
+		dp 102 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity button {
+		name "Time calibration"
+		category config
+		dp 103 boolean button {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 104 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		dp 105 boolean switch
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 107 integer value {
+			unit C
+			range -5 5
+			map { scale 10 }
+		}
+	}
+}

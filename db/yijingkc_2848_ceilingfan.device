@@ -1,0 +1,43 @@
+# yijingkc_2848_ceilingfan: seatuya-device(5)
+model yijingkc_2848_ceilingfan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3486edcdbab3497c970c876d423942226e5368926a04b1b64dd57a7884127e8c"
+	product "9wk4nujruztpwi5f" {
+		manufacturer Yijingkc
+		model "284-8"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string work_mode {
+			optional
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+	}
+	entity fan {
+		dp 101 string direction
+		dp 102 string speed_enum
+		dp 104 integer speed {
+			range 1 6
+		}
+		dp 105 boolean switch
+		dp 106 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 103 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+}

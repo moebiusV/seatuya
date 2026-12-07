@@ -1,0 +1,106 @@
+# fresco_hydrateultra_petfountain: seatuya-device(5)
+model fresco_hydrateultra_petfountain {
+	name "Pet fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5b0e33cff42c58d7c448fb7bc018d3c09d804a638f8b34c14b1f118d844e851f"
+	product cuw2k3ho3e25fade {
+		manufacturer Petoneer
+		model "Fresco Hydrate Ultra"
+	}
+	entity switch {
+		icon "mdi:water-pump"
+		dp 101 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 102 integer brightness {
+			range 1 10
+		}
+	}
+	entity button {
+		name "Reset water"
+		category config
+		icon "mdi:water-circle"
+		dp 103 integer button {
+			map { raw 0 value true }
+		}
+	}
+	entity sensor {
+		name "Water age"
+		class duration
+		category diagnostic
+		icon "mdi:water-circle"
+		dp 103 integer sensor {
+			unit min
+		}
+	}
+	entity button {
+		name "Reset filter"
+		category config
+		icon "mdi:air-filter"
+		dp 104 integer button {
+			map { raw 0 value true }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 104 integer sensor {
+			unit min
+			range 0 43200
+		}
+	}
+	entity button {
+		name "Reset pump"
+		category config
+		icon "mdi:pump"
+		dp 105 integer button {
+			map { raw 0 value true }
+		}
+	}
+	entity sensor {
+		name "Pump maintenance"
+		class duration
+		category diagnostic
+		icon "mdi:pump"
+		dp 105 integer sensor {
+			unit min
+			range 0 86400
+		}
+	}
+	entity sensor {
+		name "Water quality"
+		category diagnostic
+		icon "mdi:water"
+		dp 106 integer sensor {
+			unit TDS
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 107 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation water_level
+		dp 108 string sensor {
+			map { raw "1" value 1 }
+			map { raw "2" value 2 }
+			map { raw "3" value 3 }
+			map { raw "4" value 4 }
+		}
+	}
+	entity sensor {
+		name "UV runtime"
+		class duration
+		category diagnostic
+		dp 109 integer sensor {
+			unit s
+		}
+	}
+}

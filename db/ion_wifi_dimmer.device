@@ -1,0 +1,39 @@
+# ion_wifi_dimmer: seatuya-device(5)
+model ion_wifi_dimmer {
+	name Dimmer
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7746f3efe1b202595b3b6d170712b1249ba935521a3bfbf483490854ad165fc5"
+	product ceikasvm5p5ymcax {
+		manufacturer Ion
+		model "LED WiFi 200W NF"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+	}
+	entity number {
+		name "Minimum brightness"
+		category config
+		icon "mdi:brightness-percent"
+		dp 3 integer value {
+			range 10 1000
+		}
+	}
+	entity number {
+		name "Maximum brightness"
+		category config
+		icon "mdi:brightness-percent"
+		dp 5 integer value {
+			range 10 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 6 integer second {
+			range 0 86400
+		}
+	}
+}

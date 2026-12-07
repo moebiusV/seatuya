@@ -1,0 +1,198 @@
+# bobyun_gatepro_opener: seatuya-device(5)
+model bobyun_gatepro_opener {
+	name "Gate opener"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bdf6d36677fe926825c30526ff8fc4cfa6a3f310bccd337c06b4a633af547b6d"
+	product rzqbb9bm0mymxyqh {
+		manufacturer "BoboYun Tech"
+		model gatePro
+	}
+	entity cover {
+		class gate
+		dp 10 string action {
+			map { raw "opened" value "open" }
+			map { raw "closed" value "closed" }
+			map { raw "opening" value "opening" }
+			map { raw "closing" value "closing" }
+			map { value null }
+		}
+		dp 103 boolean control {
+			map { raw true value "stop" }
+			map { raw false value "open" redirect control_open }
+			map { raw false value "close" redirect control_close }
+		}
+		dp 106 boolean control_open {
+			map { raw true value "open" }
+			map { redirect control_close }
+		}
+		dp 107 boolean control_close {
+			map { raw true value "close" }
+			map { value null }
+		}
+		dp 142 string info
+		dp 150 string brand {
+			optional
+		}
+	}
+	entity light {
+		hidden unavailable
+		dp 102 boolean switch
+		dp 144 boolean available
+	}
+	entity button {
+		name Pedestrian
+		category config
+		dp 104 boolean button
+	}
+	entity button {
+		name Start
+		category config
+		dp 105 boolean button
+	}
+	entity event {
+		translation alarm
+		dp 141 string event {
+			optional
+			map { raw "No" value null }
+			map { raw "openLongTime" value "Left open" }
+			map { raw "systemError" value "Fault" }
+			map { raw "temperatureError" value "Overheat" }
+			map { raw "batteryError" value "Battery low" }
+			map { raw "encoderError" value "Encoder failure" }
+			map { raw "ACfails" value "Power failure" }
+			map { raw "stopError" value "Stopped unexpectedly" }
+			map { raw "photoError" value "Photo sensor failure" }
+			map { raw "detectError" value "Detector failure" }
+			map { raw "bruteForceOpening" value "Forced open" }
+		}
+	}
+	entity button {
+		name "Learn code 1"
+		category config
+		hidden unavailable
+		dp 110 boolean button {
+			optional
+		}
+		dp 139 string available {
+			map { raw "showAll" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Learn code 2"
+		category config
+		hidden unavailable
+		dp 111 boolean button {
+			optional
+		}
+		dp 139 string available {
+			map { raw "showAll" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Learn code 3"
+		category config
+		hidden unavailable
+		dp 112 boolean button {
+			optional
+		}
+		dp 139 string available {
+			map { raw "showAll" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Learn code 4"
+		category config
+		hidden unavailable
+		dp 113 boolean button {
+			optional
+		}
+		dp 139 string available {
+			map { raw "showAll" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "Erase codes"
+		category config
+		hidden unavailable
+		dp 114 boolean button {
+			optional
+		}
+		dp 139 string available {
+			map { raw "showAll" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Operation mode"
+		category config
+		translation mode
+		hidden unavailable
+		dp 120 string option {
+			map { raw "Step_by_step" value "manual" }
+			map { raw "Auto_Close" value "Auto close" }
+			map { raw "Condominium" value "Condominium" }
+			map { raw "Open_Close" value "Open-close" }
+			map { raw "Open_Close_Auto" value "Auto open-close" }
+		}
+		dp 139 string available {
+			map { raw "hidden" value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Pause time"
+		class duration
+		category config
+		hidden unavailable
+		icon "mdi:timer-pause"
+		dp 121 integer value {
+			unit s
+			range 0 299
+		}
+		dp 139 string available {
+			map { raw "hidden" value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "App control"
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 139 string option {
+			map { raw "hidden" value "Basic" }
+			map { raw "hideRadio" value "Except RF" }
+			map { raw "showAll" value "Show all" }
+		}
+	}
+	entity switch {
+		name "Keep open"
+		category config
+		dp 140 boolean switch
+	}
+	entity select {
+		name "Gate type"
+		category config
+		hidden unavailable
+		dp 143 string option {
+			map { raw "swing" value "Swing" icon "mdi:gate-open" }
+			map { raw "singleSwing" value "Single swing" icon "mdi:gate" }
+			map { raw "sliding" value "Sliding" icon "mdi:gate-arrow-left" }
+			map { raw "barrier" value "Barrier arm" icon "mdi:boom-gate" }
+			map { raw "doubleBarrier" value "Double barrier arm" icon "mdi:boom-gate" }
+			map { raw "swingPedestrian" value "Pedestrian swing" icon "mdi:door" }
+			map { raw "garageOpener" value "Garage" icon "mdi:garage" }
+			map { raw "doubleSliding" value "Double sliding" icon "mdi:gate-open" }
+			map { raw "metalRollingShutter" value "Metal roller shutter" icon "mdi:garage-open" }
+			map { raw "rollingShutter" value "Roller shutter" icon "mdi:window-shutter" }
+		}
+		dp 139 string available {
+			map { raw "hidden" value false }
+			map { value true }
+		}
+	}
+}

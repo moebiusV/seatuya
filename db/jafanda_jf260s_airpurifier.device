@@ -1,0 +1,84 @@
+# jafanda_jf260s_airpurifier: seatuya-device(5)
+model jafanda_jf260s_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1e3c297e72af7eb124f055ce3c47a3c8a96725ab5ad448c56570ca6d8552dfc8"
+	product vpb3fd5rhtgd7b4t {
+		manufacturer Jafanda
+		model JF260S
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 102 integer speed {
+			range 1 5
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity light {
+		category config
+		translation display
+		dp 8 boolean switch
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "great" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "mild" value "moderate" }
+			map { raw "medium" value "poor" }
+			map { raw "severe" value "severe" }
+		}
+	}
+	entity light {
+		name "Atmosphere lamp"
+		category config
+		dp 101 string brightness {
+			map { raw "0" value 0 }
+			map { raw "1" value 85 }
+			map { raw "2" value 170 }
+			map { raw "3" value 255 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit h
+			range 0 12
+		}
+	}
+}

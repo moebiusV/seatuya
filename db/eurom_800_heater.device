@@ -1,0 +1,39 @@
+# eurom_800_heater: seatuya-device(5)
+model eurom_800_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4d43b3fd8716231e2cb190e2acbc2dcf234f70c7700d7ad49b35d3c8634f42b5"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 37
+		}
+		dp 5 integer current_temperature
+		dp 3 integer temp_set_f {
+			optional
+		}
+		dp 4 boolean c_f_switch {
+			optional
+		}
+		dp 6 integer cur_temp_f {
+			optional
+		}
+		dp 7 integer timer {
+			optional
+		}
+		dp 8 bitfield reservation_flags {
+			optional
+		}
+		dp 9 string schedule {
+			optional
+		}
+		dp 10 string timing {
+			optional
+		}
+	}
+}

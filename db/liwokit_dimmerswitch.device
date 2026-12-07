@@ -1,0 +1,25 @@
+# liwokit_dimmerswitch: seatuya-device(5)
+model liwokit_dimmerswitch {
+	name "Backlit dimmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:37ce0a339f1e1c19f855d780314d5b1356d2162ac844cb369fd9467284fab706"
+	product g5tdfvf5g4osvagd {
+		manufacturer Liwokit
+		model "Backlit Dimmer Switch"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 21 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+}

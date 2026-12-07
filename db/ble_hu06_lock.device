@@ -1,0 +1,184 @@
+# ble_hu06_lock: seatuya-device(5)
+model ble_hu06_lock {
+	name "Smart lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:76441f89b6b5b12cf557d281f1ef46faac77565a1eb10c81404cd62bca9059ee"
+	product stugc8dl {
+		model HU06
+	}
+	product xicdxood {
+		manufacturer Impression
+		model "ImSmart C502"
+	}
+	entity lock {
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 16 integer unlock_key {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 21 string jammed {
+			optional
+			no-persist
+			map { raw "tongue_bad" value true }
+			map { value false }
+		}
+		dp 43 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 47 boolean lock_state {
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+		}
+		dp 105 string lock_record {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Wrong password"
+		class problem
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw "wrong_password" value true }
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw "pry" value true }
+			map { raw "8" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw "low_battery" value true }
+			map { raw "10" value true }
+			map { raw "low_battery_keypad" }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw "defense" value true }
+			map { raw "13" value true }
+			map { value false }
+		}
+		dp 21 string description {
+			optional
+			no-persist
+		}
+	}
+	entity binary_sensor {
+		name Duress
+		class safety
+		category diagnostic
+		dp 22 boolean sensor {
+			optional
+			no-persist
+			map { raw null value false }
+		}
+	}
+	entity event {
+		class doorbell
+		category diagnostic
+		dp 24 boolean event {
+			optional
+			map { raw true value "ring" }
+			map { raw false value null }
+		}
+	}
+	entity number {
+		name "Doorbell volume"
+		category config
+		dp 27 string value {
+			unit "%"
+			range 0 100
+			map { raw "mute" value 0 icon "mdi:volume-mute" }
+			map { raw "voice" value 100 icon "mdi:volume-high" }
+		}
+	}
+	entity switch {
+		name "Auto lock"
+		category config
+		icon "mdi:lock-reset"
+		dp 33 boolean switch
+	}
+	entity number {
+		name "Auto lock delay"
+		category config
+		icon "mdi:lock-clock"
+		dp 36 integer value {
+			unit s
+			range 10 180
+			map { step 10 }
+		}
+	}
+	entity binary_sensor {
+		class door
+		category diagnostic
+		dp 40 string sensor {
+			map { raw "unknown" value null }
+			map { raw "open" value true }
+			map { raw "closed" value false }
+		}
+	}
+	entity binary_sensor {
+		name "Keypad reset"
+		class running
+		category diagnostic
+		dp 102 boolean sensor
+	}
+	entity sensor {
+		name "Keypad battery"
+		class battery
+		category diagnostic
+		dp 103 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 107 boolean sensor
+	}
+}

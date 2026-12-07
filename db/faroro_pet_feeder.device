@@ -1,0 +1,109 @@
+# faroro_pet_feeder: seatuya-device(5)
+model faroro_pet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:24ab306a7bdb0a055664133fd6338832050fd057d712f37feafde3c52638c1c1"
+	product vglnuveujzyrpku9 {
+		manufacturer Faroro
+		model PF50
+	}
+	product g4coy3ffpt7nzchu {
+		manufacturer Faroro
+		model PF50
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			optional
+			no-persist
+			range 1 12
+		}
+	}
+	entity sensor {
+		name "Feed status"
+		class enum
+		translation status
+		icon "mdi:paw"
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button
+	}
+	entity sensor {
+		name "Last feed amount"
+		category diagnostic
+		icon "mdi:food-drumstick"
+		dp 15 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Voice times"
+		category config
+		icon "mdi:account-voice"
+		dp 18 integer sensor
+	}
+	entity switch {
+		name "Indicator light"
+		category config
+		icon "mdi:lightbulb"
+		dp 19 boolean switch {
+			map { raw false icon "mdi:lightbulb-outline" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 101 string sensor {
+			unit "%"
+			map { raw "no" value 10 }
+			map { raw "low" value 30 }
+			map { raw "high" value 80 }
+		}
+	}
+	entity sensor {
+		name "Food level"
+		class enum
+		icon "mdi:food-drumstick"
+		dp 102 string sensor {
+			map { raw "full" value "Full" }
+			map { raw "less" value "Low" icon "mdi:food-drumstick-outline" }
+			map { raw "lack" value "Empty" icon "mdi:food-drumstick-off-outline" }
+		}
+	}
+	entity binary_sensor {
+		name "Food jam"
+		class problem
+		category diagnostic
+		icon "mdi:paw"
+		dp 103 boolean sensor
+	}
+	entity binary_sensor {
+		name Stuck
+		class problem
+		category diagnostic
+		icon "mdi:paw"
+		dp 104 boolean sensor
+	}
+	entity button {
+		name Reboot
+		class restart
+		category diagnostic
+		dp 105 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Button portion size"
+		category config
+		icon "mdi:food-drumstick"
+		dp 106 integer value {
+			range 1 12
+		}
+	}
+}

@@ -1,0 +1,294 @@
+# majestic_1250_saltchlorinator: seatuya-device(5)
+model majestic_1250_saltchlorinator {
+	name "Salt chlorinator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d9bbfd1cd8e5b2e6a226b4d4187c7c4cc2ff2c5be3b78311a303b9c65075a740"
+	product uabbsm8ioqunhgos {
+		manufacturer Majestic
+		model "12/50"
+	}
+	entity switch {
+		dp 101 boolean switch
+	}
+	entity sensor {
+		name Output
+		dp 102 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		class volume
+		category config
+		dp 103 integer value {
+			unit "m³"
+			range 5 200
+			map { step 5 }
+		}
+	}
+	entity number {
+		name "Chlorination period"
+		class duration
+		category config
+		dp 104 integer value {
+			unit h
+			range 1 24
+		}
+	}
+	entity number {
+		name "Reversal interval"
+		category config
+		icon "mdi:flip-vertical"
+		dp 105 integer value {
+			unit h
+			range 2 8
+			map { step 2 }
+		}
+	}
+	entity switch {
+		name Boost
+		category config
+		dp 106 boolean switch
+	}
+	entity number {
+		name Output
+		category config
+		dp 107 integer value {
+			unit "%"
+			range 20 100
+			map { step 20 }
+		}
+	}
+	entity sensor {
+		name Salinity
+		dp 108 integer sensor {
+			unit "g/L"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Salt dose"
+		class weight
+		dp 109 integer sensor {
+			unit kg
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 110 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 110 bitfield fault_code
+		dp 123 bitfield fault_code_2
+	}
+	entity sensor {
+		class temperature
+		dp 111 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Salt needed"
+		class problem
+		dp 113 boolean sensor
+	}
+	entity switch {
+		name Notifications
+		category config
+		dp 112 boolean switch
+	}
+	entity sensor {
+		name ORP
+		class voltage
+		dp 115 integer sensor {
+			unit mV
+			class measurement
+		}
+	}
+	entity number {
+		name ORP
+		class voltage
+		category config
+		dp 116 integer value {
+			unit mV
+			range 400 800
+		}
+	}
+	entity sensor {
+		class ph
+		dp 117 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class ph
+		category config
+		dp 118 integer value {
+			range 68 76
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 119 string option {
+			map { raw "ORP" value "ORP" }
+			map { raw "TIME" value "schedule" }
+			map { raw "FLOW" value "Flow" }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 120 string sensor {
+			optional
+			map { raw "Chlorination" value "working" }
+			map { raw "Suspend" value "idle" }
+			map { raw "ReversePole" value "reverse" }
+			map { raw "BOOST" value "high" }
+		}
+	}
+	entity sensor {
+		class power
+		dp 121 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		name Pump
+		category diagnostic
+		dp 122 integer sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 127 boolean sensor
+	}
+	entity sensor {
+		name Runtime
+		class duration
+		category diagnostic
+		dp 128 integer sensor {
+			unit h
+		}
+		dp 129 integer total
+	}
+	entity binary_sensor {
+		name "pH change"
+		class problem
+		category diagnostic
+		dp 130 boolean sensor
+	}
+	entity binary_sensor {
+		name "ORP change"
+		class problem
+		category diagnostic
+		dp 131 boolean sensor
+	}
+	entity binary_sensor {
+		name "Salt change"
+		class problem
+		category diagnostic
+		dp 132 boolean sensor
+	}
+	entity number {
+		name "Pump runtime"
+		class duration
+		category config
+		dp 134 integer value {
+			unit min
+			range 15 120
+		}
+	}
+	entity number {
+		name "Pump run interval"
+		class duration
+		category config
+		dp 135 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity switch {
+		name Pump
+		category config
+		dp 136 boolean switch
+	}
+	entity number {
+		name "Timer 1 period 1"
+		class duration
+		category config
+		dp 137 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity number {
+		name "Timer 1 period 2"
+		class duration
+		category config
+		dp 139 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity switch {
+		name "Timer 1"
+		category config
+		dp 141 boolean switch
+	}
+	entity number {
+		name "Timer 2 period 1"
+		class duration
+		category config
+		dp 142 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity number {
+		name "Timer 2 period 2"
+		class duration
+		category config
+		dp 144 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity switch {
+		name "Timer 2"
+		category config
+		dp 146 boolean switch
+	}
+	entity number {
+		name "Timer 3 period 1"
+		class duration
+		category config
+		dp 147 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity number {
+		name "Timer 3 period 2"
+		class duration
+		category config
+		dp 149 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity switch {
+		name "Timer 3"
+		category config
+		dp 151 boolean switch
+	}
+}

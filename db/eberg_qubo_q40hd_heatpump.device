@@ -1,0 +1,72 @@
+# eberg_qubo_q40hd_heatpump: seatuya-device(5)
+model eberg_qubo_q40hd_heatpump {
+	name "Portable heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:af6191a4b26379d850a81beebf467f817819e4ba2392db0f75bdf68a00037362"
+	product "5wdhsph4zwselcvh" {
+		manufacturer Warmtec
+		model "Morso+"
+		model-id KP40W
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" available heating_available }
+				condition { raw "dehumidify" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			range 17 30
+			map { constraint temperature_unit
+				condition { raw "f" range 63 86 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 25 boolean preset_mode {
+			map { raw true value "sleep" }
+			map { raw false value "comfort" }
+		}
+		dp 30 boolean swing_mode {
+			map { raw true value "on" }
+			map { raw false value "off" }
+		}
+		dp 6 string hvac_action {
+			optional
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "ventilation" value "fan" }
+			map { raw "off" value "idle" }
+			map { raw "wet" value "drying" }
+			map { value null }
+		}
+		dp 101 string heating_available {
+			hidden
+			map { raw "heat_s" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

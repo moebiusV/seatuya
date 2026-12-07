@@ -1,0 +1,102 @@
+# eureka_erks62_desk: seatuya-device(5)
+model eureka_erks62_desk {
+	name Desk
+	origin tuya-local "2026.11.2"
+	checksum "sha256:09222d11f5d2db4ae7aeecb2a863d552d1bd8057139e01556b8d2ee9a5feaf35"
+	product dqjkmn7gja7qil06 {
+		manufacturer Eureka
+		model ERK-S62
+	}
+	entity button {
+		name Up
+		icon "mdi:arrow-up-bold"
+		dp 1 string button {
+			optional
+			map { raw "up" value true }
+		}
+	}
+	entity button {
+		name Down
+		icon "mdi:arrow-down-bold"
+		dp 1 string button {
+			optional
+			map { raw "down" value true }
+		}
+	}
+	entity button {
+		name Stop
+		icon "mdi:stop"
+		dp 1 string button {
+			optional
+			map { raw "stop" value true }
+		}
+	}
+	entity button {
+		name Continue
+		icon "mdi:play"
+		dp 1 string button {
+			optional
+			map { raw "continue" value true }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 2 string sensor {
+			optional
+			map { raw "up" value "ascending" }
+			map { raw "down" value "descending" }
+			map { raw "stop" value "idle" }
+		}
+	}
+	entity button {
+		name "Preset 1"
+		icon "mdi:numeric-1-box"
+		dp 3 string button {
+			optional
+			map { raw "level_1" value true }
+		}
+	}
+	entity button {
+		name "Preset 2"
+		icon "mdi:numeric-2-box"
+		dp 3 string button {
+			optional
+			map { raw "level_2" value true }
+		}
+	}
+	entity button {
+		name "Preset 3"
+		icon "mdi:numeric-3-box"
+		dp 3 string button {
+			optional
+			map { raw "level_3" value true }
+		}
+	}
+	entity button {
+		name "Preset 4"
+		icon "mdi:numeric-4-box"
+		dp 3 string button {
+			optional
+			map { raw "level_4" value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 5 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 5 bitfield fault_code
+	}
+	entity sensor {
+		name Height
+		class distance
+		category diagnostic
+		dp 8 integer sensor {
+			unit mm
+			class measurement
+		}
+	}
+}

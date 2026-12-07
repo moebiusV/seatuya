@@ -1,0 +1,133 @@
+# ledlux_thermostat: seatuya-device(5)
+model ledlux_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7023fdd6b0e8adb14b4ae84498d0f7911abe0ef0eb07073f0d9822ed90b95e4c"
+	product atico42xjbgqgiys {
+		manufacturer LEDLUX
+		model "Smart boiler"
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 1220
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 step 5 }
+		}
+		dp 4 string preset_mode {
+			map { raw "Manual" value "manual" }
+			map { raw "Program" value "program" }
+			map { raw "Holiday" value "away" }
+		}
+		dp 102 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "idle" }
+		}
+		dp 106 boolean unknown_106
+		dp 107 boolean unknown_107
+		dp 113 integer low_temperature_limit
+		dp 114 integer max_temperature
+		dp 115 integer min_temperature
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity number {
+		name "Holiday days"
+		category config
+		dp 104 integer value {
+			unit d
+			range 1 30
+		}
+	}
+	entity number {
+		name "Holiday temperature"
+		class temperature
+		category config
+		dp 105 integer value
+		dp 114 integer maximum
+		dp 115 integer minimum
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 109 integer value {
+			unit C
+			range -9 9
+		}
+	}
+	entity number {
+		name "Calibration swing internal"
+		class temperature_delta
+		category config
+		dp 110 integer value {
+			unit C
+			range 5 25
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Low temperature protection"
+		class temperature
+		category config
+		dp 113 integer value {
+			unit C
+			range 1 10
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 114 integer value {
+			unit C
+			range 2 70
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 115 integer value {
+			unit C
+			range 1 10
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 117 string option {
+			map { raw "keep" value "memory" }
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		dp 118 string option {
+			map { raw "0days" value "7 day" }
+			map { raw "1days" value "6 + 1 day" }
+			map { raw "2days" value "5 + 2 day" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+}

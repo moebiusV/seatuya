@@ -1,0 +1,190 @@
+# nedis_outdoor_camera: seatuya-device(5)
+model nedis_outdoor_camera {
+	name "Outdoor camera"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5ffe8d434bc5f1d0a34bfdaf3dc4c097bdcc9ccdd1d901dd0e6a4f272606d4a5"
+	product irt8xftriwhxbzsn {
+		manufacturer Nedis
+		model WIFICO11CWT
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "switch_camera_record, event_motion, switch_motion_detection"
+		dp 115 base64 snapshot {
+			optional
+			sensitive
+		}
+		dp 134 boolean motion_enable {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 150 boolean record {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		name "SD capacity"
+		category diagnostic
+		deprecated sensor_sd_status.capacity
+		icon "mdi:micro-sd"
+		dp 109 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" }
+		}
+		dp 109 string capacity {
+			optional
+		}
+	}
+	entity button {
+		name "SD format"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+			no-persist
+		}
+		dp 117 integer state {
+			optional
+			no-persist
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format failed" }
+			map { raw 2002 value "Card missing" }
+			map { raw 2003 value "Card error" }
+			map { raw null value "Formatted" }
+		}
+	}
+	entity switch {
+		name "Sound detection"
+		category config
+		icon "mdi:ear-hearing"
+		dp 139 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 141 string upload {
+			optional
+		}
+	}
+	entity select {
+		name "Sound sensitivity"
+		category config
+		icon "mdi:ear-hearing"
+		dp 140 string option {
+			map { raw "0" value "Low" }
+			map { raw "1" value "High" }
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			optional
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity switch {
+		name "Motion alarm area"
+		category config
+		icon "mdi:crop"
+		dp 168 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 169 string area
+	}
+	entity switch {
+		name "ONVIF stream"
+		category config
+		dp 255 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 254 string ip_address {
+			optional
+			sensitive
+		}
+		dp 253 string password_change {
+			optional
+			sensitive
+		}
+	}
+}

@@ -1,0 +1,23 @@
+# aziot_fan_switch: seatuya-device(5)
+model aziot_fan_switch {
+	name "Fan switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1d3743fca8181a3d59fab2503a5f1322d26772fd649af0b7b4f82830cd7e0655"
+	product sqxyktpwizo2yuhc {
+		manufacturer Aziot
+		model "Fan modular switch"
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "Normal" value "normal" }
+			map { raw "Nature" value "nature" }
+			map { raw "Sleep" value "sleep" }
+			map { raw "Breeze" value "fresh" }
+		}
+		dp 3 integer speed {
+			range 1 5
+		}
+	}
+}

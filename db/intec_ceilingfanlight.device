@@ -1,0 +1,23 @@
+# intec_ceilingfanlight: seatuya-device(5)
+model intec_ceilingfanlight {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ebc4a5347d33cd75ff83d56c34323be631eaebee7206a0eaed039ea0c6ecb35f"
+	entity fan {
+		dp 101 boolean switch
+		dp 53 integer speed {
+			range 1 3
+		}
+		dp 54 string direction
+	}
+	entity light {
+		dp 102 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+}

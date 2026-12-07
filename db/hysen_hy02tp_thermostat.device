@@ -1,0 +1,205 @@
+# hysen_hy02tp_thermostat: seatuya-device(5)
+model hysen_hy02tp_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:db02a125f3c8064a457fef5f5f81098ce91e7d19c3547b01cf91eac8a5628999"
+	product "4oeq3v7rua8c4ton" {
+		manufacturer Hysen
+		model HY02TP
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_type
+				condition { raw "0cool" value "cool" }
+				condition { raw "1heat" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 10 700
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "Manual" value "manual" }
+			map { raw "Program" value "program" }
+			map { raw "Holiday" value "away" }
+			map { raw "TempProg" value "temp_override" }
+		}
+		dp 114 integer max_temperature
+		dp 115 integer min_temperature
+		dp 123 string work_type {
+			hidden
+		}
+		dp 127 string hvac_action {
+			map { raw "0allclose" value "idle" }
+			map { raw "1heaton" value "heating" }
+			map { raw "2coolon" value "cooling" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		name "Days away"
+		category config
+		icon "mdi:calendar-week"
+		dp 104 integer value {
+			unit d
+			range 1 30
+		}
+	}
+	entity number {
+		name "Away temperature"
+		class temperature
+		category config
+		dp 105 integer value {
+			unit C
+			range 1 70
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 107 boolean switch
+	}
+	entity select {
+		name "Display temperature"
+		category config
+		icon "mdi:home-thermometer"
+		dp 108 boolean option {
+			map { raw false value "Internal" }
+			map { raw true value "External" }
+		}
+	}
+	entity number {
+		name "Room temperature compensation"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-check"
+		dp 109 integer value {
+			unit C
+			range -9 9
+		}
+	}
+	entity number {
+		name "Temperature hysterisis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 110 integer value {
+			unit C
+			range 5 25
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Anti-frost temperature"
+		class temperature
+		category config
+		icon "mdi:snowflake-thermometer"
+		dp 113 integer value {
+			unit C
+			range 1 10
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 114 integer value {
+			unit C
+			range 20 70
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 115 integer value {
+			unit C
+			range 1 10
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 117 string option {
+			map { raw "keep" value "memory" }
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-weekend"
+		dp 118 string option {
+			map { raw "2days" value "Weekday+Weekend" }
+			map { raw "1days" value "Mon-Sat+Sun" }
+			map { raw "0days" value "Daily" }
+		}
+		dp 119 string workday_1 {
+			optional
+		}
+		dp 120 string workday_2 {
+			optional
+		}
+		dp 121 string restday_1 {
+			optional
+		}
+		dp 122 string restday_2 {
+			optional
+		}
+	}
+	entity switch {
+		name "Window open detection"
+		category config
+		icon "mdi:window-open-variant"
+		dp 124 string switch {
+			map { raw "0close" value false }
+			map { raw "1open" value true }
+		}
+	}
+	entity number {
+		name "Window open temperature"
+		class temperature
+		category config
+		dp 125 integer value {
+			unit C
+			range 5 25
+		}
+	}
+	entity number {
+		name "Window open time"
+		category config
+		icon "mdi:clock"
+		dp 126 integer value {
+			unit min
+			range 5 60
+		}
+	}
+}

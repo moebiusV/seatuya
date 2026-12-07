@@ -1,0 +1,67 @@
+# easybaby_gs801_milkmaker: seatuya-device(5)
+model easybaby_gs801_milkmaker {
+	name "Milk maker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:60bd2dd8ff4362e9e03485b17d009da04153dca4b58c099cf4df4aedcd1dd10d"
+	product angbuf5wfbu1fnz0 {
+		manufacturer Wandai
+		model GS-801
+	}
+	entity select {
+		name Mode
+		category config
+		translation kettle_mode
+		icon "mdi:baby-bottle"
+		dp 8 boolean option {
+			map { raw true value "water" }
+			map { raw false value "infant_formula" }
+		}
+	}
+	entity switch {
+		name Disinfection
+		category config
+		icon "mdi:kettle-steam"
+		dp 9 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 17 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 17 bitfield fault_code
+	}
+	entity number {
+		name "Water amount"
+		class volume_storage
+		category config
+		dp 101 integer value {
+			unit mL
+			range 30 240
+			map { step 10 }
+		}
+	}
+	entity climate {
+		icon "mdi:baby-bottle"
+		dp 104 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 103 integer temperature {
+			unit C
+			range 40 70
+		}
+		dp 106 integer current_temperature
+	}
+	entity number {
+		name "Formula ratio"
+		category config
+		icon "mdi:shaker"
+		dp 105 integer value {
+			unit "g/30mL"
+			range 30 80
+			map { scale 10 }
+		}
+	}
+}

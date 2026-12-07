@@ -1,0 +1,79 @@
+# warmehaus_afd02tj_thermostat_c: seatuya-device(5)
+model warmehaus_afd02tj_thermostat_c {
+	name "Towel warmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8234c0e73fc7bee112e4d0930dec6a0086e0f092ec2f0c9924e6b5acb378b692"
+	product fgzmbjxhgkuwgrav {
+		manufacturer WarmeHaus
+		model AFD-02-TJ
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "hot" value "manual" }
+			map { raw "cold" value "comfort" }
+			map { raw "eco" value "boost" }
+			map { raw "auto" value "program" }
+		}
+		dp 16 integer temperature {
+			unit C
+			optional
+			range 300 700
+			map { scale 10 step 10 constraint preset_mode
+				condition { raw ["cold" "eco" "auto"] invalid }
+			}
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 1 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "idle" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 111 integer value {
+			unit h
+			range 5 80
+			map { scale 10 step 5 }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 111 integer sensor {
+			unit h
+			map { scale 10 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -5 5
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 110 base64 value {
+			optional
+		}
+	}
+}

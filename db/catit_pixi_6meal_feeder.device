@@ -1,0 +1,56 @@
+# catit_pixi_6meal_feeder: seatuya-device(5)
+model catit_pixi_6meal_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0686920d7e9794c5fd10de0f813f2c567178a7969795cd2706c6fbf4c655ad0e"
+	product wmkepdif6qzirl7a {
+		manufacturer Catit
+		model "Pixi 6-Meal"
+	}
+	entity button {
+		name "Quick feed"
+		icon "mdi:food-drumstick"
+		dp 2 boolean button {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Feed report"
+		category diagnostic
+		icon "mdi:paw"
+		dp 15 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name Battery
+		category diagnostic
+		dp 11 integer sensor {
+			unit "%"
+		}
+	}
+	entity switch {
+		name "Voice configuration"
+		category config
+		dp 18 integer switch {
+			map { raw 0 value false }
+			map { raw 1 value true }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+}

@@ -1,0 +1,43 @@
+# princess_panel_heater: seatuya-device(5)
+model princess_panel_heater {
+	name "Panel heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:19162e95f4c7b3a528fc2432b45eba152b157ddbea3072d5370d692ee44792f6"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 0 37
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 32 99 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect cur_temp_f }
+			}
+		}
+		dp 13 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 14 integer temp_set_f {
+			hidden
+			range 32 99
+		}
+		dp 15 integer cur_temp_f {
+			hidden
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 13 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

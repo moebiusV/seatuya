@@ -1,0 +1,114 @@
+# eeese_anna_dehumidifier: seatuya-device(5)
+model eeese_anna_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9892d8a0d28c67d67abb0f70bb2274c620b6208ce72c696b3ab5b1530fdf9628"
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 30 80
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "Manual" value "normal" }
+			map { raw "Auto" value "auto" }
+			map { raw "Laundrydrying" value "laundry" }
+			map { raw "Sleeping" value "sleep" }
+			map { raw "Purifying" value "purify" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 19 bitfield sensor {
+			optional
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 19 bitfield sensor {
+			optional
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { raw 4 value false }
+			map { raw 8 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code {
+			optional
+		}
+		dp 19 bitfield description {
+			optional
+			map { raw 0 value "OK" }
+			map { raw 4 value "Tank full or missing" }
+			map { raw 8 value "Defrosting" }
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 10 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock {
+			optional
+		}
+	}
+	entity select {
+		name "Fan speed"
+		category config
+		icon "mdi:fan"
+		dp 4 string option {
+			map { raw "low" value "Low" }
+			map { raw "high" value "High" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+}

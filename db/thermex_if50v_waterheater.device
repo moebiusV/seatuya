@@ -1,0 +1,46 @@
+# thermex_if50v_waterheater: seatuya-device(5)
+model thermex_if50v_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f07dfa59c83960012ab9c4314eeebf0155e793a65e2a204938f2eec5217303cf"
+	product sz9gfbdn5my6GCfR {
+		manufacturer Thermex
+		model "IF 50 V pro"
+	}
+	product hdnneqsz20exqnmo {
+		manufacturer Thermex
+		model "ID 80 V pro"
+	}
+	product xd6mle5zuc4vw2it {
+		manufacturer Thermex
+		model "ID 80 H"
+	}
+	entity water_heater {
+		dp 101 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "3" value "eco" }
+				condition { raw "2" value "electric" default }
+				condition { raw "4" value "away" }
+				condition { raw "1" value "performance" }
+			}
+		}
+		dp 104 integer temperature {
+			unit C
+			range 15 75
+		}
+		dp 102 integer current_temperature
+		dp 105 string work_mode {
+			hidden
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 106 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 106 bitfield fault_code
+	}
+}

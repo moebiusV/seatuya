@@ -1,0 +1,82 @@
+# smartplugv2_childlock: seatuya-device(5)
+model smartplugv2_childlock {
+	name Smartplug
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1720362e2e1086ab76e6c7cd82d9204f29e164f384325c0a2e57e4c05f4be75c"
+	entity switch {
+		dp 1 boolean switch
+		dp 43 string inching
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 41 string cycle_timer {
+			optional
+		}
+		dp 42 string random_timer {
+			optional
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit Wh
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "power_off" value "off" }
+			map { raw "power_on" value "on" }
+			map { raw "last" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 39 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+}

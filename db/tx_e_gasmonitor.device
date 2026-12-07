@@ -1,0 +1,89 @@
+# tx_e_gasmonitor: seatuya-device(5)
+model tx_e_gasmonitor {
+	name "Gas leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a8e22aa27b84fe613c523672ecbbd7548eb1b6f618230dcc9b2ad35ae571c2f6"
+	product "6jq20w6wnn4faw29" {
+		model TX-E
+	}
+	entity binary_sensor {
+		class gas
+		icon "mdi:gas-cylinder"
+		dp 1 string sensor {
+			map { raw "normal" value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name Gas
+		icon "mdi:gas-cylinder"
+		dp 2 integer sensor {
+			unit "% LEL"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Alarm duration"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 7 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		dp 8 boolean button
+		dp 9 string result
+	}
+	entity binary_sensor {
+		name Preheat
+		class heat
+		category diagnostic
+		dp 10 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity binary_sensor {
+		name Lifecycle
+		category diagnostic
+		dp 12 boolean sensor
+	}
+	entity switch {
+		name Silent
+		category config
+		dp 16 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 19 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class heat
+		dp 18 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Temperature alarm threshold"
+		category config
+		dp 101 integer value {
+			unit C
+			range 0 100
+		}
+	}
+}

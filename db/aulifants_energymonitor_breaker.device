@@ -1,0 +1,96 @@
+# aulifants_energymonitor_breaker: seatuya-device(5)
+model aulifants_energymonitor_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c9cf579b70c292ea9692a57d6c53d83a951272aa5f499d8f05751011acad9631"
+	product qndxewijhpsz3ixr {
+		manufacturer Aulifants
+		model SMES200
+	}
+	entity sensor {
+		name "Total energy"
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity button {
+		name "Clear energy"
+		category config
+		dp 12 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation breaker
+		dp 16 boolean switch
+	}
+	entity number {
+		name "Voltage protection"
+		category config
+		icon "mdi:flash-triangle"
+		dp 101 integer value {
+			unit V
+			range 230 240
+		}
+		dp 103 integer trigger_count
+	}
+	entity number {
+		name "Current protection"
+		category config
+		icon "mdi:flash-triangle"
+		dp 102 integer value {
+			unit A
+			range 0 60
+		}
+		dp 104 integer trigger_count
+	}
+	entity switch {
+		name "Current protection"
+		category config
+		icon "mdi:flash-triangle"
+		dp 107 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity switch {
+		name "Voltage protection"
+		category config
+		icon "mdi:flash-triangle"
+		dp 108 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+}

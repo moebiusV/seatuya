@@ -1,0 +1,98 @@
+# prestige_m3_ceilingfanlight: seatuya-device(5)
+model prestige_m3_ceilingfanlight {
+	name "Fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c95b79db0bc67a6309309078cb0a2a9acf660ec8ef71003793cd5e950faaee95"
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fresh" value "fresh" }
+			map { raw "smart" value "smart" }
+			map { raw "custom" value "custom" }
+		}
+		dp 3 integer speed {
+			range 1 6
+		}
+		dp 8 string direction
+		dp 101 integer model_number {
+			optional
+		}
+		dp 102 integer device_num {
+			optional
+		}
+		dp 103 integer version {
+			optional
+		}
+	}
+	entity light {
+		dp 15 boolean switch
+		dp 16 integer brightness {
+			range 1 100
+		}
+		dp 17 integer color_temp {
+			optional
+			range 0 100
+			map { target-range 3000 6500 }
+			map { raw null redirect fixed_color_temp }
+		}
+		dp 19 string fixed_color_temp {
+			map { raw "night" value 3000 }
+			map { raw "warm" value 4000 }
+			map { raw "white" value 5000 }
+			map { raw "cold" value 6500 }
+		}
+	}
+	entity select {
+		name "Fixed color temperature"
+		category config
+		icon "mdi:lightbulb"
+		dp 19 string option {
+			map { raw "night" value "Night" }
+			map { raw "warm" value "Warm white" }
+			map { raw "white" value "Daylight" }
+			map { raw "cold" value "Cold white" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code {
+			optional
+		}
+	}
+}

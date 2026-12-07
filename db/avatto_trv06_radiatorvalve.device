@@ -1,0 +1,76 @@
+# avatto_trv06_radiatorvalve: seatuya-device(5)
+model avatto_trv06_radiatorvalve {
+	name Radiator
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3876538d5ed85e44aa631dc5de3c198ce41198e8663549ba6b4a26c1e65f03e4"
+	product ow09xlxm {
+		manufacturer "Avatto / Thaleos"
+		model TRV06
+	}
+	entity climate {
+		translation heater
+		dp 2 string hvac_mode {
+			optional
+			map { raw "off" value "off" }
+			map { raw "manual" value "heat" }
+			map { raw "auto" value "auto" }
+			map { raw null value "off" hidden }
+		}
+		dp 3 string hvac_action {
+			optional
+			map { raw "opened" value "heating" }
+			map { raw "closed" value "idle" }
+		}
+		dp 4 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 step 10 }
+		}
+		dp 5 integer current_temperature {
+			map { scale 10 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 35 bitfield sensor {
+			class measurement
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 36 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		name Antiscale
+		category config
+		icon "mdi:shimmer"
+		dp 39 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 47 integer value {
+			unit C
+			optional
+			range -9 9
+		}
+	}
+}

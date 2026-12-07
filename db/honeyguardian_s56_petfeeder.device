@@ -1,0 +1,75 @@
+# honeyguardian_s56_petfeeder: seatuya-device(5)
+model honeyguardian_s56_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:24c4c4abf5a2eb4b79b9a080eb7800f5e9541ed8fd1131c7550f6045d442b2c3"
+	product wa8pwmxwnhpujmdq {
+		manufacturer HoneyGuardian
+		model S56
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			range 1 6
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value
+	}
+	entity switch {
+		name "Slow feeding"
+		category config
+		dp 6 boolean switch {
+			map { raw false icon "mdi:play" }
+			map { raw true icon "mdi:fast-forward" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		name "Voice activations"
+		category config
+		icon "mdi:account-voice"
+		dp 18 integer value {
+			range 1 10
+		}
+	}
+	entity sensor {
+		name "Meal log"
+		category diagnostic
+		icon "mdi:record-rec"
+		dp 101 integer sensor
+	}
+	entity select {
+		name Clock
+		category config
+		dp 102 boolean option {
+			map { raw false value "12 hour" icon "mdi:hours-12" }
+			map { raw true value "24 hour" icon "mdi:hours-24" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 103 string sensor {
+			unit "%"
+			map { raw "empty" value 10 }
+			map { raw "low" value 40 }
+			map { raw "high" value 70 }
+			map { raw "full" value 100 }
+		}
+	}
+}

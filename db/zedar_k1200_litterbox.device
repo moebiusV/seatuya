@@ -1,0 +1,177 @@
+# zedar_k1200_litterbox: seatuya-device(5)
+model zedar_k1200_litterbox {
+	name "Litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:15261f2adcaf66654db3adbc9bc8d33a58203ad2370ca078d6f09d408d2c3d57"
+	product pkv5fgzrh4joaces {
+		manufacturer Zedar
+		model K1200
+	}
+	entity switch {
+		name Disinfect
+		icon "mdi:bacteria"
+		dp 1 boolean switch
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 4 boolean switch
+	}
+	entity number {
+		name "Delay clean time"
+		class duration
+		category config
+		icon "mdi:timer-refresh-outline"
+		dp 5 integer value {
+			unit s
+			range 0 600
+		}
+	}
+	entity sensor {
+		class weight
+		dp 6 integer sensor {
+			unit g
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Daily excretions"
+		dp 7 integer sensor {
+			unit times
+		}
+	}
+	entity sensor {
+		name "Daily excretion time"
+		class duration
+		dp 8 integer sensor {
+			unit s
+		}
+	}
+	entity button {
+		name "Manual clean"
+		icon "mdi:autorenew"
+		dp 9 boolean button
+	}
+	entity light {
+		dp 16 boolean switch
+	}
+	entity binary_sensor {
+		name "Motor fault"
+		class problem
+		category diagnostic
+		icon "mdi:engine"
+		dp 22 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "G-Sensor fault"
+		class problem
+		category diagnostic
+		icon "mdi:alpha-g-circle"
+		dp 22 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Bag full"
+		class problem
+		category diagnostic
+		icon "mdi:trash-can"
+		dp 22 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Box open"
+		class problem
+		category diagnostic
+		icon "mdi:tray-arrow-up"
+		dp 22 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Filter fault"
+		class problem
+		category diagnostic
+		icon "mdi:filter-settings-outline"
+		dp 22 bitfield sensor {
+			map { raw 16 value true }
+			map { value false }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		dp 23 boolean button
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 24 string sensor {
+			map { raw "cat_in" value "occupied" }
+			map { raw "cat_near" value "monitor" }
+			map { raw "cat_out" value "available" }
+			map { raw "clean" value "cleaning" }
+			map { raw "clear_sand" value "emptying" }
+			map { raw "sleep" value "sleep" }
+			map { raw "smooth" value "smoothing" }
+			map { raw "standby" value "standby" }
+			map { raw "uv" value "sterilizing" }
+		}
+	}
+	entity switch {
+		name "Pour sand"
+		icon "mdi:wave-arrow-down"
+		dp 101 boolean switch
+	}
+	entity switch {
+		name "Smooth sand"
+		icon "mdi:auto-fix"
+		dp 102 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 103 boolean lock
+	}
+	entity button {
+		name "Deodorant reset"
+		category config
+		dp 108 boolean button
+	}
+	entity sensor {
+		name "Remaining deodorant"
+		class duration
+		dp 109 integer sensor {
+			unit d
+		}
+	}
+	entity event {
+		name "Work record"
+		dp 104 base64 event {
+			optional
+			mask "000000000000FF0000"
+			map { raw 0 value "state_change" }
+			map { raw 1 value "exited" }
+			map { raw 2 value "duration" }
+			map { raw 3 value "weight" }
+			map { raw 5 value "cleaned" }
+			map { raw null value null }
+			map { value "unknown" }
+		}
+		dp 104 base64 payload {
+			optional
+			mask "00000000000000FFFF"
+		}
+		dp 104 base64 timestamp_ymdhms {
+			mask FFFFFFFFFFFF000000
+		}
+	}
+}

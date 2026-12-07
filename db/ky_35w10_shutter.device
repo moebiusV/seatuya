@@ -1,0 +1,77 @@
+# ky_35w10_shutter: seatuya-device(5)
+model ky_35w10_shutter {
+	name "Shutter controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0832a3216e4004c24ec42634ba18b8a4ebfe31d2a5170b5a50924f1ae6cd0962"
+	product hG8tA80YAj0YyxWP {
+		manufacturer "KY motor"
+		model "35W-10"
+	}
+	entity cover {
+		class shutter
+		dp 101 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 102 integer current_position {
+			range 0 100
+			map { invert }
+		}
+		dp 103 integer position {
+			optional
+			range 0 100
+			map { invert }
+		}
+	}
+	entity number {
+		name Sleep
+		category config
+		icon "mdi:power-sleep"
+		dp 104 integer value {
+			unit "%"
+			optional
+			range 0 100
+			map { invert }
+		}
+	}
+	entity number {
+		name Rise
+		category config
+		icon "mdi:weather-sunset-up"
+		dp 105 integer value {
+			unit "%"
+			optional
+			range 0 100
+			map { invert }
+		}
+	}
+	entity number {
+		name View
+		category config
+		icon "mdi:panorama"
+		dp 106 integer value {
+			unit "%"
+			optional
+			range 0 100
+			map { invert }
+		}
+	}
+	entity select {
+		name Direction
+		category config
+		icon "mdi:mdi:sign-direction"
+		dp 107 boolean option {
+			map { raw false value "Forward" }
+			map { raw true value "Reverse" }
+		}
+	}
+	entity switch {
+		name Hand-pulled
+		category config
+		icon "mdi:hand-back-left"
+		dp 108 boolean switch {
+			map { raw false icon "mdi:hand-back-left--off" }
+		}
+	}
+}

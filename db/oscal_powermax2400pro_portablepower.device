@@ -1,0 +1,504 @@
+# oscal_powermax2400pro_portablepower: seatuya-device(5)
+model oscal_powermax2400pro_portablepower {
+	name "Portable power station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:13087ddf54a125f6f92adc908ac0fc7ada3f2f07ca0126fa886836c428ad83fa"
+	product "8fges9jxy2ovdwxn" {
+		manufacturer Oscal
+		model "PowerMax 2400 Pro"
+	}
+	entity sensor {
+		class battery
+		dp 1 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 112 integer power_packs {
+			optional
+		}
+	}
+	entity switch {
+		name "AC power"
+		dp 6 boolean switch
+		dp 102 string sw_version
+	}
+	entity switch {
+		name "DC power"
+		dp 7 boolean switch
+	}
+	entity select {
+		name Light
+		icon "mdi:led"
+		dp 9 string option {
+			map { raw "off" value "Off" }
+			map { raw "bright" value "Dim" }
+			map { raw "high_bright" value "Bright" }
+			map { raw "sos" value "Emergency" }
+			map { raw "breath" value "Pulse" }
+			map { raw "flash" value "Flash" }
+		}
+	}
+	entity sensor {
+		name "Battery temperature"
+		class temperature
+		category diagnostic
+		dp 10 integer sensor {
+			class measurement
+		}
+		dp 24 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 12 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name USB
+		dp 19 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 24 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 25 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 108 integer sensor {
+			unit d
+		}
+		dp 37 integer hour
+		dp 127 integer minute
+	}
+	entity switch {
+		name Notifications
+		category config
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "Total input"
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Total output"
+		class power
+		category diagnostic
+		dp 104 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		name "AC output"
+		class power
+		category diagnostic
+		dp 105 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity number {
+		name "Charge limit"
+		category config
+		icon "mdi:battery-charging-90"
+		dp 106 integer value {
+			unit "%"
+			range 70 100
+		}
+	}
+	entity number {
+		name "Discharge limit"
+		category config
+		icon "mdi:battery-20"
+		dp 107 integer value {
+			unit "%"
+			range 0 30
+		}
+	}
+	entity select {
+		name "Display timeout"
+		category config
+		translation timer
+		icon "mdi:television-ambient-light"
+		dp 109 string option {
+			map { raw "1min" value "1m" }
+			map { raw "5min" value "5m" }
+			map { raw "10min" value "10m" }
+			map { raw "30min" value "30m" }
+			map { raw "never_close" value "cancel" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 110 string sensor {
+			map { raw "0" value "discharging" }
+			map { raw "1" value "standby" }
+			map { raw "2" value "charging" }
+		}
+	}
+	entity sensor {
+		name "AC input"
+		class power
+		category diagnostic
+		dp 111 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Solar input"
+		class power
+		category diagnostic
+		dp 113 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity switch {
+		name "Bluetooth speaker"
+		category config
+		icon "mdi:speaker-bluetooth"
+		dp 114 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Grid feed-in"
+		category config
+		dp 115 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "DC output"
+		class power
+		category diagnostic
+		dp 116 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		name "USB output"
+		class power
+		category diagnostic
+		dp 117 integer sensor {
+			unit W
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity text {
+		name "Emergency message"
+		category config
+		icon "mdi:dots-horizontal"
+		dp 118 string value {
+			optional
+			range 0 255
+		}
+	}
+	entity number {
+		name "Primary feed-in limit"
+		category config
+		dp 119 integer value {
+			unit W
+			optional
+			range 50 800
+			map { step 50 }
+		}
+	}
+	entity sensor {
+		name "Pack 1"
+		class battery
+		category diagnostic
+		dp 120 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Pack 1 temperature"
+		class temperature
+		category diagnostic
+		dp 121 integer sensor {
+			class measurement
+		}
+		dp 24 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Pack 1 output"
+		class power
+		category diagnostic
+		dp 122 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Pack 2"
+		class battery
+		category diagnostic
+		dp 124 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Pack 2 temperature"
+		class temperature
+		category diagnostic
+		dp 125 integer sensor {
+			class measurement
+			optional
+		}
+		dp 24 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Pack 2 output"
+		class power
+		category diagnostic
+		dp 126 integer sensor {
+			unit W
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		name "AC charging limit"
+		class power
+		category config
+		icon "mdi:battery-charging-90"
+		dp 128 integer value {
+			unit W
+			range 100 1400
+			map { step 100 }
+		}
+	}
+	entity sensor {
+		name "Pack 3"
+		class battery
+		category diagnostic
+		dp 129 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Pack 3 temperature"
+		class temperature
+		category diagnostic
+		dp 130 integer sensor {
+			class measurement
+			optional
+		}
+		dp 24 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity sensor {
+		name "Pack 3 output"
+		class power
+		category diagnostic
+		dp 131 integer sensor {
+			unit W
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Pack 4"
+		class battery
+		category diagnostic
+		dp 133 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Pack 4 temperature"
+		class temperature
+		category diagnostic
+		dp 134 integer sensor {
+			class measurement
+			optional
+		}
+		dp 24 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity sensor {
+		name "Pack 4 output"
+		class power
+		category diagnostic
+		dp 135 integer sensor {
+			unit W
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Pack 5"
+		class battery
+		category diagnostic
+		dp 137 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Pack 5 temperature"
+		class temperature
+		category diagnostic
+		dp 138 integer sensor {
+			class measurement
+			optional
+		}
+		dp 24 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Pack 5 output"
+		class power
+		category diagnostic
+		dp 141 integer sensor {
+			unit W
+			class measurement
+			optional
+		}
+	}
+	entity select {
+		name "AC standby sime"
+		class timer
+		category config
+		icon "mdi:timer-outline"
+		dp 139 string option {
+			map { raw "never_close" value "cancel" }
+			map { raw "30min" value "30m" }
+			map { raw "1hour" value "1h" }
+			map { raw "2hour" value "2h" }
+			map { raw "4hour" value "4h" }
+			map { raw "6hour" value "6h" }
+			map { raw "12hour" value "12h" }
+			map { raw "24hour" value "24h" }
+		}
+	}
+	entity select {
+		name "DC standby time"
+		class timer
+		category config
+		icon "mdi:timer-outline"
+		dp 140 string option {
+			optional
+			map { raw "never_close" value "cancel" }
+			map { raw "30min" value "30m" }
+			map { raw "1hour" value "1h" }
+			map { raw "2hour" value "2h" }
+			map { raw "4hour" value "4h" }
+			map { raw "6hour" value "6h" }
+			map { raw "12hour" value "12h" }
+			map { raw "24hour" value "24h" }
+		}
+	}
+	entity time {
+		name "Primary feed-in start"
+		category config
+		icon "mdi:clock-start"
+		dp 143 integer hour {
+			optional
+			range 0 23
+		}
+		dp 144 integer minute {
+			optional
+			range 0 59
+		}
+	}
+	entity time {
+		name "Primary feed-in end"
+		category config
+		icon "mdi:clock-end"
+		dp 145 integer hour {
+			optional
+			range 0 23
+		}
+		dp 146 integer minute {
+			optional
+			range 0 59
+		}
+	}
+	entity number {
+		name "Secondary feed-in limit"
+		category config
+		dp 147 integer value {
+			unit W
+			optional
+			range 50 800
+			map { step 50 }
+		}
+	}
+	entity time {
+		name "Secondary feed-in start"
+		category config
+		icon "mdi:clock-start"
+		dp 148 integer hour {
+			optional
+			range 0 23
+		}
+		dp 149 integer minute {
+			optional
+			range 0 59
+		}
+	}
+	entity time {
+		name "Secondary feed-in end"
+		category config
+		icon "mdi:clock-end"
+		dp 150 integer hour {
+			optional
+			range 0 23
+		}
+		dp 151 integer minute {
+			optional
+			range 0 59
+		}
+	}
+}

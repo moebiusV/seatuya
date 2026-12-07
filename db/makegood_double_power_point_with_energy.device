@@ -1,0 +1,63 @@
+# makegood_double_power_point_with_energy: seatuya-device(5)
+model makegood_double_power_point_with_energy {
+	name "Double power point"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6ccd5102bf48f3fb0a95092932fbc515477d6a70178d86ebcf06f8a1dd696245"
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 12 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 13 boolean switch
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 6 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 4 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 5 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 2 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 14 integer second {
+			range 0 86400
+		}
+	}
+}

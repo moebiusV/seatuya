@@ -1,0 +1,237 @@
+# powbay_jgqw01_breaker: seatuya-device(5)
+model powbay_jgqw01_breaker {
+	name "Energy monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fe3cfaa328d4b16193b66537478f457346d456abb8dded0aff572924830c22c4"
+	product ejo7xbrodydgnavj {
+		manufacturer PowBay
+		model JGQW01-63
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask "0000FFFF0000000000000000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "00000000FFFFFF0000000000000000000000"
+			map { scale 1000 constraint direction
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 6 base64 direction {
+			optional
+			mask "000000000000000000000000000000000001"
+		}
+	}
+	entity sensor {
+		class power
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "00000000000000FFFFFF0000000000000000"
+			map { scale 1000 constraint direction
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 6 base64 direction {
+			optional
+			mask "000000000000000000000000000000000002"
+		}
+	}
+	entity sensor {
+		class reactive_power
+		dp 6 base64 sensor {
+			unit kvar
+			class measurement
+			optional
+			mask "00000000000000000000FFFFFF0000000000"
+			map { scale 1000 constraint direction
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 6 base64 direction {
+			optional
+			mask "000000000000000000000000000000000004"
+		}
+	}
+	entity sensor {
+		class apparent_power
+		dp 6 base64 sensor {
+			unit kVA
+			class measurement
+			optional
+			mask "00000000000000000000000000FFFFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power_factor
+		dp 6 base64 sensor {
+			class measurement
+			optional
+			mask "00000000000000000000000000000000FF00"
+			map { scale 100 constraint direction
+				condition { raw 1 scale -100 }
+			}
+		}
+		dp 6 base64 direction {
+			optional
+			mask "000000000000000000000000000000000008"
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+	entity switch {
+		name Prepayment
+		category config
+		dp 11 boolean switch
+	}
+	entity button {
+		name "Clear energy"
+		category config
+		dp 12 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Balance energy"
+		class energy_storage
+		category diagnostic
+		dp 13 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Charge energy"
+		class energy_storage
+		category config
+		dp 14 integer value {
+			unit kWh
+			range 0 999999
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		translation breaker
+		dp 16 boolean switch
+		dp 19 string breaker_id
+		dp 41 string product
+	}
+	entity text {
+		name "Alarm set 1"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 17 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm set 2"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 18 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		class frequency
+		dp 32 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity text {
+		name "Power off delay settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 34 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 47 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 61 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 63 string value
+	}
+	entity light {
+		category config
+		translation display
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Overvoltage recovery delay"
+		class duration
+		category config
+		dp 102 integer value {
+			unit s
+			range 0 1000000000
+		}
+	}
+	entity number {
+		name "Power on delay"
+		class duration
+		category config
+		dp 104 integer value {
+			unit s
+			range 0 9999999
+		}
+	}
+}

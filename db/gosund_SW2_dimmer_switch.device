@@ -1,0 +1,24 @@
+# gosund_SW2_dimmer_switch: seatuya-device(5)
+model gosund_SW2_dimmer_switch {
+	name "Dimmer switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:752a88986c57b316fbff19798129e606d93ba3116b11059b9d01a48793bc66d8"
+	product qcgkaqmaivuwfwz4 {
+		manufacturer Gosund
+		model SW2-AR
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 3 integer brightness {
+			range 25 255
+		}
+	}
+	entity binary_sensor {
+		name "Temperature alarm"
+		class heat
+		category diagnostic
+		dp 101 boolean sensor {
+			optional
+		}
+	}
+}

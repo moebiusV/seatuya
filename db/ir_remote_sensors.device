@@ -1,0 +1,63 @@
+# ir_remote_sensors: seatuya-device(5)
+model ir_remote_sensors {
+	name "Universal remote control"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:762cfbf480927e99d26f046168d25dd5ad42f8e9c7e88836663d93c6ef8104a3"
+	product whs3cty93fzrqkpt
+	product jbe3snv4tki8oo9c {
+		model S09
+	}
+	product b1codgjxh0wf7qrf
+	entity remote {
+		dp 201 string send {
+			optional
+		}
+		dp 202 string receive {
+			optional
+			no-persist
+		}
+	}
+	entity infrared {
+		dp 201 string send {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		hidden
+		dp 103 integer value {
+			unit C
+			optional
+			range -20 20
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity calibration"
+		class humidity
+		category config
+		hidden
+		dp 104 integer value {
+			unit "%"
+			optional
+			range -10 10
+		}
+	}
+}

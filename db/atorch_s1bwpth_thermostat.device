@@ -1,0 +1,275 @@
+# atorch_s1bwpth_thermostat: seatuya-device(5)
+model atorch_s1bwpth_thermostat {
+	name "Temperature controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:88dd3d61e49a2f468aacf62904941653d4b574173533ed1b064f21e2002d46dc"
+	product "3kw82iy6w4udblee" {
+		manufacturer ATorch
+		model "S1BWP-T/H"
+	}
+	entity climate {
+		translation thermostat
+		dp 101 string hvac_mode {
+			map { raw "socket" value "off" }
+			map { raw "hot" value "heat" }
+			map { raw "colding" value "cool" }
+		}
+		dp 103 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true constraint hvac_mode
+				condition { raw "hot" value "heating" }
+				condition { raw "colding" value "cooling" }
+			}
+		}
+		dp 118 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 102 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect current_temperature_f }
+			}
+		}
+		dp 124 integer current_temperature_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 104 integer target_temp_low {
+			map { scale 10 constraint temperature_unit
+				condition { raw "c" redirect target_temp_low_c range -200 1200 }
+				condition { raw "f" redirect target_temp_low_f range -40 2480 }
+			}
+		}
+		dp 104 integer target_temp_low_c {
+			hidden
+			map { scale 10 constraint hvac_mode
+				condition { raw "colding" redirect cooling_temp_high_c }
+			}
+		}
+		dp 105 integer cooling_temp_low_c {
+			hidden
+			map { scale 10 }
+		}
+		dp 120 integer target_temp_low_f {
+			hidden
+			map { scale 10 constraint hvac_mode
+				condition { raw "colding" redirect cooling_temp_high_f }
+			}
+		}
+		dp 121 integer cooling_temp_low_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 106 integer target_temp_high {
+			map { scale 10 constraint temperature_unit
+				condition { raw "c" redirect target_temp_high_c range -200 1200 }
+				condition { raw "f" redirect target_temp_high_f range -40 2480 }
+			}
+		}
+		dp 106 integer target_temp_high_c {
+			hidden
+			map { scale 10 constraint hvac_mode
+				condition { raw "colding" redirect cooling_temp_low_c }
+			}
+		}
+		dp 107 integer cooling_temp_high_c {
+			hidden
+			map { scale 10 }
+		}
+		dp 122 integer target_temp_high_f {
+			hidden
+			map { scale 10 constraint hvac_mode
+				condition { raw "colding" redirect cooling_temp_low_f }
+			}
+		}
+		dp 123 integer cooling_temp_high_f {
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		dp 103 boolean switch
+		dp 101 string available {
+			map { raw "socket" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class current
+		dp 108 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 109 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 110 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 111 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+		dp 127 integer historical {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Electricity price"
+		category config
+		dp 112 integer value {
+			range 0 99999
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "High voltage limit"
+		class voltage
+		category config
+		dp 113 integer value {
+			unit V
+			range 0 2750
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Current limit"
+		class current
+		category config
+		dp 114 integer value {
+			unit A
+			range 0 2000
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Power limit"
+		class power
+		category config
+		dp 115 integer value {
+			unit W
+			range 0 4500
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 116 boolean lock
+	}
+	entity number {
+		category config
+		translation temperature_calibration
+		mode box
+		dp 117 integer value {
+			unit "°C"
+			optional
+			range -50 50
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 118 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		name "Energy cost"
+		dp 125 integer sensor {
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		name Temperature
+		class problem
+		dp 126 boolean sensor
+	}
+	entity switch {
+		name "Over limit breaker"
+		category config
+		dp 128 boolean switch
+	}
+	entity button {
+		name Refresh
+		category config
+		icon "mdi:refresh"
+		dp 129 boolean button
+	}
+	entity number {
+		name "Over limit breaker delay"
+		class duration
+		category config
+		mode box
+		dp 130 integer value {
+			unit s
+			range 0 200
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Low voltage limit"
+		class voltage
+		category config
+		dp 131 integer value {
+			unit V
+			range 0 2750
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Auto reset countdown"
+		class duration
+		category config
+		dp 132 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 133 string sensor {
+			map { raw "off" value false }
+			map { value true }
+		}
+		dp 133 string fault_code
+		dp 133 string description {
+			map { raw "off" value "None" }
+			map { raw "ovp" value "Over-voltage" }
+			map { raw "ocp" value "Over-current" }
+			map { raw "opp" value "Over-power" }
+			map { raw "lvp" value "Low voltage" }
+			map { raw "err_temp" value "Temperature error" }
+			map { raw "err_relay" value "Relay error" }
+		}
+	}
+	entity number {
+		name "Auto reset time"
+		class duration
+		category config
+		mode box
+		dp 134 integer value {
+			unit min
+			range 0 99
+		}
+	}
+}

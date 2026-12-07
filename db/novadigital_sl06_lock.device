@@ -1,0 +1,87 @@
+# novadigital_sl06_lock: seatuya-device(5)
+model novadigital_sl06_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1bed983509eb69459f73ede6cbed194ca305be47d3d5e3becee338a7acc0def5"
+	product "0zhwazcqndafnhta" {
+		manufacturer NovaDigital
+		model SL06
+	}
+	entity lock {
+		dp 1 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 2 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 3 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 5 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 9 integer unlock_request {
+			optional
+		}
+		dp 15 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 44 string unlock_multi {
+			optional
+			no-persist
+		}
+		dp 212 string push_message {
+			optional
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		icon "mdi:alert"
+		dp 8 bitfield sensor {
+			optional
+			map { raw 1 value "wrong_finger" }
+			map { raw 2 value "wrong_password" }
+			map { raw 4 value "wrong_card" }
+			map { raw 8 value "wrong_face" }
+			map { raw 16 value "lock_jammed_closed" }
+			map { raw 32 value "high_temperature" }
+			map { raw 64 value "open_too_long" }
+			map { raw 128 value "lock_jammed_open" }
+			map { raw 256 value "lock_forced" }
+			map { raw 512 value "key_left_in" }
+			map { raw 1024 value "battery_low" }
+			map { raw 2048 value "battery_dead" }
+			map { raw 4096 value "shock" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 12 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		name Hijack
+		class safety
+		category diagnostic
+		dp 16 boolean sensor {
+			optional
+		}
+	}
+	entity event {
+		class doorbell
+		category diagnostic
+		dp 19 boolean event {
+			optional
+			map { raw true value "ring" }
+			map { raw false value null }
+		}
+	}
+}

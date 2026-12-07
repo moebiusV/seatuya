@@ -1,0 +1,67 @@
+# yx025wb_aromadiffuser: seatuya-device(5)
+model yx025wb_aromadiffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ade7bc36de703d336014d987c203fb8667fef1a04ae059d7e3a6d003389b06d6"
+	product yishet3p12fvohmd {
+		manufacturer Liplasting
+		model YX-025WB
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 2 boolean switch
+		dp 3 string preset_mode {
+			map { raw "small" value "low" }
+			map { raw "large" value "high" }
+			map { raw "interval" value "intermittent" }
+		}
+	}
+	entity light {
+		icon "mdi:light-recessed"
+		dp 7 boolean switch
+		dp 9 string color_mode {
+			map { raw "colour" value "hs" }
+			map { raw "colourful1" value "Colorful" }
+		}
+		dp 8 integer brightness {
+			optional
+			range 0 255
+		}
+		dp 10 hex rgbhsv {
+			optional
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation timer
+		dp 4 string option {
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "cancel" value "cancel" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 5 integer sensor {
+			unit min
+			range 0 360
+		}
+	}
+}

@@ -1,0 +1,71 @@
+# chameleon_tcg_towerfan: seatuya-device(5)
+model chameleon_tcg_towerfan {
+	name "Tower fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d1bc7697324a51b7d39b3f2744a9ca34a56015914f01bc190f82edd4dd3b6d1a"
+	product giu0i3marnp9tmai {
+		manufacturer Chameleon
+		model TCG-TOWERFAN-TST10-RK
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "1" value "normal" }
+			map { raw "2" value "nature" }
+			map { raw "3" value "sleep" }
+		}
+		dp 3 integer speed {
+			range 1 3
+		}
+		dp 5 boolean oscillate
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 9 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 23 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code
+	}
+}

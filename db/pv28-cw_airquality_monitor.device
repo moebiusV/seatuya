@@ -1,0 +1,157 @@
+# pv28-cw_airquality_monitor: seatuya-device(5)
+model pv28-cw_airquality_monitor {
+	name "8 in 1 air quality"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1bedd75161776d8bccfde977089f10a855503b109a92eeecfaf7d5fc82248e98"
+	product yrr3eiyiacm31ski {
+		model PV28-CW
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 2 integer sensor {
+			unit ppm
+			class measurement
+		}
+		dp 103 integer current_humidity {
+			hidden
+		}
+	}
+	entity binary_sensor {
+		name "CO2 levels"
+		class safety
+		dp 1 string sensor {
+			map { raw "alarm" value true }
+			map { raw "normal" value false }
+		}
+	}
+	entity switch {
+		name "Alarm switch"
+		category config
+		dp 13 boolean switch {
+			map { raw true icon "mdi:bell" }
+			map { raw false icon "mdi:bell-off" }
+		}
+	}
+	entity sensor {
+		name "Power state"
+		class enum
+		category diagnostic
+		dp 14 string sensor {
+			map { raw "normal" value "battery" }
+			map { raw "charge" value "charging" }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 15 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 18 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 19 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 20 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		name TVOC
+		class volatile_organic_compounds
+		dp 21 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 1 step 1 }
+		}
+	}
+	entity sensor {
+		name HCHO
+		class volatile_organic_compounds
+		dp 22 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 1 step 1 }
+		}
+	}
+	entity number {
+		name "CO2 alarm threshold"
+		category config
+		dp 26 integer value {
+			unit ppm
+			range 800 2000
+			map { step 1 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 31 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 101 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm1
+		dp 102 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity number {
+		name "PM2.5 alarm threshold"
+		category config
+		dp 105 integer value {
+			unit ugm3
+			range 15 75
+			map { step 1 }
+		}
+	}
+	entity binary_sensor {
+		name "PM2.5 levels"
+		class safety
+		dp 106 string sensor {
+			map { raw "alarm" value true }
+			map { raw "normal" value false }
+		}
+	}
+	entity switch {
+		name "Screen timeout"
+		category config
+		icon "mdi:sleep"
+		dp 108 boolean switch {
+			map { raw true icon "mdi:sleep" }
+			map { raw false icon "mdi:sleep-off" }
+		}
+	}
+	entity number {
+		name "Timeout period"
+		category config
+		dp 105 integer value {
+			unit s
+			range 10 300
+			map { step 10 }
+		}
+	}
+}

@@ -1,0 +1,73 @@
+# carro_ph805_humidifier: seatuya-device(5)
+model carro_ph805_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3ccf0d6e7f00bab0365c5eaa178e03fff91ed7273b59c5ef552d19c19b484788"
+	product g5wedazavod2wg3h {
+		manufacturer Carro
+		model PH-805-24
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 2 boolean mode {
+			map { raw true value "auto" }
+			map { raw false value "normal" }
+		}
+		dp 13 integer humidity {
+			range 40 90
+		}
+		dp 14 integer current_humidity
+	}
+	entity fan {
+		name Spray
+		icon "mdi:sprinkler-variant"
+		dp 1 boolean switch
+		dp 23 string speed {
+			map { raw "level_1" value 33 }
+			map { raw "level_2" value 67 }
+			map { raw "level_3" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 5 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 16 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

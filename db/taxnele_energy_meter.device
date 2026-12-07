@@ -1,0 +1,248 @@
+# taxnele_energy_meter: seatuya-device(5)
+model taxnele_energy_meter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6e5061bd303273cfe1bbe82ac8d9ed0be8ad33729e85fbe748d3a273c715e6dd"
+	product "3xhdofmeo6lgpvd5" {
+		manufacturer Taxnele
+	}
+	product ob3yxwxoeslczzlq {
+		manufacturer Taxnele
+		model "V3 2P 63A bidirectional"
+	}
+	product z3jngbyubvwgfrcv {
+		manufacturer Taxnele
+		model "V3 2P 63A"
+	}
+	product "3hkuggyv8839m9gw" {
+		manufacturer Ketotek
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 6 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+		}
+		dp 111 integer total {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+	entity switch {
+		name Prepay
+		category config
+		icon "mdi:cash"
+		dp 11 boolean switch
+	}
+	entity button {
+		name "Reset energy"
+		class restart
+		category config
+		dp 12 boolean button
+	}
+	entity sensor {
+		name "Energy balance"
+		category diagnostic
+		dp 13 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Charge energy"
+		category config
+		icon "mdi:cash"
+		dp 14 integer value {
+			unit kWh
+			optional
+			range 0 999999
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation leakage_current
+		dp 15 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity switch {
+		name "Circuit breaker"
+		category config
+		icon "mdi:fuse"
+		dp 16 boolean switch
+	}
+	entity text {
+		name "Alarm 1"
+		category config
+		hidden
+		icon "mdi:flash-alert"
+		dp 17 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm 2"
+		category config
+		hidden
+		icon "mdi:flash-alert"
+		dp 18 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Recovery delay"
+		class duration
+		category config
+		icon "mdi:update"
+		dp 101 integer value {
+			unit s
+			optional
+			range 1 99
+		}
+	}
+	entity number {
+		name "Recovery limit"
+		category config
+		icon "mdi:fuse-alert"
+		dp 102 integer value {
+			unit times
+			optional
+			range 1 30
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity switch {
+		name "Auto recovery"
+		category config
+		icon "mdi:update"
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 105 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 106 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Randomized schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 108 string value {
+			optional
+		}
+	}
+	entity number {
+		name "Leak delay"
+		category config
+		icon "mdi:clock-alert"
+		dp 107 integer value {
+			unit s
+			optional
+			range 1 99
+		}
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:refresh-auto"
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 110 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity text {
+		name "Alarm 3"
+		category config
+		hidden
+		icon "mdi:flash-alert"
+		dp 126 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 134 string option {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "memory" }
+		}
+	}
+}

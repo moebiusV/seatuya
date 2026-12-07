@@ -1,0 +1,36 @@
+# raddy_pt5_poolthermometer: seatuya-device(5)
+model raddy_pt5_poolthermometer {
+	name "Pool thermometer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fe09c8912af9f7ab580b9df83822e3dbca0c1fafbdfd75901340d476874ffb0a"
+	product qirx90k6hg4qzpbz {
+		manufacturer Raddy
+		model PT-5
+		model-id EM3406B-TY
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		icon "mdi:pool-thermometer"
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

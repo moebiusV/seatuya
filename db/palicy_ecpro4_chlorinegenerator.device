@@ -1,0 +1,143 @@
+# palicy_ecpro4_chlorinegenerator: seatuya-device(5)
+model palicy_ecpro4_chlorinegenerator {
+	name "Chlorine generator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b096d39fa1155786bddf0479a3c76fe5d091cd3724882ee861dfb24d58756425"
+	product "4lzloikpfiinsmea" {
+		manufacturer Palicy
+		model "EC Pro 20"
+	}
+	entity sensor {
+		name Output
+		dp 101 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		name "Pool size"
+		class volume_storage
+		category config
+		icon "mdi:pool"
+		dp 102 integer value {
+			unit "m³"
+			range 5 200
+		}
+	}
+	entity number {
+		class duration
+		category config
+		dp 103 integer value {
+			unit h
+			range 1 24
+		}
+	}
+	entity number {
+		name "Reverse interval"
+		class duration
+		category config
+		icon "mdi:swap-vertical"
+		dp 104 integer value {
+			unit h
+			range 2 8
+			map { step 2 }
+		}
+	}
+	entity switch {
+		dp 105 boolean switch
+	}
+	entity switch {
+		name Boost
+		category config
+		icon "mdi:car-turbocharger"
+		dp 106 boolean switch
+	}
+	entity number {
+		name Level
+		category config
+		icon "mdi:signal"
+		dp 107 integer value {
+			unit "%"
+			optional
+			range 20 100
+		}
+	}
+	entity sensor {
+		name Salinity
+		dp 108 integer sensor {
+			unit "g/L"
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Salt dosage"
+		dp 109 integer sensor {
+			unit kg
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 110 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 110 bitfield fault_code {
+			optional
+		}
+		dp 117 base64 version {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		icon "mdi:pool-thermometer"
+		dp 111 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 114 integer sensor {
+			unit h
+			optional
+		}
+	}
+	entity event {
+		name "Plate status"
+		dp 115 string event {
+			optional
+			map { raw "Health" value "ok" }
+			map { raw "Warning" value "warning" }
+		}
+	}
+	entity button {
+		name "Plate reset"
+		category config
+		dp 116 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Salt
+		class problem
+		category diagnostic
+		translation tank_empty
+		dp 112 boolean sensor
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 113 boolean switch
+	}
+}

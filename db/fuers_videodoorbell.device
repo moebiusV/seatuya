@@ -1,0 +1,188 @@
+# fuers_videodoorbell: seatuya-device(5)
+model fuers_videodoorbell {
+	name "Video doorbell"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:926f317a13dfc07609398fbf7cd52927acedfe749c2535ecbd142ebb07ef1ab8"
+	product rdopirknpltovvth {
+		manufacturer Kerui
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" hidden }
+		}
+		dp 109 string capacity {
+			optional
+		}
+	}
+	entity button {
+		name "SD format"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+			no-persist
+		}
+		dp 117 integer state {
+			map { raw -2000 value "Formatting" }
+			map { raw -2001 value "Format failed" }
+			map { raw -2002 value "Card missing" }
+			map { raw -2003 value "Card error" }
+			map { raw 0 value "Formatted" }
+		}
+	}
+	entity event {
+		class motion
+		dp 115 string event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity event {
+		name "Doorbell call"
+		class doorbell
+		dp 136 string event {
+			optional
+			map { raw null value null }
+			map { raw "" value null }
+			map { value "ring" }
+		}
+		dp 136 string message {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 145 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 146 string sensor {
+			optional
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Battery low threshold"
+		class battery
+		category config
+		dp 147 integer value {
+			unit "%"
+			optional
+			range 10 50
+		}
+	}
+	entity binary_sensor {
+		class running
+		category diagnostic
+		dp 149 boolean sensor {
+			optional
+		}
+	}
+	entity select {
+		name "PIR sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 152 string option {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+	}
+	entity event {
+		name "Door image"
+		hidden
+		dp 154 string event {
+			optional
+			map { raw null value null }
+			map { value "captured" }
+		}
+		dp 154 base64 snapshot {
+			optional
+		}
+	}
+	entity event {
+		translation alarm
+		dp 185 string event {
+			optional
+			map { raw null value null }
+			map { value "triggered" }
+		}
+		dp 185 utf16b64 message {
+			optional
+		}
+	}
+	entity select {
+		name Anti-flicker
+		category config
+		icon "mdi:waves"
+		dp 188 string option {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "50Hz" }
+			map { raw "2" value "60Hz" }
+		}
+	}
+	entity event {
+		name "Tamper alarm"
+		dp 231 string event {
+			optional
+			map { raw "0" value "normal" }
+			map { raw "1" value "dismantled" }
+			map { raw "2" value "abnormal" }
+		}
+	}
+	entity select {
+		name Installation
+		category config
+		icon "mdi:wrench"
+		dp 232 string option {
+			optional
+			map { raw "0" value "Indoors" }
+			map { raw "1" value "Outdoors" }
+		}
+	}
+	entity event {
+		class doorbell
+		dp 233 string event {
+			optional
+			map { raw "1" value "ring" }
+			map { value null }
+		}
+	}
+}

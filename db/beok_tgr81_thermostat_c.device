@@ -1,0 +1,155 @@
+# beok_tgr81_thermostat_c: seatuya-device(5)
+model beok_tgr81_thermostat_c {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:842ef957198cfddb2667bb816c64b2cfa082580943bbf09767cbfdb27c402e5b"
+	legacy avatto_me81_thermostat
+	product gw173aldekvpzalg {
+		manufacturer Avatto
+		model WT200W-EH
+	}
+	product gogb05wrtredz3bs {
+		manufacturer Avatto
+		model ME81
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw true constraint preset_mode
+				condition { raw "auto" value "auto" }
+				condition { raw "manual" value "heat" }
+			}
+			map { raw false value "off" }
+		}
+		dp 2 string preset_mode {
+			map { raw "auto" value "program" }
+			map { raw "manual" value "manual" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 5 90
+		}
+		dp 19 integer max_temperature {
+			optional
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			optional
+		}
+		dp 36 string hvac_action {
+			optional
+			map { raw "close" value "idle" }
+			map { raw "open" value "heating" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			optional
+			range -9 9
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock {
+			optional
+		}
+	}
+	entity select {
+		name "Sensor selection"
+		category config
+		icon "mdi:home-thermometer"
+		dp 43 string option {
+			optional
+			map { raw "in" value "Internal" }
+			map { raw "out" value "External" }
+			map { raw "all" value "Both" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			optional
+			range 30 90
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			unit C
+			optional
+			range 5 20
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Working week"
+		category config
+		icon "mdi:calendar-clock"
+		dp 38 string option {
+			optional
+			map { raw "00" value "Off" }
+			map { raw "52" value "5 days" }
+			map { raw "61" value "6 days" }
+			map { raw "70" value "7 days" }
+			map { raw null redirect alt }
+		}
+		dp 102 string alt {
+			optional
+			map { raw "00" value "Off" }
+			map { raw "52" value "5 days" }
+			map { raw "61" value "6 days" }
+			map { raw "70" value "7 days" }
+			map { raw null invalid }
+		}
+	}
+	entity number {
+		name Hysteresis
+		class temperature_delta
+		category config
+		icon "mdi:arrow-expand-vertical"
+		dp 101 integer value {
+			unit C
+			optional
+			range 1 5
+		}
+	}
+}

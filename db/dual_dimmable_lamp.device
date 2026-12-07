@@ -1,0 +1,23 @@
+# dual_dimmable_lamp: seatuya-device(5)
+model dual_dimmable_lamp {
+	name "Dual dimmable lamp"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ef504d3eea3aa5e289c4c9d36544cf93c522ba9229e0a52f8070e9d851b30b3c"
+	product t1o91dvgdb9xclnm {
+		model "Dream of You Dual Lamp"
+	}
+	entity light {
+		name Filament
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+	}
+	entity light {
+		name Base
+		dp 7 boolean switch
+		dp 8 integer brightness {
+			range 10 1000
+		}
+	}
+}

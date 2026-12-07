@@ -1,0 +1,40 @@
+# arlec_fan_light: seatuya-device(5)
+model arlec_fan_light {
+	name "Fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5858cea43a12e35c29a824e385f8907edcaab6c291608ca627c49f1f44f51285"
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 3 integer speed {
+			range 1 6
+		}
+		dp 4 string direction
+		dp 102 string preset_mode {
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+	}
+	entity light {
+		dp 9 boolean switch
+		dp 10 integer brightness {
+			range 0 100
+			map { step 2 }
+		}
+		dp 11 integer color_temp {
+			range 0 100
+			map { step 2 invert target-range 2700 6500 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 103 string option {
+			map { raw "off" value "cancel" }
+			map { raw "1hour" value "1h" }
+			map { raw "2hour" value "2h" }
+			map { raw "4hour" value "4h" }
+			map { raw "8hour" value "8h" }
+		}
+	}
+}

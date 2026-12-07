@@ -1,0 +1,202 @@
+# depuley_smart_ceiling_fan: seatuya-device(5)
+model depuley_smart_ceiling_fan {
+	name "Ceiling fan light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3ed40a6999f30a46fe7e3671bd0df03272e4253b6f7decead920def96c0df46d"
+	product czvfkmtazfs0ohaq {
+		manufacturer Depuley
+		model WS-FPZ37-18I-EU
+	}
+	entity switch {
+		name Lights
+		category config
+		icon "mdi:lightbulb-multiple"
+		dp 20 boolean switch
+	}
+	entity light {
+		dp 20 boolean power
+		dp 51 base64 switch {
+			optional
+			mask "000100000000000000000000"
+			map { raw null mirror power }
+		}
+		dp 21 string work_mode
+		dp 22 integer std_brightness {
+			optional
+			range 10 1000
+		}
+		dp 51 base64 brightness {
+			optional
+			range 10 1000
+			mask "0000000000000000FFFF0000"
+			map { raw null mirror std_brightness }
+		}
+		dp 23 integer std_color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 51 base64 color_temp {
+			optional
+			range 0 1000
+			mask "00000000000000000000FFFF"
+			map { raw null mirror std_color_temp }
+			map { target-range 2700 6500 }
+		}
+		dp 58 integer brightness_min_1 {
+			optional
+			range 10 1000
+		}
+		dp 28 hex control_data {
+			optional
+		}
+	}
+	entity light {
+		translation backlight
+		dp 51 base64 switch {
+			optional
+			mask "000200000000000000000000"
+			map { raw null value false hidden }
+		}
+		dp 24 string std_rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 51 base64 rgbhsv {
+			optional
+			force
+			field sw 2
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+			field wb 2
+			field wc 2
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			optional
+			map { raw "1f46460100dc02bc03e800000000464602006e03200258000000004646020014038403e800000000464601012703e802ee0000000046460100000384028a00000000" value "American Style" }
+			map { raw "15323202015e01f403e800000000323202011303e803e800000000" value "Anniversary" }
+			map { raw "20646401003d03e803e800000000646401007803e803e8000000005a5a01011303e803e8000000005a5a0100ae03e803e800000000646401003201f403e800000000646401000003e803e800000000" value "Birthday" }
+			map { raw "1446460200ae03e803e80000000046460200b4012c03e80000000046460200b4003203e800000000" value "Blue Sky" }
+			map { raw "225a5a0100f003e803e8000000005a5a01003d03e803e800000000464601000003e803e8000000005a5a0100ae03e803e8000000005a5a01011303e803e800000000464601007803e803e800000000" value "Christmas" }
+			map { raw "05464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000464601003d03e803e80000000046460100ae03e803e800000000464601011303e803e800000000" value "Colorful" }
+			map { raw "06464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000" value "Dazzling" }
+			map { raw "1c4646020104032003e800000000464602011802bc03e800000000464602011303e803e800000000" value "Dream" }
+			map { raw "1e323201015e01f403e800000000323202003201f403e80000000032320200a001f403e800000000" value "French Style" }
+			map { raw "07464602000003e803e800000000464602007803e803e80000000046460200f003e803e800000000464602003d03e803e80000000046460200ae03e803e800000000464602011303e803e800000000" value "Gorgeous" }
+			map { raw "04464602007803e803e800000000464602007803e8000a00000000" value "Grassland" }
+			map { raw "28464601011303e803e800000000464601001e03e803e800000000" value "Halloween" }
+			map { raw "1d646401000003e803e80000000064640100f003e803e800000000646402007803e803e800000000646402003d03e803e800000000" value "Mediterranean Style" }
+			map { raw "1746460200f003e803e80000000046460200dc02bc03e800000000" value "Ocean" }
+		}
+	}
+	entity text {
+		name "Mix Scene"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 36 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mix RGBCW"
+		category config
+		hidden
+		icon "mdi:lightbulb"
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name "Light type"
+		category config
+		icon "mdi:lilghtbulb"
+		dp 59 string option {
+			optional
+			map { raw "led" value "led" }
+			map { raw "incandescent" value "incandescent" }
+			map { raw "halogen" value "halogen" }
+		}
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 60 boolean switch
+		dp 52 string preset_mode {
+			optional
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fresh" value "fresh" }
+			map { raw "smart" value "smart" }
+		}
+		dp 53 integer speed {
+			range 1 100
+		}
+		dp 54 string direction {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "reverse" value "reverse" }
+		}
+		dp 55 integer ignored_timer {
+			unit min
+			optional
+			range 0 540
+			map { raw null value 0 }
+		}
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Fan timer"
+		class duration
+		category config
+		translation timer
+		dp 64 integer value {
+			unit min
+			optional
+			range 0 540
+			map { raw null value 0 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		dp 56 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 56 bitfield fault_code {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 57 boolean switch {
+			optional
+			map { raw null value false }
+		}
+	}
+}

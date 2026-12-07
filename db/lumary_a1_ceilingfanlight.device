@@ -1,0 +1,207 @@
+# lumary_a1_ceilingfanlight: seatuya-device(5)
+model lumary_a1_ceilingfanlight {
+	name "Ceiling fan light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8cc826105807ff71ff9cd8b00a1593c1ce6d52fe8d6182ec47edbf804f975b31"
+	product ujya7f5twjovh1kf {
+		manufacturer Lumary
+		model A1
+		model-id L-CFL18A1
+	}
+	entity light {
+		icon "mdi:ceiling-fan-light"
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 119 boolean available
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+		dp 119 boolean available
+	}
+	entity text {
+		name "Music data"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Control data"
+		category config
+		hidden
+		icon "mdi:tune"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:content-save"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity text {
+		name Fading
+		category config
+		hidden
+		icon "mdi:gradient-horizontal"
+		dp 35 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mix RGBCW"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 62 integer speed {
+			range 1 100
+		}
+		dp 63 string direction
+		dp 106 boolean oscillate
+		dp 119 boolean available
+	}
+	entity number {
+		name "Fan timer"
+		class duration
+		category config
+		translation timer
+		dp 64 integer value {
+			unit min
+			range 0 540
+		}
+		dp 119 boolean available
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 66 boolean switch {
+			optional
+			map { raw null redirect alt }
+		}
+		dp 103 boolean alt
+	}
+	entity text {
+		name "Segment dimming"
+		category config
+		hidden
+		icon "mdi:chart-pie"
+		dp 101 base64 value {
+			optional
+		}
+	}
+	entity light {
+		name White
+		category config
+		dp 107 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 119 boolean available
+	}
+	entity light {
+		name Color
+		category config
+		dp 108 boolean switch
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 119 boolean available
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		icon "mdi:palette"
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Light sequence adjust"
+		category config
+		icon "mdi:rotate-left"
+		dp 110 integer value {
+			range 0 5
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name Pixels
+		category config
+		icon "mdi:led-strip"
+		dp 111 integer value {
+			range 10 130
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 112 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity switch {
+		category config
+		dp 119 boolean switch
+	}
+	entity text {
+		name "Music data1"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 121 base64 value {
+			optional
+		}
+	}
+}

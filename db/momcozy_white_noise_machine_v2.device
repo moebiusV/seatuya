@@ -1,0 +1,106 @@
+# momcozy_white_noise_machine_v2: seatuya-device(5)
+model momcozy_white_noise_machine_v2 {
+	name "White noise machine"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:55f951fccb0d6fe7cda3829493c22a2c5474b215ed97d5c2daa62837fcc5a396"
+	product dymvl7axplliptxx {
+		manufacturer "Mom Cozy"
+	}
+	entity light {
+		dp 3 boolean switch
+		dp 4 string color_mode {
+			map { raw "change" value "Rainbow" }
+			map { raw "breath" value "Breath" }
+			map { raw "light_off" value "hs" }
+			map { raw "light_on" value "white" }
+		}
+		dp 6 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 5 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity siren {
+		name Sound
+		icon "mdi:music"
+		dp 8 boolean switch
+		dp 9 integer volume_level {
+			range 10 100
+			map { scale 100 }
+		}
+		dp 10 string tone {
+			map { raw "1" value "White noise" }
+			map { raw "2" value "Pink noise" }
+			map { raw "3" value "Brown noise" }
+			map { raw "4" value "Wall fan" }
+			map { raw "5" value "Fan" }
+			map { raw "6" value "Floor fan" }
+			map { raw "7" value "Wind" }
+			map { raw "8" value "Rain on roof" }
+			map { raw "9" value "Rain" }
+			map { raw "10" value "Thunderstorm" }
+			map { raw "11" value "Light rain" }
+			map { raw "12" value "Ocean wave" }
+			map { raw "13" value "Water stream" }
+			map { raw "14" value "Birds" }
+			map { raw "15" value "Crickets" }
+			map { raw "16" value "Frog" }
+			map { raw "17" value "Fireplace" }
+			map { raw "18" value "Campfire" }
+			map { raw "19" value "Womb" }
+			map { raw "20" value "Shushing" }
+			map { raw "21" value "Cafe" }
+			map { raw "22" value "Maracas" }
+			map { raw "23" value "Clock" }
+			map { raw "24" value "Buddha" }
+			map { raw "25" value "Wind chimes" }
+			map { raw "26" value "Steamship" }
+			map { raw "27" value "Aircraft" }
+			map { raw "28" value "Train" }
+			map { raw "29" value "Lullaby" }
+			map { raw "30" value "Music box" }
+			map { raw "31" value "Twinkle little star" }
+			map { raw "32" value "Good morning" }
+			map { raw "33" value "Fantasy" }
+			map { raw "34" value "Joyful" }
+		}
+		dp 20 integer duration {
+			unit min
+			range 0 1440
+		}
+	}
+	entity select {
+		name Favorites
+		category config
+		icon "mdi:palette"
+		dp 13 string option {
+			optional
+			map { raw "mode_1" value "Scene 1" }
+			map { raw "mode_2" value "Scene 2" }
+			map { raw "mode_3" value "Scene 3" }
+			map { raw "mode_4" value "Scene 4" }
+			map { raw "mode_5" value "Scene 5" }
+			map { raw "mode_6" value "Scene 6" }
+			map { raw "mode_7" value "Scene 7" }
+			map { raw "mode_8" value "Scene 8" }
+			map { raw null value "None" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 101 boolean lock
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 104 integer sensor {
+			unit s
+		}
+	}
+}

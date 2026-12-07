@@ -1,0 +1,259 @@
+# cecotec_pumba8x00_litterbox: seatuya-device(5)
+model cecotec_pumba8x00_litterbox {
+	name "Litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0648704670b6e0c6c5e442917e2ddf169e37af67cca1ca7e3e9ba2d7b583ace2"
+	product kisutga2hd061a39 {
+		manufacturer Cecotec
+		model "Pumba 8000/8500 CleanKitty"
+	}
+	entity sensor {
+		name "Cat weight"
+		class weight
+		dp 6 integer sensor {
+			unit g
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Daily toilet count"
+		icon "mdi:emoticon-poop"
+		dp 7 integer sensor {
+			unit times
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Daily duration"
+		class duration
+		dp 8 integer sensor {
+			unit s
+			class measurement
+			optional
+		}
+	}
+	entity switch {
+		name Deodorization
+		category config
+		icon "mdi:flower"
+		dp 17 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity switch {
+		name Clean
+		icon "mdi:vacuum"
+		dp 101 boolean switch
+	}
+	entity switch {
+		name Empty
+		category config
+		icon "mdi:delete-empty"
+		dp 102 boolean switch
+	}
+	entity binary_sensor {
+		name "Waste drawer"
+		category diagnostic
+		translation tank_full
+		dp 103 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		class occupancy
+		category diagnostic
+		dp 104 boolean sensor
+	}
+	entity switch {
+		category diagnostic
+		translation auto_clean
+		dp 105 boolean switch
+	}
+	entity text {
+		name "Clean schedule"
+		category config
+		translation schedule
+		hidden
+		dp 106 base64 value {
+			optional
+		}
+		dp 107 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity switch {
+		name "Scheduled clean"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 107 boolean switch {
+			optional
+		}
+	}
+	entity text {
+		name "Clean check schedule"
+		category config
+		translation schedule
+		hidden
+		dp 108 base64 value {
+			optional
+		}
+		dp 109 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity switch {
+		name "Scheduled clean check"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 109 boolean switch
+	}
+	entity text {
+		name "Do not disturb schedule"
+		category config
+		translation schedule
+		hidden
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity light {
+		name Infrared
+		category config
+		dp 111 boolean switch
+	}
+	entity switch {
+		name "Toilet notifications"
+		category config
+		icon "mdi:message-alert"
+		dp 112 boolean switch {
+			optional
+		}
+	}
+	entity button {
+		name "Waste drawer reset"
+		category config
+		dp 113 boolean button {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 114 boolean lock
+	}
+	entity button {
+		name "Weight calibration"
+		category config
+		dp 115 boolean button {
+			optional
+		}
+		dp 116 boolean unit {
+			optional
+		}
+	}
+	entity number {
+		name "Auto clean delay"
+		class duration
+		category config
+		dp 117 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity number {
+		name "Auto clean minimum interval"
+		class duration
+		category config
+		dp 118 integer value {
+			unit min
+			range 0 120
+		}
+	}
+	entity switch {
+		name "Waste full notification"
+		category config
+		icon "mdi:message-alert"
+		dp 119 boolean switch
+	}
+	entity switch {
+		name "Instant deodorization"
+		category config
+		icon "mdi:flower"
+		dp 120 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Smart clean"
+		category config
+		dp 121 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 122 boolean switch
+	}
+	entity sensor {
+		name Usage
+		category diagnostic
+		dp 123 integer sensor {
+			unit times
+			optional
+		}
+	}
+	entity number {
+		name "Waste capacity calibration"
+		category config
+		icon "mdi:delete-restore"
+		dp 124 integer value {
+			range 0 15
+		}
+	}
+	entity number {
+		name "Sand calibration"
+		category config
+		icon "mdi:timer-sand"
+		dp 125 integer value {
+			range 0 6
+		}
+	}
+	entity switch {
+		name "Auto deodorization"
+		category config
+		icon "mdi:flower"
+		dp 126 boolean switch
+	}
+	entity number {
+		name "Detection sensitivity"
+		category config
+		icon "mdi:cat"
+		dp 127 integer value {
+			unit g
+			range 600 1500
+		}
+	}
+	entity number {
+		name "No explanation"
+		category config
+		hidden
+		dp 128 integer value {
+			range 0 999999
+		}
+	}
+}

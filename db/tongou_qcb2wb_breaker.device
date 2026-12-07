@@ -1,0 +1,251 @@
+# tongou_qcb2wb_breaker: seatuya-device(5)
+model tongou_qcb2wb_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6f48ca8e4c79695f14d495323696bbf78f4af5592bf94e5d0f1a45998a2ecaa8"
+	product "58bfahc5yvdpvpwd" {
+		manufacturer Tongou
+		model AT-QCB2-JWT
+	}
+	product vhnq3ezhphqggwqt {
+		manufacturer Tongou
+		model AT-Q-SMR1-40-JWT
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation leakage_current
+		dp 15 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity switch {
+		translation breaker
+		dp 16 boolean switch
+		dp 124 integer signal {
+			optional
+		}
+		dp 125 string firmware_version {
+			optional
+		}
+	}
+	entity button {
+		name "Leakage test"
+		category config
+		dp 101 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Current limit"
+		class current
+		category config
+		dp 102 integer value {
+			unit A
+			range 1 100
+		}
+	}
+	entity number {
+		name "Overvoltage limit"
+		class voltage
+		category config
+		dp 103 integer value {
+			unit V
+			range 245 295
+		}
+	}
+	entity number {
+		name "Undervoltage limit"
+		class voltage
+		category config
+		dp 104 integer value {
+			unit V
+			range 145 220
+		}
+	}
+	entity number {
+		name "Leakage current limit"
+		class current
+		category config
+		dp 105 integer value {
+			unit mA
+			range 10 100
+			map { step 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 106 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 108 integer rated_voltage {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 107 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 109 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Temperature limit"
+		class temperature
+		category diagnostic
+		dp 110 integer value {
+			unit C
+			class measurement
+			range -400 1000
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Overvoltage"
+		dp 111 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Undervoltage"
+		dp 112 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Over current"
+		dp 113 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Over power"
+		dp 114 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Over temperature"
+		dp 115 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Earth leakage"
+		dp 116 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 117 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity number {
+		name "Power limit"
+		class power
+		category config
+		dp 118 integer value {
+			unit W
+			range 5 25000
+			map { step 10 }
+		}
+	}
+	entity sensor {
+		name Event
+		category diagnostic
+		dp 119 string sensor
+	}
+	entity button {
+		name "Self check"
+		category config
+		icon "mdi:check-circle"
+		dp 120 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Self check frequency"
+		category config
+		icon "mdi:check-circle"
+		dp 121 integer value {
+			unit d
+			optional
+			range 1 100
+			map { raw null value 0 hidden }
+		}
+	}
+	entity sensor {
+		name "Self check due"
+		class duration
+		category diagnostic
+		dp 122 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity switch {
+		name "Auto reset"
+		category config
+		dp 123 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 126 boolean button {
+			optional
+		}
+	}
+}

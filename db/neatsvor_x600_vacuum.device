@@ -1,0 +1,253 @@
+# neatsvor_x600_vacuum: seatuya-device(5)
+model neatsvor_x600_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dd9a91a8f8f33c01564d87e79034ef2158dc7367256bb188c3b4214776a187ab"
+	product lb3jihr6cvumqomi {
+		manufacturer Neatsvor
+		model X600
+	}
+	product zcpce4xrxhx4ep05 {
+		manufacturer Neatsvor
+		model X600
+	}
+	entity vacuum {
+		dp 1 boolean activate {
+			optional
+		}
+		dp 2 boolean pause {
+			optional
+		}
+		dp 3 boolean return_to_base {
+			optional
+		}
+		dp 4 string command {
+			optional
+			map { raw "smart" value "Auto clean" }
+			map { raw "zone" value "Zone cleaning" }
+			map { raw "pose" value "pose" }
+			map { raw "part" value "clean_spot" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "selectroom" value "Select room cleaning" }
+		}
+		dp 5 string status {
+			optional
+			map { raw "standby" value "standby" }
+			map { raw "smart" value "cleaning" }
+			map { raw "zone_clean" value "cleaning" }
+			map { raw "part_clean" value "cleaning" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "paused" value "pause" }
+			map { raw "goto_pos" value "go to target point" }
+			map { raw "pos_arrived" value "arrived to target point" }
+			map { raw "pos_unarrive" value "cannot arrive to target point" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "sleep" value "sleep" }
+			map { raw "mop_clean" value "mop_clean" }
+			map { raw "manual_control" value "manual_control" }
+			map { raw "select_room" value "select_room" }
+		}
+		dp 9 string fan_speed {
+			map { raw "closed" value "Off" }
+			map { raw "gentle" value "Gentle" }
+			map { raw "normal" value "Normal" }
+			map { raw "strong" value "Strong" }
+			map { raw "max" value "Max" }
+		}
+		dp 11 boolean locate {
+			optional
+		}
+		dp 12 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "backward" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 14 string path_data {
+			optional
+		}
+		dp 16 string request {
+			optional
+		}
+		dp 28 bitfield error {
+			hidden
+		}
+		dp 32 string device_timer {
+			optional
+		}
+		dp 33 base64 disturb_time {
+			optional
+		}
+		dp 34 base64 device_info {
+			optional
+		}
+		dp 35 base64 voice_data {
+			optional
+		}
+		dp 36 string language {
+			optional
+		}
+	}
+	entity sensor {
+		name "Cleaning time"
+		class duration
+		category diagnostic
+		dp 6 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Cleaned area"
+		class area
+		category diagnostic
+		dp 7 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		translation mopping
+		dp 10 string option {
+			map { raw "closed" value "off" }
+			map { raw "low" value "low" }
+			map { raw "medium" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity sensor {
+		name "Side brush life"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			range 0 12000
+		}
+	}
+	entity button {
+		name "Side brush reset"
+		class restart
+		category diagnostic
+		dp 18 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Main brush life"
+		class duration
+		category diagnostic
+		dp 19 integer sensor {
+			unit min
+			range 0 18000
+		}
+	}
+	entity button {
+		name "Main brush reset"
+		class restart
+		category diagnostic
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 21 integer sensor {
+			unit min
+			range 0 9000
+		}
+	}
+	entity button {
+		category diagnostic
+		translation filter_reset
+		dp 22 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Mop life"
+		class duration
+		category diagnostic
+		dp 23 integer sensor {
+			unit min
+			range 0 9000
+		}
+	}
+	entity button {
+		name "Mop reset"
+		class restart
+		category diagnostic
+		dp 24 boolean button {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 26 integer value {
+			range 0 10
+		}
+	}
+	entity select {
+		name "Dust collection frequency"
+		category config
+		dp 37 string option {
+			map { raw "0" value "Never" icon "mdi:numeric-0" }
+			map { raw "1" value "After each clean" icon "mdi:numeric-1" }
+			map { raw "2" value "After 2 cleans" icon "mdi:numeric-2" }
+			map { raw "3" value "After 3 cleans" icon "mdi:numeric-3" }
+		}
+	}
+	entity button {
+		name "Empty dustbin"
+		category config
+		icon "mdi:delete-restore"
+		dp 38 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Map reset"
+		category config
+		icon "mdi:map"
+		dp 13 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 25 boolean switch {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 28 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 28 bitfield fault_code
+	}
+	entity text {
+		name Command
+		category config
+		hidden
+		icon "mdi:console-line"
+		dp 15 base64 value {
+			optional
+		}
+	}
+}

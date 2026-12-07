@@ -1,0 +1,55 @@
+# giatsu_poolheatpump: seatuya-device(5)
+model giatsu_poolheatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:96bc1728caf687dd26843bf9eb30e27540a1083437ebdbdf0e447e39594a53c8"
+	product mtxjem2ltoilucfj {
+		manufacturer Giatsu
+		model GIA-BP07MDA
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "heat" value "heat" }
+				condition { raw "cool" value "cool" }
+				condition { raw "auto" value "heat_cool" }
+				condition { raw ["h_powerful" "h_silent"] value "heat" hidden }
+				condition { raw ["c_powerful" "c_silent"] value "cool" hidden }
+				condition { raw ["a_powerful" "a_silent"] value "heat_cool" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 7 40
+			map { constraint preset_mode
+				condition { raw ["heat" "h_powerful" "h_silent"] range 15 40 }
+				condition { raw ["cool" "c_powerful" "c_silent"] range 7 28 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "heat" value "smart_heat" }
+			map { raw "h_powerful" value "quick_heat" }
+			map { raw "h_silent" value "quiet_heat" }
+			map { raw "cool" value "smart_cool" }
+			map { raw "c_powerful" value "quick_cool" }
+			map { raw "c_silent" value "quiet_cool" }
+			map { raw "auto" value "smart" }
+			map { raw "a_powerful" value "quick" }
+			map { raw "a_silent" value "quiet" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+}

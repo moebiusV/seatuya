@@ -1,0 +1,28 @@
+# moes_pir_wall_switch: seatuya-device(5)
+model moes_pir_wall_switch {
+	name "PIR wall switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:509703923545786da20917d8044a2ff858512b3682d176965030075c3b4f7883"
+	product iii7gagtan21i2of {
+		manufacturer MOES
+		model MFA05
+	}
+	entity light {
+		dp 1 boolean switch
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		dp 103 string value
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 104 boolean switch
+	}
+	entity binary_sensor {
+		class motion
+		dp 106 boolean sensor
+	}
+}

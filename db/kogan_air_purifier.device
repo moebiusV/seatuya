@@ -1,0 +1,65 @@
+# kogan_air_purifier: seatuya-device(5)
+model kogan_air_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:80fa6d0d25622b99a0d3193a75060a6254357113021778111e0d3ea898ff2ed0"
+	product "5cum0gfsx8rhpvvl" {
+		manufacturer Kogan
+		model "2S"
+		model-id KAIRPRFR2SA
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string preset_mode {
+			map { raw "1" value "sleep" }
+			map { raw "2" value "strong" }
+			map { raw "3" value "auto" }
+		}
+	}
+	entity sensor {
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity light {
+		category config
+		dp 101 string brightness {
+			map { raw "cancle" value 0 }
+			map { raw "1" value 128 }
+			map { raw "2" value 255 }
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "1" value "cancel" }
+			map { raw "2" value "4h" }
+			map { raw "3" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 22 string sensor {
+			map { raw "1" value "good" }
+			map { raw "2" value "moderate" }
+			map { raw "3" value "poor" }
+			map { raw "4" value "severe" }
+		}
+	}
+}

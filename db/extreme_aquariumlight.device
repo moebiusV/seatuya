@@ -1,0 +1,222 @@
+# extreme_aquariumlight: seatuya-device(5)
+model extreme_aquariumlight {
+	name "Aquarium light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:10848683446c5c3298476be67bcf18fa92363938bddb81d3ac0e6e8d79fdca27"
+	product v6pejhqu {
+		manufacturer NemoLight
+		model "Extreme Series"
+	}
+	entity light {
+		dp 101 boolean switch {
+			optional
+		}
+		dp 102 string effect {
+			map { raw "manual" value "off" }
+			map { raw "auto" value "Auto" }
+			map { raw "acclimation" value "Acclimation" }
+		}
+		dp 3 integer brightness {
+			optional
+			range 0 1000
+			map { step 10 }
+		}
+	}
+	entity select {
+		name Preview
+		category config
+		icon "mdi:fishbowl"
+		dp 103 string option {
+			optional
+			map { raw "none" value "None" }
+			map { raw "auto" value "Auto" }
+			map { raw "acclimation" value "Acclimation" }
+			map { raw "lunar" value "Lunar" }
+			map { raw "lighting" value "Lighting" }
+			map { raw "cloudy" value "Cloudy" }
+		}
+	}
+	entity select {
+		category config
+		translation time_format
+		dp 104 boolean option {
+			optional
+			map { raw false value "12_hour" }
+			map { raw true value "24_hour" }
+		}
+	}
+	entity light {
+		name "Channel A"
+		category config
+		icon "mdi:lightbulb-group-outline"
+		dp 105 integer brightness {
+			range 0 100
+		}
+	}
+	entity light {
+		name "Channel B"
+		category config
+		icon "mdi:lightbulb-group-outline"
+		dp 106 integer brightness {
+			range 0 100
+		}
+	}
+	entity light {
+		name "Channel C"
+		category config
+		icon "mdi:lightbulb-group-outline"
+		dp 107 integer brightness {
+			range 0 100
+		}
+	}
+	entity light {
+		name "Channel D"
+		category config
+		icon "mdi:lightbulb-group-outline"
+		dp 108 integer brightness {
+			range 0 100
+		}
+	}
+	entity text {
+		name "Auto config"
+		category config
+		hidden
+		icon "mdi:fishbowl"
+		dp 109 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Acclimation config"
+		category config
+		hidden
+		icon "mdi:fishbowl-outline"
+		dp 110 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Lunar config"
+		category config
+		hidden
+		icon "mdi:weather-night"
+		dp 111 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Lighting config"
+		category config
+		hidden
+		icon "mdi:weather-sunny"
+		dp 112 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Cloudy config"
+		category config
+		hidden
+		icon "mdi:weather-cloudy"
+		dp 113 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 12V"
+		category config
+		hidden
+		icon "mdi:clock-start"
+		dp 114 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 24V"
+		category config
+		hidden
+		icon "mdi:clock-start"
+		dp 115 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule pump"
+		category config
+		hidden
+		icon "mdi:clock-start"
+		dp 116 string value {
+			optional
+		}
+	}
+	entity number {
+		name "Power LED"
+		category config
+		icon "mdi:led-on"
+		dp 117 base64 value {
+			unit "%"
+			optional
+			range 0 70
+			mask FF0000
+		}
+	}
+	entity number {
+		name "Power 24V"
+		category config
+		icon "mdi:water-pump"
+		dp 117 base64 value {
+			unit "%"
+			optional
+			range 0 20
+			mask "00FF00"
+		}
+	}
+	entity number {
+		name "Power 12V"
+		category config
+		icon "mdi:car-battery"
+		dp 117 base64 value {
+			unit "%"
+			optional
+			range 0 10
+			mask "0000FF"
+		}
+	}
+	entity select {
+		name Equipment
+		category config
+		icon "mdi:water-pump"
+		dp 118 string option {
+			optional
+			map { raw "24v" value "General 24V" }
+			map { raw "pump" value "Pump" }
+		}
+	}
+	entity select {
+		name Channel
+		category config
+		hidden
+		icon "mdi:access-point"
+		dp 119 string option {
+			optional
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+			map { raw "6" value "6" }
+			map { raw "7" value "7" }
+			map { raw "8" value "8" }
+			map { raw "9" value "9" }
+		}
+	}
+	entity switch {
+		name Pairing
+		category config
+		hidden
+		icon "mdi:bluetooth-connect"
+		dp 120 boolean switch {
+			optional
+		}
+	}
+}

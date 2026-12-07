@@ -1,0 +1,140 @@
+# beca_bht12_thermostat: seatuya-device(5)
+model beca_bht12_thermostat {
+	name "Thermostat smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ff32484ab888f64c7a7742ef37fcf44cf1db7d930f022179c14be57152cc3116"
+	product kw2kh2jfzxaej5tb {
+		manufacturer Beca
+		model BHT-12
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint coldhot
+				condition { raw true value "heat" }
+				condition { raw false value "cool" }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "auto" value "program" }
+			map { raw "manual" value "manual" }
+			map { raw "temphold" value "temp_override" }
+			map { raw "holidays" value "away" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 900
+			map { scale 10 step 5 }
+		}
+		dp 17 integer temp_set_f
+		dp 18 integer max_f {
+			optional
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 20 integer min_f {
+			optional
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			map { scale 10 }
+		}
+		dp 29 integer current_f {
+			optional
+		}
+		dp 36 string hvac_action {
+			map { raw "close" value "idle" }
+			map { raw "open" constraint coldhot
+				condition { raw true value "heating" }
+				condition { raw false value "cooling" }
+			}
+		}
+		dp 102 boolean coldhot {
+			hidden
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name Eco
+		category config
+		icon "mdi:leaf"
+		dp 4 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 71 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Holiday length"
+		class duration
+		category config
+		icon "mdi:island"
+		dp 101 integer value {
+			unit d
+			range 0 99
+		}
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		category diagnostic
+		hidden unavailable
+		dp 104 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+		dp 103 integer temp_f {
+			optional
+		}
+		dp 104 integer available {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Eco temperature"
+		category config
+		icon "mdi:leaf"
+		dp 105 integer value {
+			unit C
+			range 100 500
+			map { scale 10 constraint coldhot
+				condition { raw false redirect cold }
+			}
+		}
+		dp 107 integer cold {
+			hidden
+			map { scale 10 }
+		}
+		dp 106 integer heat_f {
+			optional
+		}
+		dp 108 integer cold_f {
+			optional
+		}
+		dp 102 boolean coldhot {
+			hidden
+		}
+	}
+}

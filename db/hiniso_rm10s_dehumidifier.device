@@ -1,0 +1,75 @@
+# hiniso_rm10s_dehumidifier: seatuya-device(5)
+model hiniso_rm10s_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8b9a93af25be7a339e7619b92b2ceca96ccaf5d69ec0112646281406cb33df84"
+	product hsgge3yju1dzkdof {
+		manufacturer Brandson
+	}
+	entity humidifier {
+		class dehumidifier
+		translation extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 30 90
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "dehumidify" value "normal" }
+			map { raw "auto" value "comfort" }
+			map { raw "continuous" value "continuous" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 25 string sensor {
+			map { raw "on" value true }
+			map { raw "off" value false }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 50 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 101 string option {
+			map { raw "None" value "cancel" }
+			map { raw "1hr" value "1h" }
+			map { raw "2hrs" value "2h" }
+			map { raw "3hrs" value "3h" }
+			map { raw "4hrs" value "4h" }
+			map { raw "5hrs" value "5h" }
+			map { raw "6hrs" value "6h" }
+			map { raw "7hrs" value "7h" }
+			map { raw "8hrs" value "8h" }
+			map { raw "9hrs" value "9h" }
+			map { raw "10hrs" value "10h" }
+			map { raw "11hrs" value "11h" }
+			map { raw "12hrs" value "12h" }
+			map { raw "13hrs" value "13h" }
+			map { raw "14hrs" value "14h" }
+			map { raw "15hrs" value "15h" }
+			map { raw "16hrs" value "16h" }
+			map { raw "17hrs" value "17h" }
+			map { raw "18hrs" value "18h" }
+			map { raw "19hrs" value "19h" }
+			map { raw "20hrs" value "20h" }
+			map { raw "21hrs" value "21h" }
+			map { raw "22hrs" value "22h" }
+			map { raw "23hrs" value "23h" }
+			map { raw "24hrs" value "24h" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden
+		dp 16 boolean lock
+	}
+}

@@ -1,0 +1,65 @@
+# rgb48_lightstring: seatuya-device(5)
+model rgb48_lightstring {
+	name "RGBIC string light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:839f7576802cf3877557fc0bd79ff7182733ac4e2be4fe8651b56cf5bc966f9a"
+	product "2znvfkx64d4fkzxp" {
+		model "Smart Light RGB48"
+	}
+	entity light {
+		icon "mdi:string-lights"
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "off" }
+			map { raw "colour" value "draw" }
+			map { raw "scene" value "scene" }
+			map { raw "music" value "music" hidden }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity select {
+		name "Segment mode"
+		category config
+		icon "mdi:led-strip-variant"
+		dp 101 string option {
+			map { raw "RGB" value "RGB" }
+			map { raw "RGBIC" value "RGBIC" }
+			map { raw "WHITE" value "White" }
+			map { raw "SCENE" value "Scene" }
+		}
+	}
+	entity number {
+		name "LED count"
+		category config
+		icon "mdi:counter"
+		dp 58 integer value {
+			range 1 5000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			unit s
+			optional
+			range 0 86399
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		dp 56 base64 value
+	}
+	entity text {
+		name "Draw tool"
+		category config
+		icon "mdi:led-strip"
+		dp 59 base64 value
+	}
+}

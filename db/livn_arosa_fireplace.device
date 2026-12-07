@@ -1,0 +1,241 @@
+# livn_arosa_fireplace: seatuya-device(5)
+model livn_arosa_fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a866706156441b192bb25192690dd8f409ff327463fad7c357f052b02df5d63e"
+	product e58vczrz6qmqvvdu {
+		manufacturer Livn
+		model Arosa
+		model-id EF61D
+	}
+	entity climate {
+		translation fireplace
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 5 40
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 41 104 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 4 string preset_mode {
+			map { raw "auto" value "comfort" }
+			map { raw "manual_high" value "high" }
+			map { raw "manual_low" value "low" }
+		}
+		dp 13 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 14 integer temp_set_f {
+			optional
+			hidden
+			range 41 104
+		}
+		dp 15 integer temp_current_f {
+			optional
+			hidden
+		}
+		dp 22 string hvac_action {
+			map { raw "heat_off" value "idle" }
+			map { raw "heat_high" value "heating" }
+			map { raw "heat_low" value "heating" }
+		}
+		dp 114 string model
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock {
+			optional
+		}
+	}
+	entity light {
+		translation flame
+		dp 10 boolean switch
+		dp 110 integer brightness {
+			optional
+			range 1 100
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 13 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit s
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 23 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 23 bitfield fault_code
+	}
+	entity switch {
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Preset flame"
+		category config
+		icon "mdi:fire"
+		dp 102 integer value {
+			range 1 9
+		}
+	}
+	entity select {
+		name "Preset save"
+		category config
+		icon "mdi:fire"
+		dp 103 string option {
+			optional
+			map { raw "7" value "7" }
+			map { raw "8" value "8" }
+			map { raw "9" value "9" }
+		}
+	}
+	entity text {
+		name "Configure flame"
+		category config
+		hidden
+		icon "mdi:fire"
+		dp 104 base64 value {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 105 integer minute {
+			range 0 1440
+		}
+	}
+	entity text {
+		name "Flame schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Heating schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name "Flame mode"
+		category config
+		icon "mdi:fire"
+		dp 108 string option {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity light {
+		translation backlight
+		dp 113 boolean switch {
+			optional
+		}
+		dp 109 integer brightness {
+			optional
+			range 1 100
+		}
+	}
+	entity select {
+		name "Backlight color"
+		category config
+		dp 111 string option {
+			optional
+			map { raw "0" value "0" }
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+			map { raw "6" value "6" }
+			map { raw "7" value "7" }
+			map { raw "8" value "8" }
+			map { raw "9" value "9" }
+			map { raw "10" value "10" }
+			map { raw "11" value "11" }
+			map { raw "12" value "12" }
+			map { raw "13" value "13" }
+			map { raw "14" value "14" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 112 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 115 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+	entity select {
+		name "Flame speed"
+		category config
+		icon "mdi:fire"
+		dp 116 string option {
+			optional
+			map { raw "0" value "0" }
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity select {
+		name Voice
+		category config
+		icon "mdi:account-voice"
+		dp 117 string option {
+			optional
+			map { raw "0" value "0" }
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+			map { raw "6" value "6" }
+			map { raw "7" value "7" }
+			map { raw "8" value "8" }
+			map { raw "9" value "9" }
+		}
+	}
+}

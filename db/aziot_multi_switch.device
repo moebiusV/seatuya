@@ -1,0 +1,138 @@
+# aziot_multi_switch: seatuya-device(5)
+model aziot_multi_switch {
+	name "Multi switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c075bc4d5bdbdec9e5ba43c0ba7a366070f49e2b14d6449105e03d7f6e8a7879"
+	product xs4fwrqy9rxg5tak {
+		manufacturer Aziot
+		model "8 Node Smart Switch"
+	}
+	product kqkj2vssnbwqq34j {
+		manufacturer Aziot
+		model "7 Node-IO Smart Switch"
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "5"
+		dp 5 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "6"
+		dp 6 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "7"
+		dp 141 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "8"
+		hidden unavailable
+		dp 171 boolean switch {
+			optional
+		}
+		dp 171 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Main switch"
+		icon "mdi:toggle-switch"
+		dp 13 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 8 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "5"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "6"
+		dp 12 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "7"
+		dp 143 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "8"
+		hidden unavailable
+		dp 172 integer second {
+			optional
+			range 0 86400
+		}
+		dp 171 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

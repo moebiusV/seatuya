@@ -1,0 +1,52 @@
+# hyundai_sahara_dehumidifier: seatuya-device(5)
+model hyundai_sahara_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0f64ad582a17da7cc8cb27698b5ccb144f39402fe99b039ee5a7088fb00458e8"
+	product r6gik8xajfg0lv1y {
+		manufacturer Hyundai
+		model Sahara
+		model-id D030
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 30 80
+			map { step 5 }
+		}
+		dp 6 integer current_humidity
+		dp 14 boolean mode {
+			map { raw false value "normal" }
+			map { raw true value "sleep" }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 50 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+}

@@ -1,0 +1,20 @@
+# hoenyzy_valve_timer: seatuya-device(5)
+model hoenyzy_valve_timer {
+	name "Valve timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b0c408bad78f911dc5cabc0f6f6481a33e5375f4ee6b290b91e0f36203bbe42d"
+	product gbm9ata1zrzaez4a {
+		manufacturer Hoenyzi
+		model "DN15/20/25"
+	}
+	entity valve {
+		dp 1 boolean valve
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+}

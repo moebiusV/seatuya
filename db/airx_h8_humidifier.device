@@ -1,0 +1,79 @@
+# airx_h8_humidifier: seatuya-device(5)
+model airx_h8_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:49bc5a50a1a790c38f4314d1120ebda103d145d351b09ccd544d02261c25b35c"
+	product orypuo7ksduqze3x {
+		manufacturer airx
+		model H8Pro
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 13 integer humidity {
+			range 30 80
+		}
+		dp 14 integer current_humidity
+		dp 24 string mode {
+			map { raw "AUTO" value "auto" }
+			map { raw "LOW" value "eco" }
+			map { raw "MIDDLE" value "normal" }
+			map { raw "HIGH" value "boost" }
+			map { raw "SLEEP" value "sleep" }
+		}
+	}
+	entity binary_sensor {
+		class opening
+		category diagnostic
+		dp 22 string sensor {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity switch {
+		category config
+		translation electrolytic_sterilization
+		dp 21 boolean switch
+	}
+	entity switch {
+		category config
+		translation evaporator_cleaning
+		dp 2 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 102 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 5 boolean switch
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 8 boolean switch
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation water_level
+		dp 101 string sensor {
+			map { raw "No_water" value "empty" }
+			map { raw "Low_water" value "low" }
+			map { raw "Middle_water" value "medium" }
+			map { raw "High_water" value "high" }
+			map { raw "Full_water" value "full" }
+		}
+	}
+	entity switch {
+		translation ionizer
+		dp 25 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 29 boolean lock
+	}
+}

@@ -1,0 +1,44 @@
+# remora_heatpump: seatuya-device(5)
+model remora_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b3f356ac638b8b0b6dac87be1f560d0325b36eb7af60410a792937463f85cf55"
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 40
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "heat" value "smart_heat" }
+			map { raw "h_powerful" value "quick_heat" }
+			map { raw "h_silent" value "quiet_heat" }
+			map { raw "cool" value "smart_cool" }
+			map { raw "c_powerful" value "quick_cool" }
+			map { raw "c_silent" value "quiet_cool" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 9 bitfield sensor {
+			map { raw 1 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+}

@@ -1,0 +1,41 @@
+# pilot_rp5_baththermostat: seatuya-device(5)
+model pilot_rp5_baththermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:00db7f3b32f01b09915f7798a2071909b980bba99378caa08bb889707f69b238"
+	product c03zek9b5daz7omr {
+		manufacturer Pilot
+		model RP5
+	}
+	entity climate {
+		translation thermostat
+		dp 101 string hvac_mode {
+			map { raw "Standby" value "off" }
+			map { raw "Programming" value "auto" }
+			map { raw "Comfort" value "heat" }
+			map { value "heat" hidden }
+		}
+		dp 125 integer temperature {
+			unit "°C"
+			range 50 300
+			map { scale 10 }
+		}
+		dp 116 integer current_temperature {
+			range -300 900
+			map { scale 10 }
+		}
+		dp 101 string preset_mode {
+			map { raw "ECO" value "eco" }
+			map { raw "Anti_forst" value "away" }
+			map { raw "Comfort" value "comfort" }
+			map { raw "Comfort_1" value "comfort_1" }
+			map { raw "Comfort_2" value "comfort_2" }
+			map { raw "Thermostat" value "manual" }
+			map { raw "Programming" value "program" }
+		}
+	}
+	entity lock {
+		translation child_lock
+		dp 102 boolean lock
+	}
+}

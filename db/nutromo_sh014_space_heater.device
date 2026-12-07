@@ -1,0 +1,94 @@
+# nutromo_sh014_space_heater: seatuya-device(5)
+model nutromo_sh014_space_heater {
+	name "Space heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0cb27a3034bdff622c73639c412aa7d072d5be2301dcfee3e3efd35e073385a0"
+	product "2b8tuuczxpiwdrlb" {
+		manufacturer NUTROMO
+		model SH014
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 4 string preset_mode {
+			map { raw "eco" value "eco" }
+			map { raw "low" value "low" }
+			map { raw "high" value "high" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fan" value "fan" }
+		}
+		dp 14 integer temperature {
+			unit F
+			range 40 95
+		}
+		dp 15 integer current_temperature {
+			unit F
+		}
+		dp 8 boolean swing_mode {
+			map { raw true value "on" }
+			map { raw false value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 102 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Auto off countdown"
+		class duration
+		category diagnostic
+		dp 103 integer sensor {
+			unit min
+			optional
+		}
+	}
+}

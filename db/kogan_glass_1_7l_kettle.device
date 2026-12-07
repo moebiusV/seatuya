@@ -1,0 +1,21 @@
+# kogan_glass_1_7l_kettle: seatuya-device(5)
+model kogan_glass_1_7l_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d273e919ddb8663b20188a75a55cb6095bd2f0d5fc7b33e5596da18e07ef4400"
+	product GXoLAzy1gQUbckKe {
+		manufacturer Kogan
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" icon "mdi:kettle-off" }
+			map { raw true value "heat" icon "mdi:kettle" }
+		}
+		dp 5 integer current_temperature {
+			unit C
+		}
+		dp 102 string current_temp_enum {
+			optional
+		}
+	}
+}

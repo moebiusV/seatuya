@@ -1,0 +1,82 @@
+# fairland_iphcr15_heatpump: seatuya-device(5)
+model fairland_iphcr15_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6d96facf37af2fff0db3f7d9625bbb496ed53fed811b0e408a97c59444c67040"
+	product qrlLaHWwIsZsV31f {
+		manufacturer "Phalén"
+		model "Calidi XP"
+	}
+	product CGJ08iaKlWqKmVuX {
+		manufacturer Fairland
+		model IPHCR20
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "warm" value "heat" }
+				condition { raw "cool" value "cool" }
+				condition { raw "smart" value "heat_cool" }
+			}
+		}
+		dp 102 integer current_temperature
+		dp 103 boolean temperature_unit {
+			map { raw false value "F" }
+			map { raw true value "C" }
+		}
+		dp 105 string mode {
+			hidden
+		}
+		dp 106 integer temperature {
+			range 12 45
+			map { constraint temperature_unit
+				condition { raw false range 55 115 }
+			}
+		}
+		dp 107 integer min_temperature
+		dp 108 integer max_temperature
+		dp 117 boolean preset_mode {
+			map { raw false value "sleep" }
+			map { raw true value "boost" }
+		}
+	}
+	entity sensor {
+		name "Power level"
+		category diagnostic
+		icon "mdi:signal"
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 115 bitfield sensor {
+			map { raw 4 value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 103 boolean option {
+			map { raw false value "fahrenheit" }
+			map { raw true value "celsius" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 116 bitfield sensor {
+			map { raw 0 value true constraint fault_code
+				condition { raw [0 4] value false }
+			}
+			map { value true }
+		}
+		dp 115 bitfield fault_code
+		dp 116 bitfield fault_code_2
+	}
+}

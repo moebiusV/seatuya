@@ -1,0 +1,44 @@
+# tellur_tll331501_watervalve: seatuya-device(5)
+model tellur_tll331501_watervalve {
+	name "Water valve"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b891e5703ebac5e93e43e0feb900f07892851317dc0e4bb5e403a61dd8f89012"
+	product llbov9p1f0lemzjz {
+		manufacturer Tellur
+		model TL331501
+	}
+	entity valve {
+		class water
+		dp 1 boolean switch
+		dp 102 integer valve {
+			range 0 100
+			map { step 10 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86399
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity number {
+		name Maximum
+		category config
+		icon "mdi:pipe-valve"
+		dp 101 integer value {
+			unit "%"
+			range 0 100
+			map { step 10 }
+		}
+	}
+}

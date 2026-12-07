@@ -1,0 +1,142 @@
+# madimack_heatpump: seatuya-device(5)
+model madimack_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:11cba85ad2293f83dd840452df545b8a8e08bd3f0fb29e8d87bb1f2543c59eaf"
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" icon "mdi:hvac-off" icon-priority 1 }
+			map { raw true value "heat" icon "mdi:hot-tub" icon-priority 4 }
+		}
+		dp 102 integer current_temperature
+		dp 103 boolean temperature_unit {
+			map { raw false value "F" }
+			map { raw true value "C" }
+		}
+		dp 105 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { raw "1" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "2" value "cooling" }
+			map { value "idle" }
+		}
+		dp 106 integer temperature {
+			range 18 45
+			map { constraint temperature_unit
+				condition { raw false range 60 115 }
+			}
+		}
+		dp 107 integer min_temperature
+		dp 108 integer max_temperature
+		dp 117 boolean preset_mode {
+			map { raw false value "sleep" }
+			map { raw true value "boost" }
+		}
+		dp 118 boolean unknown_118
+		dp 126 integer unknown_126
+		dp 130 boolean defrosting {
+			hidden
+			map { raw true icon "mdi:snowflake-melt" icon-priority 3 }
+		}
+		dp 134 boolean unknown_134
+		dp 135 boolean unknown_135
+		dp 136 boolean unknown_136
+		dp 139 boolean unknown_139
+		dp 140 string unknown_140
+	}
+	entity sensor {
+		name "Power level"
+		category diagnostic
+		icon "mdi:signal"
+		dp 104 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Evaporator coil pipe temperature"
+		class temperature
+		category diagnostic
+		dp 120 integer sensor {
+			class measurement
+		}
+		dp 103 boolean unit {
+			map { raw false value "F" }
+			map { raw true value "C" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 115 bitfield sensor {
+			map { raw 4 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 116 bitfield sensor {
+			map { raw 0 value true constraint fault_code
+				condition { raw [0 4] value false }
+			}
+			map { value true }
+		}
+		dp 115 bitfield fault_code
+		dp 116 bitfield false_code_2
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 130 boolean sensor
+	}
+	entity sensor {
+		name "Exhaust gas temperature"
+		class temperature
+		category diagnostic
+		dp 122 integer sensor
+		dp 103 boolean unit {
+			map { raw false value "F" }
+			map { raw true value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 124 integer sensor {
+			class measurement
+		}
+		dp 103 boolean unit {
+			map { raw false value "F" }
+			map { raw true value "C" }
+		}
+	}
+	entity sensor {
+		name "Compressor speed"
+		category diagnostic
+		dp 125 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Cooling plate temperature"
+		class temperature
+		category diagnostic
+		dp 127 integer sensor {
+			class measurement
+		}
+		dp 103 boolean unit {
+			map { raw false value "F" }
+			map { raw true value "C" }
+		}
+	}
+	entity sensor {
+		name "EEV opening"
+		category diagnostic
+		dp 128 integer sensor
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 129 integer sensor
+	}
+}

@@ -1,0 +1,151 @@
+# korex_axwf306n_smart_kettle: seatuya-device(5)
+model korex_axwf306n_smart_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0db2e056451156be0425bb8af49d81708c22f91b38826187f1d24536210032e0"
+	product "2vuvtw0cj8wmjrpc" {
+		manufacturer Korex
+		model AX-WF306N
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 5 integer current_temperature
+		dp 101 string temperature {
+			range 50 221
+			map { constraint temperature_unit
+				condition { raw "c" step 5 redirect temperature_c range 50 105 }
+				condition { raw "f" step 9 redirect temperature_f range 122 221 }
+			}
+		}
+		dp 101 string temperature_f {
+			hidden
+			range 122 221
+			map { raw "11" value 122 }
+			map { raw "10" value 131 }
+			map { raw "9" value 140 }
+			map { raw "8" value 149 }
+			map { raw "7" value 158 }
+			map { raw "6" value 167 }
+			map { raw "5" value 176 }
+			map { raw "4" value 185 }
+			map { raw "3" value 194 }
+			map { raw "2" value 203 }
+			map { raw "1" value 212 }
+			map { raw "0" value 221 }
+		}
+		dp 101 string temperature_c {
+			hidden
+			range 45 100
+			map { raw "11" value 50 }
+			map { raw "10" value 55 }
+			map { raw "9" value 60 }
+			map { raw "8" value 65 }
+			map { raw "7" value 70 }
+			map { raw "6" value 75 }
+			map { raw "5" value 80 }
+			map { raw "4" value 85 }
+			map { raw "3" value 90 }
+			map { raw "2" value 95 }
+			map { raw "1" value 100 }
+			map { raw "0" value 105 }
+		}
+		dp 105 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 104 string sensor {
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+			map { raw "2" value "at_temperature" }
+			map { raw "3" value "cooling" }
+			map { raw "4" value "keeping_warm" }
+			map { raw "5" value "done" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+		dp 10 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "off_base" }
+			map { raw 2 value "no_water" }
+		}
+	}
+	entity switch {
+		name "Keep warm"
+		category config
+		icon "mdi:kettle-steam"
+		dp 103 boolean switch
+	}
+	entity select {
+		name "Keep warm temperature"
+		icon "mdi:kettle-steam"
+		dp 102 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "95 C / 203 F" }
+			map { raw "2" value "90 C / 194 F" }
+			map { raw "3" value "85 C / 185 F" }
+			map { raw "4" value "80 C / 176 F" }
+			map { raw "5" value "75 C / 167 F" }
+			map { raw "6" value "70 C / 158 F" }
+			map { raw "7" value "65 C / 149 F" }
+			map { raw "8" value "60 C / 140 F" }
+			map { raw "9" value "55 C / 131 F" }
+			map { raw "10" value "50 C / 122 F" }
+		}
+		dp 101 string available {
+			map { raw "0" redirect keep_warm }
+			map { value false }
+		}
+		dp 103 boolean keep_warm
+	}
+	entity select {
+		translation kettle_mode
+		dp 106 string option {
+			optional
+			map { constraint keep_warm
+				condition { raw true redirect warm_preset
+					map { raw "0" value "infant_formula" }
+					map { raw "1" value "water" }
+					map { raw "2" value "honey_water" }
+					map { raw "3" value "white_tea" }
+					map { raw "4" value "green_tea" }
+					map { raw "5" value "oolong_tea" }
+					map { raw "6" value "coffee" }
+					map { raw "7" value "boil" }
+				}
+				condition { raw false
+					map { raw "0" value "infant_formula" }
+					map { raw "1" value "water" }
+					map { raw "2" value "honey_water" }
+					map { raw "3" value "white_tea" }
+					map { raw "4" value "green_tea" }
+					map { raw "5" value "oolong_tea" }
+					map { raw "6" value "coffee" }
+					map { raw "7" value "boil" }
+				}
+			}
+		}
+		dp 107 string warm_preset {
+			optional
+			hidden
+		}
+		dp 103 boolean keep_warm {
+			hidden
+		}
+	}
+}

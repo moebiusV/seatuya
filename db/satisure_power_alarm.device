@@ -1,0 +1,14 @@
+# satisure_power_alarm: seatuya-device(5)
+model satisure_power_alarm {
+	name "Power outage alarm"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b1f9575d6c634c529553f266ced8c0ccbd22b750d3ea3ea794a02edb0fe6be99"
+	product q9f91lov6e6fphyp {
+		manufacturer Satisure
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 101 boolean sensor
+	}
+}

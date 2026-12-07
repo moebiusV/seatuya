@@ -1,0 +1,87 @@
+# rojeco_pet_feeder: seatuya-device(5)
+model rojeco_pet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9e872c910534870bca1156ec8fcaf6770cb306f105775f65a1cfaa8454b99706"
+	product hbiwalfrzqfzv2cq {
+		manufacturer Rojeco
+		model PTM-001
+	}
+	entity button {
+		name "Quick feed"
+		icon "mdi:food-drumstick"
+		dp 2 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Last amount"
+		category diagnostic
+		icon "mdi:paw"
+		dp 14 integer sensor {
+			unit portions
+			optional
+		}
+	}
+	entity sensor {
+		name "Feed state"
+		class enum
+		category diagnostic
+		translation status
+		icon "mdi:valve"
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "done" }
+		}
+	}
+	entity number {
+		category config
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			range 1 60
+		}
+	}
+	entity switch {
+		name "Slow feed"
+		category config
+		icon "mdi:speedometer-slow"
+		dp 23 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 17 boolean switch
+	}
+	entity binary_sensor {
+		name "Empty food"
+		class problem
+		category diagnostic
+		icon "mdi:seed-off-outline"
+		dp 13 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 2 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity sensor {
+		name "Battery level"
+		class battery
+		category diagnostic
+		dp 10 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+}

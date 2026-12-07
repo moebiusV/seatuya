@@ -1,0 +1,115 @@
+# revesien_qprow_diffuser: seatuya-device(5)
+model revesien_qprow_diffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9a5228605ea3cd4fa341da3df45155e9af65ccff7602e9757c0909b0933fbc95"
+	product istgdkmlsv3nwnbn {
+		manufacturer Revesien
+		model Q-Pro-W
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 1 boolean switch
+		dp 103 string preset_mode {
+			map { raw "EconoMode" value "low" }
+			map { raw "ComfortMode" value "medium" }
+			map { raw "MaximumPerformance" value "high" }
+			map { raw "fanMode" value "fan" }
+		}
+	}
+	entity fan {
+		name "Continuous output"
+		dp 111 string switch {
+			map { raw "0" value true }
+			map { raw "1" value false }
+		}
+		dp 107 integer speed {
+			optional
+			range 5 300
+			map { step 5 }
+		}
+		dp 1 boolean available
+	}
+	entity switch {
+		name Fan
+		icon "mdi:fan"
+		dp 109 boolean switch
+	}
+	entity number {
+		name "On cycle"
+		class duration
+		category config
+		dp 104 integer value {
+			unit s
+			optional
+			range 5 300
+			map { step 5 }
+		}
+		dp 111 string available {
+			map { raw "0" value false }
+			map { redirect powered }
+		}
+		dp 1 boolean powered {
+			hidden
+		}
+	}
+	entity number {
+		name "Off cycle"
+		class duration
+		category config
+		dp 105 integer value {
+			unit s
+			optional
+			range 5 300
+			map { step 5 }
+		}
+		dp 111 string available {
+			map { raw "0" value false }
+			map { redirect powered }
+		}
+		dp 1 boolean powered {
+			hidden
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Device life"
+		class duration
+		category diagnostic
+		dp 108 base64 sensor {
+			unit s
+			class measurement
+			optional
+			mask FFFFFFFF00000000
+		}
+	}
+	entity sensor {
+		name "Working time"
+		class duration
+		category diagnostic
+		dp 108 base64 sensor {
+			unit s
+			class measurement
+			optional
+			mask "00000000FFFFFFFF"
+		}
+	}
+	entity select {
+		name "Reset capacity"
+		category config
+		icon "mdi:reload"
+		dp 110 string option {
+			map { raw "0" value "25%" }
+			map { raw "1" value "50%" }
+			map { raw "2" value "75%" }
+			map { raw "3" value "100%" }
+		}
+	}
+}

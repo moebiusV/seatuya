@@ -1,0 +1,165 @@
+# staniot_smart_security_panel: seatuya-device(5)
+model staniot_smart_security_panel {
+	name "Security panel"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3c29a4b0b98a650036bf05156ebb850f3eca93e572abf8cfae94abafd5d1a264"
+	product "7gscfzq34lyzura8" {
+		manufacturer Staniot
+		model H700
+	}
+	product du5wifdsr8btglrl {
+		manufacturer Staniot
+		model "H700_TP V2.0 CB3S"
+	}
+	product rgzon3q7jntx1brf {
+		manufacturer Staniot
+		model XA-H502
+	}
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "sos" value "triggered" }
+		}
+	}
+	entity number {
+		name "Exit delay"
+		category config
+		icon "mdi:clock-out"
+		dp 2 integer value {
+			unit s
+			range 0 181
+		}
+	}
+	entity number {
+		name "Alarm siren duration"
+		category config
+		icon "mdi:alarm"
+		dp 3 integer value {
+			unit min
+			range 0 31
+		}
+	}
+	entity switch {
+		name "Local alarm"
+		category config
+		icon "mdi:alarm-bell"
+		dp 4 boolean switch
+	}
+	entity number {
+		name "System volume"
+		category config
+		icon "mdi:volume-high"
+		dp 5 integer value {
+			unit s
+			range 0 9
+		}
+	}
+	entity switch {
+		name "Siren alarm"
+		category config
+		icon "mdi:alarm-light"
+		dp 6 boolean switch
+	}
+	entity switch {
+		name "Siren sound"
+		category config
+		icon "mdi:volume-high"
+		dp 10 boolean switch
+	}
+	entity switch {
+		name "Delayed sound"
+		category config
+		icon "mdi:volume-high"
+		dp 11 boolean switch
+	}
+	entity switch {
+		name "Voice guide"
+		category config
+		icon "mdi:account-voice"
+		dp 13 boolean switch
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 15 boolean sensor
+	}
+	entity sensor {
+		class battery
+		dp 16 integer sensor {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity switch {
+		name "Doorbell notification"
+		category config
+		icon "mdi:doorbell"
+		dp 17 boolean switch
+	}
+	entity switch {
+		name "Call alarm notification"
+		category config
+		icon "mdi:phone"
+		dp 20 boolean switch
+	}
+	entity sensor {
+		name "Telephone state"
+		class enum
+		category diagnostic
+		icon "mdi:cellphone-check"
+		dp 23 string sensor {
+			map { raw "normal" value "normal" }
+			map { raw "network_no" value "no network" }
+			map { raw "phone_no" value "no phone" }
+			map { raw "sim_card_no" value "no sim card" }
+			map { raw "network_search" value "network search" }
+			map { raw "signal_level_1" value "signal level 1" }
+			map { raw "signal_level_2" value "signal level 2" }
+			map { raw "signal_level_3" value "signal level 3" }
+			map { raw "signal_level_4" value "signal level 4" }
+			map { raw "signal_level_5" value "signal level 5" }
+		}
+	}
+	entity switch {
+		name "Alarm notification"
+		category config
+		icon "mdi:bell-badge"
+		dp 27 boolean switch
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 29 boolean switch
+	}
+	entity number {
+		name "Doorbell volume"
+		category config
+		icon "mdi:volume-high"
+		dp 30 integer value {
+			unit s
+			range 0 9
+		}
+	}
+	entity binary_sensor {
+		name "Alarm state"
+		dp 32 string sensor {
+			map { raw "normal" value false }
+			map { raw "alarm" value true }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 40 string option {
+			map { raw "english" value "english" }
+			map { raw "german" value "german" }
+			map { raw "russian" value "russian" }
+			map { raw "french" value "french" }
+			map { raw "portuguese" value "portuguese" }
+			map { raw "spanish" value "spanish" }
+			map { raw "italian" value "italian" }
+		}
+	}
+}

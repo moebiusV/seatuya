@@ -1,0 +1,237 @@
+# powerworld_pw58474_waterheater: seatuya-device(5)
+model powerworld_pw58474_waterheater {
+	name "Water heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3cf799edc091b04dcce1efb866659cd8dee93b26153c3524f78c1f824b105b66"
+	product amnpmrzcbrisfq0r {
+		manufacturer Powerworld
+		model PW030
+	}
+	entity switch {
+		icon "mdi:power"
+		dp 1 boolean switch
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 2 string preset_mode {
+			map { raw "strong" value "quick" }
+			map { raw "smart" value "smart" }
+			map { raw "mute" value "quiet" }
+		}
+		dp 5 string hvac_mode {
+			map { raw "heat" value "heat" }
+			map { raw "cool" value "cool" }
+		}
+		dp 6 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 151 integer temperature {
+			range 10 40
+			map { constraint hvac_mode
+				condition { raw "cool" redirect cool_temp }
+			}
+		}
+		dp 152 integer cool_temp {
+			optional
+			hidden
+			range 10 40
+		}
+		dp 101 base64 current_temperature {
+			optional
+			mask FFFFFFFF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+			mask-signed
+		}
+	}
+	entity sensor {
+		translation inlet_temperature
+		dp 101 base64 sensor {
+			optional
+			mask FFFFFFFF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		translation outlet_temperature
+		dp 101 base64 sensor {
+			optional
+			mask "00000000FFFFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		translation ambient_temperature
+		dp 101 base64 sensor {
+			optional
+			mask "0000000000000000FFFFFFFF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "000000000000000000000000FFFFFFFF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		name "Return gas temperature"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "00000000000000000000000000000000FFFFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		name "Evaporator coil temperature"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000FFFFFFFF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		name "Inner coil temperature"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "000000000000000000000000000000000000000000000000FFFFFFFF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		name "Refrigerant gas concentration"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF000000000000000000000000"
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "%" }
+		}
+	}
+	entity sensor {
+		name "Low pressure gas temperature"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF00000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			mask-signed
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		name "Compressor current"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+		dp 6 string unit {
+			map { value "A" }
+		}
+	}
+	entity sensor {
+		name "Heat sink temperature"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF0000000000000000000000000000000000000000000000000000000000000000"
+		}
+		dp 6 string unit {
+			map { value "°C" }
+		}
+	}
+	entity sensor {
+		name "DC bus voltage"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF00000000000000000000000000000000000000000000000000000000"
+		}
+		dp 6 string unit {
+			map { value "V" }
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		dp 101 base64 sensor {
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF000000000000000000000000000000000000000000000000"
+		}
+		dp 6 string unit {
+			map { value "Hz" }
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		dp 101 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF0000000000000000000000000000000000000000"
+		}
+		dp 6 string unit {
+			map { value "rpm" }
+		}
+	}
+	entity sensor {
+		name "Opening of main expansion valve"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000FFFFFFFF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			mask-signed
+		}
+	}
+	entity binary_sensor {
+		name "Preheating state"
+		category diagnostic
+		dp 101 base64 sensor {
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000FFFFFFFF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code {
+			optional
+		}
+	}
+}

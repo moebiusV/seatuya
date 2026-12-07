@@ -1,0 +1,54 @@
+# elinksmart_khsy2626_fan: seatuya-device(5)
+model elinksmart_khsy2626_fan {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5de7c559101264f634bb755ca8e229bbadc6d36afd67044150735be0c2c2959e"
+	product t5nfkruajk3rl4fq {
+		manufacturer elinkSmart
+		model KH-SY2626
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+			map { raw "smart" value "smart" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 3 integer speed {
+			range 1 15
+		}
+		dp 5 boolean oscillate
+	}
+	entity light {
+		category config
+		translation display
+		dp 15 boolean switch
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 13 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

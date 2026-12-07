@@ -1,0 +1,27 @@
+Can hbnf's YAML grammar read tuya-local's device files?  (2026-12-03)
+====================================================================
+
+hbnf (https://github.com/moebiusV/hbnf, revision ee297c4) has a
+YAML 1.2 grammar that writes a flat tape of events instead of a tree,
+corpus/yaml/yaml-tape.hbnf.  Its C parser was generated and run over every
+device file of tuya-local 2026.11.2 (1798 files):
+
+    hbnf corpus/yaml/yaml-tape.hbnf --backend=c --root=yaml > yt.c
+    cat count-driver.c >> yt.c
+    cc -O2 -std=gnu11 -w -D_GNU_SOURCE -I$HBNF/runtime -o yt yt.c
+    ./yt devices/*.yaml          (and the one file whose name has a space)
+
+Result: 1797 of 1798 read, the whole corpus in 0.06 s.  The one refused,
+poolsana_heatpump.yaml line 140, is a double-quoted string broken with a
+backslash whose next line is indented no further than its key:
+
+            value: "E22 Communication Error between Wireless Control and \
+            Mainboard"
+
+YAML 1.2 wants the continuation indented more; PyYAML, which tuya-local
+uses, accepts it.  seatuya's own grammar for these files is to accept it
+(POLICIES 4.6, be liberal in what is accepted); to be reported upstream.
+
+Seen on the way: poolsana_heatpump maps its fault bitfield to E-codes
+("E21 ...", "E22 ..."), so tuya-local does hold fault-bit labels for some
+devices; the generator must keep them.

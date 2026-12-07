@@ -1,0 +1,128 @@
+# fresco_hydrateultra_petfountain_v2: seatuya-device(5)
+model fresco_hydrateultra_petfountain_v2 {
+	name "Pet fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0651c21d64f660be06802461ed25ef4518e4de1541da4a88f992abdd253ed351"
+	product avhcsv4u4nj05otr {
+		manufacturer Petoneer
+		model "Fresco Hydrate Ultra"
+	}
+	entity valve {
+		class water
+		icon "mdi:water-pump"
+		dp 1 boolean valve
+	}
+	entity sensor {
+		category diagnostic
+		translation water_level
+		dp 9 string sensor {
+			unit "%"
+			map { raw "1" value 25 }
+			map { raw "2" value 50 }
+			map { raw "3" value 75 }
+			map { raw "4" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 12 integer brightness {
+			range 1 10
+		}
+	}
+	entity sensor {
+		name "Water quality"
+		category diagnostic
+		icon "mdi:water"
+		dp 13 integer sensor {
+			unit ppm
+		}
+	}
+	entity button {
+		name "UV sterilization"
+		category config
+		icon "mdi:lightbulb-fluorescent-tube"
+		dp 14 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "UV runtime"
+		class duration
+		category diagnostic
+		dp 15 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Water change due"
+		class duration
+		category diagnostic
+		icon "mdi:water-circle"
+		dp 101 integer sensor {
+			unit min
+			range 0 7200
+			map { invert }
+		}
+	}
+	entity button {
+		name "Water changed"
+		category config
+		icon "mdi:sync"
+		dp 101 integer button {
+			map { raw 0 value true }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 102 integer sensor {
+			unit min
+			range 0 43200
+			map { invert }
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 102 integer button {
+			map { raw 0 value true }
+		}
+	}
+	entity sensor {
+		name "Pump maintenance due"
+		class duration
+		category diagnostic
+		icon "mdi:pump"
+		dp 103 integer sensor {
+			unit min
+			range 0 86400
+			map { invert }
+		}
+	}
+	entity button {
+		name "Pump maintenance done"
+		category config
+		icon "mdi:sync"
+		dp 103 integer button {
+			map { raw 0 value true }
+		}
+	}
+	entity sensor {
+		name Runtime
+		category diagnostic
+		icon "mdi:briefcase-clock"
+		dp 104 integer sensor {
+			range 0 124002400
+		}
+	}
+	entity sensor {
+		name "LED runtime"
+		category diagnostic
+		icon "mdi:sun-clock"
+		dp 105 integer sensor {
+			range 0 124002400
+		}
+	}
+}

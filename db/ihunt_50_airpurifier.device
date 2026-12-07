@@ -1,0 +1,45 @@
+# ihunt_50_airpurifier: seatuya-device(5)
+model ihunt_50_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:049bb4ba7bee04b52bb645ba08672ea63fc69277cfb540aadb29b611827b4373"
+	product qjlhoysvavudtp3d {
+		manufacturer iHunt
+		model "50m³/h"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "sleep" value 25 }
+			map { raw "low" value 50 }
+			map { raw "mid" value 75 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity button {
+		category diagnostic
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+		}
+	}
+}

@@ -1,0 +1,115 @@
+# christmas_lights: seatuya-device(5)
+model christmas_lights {
+	name "Christmas lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f3e525f2b033be5bea4e8b37fe9d1bd35fbadee196f30ac1800bd474c19a73d7"
+	product gvqngqezfcni4i4j {
+		manufacturer "MBG Line"
+		model CTree-001
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "static" value "Static" }
+			map { raw "pre_set" value "Dynamic" }
+			map { raw "custom" value "DIY" }
+			map { raw "local_music" value "Music" }
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity select {
+		name Preset
+		category config
+		icon "mdi:palette"
+		dp 104 integer option {
+			optional
+			map { constraint color_mode
+				condition { raw "static"
+					map { raw 0 value "Candle" }
+					map { raw 1 value "Christmas Candy" }
+					map { raw 2 value "Santa Claus" }
+					map { raw 3 value "Romantic" }
+					map { raw 4 value "Green Rainbow" }
+					map { raw 5 value "Blue Purple Strip" }
+					map { raw 6 value "Fire Eye" }
+					map { raw 7 value "Gold Ring" }
+					map { raw 8 value "Fired Blue" }
+					map { raw 9 value "Halloween" }
+					map { raw 10 value "Super Man" }
+					map { raw 11 value "Dazzling" }
+				}
+				condition { raw "pre_set"
+					map { raw 0 value "Color Spectrum" }
+					map { raw 1 value "Rainbow" }
+					map { raw 2 value "Cylon" }
+					map { raw 3 value "Confetti" }
+					map { raw 4 value "Color Swing" }
+					map { raw 5 value "Light Show" }
+					map { raw 6 value "Fire" }
+					map { raw 7 value "Christmas Candy" }
+					map { raw 8 value "Santa Claus" }
+					map { raw 9 value "Halloween" }
+					map { raw 10 value "Dazzling" }
+					map { raw 11 value "Party" }
+				}
+				condition { raw "custom"
+					map { raw 0 value "Blink" }
+					map { raw 1 value "Breath" }
+					map { raw 2 value "Colorful Cylon" }
+					map { raw 3 value "Color Wipe" }
+					map { raw 4 value "Twinkle" }
+					map { raw 5 value "Blue Fire" }
+					map { raw 6 value "Two Color Chase" }
+					map { raw 7 value "One Color Chase" }
+					map { raw 8 value "Three Color Chase" }
+					map { raw 9 value "Color Strip" }
+					map { raw 10 value "Ribbon" }
+					map { raw 11 value "Marquee" }
+				}
+				condition { raw "local_music"
+					map { raw 0 value "Shooting Rainbow" }
+					map { raw 1 value "Shooting Star" }
+					map { raw 2 value "Falling Star" }
+					map { raw 3 value "Sky Rainbow" }
+					map { raw 4 value "Star Rainbow" }
+					map { raw 5 value "Sky Star" }
+					map { raw 6 value "Color Flow" }
+				}
+			}
+		}
+		dp 21 string color_mode
+	}
+	entity number {
+		name "LED count"
+		category config
+		hidden
+		icon "mdi:counter"
+		dp 103 integer value {
+			range 1 200
+		}
+	}
+	entity text {
+		name "Custom preset data"
+		category config
+		hidden
+		icon "mdi:numeric-10-box"
+		dp 25 string value {
+			optional
+		}
+	}
+}

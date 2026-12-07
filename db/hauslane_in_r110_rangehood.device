@@ -1,0 +1,48 @@
+# hauslane_in_r110_rangehood: seatuya-device(5)
+model hauslane_in_r110_rangehood {
+	name "Range hood"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4366df39f66bb8a1b794e53a89ddcc340b4f2d128bc76447f53fb867eea8c12f"
+	product tql6vskv9hlesoav {
+		manufacturer Hauslane
+		model IN-R110
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 10 string speed {
+			map { raw "off" value 0 }
+			map { raw "low" value 25 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 75 }
+			map { raw "max" value 100 }
+		}
+	}
+	entity light {
+		dp 4 boolean switch
+	}
+	entity number {
+		name "Delay shutoff"
+		class duration
+		category config
+		dp 101 integer value {
+			unit min
+			range 0 5
+		}
+	}
+	entity sensor {
+		name "Baffle filter"
+		class duration
+		category diagnostic
+		dp 102 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Charcoal filter"
+		class duration
+		category diagnostic
+		dp 103 integer sensor {
+			unit h
+		}
+	}
+}

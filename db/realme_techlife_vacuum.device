@@ -1,0 +1,236 @@
+# realme_techlife_vacuum: seatuya-device(5)
+model realme_techlife_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:33c4c6af4eb22c76464f5ae535a5c175156636d085a0fc20597ea7e825ff78c7"
+	product aayuntqnrmc7jnq9 {
+		manufacturer Realme
+		model TechLife
+		model-id P058-T3
+	}
+	entity vacuum {
+		dp 101 boolean activate
+		dp 102 boolean pause {
+			hidden
+		}
+		dp 104 string command {
+			optional
+			map { constraint pause
+				condition { raw true value "pause" }
+				condition { raw false
+					map { raw "smart" value "smart" }
+					map { raw "pose" value "clean_spot" }
+					map { raw "zone" value "zone" }
+					map { raw "backcharge" value "return_to_base" }
+					map { raw "curpointing" value "curpointing" }
+					map { raw "selectroom" value "selectroom" }
+					map { raw null value "pause" hidden }
+				}
+			}
+		}
+		dp 105 string status {
+			map { raw "idle" value "standby" }
+			map { raw "pointing" value "pointing" }
+			map { raw "totaling" value "cleaning" }
+			map { raw "sweep" value "sweep" }
+			map { raw "mop" value "mop" }
+			map { raw "fault" value "error" }
+			map { raw "pause" value "paused" }
+			map { raw "chargring" value "charging" }
+			map { raw "tocharge" value "returning" }
+			map { raw "fullcharge" value "charged" }
+			map { raw "remotectl" value "remotectl" }
+			map { raw "dormant" value "dormant" }
+			map { raw "curpointing" value "curpointing" }
+			map { raw "selectroom" value "selectroom" }
+		}
+		dp 109 string fan_speed {
+			map { raw "mop" value "mop" }
+			map { raw "quiet" value "quiet" }
+			map { raw "auto" value "normal" }
+			map { raw "strong" value "turbo" }
+			map { raw "max" value "max" }
+		}
+		dp 111 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "backward" }
+			map { raw "left" value "left" }
+			map { raw "right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 112 boolean locate {
+			optional
+		}
+		dp 123 string path_comm {
+			optional
+		}
+		dp 124 string cmd_comm {
+			optional
+		}
+		dp 125 string request_data {
+			optional
+		}
+		dp 126 string comm_flag {
+			optional
+		}
+		dp 127 string comm_raw {
+			optional
+		}
+		dp 128 string message_report {
+			optional
+		}
+		dp 130 string sn {
+			optional
+		}
+		dp 131 string uuid {
+			optional
+		}
+		dp 132 string device_info {
+			optional
+		}
+		dp 137 boolean auto_boost
+		dp 139 boolean mopping_path
+		dp 144 boolean "сustomized_mode" {
+			optional
+			hidden
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 3 string option {
+			optional
+			map { raw "standby" value "standby" }
+			map { raw "random" value "random" }
+			map { raw "smart" value "smart" }
+			map { raw "wall_follow" value "cleaning" }
+			map { raw "mop" value "mop" available mop_available }
+			map { raw "spiral" value "spiral" }
+			map { raw "left_spiral" value "left_spiral" }
+			map { raw "right_spiral" value "right_spiral" }
+			map { raw "right_bow" value "right_bow" }
+			map { raw "left_bow" value "left_bow" }
+			map { raw "partial_bow" value "partial_bow" }
+			map { raw "chargego" value "chargego" }
+		}
+		dp 138 boolean mop_available
+	}
+	entity select {
+		translation mopping
+		dp 110 string option {
+			map { raw "close" value "off" }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 138 boolean available
+	}
+	entity switch {
+		name "Charge switch"
+		category config
+		icon "mdi:power-plug"
+		dp 103 boolean switch
+	}
+	entity sensor {
+		class battery
+		dp 106 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Current clean time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 107 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Current clean area"
+		class area
+		category diagnostic
+		dp 108 integer sensor {
+			unit m2
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		icon "mdi:bell-ring"
+		dp 113 boolean switch
+	}
+	entity number {
+		category config
+		translation volume
+		dp 114 integer value {
+			range 0 10
+		}
+	}
+	entity sensor {
+		name "Total clean time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 116 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Total clean area"
+		class area
+		category diagnostic
+		dp 117 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		name "Total clean count"
+		category diagnostic
+		icon "mdi:counter"
+		dp 118 integer sensor
+	}
+	entity sensor {
+		name "Side brush time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 119 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		name "Main brush life"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 120 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 121 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 133 integer option {
+			map { raw 0 value "chinese" }
+			map { raw 1 value "english" }
+			map { raw 2 value "english_child" }
+		}
+	}
+	entity binary_sensor {
+		name "Mop attached"
+		category diagnostic
+		dp 138 boolean sensor
+	}
+}

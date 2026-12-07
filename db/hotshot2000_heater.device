@@ -1,0 +1,52 @@
+# hotshot2000_heater: seatuya-device(5)
+model hotshot2000_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6d98eb0cae8dc765325a488f5d3521efda8991f23d4f101564ba9d7ff7ecb2b5"
+	product lgn0xaegjbodrjax {
+		manufacturer EUROM
+		model "Hot-Shot 2000 WiFi"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "level1" value "fan_only" }
+				condition { raw "level2" value "heat" }
+				condition { raw "level3" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 37
+		}
+		dp 3 integer current_temperature
+		dp 5 string work_mode {
+			hidden
+		}
+		dp 6 boolean preset_mode {
+			map { raw false constraint work_mode
+				condition { raw "level1" value "none" hidden }
+				condition { raw "level2" value "comfort" }
+				condition { raw "level3" value "boost" }
+			}
+			map { raw true value "eco" }
+		}
+		dp 8 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity switch {
+		name "Mode indicator"
+		category config
+		dp 10 boolean switch
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 12 integer sensor {
+			unit min
+		}
+	}
+}

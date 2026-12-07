@@ -1,0 +1,267 @@
+# huntertbk_hf6602t_doorbell: seatuya-device(5)
+model huntertbk_hf6602t_doorbell {
+	name "Video doorbell"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0fcaf9a06d51c1580ad55c401e2fa13f1b8f36fba8e0ab8d54dd2fc7a764368f"
+	product tftanqr9elztfkdp {
+		manufacturer HunterTBK
+		model HF-6602T
+	}
+	product is5yumkqdhcfxskv {
+		model M18
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity event {
+		name "Door image"
+		class doorbell
+		dp 154 base64 event {
+			optional
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 154 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 113 boolean switch {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "switch_camera_record, event_motion, event_door_image, switch_motion_detection"
+		dp 150 boolean record
+		dp 154 base64 snapshot {
+			optional
+			no-persist
+			sensitive
+			map { raw null redirect movement_pic }
+		}
+		dp 115 base64 movement_pic {
+			optional
+			sensitive
+		}
+		dp 113 boolean motion_enable {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+		}
+		dp 109 string capacity
+	}
+	entity button {
+		name "SD format"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+		}
+		dp 117 integer state {
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format failed" }
+			map { raw 2002 value "Card missing" }
+			map { raw 2003 value "Card error" }
+			map { raw null value "Formatted" }
+			map { raw 0 value "Formatted" }
+		}
+	}
+	entity button {
+		name "SD unmount"
+		category config
+		dp 112 boolean button {
+			optional
+		}
+	}
+	entity event {
+		class doorbell
+		dp 136 string event {
+			optional
+			no-persist
+			map { raw "" value null }
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 136 string raw_event {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 145 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 126 bitfield capability
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 146 string sensor {
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Low battery alarm level"
+		category config
+		icon "mdi:battery-20"
+		dp 147 integer value {
+			unit "%"
+			range 10 30
+		}
+	}
+	entity binary_sensor {
+		class running
+		category diagnostic
+		dp 149 boolean sensor
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity select {
+		name "PIR sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 152 string option {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Low" }
+			map { raw "2" value "Medium" }
+			map { raw "3" value "High" }
+		}
+	}
+	entity binary_sensor {
+		name Doorbell
+		class connectivity
+		category diagnostic
+		icon "mdi:bell"
+		dp 155 string sensor {
+			optional
+			map { raw "1" value true }
+			map { value false icon "mdi:bell-off" }
+		}
+	}
+	entity button {
+		name "Pair doorbell"
+		category config
+		icon "mdi:bell-check"
+		dp 155 string button {
+			optional
+			map { raw "1" value true }
+		}
+	}
+	entity button {
+		name "Unpair doorbell"
+		category config
+		icon "mdi:bell-cancel"
+		dp 155 string button {
+			optional
+			map { raw "0" value true }
+		}
+	}
+	entity siren {
+		dp 159 boolean switch
+		dp 160 integer volume_level {
+			range 1 100
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Human filter"
+		category config
+		icon "mdi:human"
+		dp 170 boolean switch
+	}
+	entity event {
+		translation alarm
+		dp 185 string event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 185 string message {
+			optional
+		}
+	}
+	entity select {
+		name "Eco mode"
+		category config
+		icon "mdi:leaf"
+		dp 189 string option {
+			map { raw "0" value "Energy saving" }
+			map { raw "1" value "Always awake" }
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 string event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 212 string message {
+			optional
+		}
+	}
+	entity event {
+		name "Tamper alarm"
+		dp 231 string event {
+			optional
+			map { raw "1" value "tampered" }
+			map { raw "0" value "closed" }
+		}
+	}
+}

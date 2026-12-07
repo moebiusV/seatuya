@@ -1,0 +1,169 @@
+# tyte_d1_thermostat: seatuya-device(5)
+model tyte_d1_thermostat {
+	name "Thermostat switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4bad97b5c1d81acf02d07766647eff9648b9796ac2d5cbe742fb7d4f8df61f13"
+	product key7rucurh5teh9w {
+		model TYTE-D1
+	}
+	entity switch {
+		name "Manual override"
+		dp 2 boolean switch
+	}
+	entity climate {
+		dp 2 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true constraint work_mode
+				condition { raw "hot" value "heating" }
+				condition { raw "colding" value "cooling" }
+			}
+		}
+		dp 9 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "hot" value "heat" }
+				condition { raw "colding" value "cool" }
+			}
+		}
+		dp 7 string cycle_time
+		dp 8 string work_mode {
+			hidden
+		}
+		dp 19 integer test_bit
+		dp 20 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 21 integer temp_set_f {
+			hidden
+			range -40 2210
+			map { scale 10 step 5 }
+		}
+		dp 22 integer temperature {
+			range -200 1050
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range -40 2210 }
+			}
+		}
+		dp 27 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "f" redirect current_temp_f }
+			}
+		}
+		dp 28 integer current_temp_f {
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 4 integer second {
+			range 0 86399
+		}
+	}
+	entity sensor {
+		name "Electricity consumption"
+		category diagnostic
+		dp 10 integer sensor {
+			unit Wh
+			optional
+		}
+		dp 17 integer coefficient {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 11 integer sensor {
+			unit mA
+			class measurement
+		}
+		dp 15 integer coefficient
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 12 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 16 integer coefficient
+		dp 18 integer limit
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 13 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 14 integer coefficient
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 20 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		category config
+		icon "mdi:thermometer-plus"
+		dp 29 integer value {
+			range 10 90
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 30 integer value {
+			range -9 9
+		}
+		dp 20 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 50 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 50 bitfield fault_code
+		dp 50 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Overcurrent" }
+			map { raw 2 value "Overvoltage" }
+			map { raw 4 value "Overpower" }
+			map { raw 8 value "LS Current" }
+			map { raw 16 value "LS Voltage" }
+			map { raw 32 value "LS Power" }
+		}
+	}
+	entity number {
+		name "Turn on delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 55 integer value {
+			unit min
+			range 0 10
+		}
+	}
+	entity switch {
+		name "Turn on delay"
+		category config
+		icon "mdi:camera-timer"
+		dp 56 boolean switch
+	}
+}

@@ -1,0 +1,203 @@
+# drexma_et7aw_thermostat: seatuya-device(5)
+model drexma_et7aw_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b22fe9cadf88351e9a2b6a8f57f29034c8ca4115e9b907053ad4e3b93ac26ed7"
+	product "1oi7spyvsihkwrrr" {
+		manufacturer "Drexma Industries inc."
+		model WiStat
+		model-id ET-7AW
+	}
+	entity climate {
+		translation thermostat
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 102 integer temperature {
+			range 50 400
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw true step 10 range 410 1040 }
+			}
+		}
+		dp 103 string preset_mode {
+			map { raw "Smart" value "program" }
+			map { raw "Manual" value "manual" }
+			map { raw "Anti_frozen" value "away" }
+		}
+		dp 105 integer current_temperature {
+			map { constraint sensor
+				condition { raw "0" scale 10 }
+				condition { raw "1" redirect floor_temperature }
+				condition { raw "2" scale 10 }
+			}
+		}
+		dp 106 integer floor_temperature {
+			hidden
+			map { scale 10 }
+		}
+		dp 107 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 111 string sensor {
+			hidden
+		}
+		dp 118 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "idle" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 104 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 104 bitfield fault_code
+		dp 104 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "Room sensor fault" }
+			map { raw 2 value "Floor sensor fault" }
+			map { raw 4 value "GFCI fault" }
+		}
+	}
+	entity sensor {
+		name "Room temperature"
+		class temperature
+		icon "mdi:home-thermometer"
+		dp 105 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity sensor {
+		name "Floor temperature"
+		class temperature
+		icon "mdi:thermometer-lines"
+		dp 106 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 107 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 108 boolean lock
+	}
+	entity select {
+		name Location
+		category config
+		hidden
+		icon "mdi:map-marker-multiple-outline"
+		dp 109 boolean option {
+			map { raw false value "Home" }
+			map { raw true value "Office" }
+		}
+	}
+	entity select {
+		name "Auto schedule"
+		category config
+		icon "mdi:calendar-sync"
+		dp 110 integer option {
+			map { raw 0 value "7" }
+			map { raw 1 value "5+1+1" }
+			map { raw 2 value "7 (Adaptive)" }
+			map { raw 3 value "5+1+1 (Adaptive)" }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:thermometer-check"
+		dp 111 string option {
+			map { raw "0" value "Room" icon "mdi:home-thermometer" }
+			map { raw "1" value "Floor" icon "mdi:heating-coil" }
+			map { raw "2" value "Both" icon "mdi:thermometer" }
+		}
+	}
+	entity number {
+		name "Room temperature calibration"
+		class temperature_delta
+		category config
+		icon "mdi:tune-vertical-variant"
+		dp 112 integer value {
+			range -50 50
+			map { scale 10 step 5 constraint unit
+				condition { raw true step 10 range -90 90 }
+			}
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		name "Floor temperature calibration"
+		class temperature_delta
+		category config
+		icon "mdi:tune-variant"
+		dp 113 integer value {
+			range -50 50
+			map { scale 10 step 5 constraint unit
+				condition { raw true step 10 range -90 90 }
+			}
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		name "Heater wattage"
+		class power
+		category config
+		hidden
+		dp 116 integer value {
+			unit W
+			range 0 4500
+		}
+	}
+	entity sensor {
+		name Runtime
+		class duration
+		hidden
+		dp 117 integer sensor {
+			unit d
+			map { scale 2 }
+		}
+	}
+	entity number {
+		name "Floor temperature limit"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 121 integer value {
+			range 200 500
+			map { scale 10 step 5 constraint unit
+				condition { raw true step 10 range 680 1220 }
+			}
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+}

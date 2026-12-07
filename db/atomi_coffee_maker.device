@@ -1,0 +1,97 @@
+# atomi_coffee_maker: seatuya-device(5)
+model atomi_coffee_maker {
+	name "Coffee maker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:06beeed9960ec9ad92a061073c81d297bb453172ac39e30c72cb80db85a8ac10"
+	product gmbbmrpkqecjoeoa {
+		manufacturer Atomi
+		model RE70X-TC02
+	}
+	entity binary_sensor {
+		name Brewing
+		category diagnostic
+		dp 1 boolean sensor
+	}
+	entity select {
+		name "Brew strength"
+		category config
+		dp 2 string option {
+			map { raw "smart" value "Regular" }
+			map { raw "auto" value "Strong" }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 3 string sensor {
+			map { raw "status1" value "idle" }
+			map { raw "status2" value "brewing" }
+			map { raw "status3" value "keeping_warm" }
+			map { raw "status4" value "scheduled" }
+		}
+	}
+	entity binary_sensor {
+		name Carafe
+		class occupancy
+		dp 6 bitfield sensor {
+			map { raw 4 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 4 value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 18 integer sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity time {
+		name "Brew timer"
+		category config
+		hidden
+		dp 102 integer minute {
+			optional
+			range 0 1439
+		}
+	}
+	entity button {
+		name "Start brewing"
+		dp 103 boolean button {
+			map { raw true value true }
+		}
+	}
+	entity button {
+		name "Power off"
+		dp 103 boolean button {
+			map { raw false value false }
+		}
+	}
+	entity time {
+		name "Warm timer"
+		category config
+		hidden
+		dp 104 integer minute {
+			optional
+			range 0 1439
+		}
+	}
+	entity button {
+		name "Sync time"
+		category config
+		icon "mdi:clock"
+		dp 105 string button {
+			optional
+			map { raw "calibration" value "calibration" }
+		}
+	}
+}

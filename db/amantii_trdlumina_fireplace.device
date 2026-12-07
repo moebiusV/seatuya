@@ -1,0 +1,166 @@
+# amantii_trdlumina_fireplace: seatuya-device(5)
+model amantii_trdlumina_fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8f18676503d80438ff314877b2917a419bcf62af5ca9c8fd938ff4864bfbdceb"
+	product cfv4dkzpputrjgaz {
+		manufacturer Amantii
+		model "TRD Lumina"
+	}
+	entity climate {
+		translation fireplace
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 15 28
+			map { constraint temperature_unit
+				condition { raw true redirect temp_set_f range 58 84 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw true redirect temp_cur_f }
+			}
+		}
+		dp 5 string fan_mode {
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+			map { raw "0" value "off" }
+		}
+		dp 9 string preset_mode {
+			map { raw "Heater" value "none" }
+			map { raw "Low" value "low" }
+			map { raw "High" value "high" }
+			map { raw "Auto" value "auto" }
+		}
+		dp 25 boolean temperature_unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+		dp 10 integer temp_set_f {
+			range 58 84
+		}
+		dp 11 integer temp_cur_f
+	}
+	entity light {
+		category config
+		translation flame
+		dp 8 boolean switch
+		dp 109 integer brightness {
+			range 1 6
+		}
+		dp 111 boolean effect {
+			map { raw false value "off" }
+			map { raw true value "cycle" }
+		}
+	}
+	entity light {
+		category config
+		translation embers
+		dp 102 boolean switch
+		dp 18 integer brightness {
+			range 1 6
+		}
+		dp 113 boolean effect {
+			map { raw false value "off" }
+			map { raw true value "cycle" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 20 boolean switch
+	}
+	entity number {
+		category config
+		translation volume
+		dp 22 integer value {
+			range 1 6
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 25 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 101 string option {
+			map { raw "15C_58F" value "15°C / 58°F" }
+			map { raw "16C_60F" value "16°C / 60°F" }
+			map { raw "17C_62F" value "17°C / 62°F" }
+			map { raw "18C_64F" value "18°C / 64°F" }
+			map { raw "19C_66F" value "19°C / 66°F" }
+			map { raw "20C_68F" value "20°C / 68°F" }
+			map { raw "21C_70F" value "21°C / 70°F" }
+			map { raw "22C_72F" value "22°C / 72°F" }
+			map { raw "23C_74F" value "23°C / °74F" }
+			map { raw "24C_76F" value "24°C / 76°F" }
+			map { raw "25C_78F" value "25°C / 78°F" }
+			map { raw "26C_80F" value "26°C / 80°F" }
+			map { raw "27C_82F" value "27°C / 82°F" }
+			map { raw "28C_84F" value "28°C / 84°F" }
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		icon "mdi:window-open-variant"
+		dp 103 boolean switch
+	}
+	entity light {
+		name Accent
+		dp 104 boolean switch
+		dp 114 boolean effect {
+			map { raw false value "off" }
+			map { raw true value "cycle" }
+		}
+	}
+	entity number {
+		name "Flame speed"
+		category config
+		icon "mdi:fire"
+		dp 105 integer value {
+			unit rpm
+			range 40 120
+		}
+	}
+	entity switch {
+		name "Flame cycling"
+		category config
+		dp 111 boolean switch
+	}
+	entity switch {
+		name "Embers cycling"
+		category config
+		dp 113 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 115 integer value {
+			unit h
+			range 0 80
+			map { step 5 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 116 string sensor {
+			map { raw "normal" value false }
+			map { value true }
+		}
+		dp 116 string description {
+			optional
+		}
+	}
+}

@@ -1,0 +1,46 @@
+# kogan_kawfpac09ya_airconditioner: seatuya-device(5)
+model kogan_kawfpac09ya_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0bc1e9e7335367fb028ecb77537aebd027b480b8857c34016238f62b43da8b89"
+	product mhod7aykax0wbivn {
+		manufacturer Kogan
+		model Y09
+		model-id KAWFPAC09YA
+	}
+	product hh0cq7yuqwkzg213 {
+		manufacturer Kogan
+		model Y09
+		model-id KAWFPAC09YA
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "COOL" value "cool" }
+				condition { raw "FAN" value "fan_only" }
+				condition { raw "DRY" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 30
+			map { constraint temperature_unit
+				condition { raw "F" range 60 86 }
+			}
+		}
+		dp 3 integer current_temperature {
+			optional
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "1" value "low" }
+			map { raw "2" value "high" }
+		}
+		dp 19 string temperature_unit
+		dp 105 integer countdown
+		dp 106 integer unknown_106
+		dp 107 boolean unknown_107
+	}
+}

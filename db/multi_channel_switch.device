@@ -1,0 +1,160 @@
+# multi_channel_switch: seatuya-device(5)
+model multi_channel_switch {
+	name "Multi channel switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:76b4bb00569117c032c77faa23e534ae73813df7f6a1123d9e93b38593d19003"
+	legacy seven_channel_switch
+	product "7w1gnppunpyev9tj" {
+		manufacturer Inna
+		model "Underfloor heating controller"
+		model-id AUT000014
+	}
+	product aaa2vqyazpodpqhb {
+		model "Underfloor heating controller"
+		model-id "8112"
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "5"
+		dp 5 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "6"
+		dp 6 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "7"
+		dp 7 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "8"
+		hidden unavailable
+		dp 8 boolean switch {
+			optional
+		}
+		dp 8 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 12 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "5"
+		dp 13 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "6"
+		dp 14 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "7"
+		dp 15 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "8"
+		hidden unavailable
+		dp 16 integer second {
+			optional
+			range 0 86400
+		}
+		dp 16 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		hidden unavailable
+		dp 40 string option {
+			optional
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+		dp 40 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

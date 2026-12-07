@@ -1,0 +1,27 @@
+# belko_prolift1200n_garageopener: seatuya-device(5)
+model belko_prolift1200n_garageopener {
+	name "Garage door"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ee0e5e3989be9787e0de40e1f7ea6448a0bf0a56e59ee2234394344036e73504"
+	product rxjnauytlvlczvcq {
+		manufacturer Belko
+		model "ProLift 1200N"
+	}
+	entity cover {
+		class garage
+		dp 101 boolean control {
+			map { raw true value "open" }
+			map { raw false constraint close_btn
+				condition { raw true value "close" redirect close_btn }
+				condition { raw false value "stop" redirect stop_btn }
+			}
+		}
+		dp 102 boolean close_btn {
+			map { raw true value "close" }
+		}
+		dp 103 boolean stop_btn {
+			map { raw true value "stop" }
+		}
+		dp 104 integer current_position
+	}
+}

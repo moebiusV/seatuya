@@ -1,0 +1,60 @@
+# enbrighten_curtainlights: seatuya-device(5)
+model enbrighten_curtainlights {
+	name "Curtain lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:03748e151a03c99df7cdb91cc66101140d74843996ffccb39b6d08e2f94a3226"
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "colour" value "off" }
+			map { raw "scene" value "Scene" }
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 56 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 56 string option {
+			optional
+			map { raw "AQAKMjIAAABkAABkAAAAAGQAeGQAAAAAZAA5BwAAAAA=" value "vacation" }
+			map { raw "AQEKMjIAAABkAABkAAAAAGQAOQcAAAAAZAEsZAAAAAA=" value "Valentine's Day" }
+			map { raw "AQIKMjIAAABkAAhkAAAAAGIBGFgAAAAAZAAPZAAAAAA=" value "Halloween" }
+			map { raw "AQMKMjIAAABkAHhkAAAAAGQAOQcAAAAAXwCIYwAAAAA=" value "St. Patrick's Day" }
+			map { raw "AQQKMjIAAABkAABkAAAAAGQAOQcAAAAAZADwZAAAAAA=" value "July 4th" }
+			map { raw "AQUKMjIAAABkAHhkAAAAAGEAO2MAAAAAYgEYWAAAAAA=" value "Mardi Gras" }
+			map { raw "AQYKMjIAAABkAHhkAAAAAF8AiGMAAAAAXQC+ZAAAAABiARJVAAAAAGQBH0UAAAAAZAEsZAAAAAA=" value "Spring" }
+			map { raw "AQcKMjIAAABkAA9kAAAAAF0AvmQAAAAAYgAuZAAAAABSAL5kAAAAAGEAO2MAAAAAXwDYYQAAAAA=" value "Summer" }
+			map { raw "AQgKMjIAAABkAABkAAAAAGQACGQAAAAAYgAuZAAAAABhADtjAAAAAGQAD2QAAAAAZAEsZAAAAAA=" value "Autumn" }
+			map { raw "AQkKMjIAAABdAL5kAAAAAFIAvmQAAAAAZADwZAAAAABiARJVAAAAAF8A2GEAAAAAZAA5BwAAAAA=" value "Winter" }
+			map { raw "AQoKMjIAAABkAABkAAAAAGQACGQAAAAAZAAPZAAAAAA=" value "Fire" }
+			map { raw "AQsKMjIAAABiARJVAAAAAGQA8GQAAAAAYgAuZAAAAABhADtjAAAAAFIAvmQAAAAAXwDYYQAAAAA=" value "Storm" }
+			map { raw "AQwKMjIAAABkAA9kAAAAAFIAvmQAAAAAYgAuZAAAAABiARhYAAAAAF0AvmQAAAAAZAEfRQAAAAA=" value "gaming" }
+			map { raw "AQ0KMjIAAABkAPBkAAAAAGIBElUAAAAAYgEYWAAAAAA=" value "Space" }
+			map { raw "AQ4KMjIAAABkAABkAAAAAGIBGFgAAAAAZADwZAAAAAA=" value "night" }
+			map { raw "AQ8KMjIAAABkAHhkAAAAAGIBElUAAAAAXwCIYwAAAABSAL5kAAAAAF0AvmQAAAAAXwDYYQAAAAA=" value "Aquatic" }
+			map { raw "ARAKMjIAAABkAABkAAAAAGEAO2MAAAAAZAB4ZAAAAABfANhhAAAAAGQA8GQAAAAAZAEsZAAAAAA=" value "party" }
+			map { raw "AREKMjIAAABkAABkAAAAAGQAD2QAAAAAYQA7YwAAAABkAHhkAAAAAGQA8GQAAAAAYgESVQAAAABkAR9FAAAAAA==" value "Rainbows" }
+		}
+	}
+}

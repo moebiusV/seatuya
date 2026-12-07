@@ -1,0 +1,272 @@
+# cpvan_cp2w_alarm: seatuya-device(5)
+model cpvan_cp2w_alarm {
+	name "Alarm system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e0e7a6a244e639bf0c46a66e4849592c6c4fb81877ce68cafada079f8b8a9a90"
+	product ito65xcfxhrkiya7 {
+		manufacturer CPVAN
+		model CP2W
+	}
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "sos" value "triggered" }
+		}
+		dp 33 string information {
+			optional
+		}
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:location-exit"
+		dp 2 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		icon "mdi:location-enter"
+		dp 28 integer value {
+			unit s
+			optional
+			range 0 300
+		}
+	}
+	entity siren {
+		dp 3 integer duration {
+			unit s
+			range 1 256
+		}
+		dp 4 boolean switch
+		dp 5 string volume_level {
+			map { raw "mute" value 0 }
+			map { raw "vol_1" value 0.25 }
+			map { raw "vol_2" value 0.5 }
+			map { raw "vol_3" value 0.75 }
+			map { raw "vol_4" value 1.0 }
+		}
+		dp 8 string tone {
+			map { raw "ringtone_1" value "Alarm 1" }
+			map { raw "ringtone_2" value "Alarm 2" }
+			map { raw "ringtone_3" value "Alarm 3" }
+			map { raw "ringtone_4" value "Alarm 4" }
+			map { raw "ringtone_5" value "Alarm 5" }
+		}
+	}
+	entity light {
+		name Alarm
+		category config
+		dp 6 boolean switch
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 12 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 15 boolean sensor
+	}
+	entity sensor {
+		class battery
+		dp 16 integer sensor {
+			unit "%"
+		}
+	}
+	entity alarm_control_panel {
+		name Zone
+		hidden
+		dp 24 string alarm_state {
+			optional
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "SOS" value "triggered" }
+			map { raw "welcome" value "armed_custom_bypass" }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 26 string event {
+			optional
+			map { raw null value null }
+			map { raw "" value null }
+			map { value "triggered" }
+		}
+		dp 26 utf16b64 message {
+			optional
+		}
+	}
+	entity switch {
+		name "Alarm notifications"
+		category config
+		icon "mdi:message-alert"
+		dp 27 boolean switch
+	}
+	entity event {
+		translation notification
+		dp 101 string event {
+			optional
+			map { raw "0" value "disarmed" }
+			map { raw "1" value "armed_away" }
+			map { raw "2" value "armed_home" }
+			map { raw "3" value "panic_trigger" }
+			map { raw "4" value "unknown_4" }
+			map { raw "5" value "unknown_5" }
+			map { raw "6" value "unknown_6" }
+			map { raw "7" value "unknown_7" }
+			map { raw "8" value "unknown_8" }
+			map { raw "9" value "unknown_9" }
+			map { raw "10" value "unknown_10" }
+			map { raw "11" value "unknown_11" }
+			map { raw "12" value "unknown_12" }
+			map { raw "13" value "unknown_13" }
+			map { raw "14" value "motion_trigger" }
+			map { raw "15" value "unknown_15" }
+			map { raw "16" value "unknown_16" }
+			map { raw "17" value "unknown_17" }
+			map { raw "18" value "unknown_18" }
+			map { raw "19" value "unknown_19" }
+		}
+		dp 101 string raw_value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		category diagnostic
+		dp 32 string sensor {
+			optional
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Sub class"
+		category config
+		hidden
+		icon "mdi:shield-home"
+		dp 36 string option {
+			optional
+			map { raw "detector" value "detector" }
+			map { raw "remote_controller" value "remote_controller" }
+		}
+	}
+	entity select {
+		name "Sub type"
+		category config
+		hidden
+		icon "mdi:shield-home"
+		dp 37 string option {
+			optional
+			map { raw "motion_sensor" value "motion_sensor" }
+			map { raw "contact_sensor" value "contact_sensor" }
+			map { raw "smoke_alarm" value "smoke_alarm" }
+			map { raw "gas_alarm" value "gas_alarm" }
+			map { raw "co_alarm" value "co_alarm" }
+			map { raw "vibration_detector" value "vibration_detector" }
+			map { raw "water_leak_sensor" value "water_leak_sensor" }
+			map { raw "infrared_emission_detector" value "ir_detector" }
+			map { raw "glass_break_detector" value "glass_break_detector" }
+			map { raw "sos_button" value "sos_button" }
+			map { raw "remote_controller" value "remote_controller" }
+			map { raw "keypad" value "keypad" }
+			map { raw "doorbell" value "doorbell" }
+			map { raw "door_lock" value "door_lock" }
+			map { raw "rfid" value "rfid" }
+			map { raw "alarm" value "siren" }
+			map { raw "environment_detector" value "environment_detector" }
+			map { raw "others" value "other" }
+		}
+	}
+	entity text {
+		name "Sub admin"
+		category config
+		hidden
+		icon "mdi:shield-home"
+		dp 38 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Sub state"
+		class enum
+		category diagnostic
+		hidden
+		dp 39 string sensor {
+			optional
+			map { raw "normal" value "normal" }
+			map { raw "alarm" value "alarm" }
+			map { raw "fault" value "fault" }
+			map { raw "others" value "other" }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 40 string option {
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "chinese_traditional" value "chinese_traditional" }
+			map { raw "english" value "english" }
+			map { raw "french" value "french" }
+			map { raw "italian" value "italian" }
+			map { raw "german" value "german" }
+			map { raw "spanish" value "spanish" }
+			map { raw "portuguese" value "portuguese" }
+			map { raw "russian" value "russian" }
+			map { raw "japanese" value "japanese" }
+		}
+	}
+	entity sensor {
+		name "State detection"
+		category diagnostic
+		hidden
+		dp 102 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Alarm detection"
+		category diagnostic
+		hidden
+		dp 103 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Open detection"
+		category diagnostic
+		hidden
+		dp 104 base64 sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 105 boolean sensor {
+			optional
+			map { raw true value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 106 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+}

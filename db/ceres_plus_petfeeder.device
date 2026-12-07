@@ -1,0 +1,149 @@
+# ceres_plus_petfeeder: seatuya-device(5)
+model ceres_plus_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3a233bdc9de04a0b2f282a8aee5b9ef5afcbcd7be5d41055c4dd2520676872b8"
+	product "8zrzjldq07tlxnlv" {
+		manufacturer "Momo's Choice"
+		model "Ceres Plus"
+	}
+	entity sensor {
+		translation status
+		icon "mdi:paw"
+		dp 234 string sensor {
+			optional
+		}
+		dp 237 string feed_plan {
+			optional
+		}
+		dp 242 string feeding_record {
+			optional
+		}
+		dp 244 string planned_feed_report {
+			optional
+		}
+		dp 246 string feed_report {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity button {
+		name "Format SD card"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+		}
+		dp 110 integer status {
+			optional
+			map { raw "1" value "Formatted" }
+			map { raw "4" value "Formatting" }
+		}
+		dp 109 string capacity {
+			optional
+		}
+		dp 117 integer format_state {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			optional
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 111 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 238 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "low" value 20 }
+		}
+	}
+	entity sensor {
+		name "Food bucket"
+		category diagnostic
+		icon "mdi:fridge"
+		dp 239 string sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Food blockage"
+		class problem
+		category diagnostic
+		dp 240 string sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		name "Dispenser stuck"
+		class problem
+		category diagnostic
+		dp 241 string sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 245 integer value {
+			unit portions
+			optional
+			no-persist
+			range 0 3
+		}
+		dp 243 string report {
+			optional
+		}
+	}
+	entity number {
+		class weight
+		category config
+		dp 232 integer value {
+			unit g
+			optional
+			range 1 255
+		}
+	}
+}

@@ -1,0 +1,40 @@
+# atomi_string_lights: seatuya-device(5)
+model atomi_string_lights {
+	name "String lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c85789b7c57f5aa39a0a7d1a4f946d28ac0eb0c7a72b4cda4916c99e5709e6c6"
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene1" value "Strobe" }
+			map { raw "scene2" value "Fade" }
+			map { raw "scene3" value "Pulse" }
+			map { raw "scene4" value "Blink" }
+			map { raw "scene5" value "Chase" }
+			map { raw "scene6" value "Christmas" }
+			map { raw "scene7" value "America" }
+			map { raw "scene8" value "Pick 2" }
+			map { raw "scene9" value "Multi" }
+		}
+		dp 22 integer brightness {
+			range 0 255
+		}
+		dp 23 integer color_temp {
+			range 0 255
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+		dp 101 hex scene_data {
+			optional
+		}
+	}
+}

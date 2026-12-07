@@ -1,0 +1,248 @@
+# pawspik_microchip_petfeeder: seatuya-device(5)
+model pawspik_microchip_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bec9059e072dcd04db91f81ae47bfd7e70eb41d1e279e5aded813a64e24d7c2c"
+	product ht47hdx6aghbzzqk {
+		manufacturer Pawspik
+		model Microchip
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 10 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 10 integer available {
+			map { raw 101 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 11 boolean sensor
+	}
+	entity cover {
+		dp 12 string current_position {
+			map { raw "off" value 0 }
+			map { raw "on_off" value 50 }
+			map { raw "on" value 100 }
+		}
+		dp 106 boolean control {
+			map { raw true value "open" }
+			map { raw false value "close" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+		dp 13 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "no_battery" }
+			map { raw 2 value "no_food" }
+			map { raw 4 value "low_food" }
+			map { raw 8 value "no_internet" }
+			map { raw 16 value "no_power" }
+			map { raw 32 value "low_battery" }
+		}
+		dp 108 string info
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 24 boolean button {
+			optional
+		}
+	}
+	entity text {
+		name "Display text"
+		category config
+		icon "mdi:form-textbox"
+		dp 109 string value
+		dp 112 string messages
+	}
+	entity select {
+		name "Feeding method"
+		category config
+		deprecated select.door_mode
+		icon "mdi:food-drumstick"
+		dp 111 string option {
+			map { raw "1" value "On demand" }
+			map { raw "2" value "On schedule" }
+			map { raw "3" value "Learning" }
+		}
+	}
+	entity select {
+		name "Door mode"
+		category config
+		icon "mdi:door-open"
+		dp 111 string option {
+			map { raw "1" value "Close to unpaired" }
+			map { raw "2" value "Open to paired" }
+			map { raw "3" value "Always open" }
+		}
+	}
+	entity select {
+		name "Cover speed"
+		category config
+		deprecated select.exit_delay
+		icon "mdi:door"
+		dp 113 string option {
+			map { raw "1" value "Fast" }
+			map { raw "2" value "Medium" }
+			map { raw "3" value "Slow" }
+		}
+	}
+	entity select {
+		name "Exit delay"
+		category config
+		translation timer
+		icon "mdi:exit-run"
+		dp 113 string option {
+			map { raw "1" value "20s" }
+			map { raw "2" value "5s" }
+			map { raw "3" value "immediate" }
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 4
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 6 string sensor {
+			optional
+			map { raw "enough" value "normal" }
+			map { raw "insufficient" value "low" }
+			map { raw "run_out" value "empty" }
+		}
+	}
+	entity sensor {
+		name "Last feed"
+		dp 14 integer sensor {
+			unit portions
+			optional
+		}
+	}
+	entity select {
+		name "Portion unit"
+		category config
+		icon "mdi:delete-variant"
+		dp 22 string option {
+			map { raw "cup" value "Cup" }
+			map { raw "oz" value "oz" }
+			map { raw "ml" value "mL" }
+			map { raw "g" value "gram" }
+			map { value "Cup" hidden }
+		}
+	}
+	entity sensor {
+		name "Last feed duration"
+		class duration
+		category diagnostic
+		dp 101 integer sensor {
+			unit s
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Dessicant remaining"
+		class duration
+		category diagnostic
+		dp 102 integer sensor {
+			unit d
+			optional
+		}
+	}
+	entity button {
+		name Pair
+		category config
+		icon "mdi:human-greeting-proximity"
+		dp 103 boolean button {
+			optional
+		}
+	}
+	entity event {
+		name "Pairing result"
+		dp 104 boolean event {
+			optional
+			map { raw true value "success" }
+			map { raw false value "failure" }
+		}
+	}
+	entity text {
+		name "Pet information"
+		category config
+		hidden
+		icon "mdi:cat"
+		dp 105 string value {
+			optional
+		}
+	}
+	entity text {
+		name Unpair
+		category config
+		hidden
+		icon "mdi:memory"
+		dp 107 string value {
+			optional
+		}
+	}
+	entity sensor {
+		name Log
+		category diagnostic
+		hidden
+		dp 110 string sensor {
+			optional
+		}
+	}
+	entity text {
+		name "Do not disturb"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity event {
+		name Feed
+		dp 115 boolean event {
+			optional
+			map { raw true value "eating" }
+			map { raw false value "finished" }
+		}
+	}
+	entity switch {
+		name "Selective service"
+		category config
+		dp 116 string switch {
+			optional
+			map { raw "0" value true }
+			map { raw "1" value false }
+		}
+	}
+}

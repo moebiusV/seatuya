@@ -1,0 +1,256 @@
+# sailesi_litterbox: seatuya-device(5)
+model sailesi_litterbox {
+	name "Litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bd1a921800e49b0fe4a2d349fb7e8bac3f75d17e64d93994678d04777a01d771"
+	product hvalyynkccqpdwrd {
+		manufacturer Sailesi
+	}
+	product qyvypzich5aywr9q {
+		manufacturer GoDrone
+		model "01B"
+	}
+	entity sensor {
+		class weight
+		dp 6 integer sensor {
+			unit g
+			class measurement
+			optional
+		}
+		dp 129 integer lbs {
+			optional
+		}
+		dp 116 boolean cfg_unit {
+			optional
+		}
+	}
+	entity sensor {
+		name "Daily uses"
+		category diagnostic
+		dp 7 integer sensor {
+			unit times
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Daily time spent"
+		class duration
+		category diagnostic
+		dp 8 integer sensor {
+			unit s
+			class measurement
+			optional
+		}
+	}
+	entity switch {
+		name Deodorization
+		category config
+		hidden unavailable
+		icon "mdi:spray"
+		dp 17 boolean switch {
+			optional
+		}
+		dp 17 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 22 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "motor_fault" }
+			map { raw 2 value "program_fault" }
+			map { raw 4 value "g_sensor_fault" }
+		}
+		dp 128 integer number
+		dp 130 boolean deport_mode
+	}
+	entity button {
+		name Clean
+		category config
+		dp 101 boolean button
+	}
+	entity button {
+		name Empty
+		category config
+		dp 102 boolean button
+	}
+	entity event {
+		name Trash
+		dp 103 boolean event {
+			optional
+			map { raw false value "empty" }
+			map { raw true value "full" }
+		}
+	}
+	entity event {
+		name Presence
+		dp 104 boolean event {
+			optional
+			map { raw true value "enter" }
+			map { raw false value "leave" }
+		}
+	}
+	entity switch {
+		name "Induction cleaning"
+		category config
+		dp 105 boolean switch
+	}
+	entity text {
+		name "Clean schedule"
+		category config
+		hidden
+		icon "mdi:clock"
+		dp 106 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Scheduled cleaning"
+		category config
+		dp 107 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 108 base64 clean_taste {
+			optional
+		}
+		dp 109 boolean clean_taste_sw {
+			optional
+		}
+	}
+	entity text {
+		name "Do not disturb schedule"
+		category config
+		hidden
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity event {
+		name Toilet
+		dp 112 boolean event {
+			optional
+			map { raw true value "used" }
+			map { value null }
+		}
+		dp 111 boolean clean_notice
+		dp 113 boolean net_notice {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 114 boolean lock
+	}
+	entity button {
+		name "Calibrate scale"
+		category config
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Induction clean delay"
+		category config
+		icon "mdi:camera-timer"
+		dp 117 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity number {
+		name "Induction clean interval"
+		category config
+		icon "mdi:timer"
+		dp 118 integer value {
+			unit min
+			range 0 120
+		}
+	}
+	entity event {
+		name "Store full"
+		dp 119 boolean event {
+			optional
+			map { raw true value "full" }
+			map { value null }
+		}
+	}
+	entity button {
+		name Deodorize
+		category config
+		icon "mdi:spray"
+		dp 120 boolean button
+	}
+	entity switch {
+		name "Smart cleaning"
+		category config
+		dp 121 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		hidden unavailable
+		dp 122 boolean switch {
+			optional
+		}
+		dp 122 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name Usage
+		category diagnostic
+		dp 123 integer sensor {
+			unit times
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		name "Capacity calibration"
+		category config
+		icon "mdi:resize"
+		dp 124 integer value {
+			range 0 15
+		}
+	}
+	entity number {
+		name "Sand calibration"
+		category config
+		icon "mdi:dots-hexagon"
+		dp 125 integer value {
+			range 0 6
+		}
+	}
+	entity switch {
+		name "Auto deodorize"
+		category config
+		icon "mdi:spray"
+		dp 126 boolean switch
+	}
+	entity number {
+		name "Detection sensitivity"
+		class weight
+		category config
+		dp 127 integer value {
+			unit g
+			range 600 1500
+			map { step 100 }
+		}
+	}
+}

@@ -1,0 +1,51 @@
+# smoke_detector: seatuya-device(5)
+model smoke_detector {
+	name "Smoke detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:23817e2602f128a344553d0cd3a412212a66783beecb223c77ad30008f35ff3a"
+	product lsjnzox4skgduemo
+	entity binary_sensor {
+		class smoke
+		dp 1 integer sensor {
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name "Smoke level"
+		category diagnostic
+		dp 2 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity sensor {
+		class battery
+		dp 15 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 14 string level
+	}
+	entity switch {
+		translation sound
+		dp 16 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity button {
+		name Test
+		category config
+		dp 101 boolean button
+	}
+}

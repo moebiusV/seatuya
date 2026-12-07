@@ -1,0 +1,212 @@
+# plantsio_ivygen2_planter: seatuya-device(5)
+model plantsio_ivygen2_planter {
+	name "Smart planter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cecb414f97555536b894843ae7cf6300c4e5a7b3c9f7c1b4d8f3724afa55cd2d"
+	product il6e0dusjrlxxhgr {
+		manufacturer PlantsIO
+		model "Ivy Gen2"
+	}
+	entity sensor {
+		class volume_storage
+		translation water_level
+		dp 101 integer sensor {
+			unit mL
+			class measurement
+		}
+		dp 123 integer condition
+	}
+	entity sensor {
+		class illuminance
+		dp 102 integer sensor {
+			unit lx
+			class measurement
+		}
+		dp 124 integer condition
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+		dp 125 string secondary_status
+	}
+	entity sensor {
+		class humidity
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class moisture
+		dp 105 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		dp 106 integer sensor {
+			unit "%"
+		}
+		dp 128 integer status
+	}
+	entity sensor {
+		name "Timer period"
+		class duration
+		category config
+		icon "mdi:timer-sand"
+		dp 107 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity text {
+		name "Plant details"
+		category config
+		hidden
+		icon "mdi:sprout"
+		dp 108 string value
+		dp 109 string device_info
+	}
+	entity text {
+		name "Plant detection"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 110 string value
+	}
+	entity text {
+		name "Display settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 111 string value
+	}
+	entity text {
+		category config
+		translation sleep_settings
+		hidden
+		dp 112 string value
+	}
+	entity text {
+		name "Sensor config"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 113 string value
+	}
+	entity text {
+		name "Animation settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 114 string value
+	}
+	entity text {
+		name "Localization settings"
+		category config
+		hidden
+		icon "mdi:translate"
+		dp 115 string value
+	}
+	entity text {
+		name "Other settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 116 string value
+	}
+	entity number {
+		name Command
+		category config
+		hidden
+		icon "mdi:console"
+		dp 117 integer value {
+			optional
+			range 0 100
+		}
+	}
+	entity number {
+		name Tutorial
+		category config
+		hidden
+		icon "mdi:book-open"
+		dp 118 integer value {
+			range 0 2099999999
+		}
+	}
+	entity event {
+		name "Left touch"
+		class button
+		icon "mdi:hand-pointing-right"
+		dp 120 boolean event {
+			map { raw true value "press_end" }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Right touch"
+		class button
+		icon "mdi:hand-pointing-left"
+		dp 121 boolean event {
+			map { raw true value "press_end" }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Plant touch"
+		class button
+		icon "mdi:hand-pointing-down"
+		dp 122 boolean event {
+			optional
+			map { raw true value "press_end" }
+			map { value null }
+		}
+	}
+	entity event {
+		name Hug
+		class button
+		icon "mdi:human-handsup"
+		dp 119 integer event {
+			optional
+			map { raw 3 value "press_end" }
+			map { value null }
+		}
+	}
+	entity text {
+		name "Direct control"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 126 string value {
+			optional
+		}
+	}
+	entity text {
+		name Behaviour
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 127 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Timer settings"
+		category config
+		hidden
+		icon "mdi:timer-cog"
+		dp 129 string value
+	}
+	entity sensor {
+		name "Photosynthetic active radiation"
+		dp 130 integer sensor {
+			unit DLI
+			class measurement
+		}
+	}
+}

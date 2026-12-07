@@ -1,0 +1,110 @@
+# quad_powerstrip: seatuya-device(5)
+model quad_powerstrip {
+	name "Quad powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:10d29ef488445f10fb50e774b33152968fe8d4f4d05ad7db80294a263b077a52"
+	product l5gnaxuawkjfquqo {
+		manufacturer Kogan
+		model "KASPS10A3P3UA 3+USB"
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+		dp 17 integer add_ele {
+			optional
+		}
+		dp 25 integer ele_calibration {
+			optional
+		}
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 12 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 24 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+}

@@ -1,0 +1,87 @@
+# arlec_5l_petfeeder: seatuya-device(5)
+model arlec_5l_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:59815596537f1ce5a892da672e72d1965af266ea6330b5f2bb6ca3d79c658021"
+	product vhpxqilaahtj3zrr {
+		manufacturer Arlec
+		model "Grid Connect 5L"
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			optional
+			range 1 12
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "done" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+		dp 14 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "pet_food_jam" }
+			map { raw 2 value "pet_food_low" }
+			map { raw 4 value "pet_food_finished" }
+			map { raw 8 value "desiccant_exhausted" }
+			map { raw 16 value "battery_low" }
+		}
+	}
+	entity sensor {
+		name "Feed report"
+		category diagnostic
+		icon "mdi:paw"
+		dp 15 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name Battery
+		category diagnostic
+		dp 11 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		name "Voice playbacks"
+		category config
+		dp 18 integer value {
+			range 0 5
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 19 boolean switch
+	}
+}

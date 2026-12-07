@@ -1,0 +1,165 @@
+# inkbird_itc308_thermostat: seatuya-device(5)
+model inkbird_itc308_thermostat {
+	name "Thermostat switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:aca70461d1b6b1d5415445e4b368caab460b2ad725dadd50ae85b6b3c6c238c6"
+	product B0eP8qYAdpUo4yR9 {
+		manufacturer Inkbird
+		model ITC-308
+	}
+	product rt9nqdxeiqo7dnz9 {
+		manufacturer Inkbird
+		model ITC-308-WIFI
+	}
+	entity climate {
+		dp 101 string temperature_unit
+		dp 104 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "F" redirect current_temperature_f }
+			}
+		}
+		dp 106 integer temperature {
+			range -500 999
+			map { scale 10 constraint temperature_unit
+				condition { raw "F" range -580 2100 }
+			}
+		}
+		dp 111 boolean high_temp_alarm {
+			hidden
+			map { raw true icon "mdi:thermometer-alert" icon-priority 1 }
+		}
+		dp 112 boolean low_temp_alarm {
+			hidden
+			map { raw true icon "mdi:snowflake-alert" icon-priority 2 }
+		}
+		dp 113 boolean sensor_fault_alarm {
+			hidden
+			map { raw true icon "mdi:thermometer-alert" icon-priority 3 }
+		}
+		dp 115 string hvac_action {
+			map { raw "0" value "idle" icon "mdi:thermometer-off" icon-priority 5 }
+			map { raw "1" value "cooling" icon "mdi:snowflake" icon-priority 5 }
+			map { raw "2" value "idle" icon "mdi:thermometer-off" icon-priority 5 }
+			map { raw "3" value "heating" icon "mdi:fire" icon-priority 6 }
+		}
+		dp 116 integer current_temperature_f {
+			hidden
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 102 integer value {
+			range -99 99
+			map { scale 10 constraint unit
+				condition { raw "F" range -150 150 }
+			}
+		}
+		dp 101 string unit
+	}
+	entity number {
+		name "Compressor delay"
+		category config
+		icon "mdi:clock"
+		dp 108 integer value {
+			unit min
+			range 0 10
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 109 integer value {
+			range -500 999
+			map { scale 10 constraint unit
+				condition { raw "F" range -500 2100 }
+			}
+		}
+		dp 101 string unit {
+			hidden
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 110 integer value {
+			range -500 999
+			map { scale 10 constraint unit
+				condition { raw "F" range -500 2100 }
+			}
+		}
+		dp 101 string unit {
+			hidden
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		name "High temperature"
+		class heat
+		category diagnostic
+		dp 111 boolean sensor
+	}
+	entity binary_sensor {
+		name "Low temperature"
+		class cold
+		category diagnostic
+		dp 112 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity binary_sensor {
+		name "Sensor fault"
+		class problem
+		category diagnostic
+		icon "mdi:thermometer-alert"
+		dp 113 boolean sensor
+	}
+	entity number {
+		name "Heating hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 117 integer value {
+			range 3 150
+			map { scale 10 constraint unit
+				condition { raw "F" range 10 300 }
+			}
+		}
+		dp 101 string unit {
+			hidden
+		}
+	}
+	entity number {
+		name "Cooling hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 118 integer value {
+			range 3 150
+			map { scale 10 constraint unit
+				condition { raw "F" range 10 300 }
+			}
+		}
+		dp 101 string unit {
+			hidden
+		}
+	}
+}

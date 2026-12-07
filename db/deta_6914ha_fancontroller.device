@@ -1,0 +1,59 @@
+# deta_6914ha_fancontroller: seatuya-device(5)
+model deta_6914ha_fancontroller {
+	name "Fan controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:10b69f677d676ad0d4fe89bf90e71ec96ce02df302f01dca0c6029be153b912f"
+	product gktnt3qekgoxg0hv {
+		manufacturer Deta
+		model "6914HA Series 3"
+	}
+	entity fan {
+		dp 3 string speed {
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+		dp 101 boolean switch
+	}
+	entity light {
+		dp 102 boolean switch
+	}
+	entity select {
+		name "Fan timer"
+		category config
+		translation timer
+		dp 104 string option {
+			map { raw "1" value "cancel" }
+			map { raw "2" value "1h" }
+			map { raw "3" value "2h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "8h" }
+		}
+	}
+	entity select {
+		name "Light timer"
+		category config
+		translation timer
+		dp 105 string option {
+			map { raw "1" value "cancel" }
+			map { raw "2" value "1h" }
+			map { raw "3" value "2h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "8h" }
+		}
+	}
+	entity switch {
+		name Master
+		category config
+		dp 103 boolean switch
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 12 string option {
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+		}
+	}
+}

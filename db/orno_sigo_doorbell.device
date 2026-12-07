@@ -1,0 +1,101 @@
+# orno_sigo_doorbell: seatuya-device(5)
+model orno_sigo_doorbell {
+	name Doorbell
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5644c75f743120b8a9608beb1ed00f0e0057805b02ba5112dcbca0eb7a55590d"
+	product anic3m16jmjo80ao {
+		manufacturer Orno
+		model Sigo
+		model-id OR-DB-MK-174
+	}
+	entity siren {
+		icon "mdi:bell"
+		dp 2 integer tone {
+			map { raw 1 value "Ding Dong 1" }
+			map { raw 2 value "Ding Dong 2" }
+			map { raw 3 value "Westminster Chimes" }
+			map { raw 4 value "Für Elise" }
+			map { raw 5 value "The Cockoo Waltze" }
+			map { raw 6 value "Turkey March" }
+			map { raw 7 value "DO-RE-MI" }
+			map { raw 8 value "Waltz Of The Flowers" }
+			map { raw 9 value "Canon" }
+			map { raw 10 value "Ode To Joe" }
+			map { raw 11 value "Radetzky Marsch" }
+			map { raw 12 value "Waltz" }
+			map { raw 13 value "Nocturne In Eb" }
+			map { raw 14 value "Beethoven Symphony" }
+			map { raw 15 value "Dream God" }
+			map { raw 16 value "Minuet" }
+			map { raw 17 value "Bird" }
+			map { raw 18 value "Dream Wedding" }
+			map { raw 19 value "Chinese Folk Song" }
+			map { raw 20 value "Jasmine Flower" }
+			map { raw 21 value "Happy Birthday" }
+			map { raw 22 value "Peer Gynt, Suite No.1" }
+			map { raw 23 value "Hungarian Dance" }
+			map { raw 24 value "Mozart Piano Concertos" }
+			map { raw 25 value "1812 Overture" }
+			map { raw 26 value "Twinkle Twinkle Little Star" }
+			map { raw 27 value "Love Story" }
+			map { raw 28 value "My Grandfather's Clock" }
+			map { raw 29 value "The William Tell Overture" }
+			map { raw 30 value "Eva's Polka" }
+			map { raw 31 value "Fantaisie Impromptu" }
+			map { raw 32 value "Toreador Song" }
+			map { raw 33 value "Spanish Bullfighter" }
+			map { raw 34 value "Oh Susanna" }
+			map { raw 35 value "Clarinet Polka" }
+			map { raw 36 value "Russe Dance" }
+			map { raw 37 value "Go Home" }
+			map { raw 38 value "Habanera" }
+			map { raw 39 value "The Harmonious" }
+			map { raw 40 value "Symphony No. 40" }
+			map { raw 41 value "Ballade Pour Adeline" }
+			map { raw 42 value "Butterfly Love" }
+			map { raw 43 value "Auld Lang Syne" }
+			map { raw 44 value "Chinese Dance" }
+			map { raw 45 value "Four Seasons Spring" }
+			map { raw 46 value "Dance Of The Little Swans" }
+			map { raw 47 value "Jingle Bells" }
+			map { raw 48 value "The Swan Lake" }
+			map { raw 49 value "Dog Waltz" }
+			map { raw 50 value "A Beating Melody" }
+			map { raw 51 value "Alarm" }
+			map { raw 52 value "Cuckoo" }
+		}
+		dp 3 integer volume_level {
+			map { raw 0 value 0.20 }
+			map { raw 1 value 0.40 }
+			map { raw 2 value 0.60 }
+			map { raw 3 value 0.80 }
+			map { raw 4 value 1.0 }
+		}
+		dp 1 string button_config {
+			optional
+		}
+		dp 7 string undisturb_schedule {
+			optional
+		}
+		dp 10 integer doorbell_call {
+			optional
+		}
+	}
+	entity switch {
+		name "Mobile notifications"
+		category config
+		icon "mdi:message-alert"
+		dp 6 boolean switch
+	}
+	entity event {
+		class doorbell
+		dp 5 string event {
+			optional
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 5 utf16b64 message {
+			optional
+		}
+	}
+}

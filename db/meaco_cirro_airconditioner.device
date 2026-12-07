@@ -1,0 +1,113 @@
+# meaco_cirro_airconditioner: seatuya-device(5)
+model meaco_cirro_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:454d2f674b1ffd42233581227f8f062b25e520db7d80a478ef2f2237bc21fd87"
+	product smu5pc1ruzadfnuk {
+		manufacturer Meaco
+		model "Cirro+ 14000 BTU Inverter & Heater"
+		model-id CIRRO14000CHPRO
+	}
+	product sijcdtk46wa9uews {
+		manufacturer Meaco
+		model "Cirro+ 14000 BTU Inverter"
+		model-id CIRRO14000PRO
+	}
+	product ppkadch47agj28tc {
+		manufacturer Meaco
+		model "Cirro+ 16000 BTU Inverter"
+		model-id CIRRO16000PRO
+	}
+	product hxibo4e0e20uzupv {
+		manufacturer Meaco
+		model "Cirro+ 16000 BTU CH Inverter"
+		model-id CIRRO16000CHPRO
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Cool" value "cool" }
+				condition { raw "Dry" value "dry" }
+				condition { raw "Fan" value "fan_only" }
+				condition { raw "Heat" value "heat" available support_heat }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 32
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 61 90 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "Low" value "low" }
+			map { raw "Mid" value "medium" }
+			map { raw "High" value "high" }
+		}
+		dp 15 string swing_mode {
+			map { raw "OFF" value "off" }
+			map { raw "ON" value "on" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 23 integer temp_set_f {
+			optional
+			range 61 90
+		}
+		dp 24 integer temp_current_f {
+			optional
+		}
+		dp 101 boolean preset_mode {
+			map { raw true value "sleep" }
+			map { raw false value "comfort" }
+		}
+		dp 103 string support_heat {
+			hidden
+			map { raw "C_H" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 4 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 22 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

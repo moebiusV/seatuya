@@ -1,0 +1,79 @@
+# dxophiex_fishfeeder: seatuya-device(5)
+model dxophiex_fishfeeder {
+	name "Fish feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e17b9e65aafc63666c01eb15623f1263ea40368aceb060c5e6dc1be7eb057c4a"
+	product yq5jiyjynyduydw6 {
+		manufacturer Dxophiex
+		model AF2020WIFI
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		icon "mdi:shaker"
+		dp 3 integer value {
+			unit portions
+			range 1 12
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Last manual feed"
+		category diagnostic
+		icon "mdi:shaker"
+		dp 101 integer sensor {
+			unit portions
+		}
+	}
+	entity sensor {
+		name "Last auto feed"
+		category diagnostic
+		icon "mdi:shaker"
+		dp 102 integer sensor {
+			unit portions
+			optional
+		}
+	}
+	entity number {
+		name "Auto first feed"
+		category config
+		icon "mdi:shaker"
+		dp 104 integer value {
+			unit portions
+			range 1 12
+		}
+	}
+	entity number {
+		name "Auto second feed"
+		category config
+		icon "mdi:shaker"
+		dp 105 integer value {
+			unit portions
+			range 1 12
+		}
+	}
+	entity select {
+		name "Auto feeding"
+		category config
+		icon "mdi:repeat"
+		dp 108 string option {
+			map { raw "once" value "Once a day" }
+			map { raw "twice" value "Twice a day" }
+			map { raw "custom" value "Custom meal plan" }
+		}
+	}
+}

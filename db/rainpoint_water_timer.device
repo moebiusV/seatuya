@@ -1,0 +1,92 @@
+# rainpoint_water_timer: seatuya-device(5)
+model rainpoint_water_timer {
+	name "Water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0a75c7d314ca329370546717209018949a7d421c69da37100082b0930530644f"
+	product ew946yrp3pgbaziu {
+		manufacturer RainPoint
+		model TTV103FRF
+	}
+	product keyth3n5me5jqu95 {
+		manufacturer RainPoint
+		model TTV103FRF
+	}
+	entity valve {
+		class water
+		icon "mdi:watering-can"
+		dp 108 boolean valve {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity switch {
+		name "Automatic irrigation"
+		category config
+		icon "mdi:calendar-clock"
+		dp 125 boolean switch {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity select {
+		name "Rain delay"
+		category config
+		translation timer
+		icon "mdi:timer-sand"
+		dp 113 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "24" value "24h" }
+			map { raw "48" value "48h" }
+			map { raw "72" value "72h" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 105 string sensor {
+			unit "%"
+			map { raw "0" value 10 }
+			map { raw "1" value 50 }
+			map { raw "2" value 100 }
+		}
+	}
+	entity sensor {
+		name "Water flow"
+		class water
+		icon "mdi:water"
+		dp 103 integer sensor {
+			unit L
+			class total_increasing
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 107 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 106 string sensor {
+			map { raw "0" value "idle" }
+			map { raw "1" value "manual" }
+			map { raw "2" value "auto" }
+			map { raw "3" value "rain_delay" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 120 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 120 bitfield fault_code
+	}
+}

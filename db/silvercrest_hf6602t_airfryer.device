@@ -1,0 +1,176 @@
+# silvercrest_hf6602t_airfryer: seatuya-device(5)
+model silvercrest_hf6602t_airfryer {
+	name "Air fryer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b86c529d53a986c179adfb3f4fc8c126785926102ad7ba4cb86098e1e861c8f3"
+	product rmywxak3angdgh0d {
+		manufacturer SilverCrest
+		model HF-6602T
+	}
+	entity switch {
+		category config
+		icon "mdi:toaster-oven"
+		dp 1 boolean switch
+		dp 11 string multistep {
+			optional
+		}
+		dp 17 integer cooking_history
+	}
+	entity button {
+		name Start
+		icon "mdi:play"
+		dp 2 boolean button
+	}
+	entity button {
+		name Pause
+		icon "mdi:pause"
+		dp 13 boolean button
+	}
+	entity select {
+		translation recipe
+		dp 3 string option {
+			map { raw "fish" value "fish" }
+			map { raw "cake" value "cake" }
+			map { raw "vegetable" value "vegetables" }
+			map { raw "bacon" value "bacon" }
+			map { raw "drumsticks" value "chicken_drumsticks" }
+			map { raw "chips" value "fries" }
+			map { raw "roast_chicken" value "chicken" }
+			map { raw "steak" value "steak" }
+			map { raw "shrimp" value "shrimp" }
+			map { raw "bread" value "bread" }
+			map { raw "custom" value "custom" }
+		}
+	}
+	entity number {
+		name "Cloud recipe"
+		category config
+		icon "mdi:cloud-print"
+		dp 4 integer value {
+			range 0 999999
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 5 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "setting" value "setting" }
+			map { raw "pre_heating" value "pre_heating" }
+			map { raw "keep_warm" value "keeping_warm" }
+			map { raw "cooking" value "cooking" }
+			map { raw "scheduled" value "scheduled" }
+			map { raw "pausing" value "paused" }
+			map { raw "completed" value "done" }
+			map { raw "preheat_done" value "at_temperature" }
+		}
+	}
+	entity number {
+		class temperature
+		dp 6 integer value {
+			unit C
+			range 60 200
+			map { step 5 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 8 integer value {
+			unit min
+			range 0 180
+		}
+	}
+	entity number {
+		name "Cooking time"
+		class duration
+		translation timer
+		dp 9 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 10 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 14 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+			map { raw null value "celsius" hidden }
+		}
+	}
+	entity switch {
+		name Preheat
+		icon "mdi:toaster-oven"
+		dp 15 boolean switch
+	}
+	entity event {
+		translation notification
+		dp 101 string event {
+			optional
+			map { raw "0" value null }
+			map { raw "1" value "flip" }
+			map { raw "2" value "done" }
+		}
+	}
+	entity switch {
+		name "Keep warm"
+		icon "mdi:heat-wave"
+		dp 102 boolean switch
+	}
+	entity sensor {
+		name "Timer remaining"
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 104 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		name Shake
+		category config
+		icon "mdi:vibrate"
+		dp 105 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity sensor {
+		name "Cooling countdown"
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 107 integer sensor {
+			unit s
+		}
+	}
+}

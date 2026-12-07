@@ -1,0 +1,75 @@
+# jafanda_jf500_airpurifier: seatuya-device(5)
+model jafanda_jf500_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cb713fa274968073377b49e77262cf346f59235fd0c79ec30fb54515d4656775"
+	product vpb3fd5rhtgd7b4t {
+		manufacturer Jafanda
+		model JF500
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+		}
+		dp 101 integer speed {
+			range 1 5
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "excellent" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "average" value "moderate" }
+			map { raw "poor" value "poor" }
+		}
+	}
+	entity light {
+		name "Dial lighting"
+		category config
+		icon "mdi:knob"
+		dp 103 string brightness {
+			map { raw "lightoff" value 0 }
+			map { raw "fifty_percent" value 128 }
+			map { raw "a_hundred_percent" value 255 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 102 integer value {
+			unit h
+			range 0 12
+		}
+	}
+}

@@ -1,0 +1,246 @@
+# troxlly_tp_chlorinegenerator: seatuya-device(5)
+model troxlly_tp_chlorinegenerator {
+	name "Chlorine generator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b412df222327879f8ff9e93d635eb83cac5a5e7e806390ca7e544062ef903259"
+	product jmuj45qjrngvc7ao {
+		manufacturer Troxlly
+		model TP
+	}
+	entity switch {
+		dp 101 boolean switch
+	}
+	entity switch {
+		name Boost
+		dp 102 boolean switch
+	}
+	entity switch {
+		name Winter
+		category config
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Chlorine output"
+		category config
+		dp 105 integer value {
+			unit "%"
+			range 0 100
+			map { step 5 }
+		}
+	}
+	entity select {
+		name "Run time"
+		category config
+		translation timer
+		hidden
+		dp 106 string option {
+			optional
+			map { raw "4H" value "4h" }
+			map { raw "8H" value "8h" }
+			map { raw "12H" value "12h" }
+			map { raw "24H" value "24h" }
+		}
+	}
+	entity select {
+		name "Polarity switch time"
+		category config
+		translation timer
+		dp 107 string option {
+			map { raw "4H" value "4h" }
+			map { raw "8H" value "8h" }
+			map { raw "12H" value "12h" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 108 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name Salinity
+		category config
+		hidden
+		dp 109 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name Flow
+		category config
+		hidden
+		dp 110 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 111 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 108 boolean unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 112 integer sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 112 integer fault_code
+		dp 134 integer version_num
+		dp 139 string version
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 113 boolean sensor
+	}
+	entity number {
+		name "Cleaning reminder"
+		class duration
+		category config
+		dp 114 integer value {
+			unit h
+			range 0 10000
+		}
+	}
+	entity sensor {
+		name Salinity
+		category diagnostic
+		dp 116 integer sensor {
+			unit ppm
+			class measurement
+		}
+		dp 131 string status {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Chlorine generation"
+		class running
+		category diagnostic
+		dp 117 boolean sensor
+	}
+	entity sensor {
+		name VEE
+		category diagnostic
+		dp 118 integer sensor {
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name VP
+		category diagnostic
+		dp 119 integer sensor {
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name VN
+		category diagnostic
+		dp 120 integer sensor {
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name R
+		category diagnostic
+		dp 121 integer sensor {
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name Dim
+		category diagnostic
+		dp 122 integer sensor {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 123 integer sensor {
+			unit h
+		}
+		dp 124 integer minute {
+			optional
+		}
+		dp 125 integer second {
+			optional
+		}
+	}
+	entity sensor {
+		name "Polarity flip in"
+		class duration
+		translation time_remaining
+		dp 126 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "i100%"
+		category diagnostic
+		dp 129 integer sensor
+		dp 128 integer i50
+		dp 127 integer i25 {
+			optional
+		}
+		dp 130 integer r_percent {
+			optional
+		}
+	}
+	entity number {
+		name "Pool size"
+		class volume_storage
+		category config
+		dp 132 integer value {
+			range 800 1000000
+			map { step 100 }
+		}
+		dp 137 string unit {
+			map { raw "US" value "gal" }
+			map { value "L" }
+		}
+	}
+	entity sensor {
+		name "Salt dosage"
+		class weight
+		category diagnostic
+		dp 133 integer sensor {
+			map { constraint unit
+				condition { raw "US" redirect sensor_lb }
+			}
+		}
+		dp 137 string unit {
+			map { raw "US" value "lb" }
+			map { value "kg" }
+		}
+		dp 138 integer sensor_lb
+	}
+	entity sensor {
+		name Usage
+		class duration
+		category diagnostic
+		dp 136 integer sensor {
+			unit h
+		}
+	}
+	entity select {
+		name "Unit system"
+		category config
+		dp 137 string option {
+			map { raw "US" value "US" }
+			map { raw "METRIC" value "Metric" }
+		}
+	}
+}

@@ -1,0 +1,61 @@
+# espfort_ecspsp_usbsmartplug: seatuya-device(5)
+model espfort_ecspsp_usbsmartplug {
+	name "USB smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f2e9143eebebaae0f7be446031ca45109ef239234703a882f1479a61fe605813"
+	product ynz9qmnmnsciccyc {
+		manufacturer "ESP Fort"
+		model EC-SPSP
+	}
+	entity switch {
+		name USB
+		class outlet
+		icon "mdi:usb"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		dp 2 boolean switch
+		dp 42 string cyclic_schedule
+		dp 43 string random_schedule
+		dp 44 string inching
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 40 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+}

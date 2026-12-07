@@ -1,0 +1,117 @@
+# recteq_rt1250f_grill: seatuya-device(5)
+model recteq_rt1250f_grill {
+	name Grill
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3b3e908dfd639979cc6b0f5b69e94ccd68b4d872214047a8d44face3d41c3657"
+	product pcxrbwousudyvl8t {
+		manufacturer RecTeq
+		model RT-1250
+	}
+	entity climate {
+		icon "mdi:grill"
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 101 integer temperature {
+			unit F
+			range 180 500
+			map { step 5 }
+		}
+		dp 102 integer current_temperature
+	}
+	entity number {
+		name "Minimum feed rate"
+		dp 103 integer value {
+			range 5 255
+			map { step 5 }
+		}
+	}
+	entity sensor {
+		name "Probe A temperature"
+		class temperature
+		dp 104 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Probe B temperature"
+		class temperature
+		dp 105 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity number {
+		name "Temperature compensation"
+		class temperature_delta
+		dp 106 integer value {
+			unit F
+			range -127 128
+		}
+	}
+	entity binary_sensor {
+		name "Power failure"
+		class problem
+		dp 108 boolean sensor
+	}
+	entity binary_sensor {
+		name "Ignition failure"
+		class problem
+		dp 109 boolean sensor
+	}
+	entity binary_sensor {
+		name Overheat
+		class heat
+		dp 110 boolean sensor
+	}
+	entity number {
+		name "Probe A target"
+		class temperature
+		hidden
+		dp 115 integer value {
+			range 0 255
+		}
+	}
+	entity number {
+		name "Probe B target"
+		class temperature
+		hidden
+		dp 116 integer value {
+			range 0 255
+		}
+	}
+	entity binary_sensor {
+		name "Probe A target reached"
+		class heat
+		hidden
+		dp 111 boolean sensor
+	}
+	entity binary_sensor {
+		name "Probe B target reached"
+		class heat
+		hidden
+		dp 112 boolean sensor
+	}
+	entity binary_sensor {
+		name "Under temperature"
+		class cold
+		hidden
+		dp 113 boolean sensor
+	}
+	entity binary_sensor {
+		name "Over temperature"
+		class heat
+		hidden
+		dp 114 boolean sensor
+	}
+	entity number {
+		name "Target deviation"
+		category config
+		hidden
+		dp 117 integer value {
+			range 0 255
+		}
+	}
+}

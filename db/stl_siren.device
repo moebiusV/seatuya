@@ -1,0 +1,48 @@
+# stl_siren: seatuya-device(5)
+model stl_siren {
+	name Siren
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bfab20f50e03e18ba6a4496e031e74d390a87381a3f75c607d27f76af4dcda25"
+	product DYgId0sz6zWlmmYu {
+		manufacturer STL
+	}
+	entity siren {
+		dp 102 string tone {
+			map { raw "1" value "Alarm 1" }
+			map { raw "2" value "Alarm 2" }
+			map { raw "3" value "Alarm 3" }
+			map { raw "4" value "Alarm 4" }
+			map { raw "5" value "Alarm 5" }
+			map { raw "6" value "Alarm 6" }
+			map { raw "7" value "Alarm 7" }
+			map { raw "8" value "Alarm 8" }
+			map { raw "9" value "Alarm 9" }
+			map { raw "10" value "Alarm 10" }
+		}
+		dp 103 integer duration {
+			range 0 60
+		}
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 101 string sensor {
+			unit "%"
+			map { raw "0" value 100 }
+			map { raw "1" value 75 }
+			map { raw "2" value 50 }
+			map { raw "3" value 25 }
+			map { raw "4" value null }
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "4" value true }
+			map { value false }
+		}
+	}
+}

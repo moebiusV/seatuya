@@ -1,0 +1,225 @@
+# asip_0622_planter: seatuya-device(5)
+model asip_0622_planter {
+	name Planter
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2cfe2063ea9da5d2b6962827c1d814fb730db2556cbff07cb316bfbd05a136d0"
+	entity switch {
+		name Power
+		icon "mdi:sprout"
+		dp 1 boolean switch
+	}
+	entity switch {
+		name Pump
+		icon "mdi:water-pump"
+		dp 2 boolean switch
+	}
+	entity light {
+		name "Power indicator"
+		category config
+		icon "mdi:led-on"
+		dp 3 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 6 integer sensor {
+			unit C
+			class measurement
+		}
+		dp 117 string limits
+	}
+	entity sensor {
+		class moisture
+		dp 7 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 118 string limits
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+	}
+	entity select {
+		name Watering
+		category config
+		icon "mdi:watering-can"
+		dp 101 string option {
+			map { raw "0" value "Auto" }
+			map { raw "1" value "Manual" }
+		}
+		dp 104 integer recently
+		dp 111 integer recent_love
+	}
+	entity sensor {
+		name Fertility
+		dp 102 integer sensor {
+			unit ugm3
+			class measurement
+		}
+		dp 120 string limits
+	}
+	entity sensor {
+		translation water_level
+		dp 103 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		name "Plant type"
+		category config
+		icon "mdi:sprout"
+		dp 105 integer option {
+			map { raw -1 value "Not planted" }
+			map { raw 0 value "Holy maiden fruit" }
+			map { raw 1 value "Millenium" }
+			map { raw 2 value "Millet spicy" }
+			map { raw 3 value "Chaotian pepper" }
+			map { raw 4 value "Line pepper" }
+			map { raw 5 value "Bell pepper" }
+			map { raw 6 value "Lettuce" }
+			map { raw 7 value "Lettuce 2" }
+			map { raw 8 value "Celery" }
+			map { raw 9 value "Leek" }
+			map { raw 10 value "Mint" }
+			map { raw 11 value "Radish" }
+			map { raw 12 value "Garlic" }
+			map { raw 13 value "Green onion" }
+			map { raw 14 value "Strawberry" }
+			map { raw 15 value "Green peppers" }
+			map { raw 16 value "Eggplant" }
+			map { raw 17 value "Sweet potato" }
+			map { raw 18 value "Potato" }
+			map { raw 19 value "Others" }
+			map { raw 20 value "Potato 2" }
+			map { raw 21 value "Succulent" }
+			map { raw 22 value "Cactus" }
+			map { raw 23 value "Fortune tree" }
+			map { raw 24 value "Sansevieria" }
+			map { raw 25 value "Chlorophytum" }
+			map { raw 26 value "Often ivy" }
+			map { raw 27 value "Monstera" }
+			map { raw 28 value "Green radish" }
+			map { raw 29 value "Clivia" }
+			map { raw 30 value "Aloe vera" }
+			map { raw 31 value "Silver Queen" }
+			map { raw 32 value "Tomato" }
+			map { raw 33 value "Bell pepper 2" }
+			map { raw 34 value "Carrot" }
+			map { raw 35 value "Honeysuckle" }
+			map { raw 36 value "Wisteria" }
+			map { raw 37 value "Gardenia" }
+			map { raw 38 value "Hyacinth" }
+			map { raw 39 value "Sunflower" }
+			map { raw 40 value "Lavender" }
+			map { raw 41 value "Jasmine" }
+			map { raw 42 value "Lucky bamboo" }
+			map { raw 43 value "unknown" }
+			map { raw 44 value "Pepper" }
+			map { raw 45 value "Cucumber" }
+			map { raw 46 value "unknown 2" }
+			map { raw 47 value "Cherry radish" }
+			map { raw 48 value "Spinach" }
+			map { raw 49 value "Cabbage" }
+			map { raw 50 value "Fennel" }
+			map { raw 51 value "Coriander" }
+			map { raw 52 value "Rapeseed" }
+			map { raw 53 value "Bitter chrysanthemum" }
+			map { raw 54 value "Icegrass" }
+			map { raw 55 value "Onion" }
+			map { raw 56 value "Ginger" }
+			map { raw 57 value "Sesame" }
+			map { raw 58 value "Rosemary" }
+		}
+	}
+	entity sensor {
+		class illuminance
+		category diagnostic
+		dp 108 integer sensor {
+			unit lx
+			class measurement
+		}
+		dp 119 string limits
+	}
+	entity sensor {
+		name "Planting date"
+		class timestamp
+		category diagnostic
+		dp 109 unixtime sensor
+	}
+	entity number {
+		name "Matrix remaining"
+		category config
+		icon "mdi:view-grid-plus-outline"
+		dp 110 integer value {
+			range 0 100
+		}
+	}
+	entity sensor {
+		name "Watering times"
+		category diagnostic
+		dp 112 integer sensor
+	}
+	entity button {
+		name "Watering times reset"
+		class restart
+		category config
+		dp 112 integer button {
+			map { raw 0 value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Cumulative harvests"
+		category config
+		icon "mdi:compost"
+		dp 113 integer value {
+			range 0 32767
+		}
+	}
+	entity sensor {
+		name "Begin date"
+		class timestamp
+		category diagnostic
+		dp 114 unixtime sensor
+	}
+	entity button {
+		name "Manual refresh"
+		category config
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Night alarm"
+		category config
+		dp 116 boolean switch
+	}
+	entity number {
+		name "Low light limit"
+		category config
+		icon "mdi:weather-partly-cloudy"
+		dp 121 integer value {
+			unit lx
+			range -60000 60000
+		}
+	}
+	entity select {
+		name "Grow light mode"
+		category config
+		icon "mdi:lightbulb-auto"
+		dp 122 string option {
+			map { raw "0" value "Auto" }
+			map { raw "1" value "Manual" }
+		}
+	}
+	entity light {
+		name "Grow light"
+		dp 123 boolean switch
+	}
+}

@@ -1,0 +1,53 @@
+# compteur_energy_meter: seatuya-device(5)
+model compteur_energy_meter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a4f0c303a3264e74611b3643203cfb7cd1ac7bc021a9b2ef7c86ee69ce8996c0"
+	product "1whdy4a8ypamjloi" {
+		manufacturer Compteur
+	}
+	entity sensor {
+		class energy
+		dp 17 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+		dp 21 integer unknown_21
+		dp 22 integer unknown_22
+		dp 23 integer unknown_23
+		dp 24 integer unknown_24
+		dp 25 integer unknown_25
+		dp 26 integer unknown_26
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit kW
+			class measurement
+			force
+			map { scale 10000 }
+		}
+	}
+}

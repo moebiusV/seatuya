@@ -1,0 +1,150 @@
+# haozee_presence_wallswitch: seatuya-device(5)
+model haozee_presence_wallswitch {
+	name "Presence dual lightswitch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2ccffb4f20bda9446c7b04052e8b72f944d204abe4133de00300a2ee50adb39f"
+	product s7rsrtbg {
+		manufacturer Haozee
+		model "ZG-302ZM 2-gang"
+	}
+	entity light {
+		name "Switch 1"
+		dp 101 boolean switch
+	}
+	entity light {
+		name "Switch 2"
+		dp 102 boolean switch
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "presence" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name Sensitivity
+		category config
+		icon "mdi:motion-sensor"
+		dp 2 integer value {
+			range 0 19
+		}
+	}
+	entity number {
+		name "Detection distance"
+		class distance
+		category config
+		dp 4 integer value {
+			unit m
+			range 0 1000
+			map { scale 100 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 103 integer value {
+			unit s
+			optional
+			range 0 43200
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 104 integer value {
+			unit s
+			optional
+			range 0 43200
+		}
+	}
+	entity button {
+		name "All on"
+		category config
+		dp 107 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Toggle 1"
+		category config
+		hidden
+		dp 108 string button {
+			optional
+			map { raw "ch1" value true }
+		}
+	}
+	entity button {
+		name "Toggle 2"
+		category config
+		hidden
+		dp 108 string button {
+			optional
+			map { raw "ch2" value true }
+		}
+	}
+	entity button {
+		name "All off"
+		category config
+		dp 109 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Light sensitivity"
+		category config
+		icon "mdi:theme-light-dark"
+		dp 110 integer value {
+			range 0 10
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 111 boolean switch
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 112 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		name "Occupied turn on"
+		category config
+		icon "mdi:lightbulb-multiple"
+		dp 113 string option {
+			map { raw "off" value "Disabled" }
+			map { raw "all" value "Both" }
+			map { raw "ch1" value "Light 1" }
+			map { raw "ch2" value "Light 2" }
+		}
+	}
+	entity number {
+		name "Unoccupied delay"
+		category config
+		icon "mdi:motion-sensor"
+		dp 114 integer value {
+			unit s
+			range 5 28800
+		}
+	}
+	entity select {
+		name "Unoccupied turn off"
+		category config
+		icon "mdi:lightbulb-multiple"
+		dp 115 string option {
+			map { raw "off" value "Disabled" }
+			map { raw "all" value "Both" }
+			map { raw "ch1" value "Light 1" }
+			map { raw "ch2" value "Light 2" }
+		}
+	}
+}

@@ -1,0 +1,45 @@
+# brizlabs_string_lights: seatuya-device(5)
+model brizlabs_string_lights {
+	name "String lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9d2aeea1408f3d1afa03818301e39da520b962051e5c723e1aeebacb8b733f18"
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "colour" value "off" }
+			map { raw "scene" value "Scene" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 101 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 101 string option {
+			optional
+			map { raw "00000301ff06ff0000ffff0000ff0000ffff0000ffff00ff" value "Solid Multicolor" }
+			map { raw "00000301ff01ffffff" value "Solid White" }
+			map { raw "00000301ff0200ff00ff0000" value "Solid Red-Green" }
+			map { raw "03000301ff07ff0000ffff0000ff0000ffff0000ffff00ffffffff" value "Multicolor Chase" }
+			map { raw "09000101ff02ff000000ff00" value "Slow Red-Green Swap" }
+			map { raw "09000301ff02ff000000ff00" value "Fast Red-Green Swap" }
+			map { raw "11000301ff02ff000000ff00" value "Color cycling pulse" }
+			map { raw "0c000101ff06ff000000ff000000ffffff0000ffffff00ff" value "Multicolor Transition" }
+			map { raw "13000301ff070000ff00ffff00ff00ff00ffff0000ffffffffff00" value "Fast color cycle" }
+			map { raw "15000301ff01ff0000" value "Rotating Color Cycle" }
+			map { raw "09000301ff01ffffff" value "White-White Swap" }
+			map { raw "0c000101ff01ffffff" value "White-Off Swap" }
+		}
+	}
+}

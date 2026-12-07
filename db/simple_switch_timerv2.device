@@ -1,0 +1,79 @@
+# simple_switch_timerv2: seatuya-device(5)
+model simple_switch_timerv2 {
+	name "Simple switch with timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5837ba863091c03afc8243e50fb015009c907f1e8b4dcf9790a0d64a9aaa2368"
+	product eetmtcempdyxgpx5 {
+		manufacturer Nexxt
+		model "220v smartplug"
+	}
+	product eoyy79zjaco4j8c8 {
+		manufacturer Geeni
+		model "WW117 Smart Plug"
+	}
+	product "45gg9a0jfyzj1z1d" {
+		model "Mini smart switch"
+	}
+	product qlrnevw57ezct7ta {
+		model "Wall switch"
+	}
+	product flcvzjtnkhsreazp {
+		manufacturer GIRIER
+		model "USB adaptor"
+	}
+	product lbqau5negh2zizit {
+		manufacturer Kruidvat
+		model "Outdoor smartplug"
+	}
+	product uyvxoqhmac1dhvlm {
+		manufacturer "Moes House"
+	}
+	product a1yn4awusjnwmmvj {
+		model CB2S
+	}
+	product bnkpnv0werwabryt {
+		model "1CH WiFi USB Switch Module"
+	}
+	product vv0g9jsdtspogawu {
+		model "WiFi+BLE 1 Gang"
+	}
+	product xee3mwqjztrmyksl {
+		manufacturer GHome
+		model WP3-4
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		hidden unavailable
+		dp 38 string option {
+			optional
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+		dp 38 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 44 string value {
+			optional
+		}
+	}
+}

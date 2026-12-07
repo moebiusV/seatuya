@@ -1,0 +1,133 @@
+# rtitek_t5z_thermostat: seatuya-device(5)
+model rtitek_t5z_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9eef65cd4099d49aa419f1b17fe4c3cedfc9cfb5382b1ec2295a741672ef1f19"
+	product g9a3awaj {
+		manufacturer RTI-Tek
+		model T5Z
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw true constraint mode
+				condition { raw "auto" value "auto" }
+				condition { raw "manual" value "heat" }
+			}
+			map { raw false value "off" }
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 950
+			map { scale 10 step 5 }
+		}
+		dp 18 integer min_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 19 integer max_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 36 string hvac_action {
+			optional
+			map { raw "close" value "idle" }
+			map { raw "open" value "heating" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 9 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 109 integer value {
+			unit C
+			optional
+			range -99 99
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+		dp 105 string product_info {
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			optional
+			range 210 950
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 18 integer value {
+			unit C
+			optional
+			range 50 200
+			map { scale 10 step 10 }
+		}
+	}
+	entity select {
+		name "Working week"
+		category config
+		icon "mdi:calendar-clock"
+		dp 31 string option {
+			optional
+			map { raw "5_2" value "5 days" }
+			map { raw "6_1" value "6 days" }
+			map { raw "7" value "7 days" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 67 base64 value {
+			optional
+		}
+	}
+}

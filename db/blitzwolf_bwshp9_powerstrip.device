@@ -1,0 +1,39 @@
+# blitzwolf_bwshp9_powerstrip: seatuya-device(5)
+model blitzwolf_bwshp9_powerstrip {
+	name "USB+3 outlet powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c8ac41a4dcfe64f3cf73b21ab4a206db988e5cf361ed0e19e6f7245507f77afe"
+	product "4es44udrj48pqtlb" {
+		manufacturer BlitzWolf
+		model SHP-9
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		name USB
+		class switch
+		icon "mdi:usb"
+		dp 7 boolean switch
+	}
+	entity switch {
+		name "Switch all"
+		class switch
+		dp 101 boolean switch
+	}
+}

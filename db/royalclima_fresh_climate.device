@@ -1,0 +1,251 @@
+# royalclima_fresh_climate: seatuya-device(5)
+model royalclima_fresh_climate {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fcd583aca4f5c3e7b65fe29cf06d795c46950951dc056dec52df08813aabf797"
+	product mcnywzjlugvvvnjj {
+		manufacturer "Royal Clima"
+		model "Royal Fresh Full DC EU Inverter"
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 160 880
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "mute" value "quiet" }
+			map { raw "low" value "low" }
+			map { raw "mid_low" value "medlow" }
+			map { raw "mid" value "medium" }
+			map { raw "mid_high" value "medhigh" }
+			map { raw "high" value "high" }
+			map { raw "strong" value "strong" }
+		}
+		dp 110 bitfield flags
+		dp 113 string swing_mode {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { value "on" hidden }
+		}
+		dp 114 string swing_horizontal_mode {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { value "on" hidden }
+		}
+		dp 119 string electricity_management
+		dp 120 string gen_mode
+		dp 123 hex flags_2
+		dp 125 string air_quality {
+			optional
+		}
+		dp 128 string model_code
+		dp 129 string energy
+		dp 130 integer eco_temp
+		dp 132 boolean hot_cool
+		dp 133 string swing_action
+	}
+	entity sensor {
+		name Statistics
+		category diagnostic
+		hidden
+		dp 134 json sensor
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 102 string switch {
+			map { raw "off" value false }
+			map { raw "auto" value true }
+		}
+		dp 102 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "strong" value "high" }
+			map { value "auto" }
+		}
+	}
+	entity select {
+		name "Vertical swing"
+		category config
+		icon "mdi:arrow-up-down-bold"
+		dp 113 string option {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Full" }
+			map { raw "2" value "Upper" }
+			map { raw "3" value "Lower" }
+		}
+	}
+	entity select {
+		name "Vertical position"
+		category config
+		icon "mdi:unfold-more-horizontal"
+		dp 126 string option {
+			map { raw "0" value "Disabled" }
+			map { raw "1" value "Top" }
+			map { raw "2" value "Slightly up" }
+			map { raw "3" value "Middle" }
+			map { raw "4" value "Slightly down" }
+			map { raw "5" value "Bottom" }
+		}
+	}
+	entity select {
+		name "Horizontal swing"
+		category config
+		icon "mdi:arrow-left-right-bold"
+		dp 114 string option {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Full" }
+			map { raw "2" value "Left" }
+			map { raw "3" value "Center" }
+			map { raw "4" value "Right" }
+		}
+	}
+	entity select {
+		name "Horizontal position"
+		category config
+		icon "mdi:unfold-more-vertical"
+		dp 127 string option {
+			map { raw "0" value "Disabled" }
+			map { raw "1" value "Leftmost" }
+			map { raw "2" value "Slight Left" }
+			map { raw "3" value "Center" }
+			map { raw "4" value "Slight Right" }
+			map { raw "5" value "Rightmost" }
+		}
+	}
+	entity select {
+		name "Sleep mode"
+		category config
+		icon "mdi:weather-night"
+		dp 105 string option {
+			map { raw "off" value "Off" }
+			map { raw "normal" value "Standard" }
+			map { raw "old" value "Elderly" }
+			map { raw "child" value "Child" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 123 hex switch {
+			mask "0008"
+		}
+	}
+	entity switch {
+		name "Adaptive display brightness"
+		category config
+		icon "mdi:brightness-auto"
+		dp 123 hex switch {
+			mask "0080"
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 123 hex switch {
+			mask "0010"
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 123 hex switch {
+			mask "0020"
+		}
+	}
+	entity switch {
+		category config
+		translation evaporator_cleaning
+		dp 123 hex switch {
+			mask "0004"
+		}
+	}
+	entity switch {
+		name "Eco mode"
+		category config
+		icon "mdi:leaf"
+		dp 123 hex switch {
+			mask "0001"
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 123 hex switch {
+			mask "1000"
+		}
+	}
+	entity switch {
+		name Anti-mildew
+		category config
+		icon "mdi:water-off-outline"
+		dp 123 hex switch {
+			mask "0100"
+		}
+	}
+	entity switch {
+		name "Soft wind"
+		category config
+		icon "mdi:weather-windy"
+		dp 123 hex switch {
+			mask "8000"
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+	entity sensor {
+		class pm25
+		category diagnostic
+		dp 101 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Filter
+		class problem
+		category diagnostic
+		dp 131 boolean sensor
+	}
+	entity binary_sensor {
+		name "Fresh air filter"
+		class problem
+		category diagnostic
+		dp 103 boolean sensor
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 116 integer sensor {
+			unit W
+			class measurement
+			precision 1
+			map { scale 30 }
+		}
+	}
+}

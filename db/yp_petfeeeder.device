@@ -1,0 +1,65 @@
+# yp_petfeeeder: seatuya-device(5)
+model yp_petfeeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c6f0d195290b1a287a72a5c551957c2e3fcb9bcd881bba0fc818f73cfab85d1c"
+	product wfnmgiqqch80sg1w {
+		manufacturer YP
+		model PAF-40PCS-WBR3
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			range 1 40
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		icon "mdi:paw"
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		name "Feed report"
+		category diagnostic
+		icon "mdi:paw"
+		dp 15 integer sensor
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+		dp 14 bitfield description {
+			map { raw 1 value "pet_food_jammed" }
+			map { raw 2 value "pet_food_low" }
+			map { raw 4 value "pet_food_empty" }
+			map { raw 8 value "desiccant_exhausted" }
+			map { raw 16 value "battery_low" }
+		}
+	}
+}

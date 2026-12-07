@@ -1,0 +1,63 @@
+# cecotec_readywarm_8400: seatuya-device(5)
+model cecotec_readywarm_8400 {
+	name "Fan heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cd3d67d34b258373685082e235dedd7315634fe05442f9933252175078c5702d"
+	product var0f7dheclxpjuz {
+		manufacturer Cecotec
+		model "ReadyWarm 8400 Bladeless"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "off" value "fan_only" }
+				condition { raw "low" value "heat" hidden }
+				condition { raw "high" value "heat" hidden }
+				condition { raw "auto" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 15 40
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "off" value "none" }
+			map { raw "low" value "eco" }
+			map { raw "high" value "boost" }
+			map { raw "auto" value "comfort" }
+		}
+		dp 8 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "0h" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+}

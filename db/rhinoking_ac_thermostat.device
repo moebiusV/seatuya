@@ -1,0 +1,51 @@
+# rhinoking_ac_thermostat: seatuya-device(5)
+model rhinoking_ac_thermostat {
+	name "AC controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0c291234ad5be1c25eeaaf1248114dc563ab0f36083199757281ea7dbe3dd1d1"
+	product y6lcryonnh5klkmo {
+		manufacturer "Rhino King"
+		model "Smart Thermostat"
+	}
+	entity climate {
+		translation combo_floor
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "floor_heat" value "heat" }
+				condition { raw "heat_floorheat" value "heat" }
+				condition { raw "cold_floorcold" value "cool" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 2 string preset_mode {
+			map { raw "wind" value "fan_only" }
+			map { raw "cold" value "cool" }
+			map { raw "hot" value "heat" }
+			map { raw "floor_heat" value "floor_heat" }
+			map { raw "heat_floorheat" value "air_floor_heat" }
+			map { raw "cold_floorcold" value "air_floor_cool" }
+		}
+		dp 16 integer temperature {
+			range 150 400
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 28 string fan_mode {
+			map { raw "auto" value "Turbo" }
+			map { raw "1" value "AI dehumidification" }
+			map { raw "2" value "Very low" }
+			map { raw "3" value "Low" }
+			map { raw "4" value "Standard" }
+			map { raw "5" value "High" }
+		}
+		dp 34 integer current_humidity
+	}
+}

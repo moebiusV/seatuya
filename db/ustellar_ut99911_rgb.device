@@ -1,0 +1,102 @@
+# ustellar_ut99911_rgb: seatuya-device(5)
+model ustellar_ut99911_rgb {
+	name "Monitor light bar"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:66bd2b5a5561a8ae9d3d9e2094006ee53b867bfd5a90a9a21667f4579874a290"
+	product oqtk22eg6jxorl78 {
+		manufacturer Ustellar
+		model UT99911-RGB
+	}
+	entity light {
+		name "Front white LED"
+		icon "mdi:wall-sconce-flat-outline"
+		dp 101 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity light {
+		name "Rear RGB LED"
+		icon "mdi:wall-sconce-flat-variant-outline"
+		dp 20 boolean switch
+		dp 21 string app_mode
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 103 string rgb_order {
+			map { raw "1" value "RGB" }
+			map { raw "2" value "RBG" }
+			map { raw "3" value "GRB" }
+			map { raw "4" value "GBR" }
+			map { raw "5" value "BRG" }
+			map { raw "6" value "BGR" }
+		}
+	}
+	entity select {
+		name Music
+		category config
+		icon "mdi:playlist-music"
+		dp 102 string option {
+			optional
+			map { raw "119" value "Classic 25%" }
+			map { raw "132" value "Classic 50%" }
+			map { raw "14b" value "Classic 75%" }
+			map { raw "164" value "Classic 100%" }
+			map { raw "219" value "Soft 25%" }
+			map { raw "232" value "Soft 50%" }
+			map { raw "24b" value "Soft 75%" }
+			map { raw "264" value "Soft 100%" }
+			map { raw "319" value "Dynamic 25%" }
+			map { raw "332" value "Dynamic 50%" }
+			map { raw "34b" value "Dynamic 75%" }
+			map { raw "364" value "Dynamic 100%" }
+			map { raw "419" value "Disco 25%" }
+			map { raw "432" value "Disco 50%" }
+			map { raw "44b" value "Disco 75%" }
+			map { raw "464" value "Disco 100%" }
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		icon "mdi:playlist-edit"
+		dp 106 string option {
+			optional
+			map { raw "013264000003e803e8" value "Breath" }
+			map { raw "023264000003e803e8" value "Flash" }
+			map { raw "033264000003e803e8007803e803e800f003e803e8003b03e803e8013603e803e8010e03e803e8" value "Jump" }
+			map { raw "043264000003e803e8007803e803e800f003e803e8" value "Gradient" }
+			map { raw "053264" value "Symphony" }
+			map { raw "063264000003e803e8" value "Trail" }
+			map { raw "073264000003e803e8" value "Popular" }
+			map { raw "083264000003e803e8" value "Stacking" }
+			map { raw "0932640000000003e8" value "Adjoint" }
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 108 string option {
+			optional
+			map { raw "CJ_YD" value "reading" }
+			map { raw "CJ_QC" value "morning" }
+			map { raw "CJ_WA" value "night" }
+			map { raw "CJ_XK" value "twinkle" }
+			map { raw "CJ_JH" value "party" }
+			map { raw "CJ_YS" value "movie" }
+		}
+	}
+	entity number {
+		name "Strip points"
+		category config
+		dp 104 integer value {
+			range 10 42
+		}
+	}
+}

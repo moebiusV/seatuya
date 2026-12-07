@@ -1,0 +1,24 @@
+# simple_lightbulb: seatuya-device(5)
+model simple_lightbulb {
+	name "Simple dimmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:20795a6a4f529c96f10a9c7c25a097c54bc4a12498aa3ef52bfcf034dcca91b6"
+	product bSXSSFArVKtc4DyC {
+		manufacturer BlitzWolf
+		model "WF-DS01 wall dimmer"
+	}
+	product ue3zax30gexryaed {
+		manufacturer "Martin Jerry"
+		model US-STD-KN01
+	}
+	product p4ggwwivvdtrofzr {
+		manufacturer "Martin Jerry"
+		model US-SD-TC01
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 255
+		}
+	}
+}

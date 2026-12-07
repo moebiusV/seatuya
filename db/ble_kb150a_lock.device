@@ -1,0 +1,142 @@
+# ble_kb150a_lock: seatuya-device(5)
+model ble_kb150a_lock {
+	name "Keypad lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e831bd9ed394f73026faf2ff6bd8ee88a71a6612c8cf42e1cd1c783194376d56"
+	product "0binhnjg" {
+		manufacturer TenixLox
+		model "KB150A key safe"
+	}
+	entity lock {
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 14 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 16 integer unlock_key {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 47 boolean lock_state {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 55 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 61 base64 code_unlock {
+			optional
+			sensitive
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+	}
+	entity event {
+		name Alert
+		dp 21 string event {
+			optional
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "wrong_card" value "wrong_card" }
+			map { raw "tongue_bad" value "tongue_bad" }
+			map { raw "unclosed_time" value "unclosed_time" }
+			map { raw "tongue_not_out" value "tongue_not_out" }
+			map { raw "pry" value "pry" }
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+		}
+	}
+	entity select {
+		name "Lock volume"
+		category config
+		dp 31 string option {
+			map { raw "mute" value "Mute" }
+			map { raw "low" value "Low" }
+			map { raw "normal" value "Normal" }
+			map { raw "high" value "High" }
+		}
+	}
+	entity switch {
+		name "Auto lock"
+		category config
+		icon "mdi:lock-reset"
+		dp 33 boolean switch
+	}
+	entity number {
+		name "Auto lock delay"
+		class duration
+		category config
+		icon "mdi:lock-clock"
+		dp 36 integer value {
+			unit s
+			range 1 1800
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 76 boolean switch
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 28 string option {
+			optional
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "english" value "english" }
+		}
+	}
+	entity text {
+		name "New credential"
+		category config
+		hidden
+		icon "mdi:card-plus"
+		dp 1 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete credential"
+		category config
+		hidden
+		icon "mdi:card-minus"
+		dp 2 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify credential"
+		category config
+		hidden
+		icon "mdi:credit-card-edit"
+		dp 3 base64 value {
+			optional
+			sensitive
+		}
+	}
+}

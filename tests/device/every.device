@@ -1,0 +1,43 @@
+# every statement of seatuya-device(5), for make check
+model example_cooker {
+	name "Sous vide"
+	origin tuya-local "2026.11.2"
+	legacy sous_vide
+	product ljrmmds82n6kln4u { manufacturer Silvercrest  model "SSVSS 1200 A1" }
+	product abcdefgh12345678
+	entity climate {
+		translation-only on
+		dp 101 boolean hvac_mode { map { raw false value "off" } map { raw true value "heat" } }
+		dp 103 integer temperature {
+			unit C
+			range 0 960
+			map { scale 10 step 5 }
+		}
+		dp 9 base64 raw_data { optional hidden readonly no-persist sensitive force
+			mask "00FF"  mask-signed  little-endian  bytes 4  precision 1.5
+			field power 2 range 0 10000
+			field flags 1
+		}
+	}
+	entity switch {
+		name "Outlet 2"  class outlet  category config
+		translation outlet_x  placeholder x "2"
+		hidden unavailable  deprecated switch_outlet  mode slider  icon "mdi:power-socket"  icon-priority 3
+		dp 1 string mode {
+			map { raw ["auto" "heat" 3 -1.25e3 null] value "a \"b\"\x01" invalid hidden default
+				range -5 5  target-range 1 2  constraint hvac_mode_switch  available x  mirror y
+				redirect other  invert  icon "mdi:fire"  icon-priority 2
+				condition { raw true value 7 }
+				map { raw null value null }
+			}
+		}
+	}
+}
+
+amend example_cooker {
+	source "Inkbird community Q&A"
+	dp 107 fault_code {
+		source "seatuya 2026-12-03"
+		map { raw 2 value "E2 water-level probe" source "confirmed on hardware" }
+	}
+}

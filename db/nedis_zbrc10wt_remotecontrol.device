@@ -1,0 +1,66 @@
+# nedis_zbrc10wt_remotecontrol: seatuya-device(5)
+model nedis_zbrc10wt_remotecontrol {
+	name "Remote control"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9a9128e58cee935c257edc758f0bcc3e1327a5bd7fe238a4e34fabd08f3cf912"
+	product fsiepnrh {
+		manufacturer Nedis
+		model ZBRC10WT
+	}
+	entity event {
+		name "Button 0"
+		class button
+		dp 29 string event {
+			optional
+			map { raw null value null }
+			map { value "press_end" }
+		}
+		dp 29 string code {
+			optional
+		}
+	}
+	entity event {
+		name "Button 1"
+		class button
+		dp 27 string event {
+			optional
+			map { raw null value null }
+			map { value "press_end" }
+		}
+		dp 27 string code {
+			optional
+		}
+	}
+	entity event {
+		name "Button A"
+		class button
+		dp 28 string event {
+			optional
+			map { raw null value null }
+			map { value "press_end" }
+		}
+		dp 28 string code {
+			optional
+		}
+	}
+	entity event {
+		name "Button B"
+		class button
+		dp 26 string event {
+			optional
+			map { raw null value null }
+			map { value "press_end" }
+		}
+		dp 26 string code {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+}

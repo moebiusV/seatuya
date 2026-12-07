@@ -1,0 +1,84 @@
+# zigbee_dv7vcs_human_presence_sensor: seatuya-device(5)
+model zigbee_dv7vcs_human_presence_sensor {
+	name "Human presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4a1222b5a3d17c597d215dde2ef9799cb45ada8a6767ef9855cfe79cbf691a11"
+	product sxm7l9xa {
+		manufacturer Loginovo
+		model "mmWave human presence sensor"
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 105 string sensor {
+			map { raw "presence" value true }
+			map { raw "none" value false }
+		}
+	}
+	entity number {
+		name Sensitivity
+		category config
+		icon "mdi:motion-sensor"
+		dp 106 integer value {
+			range 1 10
+		}
+	}
+	entity number {
+		name "Minimum distance"
+		category config
+		icon "mdi:arrow-collapse-left"
+		dp 108 integer value {
+			unit m
+			range 0 950
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Maximum distance"
+		category config
+		icon "mdi:arrow-collapse-right"
+		dp 107 integer value {
+			unit m
+			range 0 950
+			map { scale 100 step 10 }
+		}
+	}
+	entity sensor {
+		class distance
+		dp 109 integer sensor {
+			unit m
+			class measurement
+			range 0 1000
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Detection delay"
+		class duration
+		category config
+		icon "mdi:timer-sand"
+		dp 111 integer value {
+			unit s
+			range 0 100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Fading time"
+		class duration
+		category config
+		icon "mdi:timer-sand-complete"
+		dp 110 integer value {
+			unit s
+			range 50 15000
+			map { scale 10 step 5 }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 104 integer sensor {
+			unit lx
+			class measurement
+			range 0 10000
+		}
+	}
+}

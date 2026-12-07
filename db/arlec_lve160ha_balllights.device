@@ -1,0 +1,56 @@
+# arlec_lve160ha_balllights: seatuya-device(5)
+model arlec_lve160ha_balllights {
+	name "Ball lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6cf872e820c42058f2bb6b4f1236f48fb8cb5885d78201bcf805de19043ca2fe"
+	entity light {
+		dp 1 boolean switch
+		dp 101 string effect {
+			map { raw "1" value "off" }
+			map { raw "2" value "Twinkle" }
+			map { raw "3" value "Multi-flash" }
+			map { raw "4" value "Slo-glo" }
+			map { raw "5" value "Auto color change" }
+			map { raw "6" value "Auto flash" }
+			map { raw "7" value "Combination" }
+		}
+		dp 107 integer brightness {
+			range 10 64
+		}
+	}
+	entity number {
+		name Speed
+		category config
+		icon "mdi:clock-fast"
+		dp 108 integer value {
+			range 10 50
+		}
+	}
+	entity text {
+		name "Mode 1 data"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mode 2 data"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Mode 4 data"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 111 base64 value {
+			optional
+		}
+	}
+}

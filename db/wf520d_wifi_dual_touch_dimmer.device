@@ -1,0 +1,40 @@
+# wf520d_wifi_dual_touch_dimmer: seatuya-device(5)
+model wf520d_wifi_dual_touch_dimmer {
+	name "Dual dimmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c848eb51d0fe74676aa07102d757c26616b538e46d47843f1f0ec6dd67bf58ff"
+	entity light {
+		name "Dimmer 1"
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+	}
+	entity light {
+		name "Dimmer 2"
+		dp 7 boolean switch
+		dp 8 integer brightness {
+			range 10 1000
+		}
+	}
+	entity number {
+		name "Minimum brightness 1"
+		category config
+		icon "mdi:lightbulb-on-50"
+		dp 3 integer value {
+			unit "%"
+			range 10 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Minimum brightness 2"
+		category config
+		icon "mdi:lightbulb-on-50"
+		dp 9 integer value {
+			unit "%"
+			range 10 1000
+			map { scale 10 }
+		}
+	}
+}

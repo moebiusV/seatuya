@@ -1,0 +1,126 @@
+# inkbird_ihc200_humiditycontroller: seatuya-device(5)
+model inkbird_ihc200_humiditycontroller {
+	name "Humidity controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9b7200a23c2479c1cf8bd556684a3b498cf4265a058936f93a9b24f41ba573e5"
+	product hsstqaa2hn73auhj {
+		manufacturer Inkbird
+		model IHC-200
+	}
+	entity humidifier {
+		dp 104 integer current_humidity {
+			map { scale 10 }
+		}
+		dp 106 integer humidity {
+			range 50 990
+			map { scale 10 }
+		}
+		dp 115 string action {
+			map { raw "0" value "idle" }
+			map { raw "1" value "drying" }
+			map { raw "2" value "idle" }
+			map { raw "3" value "humidifying" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity number {
+		name Calibration
+		category config
+		icon "mdi:format-vertical-align-center"
+		dp 102 integer value {
+			unit "%"
+			range -200 200
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Compressor delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 108 integer value {
+			unit min
+			range 0 10
+		}
+	}
+	entity number {
+		name "High humidity threshold"
+		category config
+		icon "mdi:format-vertical-align-bottom"
+		dp 109 integer value {
+			unit "%"
+			range 50 990
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Low humidity threshold"
+		category config
+		icon "mdi:format-vertical-align-bottom"
+		dp 110 integer value {
+			unit "%"
+			range 50 990
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "High humidity alarm"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 111 boolean sensor
+	}
+	entity binary_sensor {
+		name "Low humidity alarm"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 112 boolean sensor
+	}
+	entity binary_sensor {
+		name "Probe error"
+		class problem
+		category diagnostic
+		dp 113 boolean sensor
+	}
+	entity number {
+		name "Humidify when below by"
+		category config
+		icon "mdi:arrow-expand-up"
+		dp 117 integer value {
+			unit "%"
+			range 10 200
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Dehumidify when above by"
+		category config
+		icon "mdi:arrow-expand-down"
+		dp 118 integer value {
+			unit "%"
+			range 10 200
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		category diagnostic
+		dp 119 boolean sensor
+	}
+	entity button {
+		name "Alarm cancel"
+		category config
+		dp 119 boolean button {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+}

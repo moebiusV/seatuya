@@ -1,0 +1,156 @@
+# rgbw_lightbulbv2: seatuya-device(5)
+model rgbw_lightbulbv2 {
+	name "RGBW lightbulb"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:696cbad6145498212ddb35d66beac1e1e191a5000da849b3d3ab0434c969cb58"
+	legacy lscsmartconnect_gardenspotlights
+	product dik6z7of4nailf94
+	product jpbst6n8suqi3rcw {
+		manufacturer Feit
+		model "3 panel RGBW garage light"
+		model-id ADJ4000
+	}
+	product key8u54q9dtru5jw {
+		manufacturer "LSC Smart Connect"
+		model "Spots de jardin LED intelligents"
+	}
+	product tyozpji0sspiobny {
+		manufacturer Feit
+		model "ST2160 RGBW filament bulb"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			optional
+			map { raw null value "none" hidden }
+			map { raw "03323201000003e803e800000000323201007803e803e800000000" value "Victory Day" }
+			map { raw "013232020084000003e800000000323202000003e803e800000000323202012c03e803e800000000323202015e00fa03e800000000" value "Easter" }
+			map { raw "02323202001903e803e800000000323202012c03e803e800000000" value "Halloween" }
+			map { raw "03323201000003e803e800000000323201007803e803e800000000" value "Christmas" }
+			map { raw "043232010084000003e800000000323201000003e803e800000000323201001903e803e800000000323201007803e803e80000000032320100b403e803e80000000032320100f003e803e800000000323201012c03e803e800000000323201015e00fa03e800000000" value "party" }
+			map { raw "053232020078000003e800000000323202007803e8000a03e80000" value "relax" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		hidden unavailable
+		dp 34 boolean switch {
+			optional
+		}
+		dp 34 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name Rhythm
+		category config
+		hidden
+		icon "mdi:metronome"
+		dp 30 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Sleep
+		category config
+		hidden
+		icon "mdi:weather-night"
+		dp 31 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Wakeup
+		category config
+		hidden
+		icon "mdi:weather-sunset-up"
+		dp 32 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:power-settings"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name Remote
+		category config
+		hidden unavailable
+		dp 41 boolean switch {
+			optional
+		}
+		dp 41 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		name "Random schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 210 base64 value {
+			optional
+		}
+	}
+}

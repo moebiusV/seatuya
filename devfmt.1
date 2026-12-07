@@ -1,0 +1,61 @@
+.TH DEVFMT 1 2026-12-03 seatuya "User Commands"
+.SH NAME
+devfmt \- read seatuya's device files and write them in canonical form
+.SH SYNOPSIS
+.B tools/devfmt
+.RB [ \-w " | " \-k " | " \-c " | " \-s ]
+.I file ...
+.SH DESCRIPTION
+.B devfmt
+reads files of seatuya's device database
+(see
+.BR seatuya-device (5)),
+refuses any that does not follow the format, with the file, line and
+column, and prints them in their one canonical form: the statements in a
+fixed order, one tab for each level of blocks, a text written as a word
+when it is one and as a string otherwise, each thing written one way.
+Two files that say the same thing are the same bytes, so the files of
+.I db/
+diff cleanly.
+Comments are not kept; a fact's source belongs in a
+.B source
+statement.
+.SH OPTIONS
+.TP
+.B \-w
+Rewrite each file in its canonical form, by way of a temporary name and a
+rename; a file already canonical is not touched.
+A model's
+.B checksum
+is kept as it was, so a file edited by hand still shows that it was.
+.TP
+.B \-k
+Rewrite each file as
+.B \-w
+does, with each model's
+.B checksum
+made anew from the text: what an importer does when it writes a file.
+.TP
+.B \-c
+Write nothing; name each file that is not in canonical form, and exit 1 if
+there is one.
+.TP
+.B \-s
+For each model, say
+.B unchanged
+when its checksum is that of the file's text (the file is as an importer
+wrote it),
+.B edited
+when it is not, or
+.B no checksum
+when it has none.
+An import replaces only the files that are unchanged.
+.SH EXIT STATUS
+0 on success; 1 when a file cannot be read, does not parse, or (with
+.BR \-c )
+is not canonical; 2 for a usage error.
+.SH SEE ALSO
+.BR seatuya-device (5),
+.BR gencat (1)
+.SH AUTHORS
+David Walther

@@ -1,0 +1,61 @@
+# pni_gas_alarm: seatuya-device(5)
+model pni_gas_alarm {
+	name "Gas alarm"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:659b52026228c9446a76be54969704f138524e324686b12e5b515206c9840bd4"
+	product ryukfg7yx3zwh3f8 {
+		manufacturer PNI
+		model "Safe House Smart Gas 300"
+	}
+	entity binary_sensor {
+		class gas
+		category diagnostic
+		dp 2 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name Gas
+		class volatile_organic_compounds_parts
+		category diagnostic
+		dp 5 integer sensor {
+			unit ppm
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		dp 9 boolean button
+		dp 1 string result
+	}
+	entity binary_sensor {
+		name Preheat
+		class cold
+		category diagnostic
+		dp 10 boolean sensor
+	}
+	entity switch {
+		name Alarm
+		category config
+		dp 12 boolean switch
+	}
+	entity switch {
+		translation sound
+		dp 14 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+}

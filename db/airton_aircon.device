@@ -1,0 +1,143 @@
+# airton_aircon: seatuya-device(5)
+model airton_aircon {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:50cdc0b7de4c1c44ec417a592bc383f787c65a735e2353469da148f3993cebfe"
+	product keyquxnsj75xc8se {
+		manufacturer Airton
+		model "Reversible 2500W (409730)"
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint hvac_mode_switch
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "heat" value "heat" }
+				condition { raw "wet" value "dry" }
+				condition { raw "fan" value "fan_only" }
+			}
+		}
+		dp 4 string hvac_mode_switch {
+			hidden
+		}
+		dp 2 integer temperature {
+			unit C
+			range 160 310
+			map { scale 10 step 10 constraint hvac_mode_switch
+				condition { raw "fan" invalid }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 5 string fan_mode {
+			optional
+			map { raw "auto" value "auto" }
+			map { raw "mute" value "quiet" }
+			map { raw "low" value "low" }
+			map { raw "low_mid" value "medlow" }
+			map { raw "mid" value "medium" }
+			map { raw "mid_high" value "medhigh" }
+			map { raw "high" value "high" }
+			map { raw "turbo" value "strong" }
+		}
+		dp 8 boolean preset_mode {
+			map { raw false constraint preset_mode_sleep
+				condition { raw false value "none" }
+				condition { raw true value "sleep" }
+			}
+			map { raw true value "eco" constraint hvac_mode_switch
+				condition { raw ["auto" "heat" "wet" "fan"] invalid }
+			}
+		}
+		dp 109 boolean preset_mode_sleep {
+			hidden
+		}
+		dp 114 string active_mode {
+			optional
+		}
+		dp 101 integer use_number {
+			optional
+		}
+		dp 103 integer electricity {
+			optional
+		}
+		dp 104 integer electricity_number {
+			optional
+		}
+		dp 112 string unit_type {
+			optional
+		}
+		dp 106 string horizontal_swing {
+			optional
+		}
+		dp 107 string swing_mode {
+			map { raw "off" value "off" }
+			map { raw "15" value "Swing" }
+			map { raw "1" value "Position 1" }
+			map { raw "2" value "Position 2" }
+			map { raw "3" value "Position 3" }
+			map { raw "4" value "Position 4" }
+			map { raw "5" value "Position 5" }
+		}
+		dp 108 boolean swing3d {
+			optional
+		}
+		dp 111 boolean clean {
+			optional
+		}
+		dp 115 boolean heat8 {
+			optional
+		}
+		dp 21 string countdown {
+			optional
+		}
+		dp 22 integer countdown_left {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 13 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 110 boolean switch
+	}
+	entity switch {
+		name Anti-mould
+		category config
+		icon "mdi:water-off"
+		dp 9 boolean switch
+	}
+	entity switch {
+		name "Auxiliary heat"
+		category config
+		icon "mdi:fire"
+		dp 12 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 113 bitfield fault_code_2
+	}
+	entity sensor {
+		name "Total usage time"
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 102 integer sensor {
+			unit h
+		}
+	}
+}

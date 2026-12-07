@@ -1,0 +1,80 @@
+# digma_disenseg1_gassensor: seatuya-device(5)
+model digma_disenseg1_gassensor {
+	name "Gas leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:20302bd1e6eb8292139df10d2f6b74ddb264a2b07f1d0ee4707011ab2fbce2bb"
+	entity sensor {
+		name "Self-check result"
+		class enum
+		category diagnostic
+		dp 1 string sensor {
+			optional
+			map { raw null value "unchecked" }
+			map { raw "checking" value "checking" }
+			map { raw "check_success" value "success" }
+			map { raw "check_failure" value "failure" }
+			map { raw "others" value "other" }
+		}
+	}
+	entity binary_sensor {
+		class gas
+		dp 2 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Alarm duration"
+		class duration
+		category config
+		dp 3 integer value {
+			unit s
+			range 0 60
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds_parts
+		category diagnostic
+		dp 5 integer sensor {
+			unit ppm
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class cold
+		category diagnostic
+		dp 10 boolean sensor
+	}
+	entity button {
+		name Mute
+		category config
+		dp 14 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+		dp 45 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "fault" }
+			map { raw 2 value "serious_fault" }
+			map { raw 4 value "sensor_fault" }
+			map { raw 8 value "probe_fault" }
+			map { raw 16 value "power_fault" }
+		}
+	}
+}

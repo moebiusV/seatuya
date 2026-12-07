@@ -1,0 +1,69 @@
+# rheem_ehg_waterheater: seatuya-device(5)
+model rheem_ehg_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1eef4348ddfd4ca03614f80b5a438c56fd54b3b3c9ee841e82e4ad2d68979362"
+	product nkclmliibkaygjd9 {
+		manufacturer Rheem
+		model EHG
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "ECO_SMART" value "eco" }
+				condition { raw "STD" value "electric" }
+				condition { raw "TIMER" value "performance" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 30 75
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 101 string away_mode {
+			map { raw "CLOSE" value false }
+			map { raw "OPEN" value true }
+		}
+	}
+	entity binary_sensor {
+		class running
+		dp 5 string sensor {
+			map { raw "1" value false }
+			map { raw "2" value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 104 boolean unknown_104
+	}
+	entity number {
+		name "Start time"
+		class duration
+		category config
+		icon "mdi:clock-start"
+		dp 102 integer value {
+			unit h
+			range 0 23
+		}
+	}
+	entity number {
+		name "End time"
+		class duration
+		category config
+		icon "mdi:clock-end"
+		dp 103 integer value {
+			unit h
+			range 0 23
+		}
+	}
+}

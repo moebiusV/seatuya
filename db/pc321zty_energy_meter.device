@@ -1,0 +1,226 @@
+# pc321zty_energy_meter: seatuya-device(5)
+model pc321zty_energy_meter {
+	name "Power clamp meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:72ed619c183706421e39bfbaaa4001207bf154865e7065212d3100820352e487"
+	product nslr42tt {
+		model PC321-Z-TY
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 3 string monthly {
+			optional
+		}
+		dp 4 string daily {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 9 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Energy A"
+		category diagnostic
+		dp 101 integer sensor {
+			unit kWh
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		category diagnostic
+		dp 102 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Energy B"
+		category diagnostic
+		dp 111 integer sensor {
+			unit kWh
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		category diagnostic
+		dp 112 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Energy C"
+		category diagnostic
+		dp 121 integer sensor {
+			unit kWh
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Power factor C"
+		class power_factor
+		category diagnostic
+		dp 122 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 131 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 132 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 133 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 134 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 134 bitfield fault_code
+	}
+}

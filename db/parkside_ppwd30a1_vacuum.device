@@ -1,0 +1,135 @@
+# parkside_ppwd30a1_vacuum: seatuya-device(5)
+model parkside_ppwd30a1_vacuum {
+	name "Workshop vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f96e8b2288124dded030c53cc34c3d1a0816c1162bf75a890ccbec195dc94009"
+	entity vacuum {
+		icon "mdi:vacuum"
+		dp 4 string status {
+			optional
+		}
+		dp 3 string command {
+			optional
+			map { raw "smart" value "Auto" }
+			map { raw "manual" value "Manual" }
+		}
+		dp 26 bitfield error {
+			optional
+		}
+		dp 8 string fan_speed {
+			optional
+			map { raw "gentle" value "low" }
+			map { raw "normal" value "medium" }
+			map { raw "strong" value "high" }
+		}
+	}
+	entity binary_sensor {
+		class running
+		category diagnostic
+		dp 1 boolean sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Head attachment"
+		class enum
+		category diagnostic
+		dp 2 string sensor {
+			optional
+			map { raw "floor_brush" value "Floor brush" }
+			map { raw "mites_brush" value "Mite brush" }
+			map { raw "mop_brush" value "Mop" }
+			map { raw "brush_tip" value "Dusting brush" }
+			map { raw "crevice_tip" value "Crevice tool" }
+		}
+	}
+	entity binary_sensor {
+		name Sync
+		class connectivity
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "sync" value true }
+			map { raw "indie" value false }
+		}
+	}
+	entity number {
+		name Suction
+		category config
+		icon "mdi:pump"
+		dp 102 integer value {
+			unit "%"
+			range 70 100
+		}
+	}
+	entity switch {
+		name "Air flow alarm"
+		category config
+		icon "mdi:air-filter"
+		dp 103 boolean switch
+	}
+	entity sensor {
+		name Suction
+		class pressure
+		category diagnostic
+		dp 104 integer sensor {
+			unit kPa
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		name "Air flow"
+		class problem
+		category diagnostic
+		dp 105 boolean sensor
+	}
+	entity number {
+		name "Off delay"
+		class duration
+		category config
+		dp 106 integer value {
+			unit s
+			optional
+			range 5 30
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 107 boolean sensor
+	}
+	entity number {
+		name "Tool timer"
+		class duration
+		category diagnostic
+		icon "mdi:wrench-clock"
+		dp 108 integer value {
+			unit s
+			range 0 100
+		}
+	}
+	entity text {
+		name Tool
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 109 string value {
+			optional
+		}
+	}
+	entity switch {
+		name "Water alarm"
+		category config
+		dp 110 boolean switch
+	}
+	entity switch {
+		name Delay
+		category config
+		dp 111 boolean switch
+	}
+	entity switch {
+		name Sync
+		category config
+		dp 112 boolean switch
+	}
+}

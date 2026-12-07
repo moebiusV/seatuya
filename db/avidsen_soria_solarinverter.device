@@ -1,0 +1,149 @@
+# avidsen_soria_solarinverter: seatuya-device(5)
+model avidsen_soria_solarinverter {
+	name "Solar inverter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b2dccb717a98528e572fb208e448f900bfbdf1fe33a041eaae833438b1f35f33"
+	product "0kllybtbzftaee7y" {
+		manufacturer Avidsen
+		model "Soria Karst-400"
+	}
+	product "7bqwya0ydtz4q3ss" {
+		manufacturer "Kaideng Energy"
+		model WVC-1600
+	}
+	entity sensor {
+		class energy
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 15 string inverter_type
+		dp 16 string inverter_id
+		dp 17 string imei_imsi
+	}
+	entity switch {
+		name "Inverter switch"
+		category config
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Power adjustement"
+		class power_factor
+		category config
+		dp 105 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity button {
+		name "Reset energy"
+		class restart
+		category config
+		dp 104 string button {
+			optional
+			map { raw "1" value true }
+		}
+	}
+	entity sensor {
+		name "AC power"
+		class power
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Total power"
+		class power
+		category diagnostic
+		dp 10 integer sensor {
+			unit W
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "PV power"
+		class power
+		dp 102 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "PV DC voltage"
+		class voltage
+		dp 3 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF00000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "PV DC current"
+		class current
+		dp 3 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "PV DC power"
+		class power
+		dp 3 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "00000000FFFF"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "AC voltage"
+		class voltage
+		dp 7 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF0000000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "AC current"
+		class current
+		dp 7 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF0000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "AC active power"
+		class power
+		dp 7 base64 sensor {
+			unit W
+			class measurement
+			optional
+			mask "0000000000FFFFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 18 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+}

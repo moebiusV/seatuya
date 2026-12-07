@@ -1,0 +1,57 @@
+# brilliant_single_switch: seatuya-device(5)
+model brilliant_single_switch {
+	name "Wall switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8f5a76fe918da5cd5bf3f89a2f912d71436c2e14af3aae38e89ffc10e779d740"
+	product me0f991hyvz5uaew {
+		manufacturer "Briliiant Smart"
+		model "Glass 1-gang"
+	}
+	entity switch {
+		class switch
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 101 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 102 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

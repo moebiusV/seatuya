@@ -1,0 +1,44 @@
+# qs_c01_curtain: seatuya-device(5)
+model qs_c01_curtain {
+	name "Curtain module"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a59fd438c28dcb0815eb18eed6abfa2b4d70ebf579e7dab7967c5ac017574f81"
+	product ujrix5o9vgovrctb {
+		model QS-WIFI-C01
+	}
+	product ol1uhvza {
+		model QS-ZIGBEE-C01
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			unit "%"
+			range 0 100
+			map { step 10 }
+		}
+	}
+	entity select {
+		name "Motor reverse mode"
+		category config
+		icon "mdi:sign-direction"
+		dp 8 string option {
+			map { raw "forward" value "Forward" }
+			map { raw "back" value "Back" }
+		}
+	}
+	entity number {
+		name "Travel time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 10 integer value {
+			unit s
+			range 1 60
+		}
+	}
+}

@@ -1,0 +1,42 @@
+# poolex_jetlinepremiumfi_poolheatpump: seatuya-device(5)
+model poolex_jetlinepremiumfi_poolheatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8a04d9169f7233ca09716e976ad313ef36c6b1ce9a797b8d0484ab2a0784dbae"
+	product gnjlgcrctawnzk2v {
+		manufacturer Poolex
+		model "JetLine Premium FI"
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "hot" value "heat" }
+				condition { raw "eco" value "heat" hidden }
+				condition { raw "cold" value "cool" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 8 40
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "hot" value "quick_heat" }
+			map { raw "eco" value "quiet_heat" }
+			map { raw "cold" value "quiet_cool" }
+			map { raw "auto" value "auto" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+}

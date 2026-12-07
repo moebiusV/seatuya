@@ -1,0 +1,414 @@
+# atorch_s1wp: seatuya-device(5)
+model atorch_s1wp {
+	name "Energy monitoring plug with display"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5e4056336da28d794d851eca9f4af869400d356841955e9e2a8a399860fbfcfa"
+	product sqrf2g1amfutn4co {
+		manufacturer Atorch
+		model S1WP
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 9 integer value {
+			unit min
+			range 0 360000
+			map { scale 60 step 60 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Electricity price"
+		category config
+		icon "mdi:cash-multiple"
+		dp 101 integer value {
+			range 0 99999
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Total cost"
+		dp 102 integer sensor {
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Overvoltage value"
+		category config
+		icon "mdi:flash-triangle"
+		dp 104 integer value {
+			unit V
+			range 1 2750
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Overcurrent value"
+		category config
+		icon "mdi:flash-triangle"
+		dp 105 integer value {
+			unit A
+			range 1 2000
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Overpower value"
+		category config
+		icon "mdi:flash-triangle"
+		dp 106 integer value {
+			unit W
+			range 1 4500
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 107 string option {
+			map { raw "chinese" value "chinese" }
+			map { raw "english" value "english" }
+		}
+	}
+	entity number {
+		name "Screen brightness"
+		category config
+		icon "mdi:brightness-7"
+		dp 108 integer value {
+			range 1 9
+		}
+	}
+	entity number {
+		name "Standby brightness"
+		category config
+		icon "mdi:brightness-4"
+		dp 109 integer value {
+			range 1 9
+		}
+	}
+	entity number {
+		name "Standby time"
+		category config
+		icon "mdi:sun-clock"
+		dp 110 integer value {
+			unit s
+			range 3 99
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 111 boolean switch
+	}
+	entity select {
+		name "Switch mode"
+		category config
+		dp 112 string option {
+			map { raw "controlled" value "Controlled" }
+			map { raw "normally_open" value "Normally Open" }
+		}
+	}
+	entity button {
+		name "Reset data"
+		class restart
+		category config
+		dp 113 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset Wi-Fi"
+		class restart
+		category config
+		dp 114 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Screen rotate"
+		category config
+		icon "mdi:screen-rotation"
+		dp 116 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Standby screen"
+		category config
+		dp 117 string option {
+			map { raw "original" value "Original" }
+			map { raw "measurement" value "Measurement" }
+		}
+	}
+	entity select {
+		name Display
+		category config
+		dp 118 string option {
+			map { raw "wifi1" value "Safety protection" }
+			map { raw "safety_protection" value "Electricity price setting and bill" }
+			map { raw "outage_a" value "Smart power off (A)" }
+			map { raw "outage_b" value "Smart power off (B)" }
+			map { raw "timing_close" value "Timing off" }
+			map { raw "timing_open" value "Timing on" }
+			map { raw "loop_timing" value "Timing loop" }
+			map { raw "countdown" value "Timing Countdown" }
+		}
+	}
+	entity number {
+		name "(A) Power greater than"
+		category config
+		icon "mdi:flash-triangle"
+		dp 119 integer value {
+			unit W
+			range 1 999
+		}
+	}
+	entity number {
+		name "(A) Duration"
+		category config
+		icon "mdi:clock"
+		dp 120 integer value {
+			unit minutes
+			range 1 99
+		}
+	}
+	entity number {
+		name "(B) Power lower than"
+		category config
+		icon "mdi:flash-triangle"
+		dp 121 integer value {
+			unit W
+			range 1 999
+		}
+	}
+	entity number {
+		name "(B) Duration"
+		category config
+		icon "mdi:clock"
+		dp 122 integer value {
+			unit h
+			range 1 99
+		}
+	}
+	entity sensor {
+		name "Total electricity"
+		class energy
+		dp 123 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 124 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity number {
+		name "Timing off time"
+		class duration
+		category config
+		translation timer
+		mode slider
+		dp 125 integer value {
+			unit min
+			range 0 360000
+			map { scale 60 }
+		}
+	}
+	entity number {
+		name "Timing on time"
+		class duration
+		category config
+		translation timer
+		mode slider
+		dp 126 integer value {
+			unit min
+			range 60 359940
+			map { scale 60 }
+		}
+	}
+	entity number {
+		name "Timing loop on time"
+		class duration
+		category config
+		translation timer
+		mode slider
+		dp 127 integer value {
+			unit s
+			range 60 359940
+			map { scale 60 }
+		}
+	}
+	entity number {
+		name "Timing loop off time"
+		class duration
+		category config
+		translation timer
+		mode slider
+		dp 128 integer value {
+			unit s
+			range 60 359940
+			map { scale 60 }
+		}
+	}
+	entity number {
+		name "Timing countdown on time"
+		class duration
+		category config
+		translation timer
+		mode slider
+		dp 129 integer value {
+			unit s
+			range 60 359940
+			map { scale 60 }
+		}
+	}
+	entity number {
+		name "Timing countdown off time"
+		class duration
+		category config
+		translation timer
+		mode slider
+		dp 130 integer value {
+			unit s
+			range 60 359940
+			map { scale 60 }
+		}
+	}
+	entity select {
+		name "Switch state"
+		category config
+		dp 131 string option {
+			map { raw "open" value "On" }
+			map { raw "close" value "Off" }
+			map { raw "auto" value "Auto" }
+		}
+	}
+	entity sensor {
+		name Warning
+		class enum
+		category diagnostic
+		icon "mdi:eye-circle-outline"
+		dp 132 string sensor {
+			map { raw "off" value "Off" }
+			map { raw "ovp" value "Overvoltage protection" }
+			map { raw "ocp" value "Overcurrent protection" }
+			map { raw "opp" value "Overpower protection" }
+			map { raw "outage_a" value "Smart power off (A)" }
+			map { raw "outage_b" value "Smart power off (B)" }
+			map { raw "timing_open" value "Timing on" }
+			map { raw "timing_close" value "Timing off" }
+			map { raw "loop_timing" value "Timing loop" }
+			map { raw "countdown" value "Countdown" }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 133 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 134 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "CPU temperature"
+		class temperature
+		category diagnostic
+		dp 135 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		name "Energy tariff"
+		category config
+		dp 136 string option {
+			map { raw "single_rate" value "Single rate" }
+			map { raw "stair" value "Stair" }
+			map { raw "peak_valley_stair" value "Peak-valley" }
+		}
+	}
+	entity number {
+		name "Overvoltage recovery delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 137 integer value {
+			unit min
+			range 0 99
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 138 string option {
+			map { raw "open" value "on" }
+			map { raw "colse" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity number {
+		name "Update interval"
+		category config
+		icon "mdi:update"
+		dp 139 integer value {
+			unit s
+			optional
+			range 1 90
+		}
+	}
+}

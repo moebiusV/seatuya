@@ -1,0 +1,56 @@
+# brilliant_outdoor_pirswitch: seatuya-device(5)
+model brilliant_outdoor_pirswitch {
+	name "PIR switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ab56211ac901b7d24288a1a1ed16607c88ed3d51f1e024ef4b83249412ada24e"
+	product kwkq8icRxCrxXEAC {
+		manufacturer "Brilliant Smart"
+		model "PIR outdoor sensor"
+	}
+	entity light {
+		icon "mdi:light-flood-down"
+		dp 107 boolean switch
+	}
+	entity number {
+		name "Daylight threshold"
+		class illuminance
+		category config
+		icon "mdi:theme-light-dark"
+		dp 102 integer value {
+			unit lx
+			range 0 2000
+		}
+	}
+	entity number {
+		class duration
+		category config
+		dp 103 integer value {
+			unit s
+			range 10 600
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 104 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "on" }
+			map { raw "2" value "flash" }
+		}
+	}
+	entity select {
+		name Sensitivity
+		category config
+		icon "mdi:motion-sensor"
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity binary_sensor {
+		class motion
+		category diagnostic
+		dp 108 boolean sensor
+	}
+}

@@ -1,0 +1,82 @@
+# pinguino_portable_airconditioner: seatuya-device(5)
+model pinguino_portable_airconditioner {
+	name "Portable air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d652ec62942a73e1494189caf4d24fdc978951619b9b5a6a7642484e0dfbfb5e"
+	product anR7aeh1YPTKAz5a {
+		manufacturer "De'Longhi"
+		model Pinguino
+		model-id "PACEL140LRFK 3ALBK"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { value "off" }
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw null value "off" }
+				condition { raw "1" value "dry" }
+				condition { raw "2" value "cool" }
+				condition { raw "3" value "fan_only" }
+				condition { raw "4" value "auto" }
+			}
+		}
+		dp 5 string mode
+		dp 6 integer temperature {
+			range 18 32
+			map { constraint temperature_unit
+				condition { raw true range 64 90 }
+			}
+		}
+		dp 8 string fan_mode {
+			map { value "auto" }
+			map { raw "0" value "auto" }
+			map { raw "1" value "auto" constraint mode
+				condition { raw "2" value "low" }
+				condition { raw "3" value "low" }
+			}
+			map { raw "2" value "auto" constraint mode
+				condition { raw "2" value "medium" }
+				condition { raw "3" value "medium" }
+			}
+			map { raw "3" value "auto" constraint mode
+				condition { raw "2" value "high" }
+				condition { raw "3" value "high" }
+			}
+		}
+		dp 16 boolean swing_mode {
+			map { value "off" }
+			map { raw false value "off" }
+			map { raw true value "vertical" }
+		}
+		dp 21 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 21 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class enum
+		dp 20 string sensor {
+			map { raw "0" value "off" }
+			map { raw "1" value "blue" }
+			map { raw "2" value "green" }
+			map { raw "3" value "orange" }
+		}
+	}
+}

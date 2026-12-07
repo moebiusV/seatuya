@@ -1,0 +1,97 @@
+# inkbird_bbq4t_thermometer: seatuya-device(5)
+model inkbird_bbq4t_thermometer {
+	name "BBQ thermometer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:be775ad9b5ffc00702c3f515ff435dbde7390a0e7574ad9d0ec46dc430f3b181"
+	product x6oarivkdgru1upf {
+		manufacturer Inkbird
+		model iBBQ-4T
+	}
+	entity sensor {
+		name "Temperature probe 1"
+		class temperature
+		dp 107 integer sensor {
+			unit F
+			class measurement
+			map { scale 100 }
+		}
+		dp 111 integer unknown_111
+	}
+	entity sensor {
+		name "Temperature probe 2"
+		class temperature
+		dp 108 integer sensor {
+			unit F
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 3"
+		class temperature
+		dp 109 integer sensor {
+			unit F
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 4"
+		class temperature
+		dp 110 integer sensor {
+			unit F
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 1 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 101 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		name "Screen timeout"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 102 integer value {
+			unit s
+			range 0 3600
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		dp 104 boolean switch
+	}
+}

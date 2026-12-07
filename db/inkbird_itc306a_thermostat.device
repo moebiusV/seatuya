@@ -1,0 +1,174 @@
+# inkbird_itc306a_thermostat: seatuya-device(5)
+model inkbird_itc306a_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:06112e64509c101c221721832492ae22bd33f3b2b128a5a6afda218c971465a0"
+	legacy inkbird_thermostat
+	product wynvjn0ztufzrd0p {
+		manufacturer Inkbird
+		model "ITC-306A V3.0"
+	}
+	product ziqtatr15jcbblem {
+		manufacturer Inkbird
+		model "ITC-306A V4"
+	}
+	entity climate {
+		translation-only thermo_switch
+		dp 101 string temperature_unit
+		dp 103 string hvac_mode {
+			map { raw "on" value "heat" }
+			map { raw "pause" value "fan_only" }
+			map { raw "off" value "off" icon "mdi:thermometer-off" icon-priority 4 }
+		}
+		dp 104 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "F" redirect current_temperature_f }
+			}
+		}
+		dp 106 integer target_temp_low {
+			range 0 450
+			map { scale 10 constraint temperature_unit
+				condition { raw "F" range 320 1130 }
+			}
+		}
+		dp 111 boolean high_temp_alarm {
+			hidden
+			map { raw true icon "mdi:thermometer-alert" icon-priority 1 }
+		}
+		dp 112 boolean low_temp_alarm {
+			hidden
+			map { raw true icon "mdi:snowflake-alert" icon-priority 2 }
+		}
+		dp 113 boolean temperature_difference_alarm {
+			hidden
+			map { raw true icon "mdi:thermometer-alert" icon-priority 3 }
+		}
+		dp 114 integer target_temp_high {
+			range 0 450
+			map { scale 10 constraint temperature_unit
+				condition { raw "F" range 320 1130 }
+			}
+		}
+		dp 115 boolean hvac_action {
+			map { raw true value "heating" icon "mdi:thermometer" icon-priority 6 }
+			map { raw false value "idle" icon "mdi:thermometer-off" icon-priority 5 }
+		}
+		dp 116 integer current_temperature_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 120 boolean heat_time_alarm {
+			hidden
+			map { raw true icon "mdi:clock-alert" icon-priority 4 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 102 integer value {
+			range -99 99
+			map { scale 10 constraint unit
+				condition { raw "F" range -150 150 }
+			}
+		}
+		dp 101 string unit
+	}
+	entity number {
+		name "Continuous heat hours"
+		category config
+		icon "mdi:clock"
+		dp 108 integer value {
+			unit h
+			range 0 96
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 109 integer value {
+			range -400 1000
+			map { scale 10 constraint unit
+				condition { raw "F" range -400 2120 }
+			}
+		}
+		dp 101 string unit {
+			hidden
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 110 integer value {
+			range -400 1000
+			map { scale 10 constraint unit
+				condition { raw "F" range -400 2120 }
+			}
+		}
+		dp 101 string unit {
+			hidden
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		name "High temperature"
+		class heat
+		category diagnostic
+		dp 111 boolean sensor
+	}
+	entity binary_sensor {
+		name "Low temperature"
+		class cold
+		category diagnostic
+		dp 112 boolean sensor
+	}
+	entity binary_sensor {
+		name "Continuous heat"
+		class problem
+		category diagnostic
+		dp 120 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity binary_sensor {
+		name Unbalanced
+		class problem
+		category diagnostic
+		icon "mdi:scale-unbalanced"
+		dp 113 boolean sensor
+	}
+	entity binary_sensor {
+		name "Probe 1 fault"
+		class problem
+		category diagnostic
+		dp 117 boolean sensor
+	}
+	entity binary_sensor {
+		name "Probe 2 fault"
+		class problem
+		category diagnostic
+		dp 118 boolean sensor
+	}
+	entity binary_sensor {
+		name "Heating fault"
+		class problem
+		category diagnostic
+		dp 119 boolean sensor
+	}
+}

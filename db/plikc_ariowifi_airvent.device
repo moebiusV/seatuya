@@ -1,0 +1,157 @@
+# plikc_ariowifi_airvent: seatuya-device(5)
+model plikc_ariowifi_airvent {
+	name "Air vent"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ccdc6241c70acae3f1e94b7e006dceac87ff880ff58cdbe66c705e72fe7383df"
+	product lc29ihcc61xcyhyj {
+		manufacturer Plikc
+		model "Ario Wifi"
+		model-id PLKARW100
+	}
+	entity switch {
+		icon "mdi:power"
+		dp 1 boolean switch
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean available
+		dp 104 boolean switch
+		dp 101 integer current_humidity
+		dp 102 integer humidity {
+			range 22 99
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 24 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity switch {
+		category config
+		translation timer
+		dp 103 boolean switch
+	}
+	entity switch {
+		name "Schedule mode"
+		category config
+		dp 105 boolean switch
+	}
+	entity switch {
+		name "Manual mode"
+		category config
+		dp 106 boolean switch
+	}
+	entity binary_sensor {
+		name Fan
+		class running
+		category diagnostic
+		icon "mdi:fan"
+		dp 107 boolean sensor
+	}
+	entity binary_sensor {
+		name "LED status"
+		category diagnostic
+		icon "mdi:lightbulb"
+		dp 108 boolean sensor
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 113 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "using_on" value "state" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 109 integer value {
+			unit min
+			range 1 30
+		}
+	}
+	entity select {
+		name "Schedule type"
+		category config
+		dp 114 string option {
+			map { raw "day_7" value "Daily" }
+			map { raw "day_52" value "Working week" }
+			map { raw "hour_24" value "Day" }
+		}
+	}
+	entity number {
+		name "Humidity calibration"
+		class humidity
+		category config
+		dp 115 integer value {
+			unit "%"
+			optional
+			range -10 10
+		}
+	}
+	entity number {
+		name Swing
+		dp 117 integer value {
+			optional
+			range 1 5
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+	}
+	entity text {
+		name "Daily schedule"
+		category config
+		hidden
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Working week schedule"
+		category config
+		hidden
+		dp 111 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Day schedule"
+		category config
+		hidden
+		dp 112 base64 value {
+			optional
+		}
+	}
+}

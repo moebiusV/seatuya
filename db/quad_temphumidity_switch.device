@@ -1,0 +1,271 @@
+# quad_temphumidity_switch: seatuya-device(5)
+model quad_temphumidity_switch {
+	name "Quad climate switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c4e6fd0b4126ad3b028692e3fe7aec920f56e019ac1d8de3b85a8a6efe11bf29"
+	product gc4b1mdw7kebtuyz {
+		model "4-TH"
+	}
+	entity switch {
+		name Main
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 3 boolean switch
+	}
+	entity select {
+		category config
+		translation mode
+		dp 4 string option {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity climate {
+		translation thermostat
+		dp 6 integer current_temperature {
+			unit C
+			map { scale 10 }
+		}
+		dp 7 integer target_temp_high {
+			range -500 1100
+			map { scale 10 }
+		}
+		dp 10 integer target_temp_low {
+			range -500 1100
+			map { scale 10 }
+		}
+		dp 20 integer current_humidity {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 16 integer value {
+			unit s
+			range 0 43200
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 18 integer value {
+			unit C
+			range -90 90
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code {
+			optional
+		}
+		dp 19 bitfield description {
+			optional
+			map { raw 0 value null }
+			map { raw 1 value "cooling_fault" }
+			map { raw 2 value "heating_fault" }
+			map { raw 4 value "temperature_difference_fault" }
+		}
+	}
+	entity number {
+		name "Maximum humidity"
+		class humidity
+		dp 21 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Minimum humidity"
+		class humidity
+		dp 22 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity text {
+		name "Switch 1 config"
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 101 string value
+	}
+	entity text {
+		name "Switch 2 config"
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 102 string value
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 104 integer value {
+			unit s
+			range 0 42300
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 105 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		name "Sensor type"
+		category config
+		icon "mdi:thermometer-water"
+		dp 106 string option {
+			map { raw "none" value "None" }
+			map { raw "tpm" value "Temperature" }
+			map { raw "mix" value "Temperature + humidity" }
+			map { raw "soil" value "Soil moisture" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 107 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		dp 108 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 109 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 110 integer value {
+			unit s
+			range 0 43200
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 111 integer value {
+			unit s
+			range 0 43200
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 112 boolean lock
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 113 string value
+	}
+	entity text {
+		name "Switch 3 config"
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 117 string value
+	}
+	entity text {
+		name "Switch 4 config"
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 118 string value
+	}
+	entity number {
+		name "Humidity calibration"
+		class humidity
+		category config
+		dp 119 integer value {
+			unit "%"
+			range -10 10
+		}
+	}
+	entity number {
+		name "Temperature sensitivity"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 120 integer value {
+			unit C
+			range 1 10
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity sensitivity"
+		class humidity
+		category config
+		dp 121 integer value {
+			unit "%"
+			range 1 10
+		}
+	}
+	entity event {
+		name "Temperature alarm"
+		dp 122 string event {
+			optional
+			map { raw "0" value "low_temperature" }
+			map { raw "1" value "high_temperature" }
+		}
+		dp 103 bitfield switches {
+			optional
+		}
+	}
+	entity event {
+		name "Humidity alarm"
+		dp 123 string event {
+			optional
+			map { raw "0" value "low_humidity" }
+			map { raw "1" value "high_humidity" }
+		}
+		dp 103 bitfield switches {
+			optional
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		dp 124 boolean switch
+	}
+}

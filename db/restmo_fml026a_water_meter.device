@@ -1,0 +1,34 @@
+# restmo_fml026a_water_meter: seatuya-device(5)
+model restmo_fml026a_water_meter {
+	name "Water meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:63844da16d0dd41642d52bee8fb8c7d25eae4abe30be731d707d4b5838026c81"
+	product mqqna0px {
+		manufacturer Restmo
+		model FML026A
+	}
+	entity sensor {
+		class water
+		dp 107 integer sensor {
+			unit L
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class volume_flow_rate
+		dp 5 integer sensor {
+			unit "L/min"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 4 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+}

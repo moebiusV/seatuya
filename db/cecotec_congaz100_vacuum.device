@@ -1,0 +1,497 @@
+# cecotec_congaz100_vacuum: seatuya-device(5)
+model cecotec_congaz100_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4e0344bab6ea494dcb02f6763b0928d6cefac0dd555f042c2967791766386156"
+	product "6dvasvngkial2aeb" {
+		manufacturer Cecotec
+		model "Conga Z100"
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 2 boolean activate {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 4 string command {
+			map { raw "smart" value "Smart" }
+			map { raw "goto_charge" value "return_to_base" }
+			map { raw "zone" value "Zone" }
+			map { raw "pose" value "Go to position" }
+			map { raw "select_room" value "Select room" }
+			map { raw "manual" value "Manual" }
+			map { raw "quick_mapping" value "Quick mapping" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "relocate" value "Going to location" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "charging" value "charging" }
+			map { raw "relocate_pause" value "paused" }
+			map { raw "pause" value "paused" }
+			map { raw "sleep" value "sleep" }
+			map { raw "recharge" value "returning" }
+			map { raw "charge_done" value "docked" }
+			map { raw "recharge_pause" value "docked" }
+			map { raw "manual_control" value "manual control" }
+			map { raw "lowbattery_recharge" value "returning" }
+			map { raw "dust_collection" value "emptying" }
+			map { raw "wash_mop" value "washing mop" }
+			map { raw "wash_mop_pause" value "paused" }
+			map { raw "wet_mop" value "mopping" }
+			map { raw "wet_mop_pause" value "paused" }
+			map { raw "rewash" value "mopping" }
+			map { raw "return_dust_collecting" value "returning" }
+		}
+		dp 9 string fan_speed {
+			map { raw "closed" value "off" }
+			map { raw "gentle" value "gentle" }
+			map { raw "normal" value "normal" }
+			map { raw "strong" value "strong" }
+			map { raw "max" value "maximum" }
+			map { raw "ultra" value "ultra" }
+		}
+		dp 26 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+			map { raw "exit" value "exit" }
+		}
+		dp 27 boolean locate {
+			optional
+		}
+		dp 101 string device_status {
+			optional
+		}
+		dp 102 string dock_status
+		dp 103 string sub_status {
+			optional
+		}
+	}
+	entity switch {
+		name Charge
+		category config
+		dp 3 boolean switch
+	}
+	entity switch {
+		name "Customize mode"
+		category config
+		dp 6 boolean switch
+	}
+	entity select {
+		category config
+		translation cleaning_mode
+		dp 7 string option {
+			map { raw "only_sweep" value "sweep" }
+			map { raw "only_mop" value "mop" }
+			map { raw "both_work" value "sweep_and_mop" }
+			map { raw "clean_before_mop" value "sweep_before_mopping" }
+		}
+		dp 11 string available {
+			optional
+			map { raw "installed" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Number of cleans"
+		category config
+		icon "mdi:robot-vacuum"
+		dp 8 integer value {
+			unit times
+			range 1 2
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 10 string option {
+			map { raw "closed" value "off" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 11 string available {
+			optional
+			map { raw "installed" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Carpet mode"
+		category config
+		icon "mdi:rug"
+		dp 13 string option {
+			map { raw "adaptive" value "Adaptive" }
+			map { raw "evade" value "Avoid" }
+			map { raw "ignore" value "Ignore" }
+			map { raw "cross" value "Cross" }
+		}
+	}
+	entity switch {
+		name "Auto boost"
+		category config
+		dp 14 boolean switch
+	}
+	entity switch {
+		name "Break clean"
+		category config
+		dp 15 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		dp 16 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		class area
+		category diagnostic
+		dp 17 integer sensor {
+			unit m2
+			optional
+		}
+	}
+	entity event {
+		category diagnostic
+		translation notification
+		hidden
+		dp 18 integer event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 18 integer code {
+			optional
+		}
+	}
+	entity number {
+		name "Edge brush life"
+		class duration
+		category config
+		dp 19 integer value {
+			unit min
+			range 0 9000
+		}
+	}
+	entity number {
+		name "Roll brush life"
+		class duration
+		category config
+		dp 20 integer value {
+			unit min
+			range 0 18000
+		}
+	}
+	entity number {
+		name "Mop life"
+		class duration
+		category config
+		dp 21 integer value {
+			unit min
+			range 0 9000
+		}
+	}
+	entity sensor {
+		class battery
+		dp 23 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 24 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 25 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 28 base64 sensor {
+			optional
+			no-persist
+			map { raw null value true constraint error_code
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+		dp 28 base64 fault_code {
+			optional
+			no-persist
+		}
+		dp 139 base64 error_code {
+			optional
+			no-persist
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 29 boolean switch
+	}
+	entity button {
+		name "Collect dust"
+		category config
+		icon "mdi:trash-can"
+		dp 30 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Auto dust collection"
+		category config
+		icon "mdi:trash-can"
+		dp 31 boolean switch
+	}
+	entity select {
+		name "Dust collection frequency"
+		category config
+		icon "mdi:trash-can"
+		dp 32 string option {
+			map { raw "never" value "Manual only" }
+			map { raw "once" value "Every clean" }
+			map { raw "three" value "Every 3 cleans" }
+			map { raw "five" value "Every 5 cleans" }
+		}
+	}
+	entity button {
+		name Wash
+		category config
+		dp 33 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Wash mode"
+		category config
+		dp 36 string option {
+			map { raw "quick" value "quick" }
+			map { raw "normal" value "normal" }
+			map { raw "deep" value "deep" }
+		}
+	}
+	entity button {
+		name "Air dry"
+		category config
+		dp 37 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Auto air dry"
+		category config
+		dp 38 boolean switch
+	}
+	entity select {
+		name "Air dry mode"
+		category config
+		dp 39 string option {
+			map { raw "quick_airing" value "quick" }
+			map { raw "normal_airing" value "normal" }
+		}
+	}
+	entity select {
+		name "Mop type"
+		category config
+		dp 104 string option {
+			optional
+			map { raw "NORMAL" value "Single sided" }
+			map { raw "DOUBLE_SIDE" value "Double sided" }
+		}
+		dp 11 string available {
+			optional
+			map { raw "installed" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Dock dust bag life"
+		category config
+		hidden
+		icon "mdi:trash-can"
+		dp 105 integer value {
+			range 0 99999
+		}
+	}
+	entity select {
+		name "Cleaning level"
+		category config
+		icon "mdi:robot-vacuum"
+		dp 106 string option {
+			map { raw "quick" value "quick" }
+			map { raw "standard" value "standard" }
+			map { raw "deep" value "deep_clean" }
+		}
+	}
+	entity number {
+		name "Dock life"
+		category config
+		hidden
+		dp 109 integer value {
+			range 0 999999
+		}
+	}
+	entity number {
+		name "Robot dustbin life"
+		category config
+		hidden
+		dp 110 integer value {
+			range 0 999999
+		}
+	}
+	entity number {
+		name "Robot sensor life"
+		category config
+		hidden
+		dp 111 integer value {
+			range 0 999999
+		}
+	}
+	entity text {
+		name "Cleaning schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 123 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Do not disturb schedule"
+		category config
+		hidden
+		dp 124 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name "Update status"
+		category config
+		dp 126 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 129 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Carpet first"
+		category config
+		dp 134 boolean switch
+	}
+	entity switch {
+		name "Carpet secondary cleaning"
+		category config
+		dp 135 boolean switch
+	}
+	entity switch {
+		name Mapping
+		category config
+		dp 136 boolean switch
+		dp 107 base64 map_uuid {
+			optional
+		}
+	}
+	entity button {
+		name "Delete map 1"
+		category config
+		hidden
+		dp 108 integer button {
+			optional
+			map { raw 1 value true }
+		}
+	}
+	entity button {
+		name "Delete map 2"
+		category config
+		hidden
+		dp 108 integer button {
+			optional
+			map { raw 2 value true }
+		}
+	}
+	entity button {
+		name "Delete map 3"
+		category config
+		hidden
+		dp 108 integer button {
+			optional
+			map { raw 3 value true }
+		}
+	}
+	entity button {
+		name "Delete map 4"
+		category config
+		hidden
+		dp 108 integer button {
+			optional
+			map { raw 4 value true }
+		}
+	}
+	entity switch {
+		name Rewash
+		category config
+		dp 137 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Docked
+		class presence
+		category diagnostic
+		dp 138 boolean sensor
+	}
+	entity button {
+		name "Reboot robot"
+		class restart
+		category config
+		dp 143 string button {
+			optional
+			map { raw "robot" value true }
+		}
+	}
+	entity button {
+		name "Reboot dock"
+		class restart
+		category config
+		dp 143 string button {
+			optional
+			map { raw "station" value true }
+		}
+	}
+	entity button {
+		name "Manual clean"
+		category config
+		dp 144 boolean button {
+			optional
+		}
+		dp 145 string status {
+			optional
+		}
+	}
+	entity text {
+		name "Advanced command"
+		category config
+		hidden
+		dp 199 base64 value {
+			optional
+		}
+	}
+}

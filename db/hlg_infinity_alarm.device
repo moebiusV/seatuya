@@ -1,0 +1,198 @@
+# hlg_infinity_alarm: seatuya-device(5)
+model hlg_infinity_alarm {
+	name "Alarm control"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d993ae16fdf2cf58f0bf35a94731c896f0750ddb2b84f1db0aab843df2a0cba7"
+	product f4gbbzyp0e6asfnt {
+		manufacturer HLG
+		model Infinity
+	}
+	entity sensor {
+		icon "mdi:clipboard-text-clock"
+		dp 33 string sensor
+	}
+	entity sensor {
+		name "Sector 1"
+		class enum
+		category diagnostic
+		icon "mdi:numeric-1-circle"
+		dp 101 string sensor {
+			map { raw "Armado" value "Armed" }
+			map { raw "Desarmado" value "Disarmed" }
+			map { raw "Memoria" value "Memory" }
+			map { raw "Disparado" value "Triggered" }
+		}
+		dp 120 string sector_name
+	}
+	entity sensor {
+		name "Sector 2"
+		class enum
+		category diagnostic
+		icon "mdi:numeric-2-circle"
+		dp 102 string sensor {
+			map { raw "Armado" value "Armed" }
+			map { raw "Desarmado" value "Disarmed" }
+			map { raw "Memoria" value "Memory" }
+			map { raw "Disparado" value "Triggered" }
+		}
+		dp 121 string sector_name
+	}
+	entity sensor {
+		name "Sector 3"
+		class enum
+		category diagnostic
+		icon "mdi:numeric-3-circle"
+		dp 103 string sensor {
+			map { raw "Armado" value "Armed" }
+			map { raw "Desarmado" value "Disarmed" }
+			map { raw "Memoria" value "Memory" }
+			map { raw "Disparado" value "Triggered" }
+		}
+		dp 122 string sector_name
+	}
+	entity sensor {
+		name "Sector 4"
+		class enum
+		category diagnostic
+		icon "mdi:numeric-4-circle"
+		dp 104 string sensor {
+			map { raw "Armado" value "Armed" }
+			map { raw "Desarmado" value "Disarmed" }
+			map { raw "Memoria" value "Memory" }
+			map { raw "Disparado" value "Triggered" }
+		}
+		dp 123 string sector_name
+	}
+	entity select {
+		name "Sector selection"
+		category config
+		icon "mdi:power-cycle"
+		dp 105 string option {
+			optional
+			map { raw "Todos" value "All sectors" }
+			map { raw "S1" value "Sector 1" }
+			map { raw "S2" value "Sector 2" }
+			map { raw "S3" value "Sector 3" }
+			map { raw "S4" value "Sector 4" }
+			map { raw "S1_S2" value "Sectors 1 and 2" }
+			map { raw "S3_S4" value "Sectors 3 and 4" }
+			map { raw "S1_S2_S3" value "Sectors 1, 2 and 3" }
+			map { raw "S2_S3_S4" value "Sectors 2, 3 and 4" }
+		}
+	}
+	entity switch {
+		name Siren
+		category config
+		icon "mdi:volume-high"
+		dp 106 boolean switch
+	}
+	entity switch {
+		name LED
+		category config
+		icon "mdi:led-off"
+		dp 107 boolean switch
+	}
+	entity switch {
+		name Panic
+		category config
+		icon "mdi:alert-decagram"
+		dp 108 boolean switch
+	}
+	entity sensor {
+		name "Last event"
+		class enum
+		category diagnostic
+		icon "mdi:clipboard-text-clock"
+		dp 109 string sensor {
+			map { raw "ARMADO" value "ARMED" }
+			map { raw "DESARMADO" value "DISARMED" }
+			map { raw "DISPARADO" value "TRIGGERED" }
+			map { raw "MEMORIA" value "MEMORY" }
+			map { raw "LED_ON" value "LED_ON" }
+			map { raw "LED_OFF" value "LED_OFF" }
+			map { raw "PANICO_ON" value "PANIC_ON" }
+			map { raw "PANICO_OFF" value "PANIC_OFF" }
+			map { raw "SIRENE_ON" value "SIREN_ON" }
+			map { raw "SIRENE_OFF" value "SIREN_OFF" }
+			map { raw "REINICIADO" value "RESTARTED" }
+		}
+	}
+	entity switch {
+		name "Arm beep"
+		category config
+		dp 110 boolean switch
+	}
+	entity select {
+		name "Learn remote control"
+		category config
+		icon "mdi:remote"
+		dp 111 string option {
+			optional
+			map { raw "S1_S2_S3_S4" value "All Sectors" }
+			map { raw "S1" value "Sector 1" }
+			map { raw "S2" value "Sector 2" }
+			map { raw "S3" value "Sector 3" }
+			map { raw "S4" value "Sector 4" }
+			map { raw "S1_S2" value "Sectors: 1 and 2" }
+			map { raw "S3_S4" value "Sectors: 3 and 4" }
+			map { raw "S1_S3" value "Sectors: 1 and 3" }
+			map { raw "S1_S4" value "Sectors: 1 and 4" }
+			map { raw "S2_S3" value "Sectors: 2 and 3" }
+			map { raw "S2_S4" value "Sectors: 2 and 4" }
+			map { raw "S1_S2_S3" value "Sectors: 1, 2 and 3" }
+			map { raw "S2_S3_S4" value "Sectors: 2, 3 and 4" }
+			map { raw "S1_S3_S4" value "Sectors: 1, 3 and 4" }
+			map { raw "S1_S2_S4" value "Sectors: 1, 2 and 4" }
+			map { raw "PANICO" value "Panic" }
+			map { raw "CANCEL" value "Cancel" }
+			map { raw null value "Cancel" hidden }
+		}
+		dp 113 integer buttons_learned
+	}
+	entity select {
+		name "Learn sensor"
+		category config
+		icon "mdi:motion-sensor"
+		dp 112 string option {
+			optional
+			map { raw "S1" value "Sector 1" }
+			map { raw "S2" value "Sector 2" }
+			map { raw "S3" value "Sector 3" }
+			map { raw "S4" value "Sector 4" }
+			map { raw "CANCEL" value "Cancel" }
+			map { raw null value "Cancel" hidden }
+		}
+		dp 114 integer sensors_learned {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 115 boolean sensor
+	}
+	entity binary_sensor {
+		name "Sector 1 battery"
+		class battery
+		category diagnostic
+		dp 116 boolean sensor
+	}
+	entity binary_sensor {
+		name "Sector 2 battery"
+		class battery
+		category diagnostic
+		dp 117 boolean sensor
+	}
+	entity binary_sensor {
+		name "Sector 3 battery"
+		class battery
+		category diagnostic
+		dp 118 boolean sensor
+	}
+	entity binary_sensor {
+		name "Sector 4 battery"
+		class battery
+		category diagnostic
+		dp 119 boolean sensor
+	}
+}

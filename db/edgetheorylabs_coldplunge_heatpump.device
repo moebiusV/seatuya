@@ -1,0 +1,48 @@
+# edgetheorylabs_coldplunge_heatpump: seatuya-device(5)
+model edgetheorylabs_coldplunge_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ce2996beb618cba7df28664ccef1c2a9d0fd58cd2a8f8c6f2ed8dbfc34e4f378"
+	product orwtoimcnasji7jw {
+		manufacturer "Edge Theory Labs"
+		model "Cold plunge"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 121 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_cool" }
+		}
+		dp 17 integer temperature {
+			unit F
+			range 32 107
+		}
+		dp 29 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 115 boolean mode
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		icon "mdi:engine"
+		dp 122 boolean sensor
+	}
+	entity sensor {
+		class volume_flow_rate
+		category diagnostic
+		dp 102 integer sensor {
+			unit "L/min"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Water pump"
+		class running
+		category diagnostic
+		icon "mdi:water-pump"
+		dp 125 boolean sensor
+	}
+}

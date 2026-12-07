@@ -1,0 +1,55 @@
+# qoto_05_water_valve: seatuya-device(5)
+model qoto_05_water_valve {
+	name "Water valve"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e6d0b3c48e8cb525645d6a3f081f66c9fdd57319bf11cdcde8fc72b0b97b0f4e"
+	product arge1ptm {
+		manufacturer QOTO
+		model "05"
+	}
+	entity valve {
+		class water
+		dp 2 integer valve
+	}
+	entity sensor {
+		name "Current valve position"
+		category diagnostic
+		icon "mdi:valve"
+		dp 3 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 101 integer sensor {
+			unit s
+		}
+	}
+	entity number {
+		name "Auto shutoff timer"
+		class duration
+		category config
+		dp 11 integer value {
+			unit min
+			range 0 84960
+			map { scale 60 step 60 }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 110 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 104 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 104 bitfield fault_code
+	}
+}

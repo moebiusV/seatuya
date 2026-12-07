@@ -1,0 +1,117 @@
+# europace_edh3122a_dehumidifier: seatuya-device(5)
+model europace_edh3122a_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a77bf94033791b25c5d721228b9a21475f74d06ce726868a19d251a2ffb92a8b"
+	product yfozn0xg1gkbmawq {
+		manufacturer EuropAce
+		model "EDH3122A 12L"
+	}
+	entity humidifier {
+		class dehumidifier
+		translation extended
+		dp 1 boolean switch
+		dp 2 string mode {
+			map { raw "0" value "auto" }
+			map { raw "1" value "continuous" }
+		}
+		dp 3 integer current_humidity
+		dp 4 integer humidity {
+			range 30 80
+			map { step 5 }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 6 string speed {
+			map { raw "0" value 100 }
+			map { raw "1" value 50 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+		dp 11 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "E2: Room temperature sensor fault" }
+			map { raw 2 value "E1: Coil sensor fault" }
+			map { raw 4 value "P1: Defrost" }
+			map { raw 8 value "FL: Tank full" }
+			map { raw 16 value "LO: Low temperature" }
+			map { raw 32 value "HI: High temperature" }
+		}
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 11 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		translation defrost
+		dp 11 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 12 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		name "Anti mould"
+		category config
+		icon "mdi:hair-dryer"
+		dp 101 boolean switch {
+			optional
+			map { raw null value false }
+		}
+	}
+}

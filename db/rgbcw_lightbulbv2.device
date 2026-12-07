@@ -1,0 +1,74 @@
+# rgbcw_lightbulbv2: seatuya-device(5)
+model rgbcw_lightbulbv2 {
+	name "RGBCW lightbulb"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0631f273f3d1b8b2af5ee34167c296dc86a92551940b8be6c3cbd67e0a1a4998"
+	product bqkefojbmb8ovvws {
+		model "A60 RGBW"
+	}
+	product ahqbxnk6zoie0akm {
+		manufacturer LePro
+		model "LampUX ceiling light"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "scene_1" value "Flash scene 1" }
+			map { raw "scene_2" value "Flash scene 2" }
+			map { raw "scene_3" value "Flash scene 3" }
+			map { raw "scene_4" value "Flash scene 4" }
+		}
+		dp 3 integer brightness {
+			range 25 255
+		}
+		dp 4 integer color_temp {
+			range 0 255
+			map { target-range 2700 6500 }
+		}
+		dp 5 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 6 hex value
+	}
+	entity text {
+		name "Flash scene 1"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 7 hex value
+	}
+	entity text {
+		name "Flash scene 2"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 8 hex value
+	}
+	entity text {
+		name "Flash scene 3"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 9 hex value
+	}
+	entity text {
+		name "Flash scene 4"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 10 hex value
+	}
+}

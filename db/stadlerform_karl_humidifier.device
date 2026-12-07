@@ -1,0 +1,73 @@
+# stadlerform_karl_humidifier: seatuya-device(5)
+model stadlerform_karl_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7e4c27a265f88b9565f4c048c6fea22a299e4521a910d1f82a08f68e691e5bc3"
+	product gi2d3je5upa9ngx4 {
+		manufacturer "Stadler Form"
+		model Karl
+	}
+	product qgv0pltei9nuuatv {
+		manufacturer "Stadler Form"
+		model "Karl big"
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 14 integer current_humidity
+		dp 103 integer humidity {
+			range 40 55
+			map { step 5 }
+		}
+		dp 102 boolean mode {
+			map { raw true value "auto" }
+			map { raw false value "boost" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 29 boolean lock
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 33 integer sensor {
+			unit "%"
+		}
+	}
+	entity light {
+		category config
+		dp 34 string brightness {
+			map { raw "Fully" value 255 }
+			map { raw "Half" value 128 }
+			map { raw "Close" value 0 }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 101 string speed {
+			map { raw "level_1" value 25 }
+			map { raw "level_2" value 50 }
+			map { raw "level_3" value 75 }
+			map { raw "level_4" value 100 }
+		}
+	}
+	entity binary_sensor {
+		name "Filter change"
+		class problem
+		category diagnostic
+		dp 104 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,65 @@
+# malmbergs_dual_dimmer: seatuya-device(5)
+model malmbergs_dual_dimmer {
+	name "Dual dimmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:09ac635f3ff3b05b67eeedb2a23089a358e37e4d6255104d8d9bc6a78261a03f"
+	product isstlkzmlurfcc6e {
+		manufacturer Malmbergs
+		model QS-WIFI-D02-TRIAC-2C
+	}
+	entity light {
+		name "Dimmer 1"
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+	}
+	entity light {
+		name "Dimmer 2"
+		dp 7 boolean switch
+		dp 8 integer brightness {
+			range 10 1000
+		}
+	}
+	entity number {
+		name "Minimum brightness 1"
+		category config
+		icon "mdi:lightbulb-on-40"
+		dp 3 integer value {
+			range 10 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 6 integer second {
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Minimum brightness 2"
+		category config
+		icon "mdi:lightbulb-on-40"
+		dp 9 integer value {
+			range 10 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 12 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+}

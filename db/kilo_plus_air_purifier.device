@@ -1,0 +1,57 @@
+# kilo_plus_air_purifier: seatuya-device(5)
+model kilo_plus_air_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:06526ce469b6803d7023d3c67a6319b20a4ff76087db879373d37f9d10bfd8dc"
+	product ueldkqa5dggrzrio {
+		manufacturer Afloia
+		model "Kilo Plus"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 integer speed {
+			range 1 3
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancle" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+		}
+	}
+	entity select {
+		name Light
+		category config
+		dp 101 string option {
+			map { raw "cancle" value "Off" }
+			map { raw "1" value "Gradient" }
+			map { raw "2" value "On" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+}

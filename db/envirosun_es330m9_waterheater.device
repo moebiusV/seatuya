@@ -1,0 +1,403 @@
+# envirosun_es330m9_waterheater: seatuya-device(5)
+model envirosun_es330m9_waterheater {
+	name "Hot water"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:77e8c045fcc97afaf3468f2de4360ecd1bd96cdb8e8011e743acec7d6db79cc8"
+	product phdnbytcogafrjr {
+		manufacturer Envirosun
+		model ES330M9
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			optional
+			map { raw false value "off" }
+			map { raw true constraint heating_mode
+				condition { raw "0" value "high_demand" }
+				condition { raw "1" value "heat_pump" }
+				condition { raw "2" value "electric" }
+				condition { raw "3" value "eco" }
+			}
+		}
+		dp 4 integer temperature {
+			unit F
+			optional
+			range 0 176
+		}
+		dp 35 integer current_temperature {
+			optional
+		}
+		dp 105 string heating_mode {
+			optional
+			hidden
+		}
+		dp 114 integer display_version
+		dp 115 integer main_version
+		dp 121 integer min_temperature
+		dp 122 integer max_temperature
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 3 boolean lock {
+			optional
+		}
+	}
+	entity sensor {
+		name "Water temperature"
+		class temperature
+		dp 16 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 101 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Available hot water"
+		category diagnostic
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 0.12 }
+		}
+	}
+	entity binary_sensor {
+		name "Heat pump"
+		class running
+		category diagnostic
+		dp 103 boolean sensor
+	}
+	entity binary_sensor {
+		name Element
+		class running
+		category diagnostic
+		dp 104 boolean sensor
+	}
+	entity binary_sensor {
+		name "Quiet mode"
+		class running
+		category diagnostic
+		dp 106 boolean sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		dp 107 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Evaporator temperature"
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 109 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity text {
+		name "Eco mode start time 1"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode stop time 1"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 111 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 112 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		dp 113 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Cooling temperature"
+		class temperature
+		category diagnostic
+		dp 116 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Auxiliary heating"
+		class running
+		category diagnostic
+		dp 117 boolean sensor {
+			optional
+		}
+	}
+	entity switch {
+		name Cooling
+		category config
+		dp 118 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 119 string option {
+			optional
+			map { raw "0" value "celsius" }
+			map { raw "1" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		name "Cooling lock"
+		class lock
+		category diagnostic
+		dp 120 boolean sensor {
+			optional
+		}
+	}
+	entity switch {
+		name "Fast recovery"
+		category config
+		dp 123 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Off peak heating"
+		category config
+		dp 124 boolean switch {
+			optional
+		}
+	}
+	entity lock {
+		name "Device lock"
+		category config
+		dp 125 boolean lock {
+			optional
+		}
+	}
+	entity sensor {
+		name Diagnostics
+		category diagnostic
+		hidden
+		dp 148 base64 sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 149 base64 sensor {
+			optional
+			no-persist
+			map { raw null value false }
+			map { value true }
+		}
+		dp 149 base64 details {
+			optional
+		}
+	}
+	entity text {
+		name "Quiet mode start time"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 150 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Quiet mode end time"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 151 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode start time 2"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 176 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode stop time 2"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 177 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode start time 3"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 178 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode stop time 3"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 179 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode start time 4"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 180 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode stop time 4"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 181 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode start time 5"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 182 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode stop time 5"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 183 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode start time 6"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 184 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco mode stop time 6"
+		category config
+		hidden
+		icon "mdi:leaf"
+		dp 185 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Monday program"
+		category config
+		dp 186 boolean switch
+	}
+	entity switch {
+		name "Tuesday program"
+		category config
+		dp 187 boolean switch
+	}
+	entity switch {
+		name "Wednesday program"
+		category config
+		dp 188 boolean switch
+	}
+	entity switch {
+		name "Thursday program"
+		category config
+		dp 189 boolean switch
+	}
+	entity switch {
+		name "Friday program"
+		category config
+		dp 190 boolean switch
+	}
+	entity switch {
+		name "Saturday program"
+		category config
+		dp 191 boolean switch
+	}
+	entity switch {
+		name "Sunday program"
+		category config
+		dp 192 boolean switch
+	}
+	entity text {
+		name "Quiet schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 193 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Week schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 194 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Eco schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 195 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,127 @@
+# chtoocy_mc82_thermometer: seatuya-device(5)
+model chtoocy_mc82_thermometer {
+	name "Refrigerator thermometer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:55a2a0cbd52611f7f3ba8e146071b7436a5ed6419287b824e1aa2b3374ca50d7"
+	product rfiojakzjdjmgyrz {
+		manufacturer Chtoocy
+		model MC82
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name Alarm
+		class problem
+		dp 14 string sensor {
+			map { raw "cancel" value false }
+			map { raw "alarm" value true }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 10 integer value {
+			unit C
+			range -400 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 11 integer value {
+			unit C
+			range -400 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Alarm delay"
+		class duration
+		category config
+		dp 108 integer value {
+			unit min
+			range 0 10
+		}
+	}
+	entity number {
+		name "Alarm duration"
+		class duration
+		category config
+		dp 106 integer value {
+			unit min
+			range 1 10
+		}
+	}
+	entity select {
+		name "Alarm repeat"
+		category config
+		translation timer
+		dp 105 string option {
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity number {
+		name "Report interval"
+		class duration
+		category config
+		dp 17 integer value {
+			unit h
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 102 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 103 boolean switch
+	}
+	entity switch {
+		name "App push notifications"
+		category config
+		dp 104 boolean switch
+	}
+	entity number {
+		name "Sampling interval"
+		class duration
+		category config
+		dp 6 integer value {
+			unit min
+		}
+	}
+	entity switch {
+		name "Master alarm"
+		category config
+		dp 111 boolean switch
+	}
+	entity button {
+		name "Force update"
+		category config
+		dp 107 boolean button
+	}
+}

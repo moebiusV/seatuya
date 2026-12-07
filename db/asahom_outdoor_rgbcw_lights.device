@@ -1,0 +1,115 @@
+# asahom_outdoor_rgbcw_lights: seatuya-device(5)
+model asahom_outdoor_rgbcw_lights {
+	name "Decorative lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:45a546d2f298092d9462867ed99ed22af926bc45be571cbf2fcb3f700fe2289c"
+	product wcx02kgo8o1qwaf8 {
+		manufacturer Asahom
+		model "S105A C"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "color" value "off" }
+			map { raw "animation" value "Animation" }
+			map { raw "music" value "Music" }
+			map { raw "timer" value "Timer" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 27 string music_data {
+			optional
+		}
+		dp 101 string color_addressable
+		dp 102 string color_favorite {
+			optional
+		}
+		dp 103 string animation_preset {
+			optional
+		}
+		dp 104 string animation_diy {
+			optional
+		}
+		dp 106 integer light_count
+		dp 107 string animation_folder {
+			optional
+		}
+		dp 108 string music_devicedata {
+			optional
+		}
+		dp 109 string button_setting {
+			optional
+		}
+		dp 110 string splitter_setting {
+			optional
+		}
+		dp 111 integer color_brightness {
+			optional
+		}
+		dp 116 string color_sync {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 112 boolean switch
+	}
+	entity switch {
+		name Memory
+		category config
+		dp 113 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Remote pairing"
+		category config
+		icon "mdi:remote"
+		dp 114 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 115 string information {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 117 string option {
+			map { raw "color" value "color" }
+			map { raw "fav" value "favorite" }
+		}
+	}
+	entity switch {
+		name "Color sync"
+		category config
+		dp 118 boolean switch
+	}
+	entity button {
+		name Reconfigure
+		category config
+		dp 105 boolean button {
+			optional
+		}
+	}
+}

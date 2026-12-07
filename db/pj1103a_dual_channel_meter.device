@@ -1,0 +1,343 @@
+# pj1103a_dual_channel_meter: seatuya-device(5)
+model pj1103a_dual_channel_meter {
+	name "Dual channel energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7c72f2f4ac674d411d912bb327d303071581ec70e84b8d12867c7f9649be4b44"
+	product qqb5tzcb1qarf0s3 {
+		manufacturer PJ
+		model PJ-1103A
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Total power"
+		class power
+		category diagnostic
+		dp 9 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "A"
+		dp 56 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "B"
+		dp 57 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "A"
+		dp 59 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "B"
+		dp 60 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 101 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 103 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 104 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 105 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		category diagnostic
+		dp 106 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		category diagnostic
+		dp 107 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Power setting A"
+		class power
+		category config
+		dp 108 integer value {
+			unit W
+			optional
+			range 200 20000
+			map { step 100 }
+		}
+	}
+	entity number {
+		name "Power setting B"
+		class power
+		category config
+		dp 109 integer value {
+			unit W
+			optional
+			range 200 20000
+			map { step 100 }
+		}
+	}
+	entity binary_sensor {
+		name "Power alarm A"
+		class problem
+		category diagnostic
+		dp 110 boolean sensor
+	}
+	entity binary_sensor {
+		name "Power alarm B"
+		class problem
+		category diagnostic
+		dp 111 boolean sensor
+	}
+	entity sensor {
+		name "Forward energy A hour"
+		category diagnostic
+		hidden
+		dp 112 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Forward energy B hour"
+		category diagnostic
+		hidden
+		dp 113 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Forward energy total hour"
+		category diagnostic
+		hidden
+		dp 114 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Reverse energy A hour"
+		category diagnostic
+		hidden
+		dp 115 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Reverse energy B hour"
+		category diagnostic
+		hidden
+		dp 116 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Reverse energy total hour"
+		category diagnostic
+		hidden
+		dp 117 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "A total"
+		dp 118 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "A total"
+		dp 119 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "B total"
+		dp 120 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "B total"
+		dp 121 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Voltage calibration"
+		class voltage
+		category config
+		dp 122 integer value {
+			unit V
+			optional
+			range -50 50
+		}
+	}
+	entity number {
+		name "Current A calibration"
+		class current
+		category config
+		dp 123 integer value {
+			unit A
+			optional
+			range -200 200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Current B calibration"
+		class current
+		category config
+		dp 124 integer value {
+			unit A
+			optional
+			range -200 200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Power A calibration"
+		class power
+		category config
+		dp 125 integer value {
+			unit W
+			optional
+			range -50 50
+		}
+	}
+	entity number {
+		name "Power B calibration"
+		class power
+		category config
+		dp 126 integer value {
+			unit W
+			optional
+			range -50 50
+		}
+	}
+}

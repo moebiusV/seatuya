@@ -1,0 +1,60 @@
+# kogan_kasmcdsktla_kettle: seatuya-device(5)
+model kogan_kasmcdsktla_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a0e3f370194cf79f4f0b801073497f4fedb1f6c958c9828a3b0035b4f4938d2f"
+	product "7occ66lr74vfznwt" {
+		manufacturer Kogan
+		model "Double wall 1.7L glass kettle"
+		model-id KASMCDSKTLA
+	}
+	product "7occ66lr74vfznwt" {
+		manufacturer Kogan
+		model GK2009CT
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 2 integer current_temperature
+		dp 4 integer target_temperature {
+			unit C
+			range 40 100
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 8 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+		}
+	}
+	entity select {
+		translation kettle_mode
+		dp 11 string option {
+			map { raw "boiled_water" value "water" }
+			map { raw "diy" value "custom" }
+			map { raw "coffee" value "coffee" }
+			map { raw "green_tea" value "green_tea" }
+			map { raw "honey_water" value "honey_water" }
+			map { raw "milk_powder" value "infant_formula" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code {
+			optional
+		}
+	}
+}

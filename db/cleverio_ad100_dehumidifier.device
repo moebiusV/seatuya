@@ -1,0 +1,39 @@
+# cleverio_ad100_dehumidifier: seatuya-device(5)
+model cleverio_ad100_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:36bb97c40a5f45935baf8cb3fb28380026c6625b45e41bb7cae10bba82e9853a"
+	product jkscqnjueuczotho {
+		manufacturer Cleverio
+		model AD100
+	}
+	entity fan {
+		name Dehumidifier
+		translation fan_with_presets
+		dp 102 boolean switch
+		dp 2 string preset_mode {
+			map { raw "sleep" value "sleep" }
+			map { raw "High" value "strong" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity switch {
+		name "Air purifier"
+		category config
+		dp 101 boolean switch
+	}
+	entity binary_sensor {
+		name "Replace filter"
+		class problem
+		category diagnostic
+		dp 103 boolean sensor
+	}
+}

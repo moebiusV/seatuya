@@ -1,0 +1,43 @@
+# arlec_rgb_ledstrip: seatuya-device(5)
+model arlec_rgb_ledstrip {
+	name "RGB light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4f3fce776b06cae723f37db1aea993374169d70f1bb2b2f37d2e831befc32593"
+	product jawcej1v {
+		manufacturer Arlec
+		model "ALD261HA USB"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 5 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 5 hex brightness {
+			range 0 1000
+			mask "00000000FFFF"
+		}
+		dp 6 hex scene_data
+		dp 8 string music_data {
+			optional
+		}
+		dp 9 string control_data {
+			optional
+		}
+		dp 42 string mic_music_data
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+}

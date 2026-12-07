@@ -1,0 +1,155 @@
+# lumary_b2_ceilingfanlight: seatuya-device(5)
+model lumary_b2_ceilingfanlight {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c08ac5d5d86e471ac2621730af78935b20e24c6bb575690d17e7f87e250d1a80"
+	product hjlasxqdlb95c4gi {
+		manufacturer Lumary
+		model B2
+		model-id L-CFL20B2
+	}
+	product ddbgeali1ibsaif6 {
+		manufacturer Lumary
+		model C2
+		model-id "B2 L-CFL19C1"
+	}
+	entity switch {
+		name Lights
+		category config
+		hidden
+		icon "mdi:lightbulb-multiple"
+		dp 20 boolean switch
+	}
+	entity light {
+		dp 107 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "White" }
+			map { raw "colour" value "Color" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity light {
+		name RGB
+		dp 108 boolean switch
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:power-settings"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 101 boolean switch
+		dp 102 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 104 integer speed {
+			range 1 100
+		}
+		dp 105 string direction
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 103 boolean switch
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "LED sequence"
+		category config
+		icon "mdi:led-strip"
+		dp 110 integer value {
+			range 0 5
+		}
+	}
+	entity number {
+		name "LED pixels"
+		category config
+		icon "mdi:led-strip"
+		dp 111 integer value {
+			range 10 300
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 112 integer second {
+			range 0 86399
+		}
+	}
+	entity text {
+		name Gradient
+		category config
+		hidden
+		icon "mdi:gradient-horizontal"
+		dp 113 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Segment dimming"
+		category config
+		hidden
+		icon "mdi:gradient-vertical"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name Main
+		category config
+		dp 119 boolean switch
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 121 base64 value {
+			optional
+		}
+	}
+	entity light {
+		translation nightlight
+		dp 143 boolean switch
+	}
+}

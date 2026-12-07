@@ -1,0 +1,25 @@
+# eachen_gddc5_garageopener: seatuya-device(5)
+model eachen_gddc5_garageopener {
+	name "Garage opener"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cb7d38157d44b520d7423aff97f5c6d4da3947bc61682dc11733ee28aa09d7a1"
+	product xvsgeeru2i5wsd0y {
+		manufacturer Eachen
+		model GD-DC5
+	}
+	entity cover {
+		class garage
+		dp 1 boolean control {
+			map { raw false value "close" }
+			map { raw true value "open" }
+		}
+		dp 1 boolean open
+	}
+	entity time {
+		category config
+		translation timer
+		dp 2 integer second {
+			range 0 86399
+		}
+	}
+}

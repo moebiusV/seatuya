@@ -1,0 +1,42 @@
+# moes_dimmer: seatuya-device(5)
+model moes_dimmer {
+	name Dimmer
+	origin tuya-local "2026.11.2"
+	checksum "sha256:48dd291e2c4f86607595398b87280a1214221c4b03dbd78223d89552f5b72e5b"
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+		dp 13 string work_mode
+	}
+	entity number {
+		name "Minimum brightness"
+		category config
+		icon "mdi:brightness-percent"
+		dp 3 integer value {
+			unit "%"
+			range 10 1000
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Light type"
+		category config
+		icon "mdi:lightbulb-question"
+		dp 4 string option {
+			map { raw "led" value "LED" }
+			map { raw "incandescent" value "Incandescent" }
+			map { raw "halogen" value "Halogen" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 21 string option {
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+		}
+	}
+}

@@ -1,0 +1,114 @@
+# aeno_ek7s_kettle: seatuya-device(5)
+model aeno_ek7s_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6cbe451771b7ff5d084ba50f38394214c5b8bb8371aae6f86d1e80696c1e7250"
+	product ryy1qf80nhv1rspe {
+		manufacturer Aeno
+		model EK7S
+	}
+	product pgruqekfbbgwtov9 {
+		manufacturer Kogan
+		model KASMTSSKTLA
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 2 integer current_temperature
+		dp 4 string temperature {
+			optional
+			range 40 100
+			map { constraint work_type
+				condition { raw "setting_quick" redirect temp_setting_quick }
+				condition { raw "boiling_quick" redirect temp_boiling_quick range 40 90 }
+				condition { raw "temp_setting" redirect temp_set }
+				condition { raw "temp_boiling" redirect temp_boil range 40 90 }
+			}
+		}
+		dp 4 string temp_setting_quick {
+			optional
+			map { raw "40" value 40 }
+			map { raw "55" value 55 }
+			map { raw "80" value 80 }
+			map { raw "90" value 90 }
+			map { raw "100" value 100 }
+		}
+		dp 6 string temp_boiling_quick {
+			optional
+			map { raw "40" value 40 }
+			map { raw "55" value 55 }
+			map { raw "80" value 80 }
+			map { raw "90" value 90 }
+		}
+		dp 8 integer temp_set {
+			range 40 100
+		}
+		dp 10 integer temp_boil {
+			range 40 90
+		}
+		dp 16 string work_type {
+			hidden
+		}
+	}
+	entity select {
+		translation kettle_mode
+		dp 16 string option {
+			map { raw "setting_quick" value "quick_heat" }
+			map { raw "boiling_quick" value "quick_boil" }
+			map { raw "temp_setting" value "heat" }
+			map { raw "temp_boiling" value "boil" }
+		}
+	}
+	entity switch {
+		name "Keep warm"
+		category config
+		icon "mdi:kettle-steam"
+		dp 13 boolean switch
+	}
+	entity time {
+		name "Keep warm time"
+		category config
+		dp 14 integer minute {
+			range 0 1440
+			map { step 5 }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 15 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "warm" value "keeping_warm" }
+			map { raw "heating_temp" value "heating_temp" }
+			map { raw "boiling" value "done" }
+			map { raw "boiling_temp" value "done" }
+			map { raw "reserve_1" value "reserve_1" }
+			map { raw "reserve_2" value "reserve_2" }
+			map { raw "reserve_3" value "reserve_3" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+}

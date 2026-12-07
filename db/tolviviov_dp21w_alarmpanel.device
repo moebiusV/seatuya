@@ -1,0 +1,123 @@
+# tolviviov_dp21w_alarmpanel: seatuya-device(5)
+model tolviviov_dp21w_alarmpanel {
+	name "Alarm security system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:438e70b59d336e152d4a6c67fbf37d5fd90b73d7a6645910eae27a3c59b041e1"
+	product bsck4bhwubkpggmb {
+		manufacturer Tolviviov
+		model DP-W2.1
+	}
+	entity alarm_control_panel {
+		dp 101 string alarm_state {
+			map { raw "1" value "armed_away" }
+			map { raw "2" value "disarmed" }
+			map { raw "3" value "armed_home" }
+		}
+		dp 103 boolean trigger
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		dp 113 integer value {
+			unit s
+			range 0 600
+		}
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		dp 114 integer value {
+			unit s
+			range 0 600
+		}
+	}
+	entity siren {
+		category config
+		dp 105 integer duration {
+			unit min
+			range 1 60
+		}
+		dp 106 string tone {
+			map { raw "1" value "Tone 1" }
+			map { raw "2" value "Tone 2" }
+			map { raw "3" value "Tone 3" }
+			map { raw "4" value "Tone 4" }
+			map { raw "5" value "Tone 5" }
+			map { raw "6" value "Tone 6" }
+			map { raw "7" value "Tone 7" }
+			map { raw "8" value "Tone 8" }
+		}
+		dp 107 string volume_level {
+			map { raw "0" value 0.0 }
+			map { raw "25" value 0.25 }
+			map { raw "50" value 0.5 }
+			map { raw "75" value 0.75 }
+			map { raw "100" value 1.0 }
+		}
+	}
+	entity light {
+		category config
+		translation nightlight
+		dp 104 boolean switch
+	}
+	entity switch {
+		name "Remote notification"
+		category config
+		dp 111 boolean switch
+	}
+	entity switch {
+		name "Sensor notification"
+		category config
+		dp 112 boolean switch
+	}
+	entity event {
+		name Remote
+		category diagnostic
+		dp 115 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "triggered" }
+		}
+		dp 115 utf16b64 message {
+			optional
+		}
+	}
+	entity event {
+		name Accessory
+		category diagnostic
+		dp 116 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "triggered" }
+		}
+		dp 116 utf16b64 message {
+			optional
+		}
+	}
+	entity event {
+		name Sensor
+		category diagnostic
+		dp 120 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 120 utf16b64 message {
+			optional
+		}
+	}
+	entity event {
+		name "Accessory history"
+		category diagnostic
+		dp 121 string event {
+			optional
+			map { raw null value null }
+			map { value "logged" }
+		}
+		dp 121 utf16b64 information {
+			optional
+		}
+	}
+}

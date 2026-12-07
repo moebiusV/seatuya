@@ -1,0 +1,167 @@
+# bresser_smart_thermo_hygrometer: seatuya-device(5)
+model bresser_smart_thermo_hygrometer {
+	name "Thermo hygrometer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:decbc1bda6c0dea53befacc1b0c09c1e55d65e30d1c1e27666ec169c5c0f47ed"
+	product xpxdr5q6vc8aztq0 {
+		manufacturer Bresser
+		model "7-channel thermo-hygrometer"
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			optional
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity sensor {
+		name "CH1 temperature"
+		class temperature
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "CH1 humidity"
+		class humidity
+		dp 103 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "CH2 temperature"
+		class temperature
+		dp 104 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "CH2 humidity"
+		class humidity
+		dp 105 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "CH3 temperature"
+		class temperature
+		dp 106 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "CH3 humidity"
+		class humidity
+		dp 107 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "CH4 temperature"
+		class temperature
+		dp 108 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "CH4 humidity"
+		class humidity
+		dp 109 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "CH5 temperature"
+		class temperature
+		dp 110 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "CH5 humidity"
+		class humidity
+		dp 111 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "CH6 temperature"
+		class temperature
+		dp 112 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "CH6 humidity"
+		class humidity
+		dp 113 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "CH7 temperature"
+		class temperature
+		dp 114 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "CH7 humidity"
+		class humidity
+		dp 115 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+}

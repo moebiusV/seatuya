@@ -1,0 +1,58 @@
+# kaeltebringer_kbo_airconditioner: seatuya-device(5)
+model kaeltebringer_kbo_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:11cc3d79064505847d5235f5c3826e9a2a1c26f6abd8c39fa465e57e1838979e"
+	product "64z8cyptsfd23tas" {
+		manufacturer "Kältebringer"
+		model "KBO Series (Split R290)"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "auto" value "auto" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 31
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "1" value "auto" }
+			map { raw "2" value "turbo" }
+			map { raw "3" value "low" }
+			map { raw "4" value "medium" }
+			map { raw "5" value "high" }
+		}
+		dp 8 boolean preset_mode {
+			map { raw false value "comfort" }
+			map { raw true value "eco" }
+		}
+		dp 106 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 107 boolean swing_horizontal_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 101 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 104 boolean switch
+	}
+}

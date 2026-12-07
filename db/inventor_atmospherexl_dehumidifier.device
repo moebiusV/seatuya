@@ -1,0 +1,188 @@
+# inventor_atmospherexl_dehumidifier: seatuya-device(5)
+model inventor_atmospherexl_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0080836ad610e73d1b6c874b65083a18c1459145fd73b910c9ca51ecbbcdfd24"
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 110 string switch
+		dp 1 boolean available
+		dp 3 string humidity {
+			map { raw "CO" value 35 }
+			map { raw "40" value 40 }
+			map { raw "45" value 45 }
+			map { raw "50" value 50 }
+			map { raw "55" value 55 }
+			map { raw "60" value 60 }
+			map { raw "65" value 65 }
+			map { raw "70" value 70 }
+			map { raw "75" value 75 }
+			map { raw "80" value 80 }
+		}
+		dp 5 string mode {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "normal" }
+			map { raw "drying" value "laundry" }
+			map { raw "night" value "sleep" }
+		}
+		dp 6 integer current_humidity
+		dp 105 string air_purifier
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 50 constraint dehumid_mode
+				condition { raw "air_purifier" redirect fan_speed_purifier }
+			}
+			map { raw "high" value 100 constraint dehumid_mode
+				condition { raw "air_purifier" redirect fan_speed_purifier }
+			}
+		}
+		dp 8 boolean oscillate
+		dp 110 string dehumid_mode {
+			hidden
+		}
+		dp 112 string fan_speed_purifier {
+			hidden
+			map { raw "low" value 33 }
+			map { raw "middle" value 66 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity sensor {
+		name "Room temperature"
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 10 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 13 boolean switch
+	}
+	entity sensor {
+		class pm25
+		dp 15 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "None" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 19 bitfield sensor {
+			map { raw 32 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 19 bitfield sensor {
+			map { raw 64 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 1 value true }
+			map { raw 2 value true }
+			map { raw 4 value true }
+			map { raw 8 value true }
+			map { raw 16 value true }
+			map { value false }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity binary_sensor {
+		name "HEPA filter replacement"
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 128 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "High humidity"
+		class problem
+		category diagnostic
+		dp 106 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Low humidity"
+		class problem
+		category diagnostic
+		dp 107 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Purifier mode"
+		category config
+		icon "mdi:cog"
+		dp 105 string option {
+			map { raw "auto" value "Auto" }
+			map { raw "manual" value "Manual" }
+			map { raw "night" value "Sleep" }
+		}
+	}
+	entity select {
+		name Lighting
+		category config
+		icon "mdi:lightbulb"
+		dp 111 string option {
+			map { raw "1" value "Display only" }
+			map { raw "2" value "Off" }
+			map { raw "3" value "On" }
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation air_quality
+		dp 108 string sensor
+	}
+}

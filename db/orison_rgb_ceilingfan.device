@@ -1,0 +1,64 @@
+# orison_rgb_ceilingfan: seatuya-device(5)
+model orison_rgb_ceilingfan {
+	name "Light and fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:625f83d29068a91766b7d005ab8779694348bf75a6bf949efa7d9c489801b664"
+	product "8k3ss1tcresem1bh" {
+		manufacturer Orison
+		model "RGB ambient light bladeless ceiling fan"
+	}
+	entity fan {
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 62 integer speed {
+			optional
+			range 1 100
+		}
+		dp 63 string direction
+		dp 103 boolean unknown_103
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { step 500 target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 25 hex scene_data
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Fan timer"
+		class duration
+		category config
+		translation timer
+		dp 64 integer value {
+			unit min
+			range 0 540
+		}
+	}
+}

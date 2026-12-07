@@ -1,0 +1,46 @@
+# deta_fan: seatuya-device(5)
+model deta_fan {
+	name "Fan controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a1fc30abcc80b5053874f3fb076f226405a0c415e36606cd7dbb4a856957cc12"
+	entity fan {
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity light {
+		dp 9 boolean switch
+	}
+	entity select {
+		name "Fan timer"
+		category config
+		translation timer
+		dp 102 string option {
+			map { raw "1" value "cancel" }
+			map { raw "2" value "1h" }
+			map { raw "3" value "2h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "8h" }
+		}
+	}
+	entity select {
+		name "Light timer"
+		category config
+		translation timer
+		dp 103 string option {
+			map { raw "1" value "cancel" }
+			map { raw "2" value "1h" }
+			map { raw "3" value "2h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "8h" }
+		}
+	}
+	entity switch {
+		name Master
+		category config
+		dp 101 boolean switch
+	}
+}

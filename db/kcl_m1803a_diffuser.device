@@ -1,0 +1,84 @@
+# kcl_m1803a_diffuser: seatuya-device(5)
+model kcl_m1803a_diffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:aeb7d3761ca0303373357b6e4b7924300fb0cbe89366efcb2bcdf7fd5ca49d70"
+	product GQxEe5orh45cMgA6 {
+		manufacturer Delixing
+		model KCL-M1803A-M
+	}
+	entity fan {
+		translation-only aroma_diffuser
+		dp 2 string switch {
+			map { raw "1" value false }
+			map { raw "2" value true }
+			map { value true }
+		}
+		dp 2 string preset_mode {
+			map { raw "1" value "none" }
+			map { raw "2" value "continuous" }
+			map { raw "3" value "intermittent" }
+			map { raw "4" value "timer" }
+		}
+		dp 101 string speed {
+			optional
+			map { raw "1" value 50 }
+			map { raw "2" value 100 }
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation time_remaining
+		dp 4 integer sensor {
+			unit min
+		}
+	}
+	entity light {
+		dp 5 boolean switch {
+			optional
+			map { raw null redirect mode_switch }
+		}
+		dp 6 string mode_switch {
+			map { raw "close" value false }
+			map { raw "colorful" value true }
+			map { raw "white" value true hidden }
+			map { raw "color" value true hidden }
+		}
+		dp 6 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "color" value "hs" }
+			map { raw "colorful" value "Colorful" }
+			map { raw "close" value "Light off" }
+		}
+		dp 7 integer brightness {
+			range 0 255
+		}
+		dp 8 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 100
+			field v 1 range 0 100
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 102 integer value {
+			unit min
+			optional
+			range 0 360
+		}
+	}
+}

@@ -1,0 +1,186 @@
+# sboardiii_weigand_lock: seatuya-device(5)
+model sboardiii_weigand_lock {
+	name "Door access"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e53b9d49fc83302012c7323dfb742378a6823c68949b7720b7d2d787e8137a89"
+	product "5k8h97qska6pf5cm" {
+		manufacturer Secukey
+		model "Sboard III mini"
+	}
+	entity lock {
+		dp 1 string unlock_method_create {
+			optional
+		}
+		dp 2 string unlock_method_delete {
+			optional
+		}
+		dp 3 string unlock_method_modify {
+			optional
+		}
+		dp 4 string sync_method {
+			optional
+		}
+		dp 5 string tmp_passwd_create {
+			optional
+		}
+		dp 6 string tmp_passwd_delete {
+			optional
+		}
+		dp 7 string tmp_passwd_modify {
+			optional
+		}
+		dp 8 string remote_no_pd_setkey {
+			optional
+		}
+		dp 9 string remote_no_dp_key {
+			optional
+		}
+		dp 10 string unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 11 string unlock_password {
+			optional
+			no-persist
+		}
+		dp 12 string unlock_card {
+			optional
+			no-persist
+		}
+		dp 16 string unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 17 string unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 22 string unlock_app {
+			optional
+			no-persist
+		}
+		dp 23 string alarm_records {
+			optional
+		}
+		dp 35 string closed_open_state {
+			optional
+		}
+		dp 38 string alarm_channel {
+			optional
+		}
+		dp 39 string alarm_lifted {
+			optional
+		}
+	}
+	entity siren {
+		name Doorbell
+		dp 101 boolean switch {
+			optional
+		}
+		dp 24 string doorbell_chime {
+			optional
+		}
+		dp 25 string volume_level {
+			optional
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.33 }
+			map { raw "normal" value 0.67 }
+			map { raw "high" value 1.0 }
+		}
+	}
+	entity switch {
+		name "Auto lock"
+		category config
+		icon "mdi:lock-reset"
+		dp 30 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Auto lock delay"
+		category config
+		icon "mdi:lock-clock"
+		dp 31 integer value {
+			unit s
+			optional
+			range 1 99
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Alarm duration"
+		category config
+		icon "mdi:alarm"
+		dp 34 integer value {
+			unit min
+			optional
+			range 0 180
+		}
+	}
+	entity button {
+		name "Retake photo"
+		category config
+		dp 36 boolean button {
+			optional
+		}
+	}
+	entity event {
+		name unlocked
+		dp 40 boolean event {
+			optional
+			map { raw false value null }
+			map { raw true value "unlock" }
+		}
+	}
+	entity event {
+		class doorbell
+		dp 101 boolean event {
+			optional
+			map { raw true value "ring" }
+			map { value null }
+		}
+	}
+	entity event {
+		name Retries
+		category diagnostic
+		dp 102 boolean event {
+			map { raw true value "alarm" }
+			map { value null }
+		}
+	}
+	entity event {
+		name Tamper
+		dp 103 boolean event {
+			optional
+			map { raw true value "alarm" }
+			map { value null }
+		}
+	}
+	entity event {
+		name Door
+		dp 104 boolean event {
+			optional
+			map { raw true value "closed" }
+			map { raw false value "open" }
+		}
+	}
+	entity event {
+		name Forced
+		dp 105 boolean event {
+			optional
+			map { raw true value "alarm" }
+			map { value null }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 106 string event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 106 string details {
+			optional
+		}
+	}
+}

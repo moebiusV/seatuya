@@ -1,0 +1,385 @@
+# olight_ostation2_batterycharger: seatuya-device(5)
+model olight_ostation2_batterycharger {
+	name "Battery charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fd2be30527f5603f22c61b49b1665bd444179da678f1505c0bb0e50bcd477161"
+	legacy olight_ostation_2_battery_charger
+	product "1fnensm6" {
+		manufacturer Olight
+		model "Ostation 2"
+	}
+	product v8znljza {
+		manufacturer Olight
+		model "Ostation 2"
+	}
+	product rcj4z3pdmhkzflio {
+		manufacturer Olight
+		model "Ostation 2"
+	}
+	entity switch {
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Wake sensor sensitivity"
+		category config
+		dp 105 integer value {
+			range 1 5
+		}
+	}
+	entity switch {
+		name "Pause schedule"
+		category config
+		dp 111 boolean switch
+	}
+	entity time {
+		name "Pause window start"
+		category config
+		dp 112 base64 hour {
+			optional
+			mask FF000000
+		}
+		dp 112 base64 minute {
+			optional
+			mask "00FF0000"
+		}
+	}
+	entity time {
+		name "Pause window end"
+		category config
+		dp 112 base64 hour {
+			optional
+			mask "0000FF00"
+		}
+		dp 112 base64 minute {
+			optional
+			mask "000000FF"
+		}
+	}
+	entity binary_sensor {
+		name "Invalid battery bin full"
+		dp 103 boolean sensor
+	}
+	entity binary_sensor {
+		name "AA storage compartment full"
+		dp 104 boolean sensor
+	}
+	entity binary_sensor {
+		name "AAA storage compartment full"
+		dp 106 boolean sensor
+	}
+	entity sensor {
+		name "Fully charged count"
+		category diagnostic
+		dp 102 integer sensor
+	}
+	entity sensor {
+		name "Invalid battery count"
+		category diagnostic
+		dp 108 integer sensor
+		dp 113 integer unknown_113
+	}
+	entity sensor {
+		name "AA slot 1 ID"
+		category diagnostic
+		hidden
+		dp 110 base64 sensor {
+			optional
+			mask FF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+		}
+	}
+	entity sensor {
+		name "AA slot 1 chemistry"
+		class enum
+		dp 110 base64 sensor {
+			optional
+			mask "00FF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			map { raw 0 value "Detecting" }
+			map { raw 1 value "Ni-MH" }
+			map { raw 2 value "Li-ion" }
+		}
+	}
+	entity sensor {
+		name "AA slot 1 charge"
+		class battery
+		dp 110 base64 sensor {
+			unit "%"
+			optional
+			mask "0000FF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 1 charge time hour"
+		class duration
+		category diagnostic
+		dp 110 base64 sensor {
+			unit h
+			optional
+			mask "000000FF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 1 charge time min"
+		class duration
+		category diagnostic
+		dp 110 base64 sensor {
+			unit min
+			optional
+			mask "00000000FF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 1 voltage"
+		class voltage
+		category diagnostic
+		dp 110 base64 sensor {
+			unit mV
+			class measurement
+			optional
+			mask "0000000000000000FFFF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 1 current"
+		class current
+		category diagnostic
+		dp 110 base64 sensor {
+			unit mA
+			class measurement
+			optional
+			mask "00000000000000000000FFFF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			map { scale 10 }
+		}
+		dp 110 base64 byte12 {
+			optional
+			mask "000000000000000000000000FF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 2 ID"
+		category diagnostic
+		hidden
+		dp 110 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000FF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 2 chemistry"
+		class enum
+		dp 110 base64 sensor {
+			optional
+			mask "000000000000000000000000000000000000FF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			map { raw 0 value "Detecting" }
+			map { raw 1 value "Ni-MH" }
+			map { raw 2 value "Li-ion" }
+		}
+	}
+	entity sensor {
+		name "AA slot 2 charge"
+		class battery
+		dp 110 base64 sensor {
+			unit "%"
+			optional
+			mask "00000000000000000000000000000000000000FF000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 2 charge time hour"
+		class duration
+		category diagnostic
+		dp 110 base64 sensor {
+			unit h
+			optional
+			mask "0000000000000000000000000000000000000000FF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 2 charge time min"
+		class duration
+		category diagnostic
+		dp 110 base64 sensor {
+			unit min
+			optional
+			mask "000000000000000000000000000000000000000000FF00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 2 voltage"
+		class voltage
+		category diagnostic
+		dp 110 base64 sensor {
+			unit mV
+			class measurement
+			optional
+			mask "00000000000000000000000000000000000000000000000000FFFF0000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AA slot 2 current"
+		class current
+		category diagnostic
+		dp 110 base64 sensor {
+			unit mA
+			class measurement
+			optional
+			mask "000000000000000000000000000000000000000000000000000000FFFF000000000000000000000000000000000000000000000000000000000000000000000000000000"
+			map { scale 10 }
+		}
+		dp 110 base64 byte12 {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000FF0000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 1 ID"
+		category diagnostic
+		hidden
+		dp 110 base64 sensor {
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000FF000000000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 1 chemistry"
+		class enum
+		dp 110 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000000000FF0000000000000000000000000000000000000000000000000000000000000000"
+			map { raw 0 value "Detecting" }
+			map { raw 1 value "Ni-MH" }
+			map { raw 2 value "Li-ion" }
+		}
+	}
+	entity sensor {
+		name "AAA slot 1 charge"
+		class battery
+		dp 110 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000000000000000000000000000000000000000000000000000000000FF00000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 1 charge time hour"
+		class duration
+		category diagnostic
+		dp 110 base64 sensor {
+			unit h
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000000000FF000000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 1 charge time min"
+		class duration
+		category diagnostic
+		dp 110 base64 sensor {
+			unit min
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000000000000000FF0000000000000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 1 voltage"
+		class voltage
+		category diagnostic
+		dp 110 base64 sensor {
+			unit mV
+			class measurement
+			optional
+			mask "000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFF000000000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 1 current"
+		class current
+		category diagnostic
+		dp 110 base64 sensor {
+			unit mA
+			class measurement
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFF00000000000000000000000000000000000000000000"
+			map { scale 10 }
+		}
+		dp 110 base64 byte12 {
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FF000000000000000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 2 ID"
+		category diagnostic
+		hidden
+		dp 110 base64 sensor {
+			optional
+			mask "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FF00000000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 2 chemistry"
+		class enum
+		dp 110 base64 sensor {
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FF000000000000000000000000000000"
+			map { raw 0 value "Detecting" }
+			map { raw 1 value "Ni-MH" }
+			map { raw 2 value "Li-ion" }
+		}
+	}
+	entity sensor {
+		name "AAA slot 2 charge"
+		class battery
+		dp 110 base64 sensor {
+			unit "%"
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FF0000000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 2 charge time hour"
+		class duration
+		category diagnostic
+		dp 110 base64 sensor {
+			unit h
+			optional
+			mask "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FF00000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 2 charge time min"
+		class duration
+		category diagnostic
+		dp 110 base64 sensor {
+			unit min
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FF000000000000000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 2 voltage"
+		class voltage
+		category diagnostic
+		dp 110 base64 sensor {
+			unit mV
+			class measurement
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFF00000000000000"
+		}
+	}
+	entity sensor {
+		name "AAA slot 2 current"
+		class current
+		category diagnostic
+		dp 110 base64 sensor {
+			unit mA
+			class measurement
+			optional
+			mask "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFF0000000000"
+			map { scale 10 }
+		}
+		dp 110 base64 byte12 {
+			optional
+			mask "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FF00000000"
+		}
+	}
+}

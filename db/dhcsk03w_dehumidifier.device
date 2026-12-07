@@ -1,0 +1,54 @@
+# dhcsk03w_dehumidifier: seatuya-device(5)
+model dhcsk03w_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0af11bf077d1f4da71439627aa4a10663450c8321c609828a1ac68289d24332e"
+	legacy DH-CSK03W_dehumidifier
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 40 70
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "mode_strong" value "boost" }
+			map { raw "mode_sleep" value "sleep" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity select {
+		category config
+		translation timer
+		dp 101 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+			map { raw "12h" value "12h" }
+			map { raw "18h" value "18h" }
+			map { raw "24h" value "24h" }
+			map { raw "36h" value "36h" }
+			map { raw "48h" value "48h" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 31 string option {
+			optional
+			map { raw "ligth_off" value "off" }
+			map { raw "light_mode1" value "mode_1" }
+			map { raw "light_mode2" value "mode_2" }
+			map { raw "light_mode3" value "mode_3" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

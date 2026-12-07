@@ -1,0 +1,45 @@
+# etop_htch_thermostat: seatuya-device(5)
+model etop_htch_thermostat {
+	name "RF heat cold thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1c1971848d798836b6b49b53df47c8f7f2b34f647958eeea5fd4ce8dbc2603bd"
+	product "5p5bakocfzfxj7bc" {
+		manufacturer "Ferco Floor"
+		model GN1
+		model-id ETOP-HT-CH
+	}
+	entity climate {
+		dp 2 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 1 boolean hvac_mode {
+			map { raw true constraint cool_heat
+				condition { raw true value "cool" }
+				condition { raw false value "heat" }
+			}
+			map { raw false value "off" }
+		}
+		dp 6 boolean cool_heat {
+			map { raw true value "cool" }
+			map { raw false value "heat" }
+		}
+		dp 14 string hvac_action {
+			map { raw "no_working" value "idle" }
+			map { raw "working" constraint cool_heat
+				condition { raw true value "cooling" }
+				condition { raw false value "heating" }
+			}
+			map { raw "window_opened" value "idle" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+}

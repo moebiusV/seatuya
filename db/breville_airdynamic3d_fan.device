@@ -1,0 +1,74 @@
+# breville_airdynamic3d_fan: seatuya-device(5)
+model breville_airdynamic3d_fan {
+	name "Air circulator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4db86a28de2fcf808dedfbb3a209e7c6077d036cd99186f940a8b80c0bd76166"
+	product wpkdomrtayuzuqvc {
+		manufacturer Breville
+		model "AirDynamic 3D"
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 integer speed {
+			range 0 8
+		}
+		dp 2 string preset_mode {
+			map { raw "NORMAL" value "normal" }
+			map { raw "NATURAL_N1" value "Natural 1" }
+			map { raw "NATURAL_N2" value "Natural 2" }
+			map { raw "NATURAL_N3" value "Natural 3" }
+			map { raw "ECO" value "smart" }
+			map { raw "TURBO" value "strong" }
+		}
+		dp 5 boolean oscillate
+	}
+	entity switch {
+		name "Vertical oscillation"
+		category config
+		icon "mdi:swap-vertical"
+		dp 4 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "19h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 23 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code
+	}
+}

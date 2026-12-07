@@ -1,0 +1,148 @@
+# goldair_portable_airconditioner: seatuya-device(5)
+model goldair_portable_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ceec29e439ff804a41e0b20544300c30c056b3f0d7eada4e601626e1da9cc0c7"
+	legacy nedis_mobile_airconditioner
+	product gylvqvz3p94i3zdn {
+		manufacturer Goldair
+		model "4-in-1 portable air conditioner"
+	}
+	product vrredpnf22yayvhi {
+		manufacturer Nedis
+		model ACMB1WT12
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" available support_heat }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 31
+			map { constraint temperature_unit
+				condition { raw 32 redirect temp_set_f range 60 88 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw 32 redirect temp_cur_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "med" value "medium" available support_3speed_fan }
+			map { raw "high" value "high" }
+		}
+		dp 15 string swing_mode {
+			map { raw "on" value "on" available support_vswing }
+			map { raw "off" value "off" available support_vswing }
+			map { raw "on" value "on" redirect swing_horizontal_only available support_only_hswing }
+			map { value "off" redirect swing_horizontal_only available support_only_hswing }
+		}
+		dp 107 integer temp_set_f {
+			optional
+			hidden
+			range 60 88
+		}
+		dp 108 integer temp_cur_f {
+			optional
+			hidden
+		}
+		dp 109 bitfield feature_flags
+		dp 109 bitfield support_vswing {
+			map { raw 1 value true }
+			map { value false }
+		}
+		dp 109 bitfield support_only_hswing {
+			map { raw 1 value false }
+			map { redirect support_hswing }
+		}
+		dp 109 bitfield support_hswing {
+			map { raw 2 value true }
+			map { value false }
+		}
+		dp 109 bitfield support_swing {
+			map { raw 1 value true }
+			map { redirect support_hswing }
+		}
+		dp 109 bitfield support_both_swing {
+			map { raw 1 redirect support_hswing }
+			map { value false }
+		}
+		dp 109 bitfield support_heat {
+			map { raw 8 value true }
+			map { value false }
+		}
+		dp 109 bitfield support_3speed_fan {
+			map { raw 16 value true }
+			map { value false }
+		}
+		dp 109 bitfield temperature_unit {
+			map { raw 32 value "F" }
+			map { value "C" }
+		}
+		dp 110 boolean swing_horizontal_mode {
+			map { raw true value "on" available support_both_swing }
+			map { raw false value "off" available support_both_swing }
+		}
+		dp 110 boolean swing_horizontal_only {
+			map { raw true value "on" available support_hswing }
+			map { raw false value "off" available support_hswing }
+		}
+	}
+	entity switch {
+		translation ionizer
+		hidden unavailable
+		dp 11 boolean switch
+		dp 109 bitfield available {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 4 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 20 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 103 boolean switch
+	}
+	entity time {
+		name "On timer"
+		category config
+		translation timer
+		dp 104 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		name "Off timer"
+		category config
+		translation timer
+		dp 105 integer second {
+			range 0 86400
+		}
+	}
+}

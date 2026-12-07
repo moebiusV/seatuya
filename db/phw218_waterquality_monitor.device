@@ -1,0 +1,238 @@
+# phw218_waterquality_monitor: seatuya-device(5)
+model phw218_waterquality_monitor {
+	name "Water quality"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:79d1fc4a877bb000ff667fa00b0139f9b3cb89406d5b49beb184142a4ae7623a"
+	product layxxij0sdbrfmrf {
+		model pH-W218
+	}
+	entity sensor {
+		class temperature
+		icon "mdi:water-thermometer"
+		dp 8 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name pH
+		icon "mdi:ph"
+		dp 106 integer sensor {
+			class measurement
+			map { scale 100 }
+			map { raw 1500 value null }
+		}
+	}
+	entity sensor {
+		name "Oxidation reduction potential"
+		icon "mdi:virus-off"
+		dp 131 integer sensor {
+			unit mV
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Electrical conductivity"
+		icon "mdi:omega"
+		dp 116 integer sensor {
+			unit "μS/cm"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Total dissolved solids"
+		icon "mdi:water-opacity"
+		dp 111 integer sensor {
+			unit ppm
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name Salinity
+		icon "mdi:shaker"
+		dp 121 integer sensor {
+			unit ppm
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Specific gravity"
+		icon "mdi:weight"
+		dp 126 integer sensor {
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Conductivity factor"
+		icon "mdi:omega"
+		dp 136 integer sensor {
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 141 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		name "High temperature warning"
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 102 integer value {
+			unit C
+			optional
+			range 0 50
+		}
+	}
+	entity number {
+		name "Low temperature warning"
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 103 integer value {
+			unit C
+			optional
+			range 0 50
+		}
+	}
+	entity number {
+		name "High pH warning"
+		category config
+		icon "mdi:ph"
+		dp 107 integer value {
+			optional
+			range 0 1500
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Low pH warning"
+		category config
+		icon "mdi:ph"
+		dp 108 integer value {
+			optional
+			range 0 1500
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "High TDS warning"
+		category config
+		icon "mdi:water-opacity"
+		dp 112 integer value {
+			unit ppm
+			optional
+			range 0 199999
+		}
+	}
+	entity number {
+		name "Low TDS warning"
+		category config
+		icon "mdi:water-opacity"
+		dp 113 integer value {
+			unit ppm
+			optional
+			range 0 199999
+		}
+	}
+	entity number {
+		name "High EC warning"
+		category config
+		icon "mdi:omega"
+		dp 117 integer value {
+			unit "μS/cm"
+			optional
+			range 0 199999
+		}
+	}
+	entity number {
+		name "Low EC warning"
+		category config
+		icon "mdi:omega"
+		dp 118 integer value {
+			unit "μS/cm"
+			optional
+			range 0 199999
+		}
+	}
+	entity number {
+		name "High salinity warning"
+		category config
+		icon "mdi:shaker"
+		dp 122 integer value {
+			unit ppm
+			optional
+			range 0 199999
+		}
+	}
+	entity number {
+		name "Low salinity warning"
+		category config
+		icon "mdi:shaker"
+		dp 123 integer value {
+			unit ppm
+			optional
+			range 0 199999
+		}
+	}
+	entity number {
+		name "High ORP warning"
+		category config
+		icon "mdi:virus-off"
+		dp 132 integer value {
+			unit mV
+			optional
+			range -2000 2000
+		}
+	}
+	entity number {
+		name "Low ORP warning"
+		category config
+		icon "mdi:virus-off"
+		dp 133 integer value {
+			unit mV
+			optional
+			range -2000 2000
+		}
+	}
+	entity number {
+		name "High CF warning"
+		category config
+		icon "mdi:omega"
+		dp 137 integer value {
+			optional
+			range 0 199999
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "High humidity warning"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 142 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+	entity number {
+		name "Low humidity warning"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 143 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+}

@@ -1,0 +1,104 @@
+# alen_45i_airpurifier: seatuya-device(5)
+model alen_45i_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3268dfafc68da1f513e101c09897817c3851319d3bfba8c5de28aa4925f3a2ab"
+	product Ng7UnT2dUDgIyJL9 {
+		manufacturer Alen
+		model "BreatheSmart 45i"
+	}
+	product "1fe3sdugltp4nocc" {
+		manufacturer Alen
+		model "BreatheSmart 45i V1.5"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "1" value 25 }
+			map { raw "2" value 50 }
+			map { raw "3" value 75 }
+			map { raw "4" value 100 }
+		}
+		dp 3 string preset_mode {
+			map { raw "Manual" value "manual" }
+			map { raw "Auto" value "auto" }
+			map { raw "Sleep" value "sleep" }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "2h" }
+			map { raw "2" value "4h" }
+			map { raw "3" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+	entity light {
+		hidden unavailable
+		dp 101 string brightness {
+			optional
+			map { raw "Off" value 0 }
+			map { raw "Half" value 128 }
+			map { raw "Full" value 255 }
+		}
+		dp 101 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,96 @@
+# pioneer_ecoasis150_erv: seatuya-device(5)
+model pioneer_ecoasis150_erv {
+	name "Energy recovery ventilator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:06101914e5cda5ca07130cc5784eb0f7559f5b85f7c36935ae87a55914d3c274"
+	product jqjrmutjj0zfhjzr {
+		manufacturer Pioneer
+		model "ECOasis 150"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "manua" value "manual" }
+			map { raw "auto" value "auto" }
+			map { raw "sleep" value "sleep" }
+			map { raw "4" value "low" }
+			map { raw "5" value "medium" }
+			map { raw "6" value "high" }
+		}
+	}
+	entity fan {
+		name Supply
+		category config
+		dp 101 integer speed {
+			range 0 8
+		}
+		dp 1 boolean power
+		dp 2 string available {
+			map { raw "manua" redirect power }
+			map { value false }
+		}
+	}
+	entity fan {
+		name Exhaust
+		category config
+		dp 102 integer speed {
+			range 0 8
+		}
+		dp 1 boolean power
+		dp 2 string available {
+			map { raw "manua" redirect power }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 3 integer sensor {
+			unit "µg/m³"
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 6 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds_parts
+		dp 7 integer sensor {
+			unit ppb
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 9 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 13 boolean button
+		dp 105 string filter_status
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+	}
+}

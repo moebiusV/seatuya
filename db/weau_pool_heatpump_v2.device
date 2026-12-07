@@ -1,0 +1,71 @@
+# weau_pool_heatpump_v2: seatuya-device(5)
+model weau_pool_heatpump_v2 {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:97dc2bb216afa54584670532341e097e84306720ac8ad9091fc22503bcb4588f"
+	product zqwet1zcvj2wcxzw {
+		manufacturer "W'Eau"
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "eheat" value "heat" }
+				condition { raw "ecool" value "cool" }
+				condition { raw "auto" value "heat_cool" }
+				condition { raw ["bheat" "sheat"] value "heat" }
+				condition { raw ["bcool" "scool"] value "cool" }
+			}
+		}
+		dp 9 integer temperature {
+			unit C
+			range 7 60
+		}
+		dp 10 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 2 string preset_mode {
+			map { raw "sheat" value "quiet_heat" }
+			map { raw "bheat" value "quick_heat" }
+			map { raw "eheat" value "smart_heat" }
+			map { raw "scool" value "quiet_cool" }
+			map { raw "bcool" value "quick_cool" }
+			map { raw "ecool" value "smart_cool" }
+			map { raw "auto" value "auto" }
+		}
+		dp 101 integer unknown_101
+		dp 102 integer unknown_102
+		dp 103 integer unknown_103
+		dp 104 boolean unknown_104
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 20 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "sys_high_fault" }
+			map { raw 2 value "sys_low_fault" }
+			map { raw 4 value "flow_fault" }
+			map { raw 8 value "power_fault" }
+			map { raw 16 value "cooling_fault" }
+			map { raw 32 value "heating_fault" }
+			map { raw 64 value "temp_dif_fault" }
+			map { raw 128 value "in_temp_fault" }
+			map { raw 256 value "eff_temp_fault" }
+			map { raw 512 value "coil_temp_fault" }
+			map { raw 1024 value "ret_temp_fault" }
+			map { raw 2048 value "news_fault" }
+			map { raw 4096 value "amb_temp_fault" }
+			map { raw 8192 value "lack_water" }
+			map { raw 16384 value "serious_fault" }
+			map { raw 32768 value "sensor_fault" }
+			map { raw 65536 value "motor_fault" }
+		}
+	}
+}

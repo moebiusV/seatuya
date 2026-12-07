@@ -1,0 +1,169 @@
+# geya_gyrczn03_breaker: seatuya-device(5)
+model geya_gyrczn03_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b9297385ee2cfca14f2d469d6584bf0a912b6a55671c129de3666cb44ea9f788"
+	product gnb8pdd1sutdaxmc {
+		manufacturer Geya
+		model GYRC-ZN03
+	}
+	entity switch {
+		translation breaker
+		dp 16 boolean switch
+	}
+	entity button {
+		name Refresh
+		category config
+		dp 35 string button {
+			optional
+			map { raw "online" value true }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "B"
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "C"
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class frequency
+		dp 113 integer sensor {
+			unit Hz
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		class voltage
+		category config
+		translation sensor_threshold
+		placeholder sensor "Overvoltage"
+		dp 141 integer value {
+			unit V
+			range 250 300
+		}
+	}
+	entity number {
+		class voltage
+		category config
+		translation sensor_threshold
+		placeholder sensor "Undervoltage"
+		dp 142 integer value {
+			unit V
+			range 160 200
+		}
+	}
+	entity number {
+		name "Overvoltage delay"
+		class duration
+		category config
+		dp 151 integer value {
+			unit s
+			range 1 10
+		}
+	}
+	entity number {
+		name "Undervoltage delay"
+		class duration
+		category config
+		dp 152 integer value {
+			unit s
+			range 1 10
+		}
+	}
+	entity number {
+		name "Phase loss delay"
+		class duration
+		category config
+		dp 153 integer value {
+			unit s
+			range 1 10
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Overvoltage"
+		dp 161 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Undervoltage"
+		dp 162 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity select {
+		category config
+		translation breaker_trigger_action
+		placeholder trigger "Phase loss"
+		dp 163 string option {
+			map { raw "Close" value "ignore" }
+			map { raw "Alarm" value "alarm" }
+			map { raw "Trip" value "trip_breaker" }
+		}
+	}
+	entity switch {
+		name "Auto reset"
+		category config
+		dp 165 boolean switch
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 191 string sensor {
+			map { raw "RemoteClose" value "Closed remotely" }
+			map { raw "RemoteLocked" value "Opened remotely" }
+			map { raw "AutoClose" value "Auto closed" }
+			map { raw "ManualClose" value "Closed manually" }
+			map { raw "RestDefault" value "resetting" }
+			map { raw "ManualOpen" value "Opened manually" }
+			map { raw "OVolAlarm" value "Over voltage alarm" }
+			map { raw "UVolAlarm" value "Under voltage alarm" }
+			map { raw "OVolTrip" value "Over voltage tripped" }
+			map { raw "UVolTrip" value "Under voltage tripped" }
+			map { raw "QXAlarm" value "Phase loss alarm" }
+			map { raw "QXTrip" value "Phase loss tripped" }
+			map { raw "Normal" value "normal" }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 192 boolean button {
+			optional
+		}
+	}
+}

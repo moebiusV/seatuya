@@ -1,0 +1,178 @@
+# nexsmart_air3_camera: seatuya-device(5)
+model nexsmart_air3_camera {
+	name Camera
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b7cbbfa9f5c55de49f9a496a889a95718e9e4f3c93a44d7ef85e9eeabcdd58ae"
+	product vjjoayeljqpxz2oe {
+		manufacturer Nexsmart
+		model "AIR 3"
+	}
+	entity event {
+		name Camera
+		category diagnostic
+		icon "mdi:camera-burst"
+		dp 115 base64 event {
+			optional
+			sensitive
+			map { raw null value null }
+			map { value "captured" }
+		}
+		dp 115 base64 snapshot_data {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		class battery
+		dp 145 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		dp 146 string sensor {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 149 boolean sensor
+	}
+	entity number {
+		name "Low battery threshold"
+		category config
+		icon "mdi:battery-alert-variant-outline"
+		dp 147 integer value {
+			unit "%"
+			range 10 50
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 124 string option {
+			map { raw "auto" value "auto" }
+			map { raw "color_mode" value "off" }
+			map { raw "ir_mode" value "on" }
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 240 boolean switch
+	}
+	entity number {
+		name "Motion sensitivity"
+		category config
+		icon "mdi:ruler-square"
+		dp 241 integer value {
+			range 1 10
+		}
+	}
+	entity switch {
+		name "Humanoid filter"
+		category config
+		icon "mdi:account-alert"
+		dp 170 boolean switch
+	}
+	entity select {
+		category config
+		translation alarm_mode
+		dp 243 string option {
+			map { raw "0" value "Disabled" }
+			map { raw "1" value "All Day" }
+			map { raw "2" value "Custom Schedule" }
+		}
+	}
+	entity select {
+		name "Device linkage"
+		category config
+		icon "mdi:link-variant"
+		dp 245 string option {
+			map { raw "0" value "Pre-Record Disabled" }
+			map { raw "1" value "Short Pre-Record" }
+			map { raw "3" value "Full Linkage/Record" }
+		}
+	}
+	entity light {
+		name Floodlight
+		category config
+		icon "mdi:light-flood-down"
+		dp 138 boolean switch
+	}
+	entity switch {
+		name "Audible alarm"
+		category config
+		icon "mdi:bell-alert"
+		dp 242 boolean switch
+	}
+	entity siren {
+		category config
+		dp 159 boolean switch
+		dp 195 integer volume_level {
+			range 0 100
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "SD capacity"
+		category diagnostic
+		deprecated sensor_sd_status.capacity
+		icon "mdi:micro-sd"
+		dp 109 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" }
+		}
+		dp 109 string capacity {
+			optional
+		}
+	}
+	entity button {
+		name "SD format"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+			no-persist
+		}
+		dp 117 integer state {
+			optional
+			no-persist
+			map { raw -20000 value "Unknown" }
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format failed" }
+			map { raw 2002 value "Card missing" }
+			map { raw 2003 value "Card error" }
+			map { raw null value "Formatted" }
+		}
+	}
+}

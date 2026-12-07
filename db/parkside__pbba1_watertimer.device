@@ -1,0 +1,34 @@
+# parkside__pbba1_watertimer: seatuya-device(5)
+model parkside__pbba1_watertimer {
+	name "Watering timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:976f75821af310df938556686a28c525b20929d85a05346eb442c44c91d985dc"
+	product "6pahkcau" {
+		manufacturer Parkside
+		model "PBB A1"
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+	}
+	entity time {
+		category config
+		translation timer
+		dp 5 integer minute {
+			range 0 1439
+		}
+	}
+	entity sensor {
+		class battery
+		dp 11 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 6 integer sensor {
+			unit min
+		}
+	}
+}

@@ -1,0 +1,148 @@
+# riyue_box3_fanlight: seatuya-device(5)
+model riyue_box3_fanlight {
+	name "Ceiling fan light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9b65cd955d0efafed76ebaab7bed89060e0da941c3eb58548495ccdf409a3136"
+	product shrracpw0ve9jooc {
+		manufacturer Riyue
+		model "Box 3"
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 62 integer speed {
+			range 1 100
+		}
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 string value {
+			optional
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Light control"
+		category config
+		hidden
+		dp 28 string value {
+			optional
+		}
+	}
+	entity light {
+		translation nightlight
+		dp 105 boolean switch
+	}
+	entity select {
+		name "Oscillation 1"
+		dp 101 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "pause" }
+		}
+	}
+	entity select {
+		name "Oscillation 2"
+		dp 102 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "pause" }
+		}
+	}
+	entity select {
+		name "Oscillation 3"
+		dp 103 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "pause" }
+		}
+	}
+	entity select {
+		name "Oscillation 4"
+		dp 104 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "pause" }
+		}
+	}
+	entity switch {
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity text {
+		name "Switch gradient"
+		category config
+		hidden
+		dp 35 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Fan beep"
+		category config
+		dp 66 boolean switch
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 106 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 64 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 67 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 67 bitfield fault_code {
+			optional
+		}
+		dp 67 bitfield description {
+			optional
+			map { raw 0 value "ok" }
+			map { raw 1 value "motor_fault" }
+		}
+	}
+}

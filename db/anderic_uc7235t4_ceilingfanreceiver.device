@@ -1,0 +1,24 @@
+# anderic_uc7235t4_ceilingfanreceiver: seatuya-device(5)
+model anderic_uc7235t4_ceilingfanreceiver {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cb26d2e8cc5ded83b2a00f4413ac42a45f8a686e4c2ab8f74db1374abbce20be"
+	product kzmjklvux6c5cu1u {
+		manufacturer Anderic
+		model UC7235T4
+	}
+	entity fan {
+		dp 101 boolean switch
+		dp 104 string speed {
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity light {
+		dp 103 boolean switch
+		dp 102 integer brightness {
+			range 25 255
+		}
+	}
+}

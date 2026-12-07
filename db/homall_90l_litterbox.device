@@ -1,0 +1,200 @@
+# homall_90l_litterbox: seatuya-device(5)
+model homall_90l_litterbox {
+	name "Cat litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:845a6da0922430f2b62d02dddf821c42404ec5dc7cb58dd21d4ee9d8c8d5e02f"
+	product mpc08boripb0qhj6 {
+		manufacturer Homall
+		model "90L"
+		model-id DE-10115O
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity button {
+		name Flush
+		dp 3 boolean button
+	}
+	entity number {
+		name "Flush delay"
+		class duration
+		category config
+		dp 5 integer value {
+			unit min
+			range 1 10
+		}
+	}
+	entity sensor {
+		class weight
+		dp 6 integer sensor {
+			unit kg
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 106 integer pounds {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Times used"
+		dp 104 integer sensor {
+			unit times
+			class total_increasing
+		}
+		dp 7 integer today
+	}
+	entity sensor {
+		name "Daily use"
+		class duration
+		dp 8 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 10 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 13 boolean switch
+	}
+	entity light {
+		translation ambient_light
+		dp 16 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name Deodorization
+		category config
+		dp 17 boolean switch
+	}
+	entity event {
+		translation notification
+		dp 21 bitfield event {
+			optional
+			map { raw 0 value null }
+			map { raw 1 value "garbage_full" }
+			map { raw 2 value "excessive_use" }
+			map { raw 4 value "flushing" }
+			map { raw 8 value "no_use" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 23 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 24 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "off" value "off" }
+			map { raw "waiting_cluster" value "caking" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "defecation" value "occupied" }
+			map { raw "Entrance_abnormality" value "blocked" }
+		}
+	}
+	entity button {
+		name Empty
+		category config
+		dp 101 boolean button
+	}
+	entity select {
+		name "Litter type"
+		category config
+		dp 102 string option {
+			map { raw "bentonite" value "Bentonite" }
+			map { raw "tufu_paste" value "Tofu paste" }
+			map { raw "mineral_sand" value "Mineral sand" }
+		}
+	}
+	entity number {
+		name "Deodorization time"
+		class duration
+		category config
+		dp 103 integer value {
+			unit s
+			range 15 30
+			map { step 5 }
+		}
+	}
+	entity switch {
+		name Notifications
+		category config
+		icon "mdi:cellphone-message"
+		dp 105 boolean switch
+	}
+	entity switch {
+		name "Manual mode"
+		category config
+		icon "mdi:hand-back-left"
+		dp 107 boolean switch
+	}
+	entity binary_sensor {
+		name "Fan fault"
+		class problem
+		category diagnostic
+		dp 108 boolean sensor
+	}
+	entity binary_sensor {
+		name "Bin full"
+		category diagnostic
+		translation tank_full
+		dp 109 boolean sensor
+	}
+	entity switch {
+		category diagnostic
+		translation motion_detection
+		dp 110 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity binary_sensor {
+		name "Motor fault"
+		class problem
+		category diagnostic
+		dp 111 boolean sensor
+	}
+	entity binary_sensor {
+		name "Sensor fault"
+		class problem
+		category diagnostic
+		dp 112 boolean sensor
+	}
+	entity binary_sensor {
+		name Overweight
+		class problem
+		category diagnostic
+		dp 113 boolean sensor
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 114 boolean lock
+	}
+}

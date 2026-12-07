@@ -1,0 +1,212 @@
+# em3390tf_weatherstation: seatuya-device(5)
+model em3390tf_weatherstation {
+	name "Weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9cfe6d098220cf4fea0f3356e61e0085902b9b91563fbbd778cf3694915dfc2f"
+	legacy EM3390TF_weather_station
+	product cvurn5ynloebrpwy {
+		manufacturer Viflykoo
+		model EM3390TF
+	}
+	product d3cxdxqogwqvlwax {
+		manufacturer Nedis
+		model WIFIWEST500WT
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Indoor humidity"
+		class humidity
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Outdoor humidity"
+		class humidity
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class atmospheric_pressure
+		dp 109 integer sensor {
+			unit hPa
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class wind_speed
+		dp 110 integer sensor {
+			unit "km/h"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name Gust
+		class wind_speed
+		dp 111 integer sensor {
+			unit "km/h"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class wind_direction
+		dp 112 string sensor {
+			unit "°"
+			optional
+			map { raw "N" value 0 }
+			map { raw "NNE" value 22 }
+			map { raw "NE" value 45 }
+			map { raw "ENE" value 67 }
+			map { raw "E" value 90 }
+			map { raw "ESE" value 112 }
+			map { raw "SE" value 135 }
+			map { raw "SSE" value 157 }
+			map { raw "S" value 180 }
+			map { raw "SSW" value 202 }
+			map { raw "SW" value 225 }
+			map { raw "WSW" value 247 }
+			map { raw "W" value 270 }
+			map { raw "WNW" value 292 }
+			map { raw "NW" value 315 }
+			map { raw "NNW" value 337 }
+			map { value null }
+		}
+		dp 110 integer available {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class precipitation_intensity
+		dp 113 integer sensor {
+			unit "mm/h"
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class precipitation
+		dp 114 integer sensor {
+			unit mm
+			class measurement
+			optional
+			map { scale 100 }
+		}
+		dp 134 integer alt {
+			optional
+		}
+	}
+	entity sensor {
+		name Comfort
+		class enum
+		dp 126 string sensor {
+			optional
+			map { raw "moist" value "moist" }
+			map { raw "dry" value "dry" }
+			map { raw "comfortable" value "comfortable" }
+			map { raw "na" value null hidden }
+		}
+	}
+	entity text {
+		category config
+		translation alarm_settings
+		hidden
+		dp 127 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alert settings"
+		category config
+		hidden
+		icon "mdi:thermometer-alert"
+		dp 128 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Unit settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 129 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Battery data"
+		category diagnostic
+		hidden
+		dp 130 base64 sensor {
+			optional
+		}
+	}
+	entity text {
+		name Settings
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 131 base64 value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 132 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 132 bitfield fault_code {
+			optional
+		}
+	}
+	entity text {
+		name "Data display"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 133 base64 value {
+			optional
+		}
+	}
+}

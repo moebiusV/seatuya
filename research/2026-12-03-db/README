@@ -1,0 +1,21 @@
+2026-12-03: the catalogue made from db/ is the catalogue made from tuya-local's YAML
+
+Step D of the device-database plan (POLICIES 4.8): gencat reads seatuya's own database, db/
+(seatuya-device(5), imported from tuya-local 2026.11.2 by tuyalocal2dev, with db/amend/ holding
+what device_extra/ held), and no longer tuya-local's YAML.  Before the YAML left the build,
+gencat could read both (gencat --yaml) and compare.sh made the catalogue each way.
+
+Result (tuya-local 2026.11.2, 1794 models):
+  one object per device:   1794 files, 0 differ (29550 dps, 38900 mappings both ways)
+  grouped by category:       22 files, 0 differ
+The catalogue from db/ was also byte-identical to the one the build made before gencat's YAML
+half was moved to tools/yamldoc.c (0 of 1795 files).
+
+What the comparison proves: every fact the catalogue uses passes through the importer, the
+canonical text and the parser unchanged, and the strings are interned in the same order.
+What it does not prove: facts the catalogue does not use (icons, no-persist: see below) are
+carried, which the importer's refusal of unknown keys and tests/device cover instead.
+
+Found on the way: tuya-local writes only persist: false (303 dps), never true, and gencat set
+TUYA_DPF_PERSIST only for true, so the flag was never set.  db/ records the fact (no-persist);
+the catalogue's flag is left as it was for the comparison and is to be corrected (details tbd).

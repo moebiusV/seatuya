@@ -1,0 +1,65 @@
+# tylohelo_sl2_sauna: seatuya-device(5)
+model tylohelo_sl2_sauna {
+	name Sauna
+	origin tuya-local "2026.11.2"
+	checksum "sha256:116a97a1049b688c9fb8310c320bdf9da257d2d5199ae77a5e3e5bfe170ff160"
+	product acl5qrawgmjajabn {
+		manufacturer TyloHelo
+		model SaunaLogic2
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit F
+			range 25 194
+		}
+		dp 3 integer current_temperature
+		dp 105 integer hvac_action {
+			optional
+			map { raw 1 value "idle" }
+			map { raw 2 value "heating" }
+		}
+		dp 9 integer unknown_9 {
+			optional
+		}
+	}
+	entity light {
+		dp 101 integer effect {
+			map { raw 0 value "off" }
+			map { raw 8 value "Rainbow" }
+			map { raw 1 value "white" default }
+		}
+		dp 101 integer named_color {
+			map { raw 1 value "white" }
+			map { raw 2 value "red" }
+			map { raw 3 value "lime" }
+			map { raw 4 value "blue" }
+			map { raw 5 value "yellow" }
+			map { raw 6 value "aqua" }
+			map { raw 7 value "magenta" }
+		}
+	}
+	entity switch {
+		name Bluetooth
+		icon "mdi:bluetooth-audio"
+		dp 103 boolean switch
+	}
+	entity sensor {
+		name "Timer remaining"
+		class duration
+		dp 10 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Sauna mode"
+		category diagnostic
+		dp 4 string sensor {
+			optional
+		}
+	}
+}

@@ -1,0 +1,94 @@
+# sunbeam_single_bedwarmer: seatuya-device(5)
+model sunbeam_single_bedwarmer {
+	name "Bed warmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:71b77764cc5a90031412994521e063b34720b8b9d12363feed4d5540662ea652"
+	product vrwpecr7ijucirtl {
+		manufacturer Sunbeam
+		model S1
+	}
+	entity switch {
+		icon "mdi:bed"
+		dp 14 boolean switch
+		dp 103 string confirmation
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity select {
+		name Level
+		category config
+		icon "mdi:mdi:thermometer"
+		dp 20 string option {
+			map { raw "level_1" value "1" }
+			map { raw "level_2" value "2" }
+			map { raw "level_3" value "3" }
+			map { raw "level_4" value "4" }
+			map { raw "level_5" value "5" }
+			map { raw "level_6" value "6" }
+			map { raw "level_7" value "7" }
+			map { raw "level_8" value "8" }
+			map { raw "level_9" value "9" }
+			map { raw "level_10" value "10" }
+		}
+	}
+	entity switch {
+		name Preheat
+		category config
+		icon "mdi:heat-wave"
+		dp 24 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 26 string option {
+			map { raw "Stay_On" value "cancel" }
+			map { raw "30m" value "30m" }
+			map { raw "1h" value "1h" }
+			map { raw "1h30m" value "1h30m" }
+			map { raw "2h" value "2h" }
+			map { raw "2h30m" value "2h30m" }
+			map { raw "3h" value "3h" }
+			map { raw "3h30m" value "3h30m" }
+			map { raw "4h" value "4h" }
+			map { raw "4h30m" value "4h30m" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "6h30m" value "6h30m" }
+			map { raw "7h" value "7h" }
+			map { raw "7h30m" value "7h30m" }
+			map { raw "8h" value "8h" }
+			map { raw "8h30m" value "8h30m" }
+			map { raw "9h" value "9h" }
+			map { raw "9h30m" value "9h30m" }
+			map { raw "10h" value "10h" }
+		}
+		dp 101 string schedule {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 28 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Preheat remaining"
+		class duration
+		category diagnostic
+		dp 102 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+}

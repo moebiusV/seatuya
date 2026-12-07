@@ -1,0 +1,169 @@
+# confortotal_minisplit: seatuya-device(5)
+model confortotal_minisplit {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:61aa45dc2c950e3de0f6299d07969985ff3ffe48ab05972f25a81904cde110e5"
+	product mzhwsoeaumuxleaf {
+		manufacturer Confortotal
+		model "Mini Split"
+		model-id CICON242
+	}
+	product keyxkdt8t38pvrkk {
+		manufacturer Daewoo
+		model DA-12XMSAC23
+	}
+	product lhp2i044bxzxmg09 {
+		manufacturer Aiwa
+		model AWHACC
+	}
+	entity climate {
+		translation-only aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" available heat_supported }
+				condition { raw "cold" value "cool" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "wet" value "dry" }
+				condition { raw "hot" value "heat" available heat_supported }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 32
+			map { raw 61 value 16 hidden }
+			map { raw 62 value 16.5 hidden }
+			map { raw 63 value 17 hidden }
+			map { raw 64 value 18 hidden }
+			map { raw 65 value 18.5 hidden }
+			map { raw 66 value 19 hidden }
+			map { raw 67 value 19.5 hidden }
+			map { raw 68 value 20 hidden }
+			map { raw 69 value 20.5 hidden }
+			map { raw 70 value 21 hidden }
+			map { raw 71 value 21.5 hidden }
+			map { raw 72 value 22 hidden }
+			map { raw 73 value 23 hidden }
+			map { raw 74 value 23.4 hidden }
+			map { raw 75 value 24 hidden }
+			map { raw 76 value 24.5 hidden }
+			map { raw 77 value 25 hidden }
+			map { raw 78 value 25.5 hidden }
+			map { raw 79 value 26 hidden }
+			map { raw 80 value 26.5 hidden }
+			map { raw 81 value 27 hidden }
+			map { raw 82 value 28 hidden }
+			map { raw 83 value 28.5 hidden }
+			map { raw 84 value 29 hidden }
+			map { raw 85 value 29.5 hidden }
+			map { raw 86 value 30 hidden }
+			map { raw 87 value 30.5 hidden }
+			map { raw 88 value 31 hidden }
+			map { raw 89 value 31.5 hidden }
+			map { raw 90 value 32 hidden }
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "strong" value "strong" }
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "mute" value "quiet" }
+		}
+		dp 25 boolean preset_mode {
+			map { raw true value "sleep" }
+			map { raw false value "comfort" }
+		}
+		dp 31 string swing_mode {
+			map { raw "off" value "off" }
+			map { raw "same" value "on" }
+			map { raw "vane_1" value "topmost" }
+			map { raw "vane_2" value "top" }
+			map { raw "vane_3" value "middle" }
+			map { raw "vane_4" value "down" }
+			map { raw "vane_5" value "downmost" }
+		}
+		dp 33 boolean swing_horizontal_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 105 boolean heat_supported {
+			optional
+			map { raw true value false }
+			map { value true }
+		}
+		dp 106 boolean inverter_model {
+			optional
+		}
+		dp 107 boolean vswing_position_supported {
+			optional
+			map { raw true value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 11 boolean switch
+	}
+	entity switch {
+		name "Emergency heat"
+		category config
+		hidden unavailable
+		icon "mdi:fire"
+		dp 12 boolean switch
+		dp 105 boolean available {
+			optional
+			map { raw true value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value true constraint indoor_fault_code
+				condition { raw null value false }
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 108 bitfield indoor_fault_code {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 36 boolean switch
+	}
+	entity switch {
+		name "On timer"
+		category config
+		icon "mdi:timer"
+		dp 101 boolean switch
+	}
+	entity switch {
+		name "Off timer"
+		category config
+		icon "mdi:timer"
+		dp 102 boolean switch
+	}
+	entity time {
+		name "On timer"
+		category config
+		dp 103 string hms
+		dp 101 boolean available
+	}
+	entity time {
+		name "Off timer"
+		category config
+		dp 104 string hms
+		dp 102 boolean available
+	}
+}

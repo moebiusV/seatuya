@@ -1,0 +1,83 @@
+# imipaw_duw21wbr3d_petfeeder: seatuya-device(5)
+model imipaw_duw21wbr3d_petfeeder {
+	name "Cat feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e472c671bb6116634ffa1ff397c7558eb67914d77cd39a6dfeb1d176e4ba3a29"
+	product myhc7cokpdrb0uhx {
+		manufacturer Imipaw
+		model "DUW21 WBR3D"
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 20
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			optional
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 10 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 11 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity event {
+		name "Feed report"
+		dp 14 integer event {
+			optional
+			map { raw null value null }
+			map { raw 0 value null }
+			map { value "Fed" }
+		}
+		dp 14 integer portions {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 24 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		icon "mdi:cat"
+		dp 25 boolean switch
+	}
+}

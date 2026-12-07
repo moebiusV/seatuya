@@ -1,0 +1,114 @@
+# gosund_sp112_usbsmartplug: seatuya-device(5)
+model gosund_sp112_usbsmartplug {
+	name Smartplug
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e761a712a1af165b153eb6beb0a78c499f164348ba0733c6374f7f92bb4d2f0b"
+	product zmql6aexy8ua5rox {
+		manufacturer Gosund
+		model SP112-RTL
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+		dp 21 bitfield factory_test
+		dp 41 base64 cycle_time
+		dp 42 base64 random_time
+		dp 43 base64 inching
+		dp 101 boolean unknown_101 {
+			optional
+		}
+	}
+	entity switch {
+		name USB
+		dp 7 boolean switch
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit Wh
+			class measurement
+			optional
+		}
+		dp 25 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 24 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 15 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "1" value "on" }
+			map { raw "0" value "off" }
+			map { raw "2" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 39 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+}

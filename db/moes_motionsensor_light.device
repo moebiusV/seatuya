@@ -1,0 +1,62 @@
+# moes_motionsensor_light: seatuya-device(5)
+model moes_motionsensor_light {
+	name "Motion sensor light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f7226cf977368f3d31e8166e0f9b38d537543af9a75bc5f01c01605d69dee947"
+	product vwqnz1sn {
+		manufacturer Moes
+		model XZ-CGV3
+	}
+	product "3towulqd" {
+		model ZG-204L
+	}
+	entity binary_sensor {
+		name "Motion detected"
+		class motion
+		dp 1 string sensor {
+			map { raw "none" value false }
+			map { raw "pir" value true }
+		}
+	}
+	entity sensor {
+		name "Current luminance"
+		class illuminance
+		dp 6 integer sensor {
+			unit lx
+			class measurement
+			optional
+			map { raw null redirect alt }
+		}
+		dp 12 integer alt {
+			optional
+			hidden
+		}
+	}
+	entity sensor {
+		name "Battery level"
+		class battery
+		dp 4 integer sensor {
+			unit "%"
+		}
+	}
+	entity select {
+		name Sensitivity
+		category config
+		icon "mdi:human-greeting-proximity"
+		dp 9 string option {
+			map { raw "low" value "Low" }
+			map { raw "middle" value "Medium" }
+			map { raw "high" value "High" }
+		}
+	}
+	entity select {
+		name "Keep time"
+		category config
+		icon "mdi:camera-timer"
+		dp 10 string option {
+			map { raw "30s" value "30" }
+			map { raw "60s" value "60" }
+			map { raw "120s" value "120" }
+		}
+	}
+}

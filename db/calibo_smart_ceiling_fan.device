@@ -1,0 +1,69 @@
+# calibo_smart_ceiling_fan: seatuya-device(5)
+model calibo_smart_ceiling_fan {
+	name "Fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:db6309930140d4ed6f9c7a0f20832548e5746d8d31d8a281308428c974bbd728"
+	product "78m2fjtcj26yab5a" {
+		manufacturer Calibo
+		model "Cloudfan DC"
+	}
+	product bczathc5udcd58ec {
+		manufacturer "Faro Barcelona"
+		model "Punt Tub"
+		model-id "33829WT-1TW"
+	}
+	product "12giv5ur6oye6kbo" {
+		manufacturer Mowe
+		model "Atlas 36 Smart Ceiling Fan"
+		model-id MW368F
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { raw "normal" value "normal" }
+		}
+		dp 3 integer speed {
+			optional
+			range 1 6
+		}
+		dp 8 string direction {
+			optional
+			map { raw null value "forward" hidden }
+		}
+	}
+	entity light {
+		dp 15 boolean switch
+		dp 16 integer brightness {
+			range 0 100
+			map { step 2 }
+		}
+	}
+	entity select {
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" available std }
+			map { raw "1h" value "1h" available std }
+			map { raw "2h" value "2h" available std }
+			map { raw "4h" value "4h" available std }
+			map { raw "8h" value "8h" available std }
+			map { raw "off" value "cancel" available hour }
+			map { raw "1hour" value "1h" available hour }
+			map { raw "2hour" value "2h" available hour }
+			map { raw "4hour" value "4h" available hour }
+			map { raw "8hour" value "8h" available hour }
+		}
+		dp 22 string hour {
+			map { value false
+				condition { raw ["off" "1hour" "2hour" "4hour" "8hour"] value true }
+			}
+		}
+		dp 22 string std {
+			map { value true
+				condition { raw ["off" "1hour" "2hour" "4hour" "8hour"] value false }
+			}
+		}
+	}
+}

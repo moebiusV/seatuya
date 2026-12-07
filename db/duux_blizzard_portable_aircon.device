@@ -1,0 +1,119 @@
+# duux_blizzard_portable_aircon: seatuya-device(5)
+model duux_blizzard_portable_aircon {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7d0e8744dcffa1ed368a05dabbf669d08fc08df187157c251099100e61f10515"
+	product zhmv8syot6ye4kjo {
+		manufacturer Duux
+		model "Blizzard Smart"
+	}
+	product "1wfuo7w1yoejmgbn" {
+		manufacturer Klarstein
+		model "Kraftwerk Smart"
+	}
+	product eqlhuanbya6xtgxo {
+		manufacturer Klarstein
+		model "Kraftwerk Eco Smart 11"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "auto" }
+				condition { raw "cool" value "cool" }
+				condition { raw "dry" value "dry" }
+				condition { raw "fan" value "fan_only" }
+				condition { raw "heat" value "heat" available heat_available }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 3 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 5 integer temperature {
+			optional
+			range 18 32
+			map { constraint temperature_unit
+				condition { raw true redirect temp_set_f range 64 90 }
+			}
+		}
+		dp 8 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw true redirect temp_current_f }
+			}
+		}
+		dp 10 integer temp_set_f {
+			optional
+			hidden
+			range 64 90
+		}
+		dp 11 integer temp_current_f {
+			optional
+			hidden
+		}
+		dp 13 boolean heat_available
+		dp 14 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 4 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 6 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		hidden unavailable
+		dp 7 boolean switch
+		dp 12 boolean available
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 9 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 14 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 15 integer sensor {
+			unit min
+		}
+	}
+}

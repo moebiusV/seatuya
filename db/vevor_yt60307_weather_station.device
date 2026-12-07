@@ -1,0 +1,434 @@
+# vevor_yt60307_weather_station: seatuya-device(5)
+model vevor_yt60307_weather_station {
+	name "Weather Station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ccd3d2bf3086b855edafa8a244dd51860d847a53a157cbe63cfa3133424fb8c5"
+	product "1roznvzhxv5kqyg1" {
+		manufacturer Vevor
+		model YT60307
+	}
+	entity sensor {
+		class temperature
+		dp 118 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 120 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Last rainfall"
+		class precipitation
+		dp 102 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 12 string unit {
+			optional
+			map { raw "inch" value "in" }
+			map { value "mm" }
+		}
+	}
+	entity sensor {
+		class atmospheric_pressure
+		dp 121 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+		dp 11 string unit {
+			optional
+			map { raw "inhg" value "inHg" }
+			map { raw "mmhg" value "mmHg" }
+			map { value "hPa" }
+		}
+	}
+	entity sensor {
+		class wind_speed
+		dp 112 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 10 string unit {
+			optional
+			map { raw "mph" value "mph" }
+			map { raw "mps" value "m/s" }
+			map { raw "knot" value "kn" }
+			map { value "km/h" }
+		}
+	}
+	entity sensor {
+		name "Wind gust"
+		class wind_speed
+		dp 132 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 10 string unit {
+			optional
+			map { raw "mph" value "mph" }
+			map { raw "mps" value "m/s" }
+			map { raw "knot" value "kn" }
+			map { value "km/h" }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 115 integer sensor {
+			unit lx
+			class measurement
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		name "UV index"
+		dp 116 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		dp 117 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Indoor humidity"
+		class humidity
+		dp 119 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class wind_direction
+		dp 113 base64 sensor {
+			unit "°"
+			class measurement_angle
+			optional
+			mask "000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+		}
+		dp 113 base64 raw_data {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name "Wind speed unit"
+		category config
+		icon "mdi:wind-power"
+		dp 10 string option {
+			optional
+			map { raw "kmph" value "km/h" }
+			map { raw "mph" value "mph" }
+			map { raw "mps" value "m/s" }
+			map { raw "knot" value "kn" }
+		}
+	}
+	entity select {
+		name "Atmospheric pressure unit"
+		category config
+		icon "mdi:gauge"
+		dp 11 string option {
+			optional
+			map { raw "hpa" value "hPa" }
+			map { raw "inhg" value "inHg" }
+			map { raw "mmhg" value "mmHg" }
+		}
+	}
+	entity select {
+		name "Precipitation unit"
+		category config
+		icon "mdi:weather-pouring"
+		dp 12 string option {
+			optional
+			map { raw "mm" value "mm" }
+			map { raw "inch" value "in" }
+		}
+	}
+	entity select {
+		category config
+		translation time_format
+		dp 18 string option {
+			optional
+			map { raw "12h" value "12_hour" }
+			map { raw "24h" value "24_hour" }
+		}
+	}
+	entity select {
+		name "Illuminance unit"
+		category config
+		icon "mdi:brightness-4"
+		dp 101 string option {
+			optional
+			map { raw "klux" value "lx" }
+			map { raw "kfc" value "kfc (not HA compatible)" }
+			map { raw "w_m2" value "W/m² (not HA compatible)" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 19 string brightness {
+			optional
+			map { raw "off" value 0 }
+			map { raw "low" value 85 }
+			map { raw "middle" value 170 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity text {
+		name "Indoor alerts"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 103 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Outdoor alerts"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 104 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Channel 1 alerts"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 105 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x
+		placeholder x "1"
+		dp 106 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x
+		placeholder x "2"
+		dp 107 boolean switch {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation alarm_x_time
+		placeholder x "1"
+		dp 108 integer minute {
+			optional
+			range 0 1439
+		}
+	}
+	entity time {
+		category config
+		translation alarm_x_time
+		placeholder x "2"
+		dp 109 integer minute {
+			optional
+			range 0 1439
+		}
+	}
+	entity text {
+		name "Channel 2 alerts"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Channel 3 alerts"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 111 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Current channel"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Outdoor sensors"
+		class connectivity
+		category diagnostic
+		dp 122 string sensor {
+			optional
+			map { raw "online" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Outdoor battery"
+		class battery
+		category diagnostic
+		dp 123 string sensor {
+			optional
+			map { raw "low_battery" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Date format"
+		category config
+		icon "mdi:calendar"
+		dp 124 string option {
+			optional
+			map { raw "dd_mm_yyyy" value "European (d/m/y)" }
+			map { raw "mm_dd_yyyy" value "American (m/d/y)" }
+		}
+	}
+	entity select {
+		name "TVOC reading"
+		category config
+		dp 125 string option {
+			optional
+			map { raw "mg_m3" value "Concentration (µg/m³)" }
+			map { raw "ppm" value "Ratio (ppm)" }
+		}
+	}
+	entity sensor {
+		name "Channel 1 temperature"
+		class temperature
+		category diagnostic
+		dp 126 integer sensor {
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Channel 1 humidity"
+		class humidity
+		category diagnostic
+		dp 127 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Channel 2 temperature"
+		class temperature
+		category diagnostic
+		dp 128 integer sensor {
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Channel 2 humidity"
+		class humidity
+		category diagnostic
+		dp 129 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Channel 3 temperature"
+		class temperature
+		category diagnostic
+		dp 130 integer sensor {
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Channel 3 humidity"
+		class humidity
+		category diagnostic
+		dp 131 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		category diagnostic
+		dp 133 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+		dp 125 string available {
+			optional
+			map { raw "ppm" value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds_parts
+		category diagnostic
+		dp 133 integer sensor {
+			unit ppm
+			class measurement
+			optional
+		}
+		dp 125 string available {
+			optional
+			map { raw "ppm" value true }
+			map { value false }
+		}
+	}
+}

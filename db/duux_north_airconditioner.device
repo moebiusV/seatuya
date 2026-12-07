@@ -1,0 +1,93 @@
+# duux_north_airconditioner: seatuya-device(5)
+model duux_north_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:67366be31fd4e5a6ed06e78fc0fdb9983b78328c3c141656e2b5ab8a66180f9a"
+	product uym25ctpiq6rjtmv {
+		manufacturer Duux
+		model North
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode1
+				condition { raw "1" value "cool" }
+				condition { raw "3" value "dry" }
+				condition { raw "5" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 31
+			map { constraint temperature_unit
+				condition { raw true redirect temp_set_f range 62 90 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw true redirect temp_current_f }
+			}
+		}
+		dp 17 integer humidity {
+			range 0 100
+		}
+		dp 101 string mode1
+		dp 103 boolean preset_mode {
+			map { raw false value "comfort" }
+			map { raw true value "sleep" }
+		}
+		dp 104 string fan_mode {
+			map { raw "3" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "1" value "high" }
+		}
+		dp 106 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 109 boolean temperature_unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+		dp 110 integer temp_set_f {
+			optional
+			hidden
+			range 62 90
+		}
+		dp 111 integer temp_current_f {
+			optional
+			hidden
+		}
+		dp 112 integer current_humidity
+	}
+	entity switch {
+		name Power
+		category config
+		dp 1 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 109 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 105 integer value {
+			unit h
+			range 0 24
+		}
+	}
+}

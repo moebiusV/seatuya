@@ -1,0 +1,91 @@
+# breville_smart_air_viral_protect_night_glow: seatuya-device(5)
+model breville_smart_air_viral_protect_night_glow {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:444aac5052807e473549b09a6dff8960953a83825b60c877efbcd03ed2f39a2c"
+	product tltdxtehttjbkjni {
+		manufacturer Breville
+		model "Smart Air Viral Protect Night Glow"
+		model-id LAP168WHT2IAN1
+	}
+	product yueiqf0rh2uqkzfv {
+		manufacturer Breville
+		model "Smart Air Viral Protect Night Glow"
+		model-id LAP168
+	}
+	entity fan {
+		translation-only fan_with_presets
+		icon "mdi:air-purifier"
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "manual" value "normal" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 4 string speed {
+			map { raw "low" value 33 }
+			map { raw "mid" value 67 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation nightlight
+		dp 8 boolean switch
+		dp 102 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		icon "mdi:air-filter"
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Filter days left"
+		class duration
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 16 integer sensor {
+			unit d
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 19 integer sensor {
+			unit min
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 101 boolean button {
+			optional
+		}
+	}
+}

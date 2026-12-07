@@ -1,0 +1,37 @@
+# nybro_heater: seatuya-device(5)
+model nybro_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:28c292e01a24c8d8d7993bead1f1d8d52a927418bb1b88919970a63aace7c992"
+	product ahzyjjcfbe1ehrbt {
+		manufacturer NYBRO
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 5 35
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "low" value "eco" }
+			map { raw "high" value "boost" }
+			map { raw "af" value "away" }
+		}
+		dp 101 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true value "heating" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+}

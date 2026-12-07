@@ -1,0 +1,63 @@
+# es01_powerstrip: seatuya-device(5)
+model es01_powerstrip {
+	name "Smart plug with USB"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ce60a6a407e2735009b914c88c21a802f2653bd2ad1bd5af6ee1bb1c0cec3398"
+	product hsoiigeykxh9m4hx {
+		model ES-01
+	}
+	entity switch {
+		class outlet
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		name "USB switch"
+		dp 4 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 5 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 6 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 8 integer second {
+			range 0 86400
+		}
+	}
+}

@@ -1,0 +1,121 @@
+# blitzwolf_bw_lt31: seatuya-device(5)
+model blitzwolf_bw_lt31 {
+	name "LED strip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3a1db2a07ab99fccab84fe65da2570a41c593c6649a39b14283f9d460faf5de4"
+	product khu3zzkkjemj6oat {
+		manufacturer Blitzwolf
+		model BW-LT31
+	}
+	product mzlyh8vz7p33qbz9 {
+		manufacturer Casalux
+		model LR1321
+	}
+	product "9x2n4bqcuych0odo" {
+		manufacturer "Huwaile Direct"
+		model "Corner floor lamp"
+	}
+	entity light {
+		icon "mdi:led-strip-variant"
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "color" value "off" }
+			map { raw "dynamic_mod" value "Dynamic" }
+			map { raw "scene_mod" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity select {
+		name Music
+		category config
+		icon "mdi:palette"
+		dp 102 string option {
+			optional
+			map { raw "119" value "Classic 25%" }
+			map { raw "132" value "Classic 50%" }
+			map { raw "14b" value "Classic 75%" }
+			map { raw "164" value "Classic 100%" }
+			map { raw "219" value "Soft 25%" }
+			map { raw "232" value "Soft 50%" }
+			map { raw "24b" value "Soft 75%" }
+			map { raw "264" value "Soft 100%" }
+			map { raw "319" value "Dynamic 25%" }
+			map { raw "332" value "Dynamic 50%" }
+			map { raw "34b" value "Dynamic 75%" }
+			map { raw "364" value "Dynamic 100%" }
+			map { raw "419" value "Disco 25%" }
+			map { raw "432" value "Disco 50%" }
+			map { raw "44b" value "Disco 75%" }
+			map { raw "464" value "Disco 100%" }
+		}
+	}
+	entity select {
+		name Dynamic
+		category config
+		icon "mdi:palette"
+		dp 106 string option {
+			optional
+			map { raw "013264000003e803e8" value "Breath" }
+			map { raw "023264000003e803e8" value "Flash" }
+			map { raw "033264000003e803e8007803e803e800f003e803e8003b03e803e8013603e803e8010e03e803e8" value "Jump" }
+			map { raw "043264000003e803e8007803e803e800f003e803e8" value "Gradient" }
+			map { raw "053264" value "Symphony" }
+			map { raw "063264000003e803e8" value "Chasing" }
+			map { raw "073264000003e803e8" value "Meteor" }
+			map { raw "083264000003e803e8" value "Stacking" }
+			map { raw "0932640000000003e8" value "Adjoint" }
+		}
+	}
+	entity text {
+		name "Dynamic scene"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 106 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 108 string option {
+			optional
+			map { raw "CJ_YD" value "reading" }
+			map { raw "CJ_QC" value "morning" }
+			map { raw "CJ_WA" value "night" }
+			map { raw "CJ_XK" value "twinkle" }
+			map { raw "CJ_JH" value "party" }
+			map { raw "CJ_YS" value "movie" }
+		}
+	}
+	entity select {
+		name "RGB order"
+		category config
+		dp 103 integer option {
+			map { raw 1 value "RGB" }
+			map { raw 2 value "RBG" }
+			map { raw 3 value "GRB" }
+			map { raw 4 value "GBR" }
+			map { raw 5 value "BRG" }
+			map { raw 6 value "BGR" }
+		}
+	}
+	entity number {
+		name "Strip points"
+		category config
+		dp 104 integer value {
+			optional
+			range 10 200
+		}
+	}
+}

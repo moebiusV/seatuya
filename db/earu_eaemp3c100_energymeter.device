@@ -1,0 +1,688 @@
+# earu_eaemp3c100_energymeter: seatuya-device(5)
+model earu_eaemp3c100_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3e6c6f2f6b9a89c4201d5e10f5c063971f4cee45ded4b00bcf62da5fb3fd4a5e"
+	product "4x198rybhwtzirm7" {
+		manufacturer EARU
+		model EAEMP3C-100-TY-W
+	}
+	product d8a5rbtiaa5c1csc {
+		manufacturer EARU
+		model EASEM-G
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+			map { raw null redirect instant }
+		}
+		dp 113 base64 instant {
+			optional
+			mask FFFF00000000000000000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+			map { raw null redirect instant }
+		}
+		dp 113 base64 instant {
+			optional
+			mask "0000FFFFFF00000000000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+			map { raw null redirect instant }
+		}
+		dp 113 base64 instant {
+			optional
+			mask "0000000000FFFFFF00000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+			map { raw null redirect instant }
+		}
+		dp 114 base64 instant {
+			optional
+			mask "0000FFFFFF00000000000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+			map { raw null redirect instant }
+		}
+		dp 114 base64 instant {
+			optional
+			mask "0000FFFFFF00000000000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+			map { raw null redirect instant }
+		}
+		dp 114 base64 instant {
+			optional
+			mask "0000000000FFFFFF00000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+			map { raw null redirect instant }
+		}
+		dp 115 base64 instant {
+			optional
+			mask "0000FFFFFF00000000000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+			map { raw null redirect instant }
+		}
+		dp 115 base64 instant {
+			optional
+			mask "0000FFFFFF00000000000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+			map { raw null redirect instant }
+		}
+		dp 115 base64 instant {
+			optional
+			mask "0000000000FFFFFF00000000000000"
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "short" }
+			map { raw 2 value "surge" }
+			map { raw 4 value "overload" }
+			map { raw 8 value "earth_leak" }
+			map { raw 16 value "temperature_diff" }
+			map { raw 32 value "fire" }
+			map { raw 64 value "high_power" }
+			map { raw 128 value "self_test" }
+			map { raw 256 value "over_current" }
+			map { raw 512 value "unbalanced" }
+			map { raw 1024 value "over_voltage" }
+			map { raw 2048 value "under_voltage" }
+			map { raw 4096 value "out_of_phase" }
+			map { raw 8192 value "outage" }
+			map { raw 16384 value "magnetism" }
+			map { raw 32768 value "credit_low" }
+			map { raw 65536 value "no_balance" }
+			map { raw 131072 value "phase_seq_err" }
+			map { raw 262144 value "voltage_unbalanced" }
+			map { raw 524288 value "low_current" }
+		}
+	}
+	entity switch {
+		name Prepayment
+		category config
+		icon "mdi:cash"
+		dp 11 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity button {
+		name "Clear energy"
+		category config
+		icon "mdi:delete"
+		dp 12 boolean button
+		dp 11 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity sensor {
+		name "Balance energy"
+		class energy_storage
+		category diagnostic
+		dp 13 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Charge energy"
+		class energy_storage
+		category config
+		icon "mdi:hand-coin"
+		dp 14 integer value {
+			unit kWh
+			optional
+			range 0 999999
+			map { scale 100 }
+		}
+		dp 11 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation leakage_current
+		dp 15 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity switch {
+		name "Circuit breaker"
+		icon "mdi:fuse"
+		dp 16 boolean switch
+		dp 145 bitfield feature_flags {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm 1"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 17 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm 2"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 18 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Auto-reset wait time"
+		class duration
+		category config
+		icon "mdi:history"
+		dp 101 integer value {
+			unit s
+			optional
+			range 1 99
+		}
+		dp 104 boolean available
+	}
+	entity number {
+		name "Auto-reset limit"
+		category config
+		icon "mdi:fuse-alert"
+		dp 102 integer value {
+			unit times
+			range 1 30
+		}
+		dp 104 boolean available
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity switch {
+		name Auto-reclose
+		category config
+		icon "mdi:electric-switch"
+		dp 104 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 105 integer second {
+			range 0 86400
+		}
+	}
+	entity text {
+		name "Cycle timer"
+		category config
+		hidden
+		icon "mdi:timer-refresh"
+		dp 106 base64 value
+	}
+	entity number {
+		name "Leakage reset delay"
+		category config
+		icon "mdi:timer"
+		dp 107 integer value {
+			unit s
+			range 1 99
+		}
+	}
+	entity text {
+		name "Random timer"
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 108 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:undo-variant"
+		dp 109 base64 value
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 110 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 111 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class reactive_power
+		category diagnostic
+		dp 112 integer sensor {
+			unit kvar
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Reactive power A"
+		class reactive_power
+		category diagnostic
+		dp 113 base64 sensor {
+			unit kvar
+			class measurement
+			optional
+			mask "0000000000000000FFFFFF00000000"
+			map { scale 10000 }
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		category diagnostic
+		dp 113 base64 sensor {
+			class measurement
+			optional
+			mask "0000000000000000000000FFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Frequency A"
+		class frequency
+		category diagnostic
+		dp 113 base64 sensor {
+			unit Hz
+			class measurement
+			optional
+			mask "00000000000000000000000000FFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Reactive power B"
+		class reactive_power
+		category diagnostic
+		dp 114 base64 sensor {
+			unit kvar
+			class measurement
+			optional
+			mask "0000000000000000FFFFFF00000000"
+			map { scale 10000 }
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		category diagnostic
+		dp 114 base64 sensor {
+			class measurement
+			optional
+			mask "0000000000000000000000FFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Frequency B"
+		class frequency
+		category diagnostic
+		dp 114 base64 sensor {
+			unit Hz
+			class measurement
+			optional
+			mask "00000000000000000000000000FFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Reactive power C"
+		class reactive_power
+		category diagnostic
+		dp 115 base64 sensor {
+			unit kvar
+			class measurement
+			optional
+			mask "0000000000000000FFFFFF00000000"
+			map { scale 10000 }
+		}
+	}
+	entity sensor {
+		name "Power factor C"
+		class power_factor
+		category diagnostic
+		dp 115 base64 sensor {
+			class measurement
+			optional
+			mask "0000000000000000000000FFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Frequency C"
+		class frequency
+		category diagnostic
+		dp 115 base64 sensor {
+			unit Hz
+			class measurement
+			optional
+			mask "00000000000000000000000000FFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		hidden
+		dp 116 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+		dp 117 base64 full_report {
+			optional
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 118 integer sensor {
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Power on delay"
+		class duration
+		category config
+		icon "mdi:camera-timer"
+		dp 119 integer value {
+			unit s
+			range 1 9999
+		}
+	}
+	entity number {
+		name "Voltage recovery delay"
+		category config
+		icon "mdi:camera-timer"
+		dp 120 integer value {
+			unit s
+			range 1 9999
+		}
+		dp 123 integer cnt
+	}
+	entity number {
+		name "Overcurrent recovery delay"
+		category config
+		icon "mdi:camera-timer"
+		dp 121 integer value {
+			unit s
+			range 1 9999
+		}
+		dp 124 integer cnt
+	}
+	entity number {
+		name "Undercurrent recovery delay"
+		category config
+		icon "mdi:camera-timer"
+		dp 122 integer value {
+			unit s
+			range 1 9999
+		}
+		dp 125 integer cnt
+	}
+	entity text {
+		name "Alarm 3"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 126 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Status A"
+		class enum
+		category diagnostic
+		dp 127 string sensor {
+			map { raw "0" value "Inactive" }
+			map { raw "1" value "Consuming" }
+			map { raw "2" value "Generating" }
+		}
+	}
+	entity sensor {
+		name "Status B"
+		class enum
+		category diagnostic
+		dp 128 string sensor {
+			map { raw "0" value "Inactive" }
+			map { raw "1" value "Consuming" }
+			map { raw "2" value "Generating" }
+		}
+	}
+	entity sensor {
+		name "Status C"
+		class enum
+		category diagnostic
+		dp 129 string sensor {
+			map { raw "0" value "Inactive" }
+			map { raw "1" value "Consuming" }
+			map { raw "2" value "Generating" }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 130 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Overcurrent count"
+		category diagnostic
+		dp 131 integer sensor {
+			unit times
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Lost current count"
+		category diagnostic
+		dp 132 integer sensor {
+			unit times
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Leakage count"
+		category diagnostic
+		dp 133 integer sensor {
+			unit times
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 134 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "memory" }
+		}
+	}
+	entity number {
+		name "Switch delay"
+		category config
+		icon "mdi:camera-timer"
+		dp 135 integer value {
+			range 0 9999
+		}
+	}
+	entity number {
+		name "Voltage multiplier"
+		category config
+		dp 136 integer value {
+			range 0 9999
+		}
+	}
+	entity number {
+		name "Current multiplier"
+		category config
+		dp 137 integer value {
+			range 0 9999
+		}
+	}
+	entity text {
+		name "Temporary overcurrent"
+		category config
+		hidden
+		dp 138 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,81 @@
+# petwant_f13w_petfeeder: seatuya-device(5)
+model petwant_f13w_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c4a2fc4bb4b7f5426ac6747c86f9189722e802234dd8715a0bcac2ef2f474bf0"
+	product vuizkgeyohvpcrmr {
+		manufacturer Petwant
+		model F13-W
+	}
+	entity button {
+		name "Manual feed"
+		category config
+		icon "mdi:paw"
+		dp 3 integer button {
+			map { raw 1 value true }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+		dp 112 json feed_record
+		dp 130 string mcu_version
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 10 integer sensor {
+			unit "%"
+			class measurement
+			optional
+			map { scale 50 }
+		}
+	}
+	entity number {
+		name "Meal plan"
+		category config
+		icon "mdi:paw"
+		dp 101 integer value {
+			optional
+			range 1 5
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 108 string value
+	}
+	entity event {
+		name Alert
+		dp 113 integer event {
+			optional
+			map { raw 0 value "feeding_successful" }
+			map { raw 4 value "device_problem" }
+			map { raw 5 value "feed_blockage" }
+			map { raw 6 value "motor_stuck" }
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 114 bitfield sensor {
+			optional
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 116 boolean sensor {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+}

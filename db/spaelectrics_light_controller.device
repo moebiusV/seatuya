@@ -1,0 +1,391 @@
+# spaelectrics_light_controller: seatuya-device(5)
+model spaelectrics_light_controller {
+	name "Light controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c2d62f1c81544804c9044b95bbb9069452d90aaf313774a14ec4581f9eef9791"
+	product nzmllynz7tligqp0 {
+		manufacturer "Spa Electrics"
+		model "RM-WF Iris"
+	}
+	entity light {
+		name "Zone 1"
+		dp 106 boolean available {
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 108 boolean switch
+		dp 112 integer brightness {
+			range 1 3
+		}
+		dp 110 string named_color {
+			map { raw "WHITE" value "white" }
+			map { raw "AQUA" value "aqua" }
+			map { raw "BLUE" value "blue" }
+			map { raw "MAGENTA" value "magenta" }
+			map { raw "RED" value "red" }
+			map { raw "LIME" value "lime" }
+			map { raw "GREEN" value "green" }
+			map { raw "OCEANIC" value "black" }
+			map { value "black" }
+		}
+		dp 110 string effect {
+			map { raw "WHITE" value "off" }
+			map { raw "OCEANIC" value "Oceanic" }
+			map { raw "TRANSCENDENCE" value "Transcendence" }
+			map { raw "OUTBACK" value "Outback" }
+			map { raw "SPRING" value "Spring" }
+		}
+		dp 103 string zone_name {
+			optional
+		}
+	}
+	entity light {
+		name "Zone 2"
+		dp 118 boolean available {
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 120 boolean switch
+		dp 124 integer brightness {
+			range 1 3
+		}
+		dp 122 string named_color {
+			map { raw "WHITE" value "white" }
+			map { raw "AQUA" value "aqua" }
+			map { raw "BLUE" value "blue" }
+			map { raw "MAGENTA" value "magenta" }
+			map { raw "RED" value "red" }
+			map { raw "LIME" value "lime" }
+			map { raw "GREEN" value "green" }
+			map { raw "OCEANIC" value "black" }
+			map { value "black" }
+		}
+		dp 122 string effect {
+			map { raw "WHITE" value "off" }
+			map { raw "OCEANIC" value "Oceanic" }
+			map { raw "TRANSCENDENCE" value "Transcendence" }
+			map { raw "OUTBACK" value "Outback" }
+			map { raw "SPRING" value "Spring" }
+		}
+		dp 104 string zone_name {
+			optional
+		}
+	}
+	entity switch {
+		name "Zone 1"
+		dp 106 boolean available
+		dp 108 boolean switch
+	}
+	entity switch {
+		name "Zone 2"
+		dp 118 boolean available
+		dp 120 boolean switch
+	}
+	entity select {
+		name "Zone 1 type"
+		category config
+		dp 106 boolean option {
+			map { raw false value "RGB Lighting" icon "mdi:wall-sconce-flat-variant" }
+			map { raw true value "General power outlet" icon "mdi:toggle-switch" }
+		}
+		dp 174 boolean temporary_gpo {
+			optional
+		}
+	}
+	entity select {
+		name "Zone 2 type"
+		category config
+		dp 118 boolean option {
+			map { raw false value "RGB Lighting" icon "mdi:wall-sconce-flat-variant" }
+			map { raw true value "General power outlet" icon "mdi:toggle-switch" }
+		}
+		dp 175 boolean temporary_gpo {
+			optional
+		}
+	}
+	entity number {
+		name "Zone 1 effect speed"
+		category config
+		icon "mdi:play-speed"
+		dp 106 boolean available {
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 114 integer value {
+			range 1 3
+		}
+	}
+	entity number {
+		name "Zone 2 effect speed"
+		category config
+		icon "mdi:play-speed"
+		dp 118 boolean available {
+			map { raw false value true }
+			map { raw true value false }
+		}
+		dp 126 integer value {
+			range 1 3
+		}
+	}
+	entity switch {
+		name "Link zones"
+		category config
+		icon "mdi:link"
+		dp 116 boolean switch
+		dp 176 boolean temporary_linked {
+			optional
+		}
+	}
+	entity switch {
+		name "Link on main panel"
+		category config
+		icon "mdi:link-box"
+		dp 117 boolean switch
+	}
+	entity switch {
+		name "Schedules enabled"
+		category config
+		icon "mdi:calendar-clock"
+		dp 130 boolean switch
+		dp 177 boolean temporary_enable {
+			optional
+		}
+	}
+	entity number {
+		name "Zone 1 schedule hours"
+		category config
+		icon "mdi:clock"
+		dp 106 boolean gpo_mode {
+			hidden
+		}
+		dp 130 boolean available
+		dp 132 integer value {
+			unit h
+			range 0 23
+			map { constraint gpo_mode
+				condition { raw true redirect gpo_value }
+			}
+		}
+		dp 154 integer gpo_value {
+			hidden
+		}
+	}
+	entity number {
+		name "Zone 1 schedule minutes"
+		category config
+		icon "mdi:clock"
+		dp 106 boolean gpo_mode {
+			hidden
+		}
+		dp 130 boolean available
+		dp 134 integer value {
+			unit min
+			range 0 59
+			map { constraint gpo_mode
+				condition { raw true redirect gpo_value }
+			}
+		}
+		dp 155 integer gpo_value {
+			hidden
+		}
+	}
+	entity select {
+		name "Zone 1 schedule color"
+		category config
+		icon "mdi:lightbulb-question"
+		dp 106 boolean available {
+			map { raw false redirect schedule_enabled }
+			map { raw true value false }
+		}
+		dp 130 boolean schedule_enabled
+		dp 136 string option {
+			map { raw "WHITE" value "White" }
+			map { raw "AQUA" value "Aqua" }
+			map { raw "BLUE" value "Blue" }
+			map { raw "MAGENTA" value "Magenta" }
+			map { raw "RED" value "Red" }
+			map { raw "LIME" value "Lime" }
+			map { raw "GREEN" value "Green" }
+			map { raw "OCEANIC" value "Oceanic" }
+			map { raw "TRANSCENDENCE" value "Transcendence" }
+			map { raw "OUTBACK" value "Outback" }
+			map { raw "SPRING" value "Spring" }
+		}
+	}
+	entity number {
+		name "Zone 1 schedule brightness"
+		category config
+		icon "mdi:brightness-4"
+		dp 106 boolean available {
+			map { raw false redirect schedule_enabled }
+			map { raw true value false }
+		}
+		dp 130 boolean schedule_enabled {
+			hidden
+		}
+		dp 137 integer value {
+			range 1 3
+		}
+	}
+	entity number {
+		name "Zone 1 schedule speed"
+		category config
+		icon "mdi:play-speed"
+		dp 106 boolean available {
+			map { raw false redirect schedule_enabled }
+			map { raw true value false }
+		}
+		dp 130 boolean schedule_enabled {
+			hidden
+		}
+		dp 138 integer value {
+			range 1 3
+		}
+	}
+	entity number {
+		name "Zone 2 schedule hours"
+		category config
+		icon "mdi:clock"
+		dp 118 boolean gpo_mode {
+			hidden
+		}
+		dp 130 boolean available
+		dp 140 integer value {
+			unit h
+			range 0 23
+			map { constraint gpo_mode
+				condition { raw true redirect gpo_value }
+			}
+		}
+		dp 157 integer gpo_value {
+			hidden
+		}
+	}
+	entity number {
+		name "Zone 2 schedule minutes"
+		category config
+		icon "mdi:clock"
+		dp 118 boolean gpo_mode {
+			hidden
+		}
+		dp 130 boolean available
+		dp 142 integer value {
+			unit min
+			range 0 59
+			map { constraint gpo_mode
+				condition { raw true redirect gpo_value }
+			}
+		}
+		dp 158 integer gpo_value {
+			hidden
+		}
+	}
+	entity select {
+		name "Zone 2 schedule color"
+		category config
+		icon "mdi:lightbulb-question"
+		dp 118 boolean available {
+			map { raw false redirect schedule_enabled }
+			map { raw true value false }
+		}
+		dp 130 boolean schedule_enabled {
+			hidden
+		}
+		dp 144 string option {
+			map { raw "WHITE" value "White" }
+			map { raw "AQUA" value "Aqua" }
+			map { raw "BLUE" value "Blue" }
+			map { raw "MAGENTA" value "Magenta" }
+			map { raw "RED" value "Red" }
+			map { raw "LIME" value "Lime" }
+			map { raw "GREEN" value "Green" }
+			map { raw "OCEANIC" value "Oceanic" }
+			map { raw "TRANSCENDENCE" value "Transcendence" }
+			map { raw "OUTBACK" value "Outback" }
+			map { raw "SPRING" value "Spring" }
+		}
+	}
+	entity number {
+		name "Zone 2 schedule brightness"
+		category config
+		icon "mdi:brightness-4"
+		dp 118 boolean available {
+			map { raw false redirect schedule_enabled }
+			map { raw true value false }
+		}
+		dp 130 boolean schedule_enabled {
+			hidden
+		}
+		dp 146 integer value {
+			range 1 3
+		}
+	}
+	entity number {
+		name "Zone 2 schedule speed"
+		category config
+		icon "mdi:play-speed"
+		dp 118 boolean available {
+			map { raw false redirect schedule_enabled }
+			map { raw true value false }
+		}
+		dp 130 boolean schedule_enabled {
+			hidden
+		}
+		dp 148 integer value {
+			range 1 3
+		}
+	}
+	entity switch {
+		name "Zone 1 timer"
+		category config
+		icon "mdi:timer"
+		dp 150 boolean switch
+	}
+	entity switch {
+		name "Zone 2 timer"
+		category config
+		icon "mdi:timer"
+		dp 152 boolean switch
+	}
+	entity button {
+		name Sync
+		icon "mdi:sync-circle"
+		dp 160 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 162 boolean button {
+			optional
+		}
+		dp 168 string firmware_version
+		dp 170 string startup_status {
+			optional
+		}
+		dp 180 string service_mode_status
+	}
+	entity switch {
+		name "Light set mode"
+		category config
+		dp 164 boolean switch
+	}
+	entity event {
+		name Reset
+		dp 166 boolean event {
+			optional
+			map { raw true value "reset" }
+			map { raw false value null }
+		}
+	}
+	entity button {
+		name "App reset"
+		class restart
+		category config
+		dp 179 boolean button {
+			optional
+		}
+	}
+}

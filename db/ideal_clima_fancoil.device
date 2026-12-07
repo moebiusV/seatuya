@@ -1,0 +1,53 @@
+# ideal_clima_fancoil: seatuya-device(5)
+model ideal_clima_fancoil {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cf222fc3b49367e3c1081fb29c8d35a61fa0eae763b870f08f2a5cfe39ffbe9e"
+	product "5dgguakbmhwzwiko" {
+		manufacturer "Ideal Clima"
+		model Nemo
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cool" value "cool" }
+				condition { raw "heat" value "heat" }
+				condition { raw "dehu" value "dry" }
+				condition { raw "fan" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 40
+		}
+		dp 3 integer current_temperature {
+			unit C
+			range -20 50
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "superlow" value "quiet" }
+			map { raw "low" value "low" }
+			map { raw "medium" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code {
+			optional
+		}
+	}
+}

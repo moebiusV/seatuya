@@ -1,0 +1,454 @@
+# ws06_weatherstation: seatuya-device(5)
+model ws06_weatherstation {
+	name "Weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9b2f7f8a7328295706a8e53adf29ada9ef22e1b283c1f767d9f0e4cafa4f8e28"
+	product q6fgexhltimjtyow {
+		model WS06-T1-3S
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity text {
+		name "Temperature calibration"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 102 string value
+	}
+	entity text {
+		name "Humidity calibration"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 106 string value
+	}
+	entity sensor {
+		name "Sensor 1 temperature"
+		class temperature
+		hidden unavailable
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "100000000"
+		}
+	}
+	entity sensor {
+		name "Sensor 1 humidity"
+		class humidity
+		hidden unavailable
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "100000000"
+		}
+	}
+	entity sensor {
+		name "Sensor 1 battery"
+		class battery
+		hidden unavailable
+		dp 107 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "100000000"
+		}
+	}
+	entity sensor {
+		name "Sensor 2 temperature"
+		class temperature
+		hidden unavailable
+		dp 108 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "010000000"
+		}
+	}
+	entity sensor {
+		name "Sensor 2 humidity"
+		class humidity
+		hidden unavailable
+		dp 109 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "010000000"
+		}
+	}
+	entity sensor {
+		name "Sensor 2 battery"
+		class battery
+		hidden unavailable
+		dp 112 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "010000000"
+		}
+	}
+	entity event {
+		name "Temperature alarm"
+		dp 110 string event {
+			optional
+			map { raw null value null }
+			map { value "alert" }
+		}
+		dp 110 string data {
+			optional
+		}
+	}
+	entity event {
+		name "Humidity alarm"
+		dp 111 string event {
+			optional
+			map { raw null value null }
+			map { value "alert" }
+		}
+		dp 111 string data {
+			optional
+		}
+	}
+	entity sensor {
+		name "Sensor 3 temperature"
+		class temperature
+		hidden unavailable
+		dp 113 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "001000000"
+		}
+	}
+	entity sensor {
+		name "Sensor 3 humidity"
+		class humidity
+		hidden unavailable
+		dp 114 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "001000000"
+		}
+	}
+	entity sensor {
+		name "Sensor 3 battery"
+		class battery
+		hidden unavailable
+		dp 117 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "001000000"
+		}
+	}
+	entity sensor {
+		name "Sensor 4 temperature"
+		class temperature
+		hidden unavailable
+		dp 118 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "000100000"
+		}
+	}
+	entity sensor {
+		name "Sensor 4 humidity"
+		class humidity
+		hidden unavailable
+		dp 119 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "000100000"
+		}
+	}
+	entity sensor {
+		name "Sensor 4 battery"
+		class battery
+		hidden unavailable
+		dp 122 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "000100000"
+		}
+	}
+	entity sensor {
+		name "Sensor 5 temperature"
+		class temperature
+		hidden unavailable
+		dp 123 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "000010000"
+		}
+	}
+	entity sensor {
+		name "Sensor 5 humidity"
+		class humidity
+		hidden unavailable
+		dp 124 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "000010000"
+		}
+	}
+	entity sensor {
+		name "Sensor 5 battery"
+		class battery
+		hidden unavailable
+		dp 127 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "000010000"
+		}
+	}
+	entity sensor {
+		name "Sensor 6 temperature"
+		class temperature
+		hidden unavailable
+		dp 128 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "000001000"
+		}
+	}
+	entity sensor {
+		name "Sensor 6 humidity"
+		class humidity
+		hidden unavailable
+		dp 129 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "000001000"
+		}
+	}
+	entity sensor {
+		name "Sensor 6 battery"
+		class battery
+		hidden unavailable
+		dp 132 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "000001000"
+		}
+	}
+	entity sensor {
+		name "Sensor 7 temperature"
+		class temperature
+		hidden unavailable
+		dp 133 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "000000100"
+		}
+	}
+	entity sensor {
+		name "Sensor 7 humidity"
+		class humidity
+		hidden unavailable
+		dp 134 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "000000100"
+		}
+	}
+	entity sensor {
+		name "Sensor 7 battery"
+		class battery
+		hidden unavailable
+		dp 137 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "000000100"
+		}
+	}
+	entity sensor {
+		name "Sensor 8 temperature"
+		class temperature
+		hidden unavailable
+		dp 138 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "000000010"
+		}
+	}
+	entity sensor {
+		name "Sensor 8 humidity"
+		class humidity
+		hidden unavailable
+		dp 139 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "000000010"
+		}
+	}
+	entity sensor {
+		name "Sensor 8 battery"
+		class battery
+		hidden unavailable
+		dp 142 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "000000010"
+		}
+	}
+	entity sensor {
+		name "Sensor 9 temperature"
+		class temperature
+		hidden unavailable
+		dp 146 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 105 hex available {
+			mask "000000001"
+		}
+	}
+	entity sensor {
+		name "Sensor 9 humidity"
+		class humidity
+		hidden unavailable
+		dp 147 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 105 hex available {
+			mask "000000001"
+		}
+	}
+	entity sensor {
+		name "Sensor 9 battery"
+		class battery
+		hidden unavailable
+		dp 150 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "middle" value 50 }
+			map { raw "low" value 20 }
+		}
+		dp 105 hex available {
+			mask "000000001"
+		}
+	}
+	entity text {
+		name "Device status"
+		category config
+		hidden
+		dp 143 string value
+	}
+	entity select {
+		name Pairing
+		category config
+		icon "mdi:access-point"
+		dp 144 string option {
+			optional
+			map { raw "start" value "Start" }
+			map { raw "finish" value "Finish" }
+		}
+	}
+}

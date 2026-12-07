@@ -1,0 +1,113 @@
+# bw_salt_chlorinator: seatuya-device(5)
+model bw_salt_chlorinator {
+	name "Salt chlorinator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:834763d579f87868746c4b47862d148ee00603ff58709a5d4bbc3a582c45941c"
+	product ypdzzmgqbq3dqhqu {
+		manufacturer BW
+	}
+	entity switch {
+		name "Daily cycle"
+		dp 101 boolean switch
+	}
+	entity lock {
+		translation child_lock
+		dp 102 boolean lock
+	}
+	entity select {
+		name "Chlorination output"
+		category config
+		dp 103 string option {
+			map { raw "25" value "25% (3 h)" }
+			map { raw "50" value "50% (6 h)" }
+			map { raw "75" value "75% (9 h)" }
+			map { raw "100" value "100% (12 h)" }
+			map { raw "150" value "150% (18 h)" }
+			map { raw "200" value "200% (24 h)" }
+		}
+	}
+	entity sensor {
+		name "Water temperature"
+		class temperature
+		icon "mdi:pool-thermometer"
+		dp 104 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 106 string sensor {
+			map { raw "work" value false }
+			map { value true }
+		}
+		dp 106 string description {
+			map { raw "work" value "Working" }
+			map { raw "F1" value "F1 - Water temperature outside normal range" }
+			map { raw "F1_L" value "F1_L - Water temperature outside normal range" }
+			map { raw "F2" value "F2 - Water flow error" }
+			map { raw "F3" value "F3 - Water temperature sensor breakdown" }
+			map { raw "F4" value "F4 - Electrode abnormal" }
+			map { raw "F5" value "F5 - Low salinity" }
+			map { raw "F6" value "F6 - High salinity" }
+			map { raw "F8" value "F8 - Low input voltage" }
+			map { raw "F9" value "F9 - High output current" }
+			map { raw "FC" value "FC - Circuit abnormal" }
+			map { raw "FP" value "FP - Power off abnormal" }
+			map { raw "Fb" value "Fb - Communication failure" }
+		}
+	}
+	entity sensor {
+		name "Salinity status"
+		class enum
+		category diagnostic
+		translation status
+		dp 107 string sensor {
+			map { raw "salinity_low" value "low" }
+			map { raw "salinity_normal" value "normal" }
+			map { raw "salinity_high" value "high" }
+		}
+	}
+	entity button {
+		name "Clear fault"
+		dp 108 boolean button
+	}
+	entity select {
+		name "Self-clean interval"
+		category config
+		dp 109 integer option {
+			map { raw 4 value "4 h" }
+			map { raw 8 value "8 h" }
+			map { raw 12 value "12 h" }
+		}
+	}
+	entity sensor {
+		name "Runtime until self-clean"
+		class duration
+		dp 110 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+	entity button {
+		name "Clear salinity fault"
+		dp 112 boolean button
+	}
+	entity sensor {
+		name "Runtime remaining"
+		class duration
+		dp 113 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Runtime duration"
+		class duration
+		dp 114 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+}

@@ -1,0 +1,187 @@
+# aquastrong_hex_heatpump: seatuya-device(5)
+model aquastrong_hex_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:98ee1038a93d8afa916c4f3c684d8207cfd5bc3753b7cd9e869cf9ab8508df61"
+	product nxuflhfprft3btpt {
+		manufacturer Aquastrong
+		model "HEX series"
+		model-id HEX100
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "make_cold" value "cool" }
+				condition { raw "make_hot" value "heat" }
+				condition { raw "auto" value "auto" }
+			}
+		}
+		dp 2 string work_mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			unit F
+			range 50 104
+		}
+		dp 21 integer current_temperature {
+			unit F
+		}
+		dp 20 integer hvac_action {
+			map { raw 0 value "idle" }
+			map { value "heating" constraint work_mode
+				condition { raw "make_cold" value "cooling" }
+			}
+		}
+		dp 5 string preset_mode {
+			map { raw "ECO" value "eco" }
+			map { raw "Normal" value "normal" }
+			map { raw "Boost" value "boost" }
+		}
+	}
+	entity binary_sensor {
+		translation defrost
+		dp 33 boolean sensor
+	}
+	entity binary_sensor {
+		name Backflow
+		category diagnostic
+		dp 31 boolean sensor
+	}
+	entity sensor {
+		name "High pressure"
+		class pressure
+		category diagnostic
+		dp 35 integer sensor {
+			unit psi
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		dp 20 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		deprecated climate.current_temperature
+		dp 21 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 22 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coiler temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation ambient_temperature
+		dp 26 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Incoiler temperature"
+		class temperature
+		category diagnostic
+		dp 37 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan motor frequency"
+		class frequency
+		category diagnostic
+		dp 40 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 41 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "EEV opening"
+		category diagnostic
+		dp 16 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 104 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 105 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+}

@@ -1,0 +1,160 @@
+# beok_tgm50_thermostat: seatuya-device(5)
+model beok_tgm50_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:38ea0ea1623adae477079d9eedd77eebfa1bbc441cdeca3c9354ece7568a3bb6"
+	product m3j5wouhgsvjlma9 {
+		manufacturer "Beok / Avatto"
+		model "TGM50 / WT200 / M3-GE"
+	}
+	product dbfzaljrysqt7vth {
+		manufacturer Avatto
+		model WT410
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw true constraint preset_mode
+				condition { raw "auto" value "auto" }
+				condition { raw "temporary" value "auto" hidden }
+				condition { raw "home" value "heat" }
+				condition { raw "leave" value "heat" hidden }
+			}
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 950
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "leave" value "away" }
+			map { raw "home" value "manual" }
+			map { raw "auto" value "program" }
+			map { raw "temporary" value "temp_override" }
+		}
+		dp 5 string hvac_action {
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+		}
+		dp 15 integer max_temperature
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 9 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 101 integer value {
+			unit C
+			range 5 100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 15 integer value {
+			unit C
+			range 15 95
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 19 integer value {
+			unit C
+			range -99 99
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "External temperature limit"
+		class temperature
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 102 integer value {
+			unit C
+			range 35 60
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 103 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 104 boolean button
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 106 string brightness {
+			map { raw "0" value 0 }
+			map { raw "1" value 100 }
+			map { raw "2" value 180 }
+			map { raw "3" value 255 }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 107 string option {
+			map { raw "1" value "Weekday+Weekend" }
+			map { raw "2" value "Mon-Sat+Sun" }
+			map { raw "3" value "Daily" }
+		}
+	}
+	entity switch {
+		name "Invert output"
+		category config
+		icon "mdi:swap-horizontal"
+		dp 108 boolean switch
+	}
+	entity select {
+		name "Sensor selection"
+		category config
+		icon "mdi:home-thermometer"
+		dp 110 string option {
+			optional
+			map { raw "1" value "Internal" }
+			map { raw "2" value "External" }
+			map { raw "3" value "Both" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 109 boolean switch
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 105 base64 value {
+			optional
+		}
+	}
+}

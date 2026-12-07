@@ -1,0 +1,150 @@
+# agl_ultramagic_lock: seatuya-device(5)
+model agl_ultramagic_lock {
+	name "Gate lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1c78e07943d92f8cd3af66a1f7f716b75994b3766b5dbacbf0bb0f37db0b8500"
+	product xrqkoapmq1rwjvms {
+		manufacturer AGL
+		model "Ultra Magic"
+	}
+	entity cover {
+		class gate
+		dp 118 boolean control {
+			optional
+			map { raw true value "open" }
+			map { raw false value "close" }
+		}
+		dp 3 boolean action {
+			map { raw false value "opened" }
+			map { raw true value "closed" }
+		}
+	}
+	entity select {
+		name Beep
+		category config
+		icon "mdi:volume-high"
+		dp 103 string option {
+			map { raw "Silensioso" value "Mute" }
+			map { raw "Baixo" value "Low" }
+			map { raw "Médio" value "Medium" }
+			map { raw "Alto" value "High" }
+		}
+	}
+	entity switch {
+		name "Allow intercom unlock"
+		category config
+		icon "mdi:doorbell"
+		dp 105 boolean switch
+	}
+	entity switch {
+		name "Allow inside button unlock"
+		category config
+		icon "mdi:gesture-tap-button"
+		dp 104 boolean switch
+	}
+	entity switch {
+		name "Allow IC card unlock"
+		category config
+		icon "mdi:nfc-variant"
+		dp 109 boolean switch
+	}
+	entity switch {
+		name "Enable interlock"
+		category config
+		icon "mdi:lock-pattern"
+		dp 108 boolean switch
+	}
+	entity switch {
+		name "Auto lock after closed"
+		category config
+		icon "mdi:lock-check-outline"
+		dp 107 boolean switch
+	}
+	entity number {
+		name "Lock timeout"
+		category config
+		icon "mdi:lock-clock"
+		dp 102 integer value {
+			unit s
+			range 1 5
+		}
+	}
+	entity number {
+		name "Auto lock timeout"
+		category config
+		icon "mdi:clock-end"
+		dp 115 integer value {
+			unit s
+			range 1 1200
+		}
+	}
+	entity number {
+		name "Open alarm time"
+		category config
+		mode box
+		icon "mdi:alarm"
+		dp 106 integer value {
+			unit s
+			range 0 100
+		}
+	}
+	entity number {
+		name "Record tag ID"
+		category config
+		icon "mdi:nfc-variant"
+		dp 101 integer value {
+			range 0 2000
+		}
+	}
+	entity number {
+		name "Delete tag ID"
+		category config
+		icon "mdi:nfc-variant-off"
+		dp 110 integer value {
+			range 0 100000
+		}
+	}
+	entity switch {
+		name "Open door notification"
+		category config
+		icon "mdi:bell-alert"
+		dp 112 boolean switch
+	}
+	entity switch {
+		name "Close door notification"
+		category config
+		icon "mdi:bell-check"
+		dp 113 boolean switch
+	}
+	entity select {
+		name "Backup options"
+		category config
+		icon "mdi:backup-restore"
+		dp 114 string option {
+			map { raw "Selecionar" value "Select" }
+			map { raw "Upload" value "Upload" }
+			map { raw "Download" value "Download" }
+		}
+	}
+	entity binary_sensor {
+		name "App status"
+		icon "mdi:cellphone"
+		dp 122 boolean sensor
+	}
+	entity binary_sensor {
+		name "Digital unlock"
+		class door
+		dp 124 boolean sensor
+	}
+	entity switch {
+		name "Open door beep"
+		category config
+		icon "mdi:volume-high"
+		dp 125 boolean switch
+	}
+	entity binary_sensor {
+		name "Mechanical key unlock"
+		class door
+		dp 129 boolean sensor
+	}
+}

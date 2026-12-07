@@ -1,0 +1,85 @@
+# aubess_rainpoint_irrigation_system: seatuya-device(5)
+model aubess_rainpoint_irrigation_system {
+	name "Irrigation system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4a32b5d88e4a79f6a73c32635b6cc06cbe5a7d9ceafdcade8da7afde5044d052"
+	product "2ak7r2culspkc7hx" {
+		manufacturer Aubess
+		model "RainPoint TTP106W"
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 106 string sensor {
+			map { raw "0" value "unknown" }
+			map { raw "1" value "idle" }
+			map { raw "2" value "auto" }
+			map { raw "3" value "manual" }
+		}
+	}
+	entity switch {
+		name "Auto run"
+		category config
+		icon "mdi:timer"
+		dp 109 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		mode box
+		dp 102 integer value {
+			unit s
+			range 6 1440
+		}
+	}
+	entity number {
+		name Interval
+		category config
+		mode box
+		icon "mdi:clock-outline"
+		dp 103 integer value {
+			unit h
+			range 1 720
+		}
+	}
+	entity sensor {
+		name "Next irrigation"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 107 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 104 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		class battery
+		dp 108 integer sensor {
+			unit "%"
+			map { scale 0.04 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 105 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 105 bitfield fault_code
+	}
+}

@@ -1,0 +1,290 @@
+# inkbird_ipt2ch_thermostat: seatuya-device(5)
+model inkbird_ipt2ch_thermostat {
+	name "Dual thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0821cd2312b0f120bae9cdca36df8c12201bd5a3bc4697a2db8ac335fd047e53"
+	product kgimsje9a1qhqs2w {
+		manufacturer Inkbird
+		model "IPT-2CH V2.0"
+	}
+	entity climate {
+		name "Probe 1"
+		translation thermostat
+		dp 101 string temperature_unit {
+			optional
+			map { raw null value "C" }
+		}
+		dp 102 integer target_temp_low {
+			optional
+			range 0 1130
+			map { scale 10 constraint temperature_unit
+				condition { raw "C" range 0 450 }
+				condition { raw "F" range 320 1130 }
+			}
+		}
+		dp 103 integer target_temp_high {
+			optional
+			range 0 1130
+			map { scale 10 constraint temperature_unit
+				condition { raw "C" range 0 450 }
+				condition { raw "F" range 320 1130 }
+			}
+		}
+		dp 104 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw "F" redirect current_temp_f }
+			}
+		}
+		dp 119 integer current_temp_f {
+			optional
+			map { scale 10 }
+		}
+		dp 120 string hvac_action {
+			optional
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+			map { raw "2" value "idle" }
+			map { raw "3" value "heating" }
+		}
+	}
+	entity climate {
+		name "Probe 2"
+		translation thermostat
+		dp 101 string temperature_unit {
+			optional
+			map { raw null value "C" }
+		}
+		dp 108 integer target_temp_low {
+			optional
+			range 0 1130
+			map { scale 10 constraint temperature_unit
+				condition { raw "C" range 0 450 }
+				condition { raw "F" range 320 1130 }
+			}
+		}
+		dp 109 integer target_temp_high {
+			optional
+			range 0 1130
+			map { scale 10 constraint temperature_unit
+				condition { raw "C" range 0 450 }
+				condition { raw "F" range 320 1130 }
+			}
+		}
+		dp 124 integer current_temperature {
+			optional
+			map { scale 10 constraint temperature_unit
+				condition { raw "F" redirect current_temp_f }
+			}
+		}
+		dp 125 integer current_temp_f {
+			optional
+			map { scale 10 }
+		}
+		dp 120 string hvac_action {
+			optional
+			map { raw "0" value "idle" }
+			map { raw "1" value "idle" }
+			map { raw "2" value "heating" }
+			map { raw "3" value "heating" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 string option {
+			optional
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "High temperature alarm 1"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 105 integer value {
+			optional
+			range -50 1220
+			map { scale 10 constraint unit
+				condition { raw "C" range -50 500 }
+				condition { raw "F" range 230 1220 }
+			}
+		}
+		dp 101 string unit {
+			optional
+			map { raw null value "C" }
+		}
+	}
+	entity number {
+		name "Low temperature alarm 1"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 106 integer value {
+			optional
+			range -50 1220
+			map { scale 10 constraint unit
+				condition { raw "C" range -50 500 }
+				condition { raw "F" range 230 1220 }
+			}
+		}
+		dp 101 string unit {
+			optional
+			map { raw null value "C" }
+		}
+	}
+	entity number {
+		name "Temperature calibration 1"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-check"
+		dp 107 integer value {
+			optional
+			range -99 99
+			map { scale 10 }
+		}
+		dp 101 string unit {
+			optional
+			map { raw null value "C" }
+		}
+	}
+	entity number {
+		name "High temperature alarm 2"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 110 integer value {
+			optional
+			range -50 1220
+			map { scale 10 }
+		}
+		dp 101 string unit {
+			optional
+			map { raw null value "C" }
+		}
+	}
+	entity number {
+		name "Low temperature alarm 2"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 111 integer value {
+			optional
+			range -50 1220
+			map { scale 10 }
+		}
+		dp 101 string unit {
+			optional
+			map { raw null value "C" }
+		}
+	}
+	entity number {
+		name "Temperature calibration 2"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-check"
+		dp 112 integer value {
+			optional
+			range -99 99
+			map { scale 10 }
+		}
+		dp 101 string unit {
+			optional
+			map { raw null value "C" }
+		}
+	}
+	entity sensor {
+		name "Probe 1 status"
+		class enum
+		category diagnostic
+		dp 113 string sensor {
+			optional
+			map { raw null value "Unknown" }
+			map { raw "0" value "Not connected" }
+			map { raw "1" value "Normal" }
+			map { raw "2" value "Error" }
+		}
+	}
+	entity sensor {
+		name "Probe 2 status"
+		class enum
+		category diagnostic
+		dp 114 string sensor {
+			optional
+			map { raw null value "Unknown" }
+			map { raw "0" value "Not connected" }
+			map { raw "1" value "Normal" }
+			map { raw "2" value "Error" }
+		}
+	}
+	entity binary_sensor {
+		name "High temperature alarm 1"
+		class heat
+		category diagnostic
+		dp 115 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Low temperature alarm 1"
+		class cold
+		category diagnostic
+		dp 116 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "High temperature alarm 2"
+		class heat
+		category diagnostic
+		dp 117 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Low temperature alarm 2"
+		class cold
+		category diagnostic
+		dp 118 boolean sensor {
+			optional
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:alarm-bell"
+		dp 122 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		category diagnostic
+		dp 123 boolean sensor {
+			optional
+		}
+	}
+	entity button {
+		name "Alarm mute"
+		category config
+		icon "mdi:volume-mute"
+		dp 123 boolean button {
+			optional
+			map { raw false value true }
+		}
+	}
+}

@@ -1,0 +1,98 @@
+# casdon_kg1_waterdispenser: seatuya-device(5)
+model casdon_kg1_waterdispenser {
+	name "Water dispenser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1958503fbb10907e0b20fe228c1711140e755aac1593fcbf65e6cfa14df3df19"
+	product szx3eawxigxumxi5 {
+		manufacturer Casdon
+		model KG1
+		model-id Y-GX1200-KG1
+	}
+	entity valve {
+		class water
+		dp 8 boolean valve
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:cup-water"
+		dp 5 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "refrigerating" value "cooling" }
+			map { raw "drain_water" value "drain" }
+			map { raw "drain_normal_water" value "drain_normal_water" }
+			map { raw "drain_boiling_water" value "drain_hot_water" }
+			map { raw "job_done" value "done" }
+			map { raw "coldwater_prohibited" value "cold_water_unavailable" }
+			map { raw "reset" value "resetting" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "cleaned" value "cleaned" }
+			map { raw "empty_device" value "empty" }
+			map { raw "emptied" value "emptied" }
+			map { raw "drain_cool_water" value "drain_cold_water" }
+			map { raw "high_temp_emptying" value "high_temperature_emptying" }
+			map { raw "high_temp_emptyed" value "high_temperature_emptied" }
+			map { raw "water_shortage" value "no_water" }
+		}
+	}
+	entity lock {
+		translation child_lock
+		dp 9 boolean lock
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 11 boolean switch
+	}
+	entity switch {
+		category config
+		translation auto_light
+		dp 103 boolean switch
+	}
+	entity number {
+		class volume
+		dp 101 integer value {
+			unit mL
+			range 150 2500
+			map { step 50 }
+		}
+	}
+	entity climate {
+		translation cold_water
+		dp 102 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "cool" }
+		}
+		dp 107 integer temperature {
+			unit C
+			range 8 15
+		}
+		dp 4 integer current_temperature
+	}
+	entity water_heater {
+		translation-only hot_water
+		dp 12 integer temperature {
+			unit C
+			range 10 100
+			map { step 5 }
+		}
+		dp 4 integer current_temperature
+	}
+	entity sensor {
+		class volume
+		category diagnostic
+		dp 26 integer sensor {
+			unit mL
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code
+	}
+}

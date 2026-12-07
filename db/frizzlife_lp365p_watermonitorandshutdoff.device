@@ -1,0 +1,268 @@
+# frizzlife_lp365p_watermonitorandshutdoff: seatuya-device(5)
+model frizzlife_lp365p_watermonitorandshutdoff {
+	name "Water meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:de874316ec39e9ef25ddc536262a3360649419b3b1782e2b91f25a729c5c7062"
+	product "89tojzdfimssmkuk" {
+		manufacturer Frizzlife
+		model LP365P
+	}
+	product db423wsytutyipot {
+		manufacturer Frizzlife
+		model LP365P
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+	}
+	entity sensor {
+		class temperature
+		dp 12 integer sensor {
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 20 string unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class pressure
+		category diagnostic
+		dp 15 integer sensor {
+			class measurement
+			optional
+			map { scale 100 constraint unit
+				condition { raw "us_units" scale 10 }
+			}
+		}
+		dp 102 string unit {
+			optional
+			map { raw "us_units" value "psi" }
+			map { value "bar" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code
+		dp 24 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "warning" }
+			map { raw 2 value "empty_pipe" }
+			map { raw 4 value "cloud_offline" }
+		}
+	}
+	entity switch {
+		name "Protection Enabled"
+		dp 101 boolean switch
+	}
+	entity sensor {
+		class water
+		dp 103 integer sensor {
+			class total_increasing
+			optional
+			map { scale 10 }
+		}
+		dp 102 string unit {
+			optional
+			map { raw "us_units" value "gal" }
+			map { value "L" }
+		}
+	}
+	entity sensor {
+		name "Average flow rate"
+		class volume_flow_rate
+		dp 104 integer sensor {
+			class measurement
+			optional
+		}
+		dp 102 string unit {
+			optional
+			map { raw "us_units" value "gal/h" }
+			map { value "L/h" }
+		}
+	}
+	entity sensor {
+		name "Current flow rate"
+		class volume_flow_rate
+		dp 105 integer sensor {
+			class measurement
+			map { scale 1000 }
+		}
+		dp 102 string unit {
+			optional
+			map { raw "us_units" value "gal/min" }
+			map { value "L/h" }
+		}
+	}
+	entity binary_sensor {
+		class moisture
+		dp 106 boolean sensor
+	}
+	entity binary_sensor {
+		name "Leak alarm"
+		class problem
+		dp 107 boolean sensor
+	}
+	entity button {
+		name "Alarm clear"
+		dp 108 boolean button
+	}
+	entity select {
+		name "Protection mode"
+		category config
+		dp 109 string option {
+			map { raw "AUTO" value "Auto" }
+			map { raw "ADVANCED_SETTING" value "Advanced" }
+		}
+	}
+	entity select {
+		name "Auto mode"
+		category config
+		dp 110 string option {
+			map { raw "mode1" value "Mode 1" }
+			map { raw "mode2" value "Mode 2" }
+			map { raw "mode3" value "Mode 3" }
+		}
+		dp 109 string available {
+			map { raw "AUTO" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Advanced mode"
+		category config
+		dp 111 string option {
+			map { raw "mode4" value "Mode 4" }
+			map { raw "mode5" value "Mode 5" }
+			map { raw "mode6" value "Mode 6" }
+		}
+		dp 109 string available {
+			map { raw "ADVANCED_SETTING" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Allowed flow time"
+		class duration
+		category config
+		dp 109 string available {
+			map { raw "ADVANCED_SETTING" value true }
+			map { value false }
+		}
+		dp 111 string value {
+			unit min
+			range 18 180
+			map { raw "mode4" step 6 redirect mode4_val }
+			map { raw "mode5" step 6 redirect mode5_val }
+			map { raw "mode6" step 6 redirect mode6_val }
+		}
+		dp 112 integer mode4_val {
+			range 3 30
+			precision 0
+			map { scale 0.1666666667 }
+		}
+		dp 113 integer mode5_val {
+			range 3 30
+			precision 0
+			map { scale 0.1666666667 }
+		}
+		dp 114 integer mode6_val {
+			range 3 30
+			precision 0
+			map { scale 0.1666666667 }
+		}
+	}
+	entity number {
+		name "Allowed flow volume"
+		category config
+		dp 109 string available {
+			map { raw "ADVANCED_SETTING" value true }
+			map { value false }
+		}
+		dp 102 string unit {
+			optional
+			map { raw "us_units" value "gal" }
+			map { value "L" }
+		}
+		dp 111 string value {
+			range 0 5000
+			map { raw "mode4" step 100 redirect mode4_val }
+			map { raw "mode5" step 100 redirect mode5_val }
+			map { raw "mode6" step 100 redirect mode6_val }
+		}
+		dp 115 integer mode4_val {
+			range 0 50
+			map { raw 0 value 50 }
+			map { scale 0.01 }
+		}
+		dp 116 integer mode5_val {
+			range 0 50
+			map { raw 0 value 50 }
+			map { scale 0.01 }
+		}
+		dp 117 integer mode6_val {
+			range 0 50
+			map { raw 0 value 50 }
+			map { scale 0.01 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 20 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name "Measurement units"
+		category config
+		icon "mdi:ruler-square"
+		dp 102 string option {
+			optional
+			map { raw "us_units" value "US" }
+			map { raw "metric_unit" value "Metric" }
+		}
+	}
+	entity switch {
+		name "Require minimum flow"
+		category config
+		dp 118 boolean switch
+		dp 109 string available {
+			map { raw "ADVANCED_SETTING" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Minimum flow rate"
+		category config
+		dp 119 integer value {
+			optional
+			range 0 9
+			map { target-range 2.5 25 constraint unit
+				condition { raw "us_units" target-range 0.01 0.1 }
+			}
+		}
+		dp 109 string mode_system
+		dp 118 boolean available {
+			map { raw true value false constraint mode_system
+				condition { raw "ADVANCED_SETTING" value true }
+			}
+			map { value false }
+		}
+		dp 102 string unit {
+			optional
+			map { raw "us_units" value "gal/min" }
+			map { value "L/h" }
+		}
+	}
+}

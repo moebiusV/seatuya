@@ -1,0 +1,49 @@
+# grid_connect_usb_power_point: seatuya-device(5)
+model grid_connect_usb_power_point {
+	name "USB charger with power socket"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5f67f50adb725586c80c166f3e719bb990d9d4e167a6f28a11f4b4d4729d723b"
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity switch {
+		name USB
+		dp 2 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "power_off" value "off" }
+			map { raw "power_on" value "on" }
+			map { raw "last" value "memory" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+	entity switch {
+		name Auto-off
+		category config
+		icon "mdi:camera-timer"
+		dp 44 boolean switch
+	}
+}

@@ -1,0 +1,56 @@
+# kogan_kasmgphXXXX_heater: seatuya-device(5)
+model kogan_kasmgphXXXX_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c20fc07049c0adddd61bcd0fc13ac1649f4ad7d327c4fac51fbdfa990a4d64cd"
+	product "9l3riftrq9acjunt" {
+		manufacturer Kogan
+		model "Premium glass panel heater"
+		model-id KASMGPH15YA
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 5 string preset_mode {
+			map { raw "Low" value "low" }
+			map { raw "High" value "high" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 45
+		}
+		dp 3 integer current_temperature
+	}
+	entity switch {
+		translation sleep
+		dp 6 boolean switch
+	}
+	entity lock {
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity select {
+		translation timer
+		dp 19 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity sensor {
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+}

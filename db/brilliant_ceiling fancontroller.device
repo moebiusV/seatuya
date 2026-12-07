@@ -1,0 +1,66 @@
+# brilliant_ceiling fancontroller: seatuya-device(5)
+model "brilliant_ceiling fancontroller" {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:be158699cda6d6b0b1f0f3d6a8d3c905ce1c0c9b80391cd3f91209660a7755db"
+	product "3dqkjstvaybnlaye" {
+		manufacturer "Brilliant Smart"
+		model "Ceiling fan remote controller"
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 101 boolean switch
+		dp 103 string speed {
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+		dp 102 string preset_mode {
+			map { raw "Nature" value "nature" }
+			map { raw "Normal" value "normal" }
+			map { raw "Sleep" value "sleep" }
+			map { raw "WakeUp" value "fresh" }
+		}
+	}
+	entity light {
+		dp 115 boolean switch
+		dp 116 integer brightness {
+			range 1 100
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 67 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 67 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 122 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "10m" }
+			map { raw "2" value "30m" }
+			map { raw "3" value "1h" }
+			map { raw "4" value "2h" }
+			map { raw "5" value "3h" }
+			map { raw "6" value "4h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 123 integer sensor {
+			unit min
+		}
+	}
+}

@@ -1,0 +1,103 @@
+# advwin_humidifier: seatuya-device(5)
+model advwin_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d7194fa3eb3e492e280ee36db2848dbadecb9dabc1178b96260954d560f1d0cc"
+	product fd1a3ahheqbq6pqv {
+		manufacturer Advwin
+		model "13L Smart Humidifier"
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 24 string mode {
+			map { raw "AUTO" value "auto" }
+			map { raw "MANUAL" value "normal" }
+		}
+		dp 13 integer humidity {
+			optional
+			range 30 95
+		}
+		dp 14 integer current_humidity
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 21 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Warm mist"
+		category config
+		icon "mdi:fire"
+		dp 25 boolean switch {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 5 boolean switch {
+			optional
+		}
+	}
+	entity fan {
+		name "Spray level"
+		category config
+		icon "mdi:spray"
+		dp 23 integer speed {
+			range 0 6
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			optional
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw 2 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name fault_code
+		category diagnostic
+		dp 22 integer sensor {
+			optional
+		}
+	}
+}

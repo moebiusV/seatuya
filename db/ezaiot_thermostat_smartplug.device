@@ -1,0 +1,177 @@
+# ezaiot_thermostat_smartplug: seatuya-device(5)
+model ezaiot_thermostat_smartplug {
+	name "Thermostat smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:16c8644ad41b536ad02f8aca1d4841ceb98bdffafccadfe6855ee35d2201681e"
+	product msclnsfe0q3yd39q {
+		manufacturer EZAIoT
+	}
+	entity climate {
+		translation thermostat
+		dp 4 string hvac_mode {
+			map { raw "heat" value "heat" }
+			map { raw "cool" value "cool" }
+			map { raw "plug" value "off" }
+		}
+		dp 6 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 9 integer max_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 12 integer min_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 17 integer temperature {
+			unit C
+			range -300 1100
+			map { scale 10 }
+		}
+		dp 114 integer hvac_action {
+			map { raw 0 value "idle" }
+			map { raw 1 constraint hvac_mode
+				condition { raw "heat" value "heating" }
+				condition { raw "cool" value "cooling" }
+			}
+		}
+	}
+	entity switch {
+		name "Relay control"
+		dp 2 boolean switch
+	}
+	entity button {
+		name "Display on"
+		dp 118 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 114 integer sensor {
+			map { raw 0 value false }
+			map { raw 1 value true }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 110 boolean lock
+	}
+	entity select {
+		name "Display timeout"
+		category config
+		icon "mdi:timer-cog-outline"
+		dp 117 string option {
+			optional
+			map { raw "15s" value "15s" }
+			map { raw "30s" value "30s" }
+			map { raw "60s" value "60s" }
+			map { raw "120s" value "120s" }
+		}
+	}
+	entity switch {
+		name "High temperature alarm"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 8 boolean switch
+	}
+	entity number {
+		name "Alarm maximum temperature"
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 9 integer value {
+			unit C
+			optional
+			range -300 1200
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Low temperature alarm"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 11 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Alarm minimum temperature"
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 12 integer value {
+			unit C
+			optional
+			range -300 1200
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Cooling delay"
+		category config
+		icon "mdi:pump"
+		dp 13 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Cooling delay time"
+		category config
+		icon "mdi:pump"
+		dp 14 integer value {
+			unit min
+			optional
+			range 0 1200
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 113 boolean switch
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		mode box
+		icon "mdi:thermometer"
+		dp 111 integer value {
+			unit C
+			optional
+			range 0 100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 18 integer value {
+			unit C
+			optional
+			range -150 150
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name Brightness
+		category config
+		icon "mdi:brightness-6"
+		dp 115 string option {
+			optional
+			map { raw "Low" value "Low" }
+			map { raw "Middle" value "Medium" }
+			map { raw "High" value "High" }
+		}
+	}
+	entity switch {
+		name "Restore last state"
+		category config
+		icon "mdi:restore"
+		dp 116 boolean switch {
+			optional
+		}
+	}
+}

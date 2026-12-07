@@ -1,0 +1,128 @@
+# avatto_zwt198_thermostat: seatuya-device(5)
+model avatto_zwt198_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4792118ae09c8691cc8ac3044a46062d59f56ff9520c11ff1da491d137e2c3b1"
+	product viy9ihs7 {
+		manufacturer Avatto
+		model ZWT198
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 950
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "auto" value "program" }
+			map { raw "home" value "home" }
+			map { raw "temporary" value "temp_override" }
+		}
+		dp 15 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 16 integer min_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 101 string hvac_action {
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 9 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation maximum_temperature
+		dp 15 integer value {
+			unit C
+			range 150 950
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		category config
+		translation minimum_temperature
+		dp 16 integer value {
+			unit C
+			optional
+			range 50 150
+			map { scale 10 step 5 }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 102 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 103 boolean button
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 104 string option {
+			map { raw "0" value "Disabled" }
+			map { raw "1" value "Weekday+Weekend" }
+			map { raw "2" value "Mon-Sat+Sun" }
+			map { raw "3" value "Daily" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		dp 107 integer value {
+			unit C
+			range 5 100
+			map { scale 10 step 5 }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 110 string brightness {
+			map { raw "0" value 0 }
+			map { raw "1" value 85 }
+			map { raw "2" value 170 }
+			map { raw "3" value 255 }
+		}
+	}
+}

@@ -1,0 +1,154 @@
+# moes_starfeather_switch: seatuya-device(5)
+model moes_starfeather_switch {
+	name "Smart scene switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:28116a02a52b102448f9aefb4f543b22702e21bcf7492b7502a5ae765982bc61"
+	product unowxanmum3uzkur {
+		manufacturer Moes
+		model "Star Feather Quad Switch"
+		model-id fc1eu0
+	}
+	product qcyyaszyvr5bwkm4 {
+		manufacturer Moes
+		model "Star Feather Triple Switch"
+		model-id e1kbqips
+	}
+	entity select {
+		name "Switch 1 mode"
+		category config
+		dp 18 string option {
+			map { raw "switch_1" value "switch" }
+			map { raw "scene_1" value "scene" }
+		}
+	}
+	entity select {
+		name "Switch 2 mode"
+		category config
+		hidden unavailable
+		dp 19 string option {
+			optional
+			map { raw "switch_2" value "switch" }
+			map { raw "scene_2" value "scene" }
+		}
+		dp 25 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Switch 3 mode"
+		category config
+		hidden unavailable
+		dp 20 string option {
+			optional
+			map { raw "switch_3" value "switch" }
+			map { raw "scene_3" value "scene" }
+		}
+		dp 26 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Switch 4 mode"
+		category config
+		hidden unavailable
+		dp 21 string option {
+			optional
+			map { raw "switch_4" value "switch" }
+			map { raw "scene_4" value "scene" }
+		}
+		dp 27 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 24 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		hidden unavailable
+		dp 25 boolean switch {
+			optional
+		}
+		dp 25 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		hidden unavailable
+		dp 26 boolean switch {
+			optional
+		}
+		dp 26 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		hidden unavailable
+		dp 27 boolean switch {
+			optional
+		}
+		dp 27 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 36 boolean switch
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 37 string option {
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity switch {
+		name Induction
+		category config
+		icon "mdi:gesture-tap"
+		dp 101 boolean switch
+	}
+	entity select {
+		name "Haptic feedback"
+		category config
+		translation mopping
+		icon "mdi:vibrate"
+		dp 102 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+	}
+}

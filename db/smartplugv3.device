@@ -1,0 +1,82 @@
+# smartplugv3: seatuya-device(5)
+model smartplugv3 {
+	name "Advanced energy monitoring smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7be2fb7ab7e952e3a0f65eb2afb7078e7d57056f010138bfe23079d0c1bae8dd"
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+		dp 21 integer test_bit
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 41 string cycle_timer
+		dp 42 string random_timer
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 24 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity switch {
+		name "Overcharge cutoff"
+		category config
+		icon "mdi:battery-charging"
+		dp 46 boolean switch
+	}
+}

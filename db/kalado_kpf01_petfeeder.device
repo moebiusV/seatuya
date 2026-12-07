@@ -1,0 +1,89 @@
+# kalado_kpf01_petfeeder: seatuya-device(5)
+model kalado_kpf01_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ccb7605f12a74446811b4a14c3c2dfb8dc9366d2fe33e193e519b156b4ab6352"
+	product xmpy4utews9k3waf {
+		manufacturer Kalado
+		model KPF01
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			range 1 20
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 11 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		dp 12 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+	}
+	entity event {
+		name "Feed report"
+		dp 15 integer event {
+			optional
+			map { raw 0 value "error" }
+			map { raw null value null }
+			map { value "fed" }
+		}
+		dp 15 integer portions {
+			optional
+		}
+	}
+	entity light {
+		dp 19 boolean switch
+	}
+	entity binary_sensor {
+		class plug
+		dp 101 string sensor {
+			map { raw "no_adapter" value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class power
+		dp 101 string sensor {
+			map { raw "ac_power_on" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Eco mode"
+		dp 103 string sensor {
+			map { raw "eco_mode" value true }
+			map { value false }
+		}
+	}
+}

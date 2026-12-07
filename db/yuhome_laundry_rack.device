@@ -1,0 +1,331 @@
+# yuhome_laundry_rack: seatuya-device(5)
+model yuhome_laundry_rack {
+	name "Laundry rack"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bd47f81552eb0ed4df67a214d5e4ca25ac0b92da37e70b9f0ba72d83341cfea0"
+	product ttawi9yohqflpt4a {
+		manufacturer "YU HOME"
+		model "Yu Turbo"
+	}
+	product "9yqs0oycooefxxwz" {
+		manufacturer "YU HOME"
+		model "Yu Prime"
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity cover {
+		icon "mdi:hanger"
+		dp 2 string control {
+			map { raw "up" value "open" }
+			map { raw "down" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 3 integer position {
+			range 0 100
+			map { invert }
+		}
+		dp 3 integer current_position {
+			range 0 100
+			map { invert }
+		}
+		dp 9 string action {
+			map { raw "up" value "opening" }
+			map { raw "down" value "closing" }
+			map { raw "stop" value "idle" }
+			map { value null }
+		}
+	}
+	entity light {
+		dp 4 boolean switch
+		dp 102 string dual_led_model {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 102 string effect {
+			optional
+			map { raw "Warm_White" value "Warm white" available dual_led_model }
+			map { raw "Cool_White" value "Cool white" available dual_led_model }
+			map { raw "Dual_White" value "Dual white" available dual_led_model }
+		}
+	}
+	entity switch {
+		translation uv_sterilization
+		hidden unavailable
+		dp 5 boolean switch {
+			optional
+		}
+		dp 5 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Wind dry"
+		hidden unavailable
+		icon "mdi:weather-windy"
+		dp 6 boolean switch {
+			optional
+		}
+		dp 6 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Hot dry"
+		hidden unavailable
+		icon "mdi:heat-wave"
+		dp 7 boolean switch {
+			optional
+		}
+		dp 7 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Voice control"
+		category config
+		hidden unavailable
+		icon "mdi:microphone"
+		dp 104 boolean switch {
+			optional
+		}
+		dp 104 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Disinfection timer"
+		category config
+		translation timer
+		hidden unavailable
+		dp 10 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+		dp 10 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Hot dry timer"
+		category config
+		translation timer
+		hidden unavailable
+		dp 11 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+		dp 11 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Wind dry timer"
+		category config
+		translation timer
+		hidden unavailable
+		dp 13 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+		dp 13 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Hot dry remaining"
+		class duration
+		category diagnostic
+		hidden unavailable
+		dp 15 integer sensor {
+			unit min
+			optional
+		}
+		dp 15 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Wind dry remaining"
+		class duration
+		category diagnostic
+		hidden unavailable
+		dp 16 integer sensor {
+			unit min
+			optional
+		}
+		dp 16 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Disinfection remaining"
+		class duration
+		category diagnostic
+		hidden unavailable
+		dp 17 integer sensor {
+			unit min
+			optional
+		}
+		dp 17 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+		dp 18 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 2 value "Obstacle" }
+		}
+	}
+	entity select {
+		name "Disinfection time"
+		category config
+		translation timer
+		hidden
+		dp 19 string option {
+			optional
+			map { raw "30min" value "30m" }
+		}
+	}
+	entity select {
+		name "Hot dry time"
+		category config
+		translation timer
+		hidden unavailable
+		dp 21 string option {
+			optional
+			map { raw "3h" value "3h" }
+			map { raw "6h" value "6h" }
+		}
+		dp 21 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Wind dry time"
+		category config
+		translation timer
+		hidden unavailable
+		dp 20 string option {
+			optional
+			map { raw "3h" value "3h" }
+			map { raw "6h" value "6h" }
+		}
+		dp 20 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Hot dry end"
+		class duration
+		category diagnostic
+		hidden unavailable
+		dp 25 integer sensor {
+			unit min
+			optional
+		}
+		dp 25 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Wind dry end"
+		class duration
+		category diagnostic
+		hidden unavailable
+		dp 24 integer sensor {
+			unit min
+			optional
+		}
+		dp 24 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Disinfection end"
+		class duration
+		category diagnostic
+		hidden unavailable
+		dp 23 integer sensor {
+			unit min
+			optional
+		}
+		dp 23 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

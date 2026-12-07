@@ -1,0 +1,34 @@
+# teckin_ss42_sockets: seatuya-device(5)
+model teckin_ss42_sockets {
+	name "Outdoor double plug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bcbbfdb82a807fa6acec00443789e1785dd526f79fb0ae9f20d6aca3daa783eb"
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 101 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 102 integer second {
+			range 0 86400
+		}
+	}
+}

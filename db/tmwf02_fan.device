@@ -1,0 +1,20 @@
+# tmwf02_fan: seatuya-device(5)
+model tmwf02_fan {
+	name "Fan controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:30c1e4465e46d909565fb380e813872b53b1132b48eab8a523aa8182e2a4560c"
+	entity fan {
+		dp 1 boolean switch
+		dp 3 string fan_level
+		dp 4 integer speed {
+			range 1 100
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 2 integer second {
+			range 0 86400
+		}
+	}
+}

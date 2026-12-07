@@ -1,0 +1,47 @@
+# qlima_d812_dehumidifier: seatuya-device(5)
+model qlima_d812_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c35c10804dcf2ca5c7a7e16e4a185537103b03b563f53ed67332dc925f726853"
+	product pxlnsbmh6jdqh35n {
+		manufacturer Qlima
+		model D812
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 3 string humidity {
+			map { raw "30" value 30 }
+			map { raw "40" value 40 }
+			map { raw "50" value 50 }
+			map { raw "60" value 60 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+}

@@ -1,0 +1,105 @@
+# petoneer_fresco_ezgo_petfountain: seatuya-device(5)
+model petoneer_fresco_ezgo_petfountain {
+	name "Pet fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a7dc0a548645d5a1339227879a7d38c2da27e66e32a832fc8c3e5e85a5552356"
+	product jfyxbljcu1lz99hg {
+		manufacturer Petoneer
+		model "Fresco EzGo"
+		model-id WF005
+	}
+	entity switch {
+		icon "mdi:water-pump"
+		dp 1 boolean switch
+	}
+	entity select {
+		category config
+		translation activation_mode
+		dp 2 string option {
+			map { raw "normal" value "normal" }
+			map { raw "smart" value "smart" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 3 integer sensor {
+			unit d
+		}
+	}
+	entity sensor {
+		name "Pump remaining"
+		class duration
+		category diagnostic
+		dp 4 integer sensor {
+			unit d
+		}
+	}
+	entity button {
+		category diagnostic
+		translation filter_reset
+		dp 5 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset pump cleaning timer"
+		category diagnostic
+		dp 6 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation water_level
+		dp 9 string sensor {
+			map { raw "0" value "empty" }
+			map { raw "1" value "high" }
+			map { raw "2" value "low" }
+			map { raw "3" value "Pump not detected" }
+			map { raw "4" value "Pump clogged" }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 12 integer switch {
+			map { raw 0 value false }
+			map { raw 1 value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 23 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 32 value false }
+			map { value true }
+		}
+		dp 23 bitfield fault_code
+		dp 23 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Not enough water" }
+			map { raw 2 value "Filter needs replacement" }
+			map { raw 4 value "Pump needs cleaning" }
+			map { raw 8 value "Pump clogged" }
+			map { raw 16 value "Pump not detected" }
+			map { raw 32 value "Water level low" }
+		}
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 23 bitfield sensor {
+			map { raw 32 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Geyser mode status"
+		class running
+		category diagnostic
+		dp 105 boolean sensor
+	}
+}

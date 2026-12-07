@@ -1,0 +1,100 @@
+# loratap_dual_switch: seatuya-device(5)
+model loratap_dual_switch {
+	name "Dual switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c7cbc14d477742de7d45910597d481bb58cd7cecab581d822ef855d1f0dacd80"
+	product keyjnuy4s3kre7m7 {
+		manufacturer LoraTap
+		model RR620W-JL
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 42 string random_time
+		dp 43 string cycle_time
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "memory" }
+		}
+	}
+	entity select {
+		name "Switch type"
+		category config
+		icon "mdi:toggle-switch"
+		dp 47 string option {
+			map { raw "flip" value "Flip" }
+			map { raw "sync" value "Synchronized" }
+			map { raw "button" value "Button" }
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 20 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 21 integer sensor {
+			unit mA
+			class measurement
+			optional
+			force
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 22 integer sensor {
+			unit W
+			class measurement
+			optional
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 23 integer sensor {
+			unit V
+			class measurement
+			optional
+			force
+			map { scale 10 }
+		}
+	}
+}

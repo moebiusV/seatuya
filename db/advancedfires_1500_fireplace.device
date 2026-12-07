@@ -1,0 +1,123 @@
+# advancedfires_1500_fireplace: seatuya-device(5)
+model advancedfires_1500_fireplace {
+	name "Electric fireplace"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6bead1e44758d5e59507cd74613c440bd671d419d004ff9794e598087c30ed68"
+	entity climate {
+		translation fireplace
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			optional
+			range 16 30
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 32 104 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 5 string preset_mode {
+			map { raw "OFF" value "flame_only" }
+			map { raw "LOW" value "low" }
+			map { raw "HIGH" value "high" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 20 integer temp_set_f {
+			optional
+			hidden
+			range 32 104
+		}
+		dp 21 integer temp_current_f {
+			hidden
+		}
+		dp 108 string weekly_schedule {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity light {
+		translation flame
+		dp 115 boolean switch
+		dp 114 boolean color_mode {
+			map { raw false value "white" }
+			map { raw true value "hs" }
+		}
+		dp 106 integer brightness {
+			optional
+			range 0 100
+		}
+		dp 109 base64 rgbhsv {
+			optional
+			field r 1 range 0 255
+			field g 1 range 0 255
+			field b 1 range 0 255
+		}
+		dp 105 string effect {
+			optional
+			map { raw "mode1" value "M" }
+			map { raw "mode2" value "A" }
+			map { raw "mode3" value "G" }
+			map { raw "mode4" value "I" }
+			map { raw "mode5" value "C" }
+		}
+		dp 112 boolean effects_disabled
+	}
+	entity switch {
+		name Adaptive
+		category config
+		dp 107 boolean switch
+	}
+	entity light {
+		category config
+		translation embers
+		dp 116 boolean switch
+		dp 117 boolean color_mode {
+			map { raw false value "white" }
+			map { raw true value "hs" }
+		}
+		dp 120 integer brightness {
+			range 0 100
+		}
+		dp 110 base64 rgbhsv {
+			optional
+			field r 1 range 0 255
+			field g 1 range 0 255
+			field b 1 range 0 255
+		}
+		dp 122 boolean orange_disabled
+	}
+	entity light {
+		category config
+		translation logs
+		dp 118 boolean switch
+		dp 119 boolean color_mode {
+			map { raw false value "white" }
+			map { raw true value "hs" }
+		}
+		dp 121 integer brightness {
+			range 0 100
+		}
+		dp 111 base64 rgbhsv {
+			optional
+			field r 1 range 0 255
+			field g 1 range 0 255
+			field b 1 range 0 255
+		}
+		dp 113 boolean color_disabled
+	}
+}

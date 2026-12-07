@@ -1,0 +1,134 @@
+# inventor_risepro8l_dehumidifier: seatuya-device(5)
+model inventor_risepro8l_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2457b4eb4b3be0216856a3b177d76742cd3f94d89c7330ed41a1b4e1cf47d166"
+	product y098ayyxswrena7t {
+		manufacturer Inventor
+		model "Rise Pro 8L"
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 5 string preset_mode {
+			map { constraint dehumidify
+				condition { raw "fan_only" redirect fan_only_mode }
+				condition { raw "dehumidify"
+					map { raw "low" value "low" }
+					map { raw "mid" value "medium" }
+					map { raw "high" value "high" }
+					map { raw "auto" value "auto" available dehumidify }
+				}
+			}
+		}
+		dp 8 boolean oscillate
+		dp 103 string fan_only_mode {
+			hidden
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+		dp 106 string dehumidify {
+			hidden
+			map { raw "dehumidify" value true }
+			map { value false }
+		}
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean available
+		dp 106 string switch {
+			map { raw "dehumidify" value true }
+			map { raw "fan_only" value false }
+		}
+		dp 3 string humidity {
+			map { raw "CO" value 35 }
+			map { raw "40" value 40 }
+			map { raw "45" value 45 }
+			map { raw "50" value 50 }
+			map { raw "55" value 55 }
+			map { raw "60" value 60 }
+			map { raw "65" value 65 }
+			map { raw "70" value 70 }
+			map { raw "75" value 75 }
+			map { raw "80" value 80 }
+		}
+		dp 6 integer current_humidity
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 4 value false }
+			map { raw 8 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 19 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Replace filter"
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		translation keytone
+		dp 104 boolean switch
+	}
+	entity select {
+		name "Purifier mode"
+		category config
+		icon "mdi:air-purifier"
+		dp 105 string option {
+			map { raw "uv" value "UV" }
+			map { raw "ion" value "Ionizer" }
+			map { raw "uvion" value "Both" }
+			map { raw "none" value "None" }
+		}
+	}
+}

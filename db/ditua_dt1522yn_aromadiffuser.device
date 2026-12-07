@@ -1,0 +1,88 @@
+# ditua_dt1522yn_aromadiffuser: seatuya-device(5)
+model ditua_dt1522yn_aromadiffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:07f92c1dde16a379f76d655ed9de7a0396bf0afa45894d05ce2ef795457ad08b"
+	product "6ASdNwe9IdaewQEl" {
+		manufacturer Dituo
+		model DT-1522-YN
+	}
+	product venoaj75waptukdf {
+		manufacturer "Sierra Modern Home"
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 1 boolean switch
+		dp 103 string speed {
+			optional
+			map { raw "small" value 50 }
+			map { raw "large" value 100 }
+			map { raw null value 0 hidden }
+		}
+	}
+	entity light {
+		category config
+		dp 11 boolean switch
+		dp 108 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+		dp 109 string color_mode {
+			optional
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "colourful1" value "Mood" }
+		}
+		dp 111 integer brightness {
+			range 0 255
+		}
+	}
+	entity select {
+		name "Mood lighting"
+		category config
+		icon "mdi:candelabra-fire"
+		dp 110 string option {
+			optional
+			map { raw "1" value "Cycle" }
+			map { raw "2" value "Fixed" }
+			map { raw "3" value "Nightlight" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 13 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "3h" }
+			map { raw "3" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 14 integer sensor {
+			unit min
+			optional
+		}
+	}
+}

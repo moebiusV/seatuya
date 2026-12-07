@@ -1,0 +1,93 @@
+# inkbirdplus_ht2004_heater: seatuya-device(5)
+model inkbirdplus_ht2004_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e6847a60c156185f44e21aafdf0ffbc63e6d7f6b06053489e12edded5ed614ba"
+	product "0swuna8pge0tay0a" {
+		manufacturer InkbirdPlus
+		model HT2004
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			optional
+			range 5 36
+		}
+		dp 3 integer current_temperature {
+			optional
+		}
+		dp 5 string preset_mode {
+			map { raw "level_1" value "low" }
+			map { raw "level_2" value "medium" }
+			map { raw "level_3" value "high" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 22 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,197 @@
+# aygrochy_inline_wifi_air_vent: seatuya-device(5)
+model aygrochy_inline_wifi_air_vent {
+	name "Fan controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:12335ddde3657ae76c0feff2d5008c26cf41b5effba72976b76d7a160f061e2d"
+	product hqldzgqpsyr1pw8c {
+		manufacturer Aygrochy
+	}
+	entity climate {
+		dp 2 string preset_mode {
+			map { raw "ON" value "On" }
+			map { raw "OFF" value "Off" }
+			map { raw "TIMER" value "Timer" }
+			map { raw "AUTO" value "Auto" }
+			map { raw "ALARM" value "Alarm" }
+		}
+		dp 2 string hvac_mode {
+			map { raw "ON" value "fan_only" }
+			map { raw "OFF" value "off" }
+			map { raw "TIMER" value "auto" hidden }
+			map { raw "AUTO" value "auto" }
+			map { raw "ALARM" value "fan_only" hidden }
+		}
+		dp 8 integer current_humidity {
+			unit "%"
+		}
+		dp 9 integer current_temperature {
+			unit F
+		}
+		dp 110 integer target_temp_high {
+			unit F
+			range 32 194
+			map { constraint hvac_mode
+				condition { raw "AUTO" redirect auto_temp_high }
+			}
+		}
+		dp 106 integer auto_temp_high {
+			range 32 194
+		}
+		dp 112 integer target_temp_low {
+			unit F
+			range 32 194
+			map { constraint hvac_mode
+				condition { raw "AUTO" redirect auto_temp_low }
+			}
+		}
+		dp 108 integer auto_temp_low {
+			range 32 194
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 102 integer speed {
+			range 1 10
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 101 integer brightness {
+			range 0 4
+		}
+	}
+	entity sensor {
+		name "Current speed"
+		category diagnostic
+		dp 103 integer sensor {
+			unit "%"
+			map { scale 0.1 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 104 integer value {
+			unit min
+			range 0 36000
+			map { scale 60 step 60 }
+		}
+	}
+	entity sensor {
+		name "Alarm triggered"
+		category diagnostic
+		dp 105 string sensor
+	}
+	entity number {
+		name "Maximum humidity"
+		class humidity
+		category config
+		dp 111 integer value {
+			unit "%"
+			range 0 100
+			map { constraint mode
+				condition { raw "AUTO" redirect auto_high_humidity }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 107 integer auto_high_humidity {
+			range 0 100
+		}
+	}
+	entity number {
+		name "Minimum humidity"
+		class humidity
+		category config
+		dp 113 integer value {
+			unit "%"
+			range 0 100
+			map { constraint mode
+				condition { raw "AUTO" redirect auto_low_humidity }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 109 integer auto_low_humidity {
+			range 0 100
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 114 integer lock
+	}
+	entity switch {
+		name "Auto - high temperature switch"
+		category config
+		dp 116 integer switch {
+			map { raw 0 value true }
+			map { raw 1 value false }
+		}
+	}
+	entity switch {
+		name "Auto - high humidity switch"
+		category config
+		dp 117 integer switch {
+			map { raw 0 value true }
+			map { raw 1 value false }
+		}
+	}
+	entity switch {
+		name "Auto - low temperature switch"
+		category config
+		dp 118 integer switch {
+			map { raw 0 value true }
+			map { raw 1 value false }
+		}
+	}
+	entity switch {
+		name "Auto - low humidity switch"
+		category config
+		dp 119 integer switch {
+			map { raw 0 value true }
+			map { raw 1 value false }
+		}
+	}
+	entity switch {
+		name "Alarm - high temperature switch"
+		category config
+		dp 120 integer switch {
+			map { raw 0 value true }
+			map { raw 1 value false }
+		}
+	}
+	entity switch {
+		name "Alarm - high humidity switch"
+		category config
+		dp 121 integer switch {
+			map { raw 0 value true }
+			map { raw 1 value false }
+		}
+	}
+	entity switch {
+		name "Alarm - low temperature switch"
+		category config
+		dp 122 integer switch {
+			map { raw 0 value true }
+			map { raw 1 value false }
+		}
+	}
+	entity switch {
+		name "Alarm - low humidity switch"
+		category config
+		dp 123 integer switch {
+			map { raw 0 value true }
+			map { raw 1 value false }
+		}
+	}
+	entity sensor {
+		name "Auto triggered"
+		category diagnostic
+		dp 126 string sensor
+	}
+}

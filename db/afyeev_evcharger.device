@@ -1,0 +1,194 @@
+# afyeev_evcharger: seatuya-device(5)
+model afyeev_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1fda1b28a9493b5763aba3eec71d61557aeb4f28fc2624998c8e1e3e2f888893"
+	product aaaealnecwgwerjl {
+		manufacturer Afyeev
+		model "32A 22kW EV charger"
+	}
+	product "65zlpwd6lhgpbwtd" {
+		manufacturer Afyeev
+		model "32A wall mounted EV charger"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 3 string sensor {
+			map { raw "charger_free" value "available" }
+			map { raw "charger_insert" value "plugged_in" }
+			map { raw "charger_free_fault" value "fault_unplugged" }
+			map { raw "charger_charging" value "charging" }
+			map { raw "charger_wait" value "waiting" }
+			map { raw "charger_end" value "charged" }
+			map { raw "charger_fault" value "fault" }
+			map { raw "charger_pause" value "paused" }
+		}
+		dp 23 string system_version {
+			optional
+		}
+		dp 33 string mode_set {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Set current"
+		category config
+		icon "mdi:ev-plug-type2"
+		dp 4 integer value {
+			unit A
+			range 6 32
+		}
+	}
+	entity sensor {
+		name "Single phase power"
+		class power
+		category diagnostic
+		dp 5 integer sensor {
+			unit W
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 9 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+		dp 10 bitfield description {
+			map { raw 0 value "Ready" }
+			map { raw 1 value "Ov2 Cr Fault" }
+			map { raw 2 value "OV Vol" }
+			map { raw 4 value "Undervoltage alarm" }
+			map { raw 8 value "Contactor adhesion" }
+			map { raw 16 value "Contactor fault" }
+			map { raw 32 value "Earth fault" }
+			map { raw 64 value "Meter Hardware alarm" }
+			map { raw 128 value "Scram fault" }
+			map { raw 256 value "CP fault" }
+			map { raw 512 value "Meter Commu fault" }
+			map { raw 1024 value "Card reader fault" }
+			map { raw 2048 value "Cir short fault" }
+			map { raw 4096 value "Adhesion fault" }
+			map { raw 8192 value "Self test alarm" }
+			map { raw 16384 value "Leakage current fault" }
+		}
+	}
+	entity select {
+		translation charging_mode
+		dp 14 string option {
+			map { raw "charge_now" value "immediate" }
+			map { raw "charge_pct" value "charge_to_percent" }
+			map { raw "charge_energy" value "fixed_charge" }
+			map { raw "charge_schedule" value "scheduled_charge" }
+			map { raw "charge_delay" value "delayed_charge" }
+		}
+	}
+	entity switch {
+		dp 18 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Last charge"
+		dp 25 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name Refresh
+		category config
+		icon "mdi:sync"
+		dp 27 string button {
+			optional
+			map { raw "online" value true }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		deprecated button_refresh
+		dp 27 string sensor {
+			optional
+			map { raw "offline" value false }
+			map { raw "online" value true }
+		}
+	}
+	entity number {
+		class duration
+		translation timer
+		dp 28 integer value {
+			unit h
+			optional
+			range 0 15
+		}
+	}
+	entity sensor {
+		name "Phase A voltage"
+		class voltage
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Phase A current"
+		class current
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "000000FFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Phase A power"
+		class power
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "000000000000FFFF"
+			map { scale 1000 }
+		}
+	}
+}

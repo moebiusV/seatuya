@@ -1,0 +1,136 @@
+# kolanky_evcharger: seatuya-device(5)
+model kolanky_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6d4b077ce8235f42fbe0c59b6984d9fbeed3b3b897a974e3c394cacce382efed"
+	product "7bvgooyjhiua1yyq" {
+		manufacturer "Kolanky / Goodcell"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 101 string sensor {
+			map { raw "no_connet" value "available" }
+			map { raw "connect" value "plugged_in" }
+			map { raw "charing" value "charging" }
+			map { raw "wait_rfid" value "waiting_for_authorization" }
+			map { raw "finish" value "charged" }
+			map { raw "wait_charing" value "waiting" }
+			map { raw "error" value "fault" }
+		}
+		dp 3 string work_state {
+			optional
+		}
+	}
+	entity select {
+		name "Charging operation"
+		category config
+		icon "mdi:ev-station"
+		dp 124 string option {
+			map { raw "OpenCharging" value "Start charging" }
+			map { raw "CloseCharging" value "Stop charging" }
+			map { raw "WaitOperation" value "No operation" }
+		}
+	}
+	entity number {
+		name "Charge current"
+		class current
+		category config
+		dp 114 integer value {
+			unit A
+			range 6 16
+			map { constraint max_current
+				condition { raw "Max32A" redirect value_alt range 8 32 }
+			}
+		}
+		dp 115 integer value_alt {
+			unit A
+			optional
+			range 8 32
+		}
+		dp 113 string max_current {
+			map { raw "Max16A" value "Max16A" }
+			map { raw "Max32A" value "Max32A" }
+		}
+	}
+	entity number {
+		name Delay
+		class duration
+		category config
+		dp 118 integer value {
+			unit h
+			range 0 15
+		}
+	}
+	entity sensor {
+		class energy
+		dp 112 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 102 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 105 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 109 integer sensor {
+			unit kW
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 110 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Charging duration"
+		category config
+		icon "mdi:car-clock"
+		dp 119 integer value {
+			unit h
+			range 0 15
+		}
+	}
+	entity sensor {
+		name "Charging time"
+		class duration
+		dp 120 integer sensor {
+			unit h
+			optional
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+	}
+}

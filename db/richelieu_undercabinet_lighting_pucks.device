@@ -1,0 +1,82 @@
+# richelieu_undercabinet_lighting_pucks: seatuya-device(5)
+model richelieu_undercabinet_lighting_pucks {
+	name "Accent lighting"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:add0f0d6403a7b171bcdd884e8fd2a8c8bd7ffe9a16dc720761742030e5ba086"
+	product bau7S9LJYvPgynWc {
+		manufacturer Richelieu
+		model "166142030"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string effect {
+			map { raw "current" value "off" }
+			map { raw "scene_1" value "Scene 1" }
+			map { raw "scene_2" value "Scene 2" }
+			map { raw "scene_3" value "Scene 3" }
+			map { raw "scene_4" value "Scene 4" }
+			map { raw "scene_5" value "Scene 5" }
+			map { raw "scene_6" value "Scene 6" }
+			map { raw "scene_7" value "Scene 7" }
+			map { raw "scene_8" value "Scene 8" }
+			map { raw "scene_9" value "Scene 9" }
+			map { raw "scene_10" value "Scene 10" }
+			map { raw "scene_11" value "Scene 11" }
+			map { raw "scene_12" value "Scene 12" }
+			map { raw "scene_13" value "Scene 13" }
+			map { raw "scene_14" value "Scene 14" }
+			map { raw "scene_15" value "Scene 15" }
+			map { raw "scene_16" value "Scene 16" }
+			map { raw "scene_17" value "Scene 17" }
+			map { raw "scene_18" value "Scene 18" }
+		}
+		dp 3 integer brightness {
+			unit "%"
+			range 1 100
+		}
+		dp 4 integer color_temp {
+			range 0 100
+			map { target-range 3000 5000 }
+		}
+		dp 101 string selected_scene_to_delete {
+			map { raw "scene_1" value "Scene 1" }
+			map { raw "scene_2" value "Scene 2" }
+			map { raw "scene_3" value "Scene 3" }
+			map { raw "scene_4" value "Scene 4" }
+			map { raw "scene_5" value "Scene 5" }
+			map { raw "scene_6" value "Scene 6" }
+			map { raw "scene_7" value "Scene 7" }
+			map { raw "scene_8" value "Scene 8" }
+			map { raw "scene_9" value "Scene 9" }
+			map { raw "scene_10" value "Scene 10" }
+			map { raw "scene_11" value "Scene 11" }
+			map { raw "scene_12" value "Scene 12" }
+			map { raw "scene_13" value "Scene 13" }
+			map { raw "scene_14" value "Scene 14" }
+			map { raw "scene_15" value "Scene 15" }
+			map { raw "scene_16" value "Scene 16" }
+			map { raw "scene_17" value "Scene 17" }
+			map { raw "scene_18" value "Scene 18" }
+		}
+		dp 102 string selected_scene_to_add {
+			map { raw "scene_1" value "Scene 1" }
+			map { raw "scene_2" value "Scene 2" }
+			map { raw "scene_3" value "Scene 3" }
+			map { raw "scene_4" value "Scene 4" }
+			map { raw "scene_5" value "Scene 5" }
+			map { raw "scene_6" value "Scene 6" }
+			map { raw "scene_7" value "Scene 7" }
+			map { raw "scene_8" value "Scene 8" }
+			map { raw "scene_9" value "Scene 9" }
+			map { raw "scene_10" value "Scene 10" }
+			map { raw "scene_11" value "Scene 11" }
+			map { raw "scene_12" value "Scene 12" }
+			map { raw "scene_13" value "Scene 13" }
+			map { raw "scene_14" value "Scene 14" }
+			map { raw "scene_15" value "Scene 15" }
+			map { raw "scene_16" value "Scene 16" }
+			map { raw "scene_17" value "Scene 17" }
+			map { raw "scene_18" value "Scene 18" }
+		}
+	}
+}

@@ -1,0 +1,147 @@
+# etop_ch7100_thermostat: seatuya-device(5)
+model etop_ch7100_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c6739128be1ab0e30a74023c62c04372e4109a61db2716fc6c99c5bdc2c38202"
+	product evklbfoqwp4dygts {
+		manufacturer ETOP
+		model CH7100
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "aux" value "heat" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "cold" value "Cool" }
+			map { raw "hot" value "Heat" }
+			map { raw "aux" value "Auxiliary Heat" }
+			map { raw "auto" value "Auto" }
+		}
+		dp 3 string hvac_action
+		dp 16 integer thermostat_set_temp {
+			map { constraint temperature_unit
+				condition { raw "f" redirect thermostat_set_temp_f }
+			}
+		}
+		dp 17 integer thermostat_set_temp_f {
+			hidden
+		}
+		dp 23 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 24 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect current_temp_f }
+			}
+		}
+		dp 27 integer temperature_calibration {
+			optional
+		}
+		dp 28 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "on" value "on" }
+		}
+		dp 29 integer current_temp_f {
+			hidden
+		}
+		dp 45 integer unknown_45
+		dp 101 boolean unknown_101
+		dp 104 integer target_temp_high {
+			range 6 40
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_high_f range 33 104 }
+			}
+		}
+		dp 106 integer temp_high_f {
+			hidden
+			range 33 104
+		}
+		dp 105 integer target_temp_low {
+			range 5 39
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_low_f range 32 103 }
+			}
+		}
+		dp 107 integer temp_low_f {
+			hidden
+			range 32 103
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 34 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity switch {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 102 boolean switch
+	}
+	entity time {
+		name "Temporary hold time"
+		category config
+		translation timer
+		dp 103 integer minute {
+			range 0 1440
+		}
+	}
+	entity climate {
+		name "Temporary hold"
+		category config
+		dp 1 boolean power {
+			hidden
+		}
+		dp 103 integer hvac_mode {
+			map { raw 0 value "off" }
+			map { constraint power
+				condition { raw true value "heat_cool" }
+				condition { raw false value "off" }
+			}
+		}
+		dp 111 integer temperature {
+			range 5 40
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_f }
+			}
+		}
+		dp 112 integer temp_f {
+			hidden
+			range 32 104
+		}
+		dp 23 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 24 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect current_temp_f }
+			}
+		}
+		dp 29 integer current_temp_f {
+			hidden
+		}
+	}
+}

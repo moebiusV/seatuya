@@ -1,0 +1,59 @@
+# haoyunma_bd100_aromadiffuser: seatuya-device(5)
+model haoyunma_bd100_aromadiffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3a72fc81957b2243022f41c79934e41e082cb4e459f6a4746a939b82c3055ab4"
+	product ev2pfxj5xp4vacfm {
+		manufacturer Haoyunma
+		model BD100
+	}
+	product sct7ni7n6uvy8wcm {
+		manufacturer Arozen
+		model "Eon Pro"
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 2 boolean switch
+		dp 3 string speed {
+			map { raw "L1" value 17 }
+			map { raw "L2" value 33 }
+			map { raw "L3" value 50 }
+			map { raw "L4" value 67 }
+			map { raw "L5" value 83 }
+			map { raw "L6" value 100 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 4 string option {
+			map { raw "untime" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 5 integer sensor {
+			unit min
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 101 boolean button
+	}
+	entity binary_sensor {
+		name Voltage
+		class battery
+		category diagnostic
+		dp 102 boolean sensor {
+			optional
+		}
+	}
+}

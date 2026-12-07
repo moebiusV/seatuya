@@ -1,0 +1,112 @@
+# neo_ir_climate_controller: seatuya-device(5)
+model neo_ir_climate_controller {
+	name "IR climate control"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ed901b50323522941e34e77a8b0a1758346950bfad363f48b153db1b98cf1c75"
+	product fnc1jft20tlgnxdj {
+		manufacturer "Shenzhen Neo Smart"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "warm" value "heat" }
+				condition { raw "cold" value "cool" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "dehumidify" value "dry" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 3 integer temperature {
+			range 16 32
+			map { constraint temperature_unit
+				condition { raw "f" range 60 90 }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 9 integer max_temperature
+		dp 10 integer min_temperature
+		dp 11 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 12 integer current_humidity
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 6 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 6 bitfield fault_code {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 7 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 8 integer sensor {
+			unit h
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 9 integer value {
+			range 20 40
+			map { constraint unit
+				condition { raw "f" range 68 104 }
+			}
+		}
+		dp 11 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 10 integer value {
+			range 5 20
+			map { constraint unit
+				condition { raw "f" range 41 68 }
+			}
+		}
+		dp 11 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 101 boolean lock {
+			optional
+		}
+	}
+}

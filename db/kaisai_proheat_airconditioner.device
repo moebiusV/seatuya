@@ -1,0 +1,139 @@
+# kaisai_proheat_airconditioner: seatuya-device(5)
+model kaisai_proheat_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bdb65b0de81e54c211793f7d3ff1fb92081f5c6548b9b6e39045367d2b988f62"
+	product nn2ooaacswz6uyi0 {
+		manufacturer Kaisai
+		model "Pro Heat+ AC"
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "0" value "heat_cool" }
+				condition { raw "1" value "cool" }
+				condition { raw "2" value "dry" }
+				condition { raw "3" value "fan_only" }
+				condition { raw "4" value "heat" }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 2 integer temperature {
+			unit C
+			range 1600 3100
+			map { scale 100 step 50 }
+		}
+		dp 3 integer current_temperature {
+			unit C
+			map { scale 100 }
+		}
+		dp 5 string manual_fan_mode {
+			hidden
+		}
+		dp 7 boolean fan_mode {
+			map { raw true value "auto" }
+			map { raw false constraint manual_fan_mode
+				condition { raw "0" value "off" hidden }
+				condition { raw "1" value "quiet" }
+				condition { raw "2" value "low" }
+				condition { raw "3" value "medlow" }
+				condition { raw "4" value "medium" }
+				condition { raw "5" value "medhigh" }
+				condition { raw "6" value "high" }
+				condition { raw "7" value "strong" }
+			}
+		}
+		dp 31 string swing_mode {
+			map { raw "8" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "upper_half" }
+			map { raw "3" value "lower_half" }
+			map { raw "6" value "surround" }
+			map { raw "9" value "topmost" }
+			map { raw "10" value "top" }
+			map { raw "11" value "middle" }
+			map { raw "12" value "down" }
+			map { raw "13" value "downmost" }
+		}
+		dp 34 string swing_horizontal_mode {
+			map { raw "8" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "left_swing" }
+			map { raw "3" value "center_swing" }
+			map { raw "4" value "right_swing" }
+			map { raw "5" value "direct" }
+			map { raw "9" value "leftmost" }
+			map { raw "10" value "left" }
+			map { raw "11" value "center" }
+			map { raw "12" value "right" }
+			map { raw "13" value "rightmost" }
+			map { raw "17" value "surround" }
+		}
+		dp 8 boolean preset_mode {
+			optional
+			map { raw false value "none" }
+			map { raw true value "eco" }
+			map { raw null redirect ai_eco }
+		}
+		dp 111 boolean ai_eco {
+			optional
+			hidden
+			map { raw false value "none" }
+			map { raw true value "eco" }
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		dp 116 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 127 integer sensor {
+			unit kWh
+			class total
+			optional
+			map { scale 100 }
+		}
+		dp 128 unixtime last_reset
+		dp 129 unixtime timestamp
+	}
+	entity sensor {
+		name "External fan speed"
+		dp 117 integer sensor {
+			unit rpm
+			optional
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		dp 119 integer sensor {
+			unit Hz
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Filter blockage"
+		class problem
+		dp 110 boolean sensor {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 26 boolean switch {
+			optional
+		}
+	}
+}

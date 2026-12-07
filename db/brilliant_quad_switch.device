@@ -1,0 +1,102 @@
+# brilliant_quad_switch: seatuya-device(5)
+model brilliant_quad_switch {
+	name "Quad wall switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:71456922de89b132b11fd87083f5f67f65aad9ced53b51472ad68142d2cef19e"
+	product kopqi7ax9pwi7nr2 {
+		manufacturer "Brilliant Smart"
+		model Glass
+	}
+	entity switch {
+		class switch
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class switch
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class switch
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class switch
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 8 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 101 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 102 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

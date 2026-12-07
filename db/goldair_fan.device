@@ -1,0 +1,30 @@
+# goldair_fan: seatuya-device(5)
+model goldair_fan {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ce793c7813305f1b38713bac650eaf15f1e78f7d16f3c123bb661fd6dbf1fffe"
+	legacy fan
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 integer speed {
+			range 1 12
+			map { constraint preset_mode
+				condition { raw "nature" step 4 }
+				condition { raw "sleep" step 4 }
+			}
+		}
+		dp 3 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 8 boolean oscillate
+		dp 11 string timer
+	}
+	entity light {
+		category config
+		translation display
+		dp 101 boolean switch
+	}
+}

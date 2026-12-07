@@ -1,0 +1,217 @@
+# poolsana_inverprestige_pro_heatpump: seatuya-device(5)
+model poolsana_inverprestige_pro_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:25bb2e7b65c38485b9fac9fafc3cbfa602ecc9c3d85e42c854375e16efba4782"
+	product qmht2j30hapasy87 {
+		manufacturer Poolsana
+		model "InverPrestige Pro"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "heat" value "heat" }
+				condition { raw "h_powerful" value "heat" hidden }
+				condition { raw "h_silent" value "heat" hidden }
+				condition { raw "cool" value "cool" }
+				condition { raw "c_powerful" value "cool" hidden }
+				condition { raw "c_silent" value "cool" hidden }
+				condition { raw "auto" value "auto" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 40
+		}
+		dp 3 integer current_temperature {
+			unit C
+		}
+		dp 4 string preset_mode {
+			map { raw "heat" value "smart_heat" }
+			map { raw "h_powerful" value "quick_heat" }
+			map { raw "h_silent" value "quiet_heat" }
+			map { raw "cool" value "smart_cool" }
+			map { raw "c_powerful" value "quick_cool" }
+			map { raw "c_silent" value "quiet_cool" }
+			map { raw "auto" value "auto" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+		dp 21 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "compressor_overcurrent" }
+			map { raw 2 value "compressor_out_of_sync" }
+			map { raw 8 value "compressor_phase_loss" }
+			map { raw 16 value "dc_voltage_low" }
+			map { raw 32 value "dc_voltage_high" }
+			map { raw 257 value "communication_error" }
+			map { raw 258 value "ac_phase_loss" }
+			map { raw 260 value "ac_overcurrent" }
+			map { raw 288 value "ipm_overheat" }
+			map { raw 320 value "compressor_current_protection" }
+			map { raw 384 value "pfc_overheat" }
+		}
+		dp 115 integer pcb_version {
+			optional
+		}
+	}
+	entity sensor {
+		name "Pool temperature"
+		class temperature
+		category diagnostic
+		hidden
+		dp 15 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation ambient_temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 105 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Heating coil temperature"
+		class temperature
+		category diagnostic
+		dp 106 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Cooling coil temperature"
+		class temperature
+		category diagnostic
+		dp 107 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Steps of main EEV"
+		category diagnostic
+		dp 108 integer sensor {
+			unit step
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Not available steps"
+		category diagnostic
+		hidden
+		dp 109 integer sensor {
+			unit step
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Compressor current"
+		class current
+		category diagnostic
+		dp 110 integer sensor {
+			unit A
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Heat sink temperature"
+		class temperature
+		category diagnostic
+		dp 111 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "DC bus voltage"
+		class voltage
+		category diagnostic
+		dp 112 integer sensor {
+			unit V
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		dp 113 integer sensor {
+			unit Hz
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "DC fan speed"
+		category diagnostic
+		icon "mdi:fan"
+		dp 114 integer sensor {
+			unit rpm
+			class measurement
+			optional
+		}
+	}
+}

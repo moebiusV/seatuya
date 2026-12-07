@@ -1,0 +1,653 @@
+# dekala_lumos_alarm_clock: seatuya-device(5)
+model dekala_lumos_alarm_clock {
+	name "Sunrise alarm clock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:41442d75be1b119792d126d86d25cb9f61edaab3e68e2b35fc15167d4088f12a"
+	entity light {
+		translation color_light
+		dp 2 boolean switch
+		dp 101 integer brightness {
+			optional
+			range 10 1000
+			map { step 10 }
+		}
+		dp 11 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 100
+			field v 2 range 0 1000
+		}
+	}
+	entity light {
+		translation ambient_light
+		dp 102 boolean switch
+		dp 123 integer brightness {
+			optional
+			range 10 1000
+			map { step 10 }
+		}
+	}
+	entity light {
+		translation nightlight
+		dp 104 boolean switch
+		dp 124 integer brightness {
+			optional
+			range 10 1000
+			map { step 10 }
+		}
+		dp 105 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 100
+			field v 2 range 0 1000
+		}
+	}
+	entity number {
+		translation volume
+		mode slider
+		dp 5 integer value {
+			unit "%"
+			range 5 100
+		}
+	}
+	entity switch {
+		name "Sleep aid"
+		dp 106 boolean switch
+	}
+	entity siren {
+		category config
+		translation alarm_x
+		placeholder x "1"
+		dp 108 boolean switch
+		dp 109 base64 volume_level {
+			optional
+			range 1 10
+			mask "0000000000FF0000000000000000"
+			map { scale 10 }
+		}
+		dp 109 base64 duration {
+			unit min
+			optional
+			range 5 30
+			mask "000000000000FF00000000000000"
+		}
+		dp 109 base64 tone {
+			optional
+			mask "000000FF00000000000000000000"
+			map { raw 0 value "none" }
+			map { raw 1 value "birds" }
+			map { raw 2 value "sea" }
+			map { raw 3 value "valley" }
+			map { raw 4 value "piano" }
+			map { raw 5 value "soft" }
+			map { raw 6 value "phone" }
+			map { raw 7 value "beep" }
+			map { raw 8 value "radio" }
+		}
+	}
+	entity siren {
+		category config
+		translation alarm_x
+		placeholder x "2"
+		dp 110 boolean switch
+		dp 111 base64 volume_level {
+			optional
+			range 1 10
+			mask "0000000000FF0000000000000000"
+			map { scale 10 }
+		}
+		dp 111 base64 duration {
+			unit min
+			optional
+			range 5 30
+			mask "000000000000FF00000000000000"
+		}
+		dp 111 base64 tone {
+			optional
+			mask "000000FF00000000000000000000"
+			map { raw 0 value "none" }
+			map { raw 1 value "birds" }
+			map { raw 2 value "sea" }
+			map { raw 3 value "valley" }
+			map { raw 4 value "piano" }
+			map { raw 5 value "soft" }
+			map { raw 6 value "phone" }
+			map { raw 7 value "beep" }
+			map { raw 8 value "radio" }
+		}
+	}
+	entity time {
+		category config
+		translation alarm_x_time
+		placeholder x "1"
+		dp 109 base64 hour {
+			optional
+			mask FF00000000000000000000000000
+		}
+		dp 109 base64 minute {
+			optional
+			mask "00FF000000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_sunday
+		placeholder x "1"
+		dp 109 base64 switch {
+			optional
+			mask "0000010000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_saturday
+		placeholder x "1"
+		dp 109 base64 switch {
+			optional
+			mask "0000020000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_friday
+		placeholder x "1"
+		dp 109 base64 switch {
+			optional
+			mask "0000040000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_thursday
+		placeholder x "1"
+		dp 109 base64 switch {
+			optional
+			mask "0000080000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_wednesday
+		placeholder x "1"
+		dp 109 base64 switch {
+			optional
+			mask "0000100000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_tuesday
+		placeholder x "1"
+		dp 109 base64 switch {
+			optional
+			mask "0000200000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_monday
+		placeholder x "1"
+		dp 109 base64 switch {
+			optional
+			mask "0000400000000000000000000000"
+		}
+	}
+	entity select {
+		category config
+		translation alarm_x_sound_effect
+		placeholder x "1"
+		dp 109 base64 option {
+			optional
+			mask "00000000FF000000000000000000"
+			map { raw 0 value "normal" }
+			map { raw 1 value "fade_in" }
+			map { raw 2 value "fade_out" }
+		}
+	}
+	entity select {
+		category config
+		translation alarm_x_wake_light_mode
+		placeholder x "1"
+		dp 109 base64 option {
+			optional
+			mask "00000000000000FF000000000000"
+			map { raw 0 value "no_light" }
+			map { raw 1 value "rainbow" }
+			map { raw 2 value "candle_flicker" }
+			map { raw 3 value "romantic_breath" }
+			map { raw 4 value "quiet_deep_sea" }
+			map { raw 5 value "flowing_colors" }
+			map { raw 6 value "magic_jungle" }
+			map { raw 7 value "perfect_party" }
+			map { raw 8 value "sunrise_at_sea" }
+			map { raw 9 value "dynamic_music" }
+		}
+	}
+	entity number {
+		category config
+		translation alarm_x_wake_light_lead_time
+		placeholder x "1"
+		dp 109 base64 value {
+			unit min
+			optional
+			range 0 120
+			mask "0000000000000000FF0000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_snooze_enabled
+		placeholder x "1"
+		dp 109 base64 switch {
+			optional
+			mask "000000000000000000FF00000000"
+		}
+	}
+	entity number {
+		category config
+		translation alarm_x_snooze_duration
+		placeholder x "1"
+		dp 109 base64 value {
+			unit min
+			optional
+			range 5 20
+			mask "00000000000000000000FF000000"
+		}
+	}
+	entity select {
+		category config
+		translation alarm_x_snooze_action
+		placeholder x "1"
+		dp 109 base64 option {
+			optional
+			mask "0000000000000000000000FF0000"
+			map { raw 0 value "mute" }
+			map { raw 1 value "mute_light" }
+			map { raw 2 value "light_only" }
+		}
+	}
+	entity time {
+		category config
+		translation alarm_x_time
+		placeholder x "2"
+		dp 111 base64 hour {
+			optional
+			mask FF00000000000000000000000000
+		}
+		dp 111 base64 minute {
+			optional
+			mask "00FF000000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_sunday
+		placeholder x "2"
+		dp 111 base64 switch {
+			optional
+			mask "0000010000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_saturday
+		placeholder x "2"
+		dp 111 base64 switch {
+			optional
+			mask "0000020000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_friday
+		placeholder x "2"
+		dp 111 base64 switch {
+			optional
+			mask "0000040000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_thursday
+		placeholder x "2"
+		dp 111 base64 switch {
+			optional
+			mask "0000080000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_wednesday
+		placeholder x "2"
+		dp 111 base64 switch {
+			optional
+			mask "0000100000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_tuesday
+		placeholder x "2"
+		dp 111 base64 switch {
+			optional
+			mask "0000200000000000000000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_day_monday
+		placeholder x "2"
+		dp 111 base64 switch {
+			optional
+			mask "0000400000000000000000000000"
+		}
+	}
+	entity select {
+		category config
+		translation alarm_x_sound_effect
+		placeholder x "2"
+		dp 111 base64 option {
+			optional
+			mask "00000000FF000000000000000000"
+			map { raw 0 value "normal" }
+			map { raw 1 value "fade_in" }
+			map { raw 2 value "fade_out" }
+		}
+	}
+	entity select {
+		category config
+		translation alarm_x_wake_light_mode
+		placeholder x "2"
+		dp 111 base64 option {
+			optional
+			mask "00000000000000FF000000000000"
+			map { raw 0 value "no_light" }
+			map { raw 1 value "rainbow" }
+			map { raw 2 value "candle_flicker" }
+			map { raw 3 value "romantic_breath" }
+			map { raw 4 value "quiet_deep_sea" }
+			map { raw 5 value "flowing_colors" }
+			map { raw 6 value "magic_jungle" }
+			map { raw 7 value "perfect_party" }
+			map { raw 8 value "sunrise_at_sea" }
+			map { raw 9 value "dynamic_music" }
+		}
+	}
+	entity number {
+		category config
+		translation alarm_x_wake_light_lead_time
+		placeholder x "2"
+		dp 111 base64 value {
+			unit min
+			optional
+			range 0 120
+			mask "0000000000000000FF0000000000"
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x_snooze_enabled
+		placeholder x "2"
+		dp 111 base64 switch {
+			optional
+			mask "000000000000000000FF00000000"
+		}
+	}
+	entity number {
+		category config
+		translation alarm_x_snooze_duration
+		placeholder x "2"
+		dp 111 base64 value {
+			unit min
+			optional
+			range 5 20
+			mask "00000000000000000000FF000000"
+		}
+	}
+	entity select {
+		category config
+		translation alarm_x_snooze_action
+		placeholder x "2"
+		dp 111 base64 option {
+			optional
+			mask "0000000000000000000000FF0000"
+			map { raw 0 value "mute" }
+			map { raw 1 value "mute_light" }
+			map { raw 2 value "light_only" }
+		}
+	}
+	entity button {
+		translation alarm_snooze
+		dp 7 boolean button
+	}
+	entity button {
+		translation alarm_off
+		dp 112 boolean button
+	}
+	entity button {
+		category config
+		translation alarm_x_reset
+		placeholder x "1"
+		dp 109 base64 button {
+			optional
+			map { raw "AAB/AwAGDwEeAQkAAAA=" value true }
+		}
+	}
+	entity button {
+		category config
+		translation alarm_x_reset
+		placeholder x "2"
+		dp 111 base64 button {
+			optional
+			map { raw "AAB/AwAGDwEeAQkAAAA=" value true }
+		}
+	}
+	entity switch {
+		translation music_playback
+		dp 129 boolean switch
+	}
+	entity switch {
+		translation radio
+		dp 130 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		translation radio_frequency
+		mode box
+		dp 133 base64 value {
+			unit MHz
+			optional
+			range 76 108
+			mask FF00
+		}
+		dp 133 base64 decimal {
+			optional
+			range 0 9
+			mask "00FF"
+			map { scale 10 }
+		}
+		dp 130 boolean available {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation clock_time
+		dp 114 base64 hour {
+			optional
+			mask "000000FF000000"
+		}
+		dp 114 base64 minute {
+			optional
+			mask "00000000FF0000"
+		}
+		dp 114 base64 second {
+			optional
+			mask "0000000000FF00"
+		}
+		dp 115 boolean available {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity switch {
+		category config
+		translation network_time
+		dp 115 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation night_mode
+		dp 121 boolean switch
+	}
+	entity select {
+		category config
+		translation time_format
+		dp 125 boolean option {
+			map { raw false value "12_hour" }
+			map { raw true value "24_hour" }
+		}
+	}
+	entity select {
+		category config
+		translation display_brightness
+		dp 116 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "dim" }
+			map { raw "2" value "bright" }
+			map { raw "3" value "auto" }
+		}
+	}
+	entity select {
+		category config
+		translation seconds_dot
+		dp 118 string option {
+			map { raw "0" value "static" }
+			map { raw "1" value "blinking" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 119 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation wireless_charging
+		dp 117 string sensor {
+			optional
+			map { raw "IDlE" value "idle" }
+			map { raw "CHARGING" value "charging" }
+			map { raw "FULL" value "full" }
+			map { raw "FOD" value "foreign_object_detected" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation active_lights
+		dp 134 string sensor {
+			optional
+			map { raw "ALL_OFF" value "all_off" }
+			map { raw "Night_ON" value "night_on" }
+			map { raw "Color_ON" value "color_on" }
+			map { raw "Spec_ON" value "ambient_on" }
+		}
+	}
+	entity sensor {
+		name "Color light raw"
+		category diagnostic
+		hidden
+		dp 11 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Night light raw"
+		category diagnostic
+		hidden
+		dp 105 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Color light brightness raw"
+		category diagnostic
+		hidden
+		dp 101 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Ambient light brightness raw"
+		category diagnostic
+		hidden
+		dp 123 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Night light brightness raw"
+		category diagnostic
+		hidden
+		dp 124 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Alarm status raw"
+		category diagnostic
+		hidden
+		dp 126 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Alarm 1 status raw"
+		category diagnostic
+		hidden
+		dp 109 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Alarm 2 status raw"
+		category diagnostic
+		hidden
+		dp 111 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Sleep aid status raw"
+		category diagnostic
+		hidden
+		dp 128 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Weather raw"
+		category diagnostic
+		hidden
+		dp 113 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Device time raw"
+		category diagnostic
+		hidden
+		dp 114 base64 sensor {
+			optional
+		}
+	}
+}

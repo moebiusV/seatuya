@@ -1,0 +1,187 @@
+# casdon_t2e_oven: seatuya-device(5)
+model casdon_t2e_oven {
+	name "Integrated Stove"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3c0be48b549e0ec3156f147695ac7e68054d85705b8d4b0f85e49beb756c6aa3"
+	product "4u0apcmexg8vx91l" {
+		manufacturer Casdon
+		model JJZT-B2S8-T2E
+	}
+	entity switch {
+		translation oven
+		dp 1 boolean switch
+	}
+	entity button {
+		name "Oven Start"
+		icon "mdi:play"
+		dp 19 boolean button
+	}
+	entity climate {
+		translation oven
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 26 integer temperature {
+			unit C
+			range 0 500
+			map { step 5 }
+		}
+		dp 27 integer current_temperature
+		dp 101 string preset_mode {
+			map { raw "1" value "steaming" }
+			map { raw "2" value "high_temp_steam" }
+			map { raw "3" value "bake_up_and_down" }
+			map { raw "4" value "hot_air_baking" }
+			map { raw "6" value "bbq" }
+			map { raw "7" value "low_steaming" }
+			map { raw "8" value "medium_steaming" }
+			map { raw "10" value "air_fry" }
+			map { raw "11" value "one_click_bread" }
+			map { raw "12" value "quick_heat" }
+			map { raw "13" value "keep_warm" }
+			map { raw "14" value "unfreeze" }
+			map { raw "15" value "fermentation" }
+			map { raw "16" value "descale" }
+			map { raw "17" value "disinfect" }
+			map { raw "18" value "local_recipes" }
+			map { raw "19" value "drying" }
+			map { raw "20" value "custom" }
+		}
+		dp 104 string hvac_action {
+			map { raw "cooking" value "heating" }
+			map { raw "reservation" value "idle" }
+			map { raw "cancel" value "idle" }
+			map { raw "done" value "idle" }
+			map { raw "pause" value "idle" }
+			map { raw "wait" value "idle" }
+		}
+	}
+	entity light {
+		category config
+		translation oven_light
+		dp 102 boolean switch
+	}
+	entity switch {
+		translation rangehood
+		dp 117 boolean switch
+	}
+	entity time {
+		category config
+		translation reservation_time
+		dp 23 integer minute {
+			range 0 1440
+		}
+	}
+	entity time {
+		category config
+		translation cooking_time
+		dp 24 integer minute {
+			range 1 1440
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation bottom_temperature
+		dp 111 integer value {
+			unit C
+			range 0 500
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation top_temperature
+		dp 112 integer value {
+			unit C
+			range 0 500
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 3 boolean lock {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 25 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		translation rangehood_light
+		dp 4 boolean switch
+	}
+	entity select {
+		class enum
+		translation rangehood_fan_speed
+		dp 2 string option {
+			map { raw "close" value "off" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "QuickFry" value "quickfry" }
+		}
+	}
+	entity select {
+		class enum
+		category config
+		translation rangehood_mode
+		dp 120 string option {
+			map { raw "1" value "steaming" }
+			map { raw "2" value "regular" }
+			map { raw "3" value "strong" }
+		}
+	}
+	entity select {
+		class enum
+		category config
+		translation rangehood_delayed_shutdown
+		dp 123 string option {
+			map { raw "0" value "disabled" }
+			map { raw "1" value "1m" }
+			map { raw "2" value "2m" }
+			map { raw "3" value "3m" }
+			map { raw "4" value "4m" }
+			map { raw "5" value "5m" }
+			map { raw "6" value "6m" }
+			map { raw "7" value "7m" }
+			map { raw "8" value "8m" }
+			map { raw "9" value "9m" }
+			map { raw "10" value "10m" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation delayed_fan_operation
+		dp 124 boolean sensor
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation cleanliness
+		dp 119 string sensor {
+			map { raw "poor" value "poor" }
+			map { raw "good" value "good" }
+			map { raw "great" value "great" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		translation problem
+		dp 31 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+}

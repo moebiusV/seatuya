@@ -1,0 +1,135 @@
+; seatuya-device.hbnf -- seatuya's device database: one file per model in db/, in OpenBSD's
+; configuration style (POLICIES 4.8).  seatuya-device(5) says the same as this grammar.
+;
+; Regenerate device_parse.c with:   make regen-parsers   (tools/regen-parsers.sh), in short
+;     hbnf grammars/seatuya-device.hbnf --backend=c --root=file
+;
+; A file holds `model` blocks (a model: its products, entities and data points; the tables) and
+; `amend` blocks (additions to a model kept apart from it, such as facts seatuya learned that the
+; model's source lacks; the rules).  Statements are separated by blanks, line breaks or comments
+; (# to the end of the line); a statement's own arguments are on its line, separated by blanks.
+; A text is a word (an ident: a letter or _, then letters, digits, _ - .) or a quoted string; a string
+; escapes \" \\ \n \t \r and \xHH.  A value is a number, a string, true, false or null.
+;
+; The parser writes a tape (hbnf's runtime/hbnf_tape.h): each keyword as T_KW and its code, each
+; argument as its kind and text, and each { } block opened and closed.  devfile.c reads it.
+prefix none
+{
+enum { T_BLK = 1, T_LIST, T_KW, T_WORD, T_STR, T_NUM, T_TRUE, T_FALSE, T_NULL };
+/* which tags hold a link to the position after them, and which a text (see hbnf_tape.h) */
+#define TAPE_IS_OPENER(t) ((t) == T_BLK || (t) == T_LIST)
+#define TAPE_IS_TEXT(t) ((t) == T_WORD || (t) == T_STR || (t) == T_NUM)
+#include "hbnf_tape.h"
+#include "device_kw.h"
+static inline void kw (unsigned k) { tape_put (TAPE_TAG (T_KW) | k); }
+}
+rollback { tape_n }
+whitespace none
+include "common.hbnf"
+hidden SP HTAB LF CR DQUOTE
+
+; ---- the characters
+wc      = ALNUM | "_" | "-" | "."
+ident   = ( ALPHA | "_" ) *wc
+num     = [ "-" ] 1*DIGIT [ "." 1*DIGIT ] [ ( "e" | "E" ) [ "+" | "-" ] 1*DIGIT ]
+string  = DQUOTE *( sch | 0x5C esc ) DQUOTE
+sch     = 0x20..0x21 | 0x23..0x5B | 0x5D..0x10FFFF
+esc     = DQUOTE | 0x5C | "n" | "t" | "r" | "x" HEXDIG HEXDIG
+comment = "#" *( HTAB | 0x20..0x10FFFF )
+nl      = CR LF | LF | CR
+s       = 1*( SP | HTAB )                       ; between a statement's arguments
+gap     = *( SP | HTAB | nl | comment )         ; between statements
+
+; ---- arguments
+text   :: int = string %emit{ tape_text_of (T_STR, p->pos, hbnf_sn (string)); }
+              | ident %emit{ tape_text_of (T_WORD, p->pos, hbnf_sn (ident)); }
+number :: int = num %emit{ tape_text_of (T_NUM, p->pos, hbnf_sn (num)); } !wc
+val    :: int = number
+              | string %emit{ tape_text_of (T_STR, p->pos, hbnf_sn (string)); }
+              | "true" !wc %emit{ tape_put (TAPE_TAG (T_TRUE)); }
+              | "false" !wc %emit{ tape_put (TAPE_TAG (T_FALSE)); }
+              | "null" !wc %emit{ tape_put (TAPE_TAG (T_NULL)); }
+vals   :: uint64_t = "[" %emit{ $$ = tape_open (T_LIST); } *SP [ val *( s val ) *SP ] "]" %emit{ tape_close ($$); }
+; a dp's type, one of: string integer boolean bitfield base64 utf16b64 hex json unixtime
+; (devfile.c refuses any other word, naming it)
+dptype :: int = ident %emit{ tape_text_of (T_WORD, p->pos, hbnf_sn (ident)); }
+
+; ---- a file
+file   :: int = gap *( ( model | amend ) gap )
+
+model  :: uint64_t = "model" !wc %emit{ kw (K_MODEL); } s text *SP "{" %emit{ $$ = tape_open (T_BLK); } gap *( mitem gap ) "}" %emit{ tape_close ($$); }
+mitem  :: int = "name" !wc %emit{ kw (K_NAME); } s text
+              | "origin" !wc %emit{ kw (K_ORIGIN); } s text [ s text ]
+              | "checksum" !wc %emit{ kw (K_CHECKSUM); } s text
+              | "legacy" !wc %emit{ kw (K_LEGACY); } s text
+              | product
+              | entity
+
+product :: uint64_t = "product" !wc %emit{ kw (K_PRODUCT); } s text [ *SP "{" %emit{ $$ = tape_open (T_BLK); } gap *( pitem gap ) "}" %emit{ tape_close ($$); } ]
+pitem  :: int = "manufacturer" !wc %emit{ kw (K_MANUFACTURER); } s text
+              | "model-id" !wc %emit{ kw (K_MODEL_ID); } s text
+              | "model" !wc %emit{ kw (K_MODEL); } s text
+
+entity :: uint64_t = "entity" !wc %emit{ kw (K_ENTITY); } s text [ *SP "{" %emit{ $$ = tape_open (T_BLK); } gap *( eitem gap ) "}" %emit{ tape_close ($$); } ]
+eitem  :: int = "name" !wc %emit{ kw (K_NAME); } s text
+              | "class" !wc %emit{ kw (K_CLASS); } s text
+              | "category" !wc %emit{ kw (K_CATEGORY); } s text
+              | "translation-only" !wc %emit{ kw (K_TONLY); } s text
+              | "translation" !wc %emit{ kw (K_TRANSLATION); } s text
+              | "placeholder" !wc %emit{ kw (K_PLACEHOLDER); } s text s text
+              | "hidden" !wc %emit{ kw (K_HIDDEN); } [ s "unavailable" !wc %emit{ kw (K_UNAVAILABLE); } ]
+              | "deprecated" !wc %emit{ kw (K_DEPRECATED); } [ s text ]
+              | "mode" !wc %emit{ kw (K_MODE); } s ( "box" !wc %emit{ kw (K_BOX); } | "slider" !wc %emit{ kw (K_SLIDER); } )
+              | "icon-priority" !wc %emit{ kw (K_ICON_PRIORITY); } s number
+              | "icon" !wc %emit{ kw (K_ICON); } s text
+              | dp
+
+; dp ID TYPE NAME
+dp     :: uint64_t = "dp" !wc %emit{ kw (K_DP); } s number s dptype s text [ *SP "{" %emit{ $$ = tape_open (T_BLK); } gap *( ditem gap ) "}" %emit{ tape_close ($$); } ]
+ditem  :: int = "unit" !wc %emit{ kw (K_UNIT); } s text
+              | "class" !wc %emit{ kw (K_CLASS); } s text
+              | "optional" !wc %emit{ kw (K_OPTIONAL); }
+              | "hidden" !wc %emit{ kw (K_HIDDEN); }
+              | "readonly" !wc %emit{ kw (K_READONLY); }
+              | "no-persist" !wc %emit{ kw (K_PERSIST); }
+              | "sensitive" !wc %emit{ kw (K_SENSITIVE); }
+              | "force" !wc %emit{ kw (K_FORCE); }
+              | "range" !wc %emit{ kw (K_RANGE); } s number s number
+              | "mask-signed" !wc %emit{ kw (K_MASK_SIGNED); }
+              | "mask" !wc %emit{ kw (K_MASK); } s text
+              | "little-endian" !wc %emit{ kw (K_LITTLE); }
+              | "bytes" !wc %emit{ kw (K_BYTES); } s number
+              | "precision" !wc %emit{ kw (K_PRECISION); } s number
+              | "field" !wc %emit{ kw (K_FIELD); } s text s number [ s "range" !wc %emit{ kw (K_RANGE); } s number s number ]
+              | map
+
+; a mapping of a raw value to its meaning; `condition` blocks and nested `map` blocks are its
+; children (tuya-local's conditions and mapping), conditions first
+map    :: uint64_t = "map" !wc %emit{ kw (K_MAP); } *SP "{" %emit{ $$ = tape_open (T_BLK); } gap *( mpitem gap ) "}" %emit{ tape_close ($$); }
+cond   :: uint64_t = "condition" !wc %emit{ kw (K_CONDITION); } *SP "{" %emit{ $$ = tape_open (T_BLK); } gap *( mpitem gap ) "}" %emit{ tape_close ($$); }
+mpitem :: int = "raw" !wc %emit{ kw (K_RAW); } s ( val | vals )
+              | "value" !wc %emit{ kw (K_VALUE); } s val
+              | "scale" !wc %emit{ kw (K_SCALE); } s number
+              | "step" !wc %emit{ kw (K_STEP); } s number
+              | "invert" !wc %emit{ kw (K_INVERT); }
+              | "redirect" !wc %emit{ kw (K_REDIRECT); } s text
+              | "invalid" !wc %emit{ kw (K_INVALID); }
+              | "hidden" !wc %emit{ kw (K_HIDDEN); }
+              | "default" !wc %emit{ kw (K_DEFAULT); }
+              | "range" !wc %emit{ kw (K_RANGE); } s number s number
+              | "target-range" !wc %emit{ kw (K_TARGET_RANGE); } s number s number
+              | "constraint" !wc %emit{ kw (K_CONSTRAINT); } s text
+              | "available" !wc %emit{ kw (K_AVAILABLE); } s text
+              | "mirror" !wc %emit{ kw (K_MIRROR); } s text
+              | "icon-priority" !wc %emit{ kw (K_ICON_PRIORITY); } s number
+              | "icon" !wc %emit{ kw (K_ICON); } s text
+              | "source" !wc %emit{ kw (K_SOURCE); } s text
+              | cond
+              | map
+
+; amend MODEL { source TEXT  dp ID NAME { map ... } }: the maps are added after those of the
+; model's dp with that id and name
+amend  :: uint64_t = "amend" !wc %emit{ kw (K_AMEND); } s text *SP "{" %emit{ $$ = tape_open (T_BLK); } gap *( aitem gap ) "}" %emit{ tape_close ($$); }
+aitem  :: int = "source" !wc %emit{ kw (K_SOURCE); } s text
+              | adp
+adp    :: uint64_t = "dp" !wc %emit{ kw (K_DP); } s number s text *SP "{" %emit{ $$ = tape_open (T_BLK); } gap *( ( map | "source" !wc %emit{ kw (K_SOURCE); } s text ) gap ) "}" %emit{ tape_close ($$); }

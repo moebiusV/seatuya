@@ -1,0 +1,164 @@
+# door_peephole_camera: seatuya-device(5)
+model door_peephole_camera {
+	name Camera
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d8bb626b0caf274ab99b5ab4cb4ef89284ad783637360d68a8c563beb2fde73e"
+	product fzsbulp3wg64l8vx {
+		model TY-W160D
+	}
+	product dm7sckewmyflqgj1 {
+		manufacturer HQCAM
+		model "2MP peephole camera"
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "switch_camera_record, switch_motion_detection"
+		dp 134 boolean motion_enable {
+			optional
+		}
+		dp 150 boolean record {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" hidden }
+		}
+		dp 109 string memory_card_capacity {
+			optional
+		}
+	}
+	entity button {
+		name "Format SD card"
+		category config
+		dp 111 boolean button {
+			optional
+		}
+		dp 117 integer sd_format_status {
+			optional
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format error" }
+			map { raw 2002 value "No SD card" }
+			map { raw 2003 value "Card error" }
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			optional
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity event {
+		class motion
+		category diagnostic
+		dp 115 string event {
+			optional
+			map { raw null value "clear" }
+			map { value "detected" }
+		}
+		dp 115 base64 image_details {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		hidden unavailable
+		dp 101 boolean switch {
+			optional
+		}
+		dp 101 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 185 string event {
+			optional
+			map { raw null value null }
+			map { value "triggered" }
+		}
+		dp 185 string message {
+			optional
+		}
+	}
+	entity event {
+		category diagnostic
+		translation notification
+		dp 212 string event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 212 string message {
+			optional
+		}
+	}
+	entity button {
+		class restart
+		category config
+		hidden
+		dp 162 boolean button {
+			optional
+		}
+	}
+}

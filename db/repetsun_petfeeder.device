@@ -1,0 +1,78 @@
+# repetsun_petfeeder: seatuya-device(5)
+model repetsun_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1909ad7c19390fb369fca7fd45a38cc1ca64c3b6975dfad914eb52d392a933d4"
+	product za7jpjw2nimxkjxt {
+		manufacturer Repetsun
+		model "5L double bowl"
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 12
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		name "Food status"
+		class enum
+		translation status
+		dp 6 string sensor {
+			map { raw "enough" value "normal" }
+			map { raw "insufficient" value "low" }
+			map { raw "run_out" value "no_food" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity sensor {
+		name "Last feed"
+		dp 14 integer sensor {
+			unit portions
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		dp 17 boolean switch
+	}
+	entity switch {
+		name "Slow feed"
+		category config
+		dp 23 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		dp 24 boolean button {
+			optional
+		}
+	}
+}

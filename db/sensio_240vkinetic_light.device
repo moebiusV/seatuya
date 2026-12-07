@@ -1,0 +1,53 @@
+# sensio_240vkinetic_light: seatuya-device(5)
+model sensio_240vkinetic_light {
+	name Dimmer
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f425474f87db5d29aef35269f0495f8ac209b923e6cd0239b3a027ac8d21718f"
+	product azt4dppefleigvb0 {
+		manufacturer Sensio
+		model "240V Kinetic Receiver"
+		model-id SE780990
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+	}
+	entity number {
+		name "Minimum brightness"
+		category config
+		icon "mdi:lightbulb-on-40"
+		dp 3 integer value {
+			optional
+			range 10 1000
+		}
+	}
+	entity button {
+		name Pair
+		category config
+		dp 101 boolean button {
+			optional
+		}
+		dp 103 boolean result {
+			optional
+		}
+	}
+	entity button {
+		name Clear
+		category config
+		dp 102 boolean button {
+			optional
+		}
+		dp 104 boolean result {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 105 integer second {
+			range 0 86399
+		}
+	}
+}

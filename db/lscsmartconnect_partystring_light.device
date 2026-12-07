@@ -1,0 +1,96 @@
+# lscsmartconnect_partystring_light: seatuya-device(5)
+model lscsmartconnect_partystring_light {
+	name "String light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f14e4e9518b7fca2e0de160fa450ec383a9ed175939be95e09b1eeaef5948b6f"
+	product l3bpgg8ibsagon4x {
+		manufacturer "LSC Smart Connect"
+		model "Party string RGBIC+CCT"
+	}
+	product ycahigfmcomnpayt {
+		manufacturer IlluminX
+		model SCW-KA-CBHC05-18
+	}
+	entity light {
+		icon "mdi:string-lights"
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		name "Music data"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 56 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "String length"
+		category config
+		icon "mdi:string-lights"
+		dp 58 integer value {
+			unit leds
+			range 1 5000
+		}
+	}
+	entity text {
+		name "Individual control"
+		category config
+		hidden
+		icon "mdi:led-on"
+		dp 59 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name Filter
+		category config
+		hidden unavailable
+		dp 101 boolean switch {
+			optional
+		}
+		dp 101 boolean available {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		hidden unavailable
+		dp 26 integer second {
+			optional
+			range 0 86399
+		}
+		dp 26 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

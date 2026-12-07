@@ -1,0 +1,32 @@
+# moes_wsyeuc_curtainswitch: seatuya-device(5)
+model moes_wsyeuc_curtainswitch {
+	name "Curtain switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3a37fd6b9656d173eaa0c57327756db3bae0add1726fde432dec021b42bbb452"
+	product "1qhlrytqcpnqmzj7" {
+		manufacturer Moes
+		model WS-Y-EUC
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "on" value "open" }
+			map { raw "off" value "close" }
+			map { raw "stop" value "stop" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Travel time"
+		category config
+		icon "mdi:clock-end"
+		dp 9 integer value {
+			unit s
+			range 10 120
+		}
+	}
+}

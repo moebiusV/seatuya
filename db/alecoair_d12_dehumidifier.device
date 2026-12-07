@@ -1,0 +1,90 @@
+# alecoair_d12_dehumidifier: seatuya-device(5)
+model alecoair_d12_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bd283ce27be496329ea0378f394bc8b86ce136c35c0e63045082216aed9b100d"
+	product gcthce4ejb8nzgow {
+		manufacturer AlecoAir
+		model "D12 ECO 2.0"
+	}
+	product "55e916oobezauqfb" {
+		manufacturer Orbegozo
+		model "DHW 2080"
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 20 95
+			map { step 5 constraint is_orbegozo
+				condition { raw ["Strong" "Auto"] range 30 80 }
+			}
+		}
+		dp 5 string mode {
+			map { raw "Continuous" value "continuous" available is_aleco }
+			map { raw "Sunny_Day" value "eco" available is_aleco }
+			map { raw "Rain_Day" value "normal" available is_aleco }
+			map { raw "Strong" value "laundry" available is_orbegozo }
+			map { raw "Auto" value "auto" available is_orbegozo }
+		}
+		dp 6 integer current_humidity
+		dp 5 string is_alecco {
+			map { value false
+				condition { raw ["Continuous" "Sunny_Day" "Rain_Day"] value true }
+			}
+		}
+		dp 5 string is_orbegozo {
+			map { value false
+				condition { raw ["Strong" "Auto"] value true }
+			}
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 50 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 14 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 19 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+		dp 19 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Water Tank Full or Removed" }
+			map { raw 2 value "E2 Compressor Fault" }
+			map { raw 4 value "Cleaning needed" }
+		}
+	}
+}

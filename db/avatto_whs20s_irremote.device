@@ -1,0 +1,94 @@
+# avatto_whs20s_irremote: seatuya-device(5)
+model avatto_whs20s_irremote {
+	name "Climate remote"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eda58bc3ccdab1d9d0b8a5915eee0ac9afda669e712768af3103bf026b991d3f"
+	product "09gdcqy0dgziveek" {
+		manufacturer Avatto
+		model WHS20S
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 105 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 4 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 8 boolean charging {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 string sensor {
+			map { raw "device_fault" value true }
+			map { value false }
+		}
+		dp 10 string description
+		dp 103 string device_status {
+			optional
+		}
+		dp 104 string device_version {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 10 string sensor {
+			map { raw "online" value true }
+			map { value false }
+		}
+		dp 11 string power_off_reason
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 20 string sensor {
+			map { raw "usb_power" value true }
+			map { value false }
+		}
+		dp 20 string details
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 105 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity remote {
+		dp 201 string send {
+			optional
+		}
+		dp 202 string receive {
+			optional
+			no-persist
+		}
+	}
+	entity infrared {
+		dp 201 string send {
+			optional
+		}
+	}
+}

@@ -1,0 +1,150 @@
+# nice_digi_lock: seatuya-device(5)
+model nice_digi_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9fc1c295129a175f32ba1214985f56c4cd5dcaf32c5c95ef7e600e1526ddb759"
+	product ofwvna43 {
+		manufacturer "Nice Digi"
+	}
+	entity lock {
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 20 string lock_record {
+			optional
+		}
+		dp 46 boolean lock {
+			optional
+		}
+		dp 47 boolean lock_state {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 73 base64 set_unlock_code {
+			optional
+			sensitive
+		}
+		dp 61 base64 code_unlock {
+			optional
+			sensitive
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 70 string check_code_set {
+			optional
+			sensitive
+		}
+		dp 71 string ble_unlock_check {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity event {
+		name Alert
+		category diagnostic
+		dp 21 string event {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "wrong_card" value "wrong_card" }
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+			map { raw "tongue_bad" value "tongue_bad" }
+			map { raw "unclosed_time" value "unclosed_time" }
+		}
+	}
+	entity binary_sensor {
+		name Snib
+		class lock
+		category diagnostic
+		dp 32 boolean sensor {
+			map { raw true icon "mdi:lock-remove" }
+		}
+	}
+	entity switch {
+		name "Auto lock"
+		category config
+		icon "mdi:lock-reset"
+		dp 33 boolean switch
+	}
+	entity number {
+		name "Auto lock delay"
+		category config
+		icon "mdi:lock-clock"
+		dp 36 integer value {
+			unit s
+			optional
+			range 5 60
+		}
+	}
+	entity select {
+		name "Special function"
+		category config
+		dp 68 string option {
+			map { raw "function1" value "Function 1" }
+			map { raw "function2" value "Function 2" }
+		}
+	}
+	entity switch {
+		name "Special control"
+		category config
+		dp 78 boolean switch
+	}
+	entity text {
+		name "New credential"
+		category config
+		hidden
+		icon "mdi:card-plus"
+		dp 1 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete credential"
+		category config
+		hidden
+		icon "mdi:card-minus"
+		dp 2 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Modify credential"
+		category config
+		hidden
+		icon "mdi:credit-card-edit"
+		dp 3 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Sync credentials"
+		category config
+		hidden
+		icon "mdi:lock-reset"
+		dp 54 base64 value {
+			optional
+			sensitive
+		}
+	}
+}

@@ -1,0 +1,74 @@
+# ecostrad_iqceramic_radiator: seatuya-device(5)
+model ecostrad_iqceramic_radiator {
+	name Radiator
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9229a588c14cfc0f84583cf32fcff0c84c46732ecd41a9fc6a76c8ba748aa9be"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 string preset_mode {
+			map { raw "auto" value "Program" }
+			map { raw "eco" value "eco" }
+			map { raw "hot" value "comfort" }
+			map { raw "cold" value "away" }
+			map { raw "person_infrared_ray" value "activity" }
+			map { raw "line_control" value "Pilot Wire" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 70 300
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 109 string limit_function
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity select {
+		name "Open window detection"
+		category config
+		translation timer
+		dp 108 string option {
+			map { raw "0" value "cancel" icon "mdi:window-closed" }
+			map { raw "60" value "1h" icon "mdi:window-open" }
+			map { raw "90" value "1h30m" icon "mdi:window-open" }
+		}
+	}
+	entity select {
+		name "PIR timeout"
+		category config
+		translation timer
+		icon "mdi:timer-settings-outline"
+		dp 104 string option {
+			map { raw "15" value "15m" }
+			map { raw "30" value "30m" }
+			map { raw "45" value "45m" }
+			map { raw "60" value "1h" }
+		}
+	}
+	entity switch {
+		name "Time sync"
+		category config
+		dp 107 string switch {
+			map { raw "1" value true icon "mdi:sync" }
+			map { raw "0" value false icon "mdi:sync-off" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -5 5
+		}
+	}
+}

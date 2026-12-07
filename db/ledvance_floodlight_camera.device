@@ -1,0 +1,115 @@
+# ledvance_floodlight_camera: seatuya-device(5)
+model ledvance_floodlight_camera {
+	name "Floodlight camera"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:029ebed679a4fed7ab720fdbf414a77ae76b75a5a9344bbdbb3af04d53ddbf55"
+	product w8uuhywphjjcwosc {
+		manufacturer LEDVANCE
+		model "SMART+ Floodlight Camera"
+	}
+	entity light {
+		name Floodlight
+		dp 138 boolean switch
+		dp 158 integer brightness {
+			optional
+			range 1 100
+		}
+	}
+	entity switch {
+		name Siren
+		category config
+		dp 159 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		name "Siren 2"
+		category config
+		dp 120 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		name "Camera privacy"
+		category config
+		dp 105 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "missing" hidden }
+		}
+		dp 109 string capacity {
+			optional
+		}
+	}
+	entity button {
+		name "SD format"
+		category config
+		dp 111 boolean button {
+			optional
+		}
+		dp 117 integer status {
+			optional
+			map { raw 0 value "Formatted" }
+			map { raw 100 value "Formatted" }
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format error" }
+			map { raw 2002 value "No SD card" }
+			map { raw 2003 value "Card error" }
+		}
+	}
+	entity switch {
+		category config
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			optional
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+}

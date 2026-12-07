@@ -1,0 +1,148 @@
+# moes_wht009_thermostat: seatuya-device(5)
+model moes_wht009_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3781ee58439d9f5211998a40dc242e83adfd83c907da8e08ec7b00dbfaa64f40"
+	product "14bmxdarlb4ravgd" {
+		manufacturer Moes
+		model WHT-009
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "manual" value "heat" }
+				condition { raw "auto" value "auto" }
+			}
+		}
+		dp 2 string mode
+		dp 16 integer temperature {
+			unit C
+			range 50 450
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 step 5 }
+		}
+		dp 19 integer max_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 36 string hvac_action {
+			map { raw "open" value "heating" }
+			map { raw "close" value "idle" }
+		}
+		dp 71 string week_program {
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			optional
+			range 150 450
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			unit C
+			optional
+			range 50 150
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			optional
+			range -9 9
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 step 5 }
+		}
+	}
+	entity select {
+		name "Temperature sensor type"
+		category config
+		icon "mdi:home-thermometer"
+		dp 102 string option {
+			optional
+			map { raw "IN" value "Internal" }
+			map { raw "OU" value "External" }
+			map { raw "AL" value "Both" }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 103 integer value {
+			unit C
+			optional
+			range 1 5
+		}
+	}
+	entity number {
+		name "Overheat limit"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 104 integer value {
+			unit C
+			optional
+			range 100 700
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		name "Frost protection temperature"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 105 integer value {
+			unit C
+			optional
+			range 0 100
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		name "Eco temperature"
+		class temperature
+		category config
+		icon "mdi:leaf"
+		dp 106 integer value {
+			unit C
+			optional
+			range 0 300
+			map { scale 10 step 10 }
+		}
+	}
+}

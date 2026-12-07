@@ -1,0 +1,62 @@
+# woox_r4028_powerstrip: seatuya-device(5)
+model woox_r4028_powerstrip {
+	name "USB+3 outlet powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:27f2aaf8ecf257984558b781f659f85cc674ae2a8fc12e1b0ee119b275049430"
+	legacy tellur_usb_power_strip
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		name "USB switch"
+		class switch
+		dp 7 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 101 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 102 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 103 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 105 integer second {
+			range 0 86400
+		}
+	}
+}

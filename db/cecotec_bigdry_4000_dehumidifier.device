@@ -1,0 +1,59 @@
+# cecotec_bigdry_4000_dehumidifier: seatuya-device(5)
+model cecotec_bigdry_4000_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1e102b04b223ea76a9d53eaa6e2a1e636b5a9bb09b15b8b1ba18e3448266c534"
+	product d44nan1uokr1hlwf {
+		manufacturer Cecotec
+		model "BigDry 4000 Expert"
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 3 string humidity {
+			map { raw "40" value 40 }
+			map { raw "45" value 45 }
+			map { raw "50" value 50 }
+			map { raw "55" value 55 }
+			map { raw "60" value 60 }
+			map { raw "65" value 65 }
+			map { raw "70" value 70 }
+			map { raw "75" value 75 }
+			map { raw "80" value 80 }
+		}
+		dp 6 integer current_humidity
+		dp 4 string mode {
+			map { raw "low" value "eco" }
+			map { raw "high" value "boost" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 19 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 2 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+		dp 19 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Error 1" }
+			map { raw 2 value "Water Tank Full or Removed" }
+		}
+	}
+}

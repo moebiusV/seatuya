@@ -1,0 +1,53 @@
+# electriq_my130_radiator: seatuya-device(5)
+model electriq_my130_radiator {
+	name "Oil radiator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5138db74191e72f5e55466297581eb06a79879f4e03b12523ce17f60e73df43c"
+	product "8cfvscf8ycvxboua" {
+		manufacturer Electriq
+		model MY130
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 15 35
+		}
+		dp 5 string preset_mode {
+			map { raw "1" value "high" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "low" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 11 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 12 integer sensor {
+			unit h
+		}
+	}
+}

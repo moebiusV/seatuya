@@ -1,0 +1,103 @@
+# ledvance_smart_plabl100x25b: seatuya-device(5)
+model ledvance_smart_plabl100x25b {
+	name "Panel light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bd579948f36966b308bfb8990ec1c907d95065b3161d6a5a864e16aa06709226"
+	product key9cdjdeqjph5sh {
+		manufacturer Ledvance
+		model "Smart+ Planon plus backlight"
+		model-id BL100x25B
+	}
+	product "2zjsc9dxfxlr7yf3" {
+		manufacturer Annaror
+		model "Dual ceiling light"
+		model-id "5LRGB"
+	}
+	entity switch {
+		category config
+		icon "mdi:lightbulb-multiple"
+		dp 20 boolean switch
+	}
+	entity light {
+		dp 20 boolean power
+		dp 51 base64 switch {
+			optional
+			force
+			mask "000100000000000000000000"
+			map { raw null mirror power }
+		}
+		dp 21 string work_mode {
+			optional
+		}
+		dp 22 integer std_brightness {
+			optional
+			range 0 1000
+		}
+		dp 51 base64 brightness {
+			optional
+			force
+			range 0 1000
+			mask "0000000000000000FFFF0000"
+			map { raw null mirror std_brightness }
+		}
+		dp 23 integer std_color_temp {
+			optional
+			range 0 500
+			map { target-range 3000 6500 }
+		}
+		dp 51 base64 color_temp {
+			optional
+			force
+			range 0 1000
+			mask "00000000000000000000FFFF"
+			map { raw null mirror std_color_temp }
+			map { target-range 3000 6500 }
+		}
+	}
+	entity light {
+		translation backlight
+		dp 20 boolean power
+		dp 51 base64 switch {
+			optional
+			force
+			mask "000200000000000000000000"
+			map { raw null mirror power }
+		}
+		dp 21 string work_mode {
+			optional
+		}
+		dp 24 hex std_rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 51 base64 rgbhsv {
+			optional
+			force
+			field sw 2
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+			field wb 2
+			field wc 2
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 28 string value {
+			optional
+		}
+	}
+}

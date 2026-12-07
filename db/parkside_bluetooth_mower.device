@@ -1,0 +1,249 @@
+# parkside_bluetooth_mower: seatuya-device(5)
+model parkside_bluetooth_mower {
+	name Lawnmower
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2c56fafacdd34482327497996d2f25b38be5870d9ccb6c055f51476c684c977d"
+	product "9hdajpiw" {
+		manufacturer Parkside
+		model "PAMRC 250 A1 City"
+	}
+	product "7yr5iwga" {
+		manufacturer Parkside
+		model "PMRC 250 Ai Bluetooth"
+	}
+	entity lawn_mower {
+		dp 101 string activity {
+			map { raw "STANDBY" value "idle" }
+			map { raw "MOWING" value "mowing" }
+			map { raw "CHARGING" value "docked" }
+			map { raw "EMERGENCY" value "error" }
+			map { raw "LOCKED" value "idle" }
+			map { raw "PAUSED" value "paused" }
+			map { raw "PARK" value "returning" }
+			map { raw "CHARGING_WITH_TASK_SUSPEND" value "docked" }
+			map { raw "FIXED_MOWING" value "mowing" }
+			map { raw "ERROR" value "error" }
+			map { raw "UPDATA" value "docked" }
+			map { raw "SELF_TEST" value "docked" }
+			map { raw "EDGE" value "mowing" }
+		}
+		dp 115 string command {
+			optional
+			map { raw "StartMowing" value "start_mowing" available not_paused }
+			map { raw "StartFixedMowing" value "start_mowing" hidden }
+			map { raw "PauseWork" value "pause" }
+			map { raw "CancelWork" value "stop" }
+			map { raw "ContinueWork" value "start_mowing" available is_paused }
+			map { raw "StartReturnStation" value "dock" }
+			map { raw "EDGE" value "start_mowing" hidden }
+		}
+		dp 115 string is_paused {
+			optional
+			hidden
+			map { raw "PauseWork" value true }
+			map { value false }
+		}
+		dp 115 string not_paused {
+			optional
+			hidden
+			map { raw "PauseWork" value false }
+			map { value true }
+		}
+		dp 101 string raw_activity
+		dp 106 integer password {
+			sensitive
+		}
+		dp 110 string schedule {
+			optional
+		}
+		dp 112 string work_log {
+			optional
+		}
+		dp 113 string zones {
+			optional
+		}
+		dp 134 string firmware_version {
+			optional
+		}
+	}
+	entity button {
+		name "Start fixed mowing"
+		icon "mdi:mower-on"
+		dp 115 string button {
+			optional
+			map { raw "StartFixedMowing" value true }
+		}
+	}
+	entity button {
+		name "Cancel work"
+		deprecated lawn_mower.stop
+		icon "mdi:mower"
+		dp 115 string button {
+			optional
+			map { raw "CancelWork" value true }
+		}
+	}
+	entity button {
+		name "Continue mowing"
+		icon "mdi:mower-on"
+		dp 115 string button {
+			optional
+			map { raw "ContinueWork" value true }
+		}
+	}
+	entity button {
+		name "Edge mowing"
+		icon "mdi:mower-on"
+		dp 115 string button {
+			optional
+			map { raw "EDGE" value true }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+			optional
+			map { raw null redirect alt }
+		}
+		dp 13 integer alt {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 102 bitfield sensor {
+			optional
+			no-persist
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 102 bitfield fault_code {
+			optional
+		}
+		dp 111 string error_log {
+			optional
+		}
+	}
+	entity sensor {
+		name Problem
+		class enum
+		category diagnostic
+		icon "mdi:robot-mower-outline"
+		icon-priority 2
+		dp 103 string sensor {
+			optional
+			no-persist
+			map { raw null value "OK" }
+			map { raw "MOWER_LEAN" value "Tilted" icon "mdi:angle-acute" icon-priority 1 }
+			map { raw "MOWER_STEEP" value "Steep" icon "mdi:slope-uphill" icon-priority 1 }
+			map { raw "RAIN_PARK" value "Raining" icon "mdi:weather-pouring" icon-priority 1 }
+			map { raw "BATTERY_NOT_ENOUGH" value "Low battery" icon "mdi:battery-low" icon-priority 1 }
+			map { raw "NO_LOOP_SIGNAL" value "Weak signal" icon "mdi:signal-cellular-1" icon-priority 1 }
+			map { raw "CLOSE_TOPCOVER" value "Close top cover" icon "mdi:door-open" icon-priority 1 }
+			map { raw "MOWER_IN_STATION" value "Docked" icon "mdi:mower" icon-priority 1 }
+			map { raw "MOWER_OUT_STATION" value "Undocked" icon "mdi:mower-on" icon-priority 1 }
+			map { raw "PLACE_INSIDE_STATION" value "Manually dock" icon "mdi:home-alert" icon-priority 1 }
+			map { raw "PLACE_INSIDE" value "Manually dock" icon "mdi:home-alert" icon-priority 1 }
+			map { raw "FIXED_END" value "Finished fixed mowing" icon "mdi:mower" icon-priority 1 }
+			map { raw "CHARGING_DISCONNECT" value "Disconnected" icon "mdi:power-plug-battery" icon-priority 1 }
+			map { raw "CHARGING_PAUSE" value "Paused charging" icon "mdi:battery-clock" icon-priority 1 }
+			map { raw "WORK_INTERRUPT" value "Interrupted" icon "mdi:alert-octogon" icon-priority 1 }
+			map { raw "FIXED_MOWING_INTERRUPT" value "Interrupted fixed mowing" icon "mdi:alert-octogon" icon-priority 1 }
+			map { raw "FIXED_MOWING_INTERUPT" value "Interrupted fixed mowing" icon "mdi:alert-octogon" icon-priority 1 }
+			map { raw "TURN_ON_BUTTON" value "Turn on button" icon "mdi:button-pointer" icon-priority 1 }
+			map { raw "PRESS_START_KEY" value "Press start" icon "mdi:play" icon-priority 1 }
+			map { raw "TIMESET_30MIN" value "Set 30 minute timer" icon "mdi:fast-forward-30" icon-priority 1 }
+			map { raw "TIMESET_UNLEGAL" value "Invalid timer" icon "mdi:timer-alert" icon-priority 1 }
+			map { raw "CHARGR_CURRENT_LOW" value "Charging current low" icon "mdi:flash-alert" icon-priority 1 }
+			map { raw "RAIN_OUT_STATION" value "Caught in rain" icon "mdi:weather-pouring" icon-priority 1 }
+			map { raw "UPDATA_FAIL" value "Data upload failure" icon "mdi:cloud-alert" icon-priority 1 }
+			map { raw "CONTINUE_TOOLTIP" value "Continue" icon "mdi:step-forward" icon-priority 1 }
+			map { raw "MOWER_EMERGENCY" value "Stopped" icon "mdi:octagon" icon-priority 1 }
+			map { raw "MOWER_UI_LOCKED" value "UI locked" icon "mdi:hand-back-right-off" icon-priority 1 }
+			map { raw "DISCHARGE_ERROR" value "Discharge error" icon "mdi:battery-alert" icon-priority 1 }
+			map { raw "CHARGE_TEMP_ERROR" value "Charging temperature error" icon "mdi:thermometer-alert" icon-priority 1 }
+			map { raw "HEDGEHOG" value "Hedgehog detected" icon "mdi:paw" icon-priority 1 }
+			map { raw "NTC" value "Temperature sensor error" icon "mdi:thermometer-alert" icon-priority 1 }
+		}
+	}
+	entity switch {
+		name "Rain mode"
+		category config
+		icon "mdi:weather-pouring"
+		dp 104 boolean switch
+	}
+	entity number {
+		name "Running time"
+		category config
+		icon "mdi:clock"
+		dp 105 integer value {
+			unit h
+			range 1 24
+		}
+	}
+	entity button {
+		name "Clear schedule"
+		category config
+		icon "mdi:calendar-remove"
+		dp 107 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Refresh schedule"
+		category config
+		icon "mdi:calendar-refresh"
+		dp 108 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Refresh zones"
+		category config
+		icon "mdi:map-search"
+		dp 109 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Clear zones"
+		category config
+		icon "mdi:map-marker-remove"
+		dp 114 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Cover
+		category diagnostic
+		dp 116 boolean sensor {
+			optional
+		}
+	}
+	entity switch {
+		name "Hedgehog protection"
+		category config
+		icon "mdi:account-group"
+		dp 118 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Backward blade stop"
+		category config
+		hidden unavailable
+		icon "mdi:saw-blade"
+		dp 121 boolean switch {
+			optional
+		}
+		dp 121 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,190 @@
+# loycco_tl007_nurserylight: seatuya-device(5)
+model loycco_tl007_nurserylight {
+	name "Nursery light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7ecbdb442dc84610bf55bad34f9103b22c9155cb3006b10413f3779332470112"
+	product yjy34zvma7nvydy6 {
+		manufacturer Loycco
+		model TL007
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name Debug
+		category config
+		hidden
+		icon "mdi:bug"
+		dp 29 string value {
+			optional
+		}
+	}
+	entity button {
+		name Play
+		icon "mdi:play"
+		dp 101 string button {
+			map { raw "play" value true }
+		}
+	}
+	entity button {
+		name Pause
+		icon "mdi:pause"
+		dp 101 string button {
+			map { raw "pause" value true }
+		}
+	}
+	entity button {
+		name Previous
+		icon "mdi:skip-previous"
+		dp 102 string button {
+			optional
+			map { raw "prev" value true }
+		}
+	}
+	entity button {
+		name Next
+		icon "mdi:skip-next"
+		dp 102 string button {
+			optional
+			map { raw "next" value true }
+		}
+	}
+	entity number {
+		translation volume
+		dp 103 integer value {
+			unit "%"
+			range 1 16
+			precision 0
+			map { target-range 1 100 }
+		}
+	}
+	entity number {
+		name Track
+		category config
+		icon "mdi:playlist-music"
+		dp 104 integer value {
+			range 1 25
+		}
+	}
+	entity switch {
+		category config
+		translation timer
+		dp 105 base64 switch {
+			optional
+			mask "01000000"
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 105 base64 hour {
+			optional
+			range 0 23
+			mask "00FF0000"
+		}
+		dp 105 base64 minute {
+			optional
+			range 0 59
+			mask "0000FF00"
+		}
+		dp 105 base64 second {
+			optional
+			range 0 59
+			mask "000000FF"
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 106 boolean lock
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Delete schedule"
+		category config
+		hidden
+		icon "mdi:clock-remove"
+		dp 108 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Favorite
+		category config
+		hidden
+		icon "mdi:star"
+		dp 109 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Delete favorite"
+		category config
+		hidden
+		icon "mdi:star-remove"
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Retrieve history"
+		category config
+		hidden
+		icon "mdi:history"
+		dp 111 integer value {
+			optional
+			range 0 7
+		}
+	}
+	entity select {
+		name Genre
+		dp 112 string option {
+			map { raw "Nature" value "Nature" icon "mdi:bee-flower" }
+			map { raw "Animal" value "Animal" icon "mdi:cat" }
+			map { raw "Sleep" value "Sleep" icon "mdi:weather-night" }
+		}
+	}
+	entity text {
+		name Parameters
+		category config
+		hidden
+		icon "mdi:code-block-braces"
+		dp 113 base64 value {
+			optional
+		}
+	}
+}

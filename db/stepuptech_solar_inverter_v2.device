@@ -1,0 +1,176 @@
+# stepuptech_solar_inverter_v2: seatuya-device(5)
+model stepuptech_solar_inverter_v2 {
+	name "Solar inverter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b0b5210c41edfe90b49825917c10aa5bffd99a157a8478fa6ca6370586169e8c"
+	product "2zkyfrpmfxmex896" {
+		manufacturer Stepuptech
+		model SPD-800
+	}
+	product dlwqvcfv08b4iosh {
+		manufacturer Sukflow
+		model NBQ1000-EU
+	}
+	entity sensor {
+		class energy
+		dp 108 integer sensor {
+			unit Wh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 10 integer daily {
+			optional
+			map { scale 100 }
+		}
+		dp 103 integer product_category {
+			optional
+		}
+		dp 106 string market {
+			optional
+		}
+		dp 111 string meter_id {
+			optional
+		}
+		dp 112 string model {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 101 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "PV1 voltage"
+		class voltage
+		category diagnostic
+		dp 114 integer sensor {
+			unit V
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "PV1 current"
+		class current
+		category diagnostic
+		dp 115 integer sensor {
+			unit A
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 116 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "PV2 voltage"
+		class voltage
+		category diagnostic
+		dp 117 integer sensor {
+			unit V
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "PV2 current"
+		class current
+		category diagnostic
+		dp 118 integer sensor {
+			unit A
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 107 integer sensor {
+			class measurement
+		}
+		dp 113 string unit {
+			optional
+			map { raw "fahrenheit_degree" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "AC voltage"
+		class voltage
+		category diagnostic
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "AC current"
+		class current
+		category diagnostic
+		dp 105 integer sensor {
+			unit A
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Inverter switch"
+		category config
+		dp 6 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 7 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 7 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 113 string option {
+			optional
+			map { raw "centigrade" value "celsius" }
+			map { raw "fahrenheit_degree" value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation currency
+		dp 109 string option {
+			optional
+			map { raw "Euro" value "eur" }
+			map { raw "USD" value "usd" }
+			map { raw "RMB" value "cny" }
+		}
+	}
+	entity text {
+		name "Cost per kWh"
+		class monetary
+		category config
+		dp 110 string value {
+			optional
+		}
+	}
+}

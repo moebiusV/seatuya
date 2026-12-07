@@ -1,0 +1,106 @@
+# gosund_usb_triple_powerstrip: seatuya-device(5)
+model gosund_usb_triple_powerstrip {
+	name "USB + 3 outlet power monitor powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2c0e9f8592eeff8d19d8d7a02db944a86d80bc2e096366ffe2f98dca8f4158cc"
+	product tsbguim4trl6fa7g {
+		manufacturer Gosund
+		model P1
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		name "USB switch"
+		class switch
+		dp 7 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 15 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name Overload
+		class problem
+		category diagnostic
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		name "USB overload"
+		class problem
+		category diagnostic
+		dp 102 boolean sensor
+	}
+}

@@ -1,0 +1,79 @@
+# smardeer_lock33: seatuya-device(5)
+model smardeer_lock33 {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2136fa2e9c58a0ec9a3bef8ffb1179e35d7b26b53146a664cc596d450237d91e"
+	product oufbykkic2alxcjw {
+		manufacturer SmarDeer
+		model Lock33
+	}
+	entity lock {
+		dp 1 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 2 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 3 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 5 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 9 integer unlock_request
+		dp 15 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 44 string unlock_multi {
+			optional
+			no-persist
+		}
+		dp 212 string push_message {
+			optional
+		}
+	}
+	entity sensor {
+		name Error
+		category diagnostic
+		dp 8 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 11 string sensor {
+			unit "%"
+			optional
+			map { raw null redirect percent }
+			map { raw "poweroff" value 0 }
+			map { raw "low" value 30 }
+			map { raw "medium" value 60 }
+			map { raw "high" value 90 }
+		}
+		dp 12 integer percent {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Hijack
+		class safety
+		category diagnostic
+		dp 16 boolean sensor {
+			optional
+		}
+	}
+	entity event {
+		class doorbell
+		category diagnostic
+		dp 19 boolean event {
+			optional
+			map { raw true value "ring" }
+			map { raw false value null }
+		}
+	}
+}

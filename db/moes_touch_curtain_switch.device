@@ -1,0 +1,42 @@
+# moes_touch_curtain_switch: seatuya-device(5)
+model moes_touch_curtain_switch {
+	name "Curtain switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e20a261eea6044521be599b8a286ed35bf685d79292256405af4579a1a53c1d8"
+	product "6tb9dko4t15optxz" {
+		manufacturer Moes
+		model "SCS80 Touch"
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "continue" value "stop" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 7 boolean switch
+	}
+	entity number {
+		name "Time control"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 10 integer value {
+			unit s
+			range 10 120
+		}
+	}
+	entity button {
+		name "Stop button"
+		category config
+		icon "mdi:stop"
+		dp 101 boolean button {
+			optional
+			no-persist
+		}
+	}
+}

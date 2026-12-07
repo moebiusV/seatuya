@@ -1,0 +1,100 @@
+# cadence_aroma_diffuser: seatuya-device(5)
+model cadence_aroma_diffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b7e3f7eca463b8e8875ea394cee8405e0495ae4c0a02811292d5bdc11ad23536"
+	product "1sim2gu7dd5rh3j3" {
+		manufacturer Cadence
+		model "Ultrasonic aroma diffuser"
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 2 boolean switch
+		dp 103 string preset_mode {
+			map { raw "continued" value "continuous" }
+			map { raw "indirect" value "intermittent" }
+		}
+	}
+	entity switch {
+		name Power
+		category config
+		dp 1 boolean switch
+	}
+	entity light {
+		dp 7 boolean switch
+		dp 8 integer brightness {
+			range 10 1000
+		}
+		dp 105 boolean effect {
+			map { raw false value "Static" }
+			map { raw true value "Rotate" }
+		}
+		dp 111 string control_data {
+			optional
+		}
+	}
+	entity select {
+		name "Internal music"
+		category config
+		icon "mdi:music"
+		dp 101 string option {
+			map { raw "0" value "Track 1" }
+			map { raw "1" value "Track 2" }
+			map { raw "2" value "Track 3" }
+			map { raw "3" value "Track 4" }
+			map { raw "4" value "Track 5" }
+			map { raw "5" value "Track 6" }
+		}
+	}
+	entity number {
+		translation volume
+		dp 102 integer value {
+			unit "%"
+			range 0 30
+			map { scale 0.3 }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 104 boolean switch
+	}
+	entity button {
+		name "Previous track"
+		icon "mdi:skip-backward"
+		dp 106 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Next track"
+		icon "mdi:skip-forward"
+		dp 107 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Play music"
+		icon "mdi:play"
+		dp 108 boolean button {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 109 integer value {
+			unit min
+			range 0 1200
+		}
+	}
+	entity button {
+		name "Bluetooth pairing"
+		category config
+		icon "mdi:bluetooth-connect"
+		dp 110 boolean button {
+			optional
+		}
+	}
+}

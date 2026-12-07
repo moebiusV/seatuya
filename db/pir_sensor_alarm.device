@@ -1,0 +1,51 @@
+# pir_sensor_alarm: seatuya-device(5)
+model pir_sensor_alarm {
+	name "PIR sensor alarm"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:81a845dd3a3c8b5c3b1ab915d99ec78960ea10e9b05c5826b9818483792c80a7"
+	product y5tdmwmb2ieknmkb
+	entity binary_sensor {
+		class motion
+		dp 1 string sensor {
+			map { raw "pir" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name Armed
+		icon "mdi:shield-home"
+		dp 104 boolean switch
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 103 boolean sensor
+	}
+	entity sensor {
+		class battery
+		dp 4 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		name "Alarm time"
+		class duration
+		category config
+		icon "mdi:alarm"
+		dp 102 integer value {
+			unit s
+			range 0 255
+		}
+	}
+	entity select {
+		name "Warning mode"
+		category config
+		icon "mdi:cog"
+		dp 105 string option {
+			map { raw "SoundLight_mode" value "Sound and Light" }
+			map { raw "OnlyLight_mode" value "Only Light" }
+			map { raw "OnlySound_mode" value "Only Sound" }
+			map { raw "Mute_mode" value "No Sound no Light" }
+		}
+	}
+}

@@ -1,0 +1,47 @@
+# asc_wifi_circuit_breaker: seatuya-device(5)
+model asc_wifi_circuit_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a51b89b592c142291090fee8a0420efeceb6a8694b885398446899602e9b0c53"
+	product yrzel5nutomegk6z {
+		manufacturer ASC
+	}
+	entity switch {
+		icon "mdi:fuse"
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class current
+		dp 21 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 22 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 23 integer sensor {
+			unit W
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+}

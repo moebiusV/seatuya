@@ -1,0 +1,63 @@
+# brilliant_securitylights: seatuya-device(5)
+model brilliant_securitylights {
+	name "Security light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7379e4adf1dcad8074877d1ba9ac24d70d464355d53b2f2db02c9929977c66fb"
+	product WdI9bsgv2MKAhzxe {
+		manufacturer "Brilliant Smart"
+		model "Frontier 22W twin flood light with sensor"
+	}
+	entity light {
+		icon "mdi:light-flood-down"
+		dp 107 boolean switch
+		dp 101 integer brightness {
+			range 25 255
+		}
+		dp 105 integer color_temp {
+			range 0 255
+			map { target-range 6000 3000 }
+		}
+	}
+	entity number {
+		name "Daylight threshold"
+		class illuminance
+		category config
+		icon "mdi:theme-light-dark"
+		dp 102 integer value {
+			unit lx
+			range 0 2000
+		}
+	}
+	entity number {
+		class duration
+		category config
+		dp 103 integer value {
+			unit s
+			range 10 600
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 104 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "on" }
+			map { raw "2" value "flash" }
+		}
+	}
+	entity select {
+		name Sensitivity
+		category config
+		icon "mdi:motion-sensor"
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity binary_sensor {
+		class motion
+		category diagnostic
+		dp 108 boolean sensor
+	}
+}

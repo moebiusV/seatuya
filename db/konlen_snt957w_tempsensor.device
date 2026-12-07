@@ -1,0 +1,62 @@
+# konlen_snt957w_tempsensor: seatuya-device(5)
+model konlen_snt957w_tempsensor {
+	name "Temperature alarm"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:05ba518f789dfc5c9be2b1ddce957a129fefc699256c62f011bfcc002e779023"
+	product pbgnjxdebaomrxjl {
+		manufacturer Konlen
+		model "SNT957W-TDE E3S"
+	}
+	entity climate {
+		dp 1 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 9 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 10 integer target_temp_high {
+			range -400 1200
+			map { scale 10 }
+		}
+		dp 11 integer target_temp_low {
+			range -400 1200
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class cold
+		dp 14 string sensor {
+			map { raw "loweralarm" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class heat
+		dp 14 string sensor {
+			map { raw "upperalarm" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 19 integer value {
+			range -100 100
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

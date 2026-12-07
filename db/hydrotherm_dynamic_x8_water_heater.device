@@ -1,0 +1,35 @@
+# hydrotherm_dynamic_x8_water_heater: seatuya-device(5)
+model hydrotherm_dynamic_x8_water_heater {
+	name "Hot water"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e56f3c372e70d9a5645b6fd685973b61b94545199a65ffc12daa472cb9e4f78b"
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "ECO" value "eco" }
+				condition { raw "STANDARD" value "heat_pump" }
+				condition { raw "HYBRID" value "high_demand" }
+				condition { raw "HYBRID1" value "performance" }
+				condition { raw "ELEMENT" value "electric" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 15 75
+		}
+		dp 3 integer current_temperature
+		dp 4 string work_mode {
+			hidden
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+}

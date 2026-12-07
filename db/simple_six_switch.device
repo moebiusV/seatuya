@@ -1,0 +1,166 @@
+# simple_six_switch: seatuya-device(5)
+model simple_six_switch {
+	name "Simple six switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d3e8818b09b5c75b4eee999a7f6abc09959fddf8b328af7741693e5031ea0b45"
+	product ZHI2sekG9ilaW0Bx {
+		manufacturer Geeni
+		model GN-SW003
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "5"
+		dp 5 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "6"
+		dp 6 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		hidden unavailable
+		dp 9 integer second {
+			optional
+			range 0 86399
+			map { raw null redirect alt }
+		}
+		dp 101 integer alt {
+			optional
+		}
+		dp 9 integer available {
+			optional
+			map { raw null value true constraint alt
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		hidden unavailable
+		dp 10 integer second {
+			optional
+			range 0 86399
+			map { raw null redirect alt }
+		}
+		dp 102 integer alt {
+			optional
+		}
+		dp 10 integer available {
+			optional
+			map { raw null value true constraint alt
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		hidden unavailable
+		dp 11 integer second {
+			optional
+			range 0 86399
+			map { raw null redirect alt }
+		}
+		dp 103 integer alt {
+			optional
+		}
+		dp 11 integer available {
+			optional
+			map { raw null value true constraint alt
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		hidden unavailable
+		dp 12 integer second {
+			optional
+			range 0 86399
+			map { raw null redirect alt }
+		}
+		dp 104 integer alt {
+			optional
+		}
+		dp 12 integer available {
+			optional
+			map { raw null value true constraint alt
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "5"
+		hidden unavailable
+		dp 13 integer second {
+			optional
+			range 0 86399
+			map { raw null redirect alt }
+		}
+		dp 105 integer alt {
+			optional
+		}
+		dp 13 integer available {
+			optional
+			map { raw null value true constraint alt
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "6"
+		hidden unavailable
+		dp 14 integer second {
+			optional
+			range 0 86399
+			map { raw null redirect alt }
+		}
+		dp 106 integer alt {
+			optional
+		}
+		dp 14 integer available {
+			optional
+			map { raw null value true constraint alt
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+}

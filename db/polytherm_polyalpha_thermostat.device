@@ -1,0 +1,87 @@
+# polytherm_polyalpha_thermostat: seatuya-device(5)
+model polytherm_polyalpha_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ec58dd6460f09e16c96519859320d8e0652a19dbc43b518642229302b05f7d51"
+	product k2vv9hr0yumh0vo8 {
+		manufacturer Polytherm
+		model Polyalpha
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint cool_heat
+				condition { raw false value "cool" }
+				condition { raw true value "heat" }
+			}
+		}
+		dp 104 boolean cool_heat {
+			hidden
+		}
+		dp 2 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "program" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 36 string hvac_action {
+			map { raw "open" constraint cool_heat
+				condition { raw false value "cooling" }
+				condition { raw true value "heating" }
+			}
+			map { raw "close" value "idle" }
+		}
+	}
+	entity humidifier {
+		name "Humidity override"
+		hidden unavailable
+		dp 107 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 106 integer humidity {
+			optional
+			range 50 80
+		}
+		dp 107 integer current_humidity {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 105 integer brightness {
+			optional
+			range 0 255
+		}
+	}
+	entity sensor {
+		name "Floor temperature"
+		class temperature
+		hidden unavailable
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+		dp 103 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

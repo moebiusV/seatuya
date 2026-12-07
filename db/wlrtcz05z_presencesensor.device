@@ -1,0 +1,154 @@
+# wlrtcz05z_presencesensor: seatuya-device(5)
+model wlrtcz05z_presencesensor {
+	name "Human presence"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:357bc2e444de7e2962f9f0fd08a1c6d1019790b2d758a8e5c67764eb479d9d9b"
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "none" value false }
+			map { value true }
+		}
+		dp 1 string status
+		dp 120 string debug {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class movement
+		dp 1 string sensor {
+			map { raw "small_move" value true }
+			map { raw "large_move" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class distance
+		dp 101 integer sensor {
+			unit cm
+			class measurement
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 102 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity number {
+		name "Gone delay"
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit s
+			range 0 28800
+		}
+		dp 105 integer minutes
+		dp 106 integer seconds
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 104 boolean switch
+	}
+	entity number {
+		name "Maximum motion distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 107 integer value {
+			unit cm
+			range 0 1000
+		}
+	}
+	entity number {
+		name "Minimum motion distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 108 integer value {
+			unit cm
+			range 0 1000
+		}
+	}
+	entity number {
+		name "Maximum breathing distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 109 integer value {
+			unit cm
+			range 0 600
+		}
+	}
+	entity number {
+		name "Minimum breathing distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 110 integer value {
+			unit cm
+			range 0 600
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 113 string button {
+			optional
+			map { raw "reset" value true }
+		}
+	}
+	entity number {
+		name "Maximum small movement distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 114 integer value {
+			unit cm
+			range 0 600
+		}
+	}
+	entity number {
+		name "Minimum small movement distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 115 integer value {
+			unit cm
+			range 0 600
+		}
+	}
+	entity number {
+		name "Motion sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 116 integer value {
+			range 0 10
+		}
+	}
+	entity number {
+		name "Small movement sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 117 integer value {
+			range 0 10
+		}
+	}
+	entity number {
+		name "Breathing sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 118 integer value {
+			range 0 10
+		}
+	}
+	entity event {
+		name Detection
+		dp 119 string event {
+			optional
+			map { raw "none" value null }
+			map { value "detected" }
+		}
+		dp 119 string motion_type {
+			optional
+		}
+	}
+}

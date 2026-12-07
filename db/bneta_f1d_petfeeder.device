@@ -1,0 +1,113 @@
+# bneta_f1d_petfeeder: seatuya-device(5)
+model bneta_f1d_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8a16d53793c578719750271bfeeafa9fe56489f0fab35a1c6b84b7f477fc3fad"
+	product aehfntztbgk0nf8e {
+		manufacturer BNETA
+		model F1-D
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 boolean option {
+			optional
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity switch {
+		name "Motion record"
+		category config
+		icon "mdi:motion-sensor"
+		dp 113 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 string event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 string snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 201 integer value {
+			unit portions
+			optional
+			range 0 20
+		}
+		dp 203 integer control {
+			optional
+		}
+		dp 204 integer realtime_data {
+			optional
+		}
+		dp 205 integer remote_dispensing {
+			optional
+		}
+		dp 206 integer history_data {
+			optional
+		}
+		dp 207 string schedule {
+			optional
+		}
+		dp 208 string feed_voice_record {
+			optional
+		}
+	}
+	entity sensor {
+		name "Portion size"
+		class weight
+		category diagnostic
+		dp 202 integer sensor {
+			unit g
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+}

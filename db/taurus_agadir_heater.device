@@ -1,0 +1,95 @@
+# taurus_agadir_heater: seatuya-device(5)
+model taurus_agadir_heater {
+	name Radiator
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d9e81041b4aa2d8e75f3d0f25da0ade532763c8b7af8c6e162a9412ca17e0178"
+	product rs1azmhtak4bo0o5 {
+		manufacturer Taurus
+		model "Agadir Connect 2000"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 35
+		}
+		dp 4 string preset_mode {
+			map { raw "CF" value "home" }
+			map { raw "AF" value "away" }
+		}
+		dp 11 string hvac_action {
+			map { raw "working" value "heating" }
+			map { raw "standby" value "idle" }
+		}
+		dp 101 string fan_mode {
+			map { raw "H1" value "low" }
+			map { raw "H2" value "medium" }
+			map { raw "H3" value "high" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+	entity light {
+		category config
+		translation display
+		dp 103 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+}

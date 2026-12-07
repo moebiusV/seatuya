@@ -1,0 +1,50 @@
+# wetair_wawh1210lw_humidifier: seatuya-device(5)
+model wetair_wawh1210lw_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fdc9b5908e825052c5d0489d826d95812ee8e15be8d9851d1aa6aa3801617782"
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 13 integer humidity {
+			range 30 80
+		}
+		dp 14 integer current_humidity
+		dp 24 string mode {
+			map { raw "AUTO" value "auto" }
+			map { raw "MIDDLE" value "normal" }
+			map { raw "HIGH" value "boost" }
+			map { raw "SLEEP" value "sleep" }
+		}
+		dp 22 integer unknown_22
+	}
+	entity light {
+		category config
+		translation display
+		dp 5 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 8 boolean switch
+	}
+	entity sensor {
+		category diagnostic
+		translation water_level
+		dp 101 string sensor {
+			unit "%"
+			map { raw "No_water" value 0 icon "mdi:cup-outline" }
+			map { raw "Have_water" value 50 icon "mdi:cup-water" }
+			map { raw "Full_water" value 100 icon "mdi:cup" }
+		}
+	}
+	entity switch {
+		translation ionizer
+		dp 25 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 29 boolean lock
+	}
+}

@@ -1,0 +1,66 @@
+# weye_wdh29a_dehumidifier: seatuya-device(5)
+model weye_wdh29a_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2188d407009df3d579fe52eb719b6bfa9df8f5b958d2e5cb126b2119f84217c3"
+	product zkehut3qs5tpa7i4 {
+		manufacturer Weye
+		model "台湾向WDH29A新能效"
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 30 90
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "dehumidify" value "normal" }
+			map { raw "dry" value "laundry" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 50 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 11 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 102 boolean sensor
+	}
+	entity binary_sensor {
+		name Filter
+		class problem
+		category diagnostic
+		dp 103 boolean sensor
+	}
+	entity switch {
+		name "Auto Off"
+		category config
+		dp 104 boolean switch
+	}
+}

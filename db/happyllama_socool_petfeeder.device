@@ -1,0 +1,143 @@
+# happyllama_socool_petfeeder: seatuya-device(5)
+model happyllama_socool_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:40e4882d584e775478fce736bb49545f0814838f9a0c97ee479508fe0c25d077"
+	product l0opxehxjnmzyree {
+		manufacturer "Happy Llama Tech"
+		model SoCool
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 12
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+			map { raw "last_meal" value "no_food" }
+		}
+		dp 130 string firmware_version
+		dp 131 string hardware_version
+		dp 132 base64 device_capabilities {
+			optional
+		}
+	}
+	entity sensor {
+		name "Food level"
+		class enum
+		category diagnostic
+		translation status
+		dp 6 string sensor {
+			optional
+			map { raw "enough" value "high" }
+			map { raw "insufficient" value "low" }
+			map { raw "run_out" value "empty" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code {
+			optional
+		}
+		dp 150 integer error_code
+	}
+	entity sensor {
+		name "Last feed"
+		category diagnostic
+		dp 14 integer sensor {
+			unit portions
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 24 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		dp 106 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Stainless steel inserts"
+		category config
+		dp 110 boolean switch
+	}
+	entity light {
+		dp 111 integer brightness {
+			range 0 10
+		}
+	}
+	entity button {
+		name "Reset counter"
+		category config
+		dp 120 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Counter enable"
+		category config
+		dp 125 boolean switch
+	}
+	entity text {
+		name "Quick feed command"
+		category config
+		hidden
+		icon "mdi:food-drumstick"
+		dp 140 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Manual defrost"
+		category config
+		icon "mdi:snowflake-melt"
+		dp 142 integer value {
+			range -2147483647 2147483647
+		}
+	}
+	entity sensor {
+		name Counter
+		category diagnostic
+		dp 145 integer sensor
+	}
+	entity text {
+		name Logs
+		category config
+		hidden
+		icon "mdi:script-text"
+		dp 151 base64 value {
+			optional
+		}
+	}
+}

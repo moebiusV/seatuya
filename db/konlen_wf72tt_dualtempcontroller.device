@@ -1,0 +1,158 @@
+# konlen_wf72tt_dualtempcontroller: seatuya-device(5)
+model konlen_wf72tt_dualtempcontroller {
+	name "Dual temperature controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:961ec2eb67614e5a1ab41ad7acf42d4ff7631f7983df09b2553202f6d4f21e76"
+	product "84iv5eqjgvvpzyma" {
+		manufacturer Konlen
+		model "WF72TT/WF96TT"
+	}
+	entity climate {
+		name "Channel 1"
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "HOT1" value "heat" }
+				condition { raw "COOL2" value "cool" }
+			}
+		}
+		dp 2 integer target_temp_high {
+			range -400 1400
+			map { scale 10 }
+		}
+		dp 3 integer current_temperature {
+			unit C
+			map { scale 10 }
+		}
+		dp 101 integer target_temp_low {
+			range -400 1400
+			map { scale 10 }
+		}
+		dp 112 string mode {
+			hidden
+		}
+	}
+	entity climate {
+		name "Channel 2"
+		translation thermostat
+		dp 105 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "HOT2" value "heat" }
+				condition { raw "COLD2" value "cool" }
+				condition { raw "ALARM2" value "fan_only" }
+				condition { raw "DIFF2" value "heat_cool" }
+			}
+		}
+		dp 102 integer current_temperature {
+			unit C
+			map { scale 10 }
+		}
+		dp 103 integer target_temp_high {
+			range -400 1400
+			map { scale 10 }
+		}
+		dp 104 integer target_temp_low {
+			range -400 1400
+			map { scale 10 }
+		}
+		dp 111 string mode {
+			hidden
+		}
+	}
+	entity climate {
+		name "Alarm thresholds"
+		category config
+		dp 111 string available {
+			map { raw "ALARM2" value true }
+			map { redirect remote_alarm }
+		}
+		dp 108 boolean remote_alarm {
+			hidden
+		}
+		dp 106 integer target_temp_high {
+			unit C
+			range -400 1400
+			map { scale 10 }
+		}
+		dp 107 integer target_temp_low {
+			range -400 1400
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Remote alarm enable"
+		category config
+		dp 108 boolean switch
+	}
+	entity sensor {
+		name "Channel 1 probe status"
+		class enum
+		dp 109 string sensor {
+			map { raw "NORMAL" value "normal" }
+			map { raw "OPEN" value "open_circuit" }
+			map { raw "SHORT" value "short_circuit" }
+			map { raw "UP" value "above_limit" }
+			map { raw "DOWN" value "below_limit" }
+		}
+	}
+	entity sensor {
+		name "Channel 2 probe status"
+		class enum
+		dp 110 string sensor {
+			map { raw "NORMAL" value "normal" }
+			map { raw "OPEN" value "open_circuit" }
+			map { raw "SHORT" value "short_circuit" }
+			map { raw "UP" value "above_limit" }
+			map { raw "DOWN" value "below_limit" }
+		}
+	}
+	entity sensor {
+		name "Temperature difference"
+		class temperature_delta
+		dp 115 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Channel 1 calibration"
+		class temperature_delta
+		category config
+		dp 113 integer value {
+			unit C
+			range -150 150
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Channel 2 calibration"
+		class temperature_delta
+		category config
+		dp 114 integer value {
+			unit C
+			range -150 150
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Channel 1 real temperature"
+		class temperature
+		dp 116 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Channel 2 real temperature"
+		class temperature
+		dp 117 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

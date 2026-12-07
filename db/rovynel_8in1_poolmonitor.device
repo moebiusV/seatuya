@@ -1,0 +1,102 @@
+# rovynel_8in1_poolmonitor: seatuya-device(5)
+model rovynel_8in1_poolmonitor {
+	name "Pool monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0c0556bdf6153453f75775e1b8d317d9b3d09597a0b12fa67d089f18b7bb6334"
+	entity sensor {
+		name TDS
+		dp 1 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			class measurement
+			map { scale 10 constraint unit
+				condition { raw "f" redirect temp_f }
+			}
+		}
+		dp 113 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 129 integer temp_f {
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class ph
+		dp 10 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		class conductivity
+		dp 11 integer sensor {
+			unit "µS/cm"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name ORP
+		class voltage
+		dp 12 integer sensor {
+			unit mV
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 101 boolean switch
+	}
+	entity sensor {
+		name Salinity
+		dp 105 integer sensor {
+			unit ppt
+			class measurement
+			map { scale 10 }
+		}
+		dp 102 integer percentage {
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Specific gravity"
+		dp 103 integer sensor {
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 104 boolean sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Residual chlorine"
+		dp 106 integer sensor {
+			unit "mg/L"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 107 integer sensor {
+			unit "%"
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 113 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

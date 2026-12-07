@@ -1,0 +1,52 @@
+# af3w_petfeeder: seatuya-device(5)
+model af3w_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ad87ebf1322c7bfbc16b647b6695951bb2101cce3c3aadb1e4a011b99ecc7003"
+	product "0l6zinzwpitdndi8" {
+		manufacturer Balimo
+		model "4L automatic feeder"
+	}
+	entity number {
+		name Servings
+		icon "mdi:chicken-drumstick"
+		dp 101 integer value {
+			unit portions
+			optional
+			range 1 10
+		}
+		dp 104 string schedule {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 102 bitfield sensor {
+			optional
+			map { raw 0 value true constraint feeding_fault
+				condition { raw 0 value false }
+				condition { raw null value false }
+			}
+			map { raw null value true constraint feeding_fault
+				condition { raw 0 value false }
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+		dp 102 bitfield fault_code {
+			optional
+		}
+		dp 103 bitfield feeding_fault {
+			optional
+		}
+	}
+	entity sensor {
+		name "Last feed"
+		category diagnostic
+		dp 105 integer sensor {
+			unit portions
+			class measurement
+		}
+	}
+}

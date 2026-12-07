@@ -1,0 +1,79 @@
+# electriq_ecosilent14hpw_aircon: seatuya-device(5)
+model electriq_ecosilent14hpw_aircon {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ab138510b9fc2aff09899c68688be87fb16d1e3165bde0d3d56b40f87c209f5f"
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw true constraint mode
+				condition { raw "cool" value "cool" }
+				condition { raw "fan" value "fan_only" }
+				condition { raw "heat" value "heat" }
+				condition { raw "smartcool" value "auto" }
+				condition { raw "dry" value "dry" }
+			}
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			range 17 30
+			map { scale 1 constraint temperature_unit
+				condition { raw "f" redirect temperature_f range 62 86 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 1 constraint temperature_unit
+				condition { raw "f" redirect current_temperature_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "f1" value "low" }
+			map { raw "f2" value "diffuse" }
+			map { raw "f3" value "medium" }
+			map { raw "f4" value "high" }
+			map { raw "f5" value "top" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 23 integer current_temperature_f {
+			optional
+			hidden
+		}
+		dp 24 integer temperature_f {
+			optional
+			hidden
+			range 62 86
+		}
+		dp 101 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "vertical" }
+		}
+		dp 102 boolean sleep_mode
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 102 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 22 integer value {
+			unit h
+			range 0 23
+		}
+	}
+}

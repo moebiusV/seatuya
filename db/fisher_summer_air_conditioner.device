@@ -1,0 +1,447 @@
+# fisher_summer_air_conditioner: seatuya-device(5)
+model fisher_summer_air_conditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b0777d7725967b9b63c8bf91af2203da6b97bf7903c6bfe2775ed2e80c52cd5e"
+	product u9jjsaluqe1trtxv {
+		manufacturer Daitsu
+		model DS-9KTP
+	}
+	product fcnlevuwfd1jgkvx {
+		manufacturer Tesla
+		model TT34TP21-1232IAWUV
+	}
+	product "0v9shs7pwdjuwi9e" {
+		manufacturer Kogan
+		model "8.2kW split aircon"
+	}
+	product "2mixrhxp38ehekxx" {
+		manufacturer Kogan
+		model "2.6kW/3.5kW split aircon"
+	}
+	product hrzr8mr0mtgfwwri {
+		manufacturer ComfortStar
+		model "12000 BTU mini split"
+	}
+	product hrzr8mr0mtgfwwri {
+		manufacturer Rotenso
+		model Teta
+	}
+	entity climate {
+		translation-only aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "wet" value "dry" }
+				condition { raw "hot" value "heat" }
+				condition { raw null value "heat_cool" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 160 310
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			optional
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "mute" value "quiet" }
+			map { raw "low" value "low" }
+			map { raw "mid_low" value "medlow" }
+			map { raw "mid" value "medium" }
+			map { raw "mid_high" value "medhigh" }
+			map { raw "high" value "high" }
+			map { raw "strong" value "strong" }
+		}
+		dp 18 integer current_humidity {
+			optional
+		}
+		dp 110 bitfield functions_available
+		dp 123 string options
+		dp 128 string style {
+			optional
+			map { raw "0" value "wall" }
+			map { raw "1" value "floor" }
+		}
+		dp 133 string swing_mode {
+			map { raw "0" value "off" }
+			map { raw "1" value "horizontal" available hswing_available }
+			map { raw "2" value "vertical" }
+			map { raw "3" value "both" available hswing_available }
+		}
+		dp 110 bitfield hswing_available {
+			map { raw 32 value true }
+			map { value false }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 123 hex switch {
+			mask "0008"
+		}
+	}
+	entity switch {
+		name Buzzer
+		category config
+		icon "mdi:volume-high"
+		dp 123 hex switch {
+			mask "0010"
+		}
+	}
+	entity switch {
+		name "Soft wind"
+		category config
+		hidden unavailable
+		icon "mdi:weather-windy"
+		dp 123 hex switch {
+			mask "8000"
+		}
+		dp 110 bitfield available {
+			map { raw 4194304 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name Anti-mildew
+		category config
+		hidden unavailable
+		icon "mdi:water-off-outline"
+		dp 123 hex switch {
+			mask "0002"
+		}
+		dp 110 bitfield available {
+			map { raw 128 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Evaporator drying"
+		category config
+		icon "mdi:water-off-outline"
+		dp 123 hex switch {
+			mask "0100"
+		}
+	}
+	entity switch {
+		name Health
+		category config
+		icon "mdi:heart-outline"
+		dp 123 hex switch {
+			mask "0020"
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 123 hex switch {
+			mask "1000"
+		}
+	}
+	entity switch {
+		name "Eco mode"
+		category config
+		icon "mdi:leaf"
+		dp 123 hex switch {
+			mask "0001"
+		}
+	}
+	entity switch {
+		name "Self cleaning"
+		category config
+		icon "mdi:spray-bottle"
+		dp 123 hex switch {
+			mask "0004"
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 122 bitfield fault2 {
+			optional
+		}
+	}
+	entity sensor {
+		class pm25
+		hidden unavailable
+		dp 101 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+		dp 110 bitfield available {
+			map { raw 1048576 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name Sleep
+		category config
+		icon "mdi:weather-night"
+		dp 105 string option {
+			optional
+			map { raw "off" value "Off" }
+			map { raw "normal" value "Normal" }
+			map { raw "old" value "Elderly" }
+			map { raw "child" value "Child" }
+		}
+		dp 105 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Vertical sweep"
+		category config
+		icon "mdi:arrow-up-down-bold"
+		dp 113 string option {
+			map { raw "0" value "None" default }
+			map { raw "1" value "Upper and lower" }
+			map { raw "2" value "Upper" }
+			map { raw "3" value "Lower" }
+		}
+	}
+	entity select {
+		name "Horizontal sweep"
+		category config
+		hidden unavailable
+		icon "mdi:arrow-left-right-bold"
+		dp 114 string option {
+			map { raw "0" value "Off" default }
+			map { raw "1" value "Left and Right" }
+			map { raw "2" value "Left" }
+			map { raw "3" value "Middle" }
+			map { raw "4" value "Right" }
+			map { raw "5" value "Partial Left" }
+			map { raw "6" value "Partial Right" }
+			map { raw "7" value "Wide Angle" available wide_available }
+		}
+		dp 110 bitfield available {
+			map { raw 32 value true }
+			map { value false }
+		}
+		dp 110 bitfield wide_available {
+			map { raw 8388608 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Energy saving"
+		category config
+		hidden unavailable
+		dp 119 string option {
+			optional
+			map { raw "0" value "None" default }
+			map { raw "1" value "Default Power Saving" }
+			map { raw "2" value "Quota Power Saving" }
+			map { raw "3" value "Fixed Temperature Power Saving" }
+		}
+		dp 110 bitfield available {
+			map { raw 1024 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Generator mode"
+		category config
+		hidden unavailable
+		icon "mdi:generator-stationary"
+		dp 120 string option {
+			map { raw "off" value "None" default }
+			map { raw "L1" value "L1 (30%)" }
+			map { raw "L2" value "L2 (50%)" }
+			map { raw "L3" value "L3 (80%)" }
+		}
+		dp 110 bitfield available {
+			map { raw 4096 value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation air_quality
+		hidden unavailable
+		dp 125 string sensor {
+			optional
+			map { raw "great" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "middle" value "moderate" }
+			map { raw "bad" value "poor" }
+			map { raw "varybad" value "severe" }
+		}
+		dp 110 bitfield available {
+			map { raw 16384 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Set vertical direction"
+		category config
+		hidden unavailable
+		icon "mdi:unfold-more-horizontal"
+		dp 126 string option {
+			map { raw "0" value "Freeze Current Position" default }
+			map { raw "1" value "Top" }
+			map { raw "2" value "Slightly Up" }
+			map { raw "3" value "Middle" }
+			map { raw "4" value "Slightly Down" }
+			map { raw "5" value "Down" }
+		}
+		dp 110 bitfield available {
+			map { raw 16 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Set horizontal direction"
+		category config
+		hidden unavailable
+		icon "mdi:unfold-more-vertical"
+		dp 127 string option {
+			map { raw "0" value "Freeze current position" default }
+			map { raw "1" value "Left" }
+			map { raw "2" value "Slightly left" }
+			map { raw "3" value "Middle" }
+			map { raw "4" value "Slightly right" }
+			map { raw "5" value "Right" }
+			map { raw "6" value "Wide angle left" available wide_available }
+			map { raw "7" value "Wide angle right" available wide_available }
+			map { raw "8" value "Wide angle" available wide_available }
+		}
+		dp 110 bitfield available {
+			map { raw 32 value true }
+			map { value false }
+		}
+		dp 110 bitfield wide_available {
+			map { raw 8388608 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name Power
+		category config
+		dp 129 string option {
+			optional
+			map { raw "1" value "1 kWh" }
+			map { raw "2" value "2 kWh" }
+			map { raw "3" value "3 kWh" }
+			map { raw "4" value "4 kWh" }
+			map { raw "5" value "5 kWh" }
+		}
+		dp 115 integer total_n {
+			optional
+		}
+		dp 116 integer total_p {
+			optional
+		}
+	}
+	entity number {
+		name "Power saving temperature"
+		class temperature
+		category config
+		dp 130 integer value {
+			unit C
+			optional
+			range 26 31
+		}
+	}
+	entity binary_sensor {
+		name "Dirty filter"
+		class problem
+		category diagnostic
+		hidden unavailable
+		icon "mdi:air-filter"
+		dp 131 boolean sensor {
+			optional
+		}
+		dp 110 bitfield available {
+			map { raw 262144 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Hot cold wind"
+		category config
+		hidden unavailable
+		icon "mdi:sun-snowflake"
+		dp 132 boolean option {
+			optional
+			map { raw false value "Off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "Cold wind" }
+				condition { raw "hot" value "Hot wind" }
+			}
+		}
+		dp 4 string mode
+		dp 110 bitfield available {
+			map { raw 8192 value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name "Running time"
+		class duration
+		hidden unavailable
+		dp 135 integer sensor {
+			unit min
+			optional
+			map { scale 0.5 }
+		}
+		dp 110 bitfield available {
+			map { raw 1024 value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Fresh air"
+		category config
+		hidden unavailable
+		icon "mdi:weather-windy"
+		dp 110 bitfield available {
+			map { raw 8 value true }
+			map { value false }
+		}
+		dp 102 string option {
+			optional
+			map { raw "auto" value "Auto" }
+			map { raw "low" value "Low" }
+			map { raw "mid" value "Medium" }
+			map { raw "strong" value "Strong" }
+			map { raw "off" value "Off" }
+		}
+	}
+	entity binary_sensor {
+		name "Fresh air filter"
+		class problem
+		category diagnostic
+		hidden unavailable
+		dp 110 bitfield available {
+			map { raw 8 value true }
+			map { value false }
+		}
+		dp 103 boolean sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Work time"
+		category diagnostic
+		hidden
+		dp 134 string sensor {
+			optional
+		}
+	}
+}

@@ -1,0 +1,161 @@
+# hct626_dual_watertimer: seatuya-device(5)
+model hct626_dual_watertimer {
+	name "Dual water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:10a3887937ed914a97f327e154c5533bd4c2362b1e6a55dca4ba3dbd7a98e577"
+	legacy HCT-626_dual_water_timer
+	product smd9kj1n {
+		model HCT-626
+	}
+	entity valve {
+		name "Valve 1"
+		class water
+		dp 1 boolean valve
+	}
+	entity valve {
+		name "Valve 2"
+		class water
+		dp 2 boolean valve
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 17 integer value {
+			unit min
+			range 60 3600
+			map { scale 60 step 60 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 18 integer value {
+			unit min
+			range 60 3600
+			map { scale 60 step 60 }
+		}
+	}
+	entity sensor {
+		name "Weather delay remaining"
+		class duration
+		category diagnostic
+		icon "mdi:weather-cloudy-clock"
+		dp 42 integer sensor {
+			unit h
+		}
+	}
+	entity switch {
+		name "Smart weather delay"
+		category config
+		icon "mdi:weather-cloudy-clock"
+		dp 43 boolean switch
+	}
+	entity sensor {
+		name Weather
+		class enum
+		category diagnostic
+		dp 44 string sensor {
+			optional
+			map { raw "sunny" value "Sunny" icon "mdi:weather-sunny" }
+			map { raw "cloudy" value "Cloudy" icon "mdi:weather-cloudy" }
+			map { raw "rainy" value "Rainy" icon "mdi:weather-rainy" }
+			map { raw "snowy" value "Snowy" icon "mdi:weather-snowy" }
+			map { raw null value "Unavailable" icon "mdi:weather-sunny-off" }
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		icon "mdi:weather-cloudy-clock"
+		dp 45 string option {
+			map { raw "cancel" value "Off" }
+			map { raw "1" value "1 day" }
+			map { raw "2" value "2 days" }
+			map { raw "3" value "3 days" }
+			map { raw "4" value "4 days" }
+			map { raw "5" value "5 days" }
+			map { raw "6" value "6 days" }
+			map { raw "7" value "7 days" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 47 integer sensor {
+			unit "%"
+			precision 0
+			map { scale 0.05 }
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 53 integer sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Valve 1 last runtime"
+		class duration
+		category diagnostic
+		dp 101 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Valve 2 last runtime"
+		class duration
+		category diagnostic
+		dp 102 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Valve 1 spray time"
+		class duration
+		category diagnostic
+		dp 103 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Valve 2 spray time"
+		class duration
+		category diagnostic
+		dp 104 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Valve 1 state"
+		class enum
+		category diagnostic
+		dp 105 string sensor {
+			map { raw "idle" value "Idle" }
+			map { raw "manual" value "Manual" }
+			map { raw "spray" value "Spray" }
+			map { raw "timing" value "Scheduled" }
+		}
+		dp 38 string schedule {
+			optional
+		}
+	}
+	entity sensor {
+		name "Valve 2 state"
+		class enum
+		category diagnostic
+		dp 106 string sensor {
+			map { raw "idle" value "Idle" }
+			map { raw "manual" value "Manual" }
+			map { raw "spray" value "Spray" }
+			map { raw "timing" value "Scheduled" }
+		}
+		dp 108 string schedule {
+			optional
+		}
+	}
+}

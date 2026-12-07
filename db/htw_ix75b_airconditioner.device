@@ -1,0 +1,148 @@
+# htw_ix75b_airconditioner: seatuya-device(5)
+model htw_ix75b_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e0bb02e67ee8ec69c12ba7913531ef7a688f05f5fb5e23e0592b7de0086b3554"
+	product luacvecdj9biucd1 {
+		manufacturer HTW
+		model IX75B
+	}
+	entity climate {
+		translation-only aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" available heat_model }
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" available heat_model }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 32
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "strong" value "strong" }
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "MediumLow" value "medlow" }
+			map { raw "middle" value "medium" }
+			map { raw "MediumHigh" value "medhigh" }
+			map { raw "high" value "high" }
+			map { raw "mute" value "quiet" }
+		}
+		dp 25 boolean preset_mode {
+			map { raw false value "comfort" }
+			map { raw true value "sleep" }
+		}
+		dp 31 string swing_mode {
+			map { raw "off" value "off" }
+			map { raw "same" value "on" }
+			map { value "off" hidden }
+		}
+		dp 31 string option {
+			map { raw "off" value "off" }
+			map { raw "same" value "on" }
+			map { raw "vane_1" value "Position 1" available swing_positions }
+			map { raw "vane_2" value "Position 2" available swing_positions }
+			map { raw "vane_3" value "Position 3" available swing_positions }
+			map { raw "vane_4" value "Position 4" available swing_positions }
+			map { raw "vane_5" value "Position 5" available swing_positions }
+		}
+		dp 33 boolean swing_horizontal_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 105 boolean heat_model {
+			optional
+			hidden
+			map { raw true value false }
+			map { value true }
+		}
+		dp 106 boolean invertor {
+			optional
+		}
+		dp 107 boolean swing_positions {
+			optional
+			hidden
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 11 boolean switch
+	}
+	entity switch {
+		name "Emergency heat"
+		category config
+		icon "mdi:fire"
+		dp 12 boolean switch
+		dp 105 boolean available {
+			optional
+			hidden
+			map { raw true value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value true constraint indoor_fault_code
+				condition { raw null value false }
+				condition { raw 0 value false }
+			}
+			map { raw null value true constraint indoor_fault_code
+				condition { raw null value false }
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 22 bitfield fault_code {
+			optional
+		}
+		dp 108 integer indoor_fault_code {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 36 boolean switch
+	}
+	entity switch {
+		name "On timer"
+		category config
+		dp 101 boolean switch
+	}
+	entity switch {
+		name "Off timer"
+		category config
+		dp 102 boolean switch
+	}
+	entity time {
+		name "On timer"
+		category config
+		translation timer
+		dp 103 string hms {
+			optional
+		}
+		dp 101 boolean available
+	}
+	entity time {
+		name "Off timer"
+		category config
+		translation timer
+		dp 104 string hms {
+			optional
+		}
+		dp 102 boolean available
+	}
+}

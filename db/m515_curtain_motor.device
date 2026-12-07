@@ -1,0 +1,74 @@
+# m515_curtain_motor: seatuya-device(5)
+model m515_curtain_motor {
+	name "Curtain motor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:254b6b442ccbaeaa8d3ac52d467696f296ba3820ef4c9902d6dc09231718f2c5"
+	product t6ief6k56sapz1ey {
+		model "M515EGWT v2"
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "stop" value "stop" }
+			map { raw "close" value "close" }
+		}
+		dp 2 integer position {
+			range 0 100
+			map { invert }
+		}
+		dp 2 integer current_position {
+			range 0 100
+			map { invert }
+		}
+		dp 7 string work_state {
+			optional
+			map { raw "opening" value "opening" }
+			map { raw "closing" value "closing" }
+		}
+	}
+	entity switch {
+		name Reversed
+		category config
+		icon "mdi:arrow-u-left-bottom"
+		dp 5 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		name "Border setting"
+		category config
+		icon "mdi:border-bottom-variant"
+		dp 16 string option {
+			map { raw "up" value "Top" }
+			map { raw "down" value "Bottom" }
+			map { raw "up_delete" value "Clear top" }
+			map { raw "down_delete" value "Clear bottom" }
+			map { raw "remove_top_bottom" value "Clear all" }
+		}
+	}
+	entity number {
+		name "Best position"
+		category config
+		icon "mdi:roller-shade"
+		dp 19 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+}

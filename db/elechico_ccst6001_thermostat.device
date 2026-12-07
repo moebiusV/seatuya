@@ -1,0 +1,70 @@
+# elechico_ccst6001_thermostat: seatuya-device(5)
+model elechico_ccst6001_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cdef75d9d58f4e52e5476dd6fbeda5914776845e47133b00202132ed872628bd"
+	product "9z20prc4jq1jb4im" {
+		manufacturer Elechico
+		model CCST6001
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "COOL" value "cool" }
+				condition { raw "HEAT" value "heat" available heating_available }
+				condition { raw "FAN" value "fan_only" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 3 string hvac_action {
+			map { raw "stop" value "idle" }
+			map { raw "blowing" value "fan" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 28 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 101 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "programmable" value "program" }
+			map { raw "jieneng" value "eco" }
+		}
+		dp 102 string heating_available {
+			map { raw "cool" value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+	entity text {
+		category config
+		translation schedule
+		icon "mdi:calendar-clock"
+		dp 48 base64 value {
+			optional
+		}
+	}
+}

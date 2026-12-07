@@ -1,0 +1,192 @@
+# imeter_3pn_energymonitor: seatuya-device(5)
+model imeter_3pn_energymonitor {
+	name "Energy monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:de7b77b618d6ec030fe504e1cbf437f443d9ac9f81e0b97a89cb6c5916b96dc4"
+	product dpowo5ivv7thze68 {
+		manufacturer Yagusmart
+		model "iMeter 3PN"
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 17 string alarm_set_1 {
+			optional
+		}
+		dp 18 string alarm_set_2 {
+			optional
+		}
+		dp 19 string breaker_number {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced
+		dp 23 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 32 integer sensor {
+			unit Hz
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name Refresh
+		category config
+		icon "mdi:sync"
+		dp 35 string button {
+			optional
+			map { raw "online" value true }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		deprecated button_refresh
+		dp 35 string sensor {
+			optional
+			map { raw "online" value true }
+			map { raw "offline" value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "A"
+		dp 6 base64 sensor {
+			unit W
+			class measurement
+			optional
+			force
+			mask "0000000000FFFFFF"
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "B"
+		dp 7 base64 sensor {
+			unit W
+			class measurement
+			optional
+			force
+			mask "0000000000FFFFFF"
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit V
+			class measurement
+			optional
+			force
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit A
+			class measurement
+			optional
+			force
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "C"
+		dp 8 base64 sensor {
+			unit W
+			class measurement
+			optional
+			force
+			mask "0000000000FFFFFF"
+		}
+	}
+}

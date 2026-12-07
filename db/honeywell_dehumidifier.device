@@ -1,0 +1,43 @@
+# honeywell_dehumidifier: seatuya-device(5)
+model honeywell_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d11839a6c3979b89dc1762e7490bd916187f9d0bf231bf642d69624bf858ccee"
+	product anAaZAfvsdrdl9Oy {
+		manufacturer Honeywell
+		model "TP series"
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 6 integer humidity {
+			range 15 90
+			map { step 5 }
+		}
+		dp 8 integer mode {
+			map { raw 0 value "eco" }
+			map { raw 2 value "boost" }
+		}
+		dp 18 integer current_humidity
+	}
+	entity binary_sensor {
+		name "Filter cleaning reminder"
+		class problem
+		category diagnostic
+		dp 25 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+		dp 15 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Sensor fault" }
+			map { raw 2 value "Temperature fault" }
+		}
+	}
+}

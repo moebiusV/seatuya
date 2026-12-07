@@ -1,0 +1,55 @@
+# fs_03w_curtain: seatuya-device(5)
+model fs_03w_curtain {
+	name "Curtain module"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d5dde3d095d8ed1cfe9af1dde353ca8063da7548b68b25450fbcc048c21d14fc"
+	product "5rr5k8fzjcogubkt" {
+		model FS-03W
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			unit "%"
+			range 0 100
+			map { step 10 }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 7 boolean switch
+	}
+	entity select {
+		name "Motor direction"
+		category config
+		icon "mdi:sign-direction"
+		dp 8 string option {
+			map { raw "forward" value "Forward" }
+			map { raw "back" value "Back" }
+		}
+	}
+	entity number {
+		name "Travel time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 10 integer value {
+			unit s
+			range 1 60
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 14 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+}

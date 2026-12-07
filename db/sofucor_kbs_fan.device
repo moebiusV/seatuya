@@ -1,0 +1,73 @@
+# sofucor_kbs_fan: seatuya-device(5)
+model sofucor_kbs_fan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:90fdd18abdad154336e8d335730a194bf811573fde3a2818f0b80f0a65db94fa"
+	product "8r39c874v4r9j5yc" {
+		manufacturer Sofucor
+		model KBS-52144
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string work_mode {
+			optional
+		}
+		dp 22 integer brightness {
+			range 1 100
+			map { step 10 }
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { step 500 target-range 3000 5000 }
+		}
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "nature" value "nature" }
+			map { raw "fresh" value "fresh" }
+		}
+		dp 62 integer speed {
+			optional
+			range 1 6
+		}
+		dp 63 string direction {
+			optional
+		}
+	}
+	entity number {
+		name "Fan timer"
+		category config
+		translation timer
+		icon "mdi:fan-clock"
+		dp 64 integer value {
+			unit min
+			optional
+			range 0 540
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		icon "mdi:volume-high"
+		dp 66 boolean switch {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 67 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 67 bitfield fault_code {
+			optional
+		}
+	}
+}

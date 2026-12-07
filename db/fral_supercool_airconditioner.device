@@ -1,0 +1,97 @@
+# fral_supercool_airconditioner: seatuya-device(5)
+model fral_supercool_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f15e56bbc57dea12d9feecb49e9204b1d28d03b99e4db5c752adb6ac890a35ae"
+	product vt8geitareko1itp {
+		manufacturer Fral
+		model "Super Cool"
+		model-id "FSC14.2 DH"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cooling" value "cool" }
+				condition { raw "heating" value "heat" }
+				condition { raw "dehumidifying" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 17 30
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 18 integer current_humidity
+		dp 23 integer temp_current_f
+		dp 24 integer temp_set_f
+		dp 33 boolean swing_mode {
+			map { raw true value "on" }
+			map { raw false value "off" }
+		}
+		dp 101 string humidity {
+			range 25 90
+			map { raw "CO" value 25 }
+			map { raw "30" value 30 }
+			map { raw "35" value 35 }
+			map { raw "40" value 40 }
+			map { raw "45" value 45 }
+			map { raw "50" value 50 }
+			map { raw "55" value 55 }
+			map { raw "60" value 60 }
+			map { raw "65" value 65 }
+			map { raw "70" value 70 }
+			map { raw "75" value 75 }
+			map { raw "80" value 80 }
+			map { raw "85" value 85 }
+			map { raw "90" value 90 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 20 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1hrs" value "1h" }
+			map { raw "2hrs" value "2h" }
+			map { raw "3hrs" value "3h" }
+			map { raw "4hrs" value "4h" }
+			map { raw "5hrs" value "5h" }
+			map { raw "6hrs" value "6h" }
+			map { raw "7hrs" value "7h" }
+			map { raw "8hrs" value "8h" }
+			map { raw "9hrs" value "9h" }
+			map { raw "10hrs" value "10h" }
+			map { raw "11hrs" value "11h" }
+			map { raw "12hrs" value "12h" }
+			map { raw "13hrs" value "13h" }
+			map { raw "14hrs" value "14h" }
+			map { raw "15hrs" value "15h" }
+			map { raw "16hrs" value "16h" }
+			map { raw "17hrs" value "17h" }
+			map { raw "18hrs" value "18h" }
+			map { raw "19hrs" value "19h" }
+			map { raw "20hrs" value "20h" }
+			map { raw "21hrs" value "21h" }
+			map { raw "22hrs" value "22h" }
+			map { raw "23hrs" value "23h" }
+			map { raw "24hrs" value "24h" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 25 boolean switch {
+			optional
+		}
+	}
+}

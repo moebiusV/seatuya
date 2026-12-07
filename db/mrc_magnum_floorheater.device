@@ -1,0 +1,285 @@
+# mrc_magnum_floorheater: seatuya-device(5)
+model mrc_magnum_floorheater {
+	name "Floor heating"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1afa4559fbf3516b2f550d5b76eaacf5f4f2571077756f233bba46d2fa684db3"
+	product fy783e8g0n38ahlt {
+		manufacturer Magnum
+		model "MRC remote control"
+	}
+	entity climate {
+		dp 2 string hvac_mode {
+			optional
+			map { raw "AUTO" value "auto" }
+			map { raw "MANUAL" value "heat" }
+			map { value "heat" hidden }
+		}
+		dp 2 string preset_mode {
+			optional
+			map { raw "AUTO" value "home" }
+			map { raw "MANUAL" value "none" }
+			map { raw "HOLIDAY" value "away" }
+			map { raw "FROST" value "sleep" }
+			map { raw "SLOW" value "Slow start" hidden }
+		}
+		dp 3 string hvac_action {
+			map { raw "warming" value "idle" }
+			map { raw "heating" value "heating" }
+		}
+		dp 16 integer temperature {
+			range 50 400
+			map { scale 10 constraint temperature_unit
+				condition { raw false step 5 }
+				condition { raw true step 10 redirect temp_set_f range 410 1040 }
+			}
+		}
+		dp 17 integer temp_set_f {
+			optional
+			hidden
+			range 410 1040
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 constraint temperature_unit
+				condition { raw true redirect temp_current_f }
+			}
+		}
+		dp 29 integer temp_current_f {
+			optional
+			hidden
+		}
+		dp 107 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity select {
+		name "Standby display"
+		category config
+		icon "mdi:numeric"
+		dp 101 string option {
+			map { raw "time_date_temp" value "Time, date and temperature" }
+			map { raw "time_temp" value "Time and temperature" }
+			map { raw "time_only" value "Time only" }
+		}
+	}
+	entity select {
+		name Precision
+		category config
+		icon "mdi:target"
+		dp 102 string option {
+			optional
+			map { raw "0" value "0.1" }
+			map { raw "1" value "0.5" }
+			map { raw "2" value "1.0" }
+			map { raw null value "Not set" hidden }
+		}
+	}
+	entity number {
+		name "Setback adjustment"
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 103 integer value {
+			optional
+			range 2 8
+		}
+	}
+	entity binary_sensor {
+		name "Room sensor error"
+		class problem
+		category diagnostic
+		dp 104 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Floor sensor error"
+		class problem
+		category diagnostic
+		dp 104 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 104 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { raw 2 value false }
+			map { value true }
+		}
+		dp 104 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 107 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 108 boolean lock
+	}
+	entity number {
+		name "Holiday days"
+		category config
+		icon "mdi:calendar-month"
+		dp 109 integer value {
+			unit d
+			range 0 99
+		}
+	}
+	entity select {
+		name "Weekly schedule"
+		category config
+		icon "mdi:calendar-week"
+		dp 110 string option {
+			map { raw "1" value "2 periods" }
+			map { raw "2" value "4 periods" }
+			map { raw "3" value "6 periods" }
+		}
+		dp 119 string program {
+			optional
+		}
+	}
+	entity select {
+		name "Temperature measurement"
+		category config
+		icon "mdi:thermometer-plus"
+		dp 111 string option {
+			map { raw "0" value "Room" }
+			map { raw "1" value "Floor" }
+			map { raw "2" value "Both" }
+		}
+	}
+	entity number {
+		name "Room temperature calibration"
+		category config
+		icon "mdi:thermometer-lines"
+		dp 112 integer value {
+			range -90 90
+			map { scale 10 constraint unit
+				condition { raw false range -50 50 }
+			}
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity number {
+		name "Floor temperature calibration"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-lines"
+		dp 113 integer value {
+			optional
+			range -90 90
+			map { scale 10 constraint unit
+				condition { raw false range -50 50 }
+			}
+		}
+		dp 107 boolean unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity select {
+		name "Temperature hysteresis"
+		category config
+		icon "mdi:arrow-collapse-horizontal"
+		dp 114 string option {
+			map { constraint unit
+				condition { raw false
+					map { raw "0_5" value "0.5" }
+					map { raw "1" value "1.0" }
+					map { raw "2" value "1.5" }
+					map { raw "3" value "2.0" }
+				}
+				condition { raw true
+					map { raw "0_5" value "1.0" }
+					map { raw "1" value "2.0" }
+					map { raw "2" value "3.0" }
+					map { raw "3" value "4.0" }
+				}
+				condition { raw null
+					map { raw "0_5" value "0.5" }
+					map { raw "1" value "1.0" }
+					map { raw "2" value "1.5" }
+					map { raw "3" value "2.0" }
+				}
+			}
+		}
+		dp 107 boolean unit {
+			hidden
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 115 integer brightness {
+			range 1 10
+		}
+	}
+	entity number {
+		name "Display timeout"
+		category config
+		icon "mdi:television-ambient-light"
+		dp 117 integer value {
+			unit s
+			range 5 60
+			map { step 5 }
+		}
+	}
+	entity sensor {
+		name "Monthly consumption"
+		category diagnostic
+		dp 123 integer sensor {
+			unit "%"
+			mask "00FF"
+		}
+	}
+	entity sensor {
+		name "Yearly consumption"
+		category diagnostic
+		dp 123 integer sensor {
+			unit "%"
+			mask FF00
+		}
+	}
+	entity select {
+		name "Floor covering"
+		category config
+		icon "mdi:floor-plan"
+		dp 124 string option {
+			optional
+			map { raw "wood" value "Wood" }
+			map { raw "other" value "Other" }
+		}
+	}
+	entity select {
+		name "Sensor type"
+		category config
+		icon "mdi:thermometer-probe"
+		dp 125 string option {
+			map { raw "10k" value "10k" }
+			map { raw "12k" value "12k" }
+		}
+	}
+	entity switch {
+		name "Adaptive function"
+		category config
+		icon "mdi:head-snowflake"
+		dp 126 boolean switch
+	}
+	entity switch {
+		name "Open window detect"
+		category config
+		dp 127 boolean switch
+	}
+}

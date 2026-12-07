@@ -1,0 +1,43 @@
+# ge_jasco_ultra_pro_toggle_switch: seatuya-device(5)
+model ge_jasco_ultra_pro_toggle_switch {
+	name "Toggle switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3e6409a80a1b7b01c0d6008a5f4dae7c42620f675a94ec140a3ad53ec62c0acd"
+	product "7kvomtxxfqcrbiqq" {
+		manufacturer Jasco
+		model "UltraPro Toggle Switch"
+	}
+	product nobhkdmuof1zhgle {
+		manufacturer Loratap
+		model QCRR400W-WB2S
+	}
+	entity light {
+		dp 1 boolean switch
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "memory" value "memory" }
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 15 string option {
+			map { raw "none" value "off" }
+			map { raw "pos" value "locator" }
+			map { raw "relay" value "state" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			optional
+			range 0 86400
+		}
+	}
+}

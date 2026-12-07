@@ -1,0 +1,208 @@
+# enbrighten_cafe_stringlights: seatuya-device(5)
+model enbrighten_cafe_stringlights {
+	name "String lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f38bde8d721c93e64f09edfc92c0258e4102c090a30137f60a7bcf0f2f1ed58a"
+	product irp66izb2pbedb4o {
+		manufacturer Enbrighten
+		model "Café"
+		model-id WB-57415
+	}
+	entity light {
+		icon "mdi:led-strip"
+		dp 20 boolean switch
+		dp 28 string control_data {
+			optional
+		}
+		dp 106 string mode {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity select {
+		name "Number of lights"
+		category config
+		icon "mdi:led-strip-variant"
+		dp 107 string option {
+			optional
+			map { raw "12" value "12" }
+			map { raw "18" value "18" }
+			map { raw "24" value "24" }
+		}
+	}
+	entity light {
+		name "LED 1"
+		category config
+		dp 104 hex switch {
+			mask "100000000000000000000000"
+		}
+	}
+	entity light {
+		name "LED 2"
+		category config
+		dp 104 hex switch {
+			mask "010000000000000000000000"
+		}
+	}
+	entity light {
+		name "LED 3"
+		category config
+		dp 104 hex switch {
+			mask "001000000000000000000000"
+		}
+	}
+	entity light {
+		name "LED 4"
+		category config
+		dp 104 hex switch {
+			mask "000100000000000000000000"
+		}
+	}
+	entity light {
+		name "LED 5"
+		category config
+		dp 104 hex switch {
+			mask "000010000000000000000000"
+		}
+	}
+	entity light {
+		name "LED 6"
+		category config
+		dp 104 hex switch {
+			mask "000001000000000000000000"
+		}
+	}
+	entity light {
+		name "LED 7"
+		category config
+		dp 104 hex switch {
+			mask "000000100000000000000000"
+		}
+	}
+	entity light {
+		name "LED 8"
+		category config
+		dp 104 hex switch {
+			mask "000000010000000000000000"
+		}
+	}
+	entity light {
+		name "LED 9"
+		category config
+		dp 104 hex switch {
+			mask "000000001000000000000000"
+		}
+	}
+	entity light {
+		name "LED 10"
+		category config
+		dp 104 hex switch {
+			mask "000000000100000000000000"
+		}
+	}
+	entity light {
+		name "LED 11"
+		category config
+		dp 104 hex switch {
+			mask "000000000010000000000000"
+		}
+	}
+	entity light {
+		name "LED 12"
+		category config
+		dp 104 hex switch {
+			mask "000000000001000000000000"
+		}
+	}
+	entity light {
+		name "LED 13"
+		category config
+		dp 104 hex switch {
+			mask "000000000000100000000000"
+		}
+	}
+	entity light {
+		name "LED 14"
+		category config
+		dp 104 hex switch {
+			mask "000000000000010000000000"
+		}
+	}
+	entity light {
+		name "LED 15"
+		category config
+		dp 104 hex switch {
+			mask "000000000000001000000000"
+		}
+	}
+	entity light {
+		name "LED 16"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000100000000"
+		}
+	}
+	entity light {
+		name "LED 17"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000010000000"
+		}
+	}
+	entity light {
+		name "LED 18"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000001000000"
+		}
+	}
+	entity light {
+		name "LED 19"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000000100000"
+		}
+	}
+	entity light {
+		name "LED 20"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000000010000"
+		}
+	}
+	entity light {
+		name "LED 21"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000000001000"
+		}
+	}
+	entity light {
+		name "LED 22"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000000000100"
+		}
+	}
+	entity light {
+		name "LED 23"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000000000010"
+		}
+	}
+	entity light {
+		name "LED 24"
+		category config
+		dp 104 hex switch {
+			mask "000000000000000000000001"
+		}
+	}
+}

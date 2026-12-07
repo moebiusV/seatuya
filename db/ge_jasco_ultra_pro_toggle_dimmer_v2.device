@@ -1,0 +1,50 @@
+# ge_jasco_ultra_pro_toggle_dimmer_v2: seatuya-device(5)
+model ge_jasco_ultra_pro_toggle_dimmer_v2 {
+	name "Dimmer module"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:623d2419db13fba9fcb6b4edc237e7e92f876f17f052c3f026888f93045484cb"
+	product genhs8iixkqve7sx {
+		manufacturer Jasco
+		model "UltraPro Toggle Dimmer"
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+	}
+	entity select {
+		name "Bulb type"
+		category config
+		dp 4 string option {
+			map { raw "halogen" value "Halogen" }
+			map { raw "incandescent" value "Incandescent" }
+			map { raw "led" value "LED" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 6 integer second {
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "memory" value "memory" }
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 21 string option {
+			map { raw "none" value "off" }
+			map { raw "pos" value "locator" }
+			map { raw "relay" value "state" }
+		}
+	}
+}

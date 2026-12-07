@@ -1,0 +1,56 @@
+# atmosc_aseries_airpurifier: seatuya-device(5)
+model atmosc_aseries_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0a066ef0caf5da6bb6537a1671a7f97ca766059045572d9000ca162879859e35"
+	product acgosool4azuaz5g {
+		manufacturer AtmosC
+		model "A Series"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "1" value 12 }
+			map { raw "2" value 25 }
+			map { raw "3" value 37 }
+			map { raw "4" value 50 }
+			map { raw "5" value 62 }
+			map { raw "6" value 75 }
+			map { raw "7" value 87 }
+			map { raw "8" value 100 }
+		}
+		dp 3 string preset_mode {
+			map { raw "Manual" value "manual" }
+			map { raw "Auto" value "auto" }
+			map { raw "Sleep" value "sleep" }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity sensor {
+		category config
+		translation filter_life
+		dp 17 integer sensor
+	}
+}

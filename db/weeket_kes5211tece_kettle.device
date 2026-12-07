@@ -1,0 +1,111 @@
+# weeket_kes5211tece_kettle: seatuya-device(5)
+model weeket_kes5211tece_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:286cc090db5f3f3ee6d844e9045b553e0476a247f47e2bc5e8298e90e0e97308"
+	product aj27apvmobrnf7m0 {
+		manufacturer Weeket
+		model KES5211TE-CE
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 2 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_cur_f }
+			}
+		}
+		dp 3 integer temp_cur_f
+		dp 6 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 101 string temperature {
+			map { constraint temperature_unit
+				condition { raw "c" step 10 redirect temp_set_c range 70 100 }
+				condition { raw "f" step 18 redirect temp_set_f range 158 212 }
+			}
+		}
+		dp 101 string temp_set_c {
+			range 70 100
+			map { raw "70" value 70 step 10 }
+			map { raw "80" value 80 step 10 }
+			map { raw "90" value 90 step 10 }
+			map { raw "100" value 100 step 10 }
+		}
+		dp 102 string temp_set_f {
+			range 158 212
+			map { raw "158" value 158 step 18 }
+			map { raw "176" value 176 step 18 }
+			map { raw "194" value 194 step 18 }
+			map { raw "212" value 212 step 18 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 6 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 8 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "warm" value "keeping_warm" }
+		}
+	}
+	entity select {
+		name "Heating mode"
+		translation kettle_mode
+		dp 9 string option {
+			optional
+			map { raw "heating_quick" value "quick_heat" }
+			map { raw "boiling_quick" value "quick_boil" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation kettle_mode
+		dp 11 string option {
+			map { raw "diy" value "custom" }
+			map { raw "boiled_water" value "boil" }
+			map { raw "dechlorination" value "dechlorinate" }
+			map { raw "black_tea" value "black_tea" }
+			map { raw "coffee" value "coffee" }
+			map { raw "green_tea" value "green_tea" }
+			map { raw "honey_water" value "honey_water" }
+			map { raw "milk_powder" value "infant_formula" }
+		}
+	}
+	entity switch {
+		name "Keep warm"
+		category config
+		dp 14 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 17 integer sensor {
+			unit min
+			optional
+		}
+	}
+}

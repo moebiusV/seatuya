@@ -1,0 +1,95 @@
+# dunavox_spirit25_winecooler: seatuya-device(5)
+model dunavox_spirit25_winecooler {
+	name "Wine cooler"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c79c4ebc96ea87f26f114aeee4e017c01ad7db254bff2f0b47f976ba6391141c"
+	product c6mozff2a2vgacya {
+		manufacturer Dunavox
+		model "Spirit 25"
+		model-id DVS-25.65
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 4 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 5 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+		dp 10 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "high_temperature" }
+			map { raw 2 value "low_temperature" }
+			map { raw 4 value "door_open" }
+			map { raw 8 value "sensor_fault" }
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 12 string option {
+			map { raw "std" value "Standard" }
+			map { raw "eco" value "Eco" }
+			map { raw "demo" value "Demo" }
+			map { raw "sab" value "Sabbath" }
+		}
+	}
+	entity light {
+		category config
+		dp 103 string brightness {
+			range 128 255
+			map { raw "50" value 128 }
+			map { raw "75" value 192 }
+			map { raw "100" value 255 }
+		}
+		dp 101 string color_temp {
+			map { raw "warm_white" value 2700 }
+			map { raw "white" value 4000 }
+			map { raw "blue" value 6500 }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 102 string option {
+			map { raw "door_control" value "door" }
+			map { raw "24h" value "24h" }
+			map { raw "30min" value "30m" }
+			map { raw "1min" value "1m" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation top_temperature
+		dp 110 integer value {
+			unit C
+			range 5 10
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation bottom_temperature
+		dp 111 integer value {
+			unit C
+			range 10 18
+		}
+	}
+}

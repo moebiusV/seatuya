@@ -1,0 +1,151 @@
+# hysen_hy08acf_thermostat: seatuya-device(5)
+model hysen_hy08acf_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a46d1ae87308ad532de319704fb7aa6c1d9031d6d484d5b916db9c7867f3798b"
+	product xhx9h0duu9b9bobs {
+		manufacturer Hysen
+		model HY08ACF
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint operation
+				condition { raw "heat" value "heat" }
+				condition { raw "cool" value "cool" }
+				condition { raw "ventilate" value "fan_only" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 500
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "Program" value "program" }
+			map { raw "TempProg" value "temp_override" hidden }
+			map { raw "Manual" value "manual" }
+			map { raw "Holiday" value "away" }
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "med" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" constraint operation
+				condition { raw "ventilate" invalid }
+			}
+		}
+		dp 103 integer max_temperature
+		dp 104 integer min_temperature
+		dp 118 string operation {
+			hidden
+		}
+		dp 119 string hvac_action {
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+			map { raw "2" value "cooling" }
+			map { raw "heatvalve" value "heating" }
+			map { raw "coolvalve" value "cooling" }
+			map { raw "closed" value "idle" }
+		}
+		dp 121 integer program {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+		dp 105 string lock_type
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 117 boolean switch
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 102 integer value {
+			unit C
+			range -90 90
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 103 integer value {
+			unit C
+			range 16 50
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 104 integer value {
+			unit C
+			range 5 15
+		}
+	}
+	entity switch {
+		name "Fan eco"
+		category config
+		icon "mdi:fan"
+		dp 106 string switch {
+			map { raw "eco" value true }
+			map { raw "nosaving" value false }
+		}
+	}
+	entity select {
+		name Schedule
+		category config
+		icon "mdi:calendar-clock"
+		dp 107 string option {
+			map { raw "2daysrest" value "Weekdays+Weekend" }
+			map { raw "1daysrest" value "6 days+Sunday" }
+			map { raw "0daysrest" value "Daily" }
+		}
+		dp 108 string workday_config {
+			optional
+		}
+		dp 109 string restday_config {
+			optional
+		}
+	}
+	entity select {
+		name Sensor
+		category config
+		icon "mdi:home-thermometer"
+		dp 120 string option {
+			map { raw "in" value "Internal" }
+			map { raw "out" value "External" }
+		}
+	}
+}

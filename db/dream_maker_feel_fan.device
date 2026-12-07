@@ -1,0 +1,103 @@
+# dream_maker_feel_fan: seatuya-device(5)
+model dream_maker_feel_fan {
+	name "Pedestal fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:770b71fc6f28225c77f58baf3981a2f909605b1a8643f74f9ede69edc02e9c97"
+	product lf3n6whotmyd1d1q {
+		manufacturer "Dream Maker"
+		model "Feel Fan"
+		model-id DM01
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "Straight" value "normal" }
+			map { raw "Natural" value "nature" }
+			map { raw "AI" value "smart" }
+		}
+		dp 3 integer speed {
+			range 0 100
+		}
+		dp 5 boolean oscillate
+	}
+	entity select {
+		name "Oscillation angle"
+		category config
+		icon "mdi:arrow-oscillating"
+		dp 7 string option {
+			map { raw "30" value "30°" }
+			map { raw "60" value "60°" }
+			map { raw "90" value "90°" }
+			map { raw "120" value "120°" }
+			map { raw "140" value "140°" }
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 13 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 15 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 102 integer value {
+			unit min
+			range 0 480
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 103 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity button {
+		name "Rotate left"
+		icon "mdi:arrow-left"
+		dp 104 string button {
+			optional
+			map { raw "LEFT" value true }
+		}
+	}
+	entity button {
+		name "Rotate right"
+		icon "mdi:arrow-right"
+		dp 104 string button {
+			optional
+			map { raw "RIGHT" value true }
+		}
+	}
+}

@@ -1,0 +1,77 @@
+# tesla_fish_feeder: seatuya-device(5)
+model tesla_fish_feeder {
+	name "Fish feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f73a94fd1b1b025f6811c9d2dd7d1345b926f8494a83d6e8151812fa7ac060ee"
+	product vd9dyozjl2jestpz {
+		manufacturer "Tesla Smart"
+		model TSL-PC-059DW
+	}
+	entity switch {
+		icon "mdi:fishbowl"
+		dp 1 boolean switch
+	}
+	entity number {
+		translation manual_feed
+		dp 2 integer value {
+			unit portions
+			optional
+			range 1 5
+		}
+	}
+	entity select {
+		name Feeding
+		category config
+		translation timer
+		dp 3 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "6h" value "6h" }
+			map { raw "diy" value "custom" }
+		}
+	}
+	entity number {
+		name "Auto feed"
+		category config
+		icon "mdi:fish"
+		dp 4 integer value {
+			unit portions
+			optional
+			range 0 3
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 5 base64 value {
+			optional
+		}
+	}
+	entity event {
+		name "Manual feed report"
+		dp 6 integer event {
+			optional
+			map { raw 0 value "error" }
+			map { raw null value null }
+			map { value "fed" }
+		}
+		dp 6 integer portions {
+			optional
+		}
+	}
+	entity event {
+		name "Auto feed report"
+		dp 7 integer event {
+			optional
+			map { raw 0 value "error" }
+			map { raw null value null }
+			map { value "fed" }
+		}
+		dp 7 integer portions {
+			optional
+		}
+	}
+}

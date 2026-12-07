@@ -1,0 +1,70 @@
+# breville_smart_air_viral_protect_plus: seatuya-device(5)
+model breville_smart_air_viral_protect_plus {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:abc5170cc8cc0deea27125b47311c9a69b169a654407d57b013ba81d0e9fc5d2"
+	product emh1sylyfw7n2b50 {
+		manufacturer Breville
+		model "Smart Air Plus"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		icon "mdi:air-purifier"
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "auto" value "smart" }
+			map { raw "manual" value "normal" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 4 string speed {
+			map { raw "low" value 25 }
+			map { raw "mid" value 50 }
+			map { raw "high" value 75 }
+			map { raw "tubo" value 100 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Microbe shield"
+		category config
+		icon "mdi:shield-bug"
+		dp 9 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 16 integer sensor {
+			unit d
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 19 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		translation air_quality
+		dp 21 string sensor
+	}
+}

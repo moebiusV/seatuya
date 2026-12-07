@@ -1,0 +1,54 @@
+# skyfan_fan_light: seatuya-device(5)
+model skyfan_fan_light {
+	name "Fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cfd546b1b8fae44d07d07a0059e31e1caabe852e64a971cf79ab7d3f5d79302a"
+	product pktxz1vynowmavuc {
+		manufacturer Skyfan
+		model DC
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "Normal" value "normal" }
+			map { raw "Nature" value "nature" }
+			map { raw "Sleep" value "sleep" }
+		}
+		dp 3 integer speed {
+			range 1 5
+		}
+		dp 8 string direction
+	}
+	entity light {
+		dp 15 boolean switch
+		dp 16 integer brightness {
+			range 1 5
+		}
+		dp 19 string color_temp {
+			map { raw "Coolwhite" value 6500 }
+			map { raw "Naturalwhite" value 4200 }
+			map { raw "Warmwhite" value 3000 }
+			map { hidden target-range 3000 6500 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+}

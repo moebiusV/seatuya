@@ -1,0 +1,115 @@
+# molypet_f02w_petfeeder: seatuya-device(5)
+model molypet_f02w_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9839739cdd0188175a7662eafbc6cba5a78ac8e932ad1ff4195ad5a83cf32bc5"
+	product qf3dg2jlcvtacxpk {
+		manufacturer MolyPet
+		model F02W
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name "Quick feed"
+		icon "mdi:paw"
+		dp 2 boolean button {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			no-persist
+			range 1 50
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity switch {
+		name "Slow feed"
+		category config
+		icon "mdi:snail"
+		dp 6 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+	}
+	entity sensor {
+		name "Last feed"
+		category diagnostic
+		icon "mdi:history"
+		dp 15 integer sensor {
+			unit portions
+			class measurement
+		}
+	}
+	entity number {
+		name "Slow release interval"
+		class duration
+		category config
+		dp 18 integer value {
+			unit min
+			range 0 10
+		}
+		dp 6 boolean available
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 19 boolean switch
+	}
+	entity switch {
+		name "Voice playback"
+		category config
+		dp 101 boolean switch
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 102 string sensor {
+			unit "%"
+			class measurement
+			map { raw "0" value 0 hidden }
+			map { raw "2" value 20 hidden }
+			map { raw "3" value 30 hidden }
+			map { raw "4" value 40 hidden }
+			map { raw "5" value 50 hidden }
+			map { raw "6" value 60 hidden }
+			map { raw "7" value 70 hidden }
+			map { raw "8" value 80 hidden }
+			map { raw "9" value 90 hidden }
+			map { raw "10" value 100 hidden }
+			map { value null hidden }
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 103 boolean button {
+			optional
+		}
+	}
+}

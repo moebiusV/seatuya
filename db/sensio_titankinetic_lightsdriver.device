@@ -1,0 +1,96 @@
+# sensio_titankinetic_lightsdriver: seatuya-device(5)
+model sensio_titankinetic_lightsdriver {
+	name "Five channel dimmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:38cceee6defd690aa73060c10088c3f649711591105eb4e962338e1e70c9b222"
+	product whg6uhsccujw03km {
+		manufacturer Sensio
+		model "Titan Smart Kinetic Driver"
+	}
+	entity light {
+		name "Channel 1"
+		dp 106 boolean switch
+		dp 101 integer brightness {
+			range 10 1000
+		}
+	}
+	entity light {
+		name "Channel 2"
+		dp 107 boolean switch
+		dp 102 integer brightness {
+			range 10 1000
+		}
+	}
+	entity light {
+		name "Channel 3"
+		dp 108 boolean switch
+		dp 103 integer brightness {
+			range 10 1000
+		}
+	}
+	entity light {
+		name "Channel 4"
+		dp 109 boolean switch
+		dp 104 integer brightness {
+			range 10 1000
+		}
+	}
+	entity light {
+		name "Channel 5"
+		dp 110 boolean switch
+		dp 105 integer brightness {
+			range 10 1000
+		}
+	}
+	entity light {
+		name "All channels"
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "off" }
+			map { raw "scene" value "Scene" }
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 115 string option {
+			optional
+			map { raw "1" value "Scene 1" }
+			map { raw "2" value "Scene 2" }
+			map { raw "3" value "Scene 3" }
+			map { raw "4" value "Scene 4" }
+		}
+	}
+	entity text {
+		name "Scene 1"
+		category config
+		hidden
+		dp 111 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Scene 2"
+		category config
+		hidden
+		dp 112 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Scene 3"
+		category config
+		hidden
+		dp 113 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Scene 4"
+		category config
+		hidden
+		dp 114 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,21 @@
+# homemate_fan_regulator: seatuya-device(5)
+model homemate_fan_regulator {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4d7ac8cb8c2b1818e6f194c8ce74f63b97d4ee86de55aab636643cd2cc799abe"
+	product ewdmma4uccqydpmj {
+		manufacturer HomeMate
+		model "Fan Regulator"
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 integer speed {
+			range 1 5
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+}

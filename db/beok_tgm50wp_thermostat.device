@@ -1,0 +1,160 @@
+# beok_tgm50wp_thermostat: seatuya-device(5)
+model beok_tgm50wp_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8bb2e5ec49aaff30c4083d9d2b6874b13b5b6a54edb3a6fd0c3fa9382d29a654"
+	product daltzmaeoxybutqs {
+		manufacturer "Beok / Avatto"
+		model "SH-TGM50 WP"
+	}
+	product "3vkudynaojqad3al" {
+		manufacturer "Beok / Avatto"
+		model "TGM50-WIFI-WPB-WF / M5-G2"
+	}
+	product ersi7hkhs0u9hanw {
+		manufacturer Beok
+		model "TGM50 WP"
+	}
+	product "22m2ytawuenfen5b" {
+		manufacturer Beok
+		model TOL47-WIFI-WPB
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw true constraint preset_mode
+				condition { raw "auto" value "auto" }
+				condition { raw "temporary" value "auto" hidden }
+				condition { raw "home" value "heat" }
+				condition { raw "leave" value "heat" hidden }
+			}
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 950
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string preset_mode {
+			map { raw "leave" value "away" }
+			map { raw "home" value "manual" }
+			map { raw "auto" value "program" }
+			map { raw "temporary" value "temp_override" }
+		}
+		dp 5 string hvac_action {
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+		}
+		dp 15 integer max_temperature
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 9 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 101 integer value {
+			unit C
+			range 5 95
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 15 integer value {
+			unit C
+			range 15 95
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 19 integer value {
+			unit C
+			range -90 90
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "External temperature limit"
+		class temperature
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 102 integer value {
+			unit C
+			range 35 60
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 103 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 104 boolean button
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 106 string brightness {
+			map { raw "0" value 0 }
+			map { raw "1" value 100 }
+			map { raw "2" value 180 }
+			map { raw "3" value 255 }
+		}
+	}
+	entity number {
+		name "Away mode temperature"
+		class temperature
+		category config
+		icon "mdi:island"
+		dp 107 integer value {
+			unit C
+			range 0 30
+		}
+	}
+	entity switch {
+		name "Invert output"
+		category config
+		icon "mdi:swap-horizontal"
+		dp 108 boolean switch
+	}
+	entity select {
+		name "Sensor selection"
+		category config
+		icon "mdi:home-thermometer"
+		dp 110 string option {
+			optional
+			map { raw "1" value "Internal" }
+			map { raw "2" value "External" }
+			map { raw "3" value "Both" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 109 boolean switch
+	}
+}

@@ -1,0 +1,98 @@
+# weeket_kettle: seatuya-device(5)
+model weeket_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7dc25761208ce61674fb3e1e31a1d2c1b1d935f5701e13b14b260f99ae0271a4"
+	product "01rtpfyd3amxdsps" {
+		manufacturer Weekett
+		model KE4071TF
+	}
+	product n9c9gxaavafz3fii {
+		manufacturer Weekett
+		model KR4071TB
+	}
+	entity water_heater {
+		translation kettle
+		dp 2 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 3 integer temp_current_f {
+			hidden
+		}
+		dp 8 integer temperature {
+			range 40 100
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 104 212 }
+			}
+		}
+		dp 9 integer temp_set_f {
+			hidden
+			range 104 212
+		}
+		dp 12 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+	}
+	entity select {
+		translation kettle_mode
+		dp 16 string option {
+			optional
+			map { raw "setting_quick" value "quick_heat" }
+			map { raw "boiling_quick" value "quick_boil" }
+			map { raw "temp_setting" value "heat" }
+			map { raw "temp_boiling" value "boil" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 12 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name "Keep warm"
+		category config
+		icon "mdi:heat-wave"
+		dp 13 boolean switch
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 15 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "warm" value "keeping_warm" }
+			map { raw "heating_temp" value "no_water" }
+			map { raw "boiling_temp" value "boiling" }
+			map { raw "reserve_1" value "reserved_1" }
+			map { raw "reserve_2" value "reserved_2" }
+			map { raw "reserve_3" value "reserved_3" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity switch {
+		name "Bottle warming"
+		category config
+		icon "mdi:baby-bottle"
+		dp 101 boolean switch
+	}
+}

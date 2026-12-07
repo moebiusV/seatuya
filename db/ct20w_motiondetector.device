@@ -1,0 +1,55 @@
+# ct20w_motiondetector: seatuya-device(5)
+model ct20w_motiondetector {
+	name "Motion detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3dd6e047da3e2c62ee20148cfdb01326bffadf356f00f9e30b1053ca1eef8f58"
+	legacy CT20W_pir_motion_detector
+	product ejptirvg36uwwdwu {
+		model CT20W
+	}
+	entity alarm_control_panel {
+		dp 110 string alarm_state {
+			map { raw "disarm" value "disarmed" }
+			map { raw "away" value "armed_away" }
+			map { raw "stay" value "armed_home" }
+		}
+	}
+	entity binary_sensor {
+		class motion
+		dp 6 string sensor {
+			map { raw "none" value false }
+			map { raw "pir" value true }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 2 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class plug
+		dp 102 boolean sensor
+	}
+	entity number {
+		name "Alarm duration"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 106 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity select {
+		name "Alert option"
+		category config
+		icon "mdi:settings"
+		dp 107 string option {
+			map { raw "OnlySound_mode" value "Sound only" }
+			map { raw "OnlyLight_mode" value "Light only" }
+			map { raw "SoundLight_mode" value "Sound and light" }
+			map { raw "Mute_mode" value "Mute" }
+		}
+	}
+}

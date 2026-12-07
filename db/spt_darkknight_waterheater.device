@@ -1,0 +1,39 @@
+# spt_darkknight_waterheater: seatuya-device(5)
+model spt_darkknight_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bcedd076774ed5bb251109db136a1d6ba4b4aaf4dd4cffffe7a4c6ae301c1307"
+	product gbna0cgw5i7lhjup {
+		manufacturer SPT
+		model "Dark Knight WH315A-RE"
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "WATER" value "heat_pump" }
+				condition { raw "COOL" value "high_demand" }
+				condition { raw "eh" value "electric" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 38 75
+		}
+		dp 3 integer current_temperature {
+			unit C
+		}
+		dp 4 string mode {
+			hidden
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+}

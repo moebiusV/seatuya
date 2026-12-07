@@ -1,0 +1,140 @@
+# oneisall_pfd002pro_petfeeder: seatuya-device(5)
+model oneisall_pfd002pro_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:be050bce148cce1a5c6119f28ac25d64f698bc53bf8942848363187b17a2c153"
+	product ebdq15yidek4phti {
+		manufacturer Oneisall
+		model "PF-002 Pro IR"
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name "Quick feed"
+		dp 2 boolean button {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 60
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 10 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		dp 11 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		name Cover
+		class opening
+		category diagnostic
+		dp 12 string sensor {
+			map { raw "on" value false }
+			map { raw "off" value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 4 value false }
+			map { raw 64 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+		dp 13 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "jammed" }
+			map { raw 2 value "food_low" }
+			map { raw 4 value "food_empty" }
+			map { raw 8 value "desiccant_low" }
+			map { raw 16 value "battery_low" }
+			map { raw 32 value "stuck" }
+			map { raw 64 value "battery_powered" }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 13 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 64 value false }
+			map { value true }
+		}
+	}
+	entity event {
+		name Feed
+		dp 14 integer event {
+			map { raw 0 value null }
+			map { value "fed" }
+		}
+		dp 14 integer amount
+	}
+	entity light {
+		dp 17 boolean switch
+	}
+	entity switch {
+		name "Slow feed"
+		category config
+		dp 23 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 24 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Weight calibration"
+		category config
+		icon "mdi:scale-balance"
+		dp 26 boolean switch
+	}
+	entity select {
+		name "Power mode"
+		category config
+		icon "mdi:signal"
+		dp 101 string option {
+			map { raw "strong_power" value "Full power" }
+			map { raw "battery_power" value "Battery saver" }
+		}
+	}
+}

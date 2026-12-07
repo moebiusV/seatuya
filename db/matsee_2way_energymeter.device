@@ -1,0 +1,243 @@
+# matsee_2way_energymeter: seatuya-device(5)
+model matsee_2way_energymeter {
+	name "Bidirectional dual energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:43c875556a64f275e4af9a5bc7a681e89437fec6624d5defc99d265d6f730ae7"
+	legacy dcenta_dual_meter
+	product z95s7p3z54xbsjnl {
+		manufacturer MatSeePlus
+	}
+	product bbcg1hrkrj5rifsd {
+		manufacturer MatSeePlus
+	}
+	product "81yrt3lo" {
+		manufacturer KKMoon
+		model PJ-1203A
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { raw null redirect alternate }
+			map { scale 100 }
+		}
+		dp 130 integer alternate {
+			optional
+			hidden
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { raw null redirect alternate }
+			map { scale 100 }
+		}
+		dp 131 integer alternate {
+			optional
+			hidden
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 101 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 constraint direction
+				condition { raw "REVERSE" scale -10 }
+			}
+		}
+		dp 102 string direction {
+			optional
+		}
+		dp 118 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 105 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 constraint direction
+				condition { raw "REVERSE" scale -10 }
+			}
+		}
+		dp 104 string direction {
+			optional
+		}
+		dp 124 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "A"
+		dp 106 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 119 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "A"
+		dp 107 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 127 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "B"
+		dp 108 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 125 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced_x
+		placeholder x "B"
+		dp 109 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 128 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		category diagnostic
+		dp 110 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 111 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+		dp 122 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 112 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 116 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 113 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 constraint direction
+				condition { raw "REVERSE" scale -1000 }
+			}
+		}
+		dp 102 string direction {
+			optional
+		}
+		dp 117 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 114 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 constraint direction
+				condition { raw "REVERSE" scale -1000 }
+			}
+		}
+		dp 104 string direction {
+			optional
+		}
+		dp 123 integer calibration {
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Total power"
+		class power
+		category diagnostic
+		dp 115 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		category diagnostic
+		dp 121 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		name "Reporting rate"
+		class duration
+		category config
+		icon "mdi:timer-refresh"
+		dp 129 integer value {
+			unit s
+			range 3 60
+		}
+	}
+}

@@ -1,0 +1,177 @@
+# smart_siren_alarm: seatuya-device(5)
+model smart_siren_alarm {
+	name "Smart alarm siren"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7274ca4f58e3ce3c5cb6a20837ce2ab8109f0ea69c93b32883acb253e0c1a178"
+	product rtbaqdh2io1pmn19
+	entity alarm_control_panel {
+		name Status
+		icon "mdi:shield-off-outline"
+		dp 116 string alarm_state {
+			force
+			map { raw "Disarm_" value "disarmed" icon "mdi:shield-off-outline" }
+			map { raw "Arm_" value "armed_away" icon "mdi:shield-lock-outline" }
+			map { raw "HomeArm_" value "armed_home" icon "mdi:shield-home-outline" }
+			map { raw "SOS" value "triggered" icon "mdi:lifebuoy" }
+		}
+	}
+	entity number {
+		name "Alarm time"
+		class duration
+		category config
+		mode box
+		icon "mdi:timer"
+		dp 105 integer value {
+			unit s
+			force
+			range 5 180
+		}
+	}
+	entity switch {
+		name Light
+		category config
+		icon "mdi:alarm-light"
+		dp 106 boolean switch {
+			force
+		}
+	}
+	entity binary_sensor {
+		name "Learning mode"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 111 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Remote control"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 112 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Alarm display push"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 114 string sensor {
+			optional
+			map { raw "ACA=" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Tamper alarm"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 117 string sensor {
+			optional
+			map { raw "1" value true }
+			map { raw "0" value false }
+		}
+	}
+	entity binary_sensor {
+		name "Power down alarm"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 118 string sensor {
+			optional
+			map { raw "1" value true }
+			map { raw "0" value false }
+		}
+	}
+	entity binary_sensor {
+		name "Delete user data"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 119 boolean sensor {
+			optional
+		}
+	}
+	entity select {
+		name "Alarm volume"
+		category config
+		icon "mdi:account-voice"
+		dp 120 string option {
+			force
+			map { raw "1" value "low" }
+			map { raw "2" value "middle" }
+			map { raw "3" value "high" }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 121 boolean switch {
+			force
+		}
+	}
+	entity binary_sensor {
+		name "Alarm message push"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 122 string sensor {
+			optional
+			map { raw "ACA=" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Arming message push"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 123 string sensor {
+			optional
+			map { raw "ACA=" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Arming at home message push"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 124 string sensor {
+			optional
+			map { raw "ACA=" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Disarm message push"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 125 string sensor {
+			optional
+			map { raw "ACA=" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Accesories low power push"
+		category diagnostic
+		icon "mdi:crosshairs-question"
+		dp 126 string sensor {
+			optional
+			map { raw "ACA=" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:alarm-light-outline"
+		dp 127 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		class doorbell
+		category diagnostic
+		dp 128 string event {
+			optional
+			map { raw "ACA=" value "ring" }
+			map { value null }
+		}
+	}
+}

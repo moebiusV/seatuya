@@ -1,0 +1,97 @@
+# hx002z_presencesensor: seatuya-device(5)
+model hx002z_presencesensor {
+	name "Presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0fa0c4a4378d49481d87301143b3c76b93d18989ee1445c8bd40c779bd0156ee"
+	product kk4rwfwo2qvwq69u {
+		model HX-002-Z
+	}
+	entity binary_sensor {
+		class occupancy
+		category diagnostic
+		dp 1 string sensor {
+			map { raw "presence" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name Sensitivity
+		category config
+		dp 2 integer value {
+			range 0 9
+		}
+	}
+	entity number {
+		name "Near detection"
+		class distance
+		category config
+		dp 3 integer value {
+			unit m
+			range 0 1000
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Far detection"
+		class distance
+		category config
+		dp 4 integer value {
+			unit m
+			range 0 1000
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		icon "mdi:check-circle-outline"
+		dp 5 boolean button
+	}
+	entity sensor {
+		class illuminance
+		category diagnostic
+		dp 101 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		dp 102 integer value {
+			unit s
+			range 0 65
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		dp 103 integer value {
+			unit s
+			range 0 15000
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 104 string option {
+			map { raw "living_room" value "Living room" }
+			map { raw "bathroom" value "Bathroom" }
+			map { raw "bedroom" value "Bedroom" }
+			map { raw "sleep_detection" value "Sleep detection" }
+		}
+	}
+	entity sensor {
+		class distance
+		category diagnostic
+		dp 105 integer sensor {
+			unit m
+			class measurement
+			map { scale 100 }
+		}
+	}
+}

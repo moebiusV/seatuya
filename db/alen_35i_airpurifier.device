@@ -1,0 +1,248 @@
+# alen_35i_airpurifier: seatuya-device(5)
+model alen_35i_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8af396d98a0f0c1f411ee14117c37cc5fe1e5de8485071f5d5c62a1118c6c22f"
+	product bd4ztozj4aied1ps {
+		manufacturer Alen
+		model "BreatheSmart 35i"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 104 string speed {
+			map { raw "1" value 25 available four_speed }
+			map { raw "2" value 50 available four_speed }
+			map { raw "3" value 75 available four_speed }
+			map { raw "4" value 100 available four_speed }
+			map { raw "1" value 20 available fiev_speed }
+			map { raw "2" value 40 available fiev_speed }
+			map { raw "3" value 60 available five_speed }
+			map { raw "4" value 80 available five_speed }
+			map { raw "5" value 100 available five_speed }
+		}
+		dp 3 string preset_mode {
+			optional
+			map { raw "On" value "auto" }
+			map { raw "Off" value "manual" }
+		}
+		dp 6 boolean five_speed {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 6 boolean four_speed {
+			optional
+			map { raw null value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm1
+		dp 101 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class pm4
+		dp 102 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 103 integer sensor {
+			unit ugm3
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 12 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 13 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity sensor {
+		name EtOH
+		dp 113 integer sensor {
+			unit ppm
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 116 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 117 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 105 string brightness {
+			optional
+			map { raw "Auto" value 0 }
+			map { raw "Low" value 128 }
+			map { raw "High" value 255 }
+		}
+		dp 114 string named_color {
+			optional
+			map { raw "COLOR_BLUE" value "blue" }
+			map { raw "COLOR_GREEN" value "lime" }
+			map { raw "COLOR_ORANGE" value "orange" }
+			map { raw "COLOR_RED" value "red" }
+			map { raw "COLOR_PURPLE" value "magenta" }
+		}
+	}
+	entity sensor {
+		name Filter
+		class enum
+		category diagnostic
+		dp 106 string sensor {
+			optional
+			map { raw "Unknown" value "Unknown" }
+			map { raw "PURE" value "Pure" }
+			map { raw "FRESH" value "Fresh" }
+			map { raw "ODOR" value "Odour" }
+		}
+	}
+	entity sensor {
+		class signal_strength
+		category diagnostic
+		dp 107 integer sensor {
+			unit dB
+			class measurement
+			optional
+		}
+	}
+	entity text {
+		name "Serial TX"
+		category config
+		hidden
+		icon "mdi:serial-port"
+		dp 109 string value {
+			optional
+		}
+	}
+	entity number {
+		name Sensitivity
+		category config
+		icon "mdi:"
+		dp 110 integer value {
+			optional
+			range 1 6
+		}
+	}
+	entity sensor {
+		name "Serial RX"
+		category diagnostic
+		hidden
+		dp 111 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 115 integer sensor {
+			unit rpm
+			class measurement
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 118 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "AirID data"
+		category diagnostic
+		hidden
+		dp 119 base64 sensor {
+			optional
+		}
+		dp 121 base64 matrix {
+			optional
+		}
+		dp 122 string spmatrix {
+			optional
+		}
+		dp 123 string mpmatrix {
+			optional
+		}
+	}
+	entity number {
+		name AirID
+		category config
+		hidden
+		dp 120 integer value {
+			optional
+			range 0 999
+		}
+	}
+	entity switch {
+		name "Air quality monitoring"
+		category config
+		dp 124 string switch {
+			optional
+			map { raw "Off" value false }
+			map { raw "On" value true }
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		hidden unavailable
+		dp 6 boolean switch {
+			optional
+		}
+		dp 6 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,94 @@
+# zencar_ev_charger: seatuya-device(5)
+model zencar_ev_charger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:301ae0a87e75be2cce4b3f2ec928f57fd4fee54ad279f75a6f327eb8c2a905db"
+	product c1twbctmrehgni7a {
+		manufacturer Zencar
+		model "Wpro 32A 3P"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 3 string sensor {
+			map { raw "charger_free" value "available" }
+			map { raw "charger_insert" value "plugged_in" }
+			map { raw "charger_free_fault" value "fault_unplugged" }
+			map { raw "charger_charging" value "charging" }
+			map { raw "charger_stop_wait" value "waiting" }
+			map { raw "charger_fault" value "fault" }
+		}
+		dp 23 string system_version {
+			optional
+		}
+		dp 101 string serial_number {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "Set current"
+		class current
+		category config
+		icon "mdi:ev-plug-type2"
+		dp 4 integer value {
+			unit A
+			range 6 32
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 9 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity select {
+		translation charging_mode
+		icon "mdi:ev-station"
+		dp 14 string option {
+			optional
+			map { raw "charge_now" value "immediate" }
+			map { raw "charge_pct" value "charge_to_percent" }
+			map { raw "charge_energy" value "fixed_charge" }
+			map { raw "charge_schedule" value "scheduled_charge" }
+		}
+	}
+	entity switch {
+		icon "mdi:ev-station"
+		dp 18 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Last charge"
+		class energy_storage
+		dp 25 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+}

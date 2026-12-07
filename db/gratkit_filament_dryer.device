@@ -1,0 +1,152 @@
+# gratkit_filament_dryer: seatuya-device(5)
+model gratkit_filament_dryer {
+	name "Filament dryer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ff28f62d39168f4641a225740ac8f4640852f2e36d879172d7d909c4353d3fa8"
+	product mxct11k2jqpak13a {
+		manufacturer GratKit
+		model "Firefly Smart Dryer Box"
+	}
+	entity switch {
+		icon "mdi:heat-pump"
+		dp 1 boolean switch
+	}
+	entity number {
+		name "Drying temperature"
+		category config
+		mode box
+		icon "mdi:thermometer-lines"
+		dp 20 integer value {
+			unit C
+			range 40 70
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 101 integer sensor {
+			unit min
+		}
+	}
+	entity number {
+		name "Drying time"
+		category config
+		icon "mdi:fan-clock"
+		dp 101 integer value {
+			unit min
+			range 0 1440
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity light {
+		icon "mdi:led-strip-variant"
+		dp 103 string switch {
+			map { raw "0" value false }
+			map { raw "4" value true }
+			map { value true hidden }
+		}
+		dp 103 string named_color {
+			map { raw "0" value "black" }
+			map { raw "1" value "red" }
+			map { raw "2" value "green" }
+			map { raw "3" value "blue" }
+			map { raw "4" value "white" }
+			map { raw "5" value "yellow" }
+			map { raw "6" value "cyan" }
+			map { raw "7" value "purple" }
+			map { raw "8" value "orange" }
+			map { raw "9" value "pink" }
+			map { raw "10" value "grey" }
+			map { value "grey" hidden }
+		}
+		dp 103 string effect {
+			map { raw "4" value "off" }
+			map { raw "10" value "Rainbow fade" }
+			map { raw "11" value "Rainbow blink" }
+			map { raw "12" value "Rainbow smooth" }
+			map { value "off" hidden }
+		}
+	}
+	entity sensor {
+		name "Heating plate temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:heating-coil"
+		dp 104 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		name "Filament type"
+		category config
+		icon "mdi:movie-roll"
+		dp 105 string option {
+			map { raw "PLA" value "PLA" }
+			map { raw "PLA_J" value "PLA+" }
+			map { raw "PETG" value "PETG" }
+			map { raw "ABS" value "ABS" }
+			map { raw "Nylon" value "Nylon" }
+			map { raw "PC" value "PC" }
+			map { raw "HIPS" value "HIPS" }
+			map { raw "TPU" value "TPU" }
+			map { raw "DIY1" value "DIY1" }
+			map { raw "DIY2" value "DIY2" }
+		}
+	}
+	entity sensor {
+		name Error
+		class enum
+		category diagnostic
+		icon "mdi:alert-circle-outline"
+		dp 106 string sensor {
+			map { raw "0" value "Normal" }
+			map { raw "1" value "Dryer box tilted" }
+			map { raw "2" value "Heat plate overheated" }
+			map { raw "3" value "Dryer box overheated" }
+			map { raw "4" value "Fan RPM too low" }
+			map { raw "5" value "5" }
+			map { raw "6" value "6" }
+			map { raw "7" value "7" }
+			map { raw "8" value "8" }
+			map { raw "9" value "9" }
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		icon "mdi:fan"
+		dp 107 integer sensor {
+			unit rpm
+		}
+	}
+	entity binary_sensor {
+		name USB
+		category diagnostic
+		icon "mdi:usb-port"
+		dp 108 boolean sensor
+	}
+	entity switch {
+		name Speaker
+		category config
+		icon "mdi:volume-high"
+		dp 109 boolean switch
+	}
+	entity light {
+		translation display
+		dp 110 boolean switch
+	}
+}

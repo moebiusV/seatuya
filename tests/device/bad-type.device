@@ -1,0 +1,6 @@
+# want: unknown dp type bogus
+model m {
+	entity e {
+		dp 1 bogus x
+	}
+}

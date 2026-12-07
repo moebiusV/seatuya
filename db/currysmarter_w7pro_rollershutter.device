@@ -1,0 +1,111 @@
+# currysmarter_w7pro_rollershutter: seatuya-device(5)
+model currysmarter_w7pro_rollershutter {
+	name "Roller shutter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1b0a2904f0ba467ba2b74b9c24364c22dd94c27aa3fad178ac6091ca01b29ad1"
+	product mxeyhho2cvjgqake {
+		manufacturer "Curry Smarter"
+		model W7Pro
+	}
+	entity cover {
+		class shutter
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "stop" value "stop" }
+			map { raw "close" value "close" }
+		}
+		dp 2 integer position {
+			unit "%"
+			range 0 100
+			map { invert }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 15 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 101 integer sensor {
+			unit lx
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Rain detected"
+		class moisture
+		dp 131 boolean sensor
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 105 boolean switch
+	}
+	entity switch {
+		name "Light sensor automation"
+		category config
+		icon "mdi:weather-sunny"
+		dp 132 boolean switch
+	}
+	entity switch {
+		name "Rain sensor automation"
+		category config
+		icon "mdi:weather-rainy"
+		dp 133 boolean switch
+	}
+	entity switch {
+		name "Rain notification"
+		category config
+		icon "mdi:bell-ring"
+		dp 104 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 128 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 103 string brightness {
+			map { raw "max_light" value 255 }
+			map { raw "micro_light" value 128 }
+			map { raw "close" value 0 }
+		}
+	}
+	entity select {
+		name Calibration
+		category config
+		icon "mdi:tune"
+		dp 3 string option {
+			map { raw "start" value "Start" }
+			map { raw "end" value "Done" }
+			map { raw "pause" value "Cancel" }
+		}
+	}
+	entity select {
+		name "Light sensor pairing"
+		category config
+		icon "mdi:link-variant"
+		dp 127 string option {
+			map { raw "start" value "Start" }
+			map { raw "end" value "Done" }
+			map { raw "pause" value "Cancel" }
+		}
+	}
+	entity button {
+		name "Reset calibration"
+		category config
+		icon "mdi:delete-sweep"
+		dp 102 boolean button
+	}
+	entity button {
+		name "Sync calibration data"
+		category config
+		icon "mdi:sync"
+		dp 129 boolean button
+	}
+}

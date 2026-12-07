@@ -1,0 +1,95 @@
+# sh07_sprinkler_controller: seatuya-device(5)
+model sh07_sprinkler_controller {
+	name "Sprinkler controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9052cc3303b4740753c609bff294e50c287e74d7cc6b4b45784a183765dead19"
+	product e8fwsklivj87msao {
+		model SH07-8
+	}
+	product mxh2sjigimo463mg {
+		manufacturer Aquarobo
+		model SH07S-TY
+	}
+	product figmzixtki7bourh {
+		manufacturer Leictory
+		model LK06
+	}
+	product krvsermlavj3lypv
+	entity valve {
+		name "Valve 1"
+		class water
+		dp 101 boolean valve
+	}
+	entity valve {
+		name "Valve 2"
+		class water
+		dp 102 boolean valve
+	}
+	entity valve {
+		name "Valve 3"
+		class water
+		dp 103 boolean valve
+	}
+	entity valve {
+		name "Valve 4"
+		class water
+		dp 104 boolean valve
+	}
+	entity valve {
+		name "Valve 5"
+		class water
+		dp 105 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		name "Valve 6"
+		class water
+		dp 106 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		name "Valve 7"
+		class water
+		dp 110 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		name "Valve 8"
+		class water
+		dp 111 boolean valve {
+			optional
+		}
+	}
+	entity sensor {
+		name Weather
+		class enum
+		category diagnostic
+		dp 108 string sensor {
+			optional
+			map { raw "sunny" value "sunny" icon "mdi:weather-sunny" }
+			map { raw "cloudy" value "cloudy" icon "mdi:weather-cloudy" }
+			map { raw "rainy" value "rainy" icon "mdi:weather-rainy" }
+			map { raw "snowy" value "snowy" icon "mdi:weather-snowy" }
+			map { raw null value "unavailable" icon "mdi:weather-sunny-off" }
+		}
+	}
+	entity valve {
+		name "All valves"
+		class water
+		dp 109 boolean valve {
+			optional
+		}
+	}
+	entity text {
+		name Schedules
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 107 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,83 @@
+# starlight_efstar30_fireplace: seatuya-device(5)
+model starlight_efstar30_fireplace {
+	name "Electric fireplace"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6480831454068db11922bfa825c5d08a2deb035097969985b954e7f6f9b347f0"
+	product "4ty7wjbgbhocymxo" {
+		manufacturer Starlight
+		model EF-STAR30
+	}
+	entity climate {
+		translation fireplace
+		dp 2 integer temperature {
+			range 16 31
+		}
+		dp 3 integer current_temperature
+		dp 107 boolean hvac_mode {
+			map { raw true value "off" }
+			map { raw false constraint power
+				condition { raw true value "heat" }
+				condition { raw false value "off" hidden }
+			}
+		}
+		dp 1 boolean power {
+			hidden
+		}
+		dp 5 string preset_mode {
+			map { raw "H0" value "flame_only" }
+			map { raw "H1" value "low" }
+			map { raw "H2" value "high" }
+		}
+	}
+	entity light {
+		translation flame
+		dp 1 boolean switch
+		dp 101 string effect {
+			map { raw "1" value "Orange + Blue" }
+			map { raw "2" value "Orange" }
+			map { raw "3" value "Blue" }
+		}
+		dp 102 string brightness {
+			map { raw "F1" value 51 }
+			map { raw "F2" value 102 }
+			map { raw "F3" value 153 }
+			map { raw "F4" value 204 }
+			map { raw "F5" value 255 }
+		}
+	}
+	entity select {
+		name "Flame speed"
+		category config
+		icon "mdi:speedometer"
+		dp 105 string option {
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 106 string value {
+			unit "%"
+			range 0 100
+			map { raw "0" value 0 }
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "0H" value "cancel" }
+			map { raw "30" value "30m" }
+			map { raw "1H" value "1h" }
+			map { raw "2H" value "2h" }
+			map { raw "3H" value "3h" }
+			map { raw "4H" value "4h" }
+			map { raw "5H" value "5h" }
+		}
+	}
+}

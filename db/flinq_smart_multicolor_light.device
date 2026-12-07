@@ -1,0 +1,65 @@
+# flinq_smart_multicolor_light: seatuya-device(5)
+model flinq_smart_multicolor_light {
+	name "String light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3d75c12b5c9acfda928b29c97174daced45d6f0e6cdd1870df2ae25da1b32a3d"
+	product kerlphr7ehml1kgl {
+		manufacturer "FlinQ Smart"
+		model "Multicolor Light"
+	}
+	entity light {
+		icon "mdi:string-lights"
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+	}
+	entity text {
+		name "Music data"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Direct control"
+		category config
+		hidden
+		icon "mdi:tune-vertical"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 52 string option {
+			optional
+			map { raw "AB4JZAAB" value "Combination" }
+			map { raw "AAEBZGQB" value "C1 Steady On" }
+			map { raw "AAIBZAAB" value "C2 Steady On" }
+			map { raw "AAsBZAAB" value "Breathing" }
+			map { raw "AAoBZAAB" value "Slo-Glo" }
+			map { raw "ABABZGQB" value "C1 Slo Glo" }
+			map { raw "ABEBZAAB" value "C2 Slo Glo" }
+			map { raw "AAwFZAAB" value "Waves" }
+			map { raw "AAUFZDIB" value "Slow Fade" }
+			map { raw "ABIFZAAB" value "Jump Flashing" }
+			map { raw "AA0BZAAB" value "In Wave" }
+		}
+	}
+}

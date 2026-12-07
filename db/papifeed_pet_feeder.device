@@ -1,0 +1,56 @@
+# papifeed_pet_feeder: seatuya-device(5)
+model papifeed_pet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:326db6be5dd34bb0e3fae866820bfc4808cc5a93d26c31a5a1e7822c2894f91d"
+	product fqya2gnl3bcjgwzl {
+		manufacturer Papifeed
+		model PB-26-SW
+	}
+	entity switch {
+		dp 20 boolean switch
+	}
+	entity sensor {
+		name "Feed report"
+		icon "mdi:paw"
+		dp 15 integer sensor
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			range 1 12
+		}
+	}
+	entity binary_sensor {
+		name "Food shortage"
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			optional
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Food blockage"
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			optional
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name Feeding
+		class running
+		category diagnostic
+		icon "mdi:paw"
+		dp 4 string sensor {
+			optional
+			map { raw "feeding" value true }
+			map { raw null value null }
+			map { value false }
+		}
+	}
+}

@@ -1,0 +1,66 @@
+# zc34t033a_swingarmopener: seatuya-device(5)
+model zc34t033a_swingarmopener {
+	name "Window opener"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ba8a34b613dbf098a12cf999af9c44aac97e6b384ff1b406dd6eda466634f463"
+	legacy ZC34T-03-3A_swing_arm_opener
+	product ozttm5n6okadq7tq {
+		model ZC34T-03-3A
+	}
+	entity cover {
+		class window
+		dp 101 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 1 string open {
+			optional
+			map { raw "open" value true }
+			map { raw "closed" value false }
+			map { value null }
+		}
+	}
+	entity lock {
+		dp 102 string lock {
+			optional
+			map { raw "lock" value true }
+			map { raw "unlock" value false }
+		}
+	}
+	entity binary_sensor {
+		name "Wind and rain"
+		class moisture
+		dp 104 string sensor {
+			optional
+			map { raw "rain" value true }
+			map { raw "fine" value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		dp 105 string sensor {
+			map { raw "" value false }
+			map { value true }
+		}
+		dp 105 string description
+	}
+	entity switch {
+		name "Push notifications"
+		icon "mdi:message-alert-outline"
+		dp 106 string switch {
+			optional
+			map { raw "open" value true }
+			map { raw "close" value false }
+		}
+		dp 107 string notification
+	}
+	entity switch {
+		name "Wind and rain detection"
+		icon "mdi:weather-sunny-alert"
+		dp 108 string switch {
+			map { raw "on" value true }
+			map { raw "off" value false }
+		}
+	}
+}

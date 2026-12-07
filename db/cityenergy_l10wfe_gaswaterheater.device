@@ -1,0 +1,107 @@
+# cityenergy_l10wfe_gaswaterheater: seatuya-device(5)
+model cityenergy_l10wfe_gaswaterheater {
+	name "Gas water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cdefb94a15e7bf4828be8d3267e09cdfb465a571d68bedcf2d2dc7acd12f5ab4"
+	product di9ybnrv3s2d1axk {
+		manufacturer "City Energy"
+		model L10WFE
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "gas" }
+		}
+		dp 9 integer temperature {
+			unit C
+			range 35 55
+		}
+		dp 10 integer current_temperature {
+			unit C
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 13 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "burning" value "heating" }
+		}
+	}
+	entity sensor {
+		class volume_flow_rate
+		category diagnostic
+		dp 21 integer sensor {
+			unit "L/min"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Session runtime"
+		class duration
+		category diagnostic
+		dp 22 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Session gas"
+		class volume
+		category diagnostic
+		dp 103 integer sensor {
+			unit "m³"
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class gas
+		dp 104 integer sensor {
+			unit "m³"
+			class total_increasing
+		}
+	}
+	entity sensor {
+		name "Session water"
+		class volume
+		category diagnostic
+		dp 105 integer sensor {
+			unit L
+			class measurement
+		}
+	}
+	entity sensor {
+		class water
+		dp 106 integer sensor {
+			unit "m³"
+			class total_increasing
+		}
+	}
+	entity button {
+		name "Reset water meter"
+		category config
+		hidden
+		dp 107 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset gas meter"
+		category config
+		hidden
+		dp 108 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+}

@@ -1,0 +1,49 @@
+# rovsun_oil_heater: seatuya-device(5)
+model rovsun_oil_heater {
+	name "Oil column heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3e5343ac3b7d1ad4863abdfbbc88eb4ebe420483d4afdedfb6ed7fb0f741402e"
+	product "9vsptcjqb7ofdplr" {
+		manufacturer Rovsun
+		model NSC-150-7A2R
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "smart" value "heat" }
+				condition { raw "auto" value "auto" }
+			}
+		}
+		dp 2 integer temperature {
+			unit F
+			range 40 95
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string preset_mode {
+			map { raw "level_1" value "low" }
+			map { raw "level_2" value "medium" }
+			map { raw "level_3" value "high" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 101 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 102 integer value {
+			unit h
+			range 0 24
+		}
+	}
+}

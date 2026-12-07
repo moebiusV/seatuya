@@ -1,0 +1,41 @@
+# immax_neo_light_vento: seatuya-device(5)
+model immax_neo_light_vento {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:69e9f3cc648baa5b50ef75f28d39f1f6ce067c9dcf71ab453d20d93db7f9a5a3"
+	product ea6vpac5hfe5rqw4 {
+		manufacturer Immax
+		model "NEO LITE VENTO Smart"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "sleep" value "sleep" }
+			map { raw "nature" value "nature" }
+		}
+		dp 3 integer speed {
+			range 1 6
+			map { constraint preset_mode
+				condition { raw "nature" step 5 }
+				condition { raw "sleep" step 5 }
+			}
+		}
+		dp 8 string direction
+	}
+	entity light {
+		dp 15 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "off" value "cancel" }
+			map { raw "1hour" value "1h" }
+			map { raw "2hour" value "2h" }
+			map { raw "4hour" value "4h" }
+			map { raw "8hour" value "8h" }
+		}
+	}
+}

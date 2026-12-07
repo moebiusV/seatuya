@@ -1,0 +1,137 @@
+# tompd_63wifi_breaker: seatuya-device(5)
+model tompd_63wifi_breaker {
+	name "Breaker energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fac32eacbb212733ef48f5f2e83a8043761681e429b0b1e21abb1aa63f72ea73"
+	product wcihaluccfsoayqa {
+		model TOMPD-63WIFI
+	}
+	entity switch {
+		icon "mdi:fuse"
+		dp 16 boolean switch
+		dp 17 string alarm_set_1 {
+			optional
+		}
+		dp 18 string alarm_set_2 {
+			optional
+		}
+		dp 6 base64 phase_a {
+			optional
+			force
+		}
+		dp 19 string breaker_number
+	}
+	entity switch {
+		name Prepayment
+		category config
+		icon "mdi:cash-multiple"
+		dp 11 boolean switch
+	}
+	entity button {
+		name "Energy reset"
+		class restart
+		category config
+		dp 12 boolean button
+	}
+	entity sensor {
+		name "Balance energy"
+		class energy_storage
+		category diagnostic
+		dp 13 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Charge energy"
+		class energy_storage
+		category config
+		icon "mdi:cash"
+		dp 14 integer value {
+			unit kWh
+			range 0 99999
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation leakage_current
+		dp 15 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		name "Voltage protection time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 104 integer value {
+			unit s
+			range 1 30
+		}
+	}
+	entity number {
+		name "Voltage recovery time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 105 integer value {
+			unit s
+			range 1 500
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+}

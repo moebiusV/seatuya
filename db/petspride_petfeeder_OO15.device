@@ -1,0 +1,192 @@
+# petspride_petfeeder_OO15: seatuya-device(5)
+model petspride_petfeeder_OO15 {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:226bf37b8919c9b223dfbeab0770341b303c35c34bdfa4c05ed8c84bdc2803ac"
+	product kknufilajvq2zh7t {
+		manufacturer PetsPride
+		model "2Bowl-4L"
+		model-id OO15
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Private mode"
+		category config
+		icon "mdi:eye-off"
+		dp 105 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity number {
+		name "Sound volume"
+		category config
+		icon "mdi:volume-high"
+		dp 160 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity button {
+		class restart
+		dp 162 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Food weight"
+		class weight
+		category diagnostic
+		dp 232 integer sensor {
+			unit g
+			optional
+			range 5 20
+			map { raw null value 0 }
+		}
+	}
+	entity number {
+		name "Control code"
+		category config
+		icon "mdi:function-variant"
+		dp 233 integer value {
+			optional
+			range 0 2147483646
+		}
+		dp 234 integer return_code {
+			optional
+		}
+		dp 236 integer history {
+			optional
+		}
+	}
+	entity number {
+		name "Auto ration"
+		category config
+		icon "mdi:food-drumstick"
+		dp 235 integer value {
+			optional
+			range 0 255
+		}
+		dp 237 string schedule {
+			optional
+		}
+		dp 247 string backup_log {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 238 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "low" value 20 }
+			map { raw "no" value 0 }
+		}
+	}
+	entity sensor {
+		name "Food level"
+		class enum
+		category diagnostic
+		icon "mdi:train-car-centerbeam-full"
+		dp 239 string sensor {
+			optional
+			map { raw "full" value "Full" }
+			map { raw "less" value "Low" }
+			map { raw "lack" value "Empty" }
+		}
+	}
+	entity binary_sensor {
+		name Blocked
+		class problem
+		category diagnostic
+		dp 240 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Jammed
+		class problem
+		category diagnostic
+		dp 241 boolean sensor {
+			optional
+		}
+	}
+	entity event {
+		name "Voice recording"
+		icon "mdi:account-voice"
+		dp 242 string event {
+			optional
+			map { raw "0" value "stopped" }
+			map { raw "1" value "start_recording" }
+			map { raw "2" value "error" }
+		}
+	}
+	entity event {
+		name "Manual feed report"
+		icon "mdi:food-drumstick"
+		dp 243 integer event {
+			optional
+			map { raw null value null }
+			map { value "feed" }
+		}
+		dp 243 integer grams {
+			optional
+		}
+	}
+	entity event {
+		name "Auto feed"
+		icon "mdi:food-drumstick"
+		dp 244 integer event {
+			optional
+			map { raw null value null }
+			map { value "feed" }
+		}
+		dp 244 integer grams {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 245 integer value {
+			unit portions
+			optional
+			range 0 99
+		}
+	}
+	entity event {
+		name Feed
+		icon "mdi:food-drumstick"
+		dp 246 integer event {
+			optional
+			map { raw null value null }
+			map { raw 0 value "fail" }
+			map { value "feed" }
+		}
+		dp 246 integer portions {
+			optional
+		}
+	}
+}

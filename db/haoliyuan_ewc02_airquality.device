@@ -1,0 +1,84 @@
+# haoliyuan_ewc02_airquality: seatuya-device(5)
+model haoliyuan_ewc02_airquality {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f7bb40ddbb4fe59e0fc9640e3af8370643952657400cf93caa0f7492cad52bbd"
+	product otnwbfrffhnatwxd {
+		manufacturer HaoliYuan
+		model EWC02
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 1 }
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 4 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 22 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		dp 102 string sensor {
+			map { raw "chraging" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		dp 104 boolean switch
+	}
+	entity select {
+		name "Screen off delay"
+		category config
+		translation timer
+		dp 106 string option {
+			map { raw "Never" value "cancel" }
+			map { raw "10minute" value "10m" }
+			map { raw "5minute" value "5m" }
+			map { raw "2minute" value "2m" }
+			map { raw "1minute" value "1m" }
+			map { raw "30s" value "30s" }
+		}
+	}
+	entity number {
+		name "CO2 alarm threshold"
+		class carbon_dioxide
+		category config
+		dp 107 integer value {
+			unit ppm
+			range 1000 9999
+			map { step 100 }
+		}
+	}
+}

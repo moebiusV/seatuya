@@ -1,0 +1,60 @@
+# ls830ty_curtain: seatuya-device(5)
+model ls830ty_curtain {
+	name Curtain
+	origin tuya-local "2026.11.2"
+	checksum "sha256:226f081dc0a8b38fc07c85b09cc814a036249fd80ffc80e578d09d96eead452b"
+	product "550grkojy40jodv0" {
+		model LS830-TY
+	}
+	entity cover {
+		class curtain
+		dp 1 string control {
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer position {
+			optional
+			range 0 100
+			map { invert }
+		}
+		dp 3 integer current_position {
+			range 0 100
+			map { invert }
+		}
+	}
+	entity select {
+		name Direction
+		category config
+		icon "mdi:arrow-u-left-bottom"
+		dp 5 boolean option {
+			map { raw false value "Clockwise" }
+			map { raw true value "Anti-clockwise" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code {
+			optional
+		}
+	}
+	entity sensor {
+		name "Running time"
+		class duration
+		category diagnostic
+		dp 11 integer sensor {
+			unit s
+			class measurement
+			optional
+			map { scale 1000 }
+			map { raw null value 0 }
+		}
+	}
+}

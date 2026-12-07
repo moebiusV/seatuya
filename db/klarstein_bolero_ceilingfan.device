@@ -1,0 +1,24 @@
+# klarstein_bolero_ceilingfan: seatuya-device(5)
+model klarstein_bolero_ceilingfan {
+	name "Ceiling fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3d66144792d9d552ba4e7cada668a7cb3e1e0a445ce547ef24a4fa7575a0d1b7"
+	product "89y2fdsm8alx6cjx" {
+		manufacturer Klarstein
+		model Bolero
+		model-id CL23001
+	}
+	entity light {
+		dp 20 boolean switch
+	}
+	entity fan {
+		dp 60 boolean switch
+		dp 62 integer speed {
+			range 1 6
+		}
+		dp 63 string direction
+		dp 64 integer fan_countdown_left {
+			optional
+		}
+	}
+}

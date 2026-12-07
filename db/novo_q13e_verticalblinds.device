@@ -1,0 +1,59 @@
+# novo_q13e_verticalblinds: seatuya-device(5)
+model novo_q13e_verticalblinds {
+	name "Vertical blinds"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:59c4cfbbe8a0858a247997de336fd0328c500f6d42ce25c3a8290c4893a9e8bd"
+	product f4jrc6yn2pfqhnco {
+		manufacturer Nova
+		model Q1-3E-1.2
+	}
+	entity cover {
+		class blind
+		dp 1 string control {
+			optional
+			map { raw "open" value "open" }
+			map { raw "close" value "close" }
+			map { raw "stop" value "stop" }
+		}
+		dp 2 integer tilt_position {
+			optional
+			range 0 100
+			map { mirror tilt_current_pos }
+		}
+		dp 3 integer tilt_current_pos {
+			hidden
+		}
+		dp 7 string work_state {
+			optional
+		}
+	}
+	entity switch {
+		name Reverse
+		category config
+		icon "mdi:arrow-u-down-left"
+		dp 5 string switch {
+			map { raw "back" value true }
+			map { raw "forward" value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity number {
+		name "Travel time"
+		class duration
+		category config
+		dp 10 integer value {
+			unit s
+			optional
+			range 0 120000
+			map { scale 1000 }
+		}
+	}
+}

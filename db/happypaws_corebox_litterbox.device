@@ -1,0 +1,212 @@
+# happypaws_corebox_litterbox: seatuya-device(5)
+model happypaws_corebox_litterbox {
+	name "Litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:83d953e0243013c6d180e970953c314cded5fcae6163d79a8697038975447c78"
+	product xniit4zwcaqmzrl7 {
+		manufacturer "Happy Paws"
+		model CoreBox
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 4 boolean switch
+	}
+	entity number {
+		name "Auto clean delay"
+		class duration
+		category config
+		dp 5 integer value {
+			unit min
+			range 1 60
+		}
+	}
+	entity sensor {
+		name "Daily times used"
+		icon "mdi:emoticon-poop"
+		dp 7 integer sensor {
+			unit times
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 10 boolean switch
+	}
+	entity time {
+		name "Sleep start"
+		category config
+		dp 11 integer minute {
+			optional
+			range 0 1435
+			map { step 5 }
+		}
+	}
+	entity time {
+		name "Sleep end"
+		category config
+		dp 12 integer minute {
+			optional
+			range 0 1435
+			map { step 5 }
+		}
+	}
+	entity event {
+		translation notification
+		dp 21 bitfield fault_code {
+			optional
+		}
+		dp 21 bitfield event {
+			optional
+			map { raw 0 value "Clear" }
+			map { raw 1 value "Waste full" }
+			map { raw 2 value "Anti pinch" }
+			map { raw 4 value "Case open" }
+			map { raw 8 value "Motor jammed" }
+			map { raw 16 value "Ball missing" }
+			map { raw 32 value "Waste bin missing" }
+			map { raw null value null }
+			map { value "Unknown error" }
+		}
+		dp 21 bitfield fault_code {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 22 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Anti pinch" }
+			map { raw 2 value "Case open" }
+			map { raw 4 value "Motor jammed" }
+			map { raw 8 value "Ball missing" }
+			map { raw 16 value "Waste bin missing" }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 23 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 24 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "waiting" value "waiting" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "cat_get_in" value "occupied" }
+			map { raw "pause" value "paused" }
+			map { raw "garbage_box_full" value "full" }
+			map { raw "Error" value "fault" }
+			map { raw "empty_done" value "empty" }
+			map { raw "emptying" value "emptying" }
+			map { raw "pause_2" value "caking" }
+			map { raw "clean_done" value "cleaned" }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 101 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity event {
+		name "Usage report"
+		dp 102 base64 event {
+			optional
+			map { raw null value null }
+			map { value "Used" }
+		}
+		dp 102 base64 report {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 103 boolean lock
+	}
+	entity button {
+		name "Manual empty"
+		dp 104 string button {
+			map { raw "empty" value true }
+		}
+	}
+	entity button {
+		name "Emptying pause"
+		dp 104 string button {
+			map { raw "pause1" value true }
+		}
+		dp 104 string available {
+			map { raw "empty" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 105 boolean switch
+	}
+	entity button {
+		name "Manual clean"
+		dp 106 string button {
+			map { raw "cleaning" value true }
+		}
+	}
+	entity button {
+		name "Cleaning pause"
+		dp 106 string button {
+			map { raw "pause" value true }
+		}
+		dp 106 string available {
+			map { raw "cleaning" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name History
+		class enum
+		category diagnostic
+		dp 107 string sensor {
+			map { raw "enter" value "Cat entered" }
+			map { raw "done" value "Cat exited" }
+			map { raw "finish_clean" value "Finished cleaning" }
+			map { raw "garbage_full" value "Waste bin full" }
+			map { raw "E1" value "Anti pinch" }
+			map { raw "E2" value "Case open" }
+			map { raw "E3" value "Motor jammed" }
+			map { raw "E4" value "Ball missing" }
+			map { raw "E5" value "Waste bin missing" }
+		}
+	}
+	entity switch {
+		name "Kitten mode"
+		category config
+		dp 108 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 109 boolean switch
+	}
+	entity switch {
+		name "Deodorizer reminder"
+		category config
+		dp 111 boolean switch
+	}
+}

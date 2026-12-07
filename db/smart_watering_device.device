@@ -1,0 +1,63 @@
+# smart_watering_device: seatuya-device(5)
+model smart_watering_device {
+	name "Smart watering device"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f0263a252f965a117caf3d2a337910836bb49669e42bee3c0f182c4f238a6b52"
+	product abzzvtulukkwzynv {
+		manufacturer "Beca Smart"
+		model BAF-908
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+		dp 48 string schedule {
+			optional
+		}
+	}
+	entity select {
+		translation mode
+		dp 2 string option {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 56 integer value {
+			unit s
+			range 0 360
+		}
+	}
+	entity select {
+		name Pump
+		category config
+		icon "mdi:pump"
+		dp 28 string option {
+			map { raw "PumpA" value "Pump A" }
+			map { raw "PumpB" value "Pump B" }
+			map { raw "PumpAB" value "Both pumps" }
+		}
+	}
+	entity number {
+		name "Repeat interval"
+		category config
+		icon "mdi:repeat"
+		dp 101 integer value {
+			unit h
+			range 0 60
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 102 integer sensor {
+			unit s
+		}
+		dp 10 integer runtime {
+			unit s
+			optional
+		}
+	}
+}

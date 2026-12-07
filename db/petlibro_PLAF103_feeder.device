@@ -1,0 +1,169 @@
+# petlibro_PLAF103_feeder: seatuya-device(5)
+model petlibro_PLAF103_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:efd78a94a3889f7a20819192d17a341adad3eb511a79c36511973ff450b26051"
+	product tyjxq8vanjxpn7kb {
+		manufacturer Petlibro
+		model PLAF103
+	}
+	product e6x31cbr0cwhavv1 {
+		manufacturer Petlibro
+		model PLAF103
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:paw"
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "no_food" value "no_food" }
+			map { raw "error_ir" value "jammed" }
+			map { raw "feed_timeout" value "blocked" }
+			map { raw "feeding" value "feeding" }
+			map { raw "feed_end" value "feeding_complete" }
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			range 1 50
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 11 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+	}
+	entity sensor {
+		name "Last amount"
+		category diagnostic
+		dp 15 integer sensor {
+			unit portions
+			optional
+		}
+		dp 115 integer manual {
+			optional
+		}
+		dp 118 string offline {
+			optional
+		}
+	}
+	entity number {
+		name "Recording playback"
+		category config
+		icon "mdi:account-voice"
+		dp 18 integer value {
+			range 0 10
+		}
+		dp 116 string filename
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "strong_power" value true }
+			map { raw "battery_power" value false }
+		}
+	}
+	entity select {
+		name "Recording operation"
+		category config
+		icon "mdi:cassette"
+		dp 102 string option {
+			map { raw "player" value "Play" }
+			map { raw "del" value "Erase" }
+			map { raw "record_start" value "Record" }
+			map { raw "record_stop" value "Stop" }
+		}
+	}
+	entity binary_sensor {
+		name "Recordings available"
+		class sound
+		category diagnostic
+		dp 103 string sensor {
+			map { raw "no_voice" value false }
+			map { raw "have_voice" value true }
+		}
+	}
+	entity binary_sensor {
+		name "Food level"
+		class battery
+		category diagnostic
+		icon "mdi:drumstick"
+		dp 108 string sensor {
+			map { raw "full" value false }
+			map { raw "lack" value true }
+		}
+	}
+	entity binary_sensor {
+		name Recording
+		class running
+		category diagnostic
+		dp 109 string sensor {
+			map { raw "record_start" value true }
+			map { raw "record_end" value false }
+		}
+	}
+	entity sensor {
+		name Recordings
+		category diagnostic
+		dp 110 integer sensor {
+			optional
+		}
+	}
+	entity switch {
+		name Logging
+		category config
+		icon "mdi:script"
+		dp 112 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 113 boolean switch
+	}
+	entity binary_sensor {
+		name WiFi
+		class connectivity
+		category diagnostic
+		dp 117 boolean sensor {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 114 integer signal_strength {
+			optional
+		}
+		dp 119 integer reconnects {
+			optional
+		}
+	}
+}

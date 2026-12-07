@@ -1,0 +1,57 @@
+# weaja_s9_gasalarm: seatuya-device(5)
+model weaja_s9_gasalarm {
+	name "Gas alarm"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fe04da301cc3525397c9f4d42955186a81d1b06afe13b48ee2f03b7d479caf66"
+	entity binary_sensor {
+		class gas
+		dp 2 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Alarm time"
+		class duration
+		category config
+		dp 3 integer value {
+			unit min
+			optional
+			range 0 60
+		}
+		dp 12 boolean switch
+	}
+	entity sensor {
+		name Gas
+		icon "mdi:fire"
+		dp 5 integer sensor {
+			unit "% LEL"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Carbon monoxide"
+		class gas
+		dp 6 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name Mute
+		category config
+		dp 14 boolean button {
+			optional
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity sensor {
+		class carbon_monoxide
+		dp 20 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+}

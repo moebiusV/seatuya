@@ -1,0 +1,84 @@
+# blumfeldt_cosmicbeam_heater: seatuya-device(5)
+model blumfeldt_cosmicbeam_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f538f907851c0e68209a95e8fffa3582459d3a305506b04c8c9e8142bfa4975f"
+	product maxyau6xjalwq5id {
+		manufacturer Blumfeltd
+		model "Cosmic Beam Smart 24"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 5 45
+			map { constraint temperature_unit
+				condition { raw true range 41 113 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "low" value "eco" }
+			map { raw "high" value "boost" }
+		}
+		dp 101 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 10 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+}

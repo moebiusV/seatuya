@@ -1,0 +1,80 @@
+# comon_lights: seatuya-device(5)
+model comon_lights {
+	name "String light controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:31da7c42c7a8be008fa944a4d0aba8d3754fd67ccbd4e170b07be16b751a7587"
+	product swzi5fagtytgxe0f {
+		manufacturer "Lexi Lighting"
+		model LLXAPT01
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "off" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 25 hex scene_data {
+			optional
+		}
+		dp 27 hex music_data {
+			optional
+		}
+		dp 28 hex control_data {
+			optional
+		}
+		dp 101 string scene_list
+		dp 103 string scene_combine {
+			optional
+		}
+		dp 102 string scene {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 102 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 102 string option {
+			optional
+			map { raw "1e03e801f40000000" value "Combination - All" }
+			map { raw "0c03e801f43000000" value "In Waves - Slow" }
+			map { raw "0c03e801f41000000" value "In Waves - Fast" }
+			map { raw "0c03e801f40100000" value "In Waves - Cycle" }
+			map { raw "1603e801f43000000" value "Sequential - Slow" }
+			map { raw "1603e801f41000000" value "Sequential - Fast" }
+			map { raw "1603e801f40100000" value "Sequential - Cycle" }
+			map { raw "0601e401f43000000" value "Slo-Glo - Slow" }
+			map { raw "0601e401f41000000" value "Slo-Glo - Fast" }
+			map { raw "0601e401f40100000" value "Slo-Glo - Cycle" }
+			map { raw "1d03e801f43000000" value "Chasing - Slow" }
+			map { raw "1d03e801f41000000" value "Chasing - Fast" }
+			map { raw "1d03e801f40100000" value "Chasing - Cycle" }
+			map { raw "0503e801f43000000" value "Slow Fade - Slow" }
+			map { raw "0503e801f41000000" value "Slow Fade - Fast" }
+			map { raw "0503e801f40100000" value "Slow Fade - Cycle" }
+			map { raw "1903e801f43000000" value "Twinkle - Slow" }
+			map { raw "1903e801f41000000" value "Twinkle - Fast" }
+			map { raw "1903e801f40100000" value "Twinkle - Cycle" }
+			map { raw "0003e801f40000000" value "Steady On" default }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+}

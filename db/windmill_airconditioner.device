@@ -1,0 +1,35 @@
+# windmill_airconditioner: seatuya-device(5)
+model windmill_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0fbca827e437f40a28c99185321f9d0a9f0ae254a373227226efda692091f7c6"
+	product u8iolvwcrnginqzr {
+		manufacturer Windmill
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "wind" value "fan_only" }
+				condition { raw "cool" value "cool" }
+				condition { raw "eco" value "auto" }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 22 integer unknown_22
+		dp 23 integer current_temperature
+		dp 24 integer temperature {
+			unit F
+			range 60 86
+		}
+		dp 102 integer unknown_102
+	}
+}

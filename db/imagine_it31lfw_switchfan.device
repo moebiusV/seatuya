@@ -1,0 +1,66 @@
+# imagine_it31lfw_switchfan: seatuya-device(5)
+model imagine_it31lfw_switchfan {
+	name "Switchboard with fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:81b98bcb472a4899e3e6bc7fb778125adb628d9644fd917d8990f66baee15a89"
+	product haqyilpinwntqgzj {
+		manufacturer Imagine
+		model IT31LFW
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity fan {
+		dp 101 boolean switch
+		dp 102 string speed {
+			map { raw "off" value 0 }
+			map { raw "level_1" value 25 }
+			map { raw "level_2" value 50 }
+			map { raw "level_3" value 75 }
+			map { raw "level_4" value 100 }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86399
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86399
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86399
+		}
+	}
+	entity time {
+		name "Fan timer"
+		category config
+		dp 103 integer second {
+			range 0 86399
+		}
+	}
+}

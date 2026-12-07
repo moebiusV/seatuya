@@ -1,0 +1,71 @@
+# etersky_aroma_diffuser: seatuya-device(5)
+model etersky_aroma_diffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7a5b25b49585ffcfad3d7cc624a198986f52e7cba94d43539bb3899a3129ea3d"
+	product rvajlvjh4qoj1lkn {
+		manufacturer Etersky
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 2 boolean switch
+		dp 3 string speed {
+			map { raw "large" value 100 }
+			map { raw "small" value 50 }
+		}
+	}
+	entity switch {
+		name Power
+		class switch
+		category config
+		dp 1 boolean switch
+	}
+	entity light {
+		translation nightlight
+		dp 7 boolean switch
+		dp 8 integer brightness {
+			optional
+			range 3 255
+		}
+		dp 9 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+		}
+		dp 10 hex rgbhsv {
+			optional
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 4 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "3" value "3h" }
+			map { raw "6" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 5 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+}

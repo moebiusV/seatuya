@@ -1,0 +1,68 @@
+# positivo_remote_control: seatuya-device(5)
+model positivo_remote_control {
+	name "IR remote control"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:35e9850610b438dbd954d40931bf27d61eefed9572a7be0c5ca4757cbdcba9f6"
+	product lwpag3bu0faaowlj {
+		manufacturer Positivo
+		model "Smart Controle Universal V2 H5"
+	}
+	entity remote {
+		dp 1 string control {
+			map { raw "study_key" value "send_ir" }
+		}
+		dp 2 string receive {
+			optional
+			no-persist
+		}
+		dp 3 string send_not_working {
+			optional
+		}
+		dp 4 string key_code {
+			optional
+		}
+		dp 5 string key_code2 {
+			optional
+		}
+		dp 6 string key_code3 {
+			optional
+		}
+		dp 7 string send {
+			optional
+		}
+		dp 8 string key_study2 {
+			optional
+		}
+		dp 9 string key_study3 {
+			optional
+		}
+		dp 10 integer delay {
+			unit ms
+			optional
+			range 0 65535
+			map { scale 10 }
+		}
+		dp 11 string key_code4 {
+			optional
+		}
+		dp 12 string key_study4 {
+			optional
+		}
+		dp 13 integer code_type {
+			optional
+			range 0 255
+		}
+	}
+	entity infrared {
+		dp 1 string control {
+			map { raw "study_key" value "send_ir" }
+		}
+		dp 7 string send {
+			optional
+		}
+		dp 13 integer code_type {
+			optional
+			range 0 255
+		}
+	}
+}

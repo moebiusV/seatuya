@@ -1,0 +1,43 @@
+# proenergy_pe08_poolheater: seatuya-device(5)
+model proenergy_pe08_poolheater {
+	name "Pool heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d7d3eba628bab4fbb207acd290182d449d90d5066607d0e60305fc6497253147"
+	product kirzfzcxypdjo2ay {
+		manufacturer Pro-Energy
+		model PE08
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" icon "mdi:hot-tub" }
+		}
+		dp 2 string preset_mode {
+			map { raw "eco_heat" value "eco" }
+			map { raw "heating" value "boost" }
+			map { raw "cold" value "Cool" }
+			map { raw "auto" value "auto" }
+		}
+		dp 4 integer temperature {
+			unit C
+			range 5 40
+		}
+		dp 26 integer current_temperature
+		dp 104 string unknown_104
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 3 boolean lock
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 25 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

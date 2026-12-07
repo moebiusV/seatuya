@@ -1,0 +1,22 @@
+# livingcomfort_twinwindow_fan: seatuya-device(5)
+model livingcomfort_twinwindow_fan {
+	name "Window fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b497ec51584397941274cc1f7c9255b64e46ffa0f2e05ae1e41954f99f5d845b"
+	product tqs2qloiq4hqiuso {
+		manufacturer "Living Comfort"
+		model "LC310S Series"
+	}
+	entity fan {
+		translation ventilation
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "Cool" value "fresh" }
+			map { raw "Exhaust" value "extractor" }
+			map { raw "Circulate" value "circulate" }
+		}
+		dp 3 integer speed {
+			range 1 3
+		}
+	}
+}

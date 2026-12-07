@@ -1,0 +1,102 @@
+# proscenic_a9_airpurifier: seatuya-device(5)
+model proscenic_a9_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3ace46cb02c6ae7d9d7ae7c1bbbd668ead023c69e39a687dba9438c279b9f458"
+	product giwqfeiezesbkkbe {
+		manufacturer Proscenic
+		model A9
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string preset_mode {
+			map { raw "Sleep" value "sleep" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+			map { raw "4" value "strong" }
+			map { raw "Auto" value "auto" }
+		}
+		dp 4 string speed {
+			map { raw "Sleep" value 20 }
+			map { raw "1" value 40 }
+			map { raw "2" value 60 }
+			map { raw "3" value 80 }
+			map { raw "4" value 100 }
+			map { raw "Auto" value 0 }
+		}
+		dp 102 string unknown_102
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 8 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity sensor {
+		name "Filter remaining"
+		class duration
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 16 integer sensor {
+			unit h
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity sensor {
+		name "Filtered air"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 104 integer sensor {
+			unit "m³"
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "mild" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "medium" value "poor" }
+			map { raw "severe" value "severe" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 101 integer option {
+			map { raw 0 value "cancel" }
+			map { raw 1 value "1h" }
+			map { raw 2 value "2h" }
+			map { raw 4 value "4h" }
+			map { raw 8 value "8h" }
+		}
+	}
+}

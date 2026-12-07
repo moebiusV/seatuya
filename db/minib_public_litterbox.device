@@ -1,0 +1,127 @@
+# minib_public_litterbox: seatuya-device(5)
+model minib_public_litterbox {
+	name "Litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a1c36e75aca488dee46c732637496ff5e62f2e088f097f54aafda1570917954a"
+	product "93at0k76rfvteseb" {
+		manufacturer Migou
+		model MINI-B-Public
+	}
+	product "00i1mobdtdstfvqr" {
+		manufacturer Migou
+		model MINI-C-Public
+	}
+	product y3xefowizhyexugf {
+		manufacturer Migou
+		model MINI-F-Public
+	}
+	entity button {
+		name Reset
+		icon "mdi:restart"
+		dp 1 boolean button
+	}
+	entity select {
+		translation mode
+		dp 2 string option {
+			map { raw "auto_clean" value "auto" }
+			map { raw "manual_clean" value "manual" }
+		}
+	}
+	entity button {
+		name Empty
+		icon "mdi:trash-can-outline"
+		dp 3 boolean button
+	}
+	entity number {
+		name "Cleaning delay"
+		class duration
+		category config
+		translation timer
+		dp 5 integer value {
+			unit min
+			range 1 60
+		}
+	}
+	entity sensor {
+		class weight
+		dp 6 integer sensor {
+			unit kg
+			class measurement
+			optional
+			precision 1
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Times today"
+		icon "mdi:counter"
+		dp 7 integer sensor {
+			unit times
+			optional
+		}
+	}
+	entity sensor {
+		name "Toilet duration"
+		class duration
+		dp 8 integer sensor {
+			unit s
+			optional
+			precision 0
+		}
+	}
+	entity button {
+		name Clean
+		icon "mdi:broom"
+		dp 9 boolean button
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 23 boolean button
+	}
+	entity sensor {
+		name "Cleaning times"
+		icon "mdi:counter"
+		dp 103 integer sensor {
+			unit times
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 106 integer brightness {
+			range 0 100
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 110 string sensor {
+			map { raw "Standby" value "standby" }
+			map { raw "Wait_Cluster" value "caking" }
+			map { raw "Clean_Pause" value "Cleaning paused" }
+			map { raw "Clean_Start" value "Starting cleaning" }
+			map { raw "Cleaning" value "cleaning" }
+			map { raw "Empty_Pause" value "Emptying paused" }
+			map { raw "Empty_Start" value "Starting emptying" }
+			map { raw "Emptying" value "emptying" }
+			map { raw "Reset_Pause" value "Reset paused" }
+			map { raw "Reset_Start" value "Starting reset" }
+			map { raw "Resetting" value "resetting" }
+			map { raw "Abnormal" value "fault" }
+			map { raw "Reverse_rotation" value "reverse" }
+			map { raw "Drawers_open" value "door_open" }
+			map { raw "Cat_into" value "occupied" }
+		}
+	}
+	entity select {
+		name "Weight unit"
+		category config
+		icon "mdi:weight-kilogram"
+		dp 111 string option {
+			map { raw "KG" value "Kilograms" }
+			map { raw "LB" value "Pounds" }
+		}
+	}
+}

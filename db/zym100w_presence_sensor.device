@@ -1,0 +1,101 @@
+# zym100w_presence_sensor: seatuya-device(5)
+model zym100w_presence_sensor {
+	name "mmWave presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:46bb3f0955479d657c03334053f2b02c5061272992a6210a15a9834c3330684d"
+	product "4cjzlliucdjaanvl" {
+		model ZY-M100-WIFI24G
+	}
+	product j5tnwuyrqc2oaupd {
+		model ZY-M100-24G-WIFI
+	}
+	entity binary_sensor {
+		class motion
+		dp 1 string sensor {
+			map { raw "move" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name Sensitivity
+		category config
+		icon "mdi:motion-sensor"
+		dp 2 integer value {
+			optional
+			range 1 10
+		}
+	}
+	entity number {
+		name "Minimum distance"
+		category config
+		icon "mdi:arrow-collapse-left"
+		dp 3 integer value {
+			unit m
+			optional
+			range 150 900
+			map { scale 100 step 75 }
+		}
+	}
+	entity number {
+		name "Maximum distance"
+		category config
+		icon "mdi:arrow-collapse-right"
+		dp 4 integer value {
+			unit m
+			optional
+			range 150 975
+			map { scale 100 step 75 }
+		}
+	}
+	entity sensor {
+		class distance
+		dp 9 integer sensor {
+			unit m
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Presence sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 102 integer value {
+			optional
+			range 1 10
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 103 integer sensor {
+			unit lx
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "presence" value true }
+			map { raw "move" value true }
+			map { value false }
+		}
+		dp 104 string manned
+	}
+	entity number {
+		name Delay
+		class duration
+		category config
+		hidden unavailable
+		icon "mdi:camera-timer"
+		dp 105 integer value {
+			unit s
+			optional
+			range 5 15000
+		}
+		dp 105 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

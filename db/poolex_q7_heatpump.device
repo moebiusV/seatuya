@@ -1,0 +1,80 @@
+# poolex_q7_heatpump: seatuya-device(5)
+model poolex_q7_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ae8751e6163cbf40e34ce35446cd4e41795b541478062bddd2d7ac84495ec7a8"
+	product qhrpnqjhakrn3jvv {
+		manufacturer Poolex
+		model "Qline Q-7"
+	}
+	entity climate {
+		translation-only pool_heatpump
+		icon "mdi:pool-thermometer"
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "Boost_Heat" value "heat" }
+				condition { raw "Silent_Heat" value "heat" }
+				condition { raw "ECO_Heat" value "heat" }
+				condition { raw "Boost_Cool" value "cool" }
+				condition { raw "Silent_Cool" value "cool" }
+				condition { raw "ECO_Cool" value "cool" }
+			}
+		}
+		dp 2 integer temperature {
+			range 20 40
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 68 104 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 4 string preset_mode {
+			map { raw "Boost_Heat" value "quick_heat" }
+			map { raw "Silent_Heat" value "quiet_heat" }
+			map { raw "ECO_Heat" value "smart_heat" }
+			map { raw "ECO_Cool" value "smart_cool" }
+			map { raw "Silent_Cool" value "quiet_cool" }
+			map { raw "Boost_Cool" value "quick_cool" }
+		}
+		dp 11 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { value "idle" }
+		}
+		dp 13 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 14 integer temp_set_f {
+			optional
+			hidden
+			range 68 104
+		}
+		dp 15 integer temp_current_f {
+			optional
+			hidden
+		}
+		dp 21 integer unknown_21
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 13 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		name Status
+		class running
+		category diagnostic
+		dp 11 string sensor {
+			map { raw "heating" value true }
+			map { value false }
+		}
+	}
+}

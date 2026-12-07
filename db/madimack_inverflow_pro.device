@@ -1,0 +1,199 @@
+# madimack_inverflow_pro: seatuya-device(5)
+model madimack_inverflow_pro {
+	name "Pool pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:64f60782293f8e4f9a5d4a575017de24c596df5bcb0a087b42a6bc10765716ee"
+	legacy aquaforte_vsp_poolpump
+	product ircs2n82vgrozoew {
+		manufacturer Madimack
+		model "Inverflow Pro P300i"
+	}
+	product i0elff0w1pehctax {
+		manufacturer AquaForte
+		model "Inverter VSP"
+	}
+	product skbzchwjmnf8vmm4 {
+		manufacturer Aquagem
+		model "Inverpro v20230816"
+	}
+	entity valve {
+		class water
+		dp 105 boolean valve
+		dp 116 string unknown_116 {
+			optional
+		}
+		dp 117 string unknown_117 {
+			optional
+		}
+		dp 115 boolean unknown_115 {
+			optional
+		}
+	}
+	entity select {
+		name "Pump mode"
+		category config
+		icon "mdi:pump"
+		dp 103 string option {
+			map { raw "MI" value "Manual" }
+			map { raw "AI" value "AI Flow" available aiflow_available }
+			map { raw "backwash" value "Boost" }
+		}
+		dp 102 integer aiflow_available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Pump flow units"
+		category config
+		hidden unavailable
+		dp 110 string option {
+			optional
+			map { raw "m3_h" value "m³/h" }
+			map { raw "l_min" value "L/min" }
+			map { raw "us_gpm" value "US gpm" }
+			map { raw "ipm_gpm" value "Imperial gpm" }
+		}
+		dp 110 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Boost timer"
+		class duration
+		category config
+		translation timer
+		mode box
+		dp 104 integer value {
+			unit s
+			range 0 1500
+		}
+	}
+	entity number {
+		name "AI flow rate"
+		class volume_flow_rate
+		category config
+		hidden unavailable
+		mode slider
+		dp 106 integer value {
+			optional
+			range 0 1000
+		}
+		dp 101 integer maximum {
+			optional
+		}
+		dp 107 integer minimum {
+			optional
+		}
+		dp 113 integer step {
+			optional
+		}
+		dp 110 string unit {
+			optional
+			map { raw "m3_h" value "m³/h" }
+			map { raw "l_min" value "L/min" }
+			map { raw "us_gpm" value "gal/min" }
+			map { raw "ipm_gpm" value "gal/min" }
+		}
+		dp 110 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Manual percentage power"
+		category config
+		mode slider
+		dp 111 integer value {
+			unit "%"
+			range 30 120
+			map { step 5 }
+		}
+	}
+	entity sensor {
+		name "Boost time remaining"
+		class duration
+		category diagnostic
+		dp 108 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		class power
+		dp 5 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		class volume_flow_rate
+		hidden unavailable
+		dp 112 integer sensor {
+			class measurement
+			optional
+		}
+		dp 110 string unit {
+			optional
+			map { raw "m3_h" value "m³/h" }
+			map { raw "l_min" value "L/min" }
+			map { raw "us_gpm" value "gal/min" }
+			map { raw "ipm_gpm" value "gal/min" }
+		}
+		dp 110 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 109 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Actual pump speed"
+		category diagnostic
+		hidden unavailable
+		dp 102 integer sensor {
+			unit "%"
+			optional
+			range 30 120
+		}
+		dp 102 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 2 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 2 bitfield fault_code
+	}
+	entity binary_sensor {
+		name "Flow pressure warning"
+		class problem
+		category diagnostic
+		hidden unavailable
+		dp 114 boolean sensor {
+			optional
+		}
+		dp 114 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,113 @@
+# thb2_temperature_and_humidity_sensor: seatuya-device(5)
+model thb2_temperature_and_humidity_sensor {
+	name "Temperature and humidity sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0f5e887db02e7d14351faceef197429723a2b018cb1a2a4213833ef687205d97"
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			optional
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 4 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 10 integer value {
+			unit C
+			range -200 600
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 11 integer value {
+			unit C
+			range -200 600
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "High humidity limit"
+		category config
+		icon "mdi:chevron-up"
+		dp 12 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity number {
+		name "Low humidity limit"
+		category config
+		icon "mdi:chevron-down"
+		dp 13 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity event {
+		name "Temperature alarm"
+		icon "mdi:thermometer-alert"
+		dp 14 string event {
+			optional
+			map { raw "loweralarm" value "low" }
+			map { raw "upperalarm" value "high" }
+			map { raw "cancel" value "normal" }
+		}
+	}
+	entity event {
+		name "Humidity alarm"
+		icon "mdi:water-percent-alert"
+		dp 15 string event {
+			optional
+			map { raw "loweralarm" value "low" }
+			map { raw "upperalarm" value "high" }
+			map { raw "cancel" value "normal" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 23 integer value {
+			unit C
+			range -20 20
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity calibration"
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 24 integer value {
+			unit "%"
+			range -10 10
+		}
+	}
+}

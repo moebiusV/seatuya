@@ -1,0 +1,39 @@
+# brilliant_quad_powerstrip_usb: seatuya-device(5)
+model brilliant_quad_powerstrip_usb {
+	name "Quad powerstrip with USB"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7e9a8314c9711e6a35b4862096d4654d79ce78c3f61f67e450d76bc060eac7ca"
+	product keyphg5es7xsedyr {
+		manufacturer "Brilliant Smart"
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		name USB
+		class outlet
+		icon "mdi:usb"
+		dp 5 boolean switch
+	}
+}

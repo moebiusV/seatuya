@@ -1,0 +1,191 @@
+# rgb_led_strip: seatuya-device(5)
+model rgb_led_strip {
+	name "LED strip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b2f17c6175815b34b3ebfdc46a1325c1f15409ef797421e0494a045143e5dc3e"
+	legacy nince_rgb_led_strip
+	product dga9j4k3myutu1qo {
+		manufacturer Teberno
+		model "LGC-005 OEM3"
+	}
+	product q5dhxp3mjrbmr5pi {
+		manufacturer Novostella
+		model "Chastar Rainbow"
+	}
+	product httjaqed1h4iteup {
+		manufacturer Panamalar
+		model Sunset
+	}
+	product whomcoylqdl8r4jw {
+		manufacturer Nince
+	}
+	product "1pxpwqg6ddyqifkr" {
+		manufacturer Serene
+		model "ColorPlus Aquarium light"
+	}
+	product iiwnhv4jk3u3tfcv {
+		manufacturer Neuro-sama
+		model "Lava lamp"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			optional
+			map { raw "white" value "white" hidden }
+			map { raw "colour" value "off" }
+			map { raw "scene" value "Scene" }
+			map { raw null value "off" hidden }
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			optional
+			map { raw "00303000002e03e802c600000000" value "Good night" }
+			map { raw "013030000084000003e800000000" value "reading" }
+			map { raw "02303000001403e803e800000000" value "working" }
+			map { raw "0330300000e8037a031600000000" value "leisure" }
+			map { raw "04525202007803e803e800000000525202007803e8000a00000000" value "Grassland" }
+			map { raw "05525201000003e803e800000000525201007803e803e80000000052520100f003e803e800000000525201003d03e803e80000000052520100ae03e803e800000000525201011303e803e800000000" value "Colorful" }
+			map { raw "06525201000003e803e800000000525201007803e803e80000000052520100f003e803e800000000" value "Dazzling" }
+			map { raw "07525202000003e803e800000000525202007803e803e80000000052520200f003e803e800000000525202003d03e803e80000000052520200ae03e803e800000000525202011303e803e800000000" value "Gorgeous" }
+			map { raw "08282800001e0320012c00000000" value "night" }
+			map { raw "1452520200ae03e803e80000000052520200b4012c03e80000000052520200b4003203e800000000" value "Blue Sky" }
+			map { raw "1546460200f003e800640000000046460200f003e803e800000000464602012703e802ee00000000464602000003e803e800000000464602001302ee03e8000000004646020032025803e800000000464602005a038403e800000000" value "Sunrise" }
+			map { raw "16464602005a0384006400000000464602005a038403e8000000004646020032025803e800000000464602001e02ee03e800000000464602000003e803e800000000" value "Sunset glow" }
+			map { raw "1746460200f003e803e80000000046460200dc02bc03e800000000" value "Ocean" }
+			map { raw "185252020028032003e800000000525202001e038403e8000000005252020014038403e800000000" value "Sunflower" }
+			map { raw "19525201007803e803e800000000525201006e0320025800000000525201005a038403e800000000" value "Forest" }
+			map { raw "1a525202000a038403e800000000525202000003e803e800000000" value "Kung Fu" }
+			map { raw "1b525202001803e803e800000000" value "Candlelight" }
+			map { raw "1c5252020104032003e800000000525202011802bc03e800000000525202011303e803e800000000" value "Dream" }
+			map { raw "1d646401000003e803e80000000064640100f003e803e800000000646401007803e803e800000000646401003d03e803e800000000" value "Mediterranean" }
+			map { raw "1e464601015e01f403e800000000464601003201f403e80000000046460100a001f403e800000000" value "French Street" }
+			map { raw "1f52520100dc02bc03e800000000525201006e03200258000000005252010014038403e800000000525201012703e802ee0000000052520100000384028a00000000" value "American" }
+			map { raw "20646401003d03e803e800000000646401007803e803e800000000646401011303e803e80000000064640100ae03e803e800000000646401003201f403e800000000646401000003e803e800000000" value "Birthday" }
+			map { raw "21464602015e01f403e800000000464602011303e803e800000000" value "Wedding day" }
+			map { raw "225e5e0100f003e803e8000000005e5e01003d03e803e8000000005e5e01000003e803e8000000005e5e0100ae03e803e8000000005e5e01011303e803e8000000005e5e01007803e803e800000000" value "Christmas" }
+			map { raw "23585802000003e803e80000000058580200f003e803e800000000" value "Independence day" }
+			map { raw "24525202000003e803e800000000525202003d03e803e800000000525202011303e803e80000000052520200f003e803e800000000525202007803e803e800000000" value "Diwali" }
+			map { raw "25525201011303e803e800000000525201000003e803e800000000525201003d03e803e8000000005252010154032003e8000000005252010140032003e800000000525201001e02ee03e800000000" value "Holi" }
+			map { raw "265e5e020014006403e8000000005e5e02000003e803e800000000" value "Victory Day" }
+			map { raw "275e5e020014006403e8000000005e5e02000003e803e8000000005e5e02015e01f403e8000000005e5e02011303e803e800000000" value "Easter" }
+			map { raw "28525201011303e803e800000000525201001e03e803e800000000" value "Halloween" }
+			map { raw "006262020000000003e800000000626202002c008203de00000000" value "Aquarium daylight" }
+			map { raw "01565602002c008203de00000000565602012c012c022600000000" value "Aquarium sunrise" }
+			map { raw "0262620200f003e803e80000000062620200e5035c00e600000000" value "Aquarium moonlight" }
+			map { raw "0366660200d100a0026c0000000066660200c102bc01ae0000000066660200bb03c0035c00000000" value "Aquarium rain storm" }
+			map { raw "046666020000000003e80000000066660200c7004603a200000000666602002c008203de00000000" value "Aquarium cloudy" }
+			map { raw "0666660200e6038e03e80000000066660200fe03ca02580000000066660200c9035203e800000000" value "Aquarium glow" }
+			map { raw "0762620200d002940384000000006262020000000003e800000000" value "Aquarium stream" }
+			map { raw "0866660200d7033402440000000066660200c603e801f400000000666602011702b2023a00000000" value "Aquarium deepwater" }
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		hidden unavailable
+		dp 34 boolean switch {
+			optional
+			map { raw null redirect remote_sw }
+		}
+		dp 34 boolean available {
+			optional
+			map { raw null value true constraint remote_sw
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+		dp 41 boolean remote_sw {
+			optional
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 hex value {
+			optional
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 28 hex value {
+			optional
+		}
+	}
+	entity text {
+		name Debug
+		category config
+		hidden
+		icon "mdi:bug"
+		dp 29 string value {
+			optional
+		}
+	}
+	entity text {
+		name Rhythm
+		category config
+		hidden
+		icon "mdi:metronome"
+		dp 30 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Sleep
+		category config
+		hidden
+		icon "mdi:bed-clock"
+		dp 31 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Wakeup
+		category config
+		hidden
+		icon "mdi:weather-sunset-up"
+		dp 32 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:power-standby"
+		dp 33 base64 value {
+			optional
+		}
+	}
+}

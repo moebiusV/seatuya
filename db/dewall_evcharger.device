@@ -1,0 +1,171 @@
+# dewall_evcharger: seatuya-device(5)
+model dewall_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c1827ead76fff60e178febb7be61318a40fa67c4f1734f57bd2067d7756e17c5"
+	product witok7vhhjohtr02 {
+		manufacturer "dé"
+		model "Wall charger"
+	}
+	product gxrtu5vljdthtd3g {
+		manufacturer "dé"
+		model "GD portable charger"
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 109 string sensor {
+			optional
+			map { raw "SLEEP" value "sleep" }
+			map { raw "IDLE" value "idle" }
+			map { raw "IDLEINS" value "plugged_in" }
+			map { raw "WORKING" value "charging" }
+			map { raw "WAIT" value "waiting" }
+			map { raw "ERRORPAUSE" value "fault" }
+			map { raw "PAUSE" value "paused" }
+			map { raw "STOP" value "charged" }
+		}
+		dp 102 json metrics
+		dp 103 string selftest {
+			optional
+		}
+		dp 104 string alarm {
+			optional
+		}
+		dp 105 string history {
+			optional
+		}
+		dp 157 integer product_variant {
+			optional
+		}
+	}
+	entity button {
+		name Charge
+		icon "mdi:ev-station"
+		dp 140 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name Stop
+		icon "mdi:stop"
+		dp 140 boolean button {
+			optional
+			map { raw false value true }
+		}
+	}
+	entity button {
+		name Reset
+		category config
+		icon "mdi:refresh"
+		dp 141 boolean button {
+			optional
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 142 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Charge current"
+		class current
+		category config
+		dp 150 integer value {
+			unit A
+			range 1 1000
+		}
+		dp 152 integer maximum
+		dp 107 string steps
+	}
+	entity number {
+		name "Maximum current"
+		class current
+		category config
+		dp 152 integer value {
+			unit A
+			range 1 1000
+		}
+	}
+	entity select {
+		name "Plug in action"
+		category config
+		icon "mdi:ev-plug-type2"
+		dp 154 integer option {
+			optional
+			map { raw 0 value "Prompt" }
+			map { raw 1 value "Charge" }
+			map { raw 2 value "Idle" }
+		}
+	}
+	entity switch {
+		name NFC
+		category config
+		hidden unavailable
+		icon "mdi:nfc"
+		dp 155 boolean switch {
+			optional
+		}
+		dp 157 integer available {
+			optional
+			map { raw 1 value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name Unearthed
+		category config
+		icon "mdi:lightning-bolt-circle"
+		dp 156 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Operating state"
+		category config
+		hidden
+		icon "mdi:state-machine"
+		dp 101 integer value {
+			range 1 10000
+		}
+	}
+	entity text {
+		name "Charger info"
+		category config
+		hidden
+		icon "mdi:information"
+		dp 106 string value
+	}
+	entity text {
+		name "Charge mode"
+		category config
+		hidden
+		icon "mdi:ev-station"
+		dp 151 string value
+	}
+	entity text {
+		name "Language config"
+		category config
+		hidden
+		icon "mdi:translate"
+		dp 153 string value {
+			optional
+		}
+	}
+	entity button {
+		name Refresh
+		category config
+		hidden unavailable
+		dp 188 boolean button {
+			optional
+		}
+		dp 188 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

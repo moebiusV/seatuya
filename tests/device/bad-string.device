@@ -1,0 +1,4 @@
+# want: expected
+model m {
+	name "unterminated
+}

@@ -1,0 +1,115 @@
+# inkbird_ivc001w_fan: seatuya-device(5)
+model inkbird_ivc001w_fan {
+	name "Fan controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3de7483a5268e9328198b07ffb39be5642a3d6eb78adc7055977100e3d818d1f"
+	product "1oat7zv3bd9ylx2q" {
+		manufacturer Inkbird
+		model IVC-001W
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 2 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "hand" value "manual" }
+			map { raw "timing" value "program" }
+		}
+		dp 103 integer speed {
+			range 1 10
+		}
+		dp 132 string raw_status {
+			optional
+		}
+	}
+	entity climate {
+		dp 16 integer temperature {
+			unit C
+			range 0 100
+		}
+		dp 132 base64 current_temperature {
+			optional
+			mask "00FFFF00000000000000000000"
+			mask-signed
+			map { scale 10 }
+		}
+		dp 132 base64 current_humidity {
+			optional
+			mask "0000000000FFFF000000000000"
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 23 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 44 integer brightness {
+			range 0 100
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 113 integer value {
+			unit C
+			range -100 100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity calibration"
+		category config
+		icon "mdi:water-check"
+		dp 114 integer value {
+			unit "%"
+			range -100 100
+		}
+	}
+	entity number {
+		name "High temperature alarm threshold"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 132 base64 value {
+			unit C
+			optional
+			range 0 100
+			mask "000000000000000000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Low temperature alarm threshold"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 132 base64 value {
+			unit C
+			optional
+			range 0 100
+			mask "0000000000000000000000FFFF"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		icon "mdi:fan"
+		dp 132 base64 sensor {
+			unit rpm
+			optional
+			mask "00000000000000FFFF00000000"
+		}
+	}
+}

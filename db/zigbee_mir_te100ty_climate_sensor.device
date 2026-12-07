@@ -1,0 +1,35 @@
+# zigbee_mir_te100ty_climate_sensor: seatuya-device(5)
+model zigbee_mir_te100ty_climate_sensor {
+	name "Climate sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1f2e819bcedc1063254bd9fc26550973fa2098ee048a3164abc4fb5f05c54482"
+	product a476raq2 {
+		manufacturer MultiIR
+		model "Zigbee TE100-TY"
+	}
+	entity sensor {
+		class humidity
+		dp 101 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 5 }
+		}
+	}
+}

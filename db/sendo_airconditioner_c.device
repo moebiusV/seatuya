@@ -1,0 +1,69 @@
+# sendo_airconditioner_c: seatuya-device(5)
+model sendo_airconditioner_c {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:80accf0e3cb008236338b004044d7f4a5f47c234e695ad26d40bb9d225484b2f"
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 160 320
+			map { scale 10 step 10 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 8 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 33 boolean swing_mode {
+			map { raw true value "horizontal" }
+			map { raw false value "off" }
+		}
+	}
+	entity switch {
+		name "Emergency heat"
+		icon "mdi:fire"
+		dp 12 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 13 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity sensor {
+		name "Power consumption"
+		category diagnostic
+		dp 28 integer sensor {
+			unit kWh
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 102 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 106 boolean switch
+	}
+}

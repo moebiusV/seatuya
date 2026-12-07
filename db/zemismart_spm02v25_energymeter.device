@@ -1,0 +1,124 @@
+# zemismart_spm02v25_energymeter: seatuya-device(5)
+model zemismart_spm02v25_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:920ee59702ec9bf34798189b4152d48cf49830c11088da04065c19a2b1083700"
+	product iwn0gpzz {
+		manufacturer Zemismart
+		model "SPM02 Zigbee V2.5"
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 1 value "Short circuit" }
+			map { raw 2 value "Surge" }
+			map { raw 4 value "Overload" }
+			map { raw 8 value "Current leak" }
+			map { raw 16 value "Tempurature difference" }
+			map { raw 32 value "Fire alarm" }
+			map { raw 64 value "High power" }
+			map { raw 128 value "Self test fail" }
+			map { raw 256 value "Over current" }
+			map { raw 512 value "Unbalance" }
+			map { raw 1024 value "Over voltage" }
+			map { raw 2048 value "Under voltage" }
+			map { raw 4096 value "Missing phase" }
+			map { raw 8192 value "Power outage" }
+			map { raw 16384 value "Magnetic interference" }
+			map { raw 32768 value "Credit low" }
+			map { raw 65536 value "No balance" }
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 12 boolean button
+	}
+	entity text {
+		name "Alarm 1"
+		category config
+		hidden
+		dp 17 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm 2"
+		category config
+		hidden
+		dp 18 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 23 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class frequency
+		dp 32 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name "Realtime updates"
+		dp 35 string button {
+			optional
+			map { raw "online" value true }
+			map { raw "offline" value false }
+		}
+	}
+	entity sensor {
+		class power_factor
+		dp 50 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 103 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 104 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+}

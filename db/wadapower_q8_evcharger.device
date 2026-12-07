@@ -1,0 +1,116 @@
+# wadapower_q8_evcharger: seatuya-device(5)
+model wadapower_q8_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:131e76ce96c7dda2109735fcdcf1f5b9bdcc6181af09383c0da2b4aaee3f57a0"
+	product bktb3jskdic1ar2t {
+		manufacturer "Wada Power"
+		model "Q8 32A wall charger"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 3 string sensor {
+			map { raw "charger_free" value "available" }
+			map { raw "charger_insert" value "plugged_in" }
+			map { raw "charger_free_fault" value "fault_unplugged" }
+			map { raw "charger_wait" value "waiting" }
+			map { raw "charger_charging" value "charging" }
+			map { raw "charger_pause" value "paused" }
+			map { raw "charger_end" value "charged" }
+			map { raw "charger_fault" value "fault" }
+		}
+		dp 23 string system_version
+	}
+	entity number {
+		name "Charge current"
+		class current
+		category config
+		dp 4 integer value {
+			unit A
+			range 6 32
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 9 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation charging_mode
+		dp 14 string option {
+			map { raw "charge_now" value "immediate" }
+			map { raw "charge_pct" value "charge_to_percent" }
+			map { raw "charge_energy" value "fixed_charge" }
+			map { raw "charge_schedule" value "scheduled_charge" }
+			map { raw "charge_delay" value "delayed_charge" }
+		}
+	}
+	entity switch {
+		icon "mdi:power"
+		dp 18 boolean switch
+	}
+	entity sensor {
+		name "Last charge"
+		category diagnostic
+		dp 25 integer sensor {
+			unit kWh
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Scheduled start hour"
+		icon "mdi:battery-clock"
+		dp 19 base64 sensor {
+			optional
+			mask FF00
+		}
+	}
+	entity sensor {
+		name "Scheduled stop hour"
+		icon "mdi:battery-clock-outline"
+		dp 19 base64 sensor {
+			optional
+			mask "00FF"
+		}
+	}
+	entity sensor {
+		name "Fault reason"
+		class enum
+		category diagnostic
+		icon "mdi:alert-outline"
+		dp 10 bitfield sensor {
+			map { raw 0 value "Ready" }
+			map { raw 1 value "Ov2 Cr Fault" }
+			map { raw 2 value "OV Vol" }
+			map { raw 4 value "Undervoltage alarm" }
+			map { raw 8 value "Contactor adhesion" }
+			map { raw 16 value "Contactor fault" }
+			map { raw 32 value "Earth fault" }
+			map { raw 64 value "Meter Hardware alarm" }
+			map { raw 128 value "Scram fault" }
+			map { raw 256 value "CP fault" }
+			map { raw 512 value "Meter Commu fault" }
+			map { raw 1024 value "Card reader fault" }
+			map { raw 2048 value "Cir short fault" }
+			map { raw 4096 value "Adhesion fault" }
+			map { raw 8192 value "Self test alarm" }
+			map { raw 16384 value "Leakage current fault" }
+		}
+	}
+}

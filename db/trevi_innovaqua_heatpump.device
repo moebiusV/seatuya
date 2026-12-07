@@ -1,0 +1,61 @@
+# trevi_innovaqua_heatpump: seatuya-device(5)
+model trevi_innovaqua_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:62d3c8f63dfec4b40e7a8b91d9dbfe8a1d6093cc131cd9e363e867f0f611c43b"
+	product bqfay9re2z3hfhoq {
+		manufacturer Trevi
+		model "InnovAqua Variable Speed"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 8 40
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 46 104 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_cur_f }
+			}
+		}
+		dp 4 string preset_mode {
+			map { raw "heat" value "smart_heat" }
+			map { raw "powerful" value "quick_heat" }
+			map { raw "silent" value "quiet_heat" }
+			map { raw "cool" value "smart_cool" }
+		}
+		dp 26 integer temp_cur_f
+		dp 25 integer temp_set_f {
+			range 46 104
+		}
+		dp 17 string temperature_unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 17 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+}

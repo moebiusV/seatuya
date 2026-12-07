@@ -1,0 +1,58 @@
+# fanco_ecosilentdeluxe: seatuya-device(5)
+model fanco_ecosilentdeluxe {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a70a6bf31b9e85fab31310f1d20aa17c245b1aa3f61b22b448c6fb01b41ffa28"
+	product agyqzsfpafsvkrl9 {
+		manufacturer Fanco
+		model "Eco Silent Deluxe"
+		model-id MZ-DCFAN
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "nature" value "nature" }
+		}
+		dp 3 integer speed {
+			range 1 6
+		}
+		dp 8 string direction
+	}
+	entity light {
+		dp 15 boolean switch
+		dp 16 integer brightness {
+			range 10 1000
+		}
+		dp 17 integer color_temp {
+			range 0 1000
+			map { target-range 3000 5000 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code
+	}
+}

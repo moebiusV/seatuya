@@ -1,0 +1,214 @@
+# cecotec_congas1970_vacuum: seatuya-device(5)
+model cecotec_congas1970_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0719424e39672f0c51b8c3e47dd7af7b88c3d9a4aa4e6c42a16f985a4702e5de"
+	product daxvacilskoxsl2c {
+		manufacturer Cecotec
+		model "Conga S1970"
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 2 boolean activate
+		dp 3 string command {
+			map { raw "none" value "None" }
+			map { raw "auto" value "Auto" }
+			map { raw "random" value "Random" }
+			map { raw "Gyro" value "Gyro" }
+			map { raw "Edges" value "Edges" }
+			map { raw "Punctual" value "Punctual" }
+			map { raw "Area" value "Area" }
+			map { raw "Twice" value "Twice" }
+			map { raw "Scrubbing" value "Scrubbing" }
+			map { raw "ChargeGo" value "return_to_base" }
+		}
+		dp 4 string direction_control {
+			optional
+			map { raw "foward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "turn_left" }
+			map { raw "turn_right" value "turn_right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "sleep" value "Sleep" }
+			map { raw "Standby" value "Standby" }
+			map { raw "Cleaning" value "Cleaning" }
+			map { raw "Cleaning_Auto" value "Cleaning_Auto" }
+			map { raw "Cleaning_Random" value "Cleaning_Random" }
+			map { raw "Cleaning_Sroom" value "Cleaning_Sroom" }
+			map { raw "Cleaning_Edge" value "Cleaning_Edge" }
+			map { raw "Cleaning_Spot" value "Cleaning_Spot" }
+			map { raw "Clean_Comp" value "Clean_Comp" }
+			map { raw "Docking" value "Docking" }
+			map { raw "ChargeGo" value "Returning" }
+			map { raw "Charging_Base" value "Charging" }
+			map { raw "Charging_DC" value "Charging" }
+			map { raw "Charge_Comp" value "Docked" }
+			map { raw "Fault" value "Error" }
+		}
+		dp 13 boolean locate {
+			optional
+		}
+		dp 15 string clean_record
+		dp 18 bitfield error {
+			hidden
+		}
+		dp 19 string map_config {
+			optional
+		}
+		dp 14 string fan_speed {
+			map { raw "0" value "Off" }
+			map { raw "1" value "Low" }
+			map { raw "2" value "Medium" }
+			map { raw "3" value "Strong" }
+		}
+		dp 102 string model
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name Mode
+		category diagnostic
+		dp 104 string sensor
+	}
+	entity binary_sensor {
+		name "Mop attached"
+		category diagnostic
+		dp 110 boolean sensor
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit m2
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Edge brush life"
+		category diagnostic
+		icon "mdi:arrow-expand-all"
+		dp 7 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Roll brush life"
+		category diagnostic
+		icon "mdi:tire"
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 9 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Mop life"
+		category diagnostic
+		dp 108 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity switch {
+		name "Carpet adaptive"
+		category config
+		dp 107 boolean switch
+	}
+	entity button {
+		name "Reset edge brush"
+		class restart
+		category config
+		dp 10 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset roll brush"
+		class restart
+		category config
+		dp 11 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 12 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset Mop"
+		class restart
+		category config
+		dp 109 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+		dp 18 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "edge_sweep" }
+			map { raw 2 value "right_wheel" }
+			map { raw 4 value "middle_sweep" }
+			map { raw 8 value "left_wheel" }
+			map { raw 16 value "land_check" }
+			map { raw 32 value "garbage_box" }
+			map { raw 64 value "collision" }
+			map { raw 256 value "garbage_box_missing" }
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 101 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+			map { raw "4" value "very_high" }
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 111 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 112 boolean switch
+	}
+}

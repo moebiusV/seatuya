@@ -1,0 +1,272 @@
+# tongou_sa1_wifi_energy_meter: seatuya-device(5)
+model tongou_sa1_wifi_energy_meter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:13d447aa3ffd2c1e3fa150bd9a44bad77f16ee3a0a45d8494431888f1a0190ce"
+	product gnr22vuyz8uis3gr {
+		manufacturer Tongou
+		model TOSA1-0150XJWT2A
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name "Live updates"
+		category config
+		icon "mdi:wifi"
+		dp 109 string button {
+			map { raw "online" value true }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 32 integer sensor {
+			unit Hz
+			optional
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name Prepay
+		category config
+		icon "mdi:cash"
+		dp 11 boolean switch {
+			optional
+		}
+	}
+	entity button {
+		name "Energy reset"
+		category config
+		icon "mdi:restore"
+		dp 12 string button {
+			optional
+			map { raw "empty" value true }
+		}
+	}
+	entity sensor {
+		name "Balance energy"
+		class energy_storage
+		category diagnostic
+		dp 13 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+		dp 11 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity number {
+		name "Charge energy"
+		class energy_storage
+		category config
+		dp 14 integer value {
+			unit kWh
+			optional
+			range 0 999999
+			map { scale 100 }
+		}
+		dp 11 boolean available {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 50 integer sensor {
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 131 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 110 string sensor {
+			map { raw "Normal" value false }
+			map { raw "Over_Current_Trip" value true }
+			map { raw "Over_Power_Trip" value true }
+			map { raw "High_Temp_Trip" value true }
+			map { raw "Over_Voltage_Trip" value true }
+			map { raw "Under_Voltage_Trip" value true }
+			map { raw "Over_Current_Alarm" value true }
+			map { raw "Over_Power_Alarm" value true }
+			map { raw "High_Temp_Alarm" value true }
+			map { raw "Over_Voltage_Alarm" value true }
+			map { raw "Under_Voltage_Alarm" value true }
+			map { raw "Restore_Default" value true }
+			map { raw "Automatic_Closing" value false }
+			map { raw "Electricity_Shortage" value true }
+			map { raw "Electricity_Shortage_Alarm" value true }
+			map { raw "Electricity_Reset" value true }
+		}
+		dp 110 string reason
+	}
+	entity switch {
+		name "Low energy alarm"
+		category config
+		icon "mdi:battery-alert"
+		dp 101 string switch {
+			map { raw "Alarm" value true }
+			map { raw "Closed" value false }
+		}
+	}
+	entity switch {
+		name "Over voltage alarm"
+		category config
+		icon "mdi:flash-alert"
+		dp 102 string switch {
+			map { raw "Alarm" value true }
+			map { raw "Closed" value false }
+		}
+	}
+	entity switch {
+		name "Under voltage alarm"
+		category config
+		icon "mdi:flash-off"
+		dp 103 string switch {
+			map { raw "Alarm" value true }
+			map { raw "Closed" value false }
+		}
+	}
+	entity switch {
+		name "Over current alarm"
+		category config
+		icon "mdi:current-ac"
+		dp 104 string switch {
+			map { raw "Alarm" value true }
+			map { raw "Closed" value false }
+		}
+	}
+	entity switch {
+		name "Over power alarm"
+		category config
+		icon "mdi:gauge-full"
+		dp 105 string switch {
+			map { raw "Alarm" value true }
+			map { raw "Closed" value false }
+		}
+	}
+	entity switch {
+		name "Over temp alarm"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 107 string switch {
+			map { raw "Alarm" value true }
+			map { raw "Closed" value false }
+		}
+	}
+	entity number {
+		class current
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over current"
+		dp 114 integer value {
+			unit A
+			range 1 50
+		}
+	}
+	entity number {
+		class voltage
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over voltage"
+		dp 115 integer value {
+			unit V
+			range 100 280
+		}
+	}
+	entity number {
+		class voltage
+		category config
+		translation sensor_threshold
+		placeholder sensor "Under voltage"
+		dp 116 integer value {
+			unit V
+			range 100 280
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 118 integer value {
+			unit C
+			range -250 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class power
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over power"
+		dp 119 integer value {
+			unit W
+			range 5 12000
+			map { step 10 }
+		}
+	}
+	entity number {
+		class energy
+		category config
+		translation sensor_threshold
+		placeholder sensor "Low energy"
+		dp 120 integer value {
+			unit kWh
+			range 10 500
+		}
+	}
+}

@@ -1,0 +1,222 @@
+# idra_skiv_airconditioner: seatuya-device(5)
+model idra_skiv_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6d440c7870ea04339476724405848a20b9853d3b0fcab636b1b3d525df675450"
+	product f3goccgfj6qino4c {
+		manufacturer "Tekno Point"
+		model "Idra Skiv"
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "wet" value "dry" }
+				condition { raw "heat" value "heat" }
+				condition { raw "fan" value "fan_only" }
+				condition { raw null value "off" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			range 160 320
+			map { scale 10 step 10 constraint temperature_unit
+				condition { raw "f" range 600 900 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 4 string mode {
+			optional
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "mute" value "quiet" }
+			map { raw "low" value "low" }
+			map { raw "low_mid" value "medlow" }
+			map { raw "mid" value "medium" }
+			map { raw "mid_high" value "medhigh" }
+			map { raw "high" value "high" }
+			map { raw "turbo" value "strong" }
+		}
+		dp 8 boolean preset_mode {
+			optional
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 15 string swing_mode {
+			map { raw "un_down" value "vertical" }
+			map { raw "off" value "off" }
+		}
+		dp 105 string temperature_unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 106 string swing_horizontal_mode {
+			map { raw "off" value "off" }
+			map { raw "same" value "on" }
+		}
+	}
+	entity switch {
+		name "Auxiliary heat"
+		icon "mdi:heating-coil"
+		dp 12 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 13 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 21 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+			map { raw "17" value "17h" }
+			map { raw "18" value "18h" }
+			map { raw "19" value "19h" }
+			map { raw "20" value "20h" }
+			map { raw "21" value "21h" }
+			map { raw "22" value "22h" }
+			map { raw "23" value "23h" }
+			map { raw "24" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 22 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Usage counter"
+		category diagnostic
+		icon "mdi:counter"
+		dp 101 integer sensor
+	}
+	entity sensor {
+		name "Total time"
+		class duration
+		category diagnostic
+		icon "mdi:timer"
+		dp 102 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		dp 103 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+		dp 104 integer report_number {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 105 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name "Vertical position"
+		category config
+		icon "mdi:arrow-up-down"
+		dp 107 string option {
+			map { raw "off" value "Off" }
+			map { raw "15" value "Swing" }
+			map { raw "1" value "Top" }
+			map { raw "2" value "Slightly up" }
+			map { raw "3" value "Middle" }
+			map { raw "4" value "Slightly down" }
+			map { raw "5" value "Bottom" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 109 boolean switch
+	}
+	entity switch {
+		name "Plasma filter"
+		icon "mdi:air-filter"
+		dp 110 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value true constraint fault_code2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 20 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "Clean filter (CL)" }
+			map { raw 2 value "High Pressure Protection / Flow Switch Error (E4)" }
+			map { raw 4 value "Low Pressure Protection (E5)" }
+			map { raw 8 value "Compressor Phase Error (H6)" }
+			map { raw 16 value "Fan Error - Outdoor Unit (H9)" }
+			map { raw 32 value "Auxiliary Heating Error (HE)" }
+			map { raw 64 value "Jumper Config Error - Indoor Unit (L0)" }
+			map { raw 128 value "Zero Crossing Circuit Error (L1)" }
+			map { raw 256 value "Fan Error - Indoor Unit (L2)" }
+			map { raw 512 value "Inside to Outside Unit Communication Error (L3)" }
+			map { raw 1024 value "Outside to Inside Unit Communication Error (L6)" }
+			map { raw 2048 value "Inside Unit and Wired Control Communication Error (L7)" }
+			map { raw 4096 value "Condensate Water Pump Error (L8)" }
+			map { raw 8192 value "Condensate tray full - Water Overflow Protection (L9)" }
+			map { raw 16384 value "Error (LA)" }
+			map { raw 32768 value "Error (Ld)" }
+			map { raw 65536 value "EEPROM Malfunction - Outside Unit (P0)" }
+			map { raw 131072 value "Ignition failed / Circuit Change Error (P1)" }
+			map { raw 262144 value "Abnormal AC Current - Outside Unit (P6)" }
+			map { raw 524288 value "Abnormal Current PFC - Outside Unit (P8)" }
+			map { raw 1048576 value "Outside and inside unit not compatible (PA)" }
+			map { raw 2097152 value "Conflict between indoor units - Not all on either heat or cool (PC)\n" }
+			map { raw 4194304 value "Jumper Config Error - Outside Unit (Pd)" }
+			map { raw 8388608 value "Error (PE)" }
+		}
+		dp 113 bitfield fault_code2
+	}
+	entity switch {
+		name "Self clean"
+		category config
+		icon "mdi:air-filter"
+		dp 111 boolean switch {
+			optional
+		}
+	}
+}

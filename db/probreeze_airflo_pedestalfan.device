@@ -1,0 +1,67 @@
+# probreeze_airflo_pedestalfan: seatuya-device(5)
+model probreeze_airflo_pedestalfan {
+	name "Pedestal fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0864b2043723d9192a1e2b5a853fc5c8fd949b509430d8fb18fc7fb9c1d90a18"
+	product eq55l7rjcygz1rpg {
+		manufacturer "Pro Breeze"
+		model "AirFlow 43inch"
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "circle" value "strong" }
+		}
+		dp 101 boolean oscillate
+		dp 102 integer speed {
+			range 0 9
+		}
+		dp 103 integer actual_speed
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 19 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity select {
+		name "Vertical movement"
+		category config
+		icon "mdi:fan-chevron-up"
+		dp 124 string option {
+			map { raw "0" value "None" }
+			map { raw "30" value "30°" }
+			map { raw "60" value "60°" }
+			map { raw "135" value "135°" }
+		}
+	}
+}

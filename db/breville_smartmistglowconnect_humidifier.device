@@ -1,0 +1,103 @@
+# breville_smartmistglowconnect_humidifier: seatuya-device(5)
+model breville_smartmistglowconnect_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b85998135792963b2e34719b4d7c9007b928e789d42ac5b081488320e149f963"
+	product i8rxusuw56e1kr3q {
+		manufacturer Breville
+		model "Smart Mist Glow Connect"
+	}
+	entity humidifier {
+		class humidifier
+		dp 1 boolean switch
+		dp 14 integer current_humidity
+		dp 102 string humidity {
+			map { raw "30H" value 30 }
+			map { raw "35H" value 35 }
+			map { raw "40H" value 40 }
+			map { raw "45H" value 45 }
+			map { raw "50H" value 50 }
+			map { raw "55H" value 55 }
+			map { raw "60H" value 60 }
+			map { raw "65H" value 65 }
+			map { raw "70H" value 70 }
+			map { raw "75H" value 75 }
+		}
+	}
+	entity light {
+		dp 1 boolean switch {
+			readonly
+		}
+		dp 6 string effect {
+			map { raw "cancel" value "off" }
+			map { raw "colourful" value "Colourful" default }
+			map { raw "mint_green" value "Mint green" }
+			map { raw "sunset_yellow" value "Sunset yellow" }
+			map { raw "orange_yellow" value "Orange yellow" }
+			map { raw "cherry_pink" value "Cherry pink" }
+			map { raw "sky_blue" value "Sky blue" }
+			map { raw "lake_blue" value "Lake blue" }
+			map { raw "ice_blue" value "Ice blue" }
+		}
+		dp 105 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 23 string speed {
+			map { raw "speed_one" value 20 }
+			map { raw "speed_two" value 40 }
+			map { raw "speed_three" value 60 }
+			map { raw "speed_four" value 80 }
+			map { raw "speed_five" value 100 }
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 16 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		translation tank_empty
+		dp 101 string sensor {
+			map { raw "No_water" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Tank removed"
+		dp 101 string sensor {
+			map { raw "No_tank" value true }
+			map { value false }
+		}
+	}
+}

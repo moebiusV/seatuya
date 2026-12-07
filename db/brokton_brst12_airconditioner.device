@@ -1,0 +1,548 @@
+# brokton_brst12_airconditioner: seatuya-device(5)
+model brokton_brst12_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:789bbdbae5e823a04baf0c04536ae2266a715b87aa31b41a85be056c51016383"
+	product nn2ooaacswz6uyi0 {
+		manufacturer Brokton
+		model BRST12
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "0" value "auto" }
+				condition { raw "1" value "cool" }
+				condition { raw "2" value "dry" }
+				condition { raw "3" value "fan_only" }
+				condition { raw "4" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 1600 3100
+			precision 1
+			map { scale 100 step 50 }
+		}
+		dp 3 integer current_temperature {
+			precision 1
+			map { scale 100 }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_speed {
+			hidden
+		}
+		dp 7 boolean fan_mode {
+			map { raw true value "auto" }
+			map { raw false constraint fan_speed
+				condition { raw "0" value "off" }
+				condition { raw "1" value "quiet" }
+				condition { raw "2" value "low" }
+				condition { raw "3" value "medlow" }
+				condition { raw "4" value "medium" }
+				condition { raw "5" value "medhigh" }
+				condition { raw "6" value "high" }
+				condition { raw "7" value "strong" }
+			}
+		}
+		dp 8 boolean preset_mode {
+			optional
+			map { raw false value "comfort" }
+			map { raw true value "eco" }
+			map { redirect ai_eco }
+		}
+		dp 111 boolean ai_eco {
+			optional
+			hidden
+			map { raw false value "comfort" }
+			map { raw true value "eco" }
+		}
+		dp 124 string ai_eco_status {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "AI eco frequency modulation" }
+			map { raw "2" value "AI eco PID" }
+		}
+		dp 113 integer max_temperature {
+			map { scale 100 }
+		}
+		dp 114 integer min_temperature {
+			map { scale 100 }
+		}
+		dp 24 integer temp_set_f
+		dp 31 string swing_mode {
+			map { raw "1" value "on" }
+			map { raw "2" value "upper_half" }
+			map { raw "3" value "lower_half" }
+			map { raw "6" value "surround" }
+			map { raw "8" value "off" }
+			map { raw "9" value "topmost" }
+			map { raw "10" value "top" }
+			map { raw "11" value "middle" }
+			map { raw "12" value "down" }
+			map { raw "13" value "downmost" }
+		}
+		dp 34 string swing_horizontal_mode {
+			map { raw "1" value "on" }
+			map { raw "2" value "left_swing" }
+			map { raw "3" value "center_swing" }
+			map { raw "4" value "right_swing" }
+			map { raw "5" value "direct" }
+			map { raw "8" value "off" }
+			map { raw "9" value "leftmost" }
+			map { raw "10" value "left" }
+			map { raw "11" value "center" }
+			map { raw "12" value "right" }
+			map { raw "13" value "rightmost" }
+			map { raw "17" value "surround" }
+		}
+	}
+	entity switch {
+		name Anti-mould
+		category config
+		hidden unavailable
+		dp 9 boolean switch {
+			optional
+		}
+		dp 9 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Emergency heat"
+		category config
+		dp 12 boolean switch {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 13 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 16 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 26 boolean switch
+	}
+	entity switch {
+		category config
+		translation evaporator_cleaning
+		hidden unavailable
+		dp 27 boolean switch {
+			optional
+		}
+		dp 27 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity fan {
+		category config
+		translation ventilation
+		hidden unavailable
+		dp 39 boolean switch {
+			optional
+		}
+		dp 40 string speed {
+			optional
+			map { raw "0" value 0 }
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+		dp 39 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name "Eight-stage heating"
+		category config
+		dp 102 boolean switch
+	}
+	entity binary_sensor {
+		name "Aux heat"
+		class running
+		category diagnostic
+		dp 103 boolean sensor
+	}
+	entity switch {
+		name "Hot wind"
+		category config
+		dp 104 boolean switch
+	}
+	entity switch {
+		name "Cool wind"
+		category config
+		dp 105 boolean switch
+	}
+	entity switch {
+		name "Auto ventilation"
+		category config
+		hidden unavailable
+		dp 106 boolean switch {
+			optional
+		}
+		dp 39 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		name "Week timer 1"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 107 string value
+	}
+	entity text {
+		name "Week timer 2"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 109 string value
+	}
+	entity binary_sensor {
+		name "Ventilation blocked"
+		class problem
+		category diagnostic
+		hidden unavailable
+		dp 108 boolean sensor {
+			optional
+		}
+		dp 39 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Filter blocked"
+		class problem
+		category diagnostic
+		dp 110 boolean sensor
+		dp 149 boolean voice_alert
+	}
+	entity binary_sensor {
+		name "Access card"
+		class lock
+		category diagnostic
+		dp 112 boolean sensor
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 116 integer sensor {
+			unit C
+			class measurement
+			precision 1
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Outdoor fan speed"
+		category diagnostic
+		icon "mdi:fan"
+		dp 117 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity number {
+		name "Outdoor fan speed"
+		category config
+		hidden
+		icon "mdi:fan"
+		dp 118 integer value {
+			unit rpm
+			range 0 200
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		dp 119 integer sensor {
+			unit Hz
+			class measurement
+		}
+		dp 120 integer target
+	}
+	entity number {
+		name "Compressor frequency"
+		class frequency
+		category config
+		hidden
+		dp 121 integer value {
+			unit Hz
+			range 0 150
+		}
+	}
+	entity number {
+		name "EEV opening"
+		category config
+		hidden
+		icon "mdi:valve"
+		dp 122 integer value {
+			range 0 500
+		}
+	}
+	entity switch {
+		name "Soft wind"
+		category config
+		dp 123 string switch {
+			map { raw "0" value false }
+			map { raw "1" value true }
+			map { value true hidden }
+		}
+	}
+	entity select {
+		name "Reporting mode"
+		category config
+		icon "mdi:invoice-text-send"
+		dp 125 string option {
+			map { raw "0" value "On mode change" }
+			map { raw "1" value "Hourly" }
+			map { raw "2" value "Cloud pull" }
+		}
+	}
+	entity select {
+		name "Sleep mode"
+		category config
+		icon "mdi:sleep"
+		dp 126 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "normal" }
+			map { raw "2" value "elderly" }
+			map { raw "3" value "child" }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 127 integer sensor {
+			unit kWh
+			class total
+			map { scale 100 }
+		}
+		dp 128 unixtime last_reset
+		dp 129 unixtime timestamp
+	}
+	entity datetime {
+		name "Reset energy starting"
+		category config
+		hidden
+		dp 130 unixtime second {
+			optional
+		}
+	}
+	entity datetime {
+		name "Reset energy ending"
+		category config
+		hidden
+		dp 131 unixtime second {
+			optional
+		}
+	}
+	entity select {
+		name "Generator mode"
+		category config
+		icon "mdi:solar-power-variant"
+		dp 132 string option {
+			map { raw "0" value "disabled" }
+			map { raw "1" value "level_1" }
+			map { raw "2" value "level_2" }
+			map { raw "3" value "level_3" }
+			map { raw "4" value "level_4" }
+			map { raw "5" value "level_5" }
+			map { raw "6" value "level_6" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 134 string sensor {
+			optional
+			map { raw "" value false }
+			map { raw "AA==" value false }
+			map { raw "AAAA" value false }
+			map { raw "AAAAAAAA" value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 134 base64 fault_code {
+			optional
+		}
+		dp 144 boolean inspection_mode
+		dp 145 boolean demo_mode
+	}
+	entity switch {
+		class "Light sensor"
+		category config
+		hidden unavailable
+		dp 135 boolean switch {
+			optional
+		}
+		dp 135 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity text {
+		name "Special timer"
+		category config
+		hidden
+		icon "mdi:clock"
+		dp 136 string value
+	}
+	entity switch {
+		name "Vertical swing"
+		category config
+		hidden
+		dp 137 string switch {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity switch {
+		name "Horizontal swing"
+		category config
+		hidden
+		dp 138 string switch {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity switch {
+		name "Voice activation"
+		category config
+		icon "mdi:account-voice"
+		dp 142 boolean switch
+	}
+	entity sensor {
+		name "Voice status"
+		class enum
+		category diagnostic
+		translation status
+		dp 143 string sensor {
+			map { raw "0" value "standby" }
+			map { raw "1" value "starting" }
+			map { raw "2" value "working" }
+			map { raw "3" value "failed" }
+			map { raw "4" value "replying" }
+			map { raw "5" value "playback" }
+		}
+	}
+	entity select {
+		name "Voice location"
+		category config
+		hidden
+		icon "mdi:account-voice"
+		dp 146 string option {
+			map { raw "0" value "location_1" }
+			map { raw "1" value "location_2" }
+			map { raw "2" value "location_3" }
+			map { raw "3" value "location_4" }
+			map { raw "4" value "location_5" }
+		}
+		dp 148 integer mic_distance
+	}
+	entity select {
+		name "Smart wind"
+		category config
+		icon "mdi:weather-windy"
+		dp 147 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "Avoid people" }
+			map { raw "2" value "Target people" }
+		}
+	}
+	entity select {
+		name "Auto generator mode"
+		category config
+		hidden unavailable
+		icon "mdi:solar-power-variant"
+		dp 151 string option {
+			optional
+			map { raw "0" value "disabled" }
+			map { raw "1" value "level_1" }
+			map { raw "2" value "level_2" }
+			map { raw "3" value "level_3" }
+			map { raw "4" value "level_4" }
+			map { raw "5" value "level_5" }
+			map { raw "6" value "level_6" }
+			map { raw "7" value "paused" }
+		}
+		dp 151 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Power source"
+		class enum
+		category diagnostic
+		hidden unavailable
+		dp 152 string sensor {
+			optional
+			map { raw "0" value "grid" }
+			map { raw "1" value "generator" }
+		}
+		dp 152 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Turbo ventilation"
+		category config
+		hidden unavailable
+		icon "mdi:car-turbocharger"
+		dp 155 boolean switch {
+			optional
+		}
+		dp 155 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class light
+		category diagnostic
+		hidden unavailable
+		dp 156 boolean sensor {
+			optional
+		}
+		dp 156 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,84 @@
+# amberglo_agl_fireplace: seatuya-device(5)
+model amberglo_agl_fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1d671dcd00b9b277a8ab9d8144e7f4de1262fadd9b03e477506979fdbd769139"
+	product shda8a5asyk244yw {
+		manufacturer Amberglo
+		model "Slimline Media Wall Fireplace"
+		model-id WL914-BW
+	}
+	entity climate {
+		translation fireplace
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 4 string preset_mode {
+			map { raw "Force_OFF" value "flame_only" }
+			map { raw "Force_ON" value "boost" }
+			map { raw "temperature_control" value "comfort" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 15 37
+		}
+		dp 3 integer current_temperature
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		dp 104 boolean switch
+	}
+	entity light {
+		translation flame
+		dp 105 integer brightness {
+			range 0 5
+		}
+		dp 101 string named_color {
+			map { raw "0" value "orange" }
+			map { raw "1" value "red" }
+			map { raw "2" value "blue" }
+			map { raw "3" value "lime" }
+			map { raw "4" value "magenta" }
+			map { raw "5" value "yellow" }
+			map { raw "6" value "plum" }
+			map { raw "7" value "lavenderblush" }
+			map { raw "8" value "white" }
+			map { raw "9" value "orangered" }
+		}
+		dp 101 string effect {
+			map { raw "0" value "Orange" }
+			map { raw "1" value "Red" }
+			map { raw "2" value "Blue" }
+			map { raw "3" value "Green" }
+			map { raw "4" value "Red and blue" }
+			map { raw "5" value "Red and green" }
+			map { raw "6" value "Blue and orange" }
+			map { raw "7" value "Red, orange and blue" }
+			map { raw "8" value "Red, orange, blue and green" }
+			map { raw "9" value "Red and orange" }
+		}
+	}
+	entity light {
+		translation embers
+		dp 102 string switch {
+			map { raw "0" value false }
+			map { raw "7" value true }
+			map { value true hidden }
+		}
+		dp 102 string named_color {
+			map { raw "0" value "black" }
+			map { raw "1" value "green" }
+			map { raw "2" value "red" }
+			map { raw "3" value "blue" }
+			map { raw "4" value "lime" }
+			map { raw "5" value "cyan" }
+			map { raw "6" value "pink" }
+			map { raw "7" value "lightgoldenrodyellow" }
+			map { raw "8" value "lightblue" }
+			map { raw "9" value "magenta" }
+			map { raw "10" value "white" }
+		}
+	}
+}

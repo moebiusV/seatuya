@@ -1,0 +1,211 @@
+# feyree_lion_evcharger: seatuya-device(5)
+model feyree_lion_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9cafe4b02c22eb3a35693192a7509e758aabee4207e293b22504732630d0ee15"
+	product pcaduzywoal3zaib {
+		manufacturer Feyree
+		model "Lion EV-Ultra"
+	}
+	entity switch {
+		name "Charging control"
+		icon "mdi:ev-station"
+		dp 124 string switch {
+			optional
+			map { raw "OpenCharging" value true }
+			map { raw "CloseCharging" value false }
+		}
+	}
+	entity number {
+		class current
+		category config
+		dp 114 integer value {
+			unit A
+			optional
+			range 8 16
+			map { constraint max_current
+				condition { raw "Max32A" redirect value_32a range 8 32 }
+			}
+		}
+		dp 115 integer value_32a {
+			unit A
+			optional
+			range 8 32
+		}
+		dp 113 string max_current {
+			optional
+		}
+	}
+	entity number {
+		name "Delayed start"
+		category config
+		icon "mdi:timer-sand"
+		dp 118 integer value {
+			unit h
+			optional
+			range 0 24
+		}
+	}
+	entity number {
+		name "Maximum charging duration"
+		category config
+		icon "mdi:timer-stop"
+		dp 119 integer value {
+			unit h
+			optional
+			range 0 24
+		}
+	}
+	entity sensor {
+		name "Voltage phase 1"
+		class voltage
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Voltage phase 2"
+		class voltage
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Voltage phase 3"
+		class voltage
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Current phase 1"
+		class current
+		dp 105 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Current phase 2"
+		class current
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Current phase 3"
+		class current
+		dp 107 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Active power"
+		class power
+		dp 108 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Charging session energy"
+		class energy
+		dp 109 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Internal temperature"
+		class temperature
+		category diagnostic
+		dp 110 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Socket temperature"
+		class temperature
+		category diagnostic
+		icon "mdi:thermometer-water"
+		dp 111 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		translation status
+		icon "mdi:power-plug"
+		dp 101 string sensor
+		dp 126 string software_version {
+			optional
+		}
+		dp 125 string hardware_version {
+			optional
+		}
+		dp 23 string system_version {
+			optional
+		}
+	}
+	entity sensor {
+		name "Current charging time"
+		icon "mdi:timer-outline"
+		dp 122 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Maximum allowed power"
+		category diagnostic
+		icon "mdi:shield-flash"
+		dp 113 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Phase type"
+		category diagnostic
+		icon "mdi:sine-wave"
+		dp 14 string sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 integer sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 integer fault_code {
+			optional
+		}
+	}
+}

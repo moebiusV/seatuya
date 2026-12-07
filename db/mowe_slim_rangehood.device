@@ -1,0 +1,115 @@
+# mowe_slim_rangehood: seatuya-device(5)
+model mowe_slim_rangehood {
+	name "Range hood"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a18080044f9e2665f164daffff79147d3e7d7aebe0284fd3d6fa68b5f835c230"
+	product f0mffstmrpa4hfws {
+		manufacturer Mowe
+		model Slim
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity fan {
+		dp 1 boolean available
+		dp 10 string speed {
+			map { raw "off" value 0 }
+			map { raw "low" value 33 }
+			map { raw "middle" value 66 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity light {
+		dp 1 boolean available
+		dp 4 boolean switch
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 11 string sensor {
+			optional
+			map { raw "standby" value "standby" }
+			map { raw "working" value "on" }
+			map { raw "OFF" value "off" }
+			map { raw "delay" value "waiting" }
+		}
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 12 integer sensor {
+			unit h
+		}
+	}
+	entity number {
+		category config
+		translation timer
+		dp 13 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code {
+			optional
+		}
+	}
+	entity switch {
+		name "Cleaning reminder"
+		category config
+		icon "mdi:spray-bottle"
+		dp 102 boolean switch
+	}
+	entity switch {
+		name "Runtime reminder"
+		category config
+		icon "mdi:clock"
+		dp 103 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 104 boolean button {
+			optional
+		}
+	}
+	entity event {
+		name "Runtime reminder"
+		dp 106 string event {
+			map { raw "1" value "One hour" }
+			map { value null }
+		}
+	}
+	entity sensor {
+		class power
+		dp 107 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity button {
+		name "Reset runtime reminder"
+		category config
+		dp 108 boolean button {
+			optional
+			map { raw false value true }
+		}
+	}
+	entity button {
+		name "Cleaning reminder reset"
+		category config
+		dp 109 boolean button {
+			optional
+		}
+	}
+}

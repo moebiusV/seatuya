@@ -1,0 +1,85 @@
+# rl_video_lock: seatuya-device(5)
+model rl_video_lock {
+	name "Video intercom"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fbfdad953235132a14a97fa7cf02ca8123dd872821bbf2e18fa1c2045353fb11"
+	product i6p5va1gvcagcude {
+		model RL-617B17WIFI
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		name "Door image"
+		class doorbell
+		dp 154 base64 event {
+			optional
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 154 base64 snapshot {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "switch_camera_record, event_door_image"
+		dp 150 boolean record {
+			optional
+			map { raw null value false }
+		}
+		dp 154 base64 snapshot {
+			optional
+			sensitive
+		}
+	}
+	entity lock {
+		name "Lock 1"
+		dp 148 boolean lock
+	}
+	entity lock {
+		name "Lock 2"
+		dp 232 boolean lock
+	}
+	entity event {
+		class doorbell
+		category diagnostic
+		dp 136 string event {
+			optional
+			map { raw "" value null }
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 136 string doorbell {
+			optional
+		}
+	}
+	entity event {
+		translation notification
+		dp 185 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { raw "" value null }
+			map { value "message" }
+		}
+		dp 185 utf16b64 message {
+			optional
+		}
+	}
+	entity switch {
+		translation do_not_disturb
+		hidden unavailable
+		dp 235 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+		dp 235 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

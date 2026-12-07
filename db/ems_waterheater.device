@@ -1,0 +1,55 @@
+# ems_waterheater: seatuya-device(5)
+model ems_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4d429baf4f46a2a1a9dc9c23e724d893ec66c22c77a4edef39b3bbeb55ad3e13"
+	product nqlqesmkrje7vdhm {
+		manufacturer EMS
+		model "200L Magneto Thermo Tank"
+		model-id TH200DT
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_pump" }
+				condition { raw "mix" value "high_demand" }
+				condition { raw "electric" value "electric" }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 2 integer temperature {
+			unit C
+			range 10 60
+		}
+		dp 4 string mode {
+			hidden
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "P01 Lower water tank temperature sensor fault" }
+			map { raw 2 value "P02 Upper water tank temperature sensor fault" }
+			map { raw 4 value "P03 Coil temperature sensor fault" }
+			map { raw 8 value "P04 Return gas temperature sensor fault" }
+			map { raw 16 value "P05 Ambient temperature sensor fault" }
+			map { raw 32 value "P06 Winter antifreeze protection" }
+			map { raw 64 value "E01 High pressure protection" }
+			map { raw 128 value "E02 Low pressure protection" }
+			map { raw 256 value "E03 Overheat protection" }
+			map { raw 512 value "PA Compressor limit or water tank temperature protection" }
+			map { raw 1024 value "E08 Communication fault" }
+			map { raw 2048 value "EA8 Microcontroller RAM fault" }
+			map { raw 4096 value "EA9 Microcontroller ROM fault" }
+			map { raw 8192 value "CS Defrosting/Refrigerant recovery" }
+		}
+	}
+}

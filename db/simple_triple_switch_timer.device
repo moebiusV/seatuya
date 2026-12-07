@@ -1,0 +1,48 @@
+# simple_triple_switch_timer: seatuya-device(5)
+model simple_triple_switch_timer {
+	name "Triple switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9679957fbd9c8203b7ead0a94c66a2b29b8047adf70d8ff7dea06b7455999936"
+	product owcyfxyo62mhgdog {
+		model W-W603
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+}

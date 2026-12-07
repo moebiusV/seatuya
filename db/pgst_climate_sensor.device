@@ -1,0 +1,76 @@
+# pgst_climate_sensor: seatuya-device(5)
+model pgst_climate_sensor {
+	name "Indoor temperature humidity"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2cc4849f9486e82f9119e5cbcebe1688eab13fc2115fec5872cf3dbbaed48eb0"
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+		}
+		dp 23 integer unknown_23
+		dp 24 integer unknown_24
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Battery level"
+		class battery
+		dp 3 string sensor {
+			unit "%"
+			map { raw "low" value 20 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 80 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 10 integer value {
+			unit C
+			range -20 70
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 11 integer value {
+			unit C
+			range -20 70
+		}
+	}
+	entity number {
+		name "Maximum humidity"
+		class humidity
+		category config
+		dp 12 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity number {
+		name "Minimum humidity"
+		class humidity
+		category config
+		dp 13 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+}

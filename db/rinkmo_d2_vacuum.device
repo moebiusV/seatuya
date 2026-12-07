@@ -1,0 +1,67 @@
+# rinkmo_d2_vacuum: seatuya-device(5)
+model rinkmo_d2_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cacf34038c08c6c9369cd423ca5c353f2cb6d7ef00dea363723ffa0891243c6c"
+	product lq0g9hpampbedce0 {
+		manufacturer Rinkmo
+		model D2
+	}
+	entity vacuum {
+		dp 2 boolean activate
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "smart" value "smart" }
+			map { raw "wall_follow" value "wall_follow" }
+			map { raw "spiral" value "clean_spot" }
+			map { raw "chargego" value "return_to_base" }
+		}
+		dp 4 string direction_control {
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turnn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart_clean" value "cleaning" }
+			map { raw "wall_clean" value "cleaning" }
+			map { raw "spot_clean" value "cleaning" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "standby" }
+			map { raw "paused" value "paused" }
+		}
+		dp 13 boolean locate
+		dp 18 bitfield error {
+			hidden
+		}
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+		dp 18 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "edge_sweep" }
+			map { raw 2 value "middle_sweep" }
+			map { raw 4 value "left_wheel" }
+			map { raw 8 value "right_wheel" }
+			map { raw 16 value "garbage_box" }
+			map { raw 32 value "land_check" }
+			map { raw 64 value "collision" }
+		}
+	}
+}

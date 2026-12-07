@@ -1,0 +1,47 @@
+# eurom_alutherm_heater_v2: seatuya-device(5)
+model eurom_alutherm_heater_v2 {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b3913ae31c62919a87bdfe070251f6446d0cfe6a1f3fa18eec229aac21a29679"
+	product kotlg4xiajpds72u {
+		manufacturer Eurom
+		model "Alutherm 2000"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true constraint mode
+				condition { raw "manual" value "heat" }
+				condition { raw "auto" value "auto" }
+			}
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 37
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "off" value "off" }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+		dp 6 boolean preset_mode {
+			map { raw false value "comfort" }
+			map { raw true value "eco" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+}

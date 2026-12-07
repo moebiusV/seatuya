@@ -1,0 +1,152 @@
+# kogan_kasvwac30ya_airconditioner: seatuya-device(5)
+model kogan_kasvwac30ya_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4787d117d061637a3d627c371fd0bdbddbab1104e5d46ba384f85028a227e9c6"
+	product jlzjetbqsrix7ne2 {
+		manufacturer Kogan
+		model "Vertical window air conditioner"
+		model-id KASVWAC30YA
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "AUTO" value "heat_cool" }
+				condition { raw "COOL" value "cool" }
+				condition { raw "DRY" value "dry" }
+				condition { raw "HEAT" value "heat" }
+				condition { raw "FAN" value "fan_only" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 30
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 60 86 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "level_1" value "silent" }
+			map { raw "level_2" value "1" }
+			map { raw "level_3" value "2" }
+			map { raw "level_4" value "3" }
+			map { raw "level_5" value "4" }
+			map { raw "level_6" value "5" }
+			map { raw "level_7" value "6" }
+			map { raw "level_8" value "7" }
+			map { raw "level_9" value "auto" }
+			map { raw "level_10" value "powerful" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 23 integer temp_current_f {
+			hidden
+		}
+		dp 24 integer temp_set_f {
+			optional
+			hidden
+			range 60 86
+		}
+		dp 102 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 106 string model {
+			map { raw "0" value "reversable_heatpump" }
+			map { raw "1" value "cooling_only" }
+		}
+		dp 109 boolean pump
+		dp 110 boolean follow_me
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 20 string option {
+			map { raw "1" value "cancel" }
+			map { raw "2" value "1h" }
+			map { raw "3" value "2h" }
+			map { raw "4" value "3h" }
+			map { raw "5" value "4h" }
+			map { raw "6" value "5h" }
+			map { raw "7" value "6h" }
+			map { raw "8" value "7h" }
+			map { raw "9" value "8h" }
+			map { raw "10" value "9h" }
+			map { raw "11" value "10h" }
+			map { raw "12" value "11h" }
+			map { raw "13" value "12h" }
+			map { raw "14" value "13h" }
+			map { raw "15" value "14h" }
+			map { raw "16" value "15h" }
+			map { raw "17" value "16h" }
+			map { raw "18" value "17h" }
+			map { raw "19" value "18h" }
+			map { raw "20" value "19h" }
+			map { raw "21" value "20h" }
+			map { raw "22" value "21h" }
+			map { raw "23" value "22h" }
+			map { raw "24" value "23h" }
+			map { raw "25" value "24h" }
+		}
+	}
+	entity switch {
+		category config
+		translation evaporator_cleaning
+		dp 27 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 36 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 38 boolean switch
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 103 bitfield fault_code
+		dp 105 bitfield fault_code_2
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 104 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 111 boolean switch
+	}
+}

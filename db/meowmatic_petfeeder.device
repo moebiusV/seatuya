@@ -1,0 +1,93 @@
+# meowmatic_petfeeder: seatuya-device(5)
+model meowmatic_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d5c2bd3e08cd001be6d1abff0c736cd41a3349627f3a40c309dc4b5f46c5b8d9"
+	product pawsuez99frai45a {
+		manufacturer Meowmatic
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			unit portions
+			optional
+			range 1 20
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 4 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "feeding" value "feeding" }
+			map { raw "done" value "feeding_complete" }
+		}
+	}
+	entity sensor {
+		name "Last feed"
+		category diagnostic
+		dp 5 integer sensor {
+			unit portions
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 10 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+		dp 19 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "jammed" }
+			map { raw 2 value "low" }
+			map { raw 4 value "no_food" }
+			map { raw 8 value "dessicant_low" }
+			map { raw 16 value "battery_low" }
+			map { raw 32 value "blocked" }
+		}
+	}
+	entity number {
+		name "Feed amount"
+		category config
+		icon "mdi:food-drumstick"
+		dp 26 integer value {
+			unit portions
+			range 0 10
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity event {
+		translation notification
+		dp 212 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+}

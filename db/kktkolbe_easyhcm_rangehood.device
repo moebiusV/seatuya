@@ -1,0 +1,86 @@
+# kktkolbe_easyhcm_rangehood: seatuya-device(5)
+model kktkolbe_easyhcm_rangehood {
+	name "Kitchen hood"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:64c0f8bfc48b097fd3fa91b515ec5112a4a114a11a2c8d0a65de62066772f48c"
+	product xfw4ckzxljs4ncta {
+		manufacturer "KKT Kolbe"
+		model "Easy HCM"
+	}
+	entity fan {
+		dp 1 boolean switch {
+			optional
+		}
+		dp 102 integer speed {
+			optional
+			range 0 9
+		}
+	}
+	entity light {
+		dp 4 boolean switch {
+			optional
+		}
+		dp 6 boolean lamp {
+			optional
+		}
+	}
+	entity light {
+		name LED
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity light {
+		translation ambient_light
+		dp 106 boolean switch {
+			optional
+		}
+		dp 108 string work_mode {
+			optional
+		}
+		dp 107 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity switch {
+		name "Wash mode"
+		category config
+		dp 7 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Carbon filter remaining"
+		class duration
+		category config
+		icon "mdi:air-filter"
+		dp 103 integer value {
+			unit d
+			optional
+			range 0 250
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 105 integer value {
+			unit min
+			optional
+			range 0 60
+		}
+	}
+	entity number {
+		name "Metal filter remaining"
+		category config
+		icon "mdi:air-filter"
+		dp 109 integer value {
+			unit d
+			optional
+			range 0 40
+		}
+	}
+}

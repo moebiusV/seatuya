@@ -1,0 +1,38 @@
+# nue_smart_fan_3speed_light: seatuya-device(5)
+model nue_smart_fan_3speed_light {
+	name "Fan and light controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a556300f7d7c3af88dcac91983fd51ab8d8413cec7eeabc8d162b7751efe58d2"
+	product hqq73kftvzh8c92u {
+		manufacturer "3A Nue"
+		model LGT-SWCH10006
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity light {
+		dp 9 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 6 integer value {
+			unit h
+			range 0 6
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 7 integer sensor {
+			unit min
+		}
+	}
+}

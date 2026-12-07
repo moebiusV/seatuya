@@ -1,0 +1,114 @@
+# ecoso_wifi_element: seatuya-device(5)
+model ecoso_wifi_element {
+	name "Heating element"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a6f0c33a14eba302134b6ddbc2cf9ff2b62bae0cb3eb77db0f9dbf6180829816"
+	product "7e1lbi2nugtkhued" {
+		manufacturer Ecoso
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "thaw" value "anti_frost" }
+			map { raw "eco" value "eco" }
+			map { raw "comf" value "comfort" }
+			map { raw "boost" value "boost" }
+			map { raw "pragram" value "program" }
+			map { raw "travel" value "away" }
+		}
+		dp 16 integer temperature {
+			range 7 30
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 32 string hvac_action {
+			map { raw "HEAT" value "heating" }
+			map { value "idle" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -10 10
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 42 integer sensor {
+			unit min
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 53 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Holiday length"
+		class duration
+		category config
+		dp 101 integer value {
+			unit d
+			range 0 60
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 102 boolean lock
+	}
+	entity number {
+		name "Anti-frost threshold"
+		class temperature
+		category config
+		dp 103 integer value {
+			unit C
+			range 0 5
+		}
+	}
+	entity sensor {
+		name "Surface temperature"
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Timer mode"
+		class enum
+		category config
+		hidden
+		dp 105 string sensor {
+			map { raw "0" value "0" }
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+		}
+	}
+	entity select {
+		name "Open window detection"
+		category config
+		translation timer
+		icon "mdi:window-open-variant"
+		dp 112 string option {
+			map { raw "0" value "cancel" }
+			map { raw "60" value "1h" }
+			map { raw "90" value "1h30m" }
+		}
+	}
+}

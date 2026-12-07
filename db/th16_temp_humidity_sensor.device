@@ -1,0 +1,41 @@
+# th16_temp_humidity_sensor: seatuya-device(5)
+model th16_temp_humidity_sensor {
+	name "Temperature and humidity sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ef7e9a7310fae46009702908670b8e801f024fc4a41fb8ced30c77404494360d"
+	product "7akwzwfwhukkdsib" {
+		model TH16
+		model-id TH06WB3S
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			optional
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 21 boolean switch {
+			optional
+		}
+	}
+}

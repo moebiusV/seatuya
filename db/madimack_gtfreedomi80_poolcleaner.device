@@ -1,0 +1,43 @@
+# madimack_gtfreedomi80_poolcleaner: seatuya-device(5)
+model madimack_gtfreedomi80_poolcleaner {
+	name "Pool cleaning robot"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a943669698eabda6d7fb88214f6b794f996ae9937f803da5dd2bdd64ed28c927"
+	product "7up9kxk6vx0e7pcm" {
+		manufacturer Madimack
+		model "GT Freedom i80"
+	}
+	entity number {
+		name "Cleaning duration"
+		class duration
+		category config
+		dp 103 integer value {
+			unit min
+			range 30 480
+		}
+	}
+	entity switch {
+		name "Wall cleaning"
+		category config
+		dp 104 boolean switch
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 107 string sensor {
+			unit "%"
+			map { raw "0" value 33 }
+			map { raw "1" value 67 }
+			map { raw "2" value 100 }
+		}
+	}
+	entity number {
+		name "Repeat interval"
+		class duration
+		category config
+		dp 108 integer value {
+			unit h
+			range 0 168
+		}
+	}
+}

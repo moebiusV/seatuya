@@ -1,0 +1,147 @@
+# joyonway_pb562_spacontroller: seatuya-device(5)
+model joyonway_pb562_spacontroller {
+	name Spa
+	origin tuya-local "2026.11.2"
+	checksum "sha256:01b8660b431d3e679a1545622eca9eea9e3cf331ed99fbd0d120b6ba56acfe7f"
+	product jbxvi3pbxjjlmec2 {
+		manufacturer Joyonway
+		model PB562
+	}
+	entity climate {
+		translation thermostat
+		dp 3 integer temperature {
+			range 15 40
+		}
+		dp 24 integer current_temperature
+		dp 111 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "idle" }
+		}
+	}
+	entity switch {
+		name "Jet pump"
+		dp 104 boolean switch
+	}
+	entity switch {
+		name Blower
+		dp 125 boolean switch
+	}
+	entity light {
+		dp 123 boolean switch
+	}
+	entity switch {
+		name "Filtration schedule 1"
+		category config
+		icon "mdi:calendar-check"
+		dp 139 boolean switch
+	}
+	entity switch {
+		name "Filtration schedule 2"
+		category config
+		icon "mdi:calendar-check"
+		dp 140 boolean switch
+	}
+	entity switch {
+		name "Heating schedule"
+		category config
+		icon "mdi:calendar-check"
+		dp 131 boolean switch
+	}
+	entity switch {
+		name "Heating schedule 2"
+		category config
+		icon "mdi:calendar-check"
+		dp 132 boolean switch
+	}
+	entity time {
+		name "Heating start"
+		category config
+		icon "mdi:clock-start"
+		dp 127 integer minute {
+			range 0 1439
+		}
+		dp 131 boolean available
+	}
+	entity time {
+		name "Heating end"
+		category config
+		icon "mdi:clock-end"
+		dp 128 integer minute {
+			range 0 1439
+		}
+		dp 131 boolean available
+	}
+	entity time {
+		name "Heating start 2"
+		category config
+		icon "mdi:clock-start"
+		dp 129 integer minute
+		dp 132 boolean available
+	}
+	entity time {
+		name "Heating end 2"
+		category config
+		icon "mdi:clock-end"
+		dp 130 integer minute
+		dp 132 boolean available
+	}
+	entity time {
+		name "Filtration start 1"
+		category config
+		icon "mdi:clock-start"
+		dp 135 integer minute {
+			range 0 1439
+		}
+		dp 139 boolean available
+	}
+	entity time {
+		name "Filtration end 1"
+		category config
+		icon "mdi:clock-end"
+		dp 136 integer minute {
+			range 0 1439
+		}
+		dp 139 boolean available
+	}
+	entity time {
+		name "Filtration start 2"
+		category config
+		icon "mdi:clock-start"
+		dp 137 integer minute {
+			range 0 1439
+		}
+		dp 140 boolean available
+	}
+	entity time {
+		name "Filtration end 2"
+		category config
+		icon "mdi:clock-end"
+		dp 138 integer minute {
+			range 0 1439
+		}
+		dp 140 boolean available
+	}
+	entity sensor {
+		class power
+		dp 102 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 101 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+}

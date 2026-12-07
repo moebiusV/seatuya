@@ -1,0 +1,167 @@
+# tronic_balcony360wp_solarinverter: seatuya-device(5)
+model tronic_balcony360wp_solarinverter {
+	name "Solar inverter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:22e4b7d1db39e9ff4ca799d980dad340c6997d27aba18d1b1551a5793d85625d"
+	product o22ucxbgfd109nbl {
+		manufacturer Tronic
+		model "Balcony Power Starter Set 360Wp 400W Full Black"
+	}
+	entity sensor {
+		class power
+		dp 8 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 16 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Power source"
+		category config
+		icon "mdi:solar-power"
+		dp 10 string option {
+			map { raw "power_off" value "Off" icon "mdi:power-standby" }
+			map { raw "inverter_power" value "Inverter" icon "mdi:solar-power" }
+			map { raw "grid_power" value "Grid" icon "mdi:transmission-tower-import" }
+			map { raw "battery_power" value "Battery" icon "mdi:car-battery" }
+		}
+	}
+	entity sensor {
+		name "DC Voltage"
+		class voltage
+		dp 3 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF00000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "DC Current"
+		class current
+		dp 3 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFF0000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "DC Power"
+		class power
+		dp 3 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "00000000FFFF"
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "AC Voltage"
+		class voltage
+		dp 5 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF0000000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "AC Current"
+		class current
+		dp 5 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF0000000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "AC Power"
+		class power
+		dp 5 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class frequency
+		dp 5 base64 sensor {
+			unit Hz
+			class measurement
+			optional
+			mask "0000000000000000FFFF"
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Overcurrent" }
+			map { raw 2 value "Overvoltage" }
+			map { raw 4 value "Grid Outage" }
+			map { raw 8 value "Frequency Abnormal" }
+			map { raw 16 value "DC Overvoltage" }
+			map { raw 32 value "DC Compensation" }
+			map { raw 64 value "Fan Fault" }
+			map { raw 128 value "Insulation Resistance" }
+			map { raw 256 value "Inverter Temperature" }
+			map { raw 512 value "Residual Current" }
+			map { raw 1024 value "Current Leak" }
+			map { raw 2048 value "Battery Overvoltage" }
+			map { raw 4096 value "Battery Undervoltage" }
+			map { raw 8192 value "Battery Temperature" }
+			map { raw 16384 value "Communication Fault" }
+			map { raw 32768 value "Inverter Body Fault" }
+		}
+	}
+	entity text {
+		name "Alarm 1"
+		category config
+		hidden
+		icon "mdi:bell-cog"
+		dp 11 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm 2"
+		category config
+		hidden
+		icon "mdi:bell-cog"
+		dp 12 base64 value {
+			optional
+		}
+	}
+}

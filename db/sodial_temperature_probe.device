@@ -1,0 +1,30 @@
+# sodial_temperature_probe: seatuya-device(5)
+model sodial_temperature_probe {
+	name "Probe thermometer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0482ce452fd1127972e36b38e1019ac39e3abdab678197a93fff9544f8df4020"
+	product eprxtogzeseoze3o {
+		manufacturer Sodial
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 9 string unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

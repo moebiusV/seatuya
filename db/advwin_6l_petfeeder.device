@@ -1,0 +1,161 @@
+# advwin_6l_petfeeder: seatuya-device(5)
+model advwin_6l_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eac3a0d3fca1b79e034f386c693748b6a8af6a3306ad2c31b1fb2952cd364fdc"
+	product cwoaxapwqubwkg6o {
+		manufacturer Advwin
+		model "6L camera"
+	}
+	product vd6bt2zlpmjmm02o {
+		manufacturer Papifeed
+		model "7L camera 202301"
+	}
+	product lcvb9ivikrml5f1v {
+		manufacturer "Cat Elite"
+		model Sync
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "switch_motion_detection and event_motion"
+		dp 134 boolean motion_enable
+		dp 115 base64 snapshot {
+			optional
+			no-persist
+			sensitive
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 160 integer value {
+			unit "%"
+			range 1 100
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 162 boolean button {
+			optional
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "push" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+	entity sensor {
+		name "Food weight"
+		class weight
+		category diagnostic
+		dp 232 integer sensor {
+			unit g
+			class measurement
+			map { scale 10 }
+		}
+		dp 234 boolean history_data
+	}
+	entity event {
+		name "Feed problem"
+		dp 233 string event {
+			optional
+			map { raw "0" value "empty" }
+			map { raw "1" value "blocked" }
+		}
+	}
+	entity button {
+		name "Voice record"
+		category config
+		icon "mdi:record-rec"
+		dp 235 string button {
+			map { raw "1" value true }
+		}
+	}
+	entity button {
+		name "Stop voice record"
+		category config
+		icon "mdi:stop-circle"
+		dp 235 string button {
+			map { raw "0" value true }
+		}
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 236 hex value
+	}
+	entity number {
+		translation manual_feed
+		dp 237 integer value {
+			unit portions
+			range 0 20
+		}
+	}
+	entity sensor {
+		name "Last feed"
+		category diagnostic
+		dp 238 integer sensor {
+			unit portions
+		}
+	}
+}

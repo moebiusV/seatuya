@@ -1,0 +1,67 @@
+# electriq_12wminv_heatpump: seatuya-device(5)
+model electriq_12wminv_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3b976e2ddab2bd69ae42a511c3848b58e2773b30b23c11e864e79cbddfb2b263"
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "wet" value "dry" }
+				condition { raw "hot" value "heat" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 32
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 integer fan_mode {
+			map { raw 1 value "auto" constraint mode
+				condition { raw "wet" invalid }
+			}
+			map { raw 2 value "top" constraint mode
+				condition { raw "wet" invalid }
+			}
+			map { raw 3 value "low" constraint mode
+				condition { raw "wet" invalid }
+			}
+			map { raw 4 value "medium" constraint mode
+				condition { raw "wet" invalid }
+			}
+			map { raw 5 value "high" constraint mode
+				condition { raw "wet" invalid }
+			}
+		}
+		dp 8 boolean unknown_8
+		dp 12 boolean unknown_12
+		dp 102 boolean unknown_102
+		dp 103 boolean unknown_103
+		dp 106 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+		dp 107 boolean swing_horizontal_mode {
+			map { raw true value "on" }
+			map { raw false value "off" }
+		}
+		dp 108 integer unknown_108
+		dp 109 integer unknown_109
+		dp 110 integer unknown_110
+	}
+	entity switch {
+		translation sleep
+		dp 101 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 104 boolean switch
+	}
+}

@@ -1,0 +1,228 @@
+# camnsmart_e27_camera: seatuya-device(5)
+model camnsmart_e27_camera {
+	name Camera
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4ae5773ed0e0d129972de9d5e408d6c1b8d9b9e2eff5b8b62730e9546021b0dc"
+	product ivdxyvyy8aqzm1ix {
+		manufacturer Camnsmart
+		model E27TY
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+		dp 109 string memory_card_capacity
+		dp 178 string log_event {
+			optional
+		}
+		dp 185 string log_message {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "switch_camera_record, switch_motion_detection"
+		dp 134 boolean motion_enable {
+			optional
+		}
+		dp 150 boolean record {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity button {
+		name "PTZ up"
+		category config
+		icon "mdi:pan-up"
+		dp 119 string button {
+			optional
+			map { raw "0" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right-up"
+		category config
+		icon "mdi:top-right"
+		dp 119 string button {
+			optional
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right"
+		category config
+		icon "mdi:pan-right"
+		dp 119 string button {
+			optional
+			map { raw "2" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right-down"
+		category config
+		icon "mdi:pan-bottom-right"
+		dp 119 string button {
+			optional
+			map { raw "3" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ down"
+		category config
+		icon "mdi:pan-down"
+		dp 119 string button {
+			optional
+			map { raw "4" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left-down"
+		category config
+		icon "mdi:pan-bottom-left"
+		dp 119 string button {
+			optional
+			map { raw "5" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left"
+		category config
+		icon "mdi:pan-left"
+		dp 119 string button {
+			optional
+			map { raw "6" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left-up"
+		category config
+		icon "mdi:pan-top-left"
+		dp 119 string button {
+			optional
+			map { raw "7" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Auto siren"
+		category config
+		icon "mdi:bullhorn"
+		dp 120 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 124 string option {
+			optional
+			map { raw "auto" value "auto" }
+			map { raw "ir_mode" value "on" }
+			map { raw "color_mode" value "off" }
+		}
+	}
+	entity light {
+		name Floodlight
+		category config
+		icon "mdi:light-flood-down"
+		dp 138 boolean switch {
+			optional
+		}
+		dp 158 integer brightness {
+			optional
+			range 1 100
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			optional
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity switch {
+		name "Motion tracking"
+		category config
+		icon "mdi:motion-sensor"
+		dp 161 boolean switch {
+			optional
+			map { raw false icon "mdi:motion-sensor-off" }
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 162 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name Zoom
+		category config
+		icon "mdi:magnify"
+		dp 163 string option {
+			optional
+			map { raw "0" value "Zoom out" icon "mdi:magnify-minus" }
+			map { raw "1" value "Zoom in" icon "mdi:magnify-plus" }
+		}
+	}
+	entity button {
+		name "Stop zooming"
+		category config
+		icon "mdi:magnify-close"
+		dp 164 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Limit motion detection area"
+		category config
+		icon "mdi:picture-in-picture-top-right-outline"
+		dp 168 boolean switch {
+			optional
+		}
+		dp 169 string area {
+			optional
+		}
+	}
+	entity switch {
+		name "Human detection"
+		category config
+		icon "mdi:human"
+		dp 170 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Light duration"
+		category config
+		icon "mdi:light-flood-down"
+		dp 173 integer value {
+			unit s
+			optional
+			range 0 3600
+		}
+	}
+}

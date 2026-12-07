@@ -1,0 +1,108 @@
+# calltou_caregiver_pagerbutton: seatuya-device(5)
+model calltou_caregiver_pagerbutton {
+	name "Call button"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f6d11130c4363cffa7942c9ee4d0fdde4ec7c93325a7dfea2c6153c543e6af8b"
+	product vanmjedglfmi3ae8 {
+		manufacturer CallToU
+		model "Caregiver Pager"
+	}
+	entity text {
+		name "Button data"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity siren {
+		name Alarm
+		dp 2 integer tone {
+			map { raw 1 value "Tone 1" }
+			map { raw 2 value "Tone 2" }
+			map { raw 3 value "Tone 3" }
+			map { raw 4 value "Tone 4" }
+			map { raw 5 value "Tone 5" }
+			map { raw 6 value "Tone 6" }
+			map { raw 7 value "Tone 7" }
+			map { raw 8 value "Tone 8" }
+			map { raw 9 value "Tone 9" }
+			map { raw 10 value "Tone 10" }
+		}
+		dp 3 integer volume_level {
+			range 0 4
+			map { scale 4 }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 5 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "alert" }
+		}
+		dp 5 utf16b64 message {
+			optional
+		}
+		dp 102 integer device_id {
+			optional
+		}
+		dp 104 string device_name {
+			optional
+		}
+		dp 106 integer alarm_id {
+			optional
+		}
+		dp 107 string log_message {
+			optional
+		}
+	}
+	entity text {
+		name "Do not disturb settings"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 7 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name Mute
+		category config
+		dp 101 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		category diagnostic
+		dp 102 integer sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 102 integer device_id {
+			optional
+		}
+		dp 104 string device_name {
+			optional
+		}
+		dp 106 integer alarm_id {
+			optional
+		}
+		dp 107 string log_message {
+			optional
+		}
+	}
+	entity sensor {
+		class signal_strength
+		category diagnostic
+		dp 103 integer sensor {
+			unit dBm
+			optional
+		}
+	}
+}

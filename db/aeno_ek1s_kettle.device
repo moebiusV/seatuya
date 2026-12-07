@@ -1,0 +1,51 @@
+# aeno_ek1s_kettle: seatuya-device(5)
+model aeno_ek1s_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4e31de279ab39fd8dd15077332c251726bf117a43d77f7c4f45670aa7627231e"
+	product rxkvkkh8g9ubsmav {
+		manufacturer Aeno
+		model EK1S
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 10 integer current_temperature
+	}
+	entity select {
+		translation kettle_mode
+		dp 3 string option {
+			map { raw "mzj_black" value "black_tea" }
+			map { raw "mzj_white" value "white_tea" }
+			map { raw "mzj_green" value "green_tea" }
+			map { raw "mzj_water" value "boil" }
+			map { raw "mzj_boby" value "infant_formula" }
+			map { raw "mzj_oolong" value "oolong_tea" }
+			map { raw "mzj_warm" value "keep_warm" }
+		}
+	}
+	entity switch {
+		category config
+		icon "mdi:kettle-steam"
+		dp 2 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 5 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "warm" value "keeping_warm" }
+			map { raw "pause" value "done" }
+			map { raw "cooking" value "heating" }
+		}
+	}
+}

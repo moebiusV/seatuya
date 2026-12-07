@@ -1,0 +1,190 @@
+# lscsmartconnect_videodoorbell: seatuya-device(5)
+model lscsmartconnect_videodoorbell {
+	name "Video doorbell"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b1ddd33391f919b924dc4c3bd8f757396de449d2521a569a3ed6fb8272fdb364"
+	product i3olzxc2chxmlz9l {
+		manufacturer "LSC Smart Connect"
+		model "3208999"
+	}
+	product qi0vjgvbtzun2bbr {
+		manufacturer "LSC Smart Connect"
+		model "1296P BT"
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+		}
+		dp 109 string capacity {
+			optional
+		}
+	}
+	entity button {
+		name "SD format"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+		}
+		dp 117 integer status {
+			optional
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format error" }
+			map { raw 2002 value "Card missing" }
+			map { raw 2003 value "Card error" }
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity event {
+		class doorbell
+		dp 136 string event {
+			optional
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 136 string call_info {
+			optional
+		}
+		dp 154 base64 snapshot {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 145 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 146 string sensor {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity number {
+		name "Low battery threshold"
+		category config
+		icon "mdi:battery-low"
+		dp 147 integer value {
+			unit "%"
+			optional
+			range 10 50
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 149 boolean sensor {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 152 string option {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+	}
+	entity siren {
+		dp 159 boolean switch {
+			optional
+		}
+		dp 160 integer volume_level {
+			optional
+			range 1 10
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Humanoid filter"
+		category config
+		dp 170 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		translation alarm
+		dp 185 string event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 185 string message {
+			optional
+		}
+	}
+	entity select {
+		name Anti-flicker
+		category config
+		icon "mdi:waves"
+		dp 188 string option {
+			optional
+			map { raw "0" value "Off" }
+			map { raw "1" value "50Hz" }
+			map { raw "2" value "60Hz" }
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 string event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 212 string message {
+			optional
+		}
+	}
+	entity switch {
+		name "Hide voice change"
+		category config
+		dp 231 boolean switch {
+			optional
+		}
+	}
+}

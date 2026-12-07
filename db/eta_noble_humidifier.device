@@ -1,0 +1,132 @@
+# eta_noble_humidifier: seatuya-device(5)
+model eta_noble_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0f5034dea0239040e4bb751ef190d467fcb661b53ef32d66bdfcfd8500eca4f4"
+	product vkh653vaxghgavef {
+		manufacturer ETA
+		model "Noble Smart"
+		model-id "5629 90000"
+	}
+	entity humidifier {
+		class humidifier
+		translation extended
+		dp 1 boolean switch
+		dp 4 string mode {
+			map { raw "manual" value "continuous" }
+			map { raw "auto" value "auto" }
+			map { raw "humidity" value "normal" }
+		}
+		dp 13 integer humidity {
+			range 30 75
+			map { step 5 }
+		}
+		dp 14 integer current_humidity
+	}
+	entity fan {
+		name "Spray level"
+		category config
+		icon "mdi:spray"
+		dp 1 boolean switch
+		dp 23 string speed {
+			optional
+			map { raw "level_0" value 0 }
+			map { raw "level_1" value 15 }
+			map { raw "level_2" value 30 }
+			map { raw "level_3" value 45 }
+			map { raw "level_4" value 55 }
+			map { raw "level_5" value 70 }
+			map { raw "level_6" value 85 }
+			map { raw "level_7" value 100 }
+		}
+	}
+	entity switch {
+		name "Warm mist"
+		category config
+		icon "mdi:heat-wave"
+		dp 26 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 35 boolean switch {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation ambient_light
+		dp 5 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 8 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			unit C
+			class measurement
+		}
+		dp 12 integer temperature_f {
+			unit F
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 18 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 101 boolean switch
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value "normal" }
+			map { raw 1 value "no_water" }
+			map { raw 2 value "overflowing" }
+		}
+	}
+}

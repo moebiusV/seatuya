@@ -1,0 +1,117 @@
+# ecostrad_iqceramicv2_radiator: seatuya-device(5)
+model ecostrad_iqceramicv2_radiator {
+	name Radiator
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e8f9104ac2578f4bc9ee910595fe5b69daacfb6c426550edaebed235d86cd14b"
+	product g8szwifd3zgozoxt {
+		manufacturer Ecostrad
+		model "iQ Ceramic"
+	}
+	product oqqreuepbc0g8lcg {
+		manufacturer Ecostrad
+		model "iQ Ceramic"
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 3 integer temperature {
+			unit C
+			range 70 300
+			map { scale 10 step 5 }
+		}
+		dp 2 string preset_mode {
+			optional
+			map { raw "hot" value "heat" }
+			map { raw "Program" value "program" }
+		}
+		dp 24 integer current_temperature {
+			unit C
+			map { scale 10 }
+		}
+		dp 32 string hvac_action {
+			optional
+			map { raw "heating" value "heating" }
+			map { raw "warm" value "idle" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock {
+			optional
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			optional
+			range -5 5
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 42 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity select {
+		name "Open window detection"
+		category config
+		translation timer
+		dp 108 string option {
+			map { raw "0" value "cancel" icon "mdi:window-closed" }
+			map { raw "60" value "1h" icon "mdi:window-open" }
+			map { raw "90" value "1h30m" icon "mdi:window-open" }
+		}
+	}
+	entity select {
+		name "PIR timeout"
+		category config
+		translation timer
+		icon "mdi:timer-settings-outline"
+		dp 104 string option {
+			map { raw "15" value "15m" }
+			map { raw "30" value "30m" }
+			map { raw "45" value "45m" }
+			map { raw "60" value "1h" }
+		}
+	}
+	entity sensor {
+		class power
+		dp 119 integer sensor {
+			unit W
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 118 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 120 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+}

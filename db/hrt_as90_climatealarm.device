@@ -1,0 +1,160 @@
+# hrt_as90_climatealarm: seatuya-device(5)
+model hrt_as90_climatealarm {
+	name "Temperature and humidity sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:865aad13d50297a02fb5f94cc85e07a090e2cd17757f85c1f98d04ba801f742e"
+	product rocfghml4gy1vvr8 {
+		manufacturer HRT
+		model AS90
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 4 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity switch {
+		name Charger
+		category config
+		dp 8 boolean switch
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 10 integer value {
+			unit C
+			range -190 1500
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 11 integer value {
+			unit C
+			range -190 1500
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "High humidity limit"
+		class humidity
+		category config
+		dp 12 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Low humidity limit"
+		class humidity
+		category config
+		dp 13 integer value {
+			unit "%"
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Temperature alarm"
+		class enum
+		category diagnostic
+		icon "mdi:thermomter-alert"
+		dp 14 string sensor {
+			map { raw "upperalarm" value "High temperature" }
+			map { raw "loweralarm" value "Low temperature" }
+			map { raw "cancel" value "No alarm" }
+		}
+	}
+	entity sensor {
+		name "Humidity alarm"
+		class enum
+		category diagnostic
+		icon "mdi:water-percent-alert"
+		dp 15 string sensor {
+			map { raw "upperalarm" value "High humidity" }
+			map { raw "loweralarm" value "Low humidity" }
+			map { raw "cancel" value "No alarm" }
+		}
+	}
+	entity sensor {
+		name Illumination
+		icon "mdi:sun-wireless"
+		dp 16 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		name "Temperature report interval"
+		category config
+		icon "mdi:clock"
+		dp 17 integer value {
+			unit s
+			range 1 3600
+		}
+	}
+	entity number {
+		name "Humidity report interval"
+		category config
+		icon "mdi:clock"
+		dp 18 integer value {
+			unit s
+			range 1 3600
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 21 boolean switch
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 23 integer value {
+			unit C
+			range -80 80
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Humidity calibration"
+		class humidity
+		category config
+		dp 24 integer value {
+			unit "%"
+			range -500 500
+			map { scale 10 }
+		}
+	}
+}

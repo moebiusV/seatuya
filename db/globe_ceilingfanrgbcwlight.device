@@ -1,0 +1,71 @@
+# globe_ceilingfanrgbcwlight: seatuya-device(5)
+model globe_ceilingfanrgbcwlight {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:309364016436fa2a156720d946c50d264be67034aac82eb697df04989f0b4325"
+	product twyyic5gptzkhbav {
+		manufacturer Globe
+		model "27109-U"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		icon "mdi:ceiling-fan"
+		dp 107 boolean switch
+		dp 106 string preset_mode {
+			map { raw "sleep" value "sleep" }
+			map { raw "nature" value "nature" }
+		}
+		dp 105 integer speed {
+			range 1 6
+		}
+		dp 104 string direction
+	}
+	entity light {
+		icon "mdi:ceiling-fan-light"
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { target-range 2000 5000 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity light {
+		translation nightlight
+		dp 53 boolean switch
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity time {
+		name "Fan timer"
+		category config
+		translation timer
+		dp 103 integer second {
+			optional
+			range 0 86400
+		}
+	}
+}

@@ -1,0 +1,113 @@
+# homemate_multi_switch: seatuya-device(5)
+model homemate_multi_switch {
+	name "Multi switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ad3188227ffee1980adc787f9d3f9f30bbfbdfaae7f9ad1a647a8bc067be55b1"
+	product ai2cizw27dqsamlr {
+		manufacturer HomeMate
+		model "4Gang Switch"
+	}
+	product jbaaqtkiuyjyuwtq {
+		manufacturer HomeMate
+		model "2Gang Switch"
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		hidden unavailable
+		dp 3 boolean switch {
+			optional
+		}
+		dp 3 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		hidden unavailable
+		dp 4 boolean switch {
+			optional
+		}
+		dp 4 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Main switch"
+		icon "mdi:toggle-switch"
+		dp 13 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 7 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 8 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		hidden unavailable
+		dp 9 integer second {
+			optional
+			range 0 86400
+		}
+		dp 3 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		hidden unavailable
+		dp 10 integer second {
+			optional
+			range 0 86400
+		}
+		dp 4 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			optional
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+}

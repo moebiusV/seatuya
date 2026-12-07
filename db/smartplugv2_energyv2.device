@@ -1,0 +1,190 @@
+# smartplugv2_energyv2: seatuya-device(5)
+model smartplugv2_energyv2 {
+	name "Energy monitoring smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b5e1fadd891cc5febde8038ee842169e2606014863f280af7586f8d00acaa63f"
+	product jdj6ccklup7btq3a {
+		manufacturer Tongou
+		model TO-Q-SY1-JWT
+	}
+	product w906qkrrhd3otiwd {
+		manufacturer Moes
+		model ME322
+	}
+	product ncwuazeo5y1pujun {
+		model STY-63TM
+	}
+	product uvbhl96dsubgimll {
+		manufacturer Almo
+	}
+	product dsbptnyuqso0uber {
+		manufacturer Aziot
+		model "10A smart plug"
+	}
+	product keyjup78v54myhan {
+		manufacturer GoLogi
+		model IP44
+	}
+	product key7mapd9sdpyyf9 {
+		manufacturer "Blackt Electrotech"
+		model "Smart Meter Pro Switch"
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+		dp 21 integer test_bit {
+			optional
+		}
+		dp 44 string inching {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 42 string cycle_timer {
+			optional
+		}
+		dp 43 string random_timer {
+			optional
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit Wh
+			class measurement
+			optional
+		}
+		dp 25 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 24 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity switch {
+		name "Overcharge protection"
+		category config
+		hidden unavailable
+		dp 39 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 39 boolean switch {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+	entity select {
+		category config
+		translation light_mode
+		hidden unavailable
+		dp 40 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 40 string option {
+			optional
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "on" value "on" }
+		}
+	}
+	entity button {
+		name Refresh
+		category config
+		icon "mdi:sync"
+		dp 66 string button {
+			optional
+			map { raw "online" value true }
+		}
+		dp 66 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name Online
+		class connectivity
+		category diagnostic
+		hidden unavailable
+		deprecated button_refresh
+		dp 66 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 66 string sensor {
+			optional
+			map { raw "offline" value false }
+			map { raw "online" value true }
+			map { raw null value true }
+		}
+	}
+}

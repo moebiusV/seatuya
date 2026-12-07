@@ -1,0 +1,97 @@
+# grid_connect_usb_double_power_point: seatuya-device(5)
+model grid_connect_usb_double_power_point {
+	name "Power metered double outlet with USB"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6bd7b56f24e7b123174aed7b7c54def016619d23ac3654e46665491bced2e795"
+	entity switch {
+		name Master
+		class outlet
+		category config
+		dp 101 boolean switch
+		dp 21 integer test_bit
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit Wh
+			class measurement
+		}
+		dp 25 integer calibration
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+			force
+		}
+		dp 23 integer calibration
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 24 integer calibration
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+		dp 22 integer calibration
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+}

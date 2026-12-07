@@ -1,0 +1,43 @@
+# princess_smart_air_cooler: seatuya-device(5)
+model princess_smart_air_cooler {
+	name "Air cooler"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2269526f15ffaf63d3b8084f3117ddc508917d4515a117e6493ca7c2360cbc0b"
+	product y7qqmrwarh8e6jji {
+		manufacturer Princess
+		model "Smart Air Cooler"
+		model-id "358640 / 357250"
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "ordinary" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 2 integer speed {
+			range 1 3
+		}
+		dp 5 boolean oscillate
+	}
+	entity switch {
+		name Cooling
+		icon "mdi:snowflake"
+		dp 11 boolean switch
+	}
+	entity switch {
+		name Silence
+		icon "mdi:volume-off"
+		dp 12 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 13 integer value {
+			unit h
+			range 0 24
+		}
+	}
+}

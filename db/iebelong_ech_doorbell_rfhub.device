@@ -1,0 +1,29 @@
+# iebelong_ech_doorbell_rfhub: seatuya-device(5)
+model iebelong_ech_doorbell_rfhub {
+	name Doorbell
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cf7b7c5dfa916d043f4e8adb03478c404a46b8ee5eb4271068cd956504d7ebf0"
+	product mu90mkl2valkaar3 {
+		manufacturer Iebelong
+		model ECH-103
+	}
+	entity siren {
+		dp 30 string volume_level {
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.33 }
+			map { raw "middle" value 0.67 }
+			map { raw "high" value 1.0 }
+		}
+		dp 39 string tone {
+			optional
+			map { raw "1" value "Tone 1" }
+			map { raw "2" value "Tone 2" }
+			map { raw "3" value "Tone 3" }
+			map { raw "4" value "Tone 4" }
+			map { raw "5" value "Tone 5" }
+		}
+		dp 26 string alarm_msg {
+			optional
+		}
+	}
+}

@@ -1,0 +1,61 @@
+# isparkle_rgb_ledcurtain: seatuya-device(5)
+model isparkle_rgb_ledcurtain {
+	name Lights
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f67609d3267e9260deb70a050fa9bc47ae59d83423ccecda8addd3135d00a3bc"
+	product ufi02yfc589ssyjp {
+		manufacturer iSparkle
+		model "Curtain Micro Lights"
+	}
+	product x1nvbfjip9hp2buy {
+		manufacturer Mirabella
+		model "Genio Colour Select"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 101 string named_color {
+			map { raw "R" value "red" }
+			map { raw "RG" value "yellow" }
+			map { raw "G" value "lime" }
+			map { raw "GB" value "cyan" }
+			map { raw "B" value "blue" }
+			map { raw "RB" value "magenta" }
+			map { raw "RGB" value "white" }
+			map { raw "Color" value "black" }
+		}
+		dp 102 string effect {
+			map { raw "Bright" value "Bright" }
+			map { raw "Gradually" value "Fade" }
+			map { raw "Star" value "Star" }
+			map { raw "Flower" value "Flower" }
+			map { raw "Marquee" value "Marquee" }
+			map { raw "Fireworks" value "Fireworks" }
+			map { raw "Meteor" value "Meteor" }
+			map { raw "Stream" value "Stream" }
+		}
+	}
+	entity event {
+		name Timer
+		dp 103 boolean event {
+			optional
+			map { raw true value "report_on" }
+			map { raw false value "report_off" }
+		}
+	}
+	entity button {
+		name "Timer on"
+		category config
+		dp 103 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Timer off"
+		category config
+		dp 103 boolean button {
+			optional
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+}

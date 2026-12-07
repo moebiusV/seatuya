@@ -1,0 +1,352 @@
+# plantsio_ivy_smart_planter: seatuya-device(5)
+model plantsio_ivy_smart_planter {
+	name "Smart planter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:064ecc4119303c26b7b45e57b2d0aec4165071fbf18a1e6b9e8ed8c450683dc4"
+	product "8n3q0y4cwov8ifxt" {
+		manufacturer PlantsIO
+		model Ivy
+	}
+	entity sensor {
+		class volume_storage
+		translation water_level
+		dp 108 integer sensor {
+			unit mL
+			class measurement
+		}
+		dp 107 string version
+	}
+	entity sensor {
+		class illuminance
+		dp 103 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 104 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 105 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class moisture
+		dp 122 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Water status"
+		class enum
+		icon "mdi:watering-can"
+		dp 106 integer sensor {
+			map { raw 0 value "Initializing" }
+			map { raw 1 value "Analyzing" }
+			map { raw 2 value "Drinking" }
+			map { raw 3 value "Absorbing from soil" }
+			map { raw 4 value "Thirsty" }
+			map { raw 5 value "Dehydrated" }
+			map { value "Unknown state" }
+		}
+	}
+	entity sensor {
+		name "Light status"
+		class enum
+		icon "mdi:brightness-5"
+		dp 138 integer sensor {
+			map { raw 0 value "Initializing" }
+			map { raw 1 value "Acceptable" }
+			map { raw 2 value "Good" }
+			map { raw 3 value "Exceptional" }
+			map { raw 4 value "Too Much" }
+			map { raw 5 value "Insufficient" }
+			map { raw 6 value "Manual mode" }
+			map { value "Unknown state" }
+		}
+	}
+	entity sensor {
+		name "Temperature status"
+		class enum
+		icon "mdi:thermometer"
+		dp 139 integer sensor {
+			map { raw 0 value "Initializing" }
+			map { raw 1 value "Good" }
+			map { raw 2 value "Hot" icon "mdi:thermometer-high" }
+			map { raw 3 value "Cold" icon "mdi:thermometer-low" }
+			map { value "Unknown state" }
+		}
+	}
+	entity sensor {
+		name "Humidity status"
+		class enum
+		icon "mdi:water-percent"
+		dp 140 integer sensor {
+			map { raw 0 value "Initializing" }
+			map { raw 1 value "Good" }
+			map { raw 2 value "Too Dry" }
+			map { value "Unknown state" }
+		}
+	}
+	entity event {
+		name "Left touch"
+		class button
+		icon "mdi:hand-pointing-right"
+		dp 127 boolean event {
+			optional
+			map { raw true value "press_end" }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Right touch"
+		class button
+		icon "mdi:hand-pointing-left"
+		dp 128 boolean event {
+			optional
+			map { raw true value "press_end" }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Plant touch"
+		class button
+		icon "mdi:hand-pointing-down"
+		dp 129 boolean event {
+			optional
+			map { raw true value "press_end" }
+			map { value null }
+		}
+	}
+	entity event {
+		name Hug
+		class button
+		icon "mdi:human-handsup"
+		dp 111 string event {
+			optional
+			map { raw "hug" value "press_end" }
+			map { value null }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 121 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 109 boolean sensor
+	}
+	entity binary_sensor {
+		name "Plant in pot"
+		category diagnostic
+		dp 102 boolean sensor
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 130 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity select {
+		name Color
+		category config
+		icon "mdi:palette"
+		dp 113 integer option {
+			map { raw 0 value "White" }
+			map { raw 1 value "Yellow" }
+			map { raw 2 value "Green" }
+			map { raw 3 value "Pink" }
+			map { raw 4 value "Purple" }
+		}
+	}
+	entity select {
+		name "Plant type"
+		category config
+		icon "mdi:sprout"
+		dp 119 integer option {
+			map { raw 0 value "Not selected" }
+			map { raw 1 value "Devil's Ivy" }
+			map { raw 2 value "Dwarf Umbrella Tree" }
+			map { raw 3 value "Spider Plant" }
+			map { raw 4 value "Parlor Palm" }
+			map { raw 5 value "Buddist Pine" }
+			map { raw 6 value "Arrowhead Plant (Pink)" }
+			map { raw 7 value "Arrowhead Plant (Green)" }
+			map { raw 8 value "Arrowhead Plant (Marble)" }
+			map { raw 9 value "Philidendron Congo" }
+			map { raw 10 value "Orange Jasmine" }
+			map { raw 11 value "Perls and Jade" }
+			map { raw 12 value "Rubber Tree" }
+			map { raw 13 value "Baby Rubber Plant" }
+			map { raw 14 value "Silver Goosefoot" }
+			map { raw 15 value "Swiss Cheese" }
+			map { raw 16 value "Dumb Cane" }
+			map { raw 17 value "Common Ivy" }
+			map { raw 18 value "Aluminum Plant" }
+			map { raw 19 value "Bird of Paradise" }
+			map { raw 20 value "Asian Bell Tree" }
+			map { raw 21 value "Satin Pothos" }
+			map { raw 22 value "Heartleaf Philodendron" }
+			map { raw 23 value "Raindrop Peperomia" }
+			map { raw 24 value "Parallel Peperomia" }
+			map { raw 25 value "Watermelon Peperomia" }
+			map { raw 26 value "Nerve Plant" }
+			map { raw 27 value "Peacock Plant" }
+			map { raw 28 value "Calathea Freddie" }
+			map { raw 29 value "Orbifolia Prayer Plant" }
+			map { raw 30 value "Bird's Nest Fern" }
+			map { raw 31 value "Squirrel's Foot Fern" }
+			map { raw 32 value "Heart Leaf Fern" }
+			map { raw 33 value "Cretan Brake" }
+			map { raw 34 value "Florist Kalanchoe" }
+			map { raw 35 value "Ruby Glow" }
+			map { raw 36 value "Succulents" }
+			map { raw 37 value "Marjoram" }
+			map { raw 38 value "Rosemary" }
+			map { raw 39 value "Basil" }
+			map { raw 40 value "Mint" }
+			map { raw 41 value "Parsley" }
+			map { raw 42 value "Catnip" }
+			map { raw 43 value "Avocado" }
+			map { raw 44 value "Tiger Lily" }
+			map { raw 45 value "Cilantro" }
+		}
+	}
+	entity switch {
+		name "Touch perception"
+		category config
+		icon "mdi:gesture-tap"
+		dp 110 boolean switch
+		dp 111 string touching {
+			optional
+		}
+	}
+	entity switch {
+		name "Auto brightness"
+		category config
+		icon "mdi:brightness-auto"
+		dp 135 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 101 integer brightness {
+			range 0 100
+		}
+		dp 135 boolean available {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity switch {
+		name "Sound perception"
+		category config
+		icon "mdi:ear-hearing"
+		dp 125 boolean switch {
+			map { raw false icon "mdi:ear-hearing-off" }
+		}
+	}
+	entity number {
+		name "Sound sensitivity"
+		category config
+		icon "mdi:ear-hearing"
+		dp 115 integer value {
+			range 0 100
+		}
+	}
+	entity switch {
+		name "Plant detection"
+		category config
+		icon "mdi:radar"
+		dp 123 boolean switch
+	}
+	entity number {
+		name "Plant detection sensitivity"
+		category config
+		icon "mdi:radar"
+		dp 116 integer value {
+			range 0 100
+		}
+	}
+	entity switch {
+		name "Night sleep"
+		category config
+		icon "mdi:moon-waning-crescent"
+		dp 131 boolean switch
+	}
+	entity switch {
+		name "Smart sleep"
+		category config
+		icon "mdi:sleep"
+		dp 132 boolean switch {
+			map { raw false icon "mdi:sleep-off" }
+		}
+	}
+	entity button {
+		name "Manual calibration"
+		category config
+		icon "mdi:scale-balance"
+		dp 124 boolean button
+	}
+	entity select {
+		category config
+		translation time_format
+		icon "mdi:clock"
+		dp 136 boolean option {
+			map { raw false value "12_hour" }
+			map { raw true value "24_hour" }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		icon "mdi:translate"
+		dp 144 integer option {
+			map { raw 0 value "chinese" }
+			map { raw 1 value "english" }
+			map { raw 2 value "japanese" }
+			map { raw 3 value "french" }
+		}
+	}
+	entity switch {
+		name "Location weather"
+		category config
+		icon "mdi:weather-pouring"
+		dp 141 boolean switch
+	}
+	entity number {
+		name Latitude
+		category config
+		icon "mdi:latitude"
+		dp 143 integer value {
+			sensitive
+			range -900000 900000
+			map { scale 10000 }
+		}
+	}
+	entity number {
+		name Longitude
+		category config
+		icon "mdi:longitude"
+		dp 142 integer value {
+			sensitive
+			range -1800000 1800000
+			map { scale 10000 }
+		}
+	}
+}

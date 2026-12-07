@@ -1,0 +1,63 @@
+# magnovent_cefiro_with_lights: seatuya-device(5)
+model magnovent_cefiro_with_lights {
+	name "Ceiling fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1a1f458b95a8a42d4a41528addfb37d4b6bf82fefabc771859929af1637b559b"
+	product lb9da3os0ihifq7u {
+		manufacturer Magnovent
+		model Cefiro
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fresh" value "fresh" }
+			map { raw "smart" value "smart" }
+			map { raw "custom" value "custom" }
+		}
+		dp 3 integer speed {
+			range 1 6
+		}
+		dp 8 string direction
+		dp 101 integer model_number {
+			optional
+		}
+		dp 102 integer device_num {
+			optional
+		}
+		dp 103 integer version {
+			optional
+		}
+	}
+	entity light {
+		dp 15 boolean switch
+		dp 16 integer brightness {
+			range 1 100
+		}
+		dp 17 integer color_temp {
+			range 0 100
+			map { target-range 3000 6000 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 22 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+}

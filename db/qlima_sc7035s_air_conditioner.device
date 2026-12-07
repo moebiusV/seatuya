@@ -1,0 +1,238 @@
+# qlima_sc7035s_air_conditioner: seatuya-device(5)
+model qlima_sc7035s_air_conditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dfd454e5f2b8665ca868cfb511189ce3fa6dd96c00775a0163f7259241f86057"
+	product nn2ooaacswz6uyi0 {
+		manufacturer Qlima
+		model "SC 7035S Air Conditioner"
+	}
+	entity climate {
+		translation aircon_extra
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "0" value "heat_cool" }
+				condition { raw "1" value "cool" }
+				condition { raw "2" value "dry" }
+				condition { raw "3" value "fan_only" }
+				condition { raw "4" value "heat" }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 2 integer temperature {
+			unit C
+			range 1600 3100
+			map { scale 100 step 50 }
+		}
+		dp 3 integer current_temperature {
+			unit C
+			map { scale 100 }
+		}
+		dp 5 string manual_fan_mode {
+			hidden
+			map { raw "0" value "auto" hidden }
+			map { raw "1" value "quiet" }
+			map { raw "2" value "low" }
+			map { raw "3" value "medlow" }
+			map { raw "4" value "medium" }
+			map { raw "5" value "medhigh" }
+			map { raw "6" value "high" }
+			map { raw "7" value "strong" }
+		}
+		dp 7 boolean fan_mode {
+			optional
+			map { raw true value "auto" }
+			map { raw false constraint manual_fan_mode
+				condition { raw "0" value "off" hidden }
+				condition { raw "1" value "quiet" }
+				condition { raw "2" value "low" }
+				condition { raw "3" value "medlow" }
+				condition { raw "4" value "medium" }
+				condition { raw "5" value "medhigh" }
+				condition { raw "6" value "high" }
+				condition { raw "7" value "strong" }
+			}
+			map { raw null redirect manual_fan_mode }
+		}
+		dp 31 string swing_mode {
+			optional
+			map { raw "8" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "upper_half" }
+			map { raw "3" value "lower_half" }
+			map { raw "6" value "surround" }
+			map { raw "9" value "topmost" }
+			map { raw "10" value "top" }
+			map { raw "11" value "middle" }
+			map { raw "12" value "down" }
+			map { raw "13" value "downmost" }
+		}
+		dp 34 string swing_horizontal_mode {
+			optional
+			map { raw "8" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "left_swing" }
+			map { raw "3" value "center_swing" }
+			map { raw "4" value "right_swing" }
+			map { raw "5" value "direct" }
+			map { raw "9" value "leftmost" }
+			map { raw "10" value "left" }
+			map { raw "11" value "center" }
+			map { raw "12" value "right" }
+			map { raw "13" value "rightmost" }
+			map { raw "17" value "surround" }
+		}
+		dp 8 boolean preset_mode {
+			optional
+			map { raw false value "none" }
+			map { raw true value "eco" constraint mode
+				condition { raw ["0" "2" "3"] hidden }
+			}
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		dp 116 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 127 integer sensor {
+			unit kWh
+			class total_increasing
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "External fan speed"
+		icon "mdi:fan"
+		dp 117 integer sensor {
+			unit rpm
+			optional
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		dp 119 integer sensor {
+			unit Hz
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Filter blockage"
+		class problem
+		dp 110 boolean sensor {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation display
+		icon "mdi:overscan"
+		dp 13 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		icon "mdi:volume-high"
+		dp 16 boolean switch {
+			optional
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity switch {
+		translation ionizer
+		dp 4 string hvac_mode_internal {
+			hidden
+		}
+		dp 26 boolean switch {
+			optional
+			map { constraint hvac_mode_internal
+				condition { raw ["0" "2" "3"] invalid }
+			}
+		}
+	}
+	entity switch {
+		name "Gentle wind"
+		icon "mdi:weather-windy"
+		dp 4 string hvac_mode_internal {
+			hidden
+		}
+		dp 123 string switch {
+			optional
+			map { raw "0" value false constraint hvac_mode_internal
+				condition { raw ["0" "2" "3" "4"] invalid }
+			}
+			map { raw "1" value true constraint hvac_mode_internal
+				condition { raw ["0" "2" "3" "4"] invalid }
+			}
+		}
+	}
+	entity switch {
+		name "Self clean"
+		icon "mdi:water-sync"
+		dp 1 boolean available {
+			hidden
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 27 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name "Sleep mode"
+		icon "mdi:bed"
+		dp 126 string option {
+			optional
+			map { raw "0" value "off" }
+			map { raw "1" value "standard" }
+			map { raw "2" value "elderly" }
+			map { raw "3" value "child" }
+		}
+	}
+	entity switch {
+		name "Anti mould"
+		category config
+		hidden unavailable
+		dp 9 boolean switch {
+			optional
+		}
+		dp 9 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Generator mode"
+		category config
+		hidden unavailable
+		icon "mdi:generator-portable"
+		dp 132 string option {
+			optional
+			map { raw "0" value "disabled" }
+			map { raw "1" value "level_1" }
+			map { raw "2" value "level_2" }
+			map { raw "3" value "level_3" }
+		}
+		dp 132 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

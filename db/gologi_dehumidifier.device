@@ -1,0 +1,55 @@
+# gologi_dehumidifier: seatuya-device(5)
+model gologi_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3a9ffc1223144bf361530d4ca17006d85b298520b87f056cb24354edb4c6b29d"
+	product lsaqajsvhpjq0mmp {
+		manufacturer Gologi
+		model GO021
+	}
+	entity fan {
+		translation dehumidifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			optional
+			map { raw "low" value 33 }
+			map { raw "mid" value 66 }
+			map { raw "high" value 100 }
+			map { value 0 hidden }
+		}
+		dp 5 string preset_mode {
+			optional
+			map { raw "v" value "purify" }
+			map { raw "n" value "dehumidify" }
+			map { value "purify" hidden }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "2H" value "2h" }
+			map { raw "4H" value "4h" }
+			map { value "cancel" hidden }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+}

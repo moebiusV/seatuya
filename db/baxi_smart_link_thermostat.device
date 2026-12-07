@@ -1,0 +1,354 @@
+# baxi_smart_link_thermostat: seatuya-device(5)
+model baxi_smart_link_thermostat {
+	name "OpenTherm thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1ad43d8156a6b61f88bc7079d5bb283917fe55b5b5dc4f8ab1780f90d2c3a810"
+	product eewzuhyvcsrqi2zn {
+		manufacturer Baxi
+		model "Smart Link"
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "eco" value "eco" }
+			map { raw "auto" value "auto" }
+		}
+		dp 3 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { value "idle" }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 step 5 }
+		}
+		dp 26 integer min_temperature {
+			map { scale 10 }
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Heating season"
+		category config
+		icon "mdi:sun-snowflake-variant"
+		dp 28 string option {
+			map { raw "winter" value "Winter" }
+			map { raw "summer" value "Summer" }
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 37 base64 value
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button
+	}
+	entity binary_sensor {
+		class window
+		dp 3 string sensor {
+			map { raw "window_opened" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name Burner
+		class running
+		icon "mdi:fire"
+		dp 108 integer sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Domestic hot water"
+		class running
+		icon "mdi:water-boiler"
+		dp 3 string central_heating {
+			hidden
+		}
+		dp 108 integer sensor {
+			map { raw 0 value false }
+			map { value true constraint central_heating
+				condition { raw "heating" value false }
+			}
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		mode slider
+		dp 26 integer value {
+			unit C
+			range 0 200
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		mode slider
+		dp 19 integer value {
+			unit C
+			range 200 800
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -80 80
+			map { scale 10 step 5 }
+		}
+	}
+	entity sensor {
+		name "Return water temperature"
+		class temperature
+		category diagnostic
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Boiler water temperature"
+		class temperature
+		icon "mdi:coolant-temperature"
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Central heating pressure"
+		class pressure
+		category diagnostic
+		dp 103 integer sensor {
+			unit bar
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Flame level"
+		category diagnostic
+		hidden
+		dp 104 integer sensor
+	}
+	entity sensor {
+		name "Boiler fault code"
+		category diagnostic
+		icon "mdi:alert-circle-outline"
+		dp 105 integer sensor
+	}
+	entity sensor {
+		name "Domestic hot water flow rate"
+		class volume_flow_rate
+		category diagnostic
+		dp 106 integer sensor {
+			unit "L/min"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 107 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Relative modulation level"
+		category diagnostic
+		dp 108 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Central heating water setpoint"
+		class temperature
+		category diagnostic
+		dp 109 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Outside temperature"
+		class temperature
+		dp 112 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Central heating water upper limit"
+		class temperature
+		category config
+		mode box
+		dp 110 integer value {
+			unit C
+			range 0 1000
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Central heating water lower limit"
+		class temperature
+		category config
+		mode box
+		dp 111 integer value {
+			unit C
+			range 0 1000
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Internal compensation coefficient"
+		category config
+		mode box
+		dp 113 integer value {
+			range 0 200
+			map { scale 10 step 1 }
+		}
+	}
+	entity number {
+		name "External compensation coefficient"
+		category config
+		mode box
+		dp 114 integer value {
+			range 0 200
+			map { scale 10 step 1 }
+		}
+	}
+	entity number {
+		name "Compensation offset"
+		category config
+		mode box
+		dp 115 integer value {
+			range -200 200
+			map { scale 10 step 1 }
+		}
+	}
+	entity number {
+		name "Proportional coefficient"
+		category config
+		mode box
+		dp 116 integer value {
+			range 0 10
+			map { scale 10 step 1 }
+		}
+	}
+	entity number {
+		name "Overridden outside temperature"
+		class temperature
+		category config
+		mode box
+		dp 117 integer value {
+			unit C
+			range -200 200
+			map { scale 10 step 5 }
+		}
+	}
+	entity switch {
+		name "OEM fault forwarding"
+		category config
+		dp 118 boolean switch
+	}
+	entity number {
+		name "OpenTherm diagnostic query"
+		category config
+		hidden
+		mode box
+		dp 119 integer value {
+			range 0 127
+		}
+	}
+	entity sensor {
+		name "OpenTherm diagnostic value"
+		category diagnostic
+		hidden
+		dp 120 integer sensor
+	}
+	entity water_heater {
+		category config
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 121 integer temperature {
+			unit C
+			range 0 800
+			map { scale 10 step 5 }
+		}
+		dp 122 integer current_temperature {
+			unit C
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Boiler connection"
+		class connectivity
+		category diagnostic
+		icon "mdi:link-variant"
+		dp 45 bitfield sensor {
+			map { raw 16 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Control panel problem"
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+	entity sensor {
+		name "Control panel fault bitmap"
+		category diagnostic
+		icon "mdi:alert-circle-outline"
+		dp 45 bitfield sensor
+	}
+}

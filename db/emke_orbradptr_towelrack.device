@@ -1,0 +1,86 @@
+# emke_orbradptr_towelrack: seatuya-device(5)
+model emke_orbradptr_towelrack {
+	name "Towel radiator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7566ff3234791ae6b358317ac0c8f2e5ecc7b069cd598bbe3103a22dc2d2fcdd"
+	product yghsoyzoicezv8sy {
+		manufacturer Emke
+		model "Orbrad PTR"
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			optional
+			range 30 70
+			map { step 5 constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 115 155 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 9 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 10 integer temp_set_f {
+			optional
+			hidden
+			range 115 155
+			map { step 5 }
+		}
+		dp 11 integer temp_current_f {
+			optional
+			hidden
+		}
+		dp 14 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { value "idle" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 12 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

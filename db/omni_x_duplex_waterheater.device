@@ -1,0 +1,31 @@
+# omni_x_duplex_waterheater: seatuya-device(5)
+model omni_x_duplex_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7a67a252aa02cd6658028ed7fe023fe61ad33c55efc68d2f38eed08bed3776ab"
+	product "5qklaasyaemcifen" {
+		manufacturer "Omni X"
+		model Duplex
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 2 string unused_mode
+		dp 4 integer temperature {
+			unit C
+			range 35 60
+		}
+		dp 16 integer current_temperature
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+}

@@ -1,0 +1,255 @@
+# zmp71sh_pool_pump: seatuya-device(5)
+model zmp71sh_pool_pump {
+	name "Pool pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c4ecc8cb4c7bd0f507a2200a8db322d2163deb4b8a9681de284e3b3f46d81ba7"
+	entity switch {
+		icon "mdi:water-pump"
+		dp 1 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 4 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 4 bitfield fault_code
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 7 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 8 string level {
+			optional
+		}
+	}
+	entity sensor {
+		name "Use time"
+		class duration
+		category diagnostic
+		dp 15 integer sensor {
+			unit s
+			class measurement
+			optional
+		}
+		dp 111 integer current_minutes
+		dp 112 integer total_minutes
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 16 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Timer
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 17 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 101 string option {
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "clear" value "rapid_clean" }
+			map { raw "plan" value "schedule" }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 102 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity number {
+		name "Maximum speed"
+		category config
+		icon "mdi:pump"
+		dp 103 integer value {
+			unit rpm
+			range 600 3600
+		}
+	}
+	entity number {
+		name "Set speed"
+		category config
+		icon "mdi:pump"
+		dp 104 integer value {
+			range 600 3600
+			map { constraint unit
+				condition { raw "rpm" step 50 }
+				condition { raw "percent" redirect percent range 16 100 }
+			}
+		}
+		dp 105 integer percent {
+			hidden
+			range 16 100
+		}
+		dp 116 string unit {
+			map { raw "rpm" value "rpm" }
+			map { raw "percent" value "%" }
+		}
+	}
+	entity sensor {
+		name "Running speed"
+		category diagnostic
+		icon "mdi:pump"
+		dp 106 integer sensor {
+			class measurement
+			map { constraint unit
+				condition { raw "percent" redirect percent }
+			}
+		}
+		dp 107 integer percent {
+			hidden
+		}
+		dp 116 string unit {
+			map { raw "rpm" value "rpm" }
+			map { raw "percent" value "%" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 109 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 110 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Speed type"
+		category config
+		icon "mdi:pump"
+		dp 116 string option {
+			map { raw "rpm" value "rpm" }
+			map { raw "percent" value "percent" }
+		}
+	}
+	entity number {
+		name "Low speed"
+		category config
+		icon "mdi:pump"
+		dp 117 integer value {
+			unit rpm
+			range 600 3600
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Medium speed"
+		category config
+		icon "mdi:pump"
+		dp 118 integer value {
+			unit rpm
+			range 600 3600
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "High speed"
+		category config
+		icon "mdi:pump"
+		dp 119 integer value {
+			unit rpm
+			range 600 3600
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Rapid clean speed"
+		category config
+		icon "mdi:pump"
+		dp 120 integer value {
+			unit rpm
+			range 600 3600
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Rapid clean time"
+		category config
+		icon "mdi:clock"
+		dp 121 integer value {
+			unit min
+			range 1 999
+		}
+	}
+	entity switch {
+		name Prime
+		category config
+		icon "mdi:location-enter"
+		dp 122 boolean switch
+	}
+	entity number {
+		name "Priming speed"
+		category config
+		icon "mdi:location-enter"
+		dp 123 integer value {
+			unit rpm
+			range 600 3600
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "Priming time"
+		class duration
+		category config
+		icon "mdi:location-enter"
+		dp 124 integer value {
+			unit min
+			range 0 9999
+		}
+	}
+	entity number {
+		name "Priming delay"
+		class duration
+		category config
+		icon "mdi:location-enter"
+		dp 125 integer value {
+			unit min
+			range 0 9999
+		}
+	}
+	entity text {
+		name "Fetch data"
+		category config
+		hidden
+		icon "mdi:data-matrix-plus"
+		dp 128 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,76 @@
+# relay_switch_remote: seatuya-device(5)
+model relay_switch_remote {
+	name "Relay switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:54e038dc825ca69f09cef047b1ca70d9479de19b36eec6d8e8e41e117272d883"
+	product "1aegphq4yfd50e6b" {
+		model "1-433"
+	}
+	product fugkn1vkc53nvo1s {
+		model "1 Gang WiFi Smart Relay"
+	}
+	product keyjnuy4s3kre7m7 {
+		manufacturer Szaoju
+		model "DIY Mini"
+	}
+	product nlfukjnp7vcdsmqa {
+		model T34-Mini
+	}
+	entity switch {
+		dp 1 boolean switch
+		dp 49 string add_remote {
+			optional
+		}
+		dp 50 string list_remote {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 42 string random_time
+		dp 43 string cycle_time
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		name "Switch type"
+		category config
+		icon "mdi:toggle-switch"
+		dp 47 string option {
+			map { raw "flip" value "flip" }
+			map { raw "sync" value "sync" }
+			map { raw "button" value "button" }
+		}
+	}
+	entity switch {
+		name Inching
+		category config
+		icon "mdi:reload"
+		dp 44 base64 switch {
+			mask FF0000
+			map { raw 0 value false }
+			map { raw 1 value true }
+		}
+	}
+	entity number {
+		name "Inching duration"
+		category config
+		icon "mdi:reload"
+		dp 44 base64 value {
+			unit s
+			range 0 3600
+			mask "00FFFF"
+		}
+	}
+}

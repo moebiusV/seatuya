@@ -1,0 +1,17 @@
+# cc_curtain: seatuya-device(5)
+model cc_curtain {
+	name Curtain
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f41bddc8fe323d7dd79a464f30b48962e3da9978d3963eb17fd3c5e74b98359f"
+	product dy1jPRPGVR9G7PWY {
+		model "CC smart curtain 1"
+	}
+	entity cover {
+		dp 2 string curtain_status
+		dp 101 string control {
+			map { raw "01" value "stop" }
+			map { raw "02" value "open" }
+			map { raw "03" value "close" }
+		}
+	}
+}

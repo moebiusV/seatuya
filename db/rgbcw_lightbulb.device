@@ -1,0 +1,228 @@
+# rgbcw_lightbulb: seatuya-device(5)
+model rgbcw_lightbulb {
+	name "RGBCW lightbulb"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:95d99e6f503b8fb64b18871f93ad3c7e8488088750f7eeafff58d2a4ac04bdf2"
+	product aok3caeleulg1neh {
+		manufacturer Lijun
+	}
+	product keytg5kq8gvkv9dh {
+		manufacturer Lijun
+	}
+	product nh2i3k5q5aenhdq3 {
+		manufacturer Aubess
+		model "E14 RGBCW"
+	}
+	product ei0cjv7ogxdgcekq {
+		manufacturer "Brilliant Smart"
+		model "RGB garden lights"
+	}
+	product ivxfweclfhvra3ym {
+		manufacturer Lampux
+		model "Bedside lamp"
+	}
+	product wufw0loegkb1y3u3 {
+		manufacturer "Mirabella Genio"
+		model "A60 RGB+CCT"
+	}
+	product gshkqhi4fx9qqwrr {
+		manufacturer ANWIO
+		model "BR30 RGB+CCT 13W"
+	}
+	product "1wyg8eca64whbtcd" {
+		manufacturer Arlec
+		model "Grid Connect 6W RGB+CCT downlight"
+		model-id ALD275HA
+	}
+	product kw2oclsjnfal3mfv {
+		manufacturer Beamlux
+		model BLX501
+	}
+	product csmd08jaltoa4n15 {
+		manufacturer "Mirabella Genio"
+		model CLXRGB60
+	}
+	product iucfl5wpdk4w0cjm {
+		manufacturer "Laser Smart Home"
+		model LSH-E14RGB5W
+	}
+	product e8dhekwuvrdogter {
+		manufacturer Cree
+		model CMA21-100W-AL-9ACK
+	}
+	product mgjaagfkyowiwldu {
+		manufacturer hama
+		model "Meka A60 - RGBCW"
+		model-id "176581/176597"
+	}
+	product "7cwkmlyecq2jws9d" {
+		manufacturer "LSC Smart Connect"
+		model "GU10 RGBCW"
+		model-id BK7231N
+	}
+	product gp0gooamqaky7x7r {
+		manufacturer Sunco
+		model DL_SL4_S_NL-WH-2760K
+	}
+	product qoqolwtqzfuhgghq {
+		model "RGBCW smart bulb"
+	}
+	product keyj979nf3q3theh {
+		model "GU10 lightbulb"
+	}
+	product keytg5kq8gvkv9dh {
+		manufacturer "LSC Smart Connect"
+		model "GU10 White and Color Ambiance"
+	}
+	product key8u54q9dtru5jw {
+		manufacturer Havells
+		model "TW+RGB"
+	}
+	product riigwjxro6gzpifh {
+		manufacturer Niceboy
+		model "ION SmartBulb RGB E27"
+		model-id E157
+	}
+	product keytfesxxsqewnqy {
+		manufacturer Daybetter
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		hidden unavailable
+		dp 34 boolean switch {
+			optional
+			map { raw null redirect remote_sw }
+		}
+		dp 34 boolean available {
+			optional
+			map { raw null value true constraint remote_sw
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+		dp 41 boolean remote_sw {
+			optional
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			optional
+			map { raw "000c0d0000000000000000c80000" value "night" }
+			map { raw "010e0d0000840000000003e801f4" value "reading" }
+			map { raw "020e0d0000e80383000003e803e8" value "working" }
+			map { raw "030e0d00001403e8000001f401f4" value "leisure" }
+			map { raw "04464602007803e803e800000000464602007803e8000a00000000" value "Soft" }
+			map { raw "05464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000464601003d03e803e80000000046460100ae03e803e800000000464601011303e803e800000000" value "Colorful" }
+			map { raw "06464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000" value "Dazzling" }
+			map { raw "07464602000003e803e800000000464602007803e803e80000000046460200f003e803e800000000464602003d03e803e80000000046460200ae03e803e800000000464602011303e803e800000000" value "Gorgeous" }
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 hex value {
+			optional
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 28 hex value {
+			optional
+		}
+	}
+	entity text {
+		name Debug
+		category config
+		hidden
+		icon "mdi:bug"
+		dp 29 string value {
+			optional
+		}
+	}
+	entity text {
+		name Rhythm
+		category config
+		hidden
+		icon "mdi:metronome"
+		dp 30 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Sleep
+		category config
+		hidden
+		icon "mdi:bed-clock"
+		dp 31 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Wakeup
+		category config
+		hidden
+		icon "mdi:weather-sunset-up"
+		dp 32 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:power-standby"
+		dp 33 base64 value {
+			optional
+		}
+	}
+}

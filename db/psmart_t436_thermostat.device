@@ -1,0 +1,143 @@
+# psmart_t436_thermostat: seatuya-device(5)
+model psmart_t436_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:52028564f9d9b509773181f1e945958a2444cab9df8ca1e69a38ffc91b116d36"
+	product gogb05wrtredz3bs {
+		manufacturer Psmart
+		model T436
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "auto" }
+				condition { raw "manual" value "heat" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 700
+			map { scale 10 step 5 }
+		}
+		dp 19 integer max_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 36 string hvac_action {
+			optional
+			map { raw "open" value "heating" }
+			map { raw "close" value "idle" }
+		}
+		dp 71 string week_program {
+			optional
+		}
+		dp 104 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			optional
+			range 200 700
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			unit C
+			optional
+			range 50 200
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			optional
+			range -4 4
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 103 integer value {
+			unit C
+			optional
+			range 1 3
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:home-thermometer"
+		dp 102 string option {
+			optional
+			map { raw "in" value "Internal" }
+			map { raw "out" value "External" }
+			map { raw "all" value "Both" }
+			map { raw null value "Internal" hidden }
+		}
+	}
+	entity number {
+		name "Maximum floor temperature"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 101 integer value {
+			unit C
+			optional
+			range 200 700
+			map { scale 10 step 10 }
+		}
+	}
+}

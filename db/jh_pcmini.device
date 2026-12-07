@@ -1,0 +1,27 @@
+# jh_pcmini: seatuya-device(5)
+model jh_pcmini {
+	name "Pcie computer power"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c484627d96ac3f3088200de5dee0370ca60e7b7a14d534708858dfe7598b9abb"
+	product na90jncjlvw5t0ba {
+		model "JH-PC mini"
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity button {
+		name Reset
+		icon "mdi:restart"
+		dp 101 string button {
+			map { raw "Reset" value true }
+		}
+	}
+	entity button {
+		name "Force reset"
+		icon "mdi:restart-alert"
+		dp 101 string button {
+			map { raw "forceReset" value true }
+		}
+	}
+}

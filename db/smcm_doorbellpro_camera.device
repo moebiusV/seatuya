@@ -1,0 +1,187 @@
+# smcm_doorbellpro_camera: seatuya-device(5)
+model smcm_doorbellpro_camera {
+	name "Doorbell camera"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:aa3a62580472bcd878bac117abd3c7c1ecf560886e72a09452b33aabf7e794bc"
+	product asw99ynhd4dgwi37 {
+		manufacturer SMCM
+		model "AC DoorBell Pro2"
+		model-id DDV-207-Pro
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "switch_camera_record, switch_motion_detection"
+		dp 134 boolean motion_enable
+		dp 150 boolean record
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+		}
+		dp 109 string memory_card_capacity {
+			optional
+		}
+	}
+	entity button {
+		name "Format SD card"
+		category config
+		dp 111 boolean button
+		dp 117 integer sd_format_status {
+			optional
+			map { raw -2000 value "Formatting" }
+			map { raw -2001 value "Format error" }
+			map { raw -2002 value "No SD card" }
+			map { raw -2003 value "Card error" }
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+			sensitive
+		}
+	}
+	entity event {
+		class doorbell
+		dp 136 string event {
+			optional
+			map { raw null value null }
+			map { value "ring" }
+		}
+		dp 136 string message {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:bullhorn"
+		dp 159 boolean switch
+	}
+	entity siren {
+		category config
+		dp 159 boolean switch
+		dp 160 integer volume_level {
+			range 0 10
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Motion limit area"
+		category config
+		hidden unavailable
+		icon "mdi:picture-in-picture-bottom-right-outline"
+		dp 168 boolean switch
+	}
+	entity text {
+		name "Motion limit area"
+		category config
+		hidden
+		icon "mdi:picture-in-picture-bottom-right-outline"
+		dp 169 string value
+		dp 168 boolean available
+	}
+	entity switch {
+		name "Human detection"
+		category config
+		icon "mdi:human"
+		dp 170 boolean switch
+	}
+	entity event {
+		translation alarm
+		dp 185 string event {
+			optional
+			map { raw null value null }
+			map { value "alert" }
+		}
+		dp 185 utf16b64 message {
+			optional
+		}
+	}
+	entity switch {
+		name "Silent recording"
+		category config
+		dp 197 boolean switch
+	}
+	entity event {
+		translation notification
+		dp 212 string event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 231 boolean sensor
+	}
+}

@@ -1,0 +1,118 @@
+# moes_quad_switch: seatuya-device(5)
+model moes_quad_switch {
+	name "Quad switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:48a8a4be1f634b8e2acb23ab41642ceea83fa959aeabdaffe94bc69609ff91d9"
+	product mwiiltjyanw48oxm {
+		manufacturer Moes
+		model MS-104D
+	}
+	product ailtrfobq95yw5ls {
+		manufacturer Avatto
+		model WSMD-4
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+		dp 44 string inching {
+			optional
+		}
+		dp 48 string interlock {
+			optional
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86399
+		}
+		dp 42 string random_timer {
+			optional
+		}
+		dp 43 string cycle_timer {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86399
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86399
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 12 integer second {
+			range 0 86399
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "off" value "off" available standard }
+			map { raw "on" value "on" available standard }
+			map { raw "memory" value "memory" available standard }
+			map { raw "0" value "off" available numeric }
+			map { raw "1" value "on" available numeric }
+			map { raw "2" value "memory" available numeric }
+			map { raw "power_off" value "off" available power }
+			map { raw "power_on" value "on" available power }
+			map { raw "last" value "memory" available power }
+		}
+		dp 38 string standard {
+			map { value false
+				condition { raw ["on" "off" "memory"] value true }
+			}
+		}
+		dp 38 string numeric {
+			map { value false
+				condition { raw ["0" "1" "2"] value true }
+			}
+		}
+		dp 38 string power {
+			map { value false
+				condition { raw ["power_off" "power_on" "last"] value true }
+			}
+		}
+	}
+	entity select {
+		name "Switch type"
+		category config
+		icon "mdi:toggle-switch"
+		dp 47 string option {
+			map { raw "flip" value "Flip" }
+			map { raw "sync" value "Synchronised" }
+			map { raw "button" value "Button" }
+		}
+	}
+}

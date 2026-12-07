@@ -1,0 +1,279 @@
+# tesvor_s6_vacuum: seatuya-device(5)
+model tesvor_s6_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:602412f6647272d91af0d2da28ddece97ef888694e3693ae4f41476ddab6d7ee"
+	product seyplx9aqmrqjk9g {
+		manufacturer Tesvor
+		model S6
+	}
+	entity vacuum {
+		dp 1 boolean power {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 2 boolean command {
+			optional
+			map { raw true value "pause" }
+			map { raw false constraint mode
+				condition { raw "smart" value "smart" }
+				condition { raw "chargego" value "return_to_base" }
+				condition { raw "zone" value "zone" }
+				condition { raw "pose" value "pose" }
+				condition { raw "part" value "part" }
+				condition { raw "selectroom" value "select_room" }
+			}
+			map { raw null constraint mode
+				condition { raw "smart" value "smart" hidden }
+				condition { raw "chargego" value "return_to_base" hidden }
+				condition { raw "zone" value "zone" hidden }
+				condition { raw "pose" value "pose" hidden }
+				condition { raw "part" value "part" hidden }
+				condition { raw "selectroom" value "select_room" hidden }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart" value "cleaning" }
+			map { raw "zone_clean" value "cleaning" }
+			map { raw "part_clean" value "cleaning" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "paused" value "pause" }
+			map { raw "goto_pos" value "going_to_location" }
+			map { raw "pos_arrived" value "on_location" }
+			map { raw "pos_unarrive" value "cannot_find_location" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "sleep" value "sleep" }
+			map { raw "select_room" value "select_room" }
+			map { raw "mop_clean" value "mopping" }
+			map { raw "manual_control" value "direction_control" }
+		}
+		dp 9 string fan_speed {
+			map { raw "closed" value "Off" }
+			map { raw "gentle" value "Low" }
+			map { raw "normal" value "Medium" }
+			map { raw "strong" value "High" }
+		}
+		dp 11 boolean locate {
+			optional
+		}
+		dp 12 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 14 string path_data {
+			optional
+		}
+		dp 16 string request {
+			optional
+			map { raw "get_map" value "Get map" }
+			map { raw "get_path" value "Get path" }
+			map { raw "get_both" value "Get both" }
+		}
+		dp 28 bitfield error {
+			hidden
+		}
+		dp 32 string schedule {
+			optional
+		}
+		dp 33 string do_not_disturb_schedule {
+			optional
+		}
+		dp 34 string device_info {
+			optional
+		}
+		dp 35 string voice_data {
+			optional
+		}
+	}
+	entity switch {
+		name Charge
+		category config
+		icon "mdi:lightning-bolt"
+		dp 3 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		dp 6 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 7 integer sensor {
+			unit m2
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 10 string option {
+			map { raw "closed" value "off" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity button {
+		name "Reset map"
+		class restart
+		category config
+		dp 13 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Edge brush life"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity button {
+		name "Edge brush reset"
+		class restart
+		category config
+		dp 18 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Roll brush life"
+		class duration
+		category diagnostic
+		dp 19 integer sensor {
+			unit min
+		}
+	}
+	entity button {
+		name "Roll brush reset"
+		class restart
+		category config
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 21 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 22 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Mop life"
+		class duration
+		category diagnostic
+		dp 23 integer sensor {
+			unit min
+		}
+	}
+	entity button {
+		name "Mop reset"
+		class restart
+		category config
+		dp 24 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 25 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 26 integer value {
+			unit "%"
+			range 0 10
+			map { scale 0.1 }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 36 string option {
+			optional
+			map { raw "Chinese" value "chinese" }
+			map { raw "English" value "english" }
+			map { raw "German" value "german" }
+			map { raw "Italy" value "italian" }
+			map { raw "Russian" value "russian" }
+			map { raw "Tesvor_Spanish" value "spanish" }
+			map { raw "Japanese" value "japanese" }
+			map { raw "Korean" value "korean" }
+		}
+	}
+	entity number {
+		name "Dust collection frequency"
+		category config
+		icon "mdi:trash-can"
+		dp 37 integer value {
+			range 0 4
+		}
+	}
+	entity switch {
+		name "Dust collection"
+		category config
+		dp 38 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 28 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 28 bitfield fault_code
+	}
+	entity text {
+		name Command
+		category config
+		hidden
+		icon "mdi:console-line"
+		dp 15 base64 value {
+			optional
+		}
+	}
+}

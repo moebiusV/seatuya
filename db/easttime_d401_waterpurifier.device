@@ -1,0 +1,197 @@
+# easttime_d401_waterpurifier: seatuya-device(5)
+model easttime_d401_waterpurifier {
+	name "Water purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bf9fc4da4842bd878dd4bbd7f672a139d287a99180b8e7db1249f218305cd54e"
+	product ec5sxvlithvjckbn {
+		manufacturer EASTtime
+		model D401
+	}
+	entity sensor {
+		name "TDS out"
+		dp 1 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "TDS in"
+		dp 2 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "PP filter"
+		icon "mdi:percent"
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "CTO filter"
+		icon "mdi:percent"
+		dp 4 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "RO filter"
+		icon "mdi:percent"
+		dp 5 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "UDF filter"
+		icon "mdi:percent"
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity switch {
+		translation uv_sterilization
+		dp 11 boolean switch
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 16 string sensor {
+			map { raw "wash" value "washing" }
+			map { raw "water_production" value "working" }
+			map { raw "full_water" value "full" }
+			map { raw "lack_water" value "no_water" }
+			map { raw "overhaul" value "maintenance_required" }
+		}
+	}
+	entity button {
+		name "RO filter reset"
+		category config
+		dp 17 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "CTO filter reset"
+		category config
+		dp 18 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "PP filter reset"
+		category config
+		dp 19 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "UDF filter reset"
+		category config
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity valve {
+		dp 21 boolean valve
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 23 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 23 bitfield fault_code
+	}
+	entity button {
+		name "Filter clean"
+		category config
+		dp 30 boolean button
+	}
+	entity sensor {
+		name "Running time"
+		class duration
+		category diagnostic
+		dp 101 integer sensor {
+			unit d
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Filter count"
+		category diagnostic
+		icon "mdi:counter"
+		dp 102 string sensor {
+			map { raw "three" value 3 }
+			map { raw "four" value 4 }
+			map { raw "five" value 5 }
+			map { raw "six" value 6 }
+		}
+	}
+	entity button {
+		name "T33 filter reset"
+		category config
+		dp 103 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "MFS filter reset"
+		category config
+		dp 104 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 106 integer sensor {
+			unit d
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Water quality"
+		class enum
+		translation air_quality
+		dp 107 string sensor {
+			map { raw "bad" value "poor" }
+			map { raw "general" value "moderate" }
+			map { raw "good" value "good" }
+			map { raw "excellent" value "excellent" }
+		}
+	}
+	entity select {
+		name "Rinse mode"
+		category config
+		dp 108 string option {
+			map { raw "mode1" value "Low" }
+			map { raw "mode2" value "High" }
+			map { raw "mode3" value "Pure water recirculation" }
+		}
+	}
+	entity sensor {
+		name "T33 filter"
+		icon "mdi:percent"
+		dp 110 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "MFS filter"
+		icon "mdi:percent"
+		dp 111 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+}

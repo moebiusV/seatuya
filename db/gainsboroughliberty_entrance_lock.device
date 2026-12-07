@@ -1,0 +1,304 @@
+# gainsboroughliberty_entrance_lock: seatuya-device(5)
+model gainsboroughliberty_entrance_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:376c076257b898274a2607cffd5132c5f1046ffc0eac171f8eecba63c1878259"
+	product yfqp0shy {
+		manufacturer Gainsborough
+		model "Liberty Smart Entrance Lock"
+	}
+	entity lock {
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 14 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 15 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 16 integer unlock_key {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 21 string jammed {
+			optional
+			no-persist
+			map { raw "tongue_bad" value true }
+			map { raw "tongue_not_out" value true }
+			map { raw null value false }
+			map { value false }
+		}
+		dp 47 boolean lock_state {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 55 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 73 base64 set_unlock_code {
+			optional
+			sensitive
+		}
+		dp 61 base64 code_unlock {
+			optional
+			sensitive
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+		}
+		dp 67 string unlock_offline_pwd {
+			optional
+			no-persist
+			map { raw null value null }
+			map { value 1 }
+		}
+		dp 67 string offline_pwd_details {
+			optional
+			sensitive
+		}
+		dp 69 string log {
+			optional
+		}
+		dp 70 string check_code_set {
+			optional
+			sensitive
+		}
+		dp 71 string ble_unlock_check {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "Wrong Finger" }
+			map { raw "wrong_password" value "Wrong Password" }
+			map { raw "wrong_card" value "Wrong Card" }
+			map { raw "wrong_face" value "Wrong Face" }
+			map { raw "tongue_bad" value "Tongue Bad" }
+			map { raw "too_hot" value "Too Hot" }
+			map { raw "unclosed_time" value "Unclosed Time" }
+			map { raw "tongue_not_out" value "Tongue Not Out" }
+			map { raw "pry" value "Pry" }
+			map { raw "key_in" value "Key In" }
+			map { raw "low_battery" value "Low Battery" }
+			map { raw "power_off" value "Power Off" }
+			map { raw "shock" value "Shock" }
+			map { raw "defense" value "Defense" }
+			map { raw "wrong_unlock" value "Wrong Unlock" }
+		}
+	}
+	entity event {
+		name Hijack
+		dp 22 boolean event {
+			optional
+			map { raw true value "hijack" }
+			map { raw false value null }
+		}
+	}
+	entity event {
+		class doorbell
+		dp 24 boolean event {
+			optional
+			map { raw true value "ring" }
+			map { raw false value null }
+		}
+	}
+	entity number {
+		name "Lock volume"
+		category config
+		dp 31 string value {
+			unit "%"
+			optional
+			range 0 100
+			map { raw "mute" value 0 step 33 icon "mdi:volume-mute" }
+			map { raw "low" value 33 step 33 icon "mdi:volume-low" }
+			map { raw "mid" value 66 step 33 icon "mdi:volume-medium" }
+			map { raw "high" value 100 step 33 icon "mdi:volume-high" }
+		}
+	}
+	entity lock {
+		name Snib
+		category diagnostic
+		icon "mdi:lock-remove"
+		dp 32 boolean lock {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		name "Auto lock"
+		category config
+		icon "mdi:lock-reset"
+		dp 33 boolean switch {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity switch {
+		name Multifactor
+		category config
+		icon "mdi:lock-check"
+		dp 34 string switch {
+			optional
+			map { raw "combination" value true }
+			map { raw "single_unlock" value false }
+			map { raw null value false hidden }
+		}
+	}
+	entity number {
+		name "Auto lock delay"
+		category config
+		icon "mdi:lock-clock"
+		dp 36 integer value {
+			unit s
+			optional
+			range 0 1800
+		}
+	}
+	entity switch {
+		name "Local clock"
+		category config
+		dp 44 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity lock {
+		name Lockdown
+		category config
+		icon "mdi:key-alert"
+		dp 46 boolean lock {
+			optional
+		}
+	}
+	entity text {
+		name "New credential"
+		category config
+		hidden
+		icon "mdi:card-plus"
+		dp 1 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete credential"
+		category config
+		hidden
+		icon "mdi:card-minus"
+		dp 2 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify credential"
+		category config
+		hidden
+		icon "mdi:credit-card-edit"
+		dp 3 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "New temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-plus"
+		dp 51 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-minus"
+		dp 52 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify temp password"
+		category config
+		hidden
+		icon "mdi:pencil-lock"
+		dp 53 string value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Sync credentials"
+		category config
+		hidden
+		icon "mdi:lock-reset"
+		dp 54 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Offline password timestamp"
+		category config
+		hidden
+		icon "mdi:clock-digital"
+		dp 64 string value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Used offline password"
+		category diagnostic
+		icon "mdi:lock-open-minus"
+		dp 65 string sensor {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		name "Clear offline passwords"
+		category diagnostic
+		hidden
+		icon "mdi:lock-open-remove"
+		dp 66 string sensor {
+			optional
+			sensitive
+		}
+	}
+}

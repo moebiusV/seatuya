@@ -1,0 +1,86 @@
+# fancyled_fpgahdmi2_light: seatuya-device(5)
+model fancyled_fpgahdmi2_light {
+	name "HDMI sync light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:553d0dce5a985fef6a7685610790cea54ebfcbca6ef41314f09c88ca3db23fce"
+	product eoiix1chj4q8wyxq {
+		manufacturer "Fancy LED"
+		model "Screen sync smart light 2.0"
+		model-id fpga-hdmi2.0
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" }
+		}
+		dp 22 integer brightness {
+			optional
+			range 0 1000
+		}
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 27 hex music_data {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			map { raw "80000000000000000000000000000000" value "Screen - Movie" }
+			map { raw "81000000000000000000000000000000" value "Screen - Video" }
+			map { raw "82000000000000000000000000000000" value "Screen - Game" }
+			map { raw "83000000000000000000000000000000" value "Music - Spectrum" }
+			map { raw "84000000000000000000000000000000" value "Music - Electronic" }
+			map { raw "85000000000000000000000000000000" value "Music - Listen" }
+			map { raw "86000000000000000000000000000000" value "Scene - Rainbow" }
+			map { raw "87000000000000000000000000000000" value "Scene - Fire" }
+			map { raw "88000000000000000000000000000000" value "Scene - Read" }
+			map { raw "89000000000000000000000000000000" value "Scene - Firework" }
+			map { raw "90000000000000000000000000000000" value "Color Scene - Star" }
+			map { raw "91000000000000000000000000000000" value "Color Scene - Drip" }
+			map { raw "92000000000000000000000000000000" value "Color Scene - Particle" }
+			map { raw "93000000000000000000000000000000" value "Color Scene - Flow" }
+			map { raw "94000000000000000000000000000000" value "Color Scene - Ball" }
+			map { raw "95000000000000000000000000000000" value "Color Scene - Swing" }
+			map { raw "96000000000000000000000000000000" value "Color Scene - Breath" }
+			map { raw "97000000000000000000000000000000" value "Color Scene - Pure" }
+		}
+	}
+	entity select {
+		name "Installation side"
+		category config
+		icon "mdi:cast-variant"
+		icon-priority 2
+		dp 101 integer option {
+			optional
+			map { raw 0 value "Left" icon "mdi:rotate-left-variant" icon-priority 1 }
+			map { raw 1 value "Right" icon "mdi:rotate-right-variant" icon-priority 1 }
+		}
+	}
+	entity select {
+		name "Lamp type"
+		category config
+		icon "mdi:led-strip-variant"
+		icon-priority 2
+		dp 102 integer option {
+			optional
+			map { raw 0 value "Light strip" }
+			map { raw 1 value "Light post" icon "mdi:post-lamp" icon-priority 1 }
+		}
+	}
+}

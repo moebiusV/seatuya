@@ -1,0 +1,111 @@
+# bstuokey_invisible_lock: seatuya-device(5)
+model bstuokey_invisible_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2f8856beda9c38d66f782e1108c3d00a7a8e928c78cf299422e1eabccd18f863"
+	product kpn4zaf7 {
+		manufacturer BSTUOKEY
+		model "Invisible induction lock"
+		model-id RX2052
+	}
+	entity lock {
+		dp 1 string unlock_method_create {
+			optional
+			sensitive
+		}
+		dp 2 string unlock_method_delete {
+			optional
+		}
+		dp 3 string unlock_method_modify {
+			optional
+			sensitive
+		}
+		dp 15 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 21 string jammed {
+			optional
+			no-persist
+			map { raw "tongue_bad" value true }
+			map { raw "tongue_not_out" value true }
+			map { value false }
+		}
+		dp 47 boolean lock_state {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 54 string synch_method {
+			optional
+			sensitive
+		}
+		dp 70 string check_code_set {
+			optional
+			sensitive
+		}
+		dp 71 string ble_unlock_check {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		class battery
+		dp 9 string sensor {
+			unit "%"
+			map { raw "high" value 90 }
+			map { raw "medium" value 60 }
+			map { raw "low" value 30 }
+			map { raw "poweroff" value 0 }
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "wrong_card" value "wrong_card" }
+			map { raw "wrong_face" value "wrong_face" }
+			map { raw "tongue_bad" value "tongue_bad" }
+			map { raw "too_hot" value "too_hot" }
+			map { raw "unclosed_time" value "unclosed_time" }
+			map { raw "tongue_not_out" value "tongue_not_out" }
+			map { raw "pry" value "pry" }
+			map { raw "key_in" value "key_in" }
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+			map { raw "shock" value "shock" }
+			map { raw "defense" value "defense" }
+			map { raw "wrong_unlock" value "wrong_unlock" }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 28 string option {
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "english" value "english" }
+		}
+	}
+	entity number {
+		name "Beep volume"
+		category config
+		icon "mdi:volume-high"
+		dp 31 string value {
+			unit "%"
+			range 0 100
+			map { raw "mute" value 0 step 33 icon "mdi:volume-mute" }
+			map { raw "low" value 33 step 33 icon "mdi:volume-low" }
+			map { raw "normal" value 66 step 33 icon "mdi:volume-medium" }
+			map { raw "high" value 100 step 33 }
+		}
+	}
+}

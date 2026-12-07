@@ -1,0 +1,31 @@
+# topens_wifi_remote_control: seatuya-device(5)
+model topens_wifi_remote_control {
+	name "Remote control"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:18d692889d72148d125f6dbb5f8bb974e088a95482e399103fae506fa2f27156"
+	product plgiarn7jndeu6js {
+		manufacturer TOPENS
+		model TC196
+	}
+	entity button {
+		name A
+		dp 101 boolean button
+	}
+	entity button {
+		name B
+		dp 102 boolean button
+	}
+	entity button {
+		name C
+		dp 103 boolean button
+	}
+	entity button {
+		name D
+		dp 104 boolean button
+	}
+	entity sensor {
+		name "Limit status"
+		category diagnostic
+		dp 7 string sensor
+	}
+}

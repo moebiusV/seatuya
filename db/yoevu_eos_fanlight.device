@@ -1,0 +1,50 @@
+# yoevu_eos_fanlight: seatuya-device(5)
+model yoevu_eos_fanlight {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5e67a776e859f38af7e09ac03e7ff8c4719633580cb843d5bd1c9e7b25509ab2"
+	product nwjrdttwaghkr6r4 {
+		manufacturer Yoevu
+		model EOS
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string work_mode {
+			optional
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 100
+		}
+		dp 23 integer color_temp {
+			optional
+			range 2700 7000
+			map { step 100 }
+		}
+	}
+	entity fan {
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			optional
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 62 integer speed {
+			optional
+			range 1 6
+		}
+		dp 63 string direction {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 64 integer value {
+			unit min
+			optional
+			range 0 540
+		}
+	}
+}

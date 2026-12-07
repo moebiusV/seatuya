@@ -1,0 +1,21 @@
+# lucci_fan: seatuya-device(5)
+model lucci_fan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2f3c5c7adef6b9ba270564f51d631a5e7dabe46f8934352f41639e5b2d5c01ee"
+	product U8wU126HQlIeQHvS {
+		manufacturer "Lucci Connect"
+		model "WiFi fan remote"
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 2 string speed {
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity light {
+		dp 102 boolean switch
+	}
+}

@@ -1,0 +1,132 @@
+# eshico_hct622_watertimer: seatuya-device(5)
+model eshico_hct622_watertimer {
+	name "Water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6aff86d8720e1f25602a89db302b18b964d802d584808719cec14fb14db439d8"
+	product q8tpmjtw {
+		manufacturer Eshico
+		model HCT-622-HCG-002
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+	}
+	entity number {
+		category config
+		translation timer
+		dp 17 integer value {
+			unit s
+			range 0 3599
+		}
+		dp 107 base64 next {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 38 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Cycle timer"
+		category config
+		translation schedule
+		hidden
+		dp 39 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Weather delay remaining"
+		class duration
+		category diagnostic
+		icon "mdi:weather-cloudy-clock"
+		dp 42 integer sensor {
+			unit h
+		}
+	}
+	entity switch {
+		name "Use weather"
+		category config
+		icon "mdi:weather-cloudy"
+		dp 43 boolean switch
+	}
+	entity select {
+		name Weather
+		category config
+		dp 44 string option {
+			map { raw "sunny" value "sunny" icon "mdi:weather-sunny" }
+			map { raw "rainy" value "rainy" icon "mdi:weather-pouring" }
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 45 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1d" }
+			map { raw "2" value "2d" }
+			map { raw "3" value "3d" }
+			map { raw "4" value "4d" }
+			map { raw "5" value "5d" }
+			map { raw "6" value "6d" }
+			map { raw "7" value "7d" }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 47 string sensor {
+			unit "%"
+			class measurement
+			map { raw "6" value 100 }
+			map { raw "5" value 80 }
+			map { raw "4" value 60 }
+			map { raw "3" value 40 }
+			map { raw "2" value 20 }
+			map { raw "1" value 0 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 53 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 53 bitfield fault_code
+	}
+	entity sensor {
+		name "Last runtime"
+		class duration
+		category diagnostic
+		dp 101 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		dp 103 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 105 string sensor {
+			map { raw "manual" value "manual" }
+			map { raw "timing" value "scheduled" }
+			map { raw "spray" value "working" }
+			map { raw "idle" value "idle" }
+		}
+	}
+}

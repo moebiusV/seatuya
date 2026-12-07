@@ -1,0 +1,254 @@
+# liectroux_g7_vacuum: seatuya-device(5)
+model liectroux_g7_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a1716a2b7d0973e94468554df7970d97218f627cc77f6278c3f959f5d5804982"
+	product bvcx2bum8jsb4zra {
+		manufacturer Liectroux
+		model G7
+	}
+	entity vacuum {
+		dp 101 boolean activate
+		dp 102 boolean command {
+			map { raw true value "pause" }
+			map { raw false constraint actual_command
+				condition { raw "smart" value "smart" }
+				condition { raw "pose" value "clean_spot" }
+				condition { raw "zone" value "zone" }
+				condition { raw "backcharge" value "return_to_base" }
+			}
+		}
+		dp 104 string actual_command {
+			hidden
+		}
+		dp 105 string status {
+			map { raw "idle" value "standby" }
+			map { raw "pointing\\areaing" value "pointing_areaing" }
+			map { raw "totaling" value "cleaning" }
+			map { raw "sweep" value "sweep" }
+			map { raw "mop" value "mop" }
+			map { raw "fault" value "error" }
+			map { raw "pause" value "paused" }
+			map { raw "chargring" value "charging" }
+			map { raw "tocharge" value "returning" }
+			map { raw "fullcharge" value "charged" }
+			map { raw "remotectl" value "remotectl" }
+		}
+		dp 109 string fan_speed {
+			map { raw "quiet" value "Quiet" }
+			map { raw "strong" value "Power" }
+			map { raw "auto" value "Standard" }
+			map { raw "max" value "Max" }
+		}
+		dp 111 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "backward" }
+			map { raw "left" value "left" }
+			map { raw "right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 112 boolean locate {
+			optional
+		}
+		dp 123 string path_comm {
+			optional
+		}
+		dp 124 string cmd_comm {
+			optional
+		}
+		dp 125 string request_data {
+			optional
+		}
+		dp 126 string comm_flag {
+			optional
+		}
+		dp 127 string comm_raw {
+			optional
+		}
+		dp 128 string message_report {
+			optional
+		}
+		dp 130 string sn {
+			optional
+		}
+		dp 131 string uuid {
+			optional
+		}
+		dp 132 string device_info {
+			optional
+		}
+	}
+	entity switch {
+		name "Charge switch"
+		category config
+		icon "mdi:power-plug"
+		dp 103 boolean switch
+	}
+	entity sensor {
+		class battery
+		dp 106 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Current clean time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 107 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		name "Current clean area"
+		class area
+		category diagnostic
+		dp 108 integer sensor {
+			unit m2
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 110 string option {
+			optional
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 113 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 114 integer value {
+			range 0 10
+		}
+	}
+	entity button {
+		name "Get time"
+		category config
+		icon "mdi:clock-outline"
+		dp 115 string button {
+			optional
+			map { raw "gettime" value true }
+		}
+	}
+	entity button {
+		name "Reset side brush"
+		category config
+		icon "mdi:clock-outline"
+		dp 115 string button {
+			optional
+			map { raw "resetsidebrush" value true }
+		}
+	}
+	entity button {
+		name "Reset main brush"
+		category config
+		icon "mdi:clock-outline"
+		dp 115 string button {
+			optional
+			map { raw "resetmainbrush" value true }
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 115 string button {
+			optional
+			map { raw "resetfilter" value true }
+		}
+	}
+	entity sensor {
+		name "Total clean time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 116 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Total clean area"
+		class area
+		category diagnostic
+		dp 117 integer sensor {
+			unit m2
+			optional
+		}
+	}
+	entity sensor {
+		name "Total clean count"
+		category diagnostic
+		icon "mdi:counter"
+		dp 118 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Side brush time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 119 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		name "Main brush time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 120 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 121 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity button {
+		name "Reset map"
+		category config
+		icon "mdi:map-marker-remove"
+		dp 129 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 122 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 122 bitfield fault_code
+		dp 122 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 2 value "Battery low" }
+			map { raw 32 value "Drop sensor abnormal" }
+			map { raw 4096 value "Abnormal main brush" }
+			map { raw 524288 value "Machine trapped" }
+			map { raw 1048576 value "Was picked up at work" }
+			map { raw 33554432 value "Recharge failed" }
+		}
+	}
+}

@@ -1,0 +1,168 @@
+# inkbird_iic400_irrigationcontroller: seatuya-device(5)
+model inkbird_iic400_irrigationcontroller {
+	name "Irrigation controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:357414481ffa9ec43fb6c6bc8aa20847eda4eaca766c039f0be2ed49c900917c"
+	product x7hkmeis8yqj6ntj {
+		manufacturer Inkbird
+		model IIC400
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 38 hex value
+	}
+	entity select {
+		name "Irrigation mode"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 44 string option {
+			map { raw "order" value "Sequential" }
+			map { raw "together" value "Together" }
+		}
+	}
+	entity text {
+		name "Irrigation timer"
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 45 base64 value {
+			optional
+		}
+	}
+	entity select {
+		translation mode
+		dp 101 string option {
+			map { raw "OFF" value "off" }
+			map { raw "Manual" value "manual" }
+			map { raw "Auto" value "auto" }
+		}
+	}
+	entity switch {
+		name "Rain sensor"
+		category config
+		icon "mdi:weather-pouring"
+		dp 102 boolean switch
+	}
+	entity number {
+		name "Seasonal adjustment"
+		category config
+		icon "mdi:cogs"
+		dp 103 integer value {
+			unit "%"
+			range -90 100
+			map { step 10 }
+		}
+	}
+	entity event {
+		name "History report"
+		dp 104 integer event {
+			mask "0000000F"
+			map { raw 1 value "start" }
+			map { raw 0 value "end" }
+			map { value null }
+		}
+		dp 104 integer time {
+			mask FFFF0000
+		}
+		dp 104 integer zone {
+			mask "0000FF00"
+		}
+		dp 104 integer manual {
+			mask "000000F0"
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 105 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 106 boolean sensor
+	}
+	entity binary_sensor {
+		name "Zone 1"
+		class running
+		category diagnostic
+		dp 107 integer sensor {
+			mask "01"
+		}
+	}
+	entity binary_sensor {
+		name "Zone 2"
+		class running
+		category diagnostic
+		dp 107 integer sensor {
+			mask "02"
+		}
+	}
+	entity binary_sensor {
+		name "Zone 3"
+		class running
+		category diagnostic
+		dp 107 integer sensor {
+			mask "04"
+		}
+	}
+	entity binary_sensor {
+		name "Zone 4"
+		class running
+		category diagnostic
+		dp 107 integer sensor {
+			mask "08"
+		}
+	}
+	entity binary_sensor {
+		name "Zone 1 pending"
+		category diagnostic
+		dp 108 integer sensor {
+			mask "01"
+		}
+	}
+	entity binary_sensor {
+		name "Zone 2 pending"
+		category diagnostic
+		dp 108 integer sensor {
+			mask "02"
+		}
+	}
+	entity binary_sensor {
+		name "Zone 3 pending"
+		category diagnostic
+		dp 108 integer sensor {
+			mask "04"
+		}
+	}
+	entity binary_sensor {
+		name "Zone 4 pending"
+		category diagnostic
+		dp 108 integer sensor {
+			mask "08"
+		}
+	}
+	entity button {
+		name "Cancel timer fault alarm"
+		category config
+		dp 109 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "OTA upgrade mode"
+		category config
+		hidden
+		dp 110 boolean switch
+	}
+	entity valve {
+		class water
+		dp 111 boolean valve
+	}
+}

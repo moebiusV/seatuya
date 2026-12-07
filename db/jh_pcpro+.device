@@ -1,0 +1,59 @@
+# jh_pcpro+: seatuya-device(5)
+model "jh_pcpro+" {
+	name "PC power switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c6fa77c6a6b93a9d3788f264818a5d502b2255857b8f0c7b9c08e48266c11b28"
+	product rtbhfbuii82scjrp {
+		model "JH-PC Pro"
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity button {
+		name Reset
+		class restart
+		dp 101 string button {
+			map { raw "Reset" value true }
+		}
+	}
+	entity button {
+		name "Force reset"
+		icon "mdi:restart-alert"
+		dp 101 string button {
+			map { raw "forceReset" value true }
+		}
+	}
+	entity switch {
+		name "RF pairing"
+		category config
+		dp 7 boolean switch
+	}
+	entity switch {
+		name Buzzer
+		category config
+		dp 8 boolean switch
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity switch {
+		name "RF remote control"
+		category config
+		icon "mdi:remote"
+		dp 102 string switch {
+			map { raw "on" value true }
+			map { raw "off" value false }
+		}
+	}
+}

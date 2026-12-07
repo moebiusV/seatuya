@@ -1,0 +1,54 @@
+# nedis_airquality: seatuya-device(5)
+model nedis_airquality {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:909b519378694898d751a4868a8abf30c0f79fbb0e06df07b7d134a2e68020d5"
+	product ipbqjatfsxghe3dc {
+		manufacturer Nedis
+		model WIFISA10CWT
+	}
+	product hryy1di7ozhgpj6p {
+		model RSH-AirBox01
+	}
+	entity sensor {
+		name Formaldehyde
+		class volatile_organic_compounds
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 18 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 19 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Volatile organic compounds"
+		class volatile_organic_compounds_parts
+		dp 21 integer sensor {
+			unit ppm
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 22 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+}

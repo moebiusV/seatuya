@@ -1,0 +1,63 @@
+# qiachip_qiflrc1_fanlight: seatuya-device(5)
+model qiachip_qiflrc1_fanlight {
+	name "Ceiling fan and light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:61cecc424c59e161ce4a9c8127e0d42de1321befee13980cffacee07367411e7"
+	product fcldsaadc3hzf9ey {
+		manufacturer Qiachip
+		model QI-FLRC-1
+	}
+	product "5raogifudllfxms4" {
+		manufacturer Ostrich
+		model "Remote control kit"
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "1" value 33 }
+			map { raw "2" value 66 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity light {
+		dp 9 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 6 string option {
+			optional
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+			map { raw "9" value "9h" }
+			map { raw "10" value "10h" }
+			map { raw "11" value "11h" }
+			map { raw "12" value "12h" }
+			map { raw "13" value "13h" }
+			map { raw "14" value "14h" }
+			map { raw "15" value "15h" }
+			map { raw "16" value "16h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 7 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 17 boolean switch
+	}
+}

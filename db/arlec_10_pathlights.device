@@ -1,0 +1,78 @@
+# arlec_10_pathlights: seatuya-device(5)
+model arlec_10_pathlights {
+	name "Path lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0523ee29f254b97ca909644b3da40f2f68bef6e8bea48508a43e217b6464c0b5"
+	product "42urjhkizqsaj01v" {
+		manufacturer Arlec
+		model LVG106HA
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Dreamlight music"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Linear scene"
+		category config
+		hidden
+		icon "mdi:led-strip"
+		dp 56 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "LED count"
+		category config
+		icon "mdi:led-strip"
+		dp 58 integer value {
+			range 1 5000
+		}
+	}
+	entity text {
+		name "Fine control"
+		category config
+		hidden
+		icon "mdi:dots-square"
+		dp 59 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,33 @@
+# arlec_smart_button: seatuya-device(5)
+model arlec_smart_button {
+	name "Smart button"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2d90e499344a0a1d3f6e2237a89fb263ee6602fdb53d09e164eeec71869b473e"
+	product kpzc6pm8 {
+		manufacturer Arlec
+		model SG022HA
+	}
+	product ja5osu5g {
+		model ZG101Z
+	}
+	entity event {
+		class button
+		dp 1 string event {
+			optional
+			map { raw "single_click" value "press_end" }
+			map { raw "long_press" value "long_press_end" }
+			map { raw "double_click" value "multi_press_end" }
+		}
+		dp 1 string multi_press_count {
+			optional
+			map { raw "double_click" value 2 }
+			map { value null }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 10 integer sensor {
+			unit "%"
+		}
+	}
+}

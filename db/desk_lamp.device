@@ -1,0 +1,23 @@
+# desk_lamp: seatuya-device(5)
+model desk_lamp {
+	name "Desk lamp"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cd2626d25f8798238cf76b78d7502445b13ff556c1e72cb7bb732cbeca31247c"
+	product b0j0lto1o0ijwb39 {
+		manufacturer "Setti+"
+		model SL601
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string work_mode
+		dp 3 integer brightness {
+			optional
+			range 25 255
+		}
+		dp 4 integer color_temp {
+			optional
+			range 0 255
+			map { target-range 2700 6500 }
+		}
+	}
+}

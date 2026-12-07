@@ -1,0 +1,190 @@
+# swimfun_inverboost_poolheatpump: seatuya-device(5)
+model swimfun_inverboost_poolheatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1cd1a0158e6bc4fd391393a7551b65b2afd2499868b858a3116adb100f1d05e1"
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint work_mode
+				condition { raw "AUTO" value "heat_cool" }
+				condition { raw "HEATING" value "heat" }
+				condition { raw "COOLING" value "cool" }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "TURBO" value "quick" }
+			map { raw "SMART" value "smart" }
+			map { raw "SILENT" value "quiet" }
+		}
+		dp 4 integer temperature {
+			unit C
+			range 60 410
+			map { scale 10 constraint work_mode
+				condition { raw "HEATING" redirect heat_temp }
+				condition { raw "COOLING" redirect cool_temp }
+			}
+		}
+		dp 12 string schedule {
+			optional
+		}
+		dp 108 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 113 string work_mode {
+			hidden
+		}
+		dp 114 integer cool_temp {
+			hidden
+			range 60 350
+			map { scale 10 }
+		}
+		dp 115 integer heat_temp {
+			hidden
+			range 60 410
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		hidden
+		dp 6 string option {
+			optional
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+		dp 15 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "sys_high" }
+			map { raw 2 value "sys_low" }
+			map { raw 4 value "flow" }
+			map { raw 8 value "power" }
+			map { raw 16 value "cooling" }
+			map { raw 32 value "heating" }
+			map { raw 64 value "temp_dif" }
+			map { raw 128 value "in_temp" }
+			map { raw 256 value "eff_temp" }
+			map { raw 512 value "coil_temp" }
+			map { raw 1024 value "ret_temp" }
+			map { raw 2048 value "news" }
+			map { raw 4096 value "amb_temp" }
+			map { raw 8192 value "EE01" }
+			map { raw 16384 value "EE02" }
+			map { raw 32768 value "EE03" }
+			map { raw 65536 value "EE11" }
+			map { raw 131072 value "EE17" }
+		}
+	}
+	entity sensor {
+		name "Compressor strength"
+		class frequency
+		category diagnostic
+		dp 20 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 25 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 102 integer value {
+			unit C
+			range -99 99
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name Pump
+		class running
+		category diagnostic
+		dp 104 string sensor {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 107 boolean button
+	}
+	entity sensor {
+		name "IPM module"
+		class temperature
+		category diagnostic
+		dp 109 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor current"
+		class current
+		category diagnostic
+		dp 110 integer sensor {
+			unit A
+			class measurement
+		}
+	}
+	entity sensor {
+		name "EEV step"
+		category diagnostic
+		dp 111 integer sensor
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 112 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+}

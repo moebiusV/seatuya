@@ -1,0 +1,108 @@
+# honeywell_hspeedpro_purifier: seatuya-device(5)
+model honeywell_hspeedpro_purifier {
+	name Purifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:10e9647cd05d6d9c16d8aa0f2c02290cbf1c12e750baebcc40d34c7b713faac8"
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "1" value 11 }
+			map { raw "2" value 22 }
+			map { raw "3" value 33 }
+			map { raw "4" value 44 }
+			map { raw "5" value 55 }
+			map { raw "6" value 66 }
+			map { raw "7" value 77 }
+			map { raw "8" value 88 }
+			map { raw "9" value 100 }
+		}
+		dp 105 boolean preset_mode {
+			map { raw true value "auto" }
+			map { raw false value "manual" }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+			map { scale 100 }
+		}
+		dp 108 string replacement_date {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 8 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 12 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 13 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "good" value "good" }
+			map { raw "medium" value "moderate" }
+			map { raw "severe" value "severe" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+	entity sensor {
+		name Formaldehyde
+		class volatile_organic_compounds
+		dp 27 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 101 boolean switch
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 102 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 103 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 106 boolean lock
+	}
+}

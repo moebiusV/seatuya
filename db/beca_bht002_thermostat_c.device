@@ -1,0 +1,59 @@
+# beca_bht002_thermostat_c: seatuya-device(5)
+model beca_bht002_thermostat_c {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0b144f0b8e45b8540e3a82c9189462d5b4590193f705a1220b05d484591cbaf9"
+	legacy beca_bht6000_thermostat_c
+	product IAYz2WK1th0cMLmL {
+		manufacturer "Beca / MJZM"
+		model "BHT-002 / 16A-3000BH"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "0" value "auto" }
+				condition { raw "1" value "heat" }
+				condition { raw null value "heat" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 10 90
+			map { scale 2 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 2 }
+		}
+		dp 4 string mode {
+			optional
+			hidden
+		}
+		dp 5 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 103 string hvac_action {
+			optional
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 6 boolean lock
+	}
+	entity sensor {
+		name "External temperature"
+		class temperature
+		hidden unavailable
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 2 }
+		}
+		dp 104 boolean available
+	}
+}

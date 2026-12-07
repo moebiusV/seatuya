@@ -1,0 +1,41 @@
+# giatsu_vaw2_waterheater: seatuya-device(5)
+model giatsu_vaw2_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8af166453514fbcba42aded1fcb0bdba073a7d1ff90c0dba7fd5a77718e3bc45"
+	product rmzdb9fyj9jo1bza {
+		manufacturer Giatsu
+		model GIA-ATS-O-300VAWT
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 10 70
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+	}
+	entity select {
+		category config
+		translation mode
+		dp 4 string option {
+			map { raw "heat" value "Heating" }
+			map { raw "heatfan" value "Heating and ventilation" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+	}
+}

@@ -1,0 +1,63 @@
+# amari_ceiling_fanlight: seatuya-device(5)
+model amari_ceiling_fanlight {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4869673b39e1ef0c23e84e59ce74627cb84a594353611b2719ef4effde4e1cfd"
+	product zjqqpvhra3ep0fpk {
+		manufacturer Hoenofly
+		model "Smart Amari"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { step 500 invert target-range 3000 5000 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity text {
+		name "Light control"
+		hidden
+		dp 28 string value {
+			optional
+		}
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "Natural" value "nature" }
+			map { raw "Normal" value "normal" }
+			map { raw "Sleep" value "sleep" }
+			map { raw "WakeUp" value "fresh" }
+		}
+		dp 62 integer speed {
+			optional
+			range 1 100
+		}
+		dp 63 string direction {
+			optional
+		}
+	}
+	entity number {
+		name "Fan timer"
+		category config
+		translation timer
+		icon "mdi:fan-clock"
+		dp 64 integer value {
+			unit min
+			optional
+			range 0 540
+		}
+	}
+}

@@ -1,0 +1,189 @@
+# xcase_nx4964_lockbox: seatuya-device(5)
+model xcase_nx4964_lockbox {
+	name Lockbox
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6b20d6b8c085a5663a9c608fbeffd0fdda79c6f107dfba58df2be543d93180bc"
+	product qicggi0m {
+		manufacturer XCase
+		model "NX-4964 BLE"
+	}
+	entity lock {
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 14 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 55 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 73 base64 set_unlock_code {
+			optional
+			sensitive
+		}
+		dp 61 string code_unlock {
+			optional
+			sensitive
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+		}
+		dp 67 string offline_pd {
+			optional
+		}
+		dp 69 string record {
+			optional
+		}
+		dp 70 string check_code_set {
+			optional
+			sensitive
+		}
+		dp 71 string ble_unlock_check {
+			optional
+			sensitive
+		}
+		dp 72 string general_unlock_check {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+		}
+		dp 9 string state
+	}
+	entity sensor {
+		name Alarm
+		class enum
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "wrong_card" value "wrong_card" }
+			map { raw "wrong_face" value "wrong_face" }
+			map { raw "tongue_bad" value "tongue_bad" }
+			map { raw "too_hot" value "too_hot" }
+			map { raw "unclosed_time" value "unclosed_time" }
+			map { raw "tongue_not_out" value "tongue_not_out" }
+			map { raw "pry" value "pry" }
+			map { raw "key_in" value "key_in" }
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+			map { raw "shock" value "shock" }
+			map { raw "defense" value "defense" }
+		}
+	}
+	entity text {
+		name "New credential"
+		category config
+		hidden
+		icon "mdi:card-plus"
+		dp 1 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete credential"
+		category config
+		hidden
+		icon "mdi:card-minus"
+		dp 2 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify credential"
+		category config
+		hidden
+		icon "mdi:credit-card-edit"
+		dp 3 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "New temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-plus"
+		dp 51 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-minus"
+		dp 52 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify temp password"
+		category config
+		hidden
+		icon "mdi:pencil-lock"
+		dp 53 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Sync credentials"
+		category config
+		hidden
+		icon "mdi:lock-reset"
+		dp 54 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Offline password timestamp"
+		category config
+		hidden
+		icon "mdi:clock-digital"
+		dp 64 string value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Used offline password"
+		category diagnostic
+		hidden
+		dp 65 base64 sensor {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		name "Cleared offline passwords"
+		category diagnostic
+		hidden
+		dp 66 base64 sensor {
+			optional
+			sensitive
+		}
+	}
+}

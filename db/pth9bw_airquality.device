@@ -1,0 +1,92 @@
+# pth9bw_airquality: seatuya-device(5)
+model pth9bw_airquality {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f233f48d35ad25c49f8974380f3f02ba817fa90a7e34265d1f6a68c91f342585"
+	product ohrikjoih1cat641 {
+		model PTH9BW
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 1 string sensor {
+			map { raw "level_1" value "excellent" }
+			map { raw "level_2" value "good" }
+			map { raw "level_3" value "poor" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 4 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		name HCHO
+		class volatile_organic_compounds
+		dp 5 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 6 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 7 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 9 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 22 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		name "Alarm ringtone"
+		category config
+		icon "mdi:signal"
+		dp 29 string option {
+			optional
+			map { raw "ringtone_1" value "ringtone_1" }
+			map { raw "ringtone_2" value "ringtone_2" }
+			map { raw "ringtone_3" value "ringtone_3" }
+			map { raw "ringtone_4" value "ringtone_4" }
+			map { raw "ringtone_5" value "ringtone_5" }
+		}
+	}
+}

@@ -1,0 +1,55 @@
+# create_fan_lightdimmable: seatuya-device(5)
+model create_fan_lightdimmable {
+	name "Ceiling fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:554f372b9813ffdbd7ab9acd6580f021f89fcf2247d8ab3b0c03fd7d9118baee"
+	product p8z27dfdwc4riyp9 {
+		manufacturer Create
+		model XW-FAN-215-D
+	}
+	entity fan {
+		dp 60 boolean switch
+		dp 62 integer speed {
+			optional
+			range 1 5
+		}
+		dp 63 string direction {
+			optional
+		}
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string work_mode {
+			optional
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 25 string scene_data {
+			optional
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 64 integer value {
+			unit min
+			optional
+			range 0 540
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		hidden unavailable
+		dp 66 boolean switch {
+			optional
+		}
+		dp 66 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

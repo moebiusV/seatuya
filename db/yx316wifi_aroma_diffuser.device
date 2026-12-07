@@ -1,0 +1,63 @@
+# yx316wifi_aroma_diffuser: seatuya-device(5)
+model yx316wifi_aroma_diffuser {
+	name "Aroma diffuser with lamp"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cf82e31b29f228d5be3b77d50a31b500d3ecea31d62f5a3a5253ed629428538b"
+	product arkdxfhlkpdyof9x {
+		model YX316WIFI
+	}
+	entity fan {
+		translation aroma_diffuser
+		dp 2 boolean switch
+		dp 3 string preset_mode {
+			map { raw "MID" value "medium" }
+			map { raw "2H" value "low" }
+			map { raw "4H" value "high" }
+			map { raw "10SEC" value "intermittent" }
+		}
+	}
+	entity switch {
+		name Power
+		dp 1 boolean switch
+	}
+	entity light {
+		icon "mdi:light-recessed"
+		dp 7 boolean switch
+		dp 9 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "colourful1" value "Colorful" }
+		}
+		dp 8 integer brightness {
+			range 10 1000
+		}
+		dp 10 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 6 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code {
+			optional
+		}
+	}
+}

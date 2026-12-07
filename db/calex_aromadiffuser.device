@@ -1,0 +1,45 @@
+# calex_aromadiffuser: seatuya-device(5)
+model calex_aromadiffuser {
+	name "Aroma diffuser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1ae3c3ba76c8a7f0594b89b7db5faff377b028e751ff27aab130ea21dce7854e"
+	product orw9vhekocfzx78l {
+		manufacturer Calex
+		model v2.0
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity switch {
+		name Spray
+		dp 2 boolean switch {
+			map { raw true icon "mdi:scent" }
+			map { raw false icon "mdi:scent-off\"" }
+		}
+	}
+	entity light {
+		dp 7 boolean switch
+		dp 9 string color_mode {
+			map { raw "colour" value "hs" }
+			map { raw "colourful1" value "Colorful" }
+		}
+		dp 10 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1 range 0 255
+			field v 1 range 0 255
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 4 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "3" value "3h" }
+			map { raw "6" value "6h" }
+		}
+	}
+}

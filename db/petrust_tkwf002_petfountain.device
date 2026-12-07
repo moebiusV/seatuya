@@ -1,0 +1,130 @@
+# petrust_tkwf002_petfountain: seatuya-device(5)
+model petrust_tkwf002_petfountain {
+	name "Pet fountain"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a8f3195bff8a50ecef14e44b72407aaa5920c3a821b14e6002c8251909b68058"
+	product "5jdws4vgfzhkq7vs" {
+		manufacturer Petrust
+		model TK-WF002
+	}
+	entity switch {
+		icon "mdi:power"
+		dp 1 boolean switch
+	}
+	entity select {
+		translation activation_mode
+		dp 2 string option {
+			map { raw "normal" value "normal" }
+			map { raw "smart" value "smart" }
+		}
+	}
+	entity valve {
+		class water
+		dp 11 string valve {
+			map { raw "close" value 0 }
+			map { raw "low" value 25 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 12 integer brightness {
+			range 0 4
+		}
+	}
+	entity number {
+		name "Filter lifetime"
+		category config
+		icon "mdi:air-filter"
+		dp 7 integer value {
+			range 0 30
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 3 integer sensor {
+			unit d
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 5 boolean button
+	}
+	entity number {
+		name "Clean interval"
+		category config
+		icon "mdi:pump"
+		dp 8 integer value {
+			range 0 20
+		}
+	}
+	entity sensor {
+		name "Clean in"
+		class duration
+		category diagnostic
+		icon "mdi:pump"
+		dp 4 integer sensor {
+			unit d
+		}
+	}
+	entity button {
+		name "Pump cleaned"
+		category config
+		icon "mdi:pump"
+		dp 6 boolean button
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation water_level
+		dp 9 string sensor {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity sensor {
+		name "Water age"
+		class duration
+		category diagnostic
+		icon "mdi:water-opacity"
+		dp 24 integer sensor {
+			unit d
+		}
+	}
+	entity button {
+		name "Change water"
+		category config
+		icon "mdi:water-sync"
+		dp 25 boolean button
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 14 boolean switch
+	}
+	entity number {
+		name "UV runtime"
+		class duration
+		category config
+		icon "mdi:timer-outline"
+		dp 15 integer value {
+			unit min
+			range 0 90
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 23 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 23 bitfield fault_code
+	}
+}

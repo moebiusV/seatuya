@@ -1,0 +1,4 @@
+# want: a condition comes before the maps
+model m {
+	entity e { dp 1 integer x { map { map { raw 1 } condition { raw 2 } } } }
+}

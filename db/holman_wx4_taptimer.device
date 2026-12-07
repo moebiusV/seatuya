@@ -1,0 +1,914 @@
+# holman_wx4_taptimer: seatuya-device(5)
+model holman_wx4_taptimer {
+	name "Tap timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9750e09a8a9882f41ac2a0a312678d4a6c58bb0f54847cf4c8f2e0ec3add9e9d"
+	product "5jotr6jtclzapmik" {
+		manufacturer Holman
+		model WX4
+	}
+	entity switch {
+		hidden
+		dp 1 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 7 integer sensor {
+			unit "%"
+			class measurement
+		}
+		dp 105 string level {
+			map { raw "0" value "Empty" }
+			map { raw "1" value "Low" }
+			map { raw "2" value "Normal" }
+			map { raw "3" value "Empty - charging" }
+			map { raw "4" value "Low - charging" }
+			map { raw "5" value "Normal - charging" }
+			map { raw "6" value "Full" }
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		dp 105 string sensor {
+			map { raw "3" value true }
+			map { raw "4" value true }
+			map { raw "5" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		hidden
+		icon "mdi:weather-cloudy-clock"
+		dp 10 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "1d" }
+			map { raw "48h" value "2d" }
+			map { raw "72h" value "3d" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		hidden
+		dp 11 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity sensor {
+		name "Zone 1 soil temperature"
+		class temperature
+		hidden unavailable
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+		dp 101 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Zone 1 soil moisture"
+		class moisture
+		hidden unavailable
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 102 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Zone 1 consumption"
+		class water
+		dp 103 integer sensor {
+			unit L
+			class total_increasing
+			map { scale 10 }
+		}
+		dp 185 integer daily {
+			map { scale 10 }
+		}
+	}
+	entity valve {
+		name "Zone 1"
+		dp 108 boolean valve
+	}
+	entity text {
+		name "Zone 1 timer 1"
+		category config
+		translation schedule
+		hidden
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 1 timer 2"
+		category config
+		translation schedule
+		hidden
+		dp 111 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 1 timer 3"
+		category config
+		translation schedule
+		hidden
+		dp 112 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation time_format
+		dp 114 string option {
+			optional
+			map { raw "12" value "12_hour" }
+			map { raw "24" value "24_hour" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 119 string option {
+			optional
+			map { raw "1" value "celsius" }
+			map { raw "2" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 120 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 120 bitfield fault_code
+		dp 127 string mcu_version
+		dp 170 base64 device_info {
+			optional
+		}
+		dp 171 base64 status {
+			optional
+		}
+	}
+	entity select {
+		name "Zone 1 rain delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 121 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "1d" }
+			map { raw "48h" value "2d" }
+			map { raw "72h" value "3d" }
+		}
+	}
+	entity select {
+		name "Zone 2 rain delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 122 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "1d" }
+			map { raw "48h" value "2d" }
+			map { raw "72h" value "3d" }
+		}
+	}
+	entity select {
+		name "Zone 3 rain delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 123 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "1d" }
+			map { raw "48h" value "2d" }
+			map { raw "72h" value "3d" }
+		}
+	}
+	entity select {
+		name "Zone 4 rain delay"
+		category config
+		translation timer
+		icon "mdi:weather-cloudy-clock"
+		dp 124 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "1d" }
+			map { raw "48h" value "2d" }
+			map { raw "72h" value "3d" }
+		}
+	}
+	entity text {
+		name Time
+		category config
+		hidden
+		icon "mdi:clock"
+		dp 126 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 3 timer 1"
+		category config
+		translation schedule
+		hidden
+		dp 130 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 3 timer 2"
+		category config
+		translation schedule
+		hidden
+		dp 131 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 3 timer 3"
+		category config
+		translation schedule
+		hidden
+		dp 132 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 4 timer 1"
+		category config
+		translation schedule
+		hidden
+		dp 133 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 4 timer 2"
+		category config
+		translation schedule
+		hidden
+		dp 134 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 4 timer 3"
+		category config
+		translation schedule
+		hidden
+		dp 135 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Zone 2 soil temperature"
+		class temperature
+		hidden unavailable
+		dp 150 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+		dp 150 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Zone 2 soil moisture"
+		class moisture
+		hidden unavailable
+		dp 151 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 151 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Zone 2 consumption"
+		class water
+		dp 152 integer sensor {
+			unit L
+			class total_increasing
+			map { scale 10 }
+		}
+		dp 186 integer daily {
+			map { scale 10 }
+		}
+	}
+	entity valve {
+		name "Zone 2"
+		dp 155 boolean valve
+	}
+	entity text {
+		name "Zone 2 timer 1"
+		category config
+		translation schedule
+		hidden
+		dp 157 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 2 timer 2"
+		category config
+		translation schedule
+		hidden
+		dp 158 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Zone 2 timer 3"
+		category config
+		translation schedule
+		hidden
+		dp 159 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Zone 1 flow rate"
+		class volume_flow_rate
+		category diagnostic
+		dp 160 integer sensor {
+			unit "L/min"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Zone 2 flow rate"
+		class volume_flow_rate
+		category diagnostic
+		dp 161 integer sensor {
+			unit "L/min"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Zone 3 flow rate"
+		class volume_flow_rate
+		category diagnostic
+		dp 162 integer sensor {
+			unit "L/min"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Zone 4 flow rate"
+		class volume_flow_rate
+		category diagnostic
+		dp 163 integer sensor {
+			unit "L/min"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity text {
+		name "Irrigation time or flow"
+		category config
+		hidden
+		icon "mdi:sprinkler-variant"
+		dp 164 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Zone 1 status"
+		class enum
+		category diagnostic
+		translation status
+		dp 165 string sensor {
+			optional
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+			map { raw "rain_delay" value "rain_delay" }
+			map { raw "off" value "off" }
+			map { raw null redirect alt }
+		}
+		dp 171 base64 alt {
+			optional
+			hidden
+			mask ff000000
+			map { raw 0 value "idle" }
+			map { raw 1 value "manual" }
+			map { raw 2 value "auto" }
+			map { raw 3 value "rain_delay" }
+			map { raw 4 value "off" }
+		}
+	}
+	entity sensor {
+		name "Zone 2 status"
+		class enum
+		category diagnostic
+		translation status
+		dp 166 string sensor {
+			optional
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+			map { raw "rain_delay" value "rain_delay" }
+			map { raw "off" value "off" }
+			map { raw null redirect alt }
+		}
+		dp 171 base64 alt {
+			optional
+			hidden
+			mask "00ff0000"
+			map { raw 0 value "idle" }
+			map { raw 1 value "manual" }
+			map { raw 2 value "auto" }
+			map { raw 3 value "rain_delay" }
+			map { raw 4 value "off" }
+		}
+	}
+	entity sensor {
+		name "Zone 3 status"
+		class enum
+		category diagnostic
+		translation status
+		dp 167 string sensor {
+			optional
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+			map { raw "rain_delay" value "rain_delay" }
+			map { raw "off" value "off" }
+			map { raw null redirect alt }
+		}
+		dp 171 base64 alt {
+			optional
+			hidden
+			mask "0000ff00"
+			map { raw 0 value "idle" }
+			map { raw 1 value "manual" }
+			map { raw 2 value "auto" }
+			map { raw 3 value "rain_delay" }
+			map { raw 4 value "off" }
+		}
+	}
+	entity sensor {
+		name "Zone 4 status"
+		class enum
+		category diagnostic
+		translation status
+		dp 168 string sensor {
+			optional
+			map { raw "idle" value "idle" }
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+			map { raw "rain_delay" value "rain_delay" }
+			map { raw "off" value "off" }
+			map { raw null redirect alt }
+		}
+		dp 171 base64 alt {
+			optional
+			hidden
+			mask "000000ff"
+			map { raw 0 value "idle" }
+			map { raw 1 value "manual" }
+			map { raw 2 value "auto" }
+			map { raw 3 value "rain_delay" }
+			map { raw 4 value "off" }
+		}
+	}
+	entity time {
+		name "Zone 1 manual timer"
+		category config
+		translation timer
+		dp 172 base64 hour {
+			optional
+			range 0 23
+			mask ff00000000000000
+		}
+		dp 172 base64 minute {
+			optional
+			range 0 59
+			mask "00ff000000000000"
+		}
+		dp 173 base64 remaining_h {
+			optional
+			mask ff00000000000000
+		}
+		dp 173 base64 remaining_min {
+			optional
+			mask "00ff000000000000"
+		}
+	}
+	entity time {
+		name "Zone 2 manual timer"
+		category config
+		translation timer
+		dp 172 base64 hour {
+			optional
+			range 0 23
+			mask "0000ff0000000000"
+		}
+		dp 172 base64 minute {
+			optional
+			range 0 59
+			mask "000000ff00000000"
+		}
+		dp 173 base64 remaining_h {
+			optional
+			mask "0000ff0000000000"
+		}
+		dp 173 base64 remaining_min {
+			optional
+			mask "000000ff00000000"
+		}
+	}
+	entity time {
+		name "Zone 3 manual timer"
+		category config
+		translation timer
+		dp 172 base64 hour {
+			optional
+			range 0 23
+			mask "00000000ff000000"
+		}
+		dp 172 base64 minute {
+			optional
+			range 0 59
+			mask "0000000000ff0000"
+		}
+		dp 173 base64 remaining_h {
+			optional
+			mask "00000000ff000000"
+		}
+		dp 173 base64 remaining_min {
+			optional
+			mask "0000000000ff0000"
+		}
+	}
+	entity time {
+		name "Zone 4 manual timer"
+		category config
+		translation timer
+		dp 172 base64 hour {
+			optional
+			range 0 23
+			mask "000000000000ff00"
+		}
+		dp 172 base64 minute {
+			optional
+			range 0 59
+			mask "00000000000000ff"
+		}
+		dp 173 base64 remaining_h {
+			optional
+			mask "000000000000ff00"
+		}
+		dp 173 base64 remaining_min {
+			optional
+			mask "00000000000000ff"
+		}
+	}
+	entity text {
+		name "Manual timers"
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 172 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Timer delays"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 175 base64 value {
+			optional
+		}
+		dp 176 base64 next {
+			optional
+		}
+	}
+	entity text {
+		name "Add soil sensor"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 177 base64 value {
+			optional
+		}
+		dp 178 base64 info {
+			optional
+		}
+	}
+	entity select {
+		name "Zone 1 soil"
+		category config
+		dp 179 base64 option {
+			optional
+			mask ff00000000000000
+			map { raw 0 value "default" }
+			map { raw 1 value "peat" }
+			map { raw 2 value "black soil" }
+			map { raw 3 value "sandy loam" }
+			map { raw 4 value "red soil" }
+			map { raw 5 value "other" }
+			map { raw 255 value null hidden }
+		}
+	}
+	entity select {
+		name "Zone 2 soil"
+		category config
+		dp 179 base64 option {
+			optional
+			mask "0000ff0000000000"
+			map { raw 0 value "default" }
+			map { raw 1 value "peat" }
+			map { raw 2 value "black soil" }
+			map { raw 3 value "sandy loam" }
+			map { raw 4 value "red soil" }
+			map { raw 5 value "other" }
+			map { raw 255 value null hidden }
+		}
+	}
+	entity select {
+		name "Zone 3 soil"
+		category config
+		dp 179 base64 option {
+			optional
+			mask "00000000ff000000"
+			map { raw 0 value "default" }
+			map { raw 1 value "peat" }
+			map { raw 2 value "black soil" }
+			map { raw 3 value "sandy loam" }
+			map { raw 4 value "red soil" }
+			map { raw 5 value "other" }
+			map { raw 255 value null hidden }
+		}
+	}
+	entity select {
+		name "Zone 4 soil"
+		category config
+		dp 179 base64 option {
+			optional
+			mask "000000000000ff00"
+			map { raw 0 value "default" }
+			map { raw 1 value "peat" }
+			map { raw 2 value "black soil" }
+			map { raw 3 value "sandy loam" }
+			map { raw 4 value "red soil" }
+			map { raw 5 value "other" }
+			map { raw 255 value null hidden }
+		}
+	}
+	entity number {
+		name "Zone 1 moisture limit"
+		class moisture
+		category config
+		dp 179 base64 value {
+			unit "%"
+			optional
+			range 0 100
+			mask "007f000000000000"
+			map { raw 127 value null hidden }
+		}
+	}
+	entity number {
+		name "Zone 2 moisture limit"
+		class moisture
+		category config
+		dp 179 base64 value {
+			unit "%"
+			optional
+			range 0 100
+			mask "0000007f00000000"
+			map { raw 127 value null hidden }
+		}
+	}
+	entity number {
+		name "Zone 3 moisture limit"
+		class moisture
+		category config
+		dp 179 base64 value {
+			unit "%"
+			optional
+			range 0 100
+			mask "00000000007f0000"
+			map { raw 127 value null hidden }
+		}
+	}
+	entity number {
+		name "Zone 4 moisture limit"
+		class moisture
+		category config
+		dp 179 base64 value {
+			unit "%"
+			optional
+			range 0 100
+			mask "000000000000007f"
+			map { raw 127 value null hidden }
+		}
+	}
+	entity switch {
+		name "Zone 1 moisture alarm"
+		category config
+		dp 179 base64 switch {
+			optional
+			mask "0080000000000000"
+		}
+	}
+	entity switch {
+		name "Zone 2 moisture alarm"
+		category config
+		dp 179 base64 switch {
+			optional
+			mask "0000008000000000"
+		}
+	}
+	entity switch {
+		name "Zone 3 moisture alarm"
+		category config
+		dp 179 base64 switch {
+			optional
+			mask "0000000000800000"
+		}
+	}
+	entity switch {
+		name "Zone 4 moisture alarm"
+		category config
+		dp 179 base64 switch {
+			optional
+			mask "0000000000000080"
+		}
+	}
+	entity text {
+		name "Seasonal adustment"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 180 base64 value {
+			optional
+		}
+	}
+	entity valve {
+		name "Zone 3"
+		dp 181 boolean valve
+	}
+	entity valve {
+		name "Zone 4"
+		dp 182 boolean valve
+	}
+	entity sensor {
+		name "Zone 3 consumption"
+		class water
+		dp 183 integer sensor {
+			unit L
+			class total_increasing
+			map { scale 10 }
+		}
+		dp 187 integer daily {
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Zone 4 consumption"
+		class water
+		dp 184 integer sensor {
+			unit L
+			class total_increasing
+			map { scale 10 }
+		}
+		dp 188 integer daily {
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Zone 3 soil temperature"
+		class temperature
+		hidden unavailable
+		dp 189 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+		dp 189 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Zone 3 soil moisture"
+		class moisture
+		hidden unavailable
+		dp 190 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 190 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Zone 4 soil temperature"
+		class temperature
+		hidden unavailable
+		dp 191 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+		dp 191 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Zone 4 soil moisture"
+		class moisture
+		hidden unavailable
+		dp 192 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+		dp 192 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Zone 1 use time"
+		class duration
+		category diagnostic
+		dp 193 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Zone 2 use time"
+		class duration
+		category diagnostic
+		dp 194 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Zone 3 use time"
+		class duration
+		category diagnostic
+		dp 195 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Zone 4 use time"
+		class duration
+		category diagnostic
+		dp 196 integer sensor {
+			unit s
+			class measurement
+		}
+	}
+}

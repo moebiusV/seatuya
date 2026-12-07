@@ -1,0 +1,98 @@
+# eurom_sani_bathroom_towel_radiator: seatuya-device(5)
+model eurom_sani_bathroom_towel_radiator {
+	name "Bathroom radiator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:33d71d7a347a535f1accb0b1ff76b07f38ae0d5096d3eeec726351dfdd4e92ef"
+	product bc6gdgt0cpq1jmjz {
+		manufacturer Eurom
+		model Sani
+		model-id LBH-63
+	}
+	product "7pojgyvxlwa4igrm" {
+		manufacturer Eurom
+		model Sani
+		model-id LBH-63A
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "r" value "heat" }
+				condition { raw "t" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 37
+			map { constraint mode
+				condition { raw "t" redirect surface_temperature_setpoint range 40 70 }
+			}
+		}
+		dp 3 integer current_temperature {
+			unit C
+			map { constraint mode
+				condition { raw "t" mirror surface_temperature_internal }
+			}
+		}
+		dp 105 integer surface_temperature_internal {
+			optional
+			hidden
+		}
+		dp 101 boolean hvac_action {
+			map { raw true constraint mode
+				condition { raw "r" value "heating" }
+				condition { raw "t" value "drying" }
+			}
+			map { raw false value "idle" }
+		}
+		dp 4 string mode {
+			map { raw "r" value "room" }
+			map { raw "t" value "towel" }
+		}
+		dp 106 integer surface_temperature_setpoint {
+			unit C
+			optional
+			hidden
+			range 40 70
+		}
+		dp 103 boolean preset_mode {
+			map { raw false value "home" }
+			map { raw true value "away" }
+		}
+	}
+	entity switch {
+		name Eco-mode
+		category config
+		icon "mdi:leaf"
+		dp 102 boolean switch
+	}
+	entity sensor {
+		name "Surface temperature"
+		class temperature
+		icon "mdi:thermometer-lines"
+		dp 105 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Room temperature"
+		class temperature
+		icon "mdi:home-thermometer-outline"
+		dp 3 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+}

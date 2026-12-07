@@ -1,0 +1,395 @@
+# novadigital_midpanel8_controller: seatuya-device(5)
+model novadigital_midpanel8_controller {
+	name "Control panel"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:273c1b8a2e4df3bd0a5789578a494ea8049a216b48a6d75d704194b59eb9108b"
+	product o4h9aftufavvqjcm {
+		manufacturer "Nova Digital"
+		model "MidPanel 8"
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 1 string value {
+			optional
+		}
+	}
+	entity text {
+		name Device
+		category config
+		hidden
+		icon "mdi:devices"
+		dp 2 string value {
+			optional
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 3 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 4 boolean switch
+	}
+	entity media_player {
+		dp 5 boolean mute {
+			optional
+		}
+		dp 6 string source {
+			optional
+			map { raw "cloud" value "Cloud" }
+			map { raw "local" value "Local" }
+			map { raw "aux" value "Aux-In" }
+			map { raw "bluetooth" value "Bluetooth" }
+		}
+		dp 7 json playback_info
+		dp 8 string shuffle {
+			optional
+			map { raw "random" value true }
+			map { raw "order" value false }
+			map { value false hidden }
+		}
+		dp 8 string repeat {
+			optional
+			map { raw "repeat_one" value "one" }
+			map { raw "repeat_all" value "all" }
+			map { raw "order" value "off" }
+			map { value "off" hidden }
+		}
+		dp 9 string sound_mode {
+			optional
+			map { raw "normal" value "Normal" }
+			map { raw "pop" value "Pop" }
+			map { raw "opera" value "Opera" }
+			map { raw "classical" value "Classical" }
+			map { raw "jazz" value "Jazz" }
+			map { raw "rock" value "Rock" }
+			map { raw "folk" value "Folk" }
+			map { raw "heavy_metal" value "Heavy metal" }
+			map { raw "hip_hop" value "Hip hop" }
+			map { raw "wave" value "New wave" }
+		}
+		dp 12 integer media_position {
+			optional
+		}
+		dp 13 integer media_duration {
+			optional
+		}
+	}
+	entity number {
+		name Treble
+		icon "mdi:music-clef-treble"
+		dp 10 integer value {
+			optional
+			range 0 15
+		}
+	}
+	entity number {
+		name Bass
+		icon "mdi:music-clef-bass"
+		dp 11 integer value {
+			optional
+			range 0 15
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code {
+			optional
+		}
+		dp 17 boolean play
+		dp 80 integer volume {
+			range 0 100
+			map { scale 100 }
+		}
+		dp 82 boolean pause {
+			optional
+		}
+		dp 85 boolean prev {
+			optional
+		}
+		dp 86 boolean next {
+			optional
+		}
+	}
+	entity switch {
+		name "Welcome message"
+		category config
+		icon "mdi:message-arrow-left"
+		dp 15 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Background music"
+		category config
+		icon "mdi:music-note"
+		dp 18 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name Preset
+		category config
+		icon "mdi:bookmark-music"
+		dp 19 string option {
+			optional
+			map { raw "onlinemusic1" value "Cloud 1" }
+			map { raw "onlinemusic2" value "Cloud 2" }
+			map { raw "onlinemusic3" value "Cloud 3" }
+			map { raw "onlinemusic4" value "Cloud 4" }
+			map { raw "onlinemusic5" value "Cloud 5" }
+			map { raw "onlinemusic6" value "Cloud 6" }
+			map { raw "localmusic1" value "Local 1" }
+			map { raw "localmusic2" value "Local 2" }
+			map { raw "localmusic3" value "Local 3" }
+			map { raw "localmusic4" value "Local 4" }
+			map { raw "localmusic5" value "Local 5" }
+			map { raw "localmusic6" value "Local 6" }
+			map { raw "localmusic7" value "Local 7" }
+			map { raw "localmusic8" value "Local 8" }
+			map { raw "localmusic9" value "Local 9" }
+			map { raw "localmusic10" value "Local 10" }
+			map { raw "localmusic11" value "Local 11" }
+			map { raw "localmusic12" value "Local 12" }
+		}
+	}
+	entity text {
+		name "Voice settings"
+		category config
+		hidden
+		icon "mdi:message-settings"
+		dp 75 json value
+	}
+	entity text {
+		name "Alexa client secret"
+		category config
+		hidden
+		icon "mdi:form-textbox-password"
+		dp 76 string value {
+			optional
+			sensitive
+		}
+	}
+	entity select {
+		name "Alexa login method"
+		category config
+		hidden
+		icon "mdi:login"
+		dp 77 string option {
+			optional
+			map { raw "login_website" value "Web" }
+			map { raw "login_app" value "App" }
+		}
+		dp 90 string product
+		dp 91 string serialnumber {
+			sensitive
+		}
+		dp 92 string code_challenge {
+			sensitive
+		}
+		dp 94 string redirect_url {
+			optional
+		}
+		dp 95 string client_id {
+			optional
+			sensitive
+		}
+		dp 96 string alexa_status {
+			optional
+		}
+		dp 97 string binding_status
+	}
+	entity button {
+		name Wake
+		icon "mdi:sleep-off"
+		dp 78 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Alexa wakeword language"
+		category config
+		translation language
+		hidden
+		dp 79 string option {
+			optional
+			map { raw "english_us" value "english_us" }
+			map { raw "portuguese_br" value "portuguese" }
+			map { raw "english_au" value "english_au" }
+			map { raw "french_ca" value "french_ca" }
+			map { raw "french_fr" value "french" }
+			map { raw "german_de" value "german" }
+			map { raw "english_uk" value "english" }
+			map { raw "english_in" value "english_in" }
+			map { raw "spanish_es" value "spanish" }
+			map { raw "spanish_mx" value "latin" }
+			map { raw "italian_it" value "italian" }
+			map { raw "japanese_jp" value "japanese" }
+		}
+	}
+	entity switch {
+		name "Privacy mode"
+		category config
+		icon "mdi:microphone-off"
+		dp 81 boolean switch
+	}
+	entity select {
+		name "Speaker mode"
+		category config
+		icon "mdi:speaker-message"
+		dp 83 string option {
+			optional
+			map { raw "smart_speaker" value "Smart speaker" }
+			map { raw "bluetooth" value "Bluetooth" }
+		}
+	}
+	entity switch {
+		name Bluetooth
+		category config
+		icon "mdi:bluetooth"
+		dp 84 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name "Smart speaker playback mode"
+		category config
+		dp 87 string option {
+			optional
+			map { raw "random" value "Shuffle" icon "mdi:shuffle" }
+			map { raw "order" value "Normal" icon "mdi:shuffle-disabled" }
+			map { raw "repeat_all" value "Repeat all" icon "mdi:repeat" }
+			map { raw "repeat_one" value "Repeat track" icon "mdi:repeat-once" }
+		}
+	}
+	entity text {
+		name "Alarm clock"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 88 string value {
+			optional
+		}
+	}
+	entity text {
+		name Reminder
+		category config
+		hidden
+		icon "mdi:message-alert"
+		dp 89 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Alexa auth code"
+		category config
+		hidden
+		icon "mdi:form-textbox-password"
+		dp 93 string value {
+			optional
+			sensitive
+		}
+	}
+	entity button {
+		name "Alexa disconnect"
+		category config
+		hidden
+		icon "mdi:cloud-remove"
+		dp 98 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Alexa language"
+		category config
+		translation language
+		hidden
+		dp 99 string option {
+			optional
+			map { raw "english_au" value "english_au" }
+			map { raw "english_ca" value "english_ca" }
+			map { raw "english_in" value "english_in" }
+			map { raw "english_uk" value "english" }
+			map { raw "english_us" value "english_us" }
+			map { raw "french_ca" value "french_ca" }
+			map { raw "french_fr" value "french" }
+			map { raw "german_de" value "german" }
+			map { raw "hindi_in" value "hindi" }
+			map { raw "italian_it" value "italian" }
+			map { raw "japanese_jp" value "japanese" }
+			map { raw "portuguese_br" value "portuguese" }
+			map { raw "spanish_es" value "spanish" }
+			map { raw "spanish_mx" value "latin" }
+			map { raw "spanish_us" value "spanish_us" }
+		}
+	}
+	entity remote {
+		dp 201 string send {
+			optional
+		}
+		dp 202 string receive {
+			optional
+			no-persist
+		}
+	}
+	entity infrared {
+		dp 201 string send {
+			optional
+		}
+	}
+	entity number {
+		name "Voice volume"
+		category config
+		translation volume
+		dp 203 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity switch {
+		name "Voice mic"
+		category config
+		icon "mdi:microphone"
+		dp 204 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Voice play"
+		category config
+		dp 205 boolean switch {
+			map { raw false icon "mdi:pause-box" }
+			map { raw true icon "mdi:play-box" }
+		}
+	}
+	entity switch {
+		name "Bluetooth playback"
+		category config
+		icon "mdi:bluetooth-audio"
+		dp 206 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "notify" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+}

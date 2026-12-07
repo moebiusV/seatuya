@@ -1,0 +1,205 @@
+# amantii-r12ap1-fireplace: seatuya-device(5)
+model amantii-r12ap1-fireplace {
+	name Fireplace
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f2c269909edb89b33ecaef466ad1acd6c3332cb000664ad95eb8deeee1b9c9b8"
+	product aggdycelaybrbp7s {
+		manufacturer Amantii
+		model Bespoke
+		model-id R1-2-AP1
+	}
+	entity switch {
+		category config
+		icon "mdi:power"
+		dp 109 boolean switch
+	}
+	entity climate {
+		icon "mdi:fireplace"
+		dp 108 string hvac_mode {
+			map { raw "OFF" value "off" }
+			map { raw "H1" value "heat" hidden }
+			map { raw "H2" value "heat" hidden }
+			map { raw "Auto" value "heat" }
+		}
+		dp 108 string preset_mode {
+			map { raw "OFF" value "Off" }
+			map { raw "H1" value "Low" }
+			map { raw "H2" value "High" }
+			map { raw "Auto" value "Auto" }
+		}
+		dp 110 string temperature {
+			unit C
+			range 15 28
+			map { raw "15C_59F" value 15 }
+			map { raw "16C_60F_61F" value 16 }
+			map { raw "17C_62F_63F" value 17 }
+			map { raw "18C_64F_65F" value 18 }
+			map { raw "19C_66F_67F" value 19 }
+			map { raw "20C_68F" value 20 }
+			map { raw "21C_69F_70F" value 21 }
+			map { raw "22C_71F_72F" value 22 }
+			map { raw "23C_73F_74F" value 23 }
+			map { raw "24C_75F_76F" value 24 }
+			map { raw "25C_77F_78F" value 25 }
+			map { raw "26C_79F_80F" value 26 }
+			map { raw "27C_81F_82F" value 27 }
+			map { raw "28C_83F" value 28 }
+		}
+		dp 111 string current_temperature {
+			unit C
+			map { raw "5C_41F" value 5 }
+			map { raw "6C_42F_43F" value 6 }
+			map { raw "7C_44F_45F" value 7 }
+			map { raw "8C_46F_47F" value 8 }
+			map { raw "9C_48F_49F" value 9 }
+			map { raw "10C_50F" value 10 }
+			map { raw "11C_51F_52F" value 11 }
+			map { raw "12C_53F_54F" value 12 }
+			map { raw "13C_55F_56F" value 13 }
+			map { raw "14C_57F_58F" value 14 }
+			map { raw "15C_59F" value 15 }
+			map { raw "16C_60F_61F" value 16 }
+			map { raw "17C_62F_63F" value 17 }
+			map { raw "18C_64F_65F" value 18 }
+			map { raw "19C_66F_67F" value 19 }
+			map { raw "20C_68F" value 20 }
+			map { raw "21C_69F_70F" value 21 }
+			map { raw "22C_71F_72F" value 22 }
+			map { raw "23C_73F_74F" value 23 }
+			map { raw "24C_75F_76F" value 24 }
+			map { raw "25C_77F_78F" value 25 }
+			map { raw "26C_79F_80F" value 26 }
+			map { raw "27C_81F_82F" value 27 }
+			map { raw "28C_83F" value 28 }
+			map { raw "29C_84F_85F" value 29 }
+			map { raw "30C_86F" value 30 }
+			map { raw "31C_87F_88F" value 31 }
+			map { raw "32C_89F_90F" value 32 }
+			map { raw "33C_91F_92F" value 33 }
+			map { raw "34C_93F_94F" value 34 }
+			map { raw "35C_95F" value 35 }
+			map { raw "36C_96F_97F" value 36 }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 101 boolean switch
+	}
+	entity light {
+		category config
+		translation embers
+		dp 116 boolean switch
+	}
+	entity number {
+		name "Embers red"
+		category config
+		dp 102 integer value {
+			range 0 8
+		}
+	}
+	entity number {
+		name "Embers green"
+		category config
+		dp 103 integer value {
+			range 0 8
+		}
+	}
+	entity number {
+		name "Embers blue"
+		category config
+		dp 107 integer value {
+			range 0 8
+		}
+	}
+	entity light {
+		category config
+		translation flame
+		dp 117 boolean switch
+	}
+	entity number {
+		name "Flame yellow"
+		category config
+		dp 104 integer value {
+			range 0 6
+		}
+	}
+	entity number {
+		name "Flame red"
+		category config
+		dp 105 integer value {
+			range 0 6
+		}
+	}
+	entity number {
+		name "Flame orange"
+		category config
+		dp 106 integer value {
+			range 0 6
+		}
+	}
+	entity number {
+		name "Flame speed"
+		category config
+		dp 113 integer value {
+			range 1 3
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 114 integer option {
+			map { raw 0 value "cancel" }
+			map { raw 5 value "30m" }
+			map { raw 10 value "1h" }
+			map { raw 15 value "1h30m" }
+			map { raw 20 value "2h" }
+			map { raw 25 value "2h30m" }
+			map { raw 30 value "3h" }
+			map { raw 35 value "3h30m" }
+			map { raw 40 value "4h" }
+			map { raw 45 value "4h30m" }
+			map { raw 50 value "5h" }
+			map { raw 55 value "5h30m" }
+			map { raw 60 value "6h" }
+			map { raw 65 value "6h30m" }
+			map { raw 70 value "7h" }
+			map { raw 75 value "7h30m" }
+			map { raw 80 value "8h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 115 string sensor {
+			map { raw "none" value false }
+			map { value true }
+		}
+		dp 115 string fault_code
+		dp 115 string description {
+			map { raw "none" value "ok" }
+			map { raw "E1" value "Overheating" }
+			map { raw "E2" value "NTC is defective" }
+			map { raw "E3" value "Heater not working" }
+		}
+	}
+	entity select {
+		name "Canopy light"
+		category config
+		icon "mdi:wall-sconce-flat-outline"
+		dp 112 integer option {
+			map { raw 0 value "Off" }
+			map { raw 1 value "Red" }
+			map { raw 2 value "Green" }
+			map { raw 3 value "Blue" }
+			map { raw 4 value "Turquoise" }
+			map { raw 5 value "Purple" }
+			map { raw 6 value "Cyan" }
+			map { raw 7 value "Lavender" }
+			map { raw 8 value "Light Cyan" }
+			map { raw 9 value "Light Sky Blue" }
+			map { raw 10 value "Light Slate Gray" }
+			map { raw 11 value "Cycle" }
+		}
+	}
+}

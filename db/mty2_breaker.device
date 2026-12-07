@@ -1,0 +1,455 @@
+# mty2_breaker: seatuya-device(5)
+model mty2_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b04bf0c4bc4a7ae2ab3fedf333dc6fd1cb49cf433b1e8f7d7d2e543c90861826"
+	product "4tpaetqac6lap6mv" {
+		model MTY2
+	}
+	entity switch {
+		category config
+		translation breaker
+		dp 1 boolean switch
+	}
+	entity text {
+		name "Relays on"
+		category config
+		hidden
+		dp 101 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Relays off"
+		category config
+		hidden
+		dp 102 base64 value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Relay 1"
+		class power
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Relay 2"
+		class power
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Relay 3"
+		class power
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Relay 4"
+		class power
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Relay 5"
+		class power
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 16 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Relay 6"
+		class power
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 32 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Relay 7"
+		class power
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 64 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Relay 8"
+		class power
+		category diagnostic
+		dp 103 bitfield sensor {
+			map { raw 128 value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name Refresh
+		category config
+		dp 104 string button {
+			optional
+			map { raw "1" value true }
+		}
+	}
+	entity sensor {
+		class frequency
+		dp 105 base64 sensor {
+			unit Hz
+			class measurement
+			optional
+			mask "000000000000000000000000FFFF000000000000"
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class duration
+		dp 105 base64 sensor {
+			unit min
+			class measurement
+			optional
+			mask "00000000000000000000000000000000FFFFFFFF"
+		}
+	}
+	entity sensor {
+		name "Residual current"
+		class current
+		category diagnostic
+		dp 106 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity text {
+		name "Installation settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 110 base64 value {
+			optional
+		}
+		dp 140 base64 spec {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation alarm_settings
+		hidden
+		dp 111 base64 value {
+			optional
+		}
+		dp 117 base64 status {
+			optional
+		}
+	}
+	entity text {
+		name Timer
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 112 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Cloud timer"
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 113 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Loop timer"
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Over current settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 115 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Tariff settings"
+		category config
+		hidden
+		icon "mdi:hand-coin"
+		dp 116 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Other settings"
+		category config
+		hidden
+		icon "mdi:tune"
+		dp 118 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Split mode"
+		category config
+		dp 119 boolean switch
+	}
+	entity sensor {
+		name "Nett energy"
+		category diagnostic
+		hidden
+		dp 120 integer alt {
+			map { scale 100 }
+		}
+		dp 105 base64 sensor {
+			unit kWh
+			optional
+			mask FFFFFFFF00000000000000000000000000000000
+			map { scale 100 }
+			map { raw null redirect alt }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 121 integer alt {
+			map { scale 100 }
+		}
+		dp 105 base64 sensor {
+			unit kWh
+			class total_increasing
+			optional
+			mask "00000000FFFFFFFF000000000000000000000000"
+			map { scale 100 }
+			map { raw null redirect alt }
+		}
+		dp 105 base64 status {
+			optional
+			mask "000000000000000000000000000000FF00000000"
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 122 integer alt {
+			map { scale 100 }
+		}
+		dp 105 base64 sensor {
+			unit kWh
+			class total_increasing
+			optional
+			mask "0000000000000000FFFFFFFF0000000000000000"
+			map { scale 100 }
+			map { raw null redirect alt }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "L1"
+		dp 123 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "L2"
+		dp 125 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "L3"
+		dp 127 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced_x
+		placeholder x "L1"
+		dp 124 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced_x
+		placeholder x "L2"
+		dp 126 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced_x
+		placeholder x "L3"
+		dp 128 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 105 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "0000000000000000000000000000FF0000000000"
+			map { raw null redirect alt }
+		}
+		dp 131 integer alt
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "L1"
+		dp 132 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "L2"
+		dp 133 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "L3"
+		dp 134 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "L1"
+		dp 135 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "L2"
+		dp 136 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "L3"
+		dp 137 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 130 integer sensor {
+			unit kW
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "L1"
+		dp 138 integer sensor {
+			unit kW
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "L2"
+		dp 139 integer sensor {
+			unit kW
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "L3"
+		dp 142 integer sensor {
+			unit kW
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		dp 141 boolean button {
+			optional
+		}
+	}
+}

@@ -1,0 +1,80 @@
+# wood_wdd90_dehumidifier: seatuya-device(5)
+model wood_wdd90_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c51af6754ff1966cda9f406387604452cb8e74390499f085e0028ccffed9c91a"
+	product kiiuovcdvvgxnj0n {
+		manufacturer Woods
+		model WDD90
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 3 string humidity {
+			map { raw "35" value 35 }
+			map { raw "40" value 40 }
+			map { raw "45" value 45 }
+			map { raw "50" value 50 }
+			map { raw "55" value 55 }
+			map { raw "60" value 60 }
+			map { raw "65" value 65 }
+			map { raw "70" value 70 }
+			map { raw "75" value 75 }
+			map { raw "80" value 80 }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 4 string preset_mode {
+			map { raw "1" value "sleep" }
+			map { raw "2" value "normal" }
+			map { raw "3" value "strong" }
+			map { raw "A" value "smart" }
+		}
+		dp 8 boolean oscillate
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 10 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 16 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 19 bitfield sensor {
+			map { raw 16 value true }
+			map { value false }
+		}
+	}
+}

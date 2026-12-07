@@ -1,0 +1,162 @@
+# waterco_electroheat_eco-vs_heatpump: seatuya-device(5)
+model waterco_electroheat_eco-vs_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:12076191a12392129c15582e84b2b3832522e09559f4f747c7a4f8ec9b87fa39"
+	product "5xe6dkfmdafvrasa" {
+		manufacturer Waterco
+		model "Electroheat ECO-VS 11-40kW"
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "heating" value "heat" }
+			}
+		}
+		dp 102 string mode {
+			hidden
+		}
+		dp 104 integer temperature {
+			range 12 40
+			map { constraint temperature_unit
+				condition { raw "f" range 54 104 }
+			}
+		}
+		dp 105 string preset_mode {
+			map { raw "silence" value "sleep" }
+			map { raw "perfect" value "comfort" }
+			map { raw "power" value "boost" }
+		}
+		dp 106 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 110 integer max_temperature
+		dp 111 integer min_temperature
+		dp 117 integer current_temperature {
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Power level"
+		category diagnostic
+		dp 109 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "External coil temperature"
+		class temperature
+		category diagnostic
+		dp 112 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 113 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 114 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 115 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Return air temperature"
+		class temperature
+		category diagnostic
+		dp 118 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Inner coil temperature"
+		class temperature
+		category diagnostic
+		dp 119 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Cooling plate temperature"
+		class temperature
+		category diagnostic
+		dp 120 integer sensor {
+			class measurement
+		}
+		dp 106 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "EEV opening"
+		category diagnostic
+		dp 121 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 107 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 107 bitfield fault_code
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 125 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+}

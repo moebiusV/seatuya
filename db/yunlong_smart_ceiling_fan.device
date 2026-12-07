@@ -1,0 +1,64 @@
+# yunlong_smart_ceiling_fan: seatuya-device(5)
+model yunlong_smart_ceiling_fan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d5e0c784f998d27dcd8d3e0a957545035ad90f9130c183321fc09517ba724b5d"
+	product nay3m50enerxo9av {
+		manufacturer Yunlong
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "off" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { step 500 target-range 3000 5000 }
+		}
+		dp 51 base64 mix_rgbcw {
+			optional
+		}
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 107 boolean switch
+		dp 106 string preset_mode {
+			map { raw "Natural" value "nature" }
+			map { raw "Normal" value "normal" }
+			map { raw "Sleep" value "sleep" }
+			map { raw "WakeUp" value "fresh" }
+		}
+		dp 105 integer speed {
+			optional
+			range 1 6
+		}
+		dp 104 string direction {
+			optional
+		}
+	}
+	entity number {
+		name "Fan timer"
+		category config
+		translation timer
+		icon "mdi:fan-clock"
+		dp 103 integer value {
+			unit min
+			optional
+			range 0 540
+		}
+	}
+}

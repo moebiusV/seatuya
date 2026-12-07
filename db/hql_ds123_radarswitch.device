@@ -1,0 +1,85 @@
+# hql_ds123_radarswitch: seatuya-device(5)
+model hql_ds123_radarswitch {
+	name "Radar switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f8c99f7a8f467ee0b4197c3a8ba539afacef933230809ea78e38981ae84df440"
+	product k2xfhfqsqbqvbbig {
+		manufacturer HQL
+		model DS-123
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 102 string sensor {
+			map { raw "presence" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Presence delay"
+		class duration
+		category config
+		icon "mdi:motion-sensor-off"
+		dp 103 integer value {
+			unit s
+			optional
+			range 5 86400
+		}
+	}
+	entity number {
+		name "Motion sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 104 integer value {
+			optional
+			range 1 25
+		}
+	}
+	entity switch {
+		name "Motion alarm"
+		category config
+		icon "mdi:motion-sensor"
+		dp 105 boolean switch
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 15 string option {
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 16 boolean switch
+	}
+	entity text {
+		name "Presence settings"
+		category config
+		hidden
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Absence settings"
+		category config
+		hidden
+		dp 108 base64 value {
+			optional
+		}
+	}
+}

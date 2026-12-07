@@ -1,0 +1,35 @@
+# tongou_tovth216wttda_switch: seatuya-device(5)
+model tongou_tovth216wttda_switch {
+	name "Sensor switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:31ebd2922242667bb502cc5710bd45a1f81a11473c95d47c036cef1cc51f1153"
+	product oj6soirdngp9jijy {
+		manufacturer Tongou
+		model TOVTH-216WTTDA
+	}
+	entity sensor {
+		class temperature
+		dp 27 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 46 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 101 boolean switch
+	}
+}

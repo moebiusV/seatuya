@@ -1,0 +1,415 @@
+# pj1103c_dualclampmeter: seatuya-device(5)
+model pj1103c_dualclampmeter {
+	name "Dual clamp meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:35ebe3e70f5fb73c964bc6b3b4462ea9544d41a052e687f5280cd4d45939aa95"
+	product wifech3utowiyknu {
+		model PJ-1103C
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "A"
+		dp 101 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 constraint direction
+				condition { raw "REVERSE" scale -10 }
+			}
+		}
+		dp 102 string direction {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "B"
+		dp 105 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 constraint direction
+				condition { raw "REVERSE" scale -10 }
+			}
+		}
+		dp 104 string direction {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "A"
+		dp 106 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced_x
+		placeholder x "A"
+		dp 107 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "B"
+		dp 108 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced_x
+		placeholder x "B"
+		dp 109 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Power factor A"
+		class power_factor
+		dp 110 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class frequency
+		dp 111 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "A"
+		dp 112 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "A"
+		dp 113 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "B"
+		dp 114 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 115 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Voltage calibration"
+		category config
+		dp 116 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Current A calibration"
+		category config
+		dp 117 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Power A calibration"
+		category config
+		dp 118 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Energy consumed A calibration"
+		category config
+		dp 119 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity button {
+		name "Calibration A reset"
+		category config
+		dp 120 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Power factor B"
+		class power_factor
+		dp 121 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		name "Frequency calibration"
+		category config
+		dp 122 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Current B calibration"
+		category config
+		dp 123 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Power B calibration"
+		category config
+		dp 124 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Energy consumed B calibration"
+		category config
+		dp 125 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity button {
+		name "Calibration B reset"
+		category config
+		dp 126 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Energy produced A calibration"
+		category config
+		dp 127 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Energy produced B calibration"
+		category config
+		dp 128 integer value {
+			range 800 1200
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Reporting rate"
+		class duration
+		category config
+		dp 129 integer value {
+			unit s
+			range 3 60
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 130 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 131 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 132 boolean switch
+	}
+	entity switch {
+		category config
+		translation alarm_x
+		placeholder x "Over voltage"
+		dp 133 boolean switch
+	}
+	entity switch {
+		category config
+		translation alarm_x
+		placeholder x "Under voltage"
+		dp 134 boolean switch
+	}
+	entity switch {
+		category config
+		translation alarm_x
+		placeholder x "Over current A"
+		dp 135 boolean switch
+	}
+	entity switch {
+		category config
+		translation alarm_x
+		placeholder x "Over power A"
+		dp 136 boolean switch
+	}
+	entity number {
+		class voltage
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over voltage"
+		dp 137 integer value {
+			unit V
+			range 800 2600
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class voltage
+		category config
+		translation sensor_threshold
+		placeholder sensor "Under voltage"
+		dp 138 integer value {
+			unit V
+			range 800 2600
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		class current
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over current A"
+		dp 139 integer value {
+			unit A
+			range 0 150000
+			map { scale 1000 step 500 }
+		}
+	}
+	entity number {
+		class power
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over power A"
+		dp 140 integer value {
+			unit W
+			range 100 600000
+			map { scale 10 step 100 }
+		}
+	}
+	entity event {
+		name "Over voltage"
+		dp 141 boolean event {
+			optional
+			map { raw true value "Alarm" }
+			map { raw false value "Clear" }
+		}
+	}
+	entity event {
+		name "Under voltage"
+		dp 142 boolean event {
+			optional
+			map { raw true value "Alarm" }
+			map { raw false value "Clear" }
+		}
+	}
+	entity event {
+		name "Over current A"
+		dp 143 boolean event {
+			optional
+			map { raw true value "Alarm" }
+			map { raw false value "Clear" }
+		}
+	}
+	entity event {
+		name "Over power A"
+		dp 144 boolean event {
+			optional
+			map { raw true value "Alarm" }
+			map { raw false value "Clear" }
+		}
+	}
+	entity number {
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over current B"
+		dp 145 integer value {
+			unit A
+			range 0 150000
+			map { scale 1000 step 500 }
+		}
+	}
+	entity number {
+		category config
+		translation sensor_threshold
+		placeholder sensor "Over power B"
+		dp 146 integer value {
+			unit W
+			range 100 600000
+			map { scale 10 step 100 }
+		}
+	}
+	entity event {
+		name "Over current B"
+		dp 147 boolean event {
+			optional
+			map { raw true value "Alarm" }
+			map { raw false value "Clear" }
+		}
+	}
+	entity event {
+		name "Over power B"
+		dp 148 boolean event {
+			optional
+			map { raw true value "Alarm" }
+			map { raw false value "Clear" }
+		}
+	}
+	entity switch {
+		category config
+		translation alarm_x
+		placeholder x "Over current B"
+		dp 149 boolean switch
+	}
+	entity switch {
+		category config
+		translation alarm_x
+		placeholder x "Over power B"
+		dp 150 boolean switch
+	}
+}

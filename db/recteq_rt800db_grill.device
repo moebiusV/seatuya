@@ -1,0 +1,71 @@
+# recteq_rt800db_grill: seatuya-device(5)
+model recteq_rt800db_grill {
+	name Grill
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fe4d8dc404a7d2c52d5e39faf7b9ab0a7451835c2cd2bd24b523ca58e1bbcb9f"
+	product js3ouva4uggbifzo {
+		manufacturer RecTeq
+		model RT-800DB
+	}
+	entity climate {
+		icon "mdi:grill"
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 101 integer temperature {
+			unit F
+			range 180 700
+		}
+		dp 102 integer current_temperature {
+			unit F
+		}
+	}
+	entity sensor {
+		name "Probe A temperature"
+		class temperature
+		dp 103 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Probe B temperature"
+		class temperature
+		dp 104 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity number {
+		name "Minimum feed rate"
+		dp 105 integer value {
+			range 0 255
+			map { step 5 }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 106 integer value {
+			unit F
+			range -127 128
+		}
+	}
+	entity binary_sensor {
+		name "Power failure"
+		class problem
+		dp 107 boolean sensor
+	}
+	entity binary_sensor {
+		name "Ignition failure"
+		class problem
+		dp 108 boolean sensor
+	}
+	entity binary_sensor {
+		name "Probe fault"
+		class problem
+		dp 109 boolean sensor
+	}
+}

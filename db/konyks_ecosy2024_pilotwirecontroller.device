@@ -1,0 +1,24 @@
+# konyks_ecosy2024_pilotwirecontroller: seatuya-device(5)
+model konyks_ecosy2024_pilotwirecontroller {
+	name "Pilot wire controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:99c3a437b0d79bca8f7c25635d7b0965e2525559300950c6df3d0aac8a7c9030"
+	product evyy1wbhi4t7uftn {
+		manufacturer Konyks
+		model "eCosy 2024"
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "hot" value "comfort" }
+			map { raw "comfortable1" value "Comfort -1" }
+			map { raw "comfortable2" value "Comfort -2" }
+			map { raw "eco" value "eco" }
+			map { raw "cold" value "away" }
+		}
+	}
+}

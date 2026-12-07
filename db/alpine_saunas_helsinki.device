@@ -1,0 +1,34 @@
+# alpine_saunas_helsinki: seatuya-device(5)
+model alpine_saunas_helsinki {
+	name Sauna
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8dd50f3229a01fe279d886d8f5b11a1d756d3bfe4bc9a0ab6cda44f003e7b342"
+	product "9tdocx8kf6f4ew6x" {
+		manufacturer "Alpine Saunas"
+		model Helsinki
+	}
+	entity climate {
+		name Sauna
+		icon "mdi:hot-tub"
+		dp 101 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 104 integer temperature {
+			range 30 70
+		}
+		dp 106 integer current_temperature
+		dp 102 boolean unknown_102
+	}
+	entity light {
+		dp 103 boolean switch
+	}
+	entity number {
+		category config
+		translation timer
+		dp 105 integer value {
+			unit min
+			range 0 60
+		}
+	}
+}

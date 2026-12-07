@@ -1,0 +1,276 @@
+# atorch_at4pw_energymeter: seatuya-device(5)
+model atorch_at4pw_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d8c3ac43ad024cfba0be225503a304a64ea31a334c21493fc430aa35c1bb485c"
+	product tjtigg991kvoiiqi {
+		manufacturer Atorch
+		model AT4PBWP
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 9 integer value {
+			unit min
+			range 0 360000
+			map { scale 60 step 60 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name Price
+		category config
+		icon "mdi:cash-multiple"
+		dp 101 integer value {
+			range 0 99999
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name Cost
+		icon "mdi:cash-clock"
+		dp 102 integer sensor {
+			precision 2
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Overvoltage threshold"
+		class voltage
+		category config
+		dp 104 integer value {
+			unit V
+			range 1 2750
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Overcurrent threshold"
+		class current
+		category config
+		dp 105 integer value {
+			unit A
+			range 1 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Overpower threshold"
+		class power
+		category config
+		dp 106 integer value {
+			unit W
+			range 1 27500
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 107 string option {
+			map { raw "chinese" value "chinese" }
+			map { raw "english" value "english" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 108 integer brightness {
+			range 1 9
+		}
+	}
+	entity light {
+		name "Standby brightness"
+		category config
+		icon "mdi:brightness-4"
+		dp 109 integer brightness {
+			range 1 9
+		}
+	}
+	entity number {
+		name "Standby time"
+		category config
+		icon "mdi:sun-clock"
+		dp 110 integer value {
+			unit s
+			range 3 99
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 111 boolean switch
+	}
+	entity select {
+		name "Switch mode"
+		category config
+		dp 112 string option {
+			map { raw "controlled" value "Controlled" }
+			map { raw "normally_open" value "Normally Open" }
+		}
+	}
+	entity select {
+		name "Standby screen"
+		category config
+		dp 117 string option {
+			map { raw "original" value "Original" }
+			map { raw "measurement" value "Measurement" }
+		}
+	}
+	entity select {
+		name Display
+		category config
+		dp 118 string option {
+			map { raw "safety_protection" value "Safety protection" }
+			map { raw "price_bill" value "Electricity price setting and bill" }
+			map { raw "big_data" value "Big data" }
+		}
+	}
+	entity number {
+		name "Undervoltage threshold"
+		class voltage
+		category config
+		dp 119 integer value {
+			unit V
+			range 1 2750
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Overlimit control enable"
+		category config
+		dp 120 boolean switch
+	}
+	entity switch {
+		name "Real time data refresh"
+		category config
+		icon "mdi:refresh"
+		dp 126 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		dp 123 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name Warning
+		class enum
+		category diagnostic
+		icon "mdi:eye-circle-outline"
+		dp 132 string sensor {
+			map { raw "off" value "Off" }
+			map { raw "ovp" value "Overvoltage protection" }
+			map { raw "ocp" value "Overcurrent protection" }
+			map { raw "opp" value "Overpower protection" }
+			map { raw "lvp" value "Undervoltage protection" }
+			map { raw "le" value "Low Energy" }
+		}
+	}
+	entity sensor {
+		class frequency
+		dp 133 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power_factor
+		dp 134 integer sensor {
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 135 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		name "Energy tariff"
+		category config
+		dp 136 string option {
+			map { raw "single_rate" value "Single rate" }
+			map { raw "stair" value "Stair" }
+			map { raw "peak_valley_stair" value "Peak-valley" }
+		}
+	}
+	entity number {
+		name "Overvoltage recovery delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 137 integer value {
+			unit min
+			range 0 99
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 138 string option {
+			map { raw "open" value "on" }
+			map { raw "colse" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity switch {
+		name Prepay
+		category config
+		dp 139 boolean switch
+	}
+	entity sensor {
+		name "Balance energy"
+		class energy
+		category diagnostic
+		dp 140 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity number {
+		name "Low credit alarm"
+		category config
+		icon "mdi:alarm-bell"
+		dp 143 integer value {
+			unit kWh
+			range 10 500
+		}
+	}
+}

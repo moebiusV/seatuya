@@ -1,0 +1,207 @@
+# wasserstein_aquapal_watermonitor: seatuya-device(5)
+model wasserstein_aquapal_watermonitor {
+	name "Water monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:372f0b9bdfe6d6ef8835ca65bda369d68097b6db125f19b50be18de8658fb6de"
+	product h2hwrtfdg3uwcsil {
+		manufacturer Wasserstein
+		model AquaPal
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+		dp 10 string unused_weather_delay {
+			optional
+		}
+	}
+	entity sensor {
+		class volume_flow_rate
+		dp 5 integer sensor {
+			unit "gal/min"
+			class measurement
+			map { scale 600 }
+		}
+	}
+	entity sensor {
+		class water
+		category diagnostic
+		dp 6 integer sensor {
+			unit gal
+			class total_increasing
+			map { scale 10 }
+		}
+		dp 125 integer last_hour {
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 101 integer sensor {
+			unit F
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class pressure
+		dp 102 integer sensor {
+			unit psi
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 104 integer value {
+			unit F
+			range 0 176
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 105 integer value {
+			unit F
+			range 0 176
+		}
+	}
+	entity number {
+		name "Minimum pressure"
+		class pressure
+		category config
+		icon "mdi:chevron-down-cirle-outline"
+		dp 106 integer value {
+			unit psi
+			range 0 100
+		}
+	}
+	entity number {
+		name "Maximum pressure"
+		class pressure
+		category config
+		icon "mdi:chevron-up-cirle-outline"
+		dp 107 integer value {
+			unit psi
+			range 0 100
+		}
+	}
+	entity number {
+		name "Minimum flow"
+		class volume_flow_rate
+		category config
+		icon "mdi:waves-arrow-left"
+		dp 108 integer value {
+			unit "gal/min"
+			range 0 4000
+			map { scale 60 }
+		}
+	}
+	entity number {
+		name "Maximum flow"
+		class volume_flow_rate
+		category config
+		icon "mdi:waves-arrow-right"
+		dp 109 integer value {
+			unit "gal/min"
+			range 0 4000
+			map { scale 60 }
+		}
+	}
+	entity switch {
+		name "Temperature alarm"
+		category config
+		icon "mdi:thermometer-alert"
+		dp 110 boolean switch
+	}
+	entity switch {
+		name "Pressure alarm"
+		category config
+		icon "mdi:car-brake-low-pressure"
+		dp 111 boolean switch
+	}
+	entity button {
+		name "Leakage self test"
+		category config
+		dp 112 string button {
+			optional
+			map { raw "1" value true }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 114 string option {
+			map { raw "1" value "fahrenheit" }
+			map { raw "2" value "celsius" }
+		}
+	}
+	entity select {
+		name "Pressure unit"
+		category config
+		dp 115 string option {
+			map { raw "1" value "psi" }
+			map { raw "2" value "kPa" }
+		}
+	}
+	entity select {
+		name "Flow rate unit"
+		category config
+		dp 116 string option {
+			map { raw "1" value "gal/h" }
+			map { raw "2" value "m³/h" }
+		}
+	}
+	entity event {
+		name Leak
+		dp 118 string event {
+			optional
+			map { raw "0" value "ok" }
+			map { raw "1" value "alert" }
+		}
+	}
+	entity event {
+		name "Temperature alert"
+		dp 119 string event {
+			optional
+			map { raw "0" value "ok" }
+			map { raw "1" value "low_temperature" }
+			map { raw "2" value "high_temperature" }
+			map { raw "3" value "sensor_fault" }
+		}
+	}
+	entity event {
+		name "Pressure alert"
+		dp 120 string event {
+			optional
+			map { raw "0" value "ok" }
+			map { raw "1" value "low_pressure" }
+			map { raw "2" value "high_pressure" }
+			map { raw "3" value "sensor_fault" }
+		}
+	}
+	entity event {
+		name "Flow alert"
+		dp 121 string event {
+			optional
+			map { raw "0" value "ok" }
+			map { raw "1" value "high_flow_rate" }
+			map { raw "2" value "low_flow_rate" }
+			map { raw "3" value "sensor_fault" }
+		}
+	}
+	entity switch {
+		name "Flow alarm"
+		category config
+		dp 123 boolean switch
+	}
+	entity button {
+		name "Meter reset"
+		category config
+		dp 124 boolean button {
+			optional
+		}
+	}
+}

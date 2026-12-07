@@ -1,0 +1,44 @@
+# hoenofly_ceiling_fan_with_light: seatuya-device(5)
+model hoenofly_ceiling_fan_with_light {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:043074d8004f166d19b7d40c028bddce6af57a3395d63c9146a1e4826dc7277c"
+	product iue9ugpzag3bbnsu {
+		manufacturer Hoenofly
+		model "Smart Wood Low Profile"
+	}
+	entity fan {
+		dp 105 boolean switch
+		dp 104 integer speed {
+			range 1 6
+		}
+		dp 102 string preset_mode {
+			map { raw "level_1" value "1" }
+			map { raw "level_2" value "2" }
+			map { raw "level_3" value "3" }
+			map { raw "level_4" value "4" }
+			map { raw "level_5" value "5" }
+			map { raw "level_6" value "6" }
+		}
+		dp 101 string direction {
+			map { raw "forward" value "forward" }
+			map { raw "reverse" value "reverse" }
+		}
+		dp 106 string fan_mode {
+			optional
+		}
+		dp 103 string countdown_set {
+			optional
+		}
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			range 0 1000
+			map { step 500 target-range 3000 5000 }
+		}
+	}
+}

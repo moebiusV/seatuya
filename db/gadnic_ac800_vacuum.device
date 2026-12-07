@@ -1,0 +1,279 @@
+# gadnic_ac800_vacuum: seatuya-device(5)
+model gadnic_ac800_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1a5a9505495b2813bf4cc7eddc5acba958eaa70e5d0d13d60dc5c39087f998ae"
+	product opn3uutjlhbeojab {
+		manufacturer Gadnic
+		model AC800
+	}
+	entity vacuum {
+		dp 1 boolean activate
+		dp 2 boolean pause {
+			optional
+		}
+		dp 4 string command {
+			optional
+			map { raw "smart" value "smart" }
+			map { raw "goto_charge" value "return_to_base" }
+			map { raw "zone" value "zone" }
+			map { raw "pose" value "clean_spot" }
+			map { raw "part" value "partial" }
+			map { raw "select_room" value "select_room" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "idle" }
+			map { raw "smart" value "cleaning" }
+			map { raw "zone_clean" value "cleaning" }
+			map { raw "part_clean" value "cleaning" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "paused" value "paused" }
+			map { raw "goto_pos" value "cleaning" }
+			map { raw "pos_arrived" value "idle" }
+			map { raw "pos_unarrive" value "idle" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "docked" }
+			map { raw "sleep" value "sleep" }
+			map { raw "select_room" value "select_room" }
+			map { raw "seek_dust_bucket" value "seek_dust_bucket" }
+			map { raw "collecting_dust" value "collecting_dust" }
+			map { raw "self_clean" value "self_clean" }
+			map { raw "mapping" value "mapping" }
+			map { raw "mapping_done" value "mapping_done" }
+			map { raw "in_trouble" value "error" }
+		}
+		dp 9 string fan_speed {
+			map { raw "gentle" value "off" }
+			map { raw "normal" value "medium" }
+			map { raw "strong" value "high" }
+			map { raw "max" value "maximum" }
+		}
+		dp 11 boolean locate {
+			optional
+		}
+		dp 12 string direction_control {
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "backward" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+	}
+	entity switch {
+		name "Charge control"
+		category config
+		icon "mdi:battery-charging"
+		dp 3 boolean switch
+	}
+	entity select {
+		category config
+		translation cleaning_mode
+		dp 41 string option {
+			map { raw "both_work" value "sweep_and_mop" }
+			map { raw "only_mop" value "mop" }
+			map { raw "only_sweep" value "sweep" }
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 10 string option {
+			map { raw "closed" value "off" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 26 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 25 boolean switch
+	}
+	entity switch {
+		name "Auto boost"
+		category config
+		icon "mdi:car-turbocharger"
+		dp 45 boolean switch
+	}
+	entity switch {
+		name "Y-shape mop mode"
+		category config
+		dp 48 boolean switch
+	}
+	entity button {
+		name "Collect dust"
+		category config
+		dp 38 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Continue cleaning at breakpoint"
+		category config
+		icon "mdi:clock-star-four-points"
+		dp 27 boolean switch
+	}
+	entity select {
+		name "Dust collection frequency"
+		category config
+		icon "mdi:delete"
+		dp 37 integer option {
+			map { raw 0 value "Never" }
+			map { raw 1 value "Once" }
+			map { raw 2 value "Twice" }
+			map { raw 3 value "Three times" }
+			map { raw 4 value "Four times" }
+		}
+	}
+	entity switch {
+		name "Custom mode"
+		category config
+		dp 39 boolean switch
+	}
+	entity switch {
+		name "Edge clean mode"
+		category config
+		dp 101 boolean switch
+	}
+	entity switch {
+		name "Spiral clean mode"
+		category config
+		dp 102 boolean switch
+	}
+	entity button {
+		name "Reset map"
+		category config
+		icon "mdi:map-marker-remove"
+		dp 13 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Reset roll brush"
+		class restart
+		category config
+		dp 20 boolean button
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 22 boolean button
+	}
+	entity button {
+		name "Reset side brush"
+		class restart
+		category config
+		dp 18 boolean button
+	}
+	entity select {
+		name "Fetch request"
+		category config
+		icon "mdi:message-question"
+		dp 16 string option {
+			optional
+			map { raw "get_map" value "Map" }
+			map { raw "get_path" value "Path" }
+			map { raw "get_both" value "Both" }
+		}
+	}
+	entity sensor {
+		name "Cleaning time"
+		class duration
+		category diagnostic
+		icon "mdi:progress-clock"
+		dp 6 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Cleaning area"
+		class area
+		category diagnostic
+		dp 7 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Side brush lifetime"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Rolling brush lifetime"
+		class duration
+		category diagnostic
+		dp 19 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 21 integer sensor {
+			unit h
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 28 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 28 bitfield fault_code
+	}
+	entity sensor {
+		name "Total cleaning area"
+		class area
+		category diagnostic
+		dp 29 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		name "Total cleaning times"
+		category diagnostic
+		icon "mdi:counter"
+		dp 30 integer sensor
+	}
+	entity sensor {
+		name "Total cleaning time"
+		class duration
+		category diagnostic
+		icon "mdi:history"
+		dp 31 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		name "Mop installed"
+		category diagnostic
+		icon "mdi:water-plus"
+		dp 40 string sensor {
+			optional
+			map { raw "installed" value true }
+			map { value false }
+		}
+	}
+}

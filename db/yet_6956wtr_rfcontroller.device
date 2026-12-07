@@ -1,0 +1,26 @@
+# yet_6956wtr_rfcontroller: seatuya-device(5)
+model yet_6956wtr_rfcontroller {
+	name "RF controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2e63cb4972b3131669a79fe6fbcfd576e9d282f59d36674f56a58a26f6c31685"
+	product "0oaok27eec1f9j4u" {
+		manufacturer YET
+		model YET6956WTR-B
+	}
+	entity button {
+		name A
+		dp 101 boolean button
+	}
+	entity button {
+		name B
+		dp 102 boolean button
+	}
+	entity button {
+		name C
+		dp 103 boolean button
+	}
+	entity button {
+		name D
+		dp 104 boolean button
+	}
+}

@@ -1,0 +1,200 @@
+# ailrinni_fingerprint_lock: seatuya-device(5)
+model ailrinni_fingerprint_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:59b96c5d2d7ab80bfcb325fdf0ad7c632c7efb9c4f86737502aea0c4d5d1f3e7"
+	legacy ironzon_fingerprint_lock
+	product ludzroix {
+		manufacturer Ironzon
+		model "PLD 190"
+	}
+	product okkyfgfs {
+		manufacturer Ailrinni
+		model "BLE fingerprint lock"
+	}
+	entity lock {
+		dp 6 base64 bluetooth_unlock {
+			optional
+		}
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 14 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 47 boolean lock_state {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 55 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 60 base64 set_unlock_code {
+			optional
+			sensitive
+		}
+		dp 61 base64 code_unlock {
+			optional
+			sensitive
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+		}
+		dp 67 string unlock_offline_pwd {
+			optional
+			no-persist
+			map { raw null value null }
+			map { value 1 }
+		}
+		dp 67 string offline_pwd_details {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "Wrong Finger" }
+			map { raw "wrong_password" value "Wrong Password" }
+			map { raw "low_battery" value "Low Battery" }
+		}
+	}
+	entity number {
+		name "Lock volume"
+		category config
+		dp 31 string value {
+			unit "%"
+			range 0 100
+			map { raw "mute" value 0 step 33 icon "mdi:volume-mute" }
+			map { raw "low" value 33 step 33 icon "mdi:volume-low" }
+			map { raw "normal" value 66 step 33 icon "mdi:volume-medium" }
+			map { raw "high" value 100 step 33 icon "mdi:volume-high" }
+		}
+	}
+	entity text {
+		name "New credential"
+		category config
+		hidden
+		icon "mdi:card-plus"
+		dp 1 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete credential"
+		category config
+		hidden
+		icon "mdi:card-minus"
+		dp 2 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify credential"
+		category config
+		hidden
+		icon "mdi:credit-card-edit"
+		dp 3 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "New temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-plus"
+		dp 51 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-minus"
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Modify temp password"
+		category config
+		hidden
+		icon "mdi:pencil-lock"
+		dp 53 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Sync credentials"
+		category config
+		hidden
+		icon "mdi:lock-reset"
+		dp 54 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Offline password timestamp"
+		category config
+		hidden
+		icon "mdi:clock-digital"
+		dp 64 string value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Used offline password"
+		category diagnostic
+		hidden
+		icon "mdi:lock-open-minus"
+		dp 65 string sensor {
+			optional
+			sensitive
+		}
+	}
+	entity sensor {
+		name "Cleared offline passwords"
+		category diagnostic
+		hidden
+		icon "mdi:lock-open-remove"
+		dp 66 string sensor {
+			optional
+			sensitive
+		}
+	}
+}

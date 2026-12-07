@@ -1,0 +1,88 @@
+# luko_dehumidifier: seatuya-device(5)
+model luko_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b35401b2a83ba35c375446c8195af0ec0a243a992e159a89a7753b8b88111158"
+	product "4w2fzgr62c1oyjsx" {
+		manufacturer Luko
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 8 integer current_humidity
+		dp 2 string mode {
+			map { raw "dehumidity" value "normal" }
+		}
+		dp 46 integer humidity {
+			range 40 80
+			map { step 5 }
+		}
+	}
+	entity fan {
+		translation-only ventilation
+		dp 1 boolean switch
+		dp 12 string speed {
+			map { raw "1speed" value 20 }
+			map { raw "2speed" value 40 }
+			map { raw "3speed" value 60 }
+			map { raw "4speed" value 80 }
+			map { raw "5speed" value 100 }
+		}
+		dp 115 string preset_mode {
+			map { raw "0" value "fresh" }
+			map { raw "1" value "circulate" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		dp 45 integer value {
+			unit C
+			range 50 350
+			map { scale 10 }
+		}
+	}
+	entity valve {
+		name "Fresh air"
+		category config
+		dp 109 integer valve {
+			range 1 99
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 9 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class absolute_humidity
+		category diagnostic
+		dp 107 integer sensor {
+			unit "g/m³"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name Runtime
+		class duration
+		category diagnostic
+		dp 110 integer sensor {
+			unit h
+			class measurement
+		}
+	}
+	entity sensor {
+		name Dewpoint
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

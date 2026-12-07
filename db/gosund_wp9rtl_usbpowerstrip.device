@@ -1,0 +1,82 @@
+# gosund_wp9rtl_usbpowerstrip: seatuya-device(5)
+model gosund_wp9rtl_usbpowerstrip {
+	name "Triple powerstrip with USB"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a9cd94d945a54bc3fa976c626f1bfb6acb5e9a22086c8a991b13d0de4f2a7c23"
+	product rccfczzprrjvkpiz {
+		manufacturer Gosund
+		model WP9-RTL
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+		dp 41 string cycle_time
+		dp 42 string random_time
+		dp 43 string inching
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		name USB
+		class switch
+		dp 7 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 15 integer second {
+			range 0 86400
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "1" value "on" }
+			map { raw "0" value "off" }
+			map { raw "2" value "memory" }
+		}
+	}
+}

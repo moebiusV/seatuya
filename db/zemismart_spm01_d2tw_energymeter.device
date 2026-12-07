@@ -1,0 +1,99 @@
+# zemismart_spm01_d2tw_energymeter: seatuya-device(5)
+model zemismart_spm01_d2tw_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1cc16b5a823fecb20ad1e97120d69950a73b63f8c4e76bdef645ef59b3ba6ca4"
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 19 string meter_id {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_produced
+		dp 23 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 104 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 103 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 32 integer sensor {
+			unit Hz
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 50 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "short_circuit" }
+			map { raw 2 value "surge" }
+			map { raw 4 value "overload" }
+			map { raw 8 value "earth_leak" }
+			map { raw 16 value "temperature_difference" }
+			map { raw 32 value "fire" }
+			map { raw 64 value "high_power" }
+			map { raw 128 value "self_test" }
+			map { raw 256 value "over_current" }
+			map { raw 512 value "unbalanced" }
+			map { raw 1024 value "over_voltage" }
+			map { raw 2048 value "under_voltage" }
+			map { raw 4096 value "miss_phase" }
+			map { raw 8192 value "outage" }
+			map { raw 16384 value "magnetism" }
+			map { raw 32768 value "credit_low" }
+			map { raw 65536 value "credit_expired" }
+		}
+	}
+}

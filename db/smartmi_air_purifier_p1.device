@@ -1,0 +1,78 @@
+# smartmi_air_purifier_p1: seatuya-device(5)
+model smartmi_air_purifier_p1 {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b33af12a9e97a49c5db958772fa91ee867e7d7eebd9ef5dee4244f15b1c8fba2"
+	product nedhywwbir5vbypd {
+		manufacturer Smartmi
+		model "Air Purifier P1"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 109 integer speed {
+			range 1 100
+		}
+		dp 3 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "sleep" value "sleep" }
+			map { raw "strong" value "strong" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit "µg/m³"
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm10
+		category diagnostic
+		dp 102 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 104 integer sensor {
+			unit "%"
+		}
+		dp 105 integer hours_used
+	}
+	entity select {
+		category config
+		translation timer
+		dp 103 string option {
+			map { raw "0_hour" value "cancel" }
+			map { raw "1_hour" value "1h" }
+			map { raw "2_hour" value "2h" }
+			map { raw "4_hour" value "4h" }
+			map { raw "8_hour" value "8h" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 101 boolean switch
+	}
+	entity select {
+		name "Display brightness"
+		category config
+		translation mode
+		dp 110 string option {
+			map { raw "BRIGHTNESS_HIGH" value "high" }
+			map { raw "BRIGHTNESS_LOW" value "low" }
+			map { raw "BRIGHTNESS_OFF" value "off" }
+			map { raw "BRIGHTNESS_AUTO" value "auto" }
+		}
+	}
+}

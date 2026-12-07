@@ -1,0 +1,150 @@
+# rojeco_v200du3lvs_petfeeder: seatuya-device(5)
+model rojeco_v200du3lvs_petfeeder {
+	name "Camera pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f52aefd79f85411b09dfd8dd4ff2f7d58bbd04586f765fcfb2ced0f86087b006"
+	product nfeelzrghxtfj7xf {
+		manufacturer Rojeco
+		model "V200 DU3L-VS"
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity switch {
+		name "Motion enabled"
+		category config
+		icon "mdi:motion-sensor"
+		dp 113 boolean switch {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "event_motion, switch_motion_enabled"
+		dp 113 boolean motion_enable {
+			optional
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Feed amount"
+		category config
+		icon "mdi:food-drumstick"
+		dp 201 integer value {
+			unit portions
+			optional
+			range 0 20
+		}
+	}
+	entity sensor {
+		name "Portion size"
+		class weight
+		category diagnostic
+		dp 202 integer sensor {
+			unit g
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name Control
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 203 integer value {
+			optional
+			range 0 2147483647
+		}
+	}
+	entity sensor {
+		name Data
+		category diagnostic
+		hidden
+		dp 204 integer sensor {
+			optional
+		}
+	}
+	entity number {
+		name "Auto portioning"
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 205 integer value {
+			optional
+			range 1 255
+		}
+	}
+	entity sensor {
+		name History
+		category diagnostic
+		hidden
+		dp 206 integer sensor {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 207 string value {
+			optional
+		}
+	}
+	entity select {
+		name "Voice recording"
+		category config
+		icon "mdi:account-voice"
+		dp 208 string option {
+			optional
+			map { raw "0" value "stop" }
+			map { raw "1" value "record" }
+			map { raw "2" value "error" hidden }
+		}
+	}
+}

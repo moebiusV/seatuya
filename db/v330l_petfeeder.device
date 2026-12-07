@@ -1,0 +1,141 @@
+# v330l_petfeeder: seatuya-device(5)
+model v330l_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:891b80ef1920dfaf08a41dbc5f88c387f4d47698868906a52ace84f36cf9f490"
+	product ibnk6keua0zzc2gr {
+		model V330L
+		model-id V330L_AF3V_223A
+	}
+	product cjrm04np59ut4pwb {
+		model V330L
+		model-id V330L-DU4L-VS
+	}
+	product "7bkqbfbpv7qbfskr" {
+		manufacturer "iGET Home"
+		model "9LC"
+	}
+	entity number {
+		translation manual_feed
+		dp 201 integer value {
+			unit portions
+			optional
+			no-persist
+			range 0 10
+			map { raw null value 0 hidden }
+		}
+		dp 202 integer food_weight {
+			optional
+			map { scale 10 }
+		}
+		dp 203 integer control {
+			optional
+		}
+		dp 204 integer realtime_data {
+			optional
+		}
+		dp 205 integer weight {
+			optional
+		}
+		dp 207 string schedule {
+			optional
+		}
+		dp 208 string voice_record {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity binary_sensor {
+		name "Food empty"
+		class problem
+		category diagnostic
+		dp 206 bitfield sensor {
+			optional
+			no-persist
+			map { raw 16777216 value true }
+			map { value false }
+		}
+		dp 206 bitfield raw {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Not enough food"
+		class problem
+		category diagnostic
+		dp 206 bitfield sensor {
+			optional
+			no-persist
+			map { raw 33554432 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name Blocked
+		class problem
+		category diagnostic
+		dp 206 bitfield sensor {
+			optional
+			no-persist
+			map { raw 67108864 value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		category config
+		translation camera_record
+		dp 113 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 115 base64 snapshot {
+			optional
+			sensitive
+		}
+	}
+}

@@ -1,0 +1,179 @@
+# keyun_rgb_ceilingfan: seatuya-device(5)
+model keyun_rgb_ceilingfan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2f80b095c13018fcec1fb8fa46c81bbe8a51d5edfad2e1a47f94443f61f2a006"
+	product lonfamz9k72cpjgq {
+		manufacturer Keyun
+		model MKCFE002
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 60 boolean switch
+		dp 61 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 62 integer speed {
+			range 1 100
+		}
+		dp 63 string direction
+		dp 106 boolean oscillate
+	}
+	entity switch {
+		name Lights
+		category config
+		icon "mdi:lightbulb-multiple"
+		dp 20 boolean switch
+	}
+	entity light {
+		dp 20 boolean power
+		dp 51 base64 switch {
+			optional
+			mask "000100000000000000000000"
+			map { raw null mirror power }
+		}
+		dp 21 string work_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer std_brightness {
+			range 10 1000
+		}
+		dp 51 base64 brightness {
+			optional
+			range 10 1000
+			mask "0000000000000000FFFF0000"
+			map { raw null mirror std_brightness }
+		}
+		dp 23 integer std_color_temp {
+			range 0 1000
+			map { target-range 3000 6000 }
+		}
+		dp 51 base64 color_temp {
+			optional
+			range 0 1000
+			mask "00000000000000000000FFFF"
+			map { raw null mirror std_color_temp }
+			map { target-range 3000 6000 }
+		}
+	}
+	entity light {
+		translation backlight
+		dp 51 base64 switch {
+			optional
+			mask "000200000000000000000000"
+			map { raw null value false hidden }
+		}
+		dp 24 hex std_rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 51 base64 rgbhsv {
+			optional
+			force
+			field sw 2
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+			field wb 2
+			field wc 2
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		icon "mdi:palette"
+		dp 35 hex value
+	}
+	entity text {
+		name "Light control"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Power memory"
+		category config
+		hidden
+		icon "mdi:power-settings"
+		dp 33 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Switch gradient"
+		category config
+		hidden
+		icon "mdi:gradient-horizontal"
+		dp 35 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Mix RGBCW"
+		category config
+		hidden
+		icon "mdi:lightbulb"
+		dp 51 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 121 string value {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 34 boolean switch
+	}
+	entity sensor {
+		name "Fan timer"
+		class duration
+		category diagnostic
+		dp 64 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 103 boolean switch
+	}
+	entity light {
+		name White
+		category config
+		dp 107 boolean switch
+	}
+	entity light {
+		name Color
+		category config
+		dp 108 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 112 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity switch {
+		name "Main switch"
+		category config
+		dp 119 boolean switch
+	}
+}

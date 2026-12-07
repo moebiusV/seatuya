@@ -1,0 +1,228 @@
+# aquaplus_apaio270_waterheater: seatuya-device(5)
+model aquaplus_apaio270_waterheater {
+	name "Heat pump water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5a5a609990aa826155c9b396269a6878eebe13e25bdefc52ba6fb37949f0d16b"
+	product zcuzgqkr3aef1hap {
+		manufacturer "Aqua Plus"
+		model APAIO270
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Stand" value "heat_pump" }
+				condition { raw "Boost" value "performance" }
+				condition { raw "ELE" value "electric" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			unit C
+			range 15 75
+		}
+		dp 21 integer current_temperature {
+			unit C
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 7 boolean sensor
+	}
+	entity sensor {
+		name "Expansion valve position"
+		category diagnostic
+		icon "mdi:pipe-valve"
+		dp 14 integer sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+	entity sensor {
+		name "Phase sequence module"
+		class enum
+		category diagnostic
+		dp 17 string sensor {
+			map { raw "NO" value "Nothing" }
+			map { raw "normal" value "Normal" }
+			map { raw "ERR" value "Error" }
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		class enum
+		category diagnostic
+		translation status
+		dp 19 string sensor {
+			map { raw "OFF" value "off" }
+			map { raw "LOW" value "low" }
+			map { raw "High" value "high" }
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 20 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Return water temperature"
+		class temperature
+		category diagnostic
+		dp 22 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		dp 27 boolean sensor
+	}
+	entity binary_sensor {
+		name "Four-way valve"
+		class opening
+		category diagnostic
+		dp 28 boolean sensor
+	}
+	entity sensor {
+		name "Circulation mode"
+		class enum
+		category diagnostic
+		dp 30 boolean sensor {
+			map { raw true value "Fluorine" }
+			map { raw false value "Water" }
+		}
+	}
+	entity binary_sensor {
+		name "Low pressure switch"
+		class opening
+		category diagnostic
+		dp 29 boolean sensor {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		name "Water pump"
+		class running
+		category diagnostic
+		dp 31 boolean sensor
+	}
+	entity binary_sensor {
+		name "Electric heating element"
+		class running
+		category diagnostic
+		dp 32 boolean sensor
+	}
+	entity binary_sensor {
+		name "High pressure switch"
+		class opening
+		category diagnostic
+		dp 33 boolean sensor
+	}
+	entity binary_sensor {
+		name "Linked switch"
+		class opening
+		category diagnostic
+		dp 106 boolean sensor {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity sensor {
+		name "Compressor runtime before defrost"
+		class duration
+		category diagnostic
+		dp 41 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 101 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Total energy"
+		class energy
+		category diagnostic
+		dp 104 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 18 integer daily {
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 107 boolean sensor {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+}

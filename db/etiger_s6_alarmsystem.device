@@ -1,0 +1,221 @@
+# etiger_s6_alarmsystem: seatuya-device(5)
+model etiger_s6_alarmsystem {
+	name "Alarm system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9022387a5e4e43fbb34705859aa09643ab521d809e5e0b7febd1c92581347d2d"
+	product "3deebgnmuusydlxa" {
+		manufacturer eTiger
+		model S6
+	}
+	entity alarm_control_panel {
+		dp 101 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "armed" value "armed_away" }
+			map { raw "home" value "armed_home" }
+		}
+		dp 125 string device_info
+		dp 128 utf16b64 history {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		dp 102 string sensor {
+			map { raw "Normal" value true }
+			map { value false }
+		}
+		dp 102 string reason
+	}
+	entity select {
+		category config
+		translation language
+		dp 103 string option {
+			map { raw "English" value "english" }
+			map { raw "French" value "french" }
+			map { raw "Italian" value "italian" }
+			map { raw "German" value "german" }
+			map { raw "Spanish" value "spanish" }
+			map { raw "Danish" value "danish" }
+			map { raw "Dutch" value "dutch" }
+			map { raw "Portuguese" value "portuguese" }
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 104 string sensor {
+			map { raw "off" value false }
+			map { value true }
+		}
+		dp 104 string status
+	}
+	entity sensor {
+		class battery
+		dp 105 integer sensor {
+			unit "%"
+		}
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:location-exit"
+		dp 106 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		icon "mdi:location-enter"
+		dp 107 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity siren {
+		dp 108 integer duration {
+			unit min
+			range 1 9
+		}
+		dp 111 string switch {
+			map { raw "ON" value true }
+			map { raw "OFF" value false }
+		}
+	}
+	entity number {
+		name "Ring count"
+		category config
+		icon "mdi:phone-ring"
+		dp 109 integer value {
+			unit times
+			range 1 9
+		}
+	}
+	entity number {
+		name "Dial attempts"
+		category config
+		icon "mdi:phone-missed"
+		dp 110 integer value {
+			unit times
+			range 1 9
+		}
+	}
+	entity switch {
+		name Mobile
+		category config
+		icon "mdi:phone"
+		dp 112 boolean switch
+	}
+	entity switch {
+		name "Phone control"
+		category config
+		icon "mdi:phone-dial"
+		dp 113 boolean switch
+	}
+	entity switch {
+		name "SMS arming notifications"
+		category config
+		icon "mdi:message-check"
+		dp 114 boolean switch
+	}
+	entity switch {
+		name "SMS disarm notifications"
+		category config
+		icon "mdi:message-check-outline"
+		dp 115 boolean switch
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 116 boolean switch
+	}
+	entity switch {
+		name "Exit tone"
+		category config
+		icon "mdi:location-exit"
+		dp 117 boolean switch
+	}
+	entity switch {
+		name "Entry tone"
+		category config
+		icon "mdi:location-enter"
+		dp 118 boolean switch
+	}
+	entity switch {
+		name "Arm/disarm tome"
+		category config
+		dp 119 boolean switch
+	}
+	entity switch {
+		name "Indoor siren"
+		category config
+		dp 120 boolean switch
+	}
+	entity switch {
+		name "Wireless siren"
+		category config
+		dp 121 boolean switch
+	}
+	entity text {
+		name Password
+		category config
+		icon "mdi:form-textbox-password"
+		dp 122 string value {
+			optional
+			hidden
+			sensitive
+		}
+	}
+	entity text {
+		name "Phone number"
+		category config
+		hidden
+		icon "mdi:phone"
+		dp 124 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Sub device config"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 126 base64 value {
+			optional
+		}
+	}
+	entity event {
+		translation alarm
+		dp 127 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 127 utf16b64 message {
+			optional
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 129 base64 value {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 129 base64 button {
+			optional
+			map { raw "AA==" value true }
+		}
+	}
+}

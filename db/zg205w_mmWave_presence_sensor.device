@@ -1,0 +1,287 @@
+# zg205w_mmWave_presence_sensor: seatuya-device(5)
+model zg205w_mmWave_presence_sensor {
+	name "mmWave presence sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9ecec6ed9e991aadb18399c5967d8f11334c91b580dd082872f3b6258836c676"
+	product qbapy7r4deyp6zbx {
+		model ZG-205W
+	}
+	product uykwakpl6rbxvjdd {
+		model "ZG-205W/A"
+	}
+	entity binary_sensor {
+		class occupancy
+		dp 1 string sensor {
+			map { raw "presence" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Motion sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 2 integer value {
+			optional
+			range 0 10
+		}
+	}
+	entity number {
+		name "Motion detection distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 3 integer value {
+			unit m
+			optional
+			range 0 1000
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Stationary detection distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 4 integer value {
+			unit m
+			optional
+			range 0 600
+			map { scale 100 step 10 }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 101 integer sensor {
+			unit lx
+			class measurement
+		}
+	}
+	entity sensor {
+		name Distance
+		hidden unavailable
+		icon "mdi:signal-distance-variant"
+		dp 122 integer sensor {
+			unit cm
+			class measurement
+			optional
+		}
+		dp 122 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Stationary sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 102 integer value {
+			optional
+			range 0 10
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity alarm_control_panel {
+		category config
+		dp 104 string alarm_state {
+			optional
+			map { raw "armed" value "armed_away" }
+			map { raw "disarm" value "disarmed" }
+			map { raw "sos" value "triggered" }
+		}
+	}
+	entity select {
+		class enum
+		category config
+		translation alarm_mode
+		deprecated alarm_control_panel
+		dp 104 string option {
+			optional
+			map { raw "armed" value "Armed" }
+			map { raw "disarm" value "Disarm" }
+			map { raw "sos" value "Alarm" }
+		}
+	}
+	entity number {
+		name "Small motion detection distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 105 integer value {
+			unit m
+			optional
+			range 0 600
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Small motion sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 106 integer value {
+			optional
+			range 0 10
+		}
+	}
+	entity siren {
+		category config
+		dp 107 string volume_level {
+			optional
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.3 }
+			map { raw "middle" value 0.6 }
+			map { raw "high" value 1.0 }
+		}
+		dp 109 integer duration {
+			unit min
+			optional
+			range 1 30
+		}
+	}
+	entity select {
+		name "Alarm volume"
+		class enum
+		category config
+		deprecated siren.volume_level
+		icon "mdi:volume-high"
+		dp 107 string option {
+			optional
+			map { raw "high" value "High" }
+			map { raw "middle" value "Middle" }
+			map { raw "low" value "Low" }
+			map { raw "mute" value "Mute" }
+		}
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:timer-sand"
+		dp 108 integer value {
+			unit s
+			optional
+			range 0 28800
+		}
+	}
+	entity number {
+		name "Alarm duration"
+		class duration
+		category config
+		deprecated siren.duration
+		icon "mdi:timer"
+		dp 109 integer value {
+			unit min
+			optional
+			range 1 30
+		}
+	}
+	entity number {
+		name "Motion minimum detection distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 110 integer value {
+			unit m
+			optional
+			range 0 1000
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Small motion minimum detection distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 111 integer value {
+			unit m
+			optional
+			range 0 1000
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Breathing minimum detection distance"
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 112 integer value {
+			unit m
+			optional
+			range 0 1000
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "Adaptive testing time"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 113 integer value {
+			unit s
+			optional
+			range 0 300
+		}
+	}
+	entity switch {
+		name "Adaptive test"
+		category config
+		icon "mdi:test-tube"
+		dp 114 boolean switch {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Movement state"
+		class enum
+		icon "mdi:cursor-move"
+		dp 116 string sensor {
+			map { raw "large_move" value "Large" }
+			map { raw "small_move" value "Small" }
+			map { raw "breathe" value "Breathe" }
+			map { raw "none" value "None" }
+			map { raw "far" value "Far" }
+			map { raw "near" value "Near" }
+		}
+	}
+	entity switch {
+		name "Small motion self-test"
+		category config
+		icon "mdi:test-tube"
+		dp 117 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Breathing self-test"
+		category config
+		icon "mdi:test-tube"
+		dp 118 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Motion false detection"
+		category config
+		icon "mdi:alpha-x-circle"
+		dp 119 integer value {
+			optional
+			range 0 10
+		}
+	}
+	entity switch {
+		name "Breathing false detection"
+		category config
+		icon "mdi:lungs"
+		dp 120 boolean switch {
+			optional
+		}
+	}
+}

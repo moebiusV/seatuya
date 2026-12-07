@@ -1,0 +1,98 @@
+# bht002_gblw_thermostat: seatuya-device(5)
+model bht002_gblw_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:35199f1d1bccec7d20da7c3b9e32585f16803a5c7433011860c84460c44b82cc"
+	product v5214objiaepcaer {
+		model "BHT-002 GBLW"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "manual" value "heat" }
+				condition { raw "program" value "auto" }
+			}
+		}
+		dp 2 string mode
+		dp 3 string hvac_action {
+			optional
+			map { raw "Warming" value "idle" }
+			map { raw "Heat" value "heating" }
+			map { raw "Off" value "idle" }
+			map { raw "Closed" value "idle" }
+			map { raw null value "idle" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 950
+			map { scale 10 step 5 }
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Window detect"
+		category config
+		icon "mdi:window-open-variant"
+		dp 8 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:thermometer"
+		dp 43 string option {
+			map { raw "in" value "Internal" }
+			map { raw "out" value "External" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			range 350 950
+			map { scale 10 step 5 }
+		}
+	}
+	entity binary_sensor {
+		class window
+		category diagnostic
+		dp 25 string sensor {
+			map { raw "close" value false }
+			map { raw "open" value true }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -9 9
+		}
+	}
+}

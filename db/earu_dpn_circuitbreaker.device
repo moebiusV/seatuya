@@ -1,0 +1,90 @@
+# earu_dpn_circuitbreaker: seatuya-device(5)
+model earu_dpn_circuitbreaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fd13613595e99465d71499ffdf3aa80c8927f31257ab450a91214db4842ebe87"
+	product azpywu5zfg5wyzpn {
+		manufacturer EARU
+		model "SW MCB"
+	}
+	entity switch {
+		icon "mdi:fuse"
+		dp 1 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 47 integer sensor {
+			unit C
+			class measurement
+			optional
+			force
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			optional
+			force
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code {
+			optional
+		}
+		dp 26 bitfield description {
+			optional
+			map { raw 0 value "ok" }
+			map { raw 1 value "over_current" }
+			map { raw 2 value "over_voltage" }
+			map { raw 4 value "over_power" }
+			map { raw 8 value "under_current" }
+			map { raw 16 value "under_voltage" }
+			map { raw 32 value "under_power" }
+			map { raw 64 value "short_circuit" }
+			map { raw 128 value "overload" }
+			map { raw 256 value "leakage_current" }
+			map { raw 512 value "self_test" }
+			map { raw 1024 value "high_temperature" }
+			map { raw 2048 value "phase_unbalance" }
+			map { raw 4096 value "phase_loss" }
+		}
+	}
+}

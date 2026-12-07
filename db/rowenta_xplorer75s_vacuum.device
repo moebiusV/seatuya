@@ -1,0 +1,349 @@
+# rowenta_xplorer75s_vacuum: seatuya-device(5)
+model rowenta_xplorer75s_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:761e945edb7395afc24cf057aa249edbf7e78e905569676833d2c867e118a47d"
+	entity vacuum {
+		dp 1 boolean activate {
+			map { raw false constraint pause
+				condition { raw true value false }
+				condition { raw true value false hidden }
+			}
+			map { raw true constraint pause
+				condition { raw false value true }
+				condition { raw true value true hidden }
+			}
+		}
+		dp 2 boolean pause {
+			hidden
+		}
+		dp 4 string command {
+			map { raw "smart" value "smart" }
+			map { raw "zone" value "zone" }
+			map { raw "pose" value "clean_spot" }
+			map { raw "part" value "partial" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "wallfollow" value "wall_follow" }
+			map { raw "selectroom" value "select_room" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart" value "smart" }
+			map { raw "zone_clean" value "zone" }
+			map { raw "part_clean" value "partial" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "paused" value "paused" }
+			map { raw "goto_pos" value "seeking_spot" }
+			map { raw "pos_arrived" value "located spot" }
+			map { raw "pos_unarrive" value "left_spot" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fault" value "error" }
+			map { raw "wall_follow" value "wall_following" }
+			map { raw "direction_control" value "manual_positioning" }
+			map { raw "select_room" value "selecting_room" }
+			map { raw "repositing" value "repositioning" }
+		}
+		dp 9 string fan_speed {
+			map { raw "gentle" value "low" }
+			map { raw "normal" value "medium" }
+			map { raw "strong" value "high" }
+			map { raw "max" value "turbo" }
+		}
+		dp 11 boolean locate {
+			optional
+		}
+		dp 12 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "backward" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 8 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 10 string option {
+			map { raw "closed" value "off" }
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 26 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 28 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 28 bitfield fault_code
+	}
+	entity switch {
+		name "Custom mode"
+		category config
+		dp 105 boolean switch
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		dp 6 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class area
+		category diagnostic
+		dp 7 integer sensor {
+			unit m2
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Edge brush life"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Roll brush life"
+		class duration
+		category diagnostic
+		dp 19 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 21 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 25 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Break clean"
+		category config
+		dp 27 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name "Total clean area"
+		class area
+		category diagnostic
+		dp 29 integer sensor {
+			unit m2
+			class total_increasing
+			optional
+		}
+	}
+	entity sensor {
+		name "Number of cleans"
+		category diagnostic
+		dp 30 integer sensor {
+			unit times
+			class total_increasing
+			optional
+		}
+	}
+	entity sensor {
+		name "Total cleaning time"
+		class duration
+		category diagnostic
+		dp 31 integer sensor {
+			unit min
+			class total_increasing
+			optional
+		}
+	}
+	entity switch {
+		name Charge
+		category config
+		icon "mdi:battery-charging"
+		dp 3 boolean switch {
+			optional
+		}
+	}
+	entity button {
+		name "Reset map"
+		category config
+		hidden
+		dp 13 boolean button {
+			optional
+		}
+	}
+	entity text {
+		name "Path data"
+		category config
+		hidden
+		icon "mdi:floor-plan"
+		dp 14 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name Command
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 15 base64 value {
+			optional
+		}
+	}
+	entity select {
+		name Request
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 16 string option {
+			optional
+			map { raw "get_map" value "Map" }
+			map { raw "get_path" value "Path" }
+			map { raw "get_both" value "Both" }
+		}
+	}
+	entity button {
+		name "Edge brush reset"
+		category config
+		icon "mdi:history"
+		dp 18 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Roller brush reset"
+		category config
+		icon "mdi:history"
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		icon "mdi:history"
+		dp 22 boolean button {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 32 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Do not disturb schedule"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 33 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Voice data"
+		category config
+		hidden
+		icon "mdi:account-voice"
+		dp 35 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 36 string option {
+			optional
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "english" value "english" }
+			map { raw "french" value "french" }
+			map { raw "spanish" value "spanish" }
+			map { raw "portuguese" value "portuguese" }
+		}
+	}
+	entity select {
+		name "Smart rooms"
+		category config
+		hidden
+		icon "mdi:floor-plan"
+		dp 101 string option {
+			optional
+			map { raw "cur_rooms" value "Current" }
+			map { raw "edit_rooms" value "Edit" }
+			map { raw "segment" value "Split" }
+			map { raw "clear_rooms" value "Clear" }
+			map { raw "save_rooms" value "Save" }
+		}
+	}
+	entity event {
+		name Rooms
+		dp 102 bitfield event {
+			optional
+			map { raw 0 value null }
+			map { raw 1 value "Splitting" }
+			map { raw 2 value "Merging" }
+			map { raw 4 value "Mapping" }
+			map { raw 8 value "Cleaning" }
+			map { raw 16 value "Active split" }
+			map { raw 32 value "Automatic" }
+			map { raw 64 value "Failed to save" }
+			map { raw 128 value "Split succeeded" }
+			map { raw 256 value "Merge succeeded" }
+			map { raw 512 value "Not found" }
+			map { raw 1024 value "Out of range" }
+			map { raw 2048 value "Set OK" }
+		}
+	}
+	entity event {
+		name "Room notification"
+		dp 199 string event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 199 string message {
+			optional
+		}
+	}
+}

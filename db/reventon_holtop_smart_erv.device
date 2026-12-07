@@ -1,0 +1,197 @@
+# reventon_holtop_smart_erv: seatuya-device(5)
+model reventon_holtop_smart_erv {
+	name "Heat recovery ventilator"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eb609befb8cc36752b47b6dceabd50919fa8e996e0604715e6e2847164df8e93"
+	product ddrpa4plk6fsvz9l {
+		manufacturer "Reventon / Holtop"
+		model "Smart ERV"
+	}
+	entity fan {
+		translation ventilation
+		dp 101 boolean switch
+		dp 102 string speed {
+			map { constraint speed_mode
+				condition { raw true
+					map { raw "0" value 0 }
+					map { raw "1" value 11 }
+					map { raw "2" value 22 }
+					map { raw "3" value 33 }
+					map { raw "4" value 44 }
+					map { raw "5" value 56 }
+					map { raw "6" value 67 }
+					map { raw "7" value 78 }
+					map { raw "8" value 89 }
+					map { raw "9" value 100 }
+				}
+				condition { raw false redirect speed_3step
+					map { raw "0" value 0 }
+					map { raw "1" value 50 }
+					map { raw "2" value 100 }
+				}
+			}
+		}
+		dp 104 string speed_3step {
+			hidden
+			map { raw "0" value 0 }
+			map { raw "1" value 50 }
+			map { raw "2" value 100 }
+		}
+		dp 125 boolean speed_mode {
+			hidden
+		}
+	}
+	entity fan {
+		name "Exhaust fan"
+		dp 103 string speed {
+			map { constraint speed_mode
+				condition { raw true
+					map { raw "0" value 0 }
+					map { raw "1" value 11 }
+					map { raw "2" value 22 }
+					map { raw "3" value 33 }
+					map { raw "4" value 44 }
+					map { raw "5" value 56 }
+					map { raw "6" value 67 }
+					map { raw "7" value 78 }
+					map { raw "8" value 89 }
+					map { raw "9" value 100 }
+				}
+				condition { raw false redirect speed_3step
+					map { raw "0" value 0 }
+					map { raw "1" value 50 }
+					map { raw "2" value 100 }
+				}
+			}
+		}
+		dp 105 string speed_3step {
+			hidden
+			map { raw "0" value 0 }
+			map { raw "1" value 50 }
+			map { raw "2" value 100 }
+		}
+		dp 125 boolean speed_mode {
+			hidden
+		}
+	}
+	entity number {
+		name "Supply air target temperature"
+		class temperature
+		category config
+		dp 106 integer value {
+			unit C
+			range 10 25
+		}
+	}
+	entity number {
+		name "Bypass temperature base"
+		class temperature
+		category config
+		dp 107 integer value {
+			unit C
+			range 5 30
+		}
+	}
+	entity number {
+		name "Bypass temperature delta"
+		class temperature_delta
+		category config
+		dp 108 integer value {
+			unit C
+			range 2 15
+		}
+	}
+	entity select {
+		name "Filter life"
+		category config
+		icon "mdi:air-filter"
+		dp 109 string option {
+			map { raw "45" value "45 days" }
+			map { raw "60" value "60 days" }
+			map { raw "90" value "90 days" }
+			map { raw "180" value "180 days" }
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 110 boolean button
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 111 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 112 string sensor {
+			force
+			map { raw "0" value "unknown" }
+			map { raw "1" value "excellent" }
+			map { raw "2" value "good" }
+			map { raw "3" value "moderate" }
+			map { raw "4" value "poor" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 113 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 114 integer sensor {
+			unit "μg/m³"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		dp 117 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Outdoor temperature"
+		class temperature
+		dp 118 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 119 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 119 bitfield fault_code
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 122 boolean sensor
+	}
+	entity binary_sensor {
+		name "Filter clean due"
+		class problem
+		category diagnostic
+		dp 123 boolean sensor
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 126 integer sensor {
+			unit d
+		}
+	}
+}

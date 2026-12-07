@@ -1,0 +1,49 @@
+# valehaus_syzn119_tow_w: seatuya-device(5)
+model valehaus_syzn119_tow_w {
+	name "Towel warmer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0d6e3459d442b4131004ba5af3fca9488c96c6c87786ac458cc6c85bffe2a52f"
+	product "1dxb14emvqzxzc5q" {
+		manufacturer Valehaus
+		model SYZN119
+	}
+	entity climate {
+		icon "mdi:heating-coil"
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 35 60
+			map { step 5 }
+		}
+		dp 3 integer current_temperature
+		dp 14 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { raw "standby" value "idle" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 12 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+			range 0 1440
+		}
+	}
+}

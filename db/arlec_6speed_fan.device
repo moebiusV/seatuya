@@ -1,0 +1,56 @@
+# arlec_6speed_fan: seatuya-device(5)
+model arlec_6speed_fan {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:73b4162728239a0088003794268a9f9b3933331f29951c56f0a54a05a473b3f9"
+	product tsgf7ywzeit2d90b {
+		manufacturer Arlec
+		model "45cm black floor fan"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			optional
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fresh" value "fresh" }
+			map { raw "smart" value "smart" }
+			map { raw "strong" value "strong" }
+			map { raw "closed" value "off" }
+			map { raw "ordinary" value "normal" }
+			map { raw null value "off" }
+		}
+		dp 3 string speed {
+			map { raw "1" value 17 }
+			map { raw "2" value 33 }
+			map { raw "3" value 50 }
+			map { raw "4" value 67 }
+			map { raw "5" value 83 }
+			map { raw "6" value 100 }
+		}
+		dp 101 boolean oscillate
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 8 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 8 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation timer
+		dp 6 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+		}
+	}
+}

@@ -1,0 +1,35 @@
+# ipettie_fw54_petfeeder: seatuya-device(5)
+model ipettie_fw54_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3f05068b14554223e2d49f57b9aa107e9f28909a41a95a2e8e7f9e21bad84981"
+	product tejdgn0tuyiq6vmt {
+		manufacturer iPettie
+		model FW54
+	}
+	entity light {
+		icon "mdi:water-outline"
+		dp 111 boolean switch
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			range 1 15
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity sensor {
+		category diagnostic
+		translation status
+		icon "mdi:paw"
+		dp 4 string sensor
+	}
+}

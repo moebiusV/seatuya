@@ -1,0 +1,88 @@
+# electriq_cd12pro_dehumidifier: seatuya-device(5)
+model electriq_cd12pro_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d6f40100ddec7cbd8c9f21796f77ad37ec8168b1a07da2aaad0cd5cde0de9d26"
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "Smart" value "auto" }
+			map { raw "Dehumidify" value "normal" }
+			map { raw "Laundry" value "laundry" }
+			map { raw "Fan" value "purify" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 50 }
+			map { raw "high" value 100 }
+		}
+		dp 102 string oscillate {
+			map { raw "90" value false }
+			map { raw "45" value false }
+			map { raw "45_90" value true }
+		}
+	}
+	entity select {
+		name "Fan position"
+		category config
+		dp 102 string option {
+			map { raw "45" value "Half open" }
+			map { raw "90" value "Fully open" }
+			map { raw "45_90" value "Oscillate" }
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 13 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 10 boolean switch
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 104 boolean switch
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 19 integer sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 16 boolean lock {
+			optional
+		}
+	}
+}

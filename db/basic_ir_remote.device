@@ -1,0 +1,50 @@
+# basic_ir_remote: seatuya-device(5)
+model basic_ir_remote {
+	name "Remote controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2ace02f94c0afd1b3d862a320b73adbd4c158909d6efb73fb044f1b2e67546e1"
+	product mjffeakbzlnfxpzt {
+		manufacturer UanTii
+		model "S06/S18 IR"
+	}
+	product ejv37o6yz9vtxcuo {
+		manufacturer RightSitu
+		model "S18 IR"
+	}
+	product ajdab4oqavd9dkal {
+		manufacturer Avatto
+		model S16
+	}
+	product x0lyfgjuguuh1vof {
+		manufacturer Avatto
+		model S16Pro
+	}
+	product keyfm9744prds4ww
+	product keycmhjv873dhvsn {
+		manufacturer Avatto
+	}
+	product yb5dwbatsnxxddp5 {
+		manufacturer Novadigital
+		model SRW004
+	}
+	product s6zyykmyh6xmfwzq {
+		manufacturer Aziot
+	}
+	product key54vrth5askhsj {
+		manufacturer Aziot
+	}
+	entity remote {
+		dp 201 string send {
+			optional
+		}
+		dp 202 string receive {
+			optional
+			no-persist
+		}
+	}
+	entity infrared {
+		dp 201 string send {
+			optional
+		}
+	}
+}

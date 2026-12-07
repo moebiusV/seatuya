@@ -1,0 +1,62 @@
+# aktobis_wdh870fw_dehumidifier: seatuya-device(5)
+model aktobis_wdh870fw_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5c39b7cff576e2df7738fef520a7be39f3f6d6560b4421a5f742ee2c850e9c93"
+	product "28ts8zanupz0yytl" {
+		manufacturer Aktobis
+		model WDH-870FW
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 30 70
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "dry" value "laundry" }
+			map { raw "continuous" value "continuous" }
+			map { raw "dehumidify" value "normal" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "low" value 33 }
+			map { raw "med" value 67 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 11 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 102 boolean sensor
+	}
+	entity binary_sensor {
+		name Filter
+		class problem
+		category diagnostic
+		dp 103 boolean sensor
+	}
+}

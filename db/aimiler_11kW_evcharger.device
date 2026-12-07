@@ -1,0 +1,202 @@
+# aimiler_11kW_evcharger: seatuya-device(5)
+model aimiler_11kW_evcharger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:48eb529e7b91124fb04b0c2230865da95f14cceec82ef0f7093a49868dc1bc91"
+	product sdjwsgelux2upvuf {
+		manufacturer Aimiler
+		model "EV Charger 11kW"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 3 string sensor {
+			map { raw "charger_free" value "available" }
+			map { raw "charger_insert" value "plugged_in" }
+			map { raw "charger_free_fault" value "fault_unplugged" }
+			map { raw "charger_wait" value "waiting" }
+			map { raw "charger_charging" value "charging" }
+			map { raw "charger_pause" value "paused" }
+			map { raw "charger_end" value "charged" }
+			map { raw "charger_fault" value "fault" }
+		}
+		dp 23 string system_version {
+			optional
+		}
+	}
+	entity number {
+		class current
+		category config
+		mode box
+		icon "mdi:ev-plug-type2"
+		dp 4 integer value {
+			unit A
+			range 8 16
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+		dp 10 bitfield description {
+			map { raw null value "No data" }
+			map { raw 0 value "Ready" }
+			map { raw 1 value "ov2_cr_fault" }
+			map { raw 2 value "ov_vol" }
+			map { raw 4 value "undervoltage_alarm" }
+			map { raw 8 value "contactor_adhesion" }
+			map { raw 16 value "contactor_fault" }
+			map { raw 32 value "earth_fault" }
+			map { raw 64 value "meter_hardware_alarm" }
+			map { raw 128 value "scram_fault" }
+			map { raw 256 value "cp_fault" }
+			map { raw 512 value "meter_commu_fault" }
+			map { raw 1024 value "card_reader_fault" }
+			map { raw 2048 value "cir_short_fault" }
+			map { raw 4096 value "adhesion_fault" }
+			map { raw 8192 value "self_test_alarm" }
+			map { raw 16384 value "leakagecurr_alarm" }
+		}
+		dp 120 string error_data {
+			optional
+		}
+	}
+	entity sensor {
+		name Connection
+		class enum
+		category diagnostic
+		translation status
+		icon "mdi:ev-plug-type2"
+		dp 13 string sensor {
+			map { raw "controlpi_12v" value "standby" }
+			map { raw "controlpi_12v_pwm" value "Communication initialising" }
+			map { raw "controlpi_9v" value "Vehicle detected" }
+			map { raw "controlpi_9v_pwm" value "Vehicle connected" }
+			map { raw "controlpi_6v" value "Ready to charge" }
+			map { raw "controlpi_6v_pwm" value "charging" }
+			map { raw "controlpi_error" value "fault" }
+		}
+	}
+	entity select {
+		category config
+		translation charging_mode
+		dp 14 string option {
+			map { raw "charge_now" value "immediate" }
+			map { raw "charge_pct" value "charge_to_percent" }
+			map { raw "charge_energy" value "fixed_charge" }
+			map { raw "charge_schedule" value "scheduled_charge" }
+			map { raw "charge_delay" value "delayed_charge" }
+		}
+	}
+	entity switch {
+		icon "mdi:ev-station"
+		dp 18 boolean switch
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		name "Delay power on"
+		category config
+		icon "mdi:clock-start"
+		dp 28 integer value {
+			unit h
+			optional
+			range 0 12
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Charging duration"
+		class duration
+		category diagnostic
+		dp 104 integer sensor {
+			unit min
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Charge capacity"
+		class energy_storage
+		category diagnostic
+		dp 106 integer sensor {
+			unit kWh
+			class measurement
+			optional
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Quick start"
+		category config
+		icon "mdi:flash"
+		dp 105 boolean switch {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity select {
+		name "Ground fault threshold"
+		category config
+		icon "mdi:earth"
+		dp 113 string option {
+			optional
+			map { raw "0" value "Low" }
+			map { raw "1" value "Medium" }
+			map { raw "2" value "High" }
+		}
+	}
+	entity sensor {
+		name "CP voltage"
+		class voltage
+		category diagnostic
+		dp 121 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 9 integer sensor {
+			unit kW
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+}

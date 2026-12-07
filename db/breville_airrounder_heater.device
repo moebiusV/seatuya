@@ -1,0 +1,97 @@
+# breville_airrounder_heater: seatuya-device(5)
+model breville_airrounder_heater {
+	name "Purifier heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:45e4cf2e336372a879d761fd642a7da73e53f87d00ba1e342184ee484d13f7a6"
+	product "56ssixusjwkhp6yg" {
+		manufacturer Breville
+		model "AirRounder LPH408"
+	}
+	entity climate {
+		translation heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "heat_low" value "fan_only" }
+				condition { raw "heat_high" value "heat" }
+				condition { raw "heat_0" value "heat" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 35
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "heat_low" value "fan_only" }
+			map { raw "heat_high" constraint fan_mode
+				condition { raw "SleepWind" value "low" }
+			}
+			map { raw "heat_0" constraint fan_mode
+				condition { raw "SleepWind" value "high" }
+			}
+		}
+		dp 5 string fan_mode {
+			map { raw "NatureWind_Low" constraint preset_mode
+				condition { raw "heat_low" value "low" }
+			}
+			map { raw "NatureWind_High" constraint preset_mode
+				condition { raw "heat_low" value "medium" }
+			}
+			map { raw "CoolWind_0" constraint preset_mode
+				condition { raw "heat_low" value "high" }
+			}
+			map { raw "SleepWind" value "auto" hidden }
+		}
+		dp 101 string swing_mode {
+			map { raw "off" value "off" }
+			map { raw "30" value "60" }
+			map { raw "60" value "120" }
+			map { raw "180" value "180" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation filter_life
+		dp 102 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 23 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 23 bitfield fault_code
+	}
+}

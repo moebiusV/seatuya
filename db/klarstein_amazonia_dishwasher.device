@@ -1,0 +1,136 @@
+# klarstein_amazonia_dishwasher: seatuya-device(5)
+model klarstein_amazonia_dishwasher {
+	name Dishwasher
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fc93231aca543b1abdeefd2e10033d2566bf89a47c1f00034f8433ca8ce69bae"
+	entity switch {
+		icon "mdi:dishwasher"
+		dp 1 boolean switch
+	}
+	entity button {
+		name Start
+		icon "mdi:play"
+		dp 2 boolean button
+	}
+	entity button {
+		name Stop
+		icon "mdi:stop"
+		dp 2 boolean button {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 6 integer minute {
+			range 0 1440
+		}
+	}
+	entity select {
+		category config
+		translation washing_mode
+		dp 7 string option {
+			map { raw "eco" value "eco" }
+			map { raw "90min" value "90_minute" }
+			map { raw "glass" value "glass" }
+			map { raw "rapid" value "rapid" }
+			map { raw "intensive" value "intensive" }
+			map { raw "universal" value "standard" }
+			map { raw "babycare" value "baby_care" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 8 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 16 string sensor {
+			map { raw "unwash" value "unwashed" }
+			map { raw "pre_wash" value "pre_washing" }
+			map { raw "wash" value "washing" }
+			map { raw "rinse" value "rinsing" }
+			map { raw "drying" value "drying" }
+			map { raw "end" value "done" }
+			map { raw "standby" value "standby" }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 17 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation timer
+		dp 102 boolean switch
+	}
+	entity binary_sensor {
+		class door
+		category diagnostic
+		dp 103 boolean sensor {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		name "Rinse aid level"
+		class problem
+		category diagnostic
+		dp 104 boolean sensor
+	}
+	entity binary_sensor {
+		name "Salt level"
+		class problem
+		category diagnostic
+		dp 105 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 106 boolean sensor {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity switch {
+		name Pause
+		category config
+		icon "mdi:play-pause"
+		dp 107 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity select {
+		category config
+		translation water_hardness
+		dp 111 string option {
+			map { raw "1" value "1" }
+			map { raw "2" value "2" }
+			map { raw "3" value "3" }
+			map { raw "4" value "4" }
+			map { raw "5" value "5" }
+			map { raw "6" value "6" }
+		}
+	}
+}

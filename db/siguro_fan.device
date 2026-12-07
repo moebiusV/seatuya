@@ -1,0 +1,61 @@
+# siguro_fan: seatuya-device(5)
+model siguro_fan {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c8e3bb4a0b51c3409b49e6af2350891d57f0696206c4209efbfb33e5d8ad02aa"
+	product ocajaux7xez7bpft {
+		manufacturer Siguro
+		model SGR-FN-U32xx
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 1 boolean switch
+		dp 2 integer speed {
+			range 1 12
+		}
+		dp 3 string preset_mode {
+			map { raw "ordinary" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 5 boolean oscillate
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 8 boolean switch
+	}
+	entity light {
+		translation display
+		dp 12 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 14 integer value {
+			unit min
+			range 0 721
+		}
+	}
+	entity number {
+		name "On timer"
+		class duration
+		category config
+		icon "mdi:timer-play"
+		dp 102 integer value {
+			unit min
+			range 0 721
+		}
+	}
+	entity number {
+		name "Off timer"
+		class duration
+		category config
+		icon "mdi:timer-off"
+		dp 103 integer value {
+			unit min
+			range 0 721
+		}
+	}
+}

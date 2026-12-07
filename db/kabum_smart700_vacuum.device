@@ -1,0 +1,186 @@
+# kabum_smart700_vacuum: seatuya-device(5)
+model kabum_smart700_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:045d7633a02e387b2707a140567221fb9eb1cc97a230245ff5adca4b08d62cb0"
+	product pu5cpxucdrdrr21a {
+		manufacturer "KaBuM! Smart"
+		model "700"
+	}
+	entity vacuum {
+		dp 2 boolean activate
+		dp 3 string command {
+			map { raw "smart" value "smart" }
+			map { raw "zone" value "zone" }
+			map { raw "pose" value "go_to_position" }
+			map { raw "part" value "clean_spot" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "wallfollow" value "wall_follow" }
+			map { raw "selectroom" value "select_room" }
+		}
+		dp 4 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart_clean" value "cleaning" }
+			map { raw "zone_clean" value "cleaning" }
+			map { raw "part_clean" value "cleaning" }
+			map { raw "paused" value "pause" }
+			map { raw "goto_pos" value "going_to_location" }
+			map { raw "pos_arrived" value "on_location" }
+			map { raw "pos_unarrive" value "cannot_find_location" }
+			map { raw "to_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "sleep" value "sleep" }
+			map { raw "fault" value "error" }
+			map { raw "wall_follow" value "wall_follow" }
+			map { raw "direction_control" value "direction_control" }
+			map { raw "selectroom" value "select_room" }
+		}
+		dp 13 boolean locate {
+			optional
+		}
+		dp 14 string fan_speed {
+			map { raw "strong" value "High" }
+			map { raw "normal" value "Medium" }
+			map { raw "quiet" value "Low" }
+		}
+		dp 101 boolean pause
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Cleaned area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit m2
+		}
+	}
+	entity sensor {
+		name "Cleaning time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 17 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+		dp 18 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 2 value "left_wheel_hang" }
+			map { raw 4 value "main_brush_stuck" }
+			map { raw 8 value "right_wheel_hang" }
+			map { raw 16 value "left_wheel_stuck" }
+			map { raw 32 value "right_wheel_stuck" }
+			map { raw 64 value "cliff" }
+			map { raw 128 value "side_brush_stuck" }
+			map { raw 512 value "collision" }
+			map { raw 1024 value "dust_box_stuck" }
+			map { raw 4096 value "ground_check_failure" }
+			map { raw 32768 value "vacuum_motor_stuck" }
+			map { raw 65536 value "high_current" }
+			map { raw 131072 value "charge_port_closed" }
+		}
+	}
+	entity select {
+		category config
+		translation mopping
+		dp 102 string option {
+			map { raw "0" value "off" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+	}
+	entity button {
+		name "Reset map"
+		category config
+		dp 103 boolean button {
+			optional
+		}
+		dp 104 string map_request {
+			optional
+		}
+		dp 105 string complex_command {
+			optional
+		}
+		dp 106 string path_data {
+			optional
+		}
+		dp 108 string smart_rooms {
+			optional
+		}
+		dp 109 bitfield rooms_msg {
+			optional
+			map { raw null value "None" }
+			map { raw 0 value "None" }
+			map { raw 1 value "split" }
+			map { raw 2 value "merger" }
+			map { raw 4 value "map" }
+			map { raw 8 value "robot_cleaning" }
+			map { raw 16 value "active_split" }
+			map { raw 32 value "not_by_human" }
+			map { raw 64 value "save_fail" }
+			map { raw 128 value "split_success" }
+			map { raw 256 value "merger_success" }
+			map { raw 512 value "choice_no_found" }
+			map { raw 1024 value "count_error" }
+			map { raw 2048 value "choice_set_ok" }
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		dp 107 boolean switch
+	}
+	entity switch {
+		name "Break clean"
+		category config
+		icon "mdi:motion-pause"
+		dp 110 boolean switch
+	}
+	entity select {
+		category config
+		translation language
+		dp 111 string option {
+			optional
+			map { raw "cn" value "chinese" }
+			map { raw "en" value "english" }
+		}
+	}
+	entity number {
+		category config
+		translation volume
+		dp 112 integer value {
+			unit "%"
+			optional
+			range 0 100
+		}
+	}
+	entity switch {
+		name Y-mopping
+		category config
+		dp 113 boolean switch
+	}
+}

@@ -1,0 +1,129 @@
+# zx_g30_alarm: seatuya-device(5)
+model zx_g30_alarm {
+	name "Alarm system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:aca00a45ae14f4aa0aa685623c459ff2cd6cad0668360b7f59c7d8e74e08238b"
+	product mw27s3tus4bb7nz3 {
+		model ZX-G30
+	}
+	product k4sgazda1kfo2fcr {
+		manufacturer Tugard
+		model G30
+	}
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "sos" value "triggered" }
+		}
+		dp 22 integer call_looptimes
+		dp 23 string telnet_state
+		dp 24 string zone_attribute
+		dp 35 boolean sub_add {
+			optional
+		}
+		dp 36 string sub_class
+		dp 37 string sub_type
+		dp 39 string sub_state
+		dp 40 string master_language
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		icon "mdi:alarm-bell"
+		dp 32 string sensor {
+			map { raw "normal" value false }
+			map { raw "alarm" value true }
+		}
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 2 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity siren {
+		name Alarm
+		dp 3 integer duration {
+			unit min
+			range 1 60
+		}
+		dp 4 boolean tone {
+			map { raw false value "off" }
+			map { raw true value "on" default }
+		}
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 9 boolean sensor
+	}
+	entity switch {
+		name "Voice prompt"
+		category config
+		icon "mdi:account-voice"
+		dp 10 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 15 boolean sensor
+	}
+	entity sensor {
+		class battery
+		dp 16 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 17 boolean sensor
+	}
+	entity switch {
+		name "Alarm call"
+		category config
+		icon "mdi:phone-alert"
+		dp 20 boolean switch
+	}
+	entity switch {
+		name "Alarm SMS"
+		category config
+		icon "mdi:message-alert"
+		dp 21 boolean switch
+	}
+	entity switch {
+		name "Alarm notification"
+		category config
+		icon "mdi:bell"
+		dp 27 boolean switch
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 28 integer value {
+			unit s
+		}
+	}
+	entity switch {
+		name "Tick down"
+		category config
+		icon "mdi:metronome"
+		dp 29 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 34 boolean button
+	}
+}

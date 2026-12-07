@@ -1,0 +1,146 @@
+# etowel_mini04_thermostat: seatuya-device(5)
+model etowel_mini04_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:924a75edc6e8cb7e97e736998f5aa0598df8f26ae8eb63c9e418a83820a7d3ac"
+	product qnkkma3qcqzmchx4 {
+		manufacturer eTowel
+		model "Mini04 Plus"
+	}
+	entity climate {
+		translation-only thermostat
+		dp 4 string hvac_mode {
+			map { raw "Standby" value "off" }
+			map { raw "None" value "off" hidden }
+			map { raw "Manual" value "heat" }
+			map { raw "Program" value "auto" }
+			map { raw "RBT" value "auto" hidden }
+			map { raw "Comfort" value "heat" hidden }
+			map { raw "Setback" value "heat" hidden }
+			map { raw "LST" value "heat" hidden }
+		}
+		dp 4 string preset_mode {
+			map { raw "None" value "off" hidden }
+			map { raw "Standby" value "away" }
+			map { raw "Manual" value "Towel" }
+			map { raw "Comfort" value "Room" }
+			map { raw "Setback" value "Eco room" }
+			map { raw "LST" value "Eco towel" }
+			map { raw "Program" value "Program" }
+			map { raw "RBT" value "Timer towel" }
+		}
+		dp 101 integer temperature {
+			unit C
+			optional
+			range 7 70
+			map { constraint hvac_mode
+				condition { raw "Comfort" redirect comfort_temperature range 7 28 }
+				condition { raw ["Manual" "RBT"] step 5 range 45 70 }
+				condition { raw ["Standby" "LST" "Setback" "Program"] invalid }
+			}
+		}
+		dp 102 integer comfort_temperature {
+			range 7 28
+		}
+		dp 103 integer current_temperature
+		dp 106 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "idle" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 104 integer value {
+			unit h
+			range 1 9
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 105 integer sensor {
+			unit min
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 23 base64 value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class window
+		hidden unavailable
+		dp 107 boolean sensor {
+			optional
+			map { raw null constraint description
+				condition { raw "open" value true }
+				condition { raw "closed" value false }
+			}
+		}
+		dp 108 string description {
+			optional
+		}
+		dp 107 boolean available {
+			optional
+			map { raw null value true constraint description
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Window 2"
+		class window
+		hidden unavailable
+		dp 109 boolean sensor {
+			optional
+			map { raw null constraint description
+				condition { raw "open" value true }
+				condition { raw "closed" value false }
+			}
+		}
+		dp 110 string description {
+			optional
+		}
+		dp 109 boolean available {
+			optional
+			map { raw null value true constraint description
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		name "Window 3"
+		class window
+		hidden unavailable
+		dp 111 boolean sensor {
+			optional
+			map { raw null constraint description
+				condition { raw "open" value true }
+				condition { raw "closed" value false }
+			}
+		}
+		dp 112 string description {
+			optional
+		}
+		dp 111 boolean available {
+			optional
+			map { raw null value true constraint description
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+	}
+}

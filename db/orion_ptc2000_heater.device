@@ -1,0 +1,49 @@
+# orion_ptc2000_heater: seatuya-device(5)
+model orion_ptc2000_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d228549cec41a29ee3ea7fc10a3612cfbcb8ff80a980769526f29a8adfc9a8b7"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw true value "heat" }
+			map { raw false value "off" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 18 45
+		}
+		dp 3 integer current_temperature
+		dp 5 string preset_mode {
+			map { raw "1" value "eco" }
+			map { raw "2" value "boost" }
+			map { raw "auto" value "comfort" }
+			map { raw "off" value "none" }
+		}
+		dp 101 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity switch {
+		name "Window detection"
+		category config
+		icon "mdi:window-open-variant"
+		dp 101 boolean switch
+	}
+}

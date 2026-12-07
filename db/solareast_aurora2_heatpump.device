@@ -1,0 +1,324 @@
+# solareast_aurora2_heatpump: seatuya-device(5)
+model solareast_aurora2_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3268825638b258f4499c713a5e123c81844cdcb3f44ca217e89f33fc8d5b98b0"
+	product g9m7honkxjweukvt {
+		manufacturer "SolarEast/Adlår Castra"
+		model "Aurora II"
+	}
+	entity water_heater {
+		translation water_air
+		dp 1 boolean switch {
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 38 integer current_temperature
+		dp 101 integer temperature {
+			unit C
+			range 10 75
+		}
+	}
+	entity select {
+		category config
+		translation heat_pump_mode
+		dp 2 string option {
+			map { raw "cold" value "cool" }
+			map { raw "heating" value "heat" }
+			map { raw "floor_heating" value "floor_heat" }
+			map { raw "hot_water" value "hotwater" }
+			map { raw "cold_and_hot_water" value "hotwater_cool" }
+			map { raw "heating_and_hot_water" value "hotwater_heat" }
+			map { raw "floor_heating_and_hot_water" value "hotwater_floor_heat" }
+		}
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" available wth_off }
+			map { raw true constraint work_mode
+				condition { raw "cold" value "cool" available wth_off }
+				condition { raw "heating" value "heat" available wth_off }
+				condition { raw "floor_heating" value "heat_cool" available wth_off }
+				condition { raw "hot_water" value "off" available wth_on }
+				condition { raw "cold_and_hot_water" value "cool" available wth_on }
+				condition { raw "heating_and_hot_water" value "heat" available wth_on }
+				condition { raw "floor_heating_and_hot_water" value "heat_cool" available wth_on }
+			}
+		}
+		dp 2 string work_mode {
+			hidden
+		}
+		dp 2 string wth_off {
+			map { raw "hot_water" value false }
+			map { raw "cold_and_hot_water" value false }
+			map { raw "heating_and_hot_water" value false }
+			map { raw "floor_heating_and_hot_water" value false }
+			map { value true }
+		}
+		dp 2 string wth_on {
+			map { raw "hot_water" value true }
+			map { raw "cold_and_hot_water" value true }
+			map { raw "heating_and_hot_water" value true }
+			map { raw "floor_heating_and_hot_water" value true }
+			map { value false }
+		}
+		dp 4 integer temperature {
+			unit C
+			range 5 75
+		}
+		dp 5 string preset_mode {
+			map { raw "ECO" value "eco" }
+			map { raw "Normal" value "normal" }
+			map { raw "Boost" value "boost" }
+		}
+		dp 21 integer current_temperature
+		dp 27 boolean hvac_action {
+			map { raw false value "idle" }
+			map { raw true value "heating" constraint work_mode
+				condition { raw ["cold" "cold_and_hot_water"] value "cooling" }
+				condition { raw "hotwater" value "off" }
+			}
+		}
+	}
+	entity select {
+		name "Hot water curve"
+		category config
+		hidden
+		dp 11 string option {
+			map { raw "OFF" value "OFF" }
+			map { raw "H1" value "H1" }
+			map { raw "H2" value "H2" }
+			map { raw "H3" value "H3" }
+			map { raw "H4" value "H4" }
+		}
+	}
+	entity select {
+		name "Heat curve"
+		category config
+		dp 13 string option {
+			map { raw "OFF" value "OFF" }
+			map { raw "H1" value "H1" }
+			map { raw "H2" value "H2" }
+			map { raw "H3" value "H3" }
+			map { raw "H4" value "H4" }
+			map { raw "H5" value "H5" }
+			map { raw "H6" value "H6" }
+			map { raw "H7" value "H7" }
+			map { raw "H8" value "H8" }
+			map { raw "L1" value "L1" }
+			map { raw "L2" value "L2" }
+			map { raw "L3" value "L3" }
+			map { raw "L4" value "L4" }
+			map { raw "L5" value "L5" }
+			map { raw "L6" value "L6" }
+			map { raw "L7" value "L7" }
+			map { raw "L8" value "L8" }
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		hidden
+		dp 20 integer sensor {
+			unit Hz
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		deprecated climate.current_temperature
+		dp 21 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 22 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name Backflow
+		class problem
+		category diagnostic
+		dp 31 boolean sensor
+	}
+	entity binary_sensor {
+		translation defrost
+		dp 33 boolean sensor
+	}
+	entity sensor {
+		name "High pressure temperature"
+		class temperature
+		category diagnostic
+		dp 35 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Low pressure temp"
+		class temperature
+		category diagnostic
+		dp 36 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Indoor coil temperature"
+		class temperature
+		category diagnostic
+		dp 37 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class volume_flow_rate
+		dp 39 integer sensor {
+			unit "L/min"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan motor frequency"
+		class frequency
+		category diagnostic
+		hidden
+		dp 40 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 41 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class current
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 104 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class energy
+		dp 105 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 18 integer today {
+			unit kWh
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		name "Economizer inlet temp"
+		class temperature
+		category diagnostic
+		dp 107 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Economy inlet temp"
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		translation current_x
+		placeholder x "B"
+		hidden
+		dp 109 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "B"
+		hidden
+		dp 111 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "C"
+		hidden
+		dp 112 integer sensor {
+			unit V
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+}

@@ -1,0 +1,99 @@
+# nedis_pet_feeder: seatuya-device(5)
+model nedis_pet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0b05f8faa8fa36caf1a310f536ccabdff46c46df6461030376ce7d2011d7a134"
+	product yxhdmalt36kbawev {
+		manufacturer Nedis
+	}
+	entity switch {
+		name Feeding
+		icon "mdi:food-drumstick"
+		dp 103 boolean switch
+	}
+	entity number {
+		name "Timer feed"
+		category config
+		icon "mdi:clock-outline"
+		dp 101 integer value {
+			unit portions
+			range 0 12
+		}
+	}
+	entity number {
+		name "Express feed"
+		category config
+		icon "mdi:clock-fast"
+		dp 104 integer value {
+			unit portions
+			optional
+			range 0 12
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 105 integer value {
+			unit portions
+			range 0 12
+		}
+	}
+	entity number {
+		class weight
+		category config
+		icon "mdi:scale"
+		dp 110 integer value {
+			unit g
+			optional
+			range 1 255
+		}
+	}
+	entity switch {
+		name "Voice switch"
+		category config
+		icon "mdi:account-voice"
+		dp 111 boolean switch
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 102 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 102 bitfield fault_code
+	}
+	entity sensor {
+		name "Manual feed"
+		category diagnostic
+		icon "mdi:paw-outline"
+		dp 106 integer sensor {
+			unit portions
+			optional
+		}
+	}
+	entity sensor {
+		name "Express result"
+		category diagnostic
+		icon "mdi:clock-fast"
+		dp 107 integer sensor {
+			unit portions
+			optional
+		}
+	}
+	entity sensor {
+		name "Timer result"
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 108 integer sensor {
+			unit portions
+		}
+	}
+	entity sensor {
+		name "History data"
+		category diagnostic
+		icon "mdi:history"
+		dp 109 integer sensor {
+			optional
+		}
+	}
+}

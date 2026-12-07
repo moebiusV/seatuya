@@ -1,0 +1,38 @@
+# blitzhome_bhcdw1_dishwasher: seatuya-device(5)
+model blitzhome_bhcdw1_dishwasher {
+	name Dishwasher
+	origin tuya-local "2026.11.2"
+	checksum "sha256:85ca5df2d5bebc3b80da5ebdaf794b55bdd2b59259ac28009bca425a5d53b95d"
+	product fcsbxgao03zmzqiu {
+		manufacturer BlitzHome
+		model BH-CDW1
+	}
+	entity switch {
+		icon "mdi:dishwasher"
+		dp 1 boolean switch
+	}
+	entity button {
+		name Start
+		icon "mdi:play"
+		dp 2 boolean button
+	}
+	entity button {
+		name Pause
+		icon "mdi:pause"
+		dp 2 boolean button {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity select {
+		category config
+		translation washing_mode
+		dp 6 string option {
+			map { raw "biaozhun" value "standard" }
+			map { raw "chaokuai" value "rapid" }
+			map { raw "jieneng" value "eco" }
+			map { raw "qiangli" value "intensive" }
+			map { raw "guoxian" value "fruit" }
+		}
+	}
+}

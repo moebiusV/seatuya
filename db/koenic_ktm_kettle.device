@@ -1,0 +1,83 @@
+# koenic_ktm_kettle: seatuya-device(5)
+model koenic_ktm_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0c12549141c0ea63579c00ec234a21d5316755534b7ea1763f8db593f00cc9cc"
+	product d9wi3si7ytqma30a {
+		manufacturer Koenic
+		model "KTM 221723 M"
+	}
+	product h6MjwrnldNTu4kX3 {
+		manufacturer ProfiCook
+		model "PC-WKS 1167 G"
+	}
+	entity water_heater {
+		translation kettle
+		dp 101 string operation_mode {
+			map { raw "4" value "electric" }
+			map { raw "6" value "off" }
+			map { value "electric" hidden }
+		}
+		dp 102 integer temperature {
+			unit C
+			range 30 95
+		}
+		dp 105 integer current_temperature
+	}
+	entity select {
+		translation kettle_mode
+		dp 101 string option {
+			map { raw "0" value "infant_formula" }
+			map { raw "1" value "honey_water" }
+			map { raw "2" value "green_tea" }
+			map { raw "3" value "dechlorinate" }
+			map { raw "4" value "boil" }
+			map { raw "5" value "keep_warm" }
+			map { raw "6" value "off" }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 106 string sensor {
+			map { raw "0" value "fault_unplugged" }
+			map { raw "1" value "missing" }
+			map { raw "2" value "idle" }
+			map { raw "3" value "heating" }
+			map { raw "4" value "cooling" }
+			map { raw "5" value "keeping_warm" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 104 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 104 bitfield fault_code
+		dp 104 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "boiled_dry" }
+			map { raw 2 value "fault" }
+			map { raw 4 value "water_low" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 107 integer sensor {
+			unit min
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 108 integer value {
+			unit min
+			range 0 240
+		}
+	}
+}

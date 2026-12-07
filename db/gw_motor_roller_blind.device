@@ -1,0 +1,26 @@
+# gw_motor_roller_blind: seatuya-device(5)
+model gw_motor_roller_blind {
+	name "Roller blind"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d4b5acf6ef97849ee04470b8e3bb782c73ead24ea74a4b771b171e7f124675aa"
+	product slrxhmozdm3qq9cl {
+		manufacturer "GW Motor"
+	}
+	entity cover {
+		class blind
+		dp 1 string control {
+			map { raw "0" value "open" }
+			map { raw "1" value "close" }
+			map { raw "2" value "stop" }
+		}
+		dp 101 integer current_position {
+			unit "%"
+			optional
+			range 0 100
+		}
+		dp 101 integer position {
+			unit "%"
+			range 0 100
+		}
+	}
+}

@@ -1,0 +1,71 @@
+# krisbow_sync_dehumidifier: seatuya-device(5)
+model krisbow_sync_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a03460ea665b834ccaa2d657b8859e9b1f8b2163b1d9b080f6faff04e0841ab4"
+	product ymfznwejbhviuhjk {
+		manufacturer Krisbow
+		model "Sync Dehumidifier 36W"
+	}
+	entity humidifier {
+		class dehumidifier
+		dp 1 boolean switch
+		dp 3 string humidity {
+			map { raw "30" value 30 }
+			map { raw "40" value 40 }
+			map { raw "50" value 50 }
+		}
+		dp 6 integer current_humidity
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity switch {
+		translation sleep
+		dp 14 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 29 boolean switch
+		dp 31 string named_color {
+			map { raw "light_red" value "red" }
+			map { raw "light_green" value "lime" }
+			map { raw "light_blue" value "blue" }
+			map { raw "light_pink" value "magenta" }
+			map { raw "light_white" value "white" }
+			map { raw "light_yellow" value "yellow" }
+			map { raw "light_purple" value "purple" }
+			map { raw "light_warm_yellow" value "lemonchiffon" }
+			map { raw "light_orange" value "orange" }
+			map { raw "colorful" value "black" hidden }
+		}
+		dp 31 string effect {
+			map { raw "colorful" value "Colorful" }
+			map { raw "light_white" value "off" }
+			map { value "off" hidden }
+		}
+	}
+	entity switch {
+		name "Water tank reminder"
+		category config
+		dp 25 string switch {
+			map { raw "on" value true }
+			map { raw "off" value false }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+		}
+	}
+}

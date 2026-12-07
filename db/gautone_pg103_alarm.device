@@ -1,0 +1,133 @@
+# gautone_pg103_alarm: seatuya-device(5)
+model gautone_pg103_alarm {
+	name "Alarm security system"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:caee92713d6cfa281a4a797ca6c7ab52feaa12d14ae58ffb4ae16f8ad704e5b3"
+	product z75vinnyhtgxhaxw {
+		manufacturer GauTone
+		model PG-103
+	}
+	product gyitctrjj1kefxp2 {
+		manufacturer PGST
+		model "PG103/PG105/PG106/PG107/PG109"
+	}
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "sos" value "triggered" }
+		}
+		dp 36 string sub_class {
+			optional
+		}
+		dp 101 string power_state
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 2 integer value {
+			unit s
+			range 0 1000
+		}
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 28 integer value {
+			unit s
+			range 0 1000
+		}
+	}
+	entity number {
+		name "Siren duration"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 3 integer value {
+			unit min
+			range 0 1000
+		}
+	}
+	entity switch {
+		name "Alarm sound"
+		category config
+		dp 6 boolean switch
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 13 boolean switch
+	}
+	entity switch {
+		name "Arm beep"
+		category config
+		dp 4 boolean switch
+	}
+	entity switch {
+		name "Mode notification"
+		category config
+		dp 10 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 12 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Alarm notification"
+		category config
+		dp 27 boolean switch
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		category diagnostic
+		dp 32 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 26 string event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 26 utf16b64 message {
+			optional
+		}
+		dp 37 string sub_type {
+			optional
+		}
+		dp 39 string sub_state {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 101 string sensor {
+			optional
+			map { raw "low_battery" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 101 string sensor {
+			map { raw "powerDisconnect" value false }
+			map { value true }
+		}
+	}
+}

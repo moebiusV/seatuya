@@ -1,0 +1,52 @@
+# kogan_kashmfp20ba_heater: seatuya-device(5)
+model kogan_kashmfp20ba_heater {
+	name "Electric fireplace"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c21d3f524331dda7ca3f35cc907c8ee986d86198d4704648b9e1d89bbe918f5f"
+	product eqyne046pnqkysqh {
+		manufacturer Kogan
+		model "SmarterHome™ 2000W flame heater"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string preset_mode {
+			map { raw "low" value "eco" }
+			map { raw "high" value "boost" }
+		}
+		dp 3 integer temperature {
+			unit C
+			range 10 30
+		}
+		dp 4 integer current_temperature
+	}
+	entity light {
+		translation backlight
+		dp 5 string effect {
+			map { raw "white" value "white" }
+			map { raw "blue" value "blue" }
+			map { raw "orange" value "orange" }
+			map { raw "whiteblue" value "whiteblue" }
+			map { raw "whiteorange" value "whiteorange" }
+			map { raw "blueorange" value "blueorange" }
+		}
+	}
+	entity light {
+		translation flame
+		dp 6 string effect {
+			map { raw "orange" value "orange" }
+			map { raw "red" value "red" }
+			map { raw "green" value "green" }
+			map { raw "blue" value "blue" }
+			map { raw "redgreen" value "redgreen" }
+			map { raw "redblue" value "redblue" }
+			map { raw "bluegreen" value "bluegreen" }
+			map { raw "redorange" value "redorange" }
+			map { raw "greenorange" value "greenorange" }
+			map { raw "blueorange" value "blueorange" }
+		}
+	}
+}

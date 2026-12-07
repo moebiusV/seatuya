@@ -1,0 +1,126 @@
+# lefant_m213_vacuum: seatuya-device(5)
+model lefant_m213_vacuum {
+	name "Robot vacuum"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6a7eb5b92502954ec0e34776b01a9f92c0b7c9d0aa98c7a1497e49a360d7f737"
+	product drxonbesvmloh833 {
+		manufacturer Lefant
+		model M213
+	}
+	entity vacuum {
+		dp 1 boolean power
+		dp 2 boolean activate
+		dp 3 string command {
+			map { raw "standby" value "stop" }
+			map { raw "smart" value "smart" }
+			map { raw "chargego" value "return_to_base" }
+			map { raw "random" value "random" }
+			map { raw "wall_follow" value "wall_follow" }
+			map { raw "spiral" value "clean_spot" }
+		}
+		dp 4 string direction_control {
+			optional
+			map { raw "forward" value "forward" }
+			map { raw "backward" value "reverse" }
+			map { raw "turn_left" value "left" }
+			map { raw "turn_right" value "right" }
+			map { raw "stop" value "stop" }
+		}
+		dp 5 string status {
+			map { raw "0" value "paused" }
+			map { raw "1" value "smart" }
+			map { raw "2" value "wall follow" }
+			map { raw "3" value "spiral" }
+			map { raw "4" value "returning" }
+			map { raw "5" value "charging" }
+			map { raw "6" value "random" }
+			map { raw "7" value "standby" }
+		}
+		dp 13 boolean locate {
+			optional
+		}
+		dp 15 string clean_record {
+			optional
+		}
+		dp 18 bitfield error {
+			hidden
+		}
+		dp 19 string map_parameter {
+			optional
+		}
+		dp 101 string fan_speed {
+			map { raw "low" value "Low" }
+			map { raw "nar" value "Medium" }
+			map { raw "high" value "High" }
+		}
+		dp 102 integer chassis_temperature {
+			optional
+		}
+		dp 103 integer heading {
+			optional
+		}
+		dp 104 integer iic_error_count {
+			optional
+		}
+		dp 105 string wheel_status {
+			optional
+		}
+		dp 106 string dock_info {
+			optional
+		}
+		dp 107 string robot_status {
+			optional
+		}
+		dp 108 string robot_info {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 6 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Clean area"
+		class area
+		category diagnostic
+		dp 16 integer sensor {
+			unit m2
+			optional
+		}
+	}
+	entity sensor {
+		name "Clean time"
+		class duration
+		category diagnostic
+		icon "mdi:clock-outline"
+		dp 17 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code
+		dp 18 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "edge_sweep" }
+			map { raw 2 value "middle_sweep" }
+			map { raw 4 value "left_wheel" }
+			map { raw 8 value "right_wheel" }
+			map { raw 32 value "garbage_box" }
+			map { raw 64 value "land_check" }
+			map { raw 128 value "collision" }
+			map { raw 512 value "low_battery" }
+			map { raw 1024 value "stuck" }
+			map { raw 262144 value "switched_off" }
+		}
+	}
+}

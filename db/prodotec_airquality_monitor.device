@@ -1,0 +1,324 @@
+# prodotec_airquality_monitor: seatuya-device(5)
+model prodotec_airquality_monitor {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d587193d4aeb5c9d6067d123a9862deaa5d0639add52fbddf91cc8d475a8f2fc"
+	product "5kjpe3awcy70dmdx" {
+		manufacturer Prodotec
+		model PT02
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 4 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 2 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 3 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 6 integer sensor {
+			unit "mg/m³"
+			class measurement
+			map { scale 100 step 1 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 7 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class pm10
+		dp 8 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 102 boolean switch {
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 103 string brightness {
+			map { raw "closed" value 0 step 127 }
+			map { raw "level_1" value 128 step 127 }
+			map { raw "level_2" value 255 step 127 }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 104 string option {
+			optional
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity number {
+		name "TVOC alarm threshold"
+		class volatile_organic_compounds
+		category config
+		dp 110 integer value {
+			unit "mg/m³"
+			range 100 1999
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "TVOC alarm cancel threshold"
+		class volatile_organic_compounds
+		category config
+		dp 111 integer value {
+			unit "mg/m³"
+			range 100 1999
+			map { scale 100 step 10 }
+		}
+	}
+	entity number {
+		name "CO2 alarm threshold"
+		class carbon_dioxide
+		category config
+		dp 112 integer value {
+			unit ppm
+			range 700 5000
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "CO2 alarm cancel threshold"
+		class carbon_dioxide
+		category config
+		dp 113 integer value {
+			unit ppm
+			range 700 5000
+			map { step 50 }
+		}
+	}
+	entity number {
+		name "PM2.5 alarm threshold"
+		class pm25
+		category config
+		dp 114 integer value {
+			unit ugm3
+			range 10 200
+			map { step 5 }
+		}
+	}
+	entity number {
+		name "PM2.5 alarm cancel threshold"
+		class pm25
+		category config
+		dp 115 integer value {
+			unit ugm3
+			range 10 200
+			map { step 5 }
+		}
+	}
+	entity number {
+		name "Humidity alarm cancel threshold"
+		class humidity
+		category config
+		dp 116 integer value {
+			unit "%"
+			range 150 750
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		name "Humidity alarm threshold"
+		class humidity
+		category config
+		dp 117 integer value {
+			unit "%"
+			range 150 750
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		name "PM1.0 alarm threshold"
+		class pm10
+		category config
+		dp 118 integer value {
+			unit ugm3
+			range 10 200
+			map { step 5 }
+		}
+	}
+	entity number {
+		name "PM1.0 alarm cancel threshold"
+		class pm10
+		category config
+		dp 119 integer value {
+			unit ugm3
+			range 10 200
+			map { step 5 }
+		}
+	}
+	entity number {
+		name "Temperature alarm threshold"
+		class temperature
+		category config
+		dp 120 integer value {
+			unit C
+			range 10 500
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Temperature alarm cancel threshold"
+		class temperature
+		category config
+		dp 121 integer value {
+			unit C
+			range 10 500
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Alarm time"
+		class duration
+		category config
+		translation timer
+		icon "mdi:timer"
+		dp 30 integer value {
+			unit s
+			range 0 60
+		}
+	}
+	entity number {
+		name "Contol delay"
+		class duration
+		category config
+		translation timer
+		icon "mdi:timer"
+		dp 128 integer value {
+			unit s
+			range 0 1200
+		}
+	}
+	entity number {
+		name "Contol stop delay"
+		class duration
+		category config
+		translation timer
+		icon "mdi:timer"
+		dp 129 integer value {
+			unit s
+			range 0 1200
+		}
+	}
+	entity binary_sensor {
+		name "Temperature control"
+		category diagnostic
+		icon "mdi:fan-chevron-down"
+		dp 105 boolean sensor
+	}
+	entity binary_sensor {
+		name "CO2 control"
+		category diagnostic
+		icon "mdi:fan-chevron-down"
+		dp 106 boolean sensor
+	}
+	entity binary_sensor {
+		name "TVOC control"
+		category diagnostic
+		icon "mdi:fan-chevron-down"
+		dp 107 boolean sensor
+	}
+	entity binary_sensor {
+		name "PM2.5 control"
+		category diagnostic
+		icon "mdi:fan-chevron-down"
+		dp 108 boolean sensor
+	}
+	entity binary_sensor {
+		name "Humidity control"
+		category diagnostic
+		icon "mdi:water-percent"
+		dp 109 boolean sensor
+	}
+	entity sensor {
+		name "TVOC state"
+		class enum
+		category diagnostic
+		icon "mdi:blur"
+		dp 122 string sensor {
+			map { raw "normal" value "Normal" }
+			map { raw "alarm" value "High" }
+		}
+	}
+	entity sensor {
+		name "CO2 state"
+		class enum
+		category diagnostic
+		icon "mdi:molecule-co2"
+		dp 123 string sensor {
+			map { raw "normal" value "Normal" }
+			map { raw "alarm" value "High" }
+		}
+	}
+	entity sensor {
+		name "PM2.5 state"
+		class enum
+		category diagnostic
+		icon "mdi:blur"
+		dp 124 string sensor {
+			map { raw "normal" value "Normal" }
+			map { raw "alarm" value "High" }
+		}
+	}
+	entity sensor {
+		name "PM1.0 state"
+		class enum
+		category diagnostic
+		icon "mdi:blur"
+		dp 125 string sensor {
+			map { raw "normal" value "Normal" }
+			map { raw "alarm" value "High" }
+		}
+	}
+	entity sensor {
+		name "Temperature state"
+		class enum
+		category diagnostic
+		icon "mdi:thermometer"
+		dp 126 string sensor {
+			map { raw "normal" value "Normal" }
+			map { raw "alarm" value "High" }
+		}
+	}
+	entity sensor {
+		name "Humidity state"
+		class enum
+		category diagnostic
+		icon "mdi:water-percent"
+		dp 127 string sensor {
+			map { raw "normal" value "Normal" }
+			map { raw "alarm" value "High" }
+		}
+	}
+}

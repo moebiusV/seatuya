@@ -1,0 +1,52 @@
+# poolex_qline_heatpump: seatuya-device(5)
+model poolex_qline_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0277ec025ffb5f59b8f2056c038a43e678f7f08612b480cf1307afeb4ab20590"
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint heating_mode
+				condition { raw "cold" value "cool" }
+				condition { raw "heating" value "heat" }
+				condition { raw "mute" value "heat_cool" }
+			}
+		}
+		dp 2 string heating_mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			unit C
+			range 8 40
+		}
+		dp 16 integer current_temperature
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 15 bitfield sensor {
+			map { raw 1 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 15 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { raw 2 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+}

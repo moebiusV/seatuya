@@ -1,0 +1,67 @@
+# dual_power_monitor_smartplug: seatuya-device(5)
+model dual_power_monitor_smartplug {
+	name "Dual power monitoring smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e3d5d36e24ce1f3d4f19b9244f625e3a6abcab7db5a008d2a0ca699a05e9c881"
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+		dp 6 integer add_ele {
+			optional
+		}
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 7 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 8 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 9 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 10 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 11 integer second {
+			range 0 86400
+		}
+	}
+}

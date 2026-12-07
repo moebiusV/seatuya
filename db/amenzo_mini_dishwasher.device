@@ -1,0 +1,67 @@
+# amenzo_mini_dishwasher: seatuya-device(5)
+model amenzo_mini_dishwasher {
+	name Dishwasher
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f7d2950d70ca120ebde313f2735e1d836c9c614ae5a2c18ea3ac512ce976c5d1"
+	product tmmk3646acwxrsg3 {
+		manufacturer Amenzo
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity button {
+		name Start
+		category config
+		dp 2 boolean button
+	}
+	entity button {
+		name Stop
+		category config
+		dp 3 boolean button
+	}
+	entity select {
+		category config
+		translation washing_mode
+		dp 6 string option {
+			optional
+			map { raw "Cold" value "fruit" }
+			map { raw "Intensive" value "intensive" }
+			map { raw "Quick" value "rapid" }
+			map { raw "Eco" value "eco" }
+			map { raw "Normal" value "standard" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 7 string sensor {
+			optional
+			map { raw "standby" value "standby" }
+			map { raw "cleaning" value "washing" }
+			map { raw "done" value "done" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 9 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 18 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 18 bitfield fault_code {
+			optional
+		}
+	}
+}

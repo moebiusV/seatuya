@@ -1,0 +1,95 @@
+# ihome_autovac_nova: seatuya-device(5)
+model ihome_autovac_nova {
+	name Vacuum
+	origin tuya-local "2026.11.2"
+	checksum "sha256:efb193632e4227a44b13f41611d8eff9fbcbee32ae3161f0a6f65007eeae3aa4"
+	product gejo2t2mgux3avdq {
+		manufacturer iHome
+		model "AutoVac Nova"
+		model-id iHRV6
+	}
+	entity vacuum {
+		dp 1 boolean power {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 2 boolean command {
+			optional
+			map { raw true value "pause" }
+			map { raw false constraint mode
+				condition { raw "standby" value "stop" }
+				condition { raw "random" value "random" }
+				condition { raw "smart" value "smart" }
+				condition { raw "wall_follow" value "wall_follow" }
+				condition { raw "mop" value "mop" }
+				condition { raw "spiral" value "clean_spot" }
+				condition { raw "left_spiral" value "left_spiral" }
+				condition { raw "right-spiral" value "right_spiral" }
+				condition { raw "bow" value "bow" }
+				condition { raw "left_bow" value "left_bow" }
+				condition { raw "right_bow" value "right_bow" }
+				condition { raw "partial_bow" value "partial_bow" }
+				condition { raw "chargego" value "return_to_base" }
+			}
+			map { raw null hidden constraint mode
+				condition { raw "standby" value "stop" }
+				condition { raw "random" value "random" }
+				condition { raw "smart" value "smart" }
+				condition { raw "wall_follow" value "wall_follow" }
+				condition { raw "mop" value "mop" }
+				condition { raw "spiral" value "clean_spot" }
+				condition { raw "left_spiral" value "left_spiral" }
+				condition { raw "right-spiral" value "right_spiral" }
+				condition { raw "bow" value "bow" }
+				condition { raw "left_bow" value "left_bow" }
+				condition { raw "right_bow" value "right_bow" }
+				condition { raw "partial_bow" value "partial_bow" }
+				condition { raw "chargego" value "return_to_base" }
+			}
+		}
+		dp 3 string mode {
+			optional
+			hidden
+		}
+		dp 5 string status {
+			map { raw "standby" value "standby" }
+			map { raw "smart_clean" value "cleaning" }
+			map { raw "wall_clean" value "cleaning" }
+			map { raw "spot_clean" value "cleaning" }
+			map { raw "mop_clean" value "mopping" }
+			map { raw "goto_charge" value "returning" }
+			map { raw "charging" value "charging" }
+			map { raw "charge_done" value "charged" }
+			map { raw "paused" value "pause" }
+			map { raw "cleaning" value "cleaning" }
+			map { raw "sleep" value "sleep" }
+		}
+		dp 13 boolean locate {
+			optional
+		}
+		dp 14 string fan_speed {
+			optional
+			map { raw "strong" value "High" }
+			map { raw "normal" value "Medium" }
+			map { raw "gentle" value "Low" }
+		}
+		dp 102 base64 info {
+			optional
+		}
+		dp 110 bitfield error {
+			hidden
+		}
+		dp 111 integer event_report {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 110 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 110 bitfield fault_code
+	}
+}

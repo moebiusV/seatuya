@@ -1,0 +1,241 @@
+# pixbee_illumi_ambientlight: seatuya-device(5)
+model pixbee_illumi_ambientlight {
+	name "Ambient light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a6f2ba14690f2bec714d894bff2004bc95f1b7e9c5a8a1bc3b5ab9ff78954b9f"
+	product bzovzknpiaaiakl7 {
+		manufacturer Pixbee
+		model Illumi
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity light {
+		dp 3 boolean switch
+		dp 2 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "customize_scene" value "Custom scene" }
+			map { raw "out_scene" value "Music scene" }
+		}
+		dp 6 integer brightness {
+			range 10 1000
+			map { raw null redirect alt_brightness }
+		}
+		dp 111 integer alt_brightness {
+			range 10 1000
+		}
+		dp 7 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 5 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 4 string option {
+			map { raw "breath" value "flash" }
+			map { raw "light_on" value "on" }
+			map { raw "light_off" value "off" }
+		}
+	}
+	entity media_player {
+		class speaker
+		dp 8 boolean switch
+		dp 9 integer volume {
+			range 1 100
+			map { scale 100 }
+		}
+		dp 18 boolean stop
+		dp 109 string source {
+			map { raw "Bubble" value "Bubble" }
+			map { raw "Ocean" value "Ocean" }
+			map { raw "Stream" value "Stream" }
+			map { raw "Fountain" value "Fountain" }
+			map { raw "Drip" value "Drip" }
+			map { raw "White_Noise" value "White noise" }
+			map { raw "Night" value "Night" }
+			map { raw "Lullaby" value "Lullaby" }
+			map { raw "Peaceful_Mind" value "Peaceful mind" }
+			map { raw "Universe" value "Universe" }
+			map { raw "SCI_FI" value "Sci-Fi" }
+			map { raw "Alpha_Brainwave" value "Alpha brainwave" }
+			map { raw "Zen" value "Zen" }
+			map { raw "Wind" value "Wind" }
+			map { raw "Rain" value "Rain" }
+			map { raw "Thunderstorm" value "Thunderstorm" }
+			map { raw "Campfire" value "Campfire" }
+			map { raw "Rainforest" value "Rainforest" }
+			map { raw "Whale" value "Whale" }
+			map { raw "Cuckoo_Bird" value "Cuckoo bird" }
+			map { raw "Purring_Cat" value "Purring cat" }
+			map { raw "Cricket" value "Cricket" }
+			map { raw "Wolf_Howling" value "Wolf howling" }
+			map { raw "Hairdryer" value "Hairdryer" }
+			map { raw "Heartbeat" value "Heartbeat" }
+		}
+		dp 108 string media_genre
+	}
+	entity select {
+		category config
+		translation scene
+		dp 12 string option {
+			map { raw "Ascend" value "Ascend" }
+			map { raw "Deep_Ocean" value "Deep ocean" }
+			map { raw "Beach" value "Beach" }
+			map { raw "Meditation" value "Meditiation" }
+			map { raw "Rainbow" value "Rainbow" }
+			map { raw "Fireplace" value "Fireplace" }
+			map { raw "Breath" value "Breathe" }
+			map { raw "Joy" value "Joy" }
+		}
+	}
+	entity select {
+		name "Custom scene"
+		category config
+		icon "mdi:palette"
+		dp 13 string option {
+			map { raw "mode_1" value "Custom 1" }
+			map { raw "mode_2" value "Custom 2" }
+			map { raw "mode_3" value "Custom 3" }
+			map { raw "mode_4" value "Custom 4" }
+			map { raw "mode_5" value "Custom 5" }
+			map { raw "mode_6" value "Custom 6" }
+			map { raw "mode_7" value "Custom 7" }
+			map { raw "mode_8" value "Custom 8" }
+		}
+	}
+	entity text {
+		name "Custom scene"
+		category config
+		translation scene
+		hidden
+		dp 14 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Wake up settings"
+		category config
+		hidden
+		icon "mdi:weather-sunset-up"
+		dp 15 base64 value {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation sleep_settings
+		hidden
+		icon "mdi:sleep"
+		dp 16 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		translation snooze
+		dp 17 boolean switch
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 19 string sensor {
+			map { raw "manual" value "manual" }
+			map { raw "wake_up_1" value "Alarm 1" }
+			map { raw "wake_up_2" value "Alarm 2" }
+			map { raw "wake_up_3" value "Alarm 3" }
+			map { raw "wake_up_4" value "Alarm 4" }
+			map { raw "sleep_1" value "Sleep 1" }
+			map { raw "sleep_2" value "Sleep 2" }
+			map { raw "sleep_3" value "Sleep 3" }
+			map { raw "sleep_4" value "Sleep 4" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 20 integer minute {
+			range 0 1439
+		}
+	}
+	entity select {
+		category config
+		translation time_format
+		dp 21 string option {
+			map { raw "24h" value "24_hour" }
+			map { raw "12h" value "12_hour" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 22 integer brightness {
+			range 0 100
+		}
+	}
+	entity button {
+		name "Disconnect Bluetooth"
+		category config
+		dp 101 string button {
+			optional
+			map { raw "DIS_BT" value true }
+		}
+	}
+	entity binary_sensor {
+		name Bluetooth
+		class connectivity
+		category diagnostic
+		dp 102 boolean sensor
+	}
+	entity select {
+		name "Music scene"
+		category config
+		icon "mdi:music"
+		dp 103 string option {
+			map { raw "Night_Club" value "Night club" }
+			map { raw "Pulse" value "Pulsate" }
+		}
+	}
+	entity switch {
+		name Focus
+		category config
+		dp 104 string switch {
+			map { raw "Start" value true }
+			map { raw "Stop" value false }
+		}
+	}
+	entity text {
+		name "Focus settings"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 105 base64 value {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 106 boolean lock
+	}
+	entity text {
+		name "Set time"
+		category config
+		hidden
+		icon "mdi:clock"
+		dp 107 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Scene run"
+		category config
+		dp 110 boolean switch
+	}
+}

@@ -1,0 +1,173 @@
+# beok_tcc31_thermostat: seatuya-device(5)
+model beok_tcc31_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0661317d791046de1524cdc98daf52515739a4da5c90e537ca812a1c1ee7ce74"
+	product zy2codiyo9yfjblh {
+		manufacturer Beok
+		model TCC31
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 950
+			map { scale 10 }
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "home" value "manual" }
+			map { raw "auto" value "program" }
+			map { raw "temporary" value "temp_override" }
+		}
+		dp 5 string hvac_action {
+			map { raw "0" value "idle" }
+			map { raw "1" value "heating" }
+		}
+		dp 15 integer max_temperature
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 9 boolean lock
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 12 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 15 integer value {
+			unit C
+			range 15 95
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 19 integer value {
+			unit C
+			range -99 99
+			map { scale 10 }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 28 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:arrow-collapse-vertical"
+		dp 101 integer value {
+			unit C
+			range 5 100
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Temperature limit"
+		class temperature
+		category config
+		icon "mdi:arrow-collapse-up"
+		dp 102 integer value {
+			unit C
+			range 25 95
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 103 boolean switch
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 104 boolean button {
+			optional
+		}
+	}
+	entity text {
+		name "Night settings"
+		category config
+		hidden
+		icon "mdi:sleep"
+		dp 105 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		dp 106 boolean switch
+	}
+	entity binary_sensor {
+		class window
+		category diagnostic
+		dp 107 boolean sensor {
+			optional
+		}
+		dp 106 boolean available
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 109 boolean switch
+	}
+	entity select {
+		name Sensor
+		category config
+		icon "mdi:thermometer-probe"
+		dp 110 string option {
+			map { raw "1" value "Internal" }
+			map { raw "2" value "External" }
+			map { raw "3" value "Both" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 111 boolean switch
+	}
+	entity text {
+		category config
+		translation sleep_settings
+		hidden
+		dp 112 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name "Wake up"
+		category config
+		dp 113 boolean button {
+			optional
+		}
+	}
+}

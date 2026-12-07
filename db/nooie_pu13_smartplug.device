@@ -1,0 +1,35 @@
+# nooie_pu13_smartplug: seatuya-device(5)
+model nooie_pu13_smartplug {
+	name Smartplug
+	origin tuya-local "2026.11.2"
+	checksum "sha256:263fd02a5933c9c0e999f76cfb036c6bbfd36ebdc08d84a5b27e3e0700596c5e"
+	product eimdzrehi6a6vixn {
+		manufacturer Nooie
+		model PU13
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 39 string option {
+			map { raw "1" value "on" }
+			map { raw "0" value "off" }
+			map { raw "2" value "memory" }
+		}
+	}
+}

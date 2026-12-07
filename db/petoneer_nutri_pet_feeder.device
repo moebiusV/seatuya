@@ -1,0 +1,81 @@
+# petoneer_nutri_pet_feeder: seatuya-device(5)
+model petoneer_nutri_pet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:24068d3475a1b7a3a7816567850bd0b44b09a93aaf99fe10e97bac4d2828017b"
+	product rljmhle02id4m40q {
+		manufacturer Petoneer
+		model Nutri
+		model-id PF004
+	}
+	entity button {
+		name "Quick feed"
+		icon "mdi:food-drumstick"
+		dp 2 boolean button {
+			optional
+		}
+	}
+	entity number {
+		category config
+		translation manual_feed
+		dp 3 integer value {
+			range 1 12
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+		dp 14 bitfield description {
+			map { raw 1 value "OK" }
+			map { raw 2 value "Running out of food" }
+			map { raw 4 value "Feeder blocked" }
+			map { raw 8 value "Out of food" }
+		}
+	}
+	entity sensor {
+		name "Last amount"
+		category diagnostic
+		dp 15 integer sensor {
+			unit portions
+		}
+	}
+	entity number {
+		name "Number of portions to dispense"
+		category config
+		dp 101 integer value {
+			range 1 12
+		}
+	}
+	entity switch {
+		name "Manual feed button"
+		category config
+		icon "mdi:toggle-switch"
+		dp 102 boolean switch
+	}
+	entity switch {
+		category config
+		translation sound
+		dp 103 boolean switch
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 105 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+}

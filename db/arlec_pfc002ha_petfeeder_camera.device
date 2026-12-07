@@ -1,0 +1,101 @@
+# arlec_pfc002ha_petfeeder_camera: seatuya-device(5)
+model arlec_pfc002ha_petfeeder_camera {
+	name "Camera pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ee94a5d9b1bf2b08cca50e6d14bd98a9a109e247b65b1404d5e71e05a65f4cbd"
+	product cmubbmrw5ibt5gkl {
+		manufacturer Arlec
+		model "PFC002HA Series 2"
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch
+	}
+	entity camera {
+		deprecated "event_motion, switch_camera_record, switch_motion_detection"
+		dp 115 base64 snapshot {
+			optional
+			sensitive
+		}
+		dp 134 boolean motion_enable
+		dp 150 boolean record
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 201 integer value {
+			unit portions
+			optional
+			no-persist
+			range 1 12
+			map { raw -2001 value 0 hidden }
+			map { raw -2000 value 0 hidden }
+			map { raw 2001 value 0 hidden }
+			map { raw 2000 value 0 hidden }
+			map { raw 0 value 0 hidden }
+			map { raw null value 0 hidden }
+		}
+	}
+	entity sensor {
+		name "Portion size"
+		class weight
+		category diagnostic
+		dp 202 integer sensor {
+			unit g
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 207 string value
+	}
+}

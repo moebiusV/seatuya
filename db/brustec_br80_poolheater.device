@@ -1,0 +1,179 @@
+# brustec_br80_poolheater: seatuya-device(5)
+model brustec_br80_poolheater {
+	name "Pool heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d26cf8f7e58d71131f7abe0cbc068c6e72143f8b44eccb6eb6510e1db64e2e3c"
+	product wgpg4qdqg8dd3xtx {
+		manufacturer Brustec
+		model BR80
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "Heat" value "heat" }
+				condition { raw "Cool" value "cool" }
+				condition { raw ["BoostHeat" "SilentHeat"] value "heat" hidden }
+				condition { raw ["BoostCool" "SilentCool"] value "cool" hidden }
+				condition { raw "Auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			range 0 40
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 32 104 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 4 string preset_mode {
+			map { raw "Heat" value "smart_heat" }
+			map { raw "Cool" value "smart_cool" }
+			map { raw "Auto" value "auto" }
+			map { raw "BoostHeat" value "quick_heat" }
+			map { raw "SilentHeat" value "quiet_heat" }
+			map { raw "BoostCool" value "quick_cool" }
+			map { raw "SilentCool" value "quiet_cool" }
+		}
+		dp 13 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 14 integer temp_set_f {
+			hidden
+			range 32 104
+		}
+		dp 15 integer temp_current_f {
+			hidden
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 13 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 101 integer sensor {
+			class measurement
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Return temperature"
+		class temperature
+		category diagnostic
+		dp 102 integer sensor {
+			class measurement
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Compressor coil temperature"
+		class temperature
+		category diagnostic
+		dp 103 integer sensor {
+			class measurement
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 104 integer sensor {
+			class measurement
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 105 integer sensor {
+			class measurement
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 106 integer sensor {
+			class measurement
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Target frequency"
+		class frequency
+		category diagnostic
+		dp 107 integer sensor {
+			unit Hz
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 108 integer sensor {
+			unit Hz
+		}
+	}
+	entity sensor {
+		name "Main valve"
+		category diagnostic
+		dp 109 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 110 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Water pump"
+		class running
+		category diagnostic
+		dp 111 boolean sensor
+	}
+}

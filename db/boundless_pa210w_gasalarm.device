@@ -1,0 +1,46 @@
+# boundless_pa210w_gasalarm: seatuya-device(5)
+model boundless_pa210w_gasalarm {
+	name "Gas alarm"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e7ddbf53193a4abe8ff512baaf7c3b2906b42b51ddea99dc3bf7bdba77f120f1"
+	product bnfiludpq3myldf9 {
+		manufacturer "Boundless Brothers"
+		model PA-210W
+	}
+	entity binary_sensor {
+		class gas
+		category diagnostic
+		dp 2 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name Gas
+		category diagnostic
+		icon "mdi:fire-circle"
+		dp 5 integer sensor {
+			unit LEL
+			class measurement
+		}
+		dp 11 boolean lifecycle
+	}
+	entity button {
+		name Mute
+		category config
+		icon "mdi:volume-mute"
+		dp 14 boolean button {
+			optional
+		}
+		dp 101 string language
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+}

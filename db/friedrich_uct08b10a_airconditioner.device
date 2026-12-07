@@ -1,0 +1,107 @@
+# friedrich_uct08b10a_airconditioner: seatuya-device(5)
+model friedrich_uct08b10a_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:014337a9a535b669c6f1b751474207c7f0a38fb3fda8008318c21dbfc53e6bf0"
+	product jvnwkkvvshk3go8f {
+		manufacturer Friedrich
+		model UCT08B10A
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "auto" value "auto" }
+				condition { raw "hot" value "heat" hidden }
+			}
+		}
+		dp 3 integer current_temperature_in_c {
+			optional
+		}
+		dp 23 integer current_temperature {
+			optional
+			map { constraint temperature_unit
+				condition { raw "c" redirect current_temperature_in_c }
+			}
+		}
+		dp 24 integer temperature {
+			unit F
+			optional
+			range 690 890
+			map { scale 10 step 10 constraint temperature_unit
+				condition { raw "c" step 5 redirect temperature_in_c }
+			}
+		}
+		dp 2 integer temperature_in_c {
+			unit C
+			optional
+			range 205 317
+			map { scale 10 step 5 }
+		}
+		dp 19 string temperature_unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "auto" value "auto" }
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "mute" value "low" hidden }
+			map { raw "mid_low" value "low" hidden }
+			map { raw "mid_high" value "medium" hidden }
+			map { raw "strong" value "high" hidden }
+		}
+		dp 123 hex preset_mode {
+			mask "0001"
+			map { raw 0 value "comfort" }
+			map { raw 1 value "eco" }
+			map { raw null value "comfort" hidden }
+		}
+		dp 128 string style {
+			map { raw "0" value "wall" }
+			map { raw "1" value "floor" }
+			map { raw "3" value "through-the-wall" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 105 string switch {
+			map { raw "child" value true }
+			map { raw "off" value false }
+			map { value true hidden }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value true constraint fault2
+				condition { raw 0 value false }
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 122 bitfield fault2 {
+			optional
+		}
+	}
+	entity number {
+		name "Eco temperature"
+		class temperature
+		category config
+		dp 130 integer value {
+			unit C
+			optional
+			range 26 31
+		}
+	}
+}

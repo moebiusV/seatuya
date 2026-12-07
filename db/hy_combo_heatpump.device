@@ -1,0 +1,249 @@
+# hy_combo_heatpump: seatuya-device(5)
+model hy_combo_heatpump {
+	name "Multifunction heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cbddaa941446f1b45a273e41b309a2fade064c28612a129a2c48c442b55e8c0c"
+	product "60todr4yfe2mrcib" {
+		model "HY V1.2"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" available water_off }
+			map { raw true constraint mode
+				condition { raw "Hot" value "off" available water_on }
+				condition { raw "Heating" value "heat" available water_off }
+				condition { raw "Hot_Heating" value "heat" available water_on }
+				condition { raw "Cooling" value "cool" available water_off }
+				condition { raw "Hot_Cooling" value "cool" available water_on }
+				condition { raw null value "off" hidden }
+			}
+		}
+		dp 2 string mode {
+			optional
+		}
+		dp 2 string water_on {
+			optional
+			hidden
+			map { raw "Cooling" value false }
+			map { raw "Heating" value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 2 string water_off {
+			optional
+			hidden
+			map { raw "Cooling" value true }
+			map { raw "Heating" value true }
+			map { raw null value true }
+			map { value false }
+		}
+		dp 21 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 117 integer temperature {
+			unit C
+			range 10 75
+			map { constraint mode
+				condition { raw ["Cooling" "Hot_Cooling"] redirect cool_temperature range 7 25 }
+			}
+		}
+		dp 118 integer cool_temperature {
+			optional
+			range 7 25
+		}
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 119 integer temperature {
+			unit C
+			optional
+			range 10 70
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+	}
+	entity select {
+		category config
+		translation heat_pump_mode
+		dp 2 string option {
+			optional
+			map { raw "Hot" value "hotwater" }
+			map { raw "Heating" value "heat" }
+			map { raw "Cooling" value "cool" }
+			map { raw "Hot_Heating" value "hotwater_heat" }
+			map { raw "Hot_Cooling" value "hotwater_cool" }
+		}
+	}
+	entity switch {
+		category config
+		translation night_mode
+		dp 3 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			optional
+			map { raw 0 redirect fault_2 }
+			map { raw null redirect fault_2 }
+			map { value true }
+		}
+		dp 15 bitfield fault_code {
+			optional
+		}
+		dp 35 integer fault_7 {
+			optional
+			hidden
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 35 integer fault_code_7 {
+			optional
+		}
+		dp 109 bitfield fault_2 {
+			optional
+			hidden
+			map { raw 0 redirect fault_3 }
+			map { raw null redirect fault_3 }
+			map { value true }
+		}
+		dp 109 bitfield fault_code_2 {
+			optional
+		}
+		dp 120 bitfield fault_3 {
+			optional
+			hidden
+			map { raw 0 redirect fault_4 }
+			map { raw null redirect fault_4 }
+			map { value true }
+		}
+		dp 120 bitfield fault_code_3 {
+			optional
+		}
+		dp 121 bitfield fault_4 {
+			optional
+			hidden
+			map { raw 0 redirect fault_5 }
+			map { raw null redirect fault_5 }
+			map { value true }
+		}
+		dp 121 bitfield fault_code_4 {
+			optional
+		}
+		dp 122 bitfield fault_5 {
+			optional
+			hidden
+			map { raw 0 redirect fault_6 }
+			map { raw null redirect fault_6 }
+			map { value true }
+		}
+		dp 122 bitfield fault_code_5 {
+			optional
+		}
+		dp 123 bitfield fault_6 {
+			optional
+			hidden
+			map { raw 0 redirect fault_7 }
+			map { raw null redirect fault_7 }
+			map { value true }
+		}
+		dp 123 bitfield fault_code_6 {
+			optional
+		}
+	}
+	entity number {
+		name "Night start"
+		category config
+		icon "mdi:weather-night"
+		dp 4 integer value {
+			unit h
+			optional
+			range 0 23
+		}
+	}
+	entity number {
+		name "Night end"
+		category config
+		icon "mdi:weather-sunset-up"
+		dp 10 integer value {
+			unit h
+			optional
+			range 0 23
+		}
+	}
+	entity sensor {
+		name "Compressor operating frequency"
+		class frequency
+		category diagnostic
+		dp 16 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 18 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 20 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Return temperature"
+		class temperature
+		category diagnostic
+		dp 22 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 23 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Tank temperature"
+		class temperature
+		category diagnostic
+		dp 25 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Boiler temperature"
+		category config
+		icon "mdi:coolant-temperature"
+		dp 125 integer value {
+			unit C
+			range 7 75
+		}
+	}
+}

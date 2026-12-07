@@ -1,0 +1,34 @@
+# gorilla_fan_v2: seatuya-device(5)
+model gorilla_fan_v2 {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:930b81aec80484d0c180a6ac76003dc09b7c186903a02c84a4bc0280ffc27d39"
+	entity fan {
+		dp 1 boolean switch
+		dp 3 integer speed {
+			range 1 5
+		}
+	}
+	entity light {
+		translation nightlight
+		dp 15 boolean switch
+	}
+	entity switch {
+		name Boost
+		icon "mdi:car-turbocharger"
+		dp 115 boolean switch
+	}
+	entity switch {
+		translation sleep
+		dp 113 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 102 integer value {
+			unit min
+			range 0 360
+		}
+	}
+}

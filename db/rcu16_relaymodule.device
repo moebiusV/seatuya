@@ -1,0 +1,178 @@
+# rcu16_relaymodule: seatuya-device(5)
+model rcu16_relaymodule {
+	name "Relay 16ch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:50f08952ab8ed042054fcd74037df73166bf1fe6315284384a751b573cb979a4"
+	product "05iqw2misedc8pgv" {
+		model RCU-16
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		icon "mdi:power"
+		dp 101 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		icon "mdi:power"
+		dp 102 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		icon "mdi:power"
+		dp 103 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "4"
+		icon "mdi:power"
+		dp 104 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "5"
+		icon "mdi:power"
+		dp 105 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "6"
+		icon "mdi:power"
+		dp 106 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "7"
+		icon "mdi:power"
+		dp 107 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "8"
+		icon "mdi:power"
+		dp 108 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "9"
+		icon "mdi:power"
+		dp 109 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "10"
+		icon "mdi:power"
+		dp 110 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "11"
+		icon "mdi:power"
+		dp 111 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "12"
+		icon "mdi:power"
+		dp 112 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "13"
+		icon "mdi:power"
+		dp 113 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "14"
+		icon "mdi:power"
+		dp 114 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "15"
+		icon "mdi:power"
+		dp 115 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "16"
+		icon "mdi:power"
+		dp 116 boolean switch
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 117 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "fixed" value "memory" }
+		}
+	}
+	entity select {
+		name "IO mode 1-8"
+		category config
+		icon "mdi:lightning-bolt"
+		dp 118 string option {
+			map { raw "eturn" value "Button" }
+			map { raw "switch" value "Switch" }
+			map { raw "sensor" value "Cover" }
+		}
+	}
+	entity select {
+		name "IO mode 9-16"
+		category config
+		icon "mdi:lightning-bolt"
+		dp 119 string option {
+			map { raw "eturn" value "Button" }
+			map { raw "switch" value "Switch" }
+			map { raw "sensor" value "Cover" }
+		}
+	}
+	entity select {
+		name "Function 11-12"
+		category config
+		dp 120 string option {
+			map { raw "switch" value "Switch" }
+			map { raw "curtain" value "Curtain" }
+		}
+	}
+	entity select {
+		name "Function 13-14"
+		category config
+		dp 121 string option {
+			map { raw "switch" value "Switch" }
+			map { raw "curtain" value "Curtain" }
+		}
+	}
+	entity select {
+		name "Function 15-16"
+		category config
+		dp 122 string option {
+			map { raw "switch" value "Switch" }
+			map { raw "curtain" value "Curtain" }
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 123 string option {
+			map { raw "ready" value "none" }
+			map { raw "scene1" value "Scene 1" }
+			map { raw "scene2" value "Scene 2" }
+			map { raw "scene3" value "Scene 3" }
+			map { raw "scene4" value "Scene 4" }
+			map { raw "scene5" value "Scene 5" }
+			map { raw "scene6" value "Scene 6" }
+			map { raw "scene7" value "Scene 7" }
+		}
+	}
+	entity number {
+		category config
+		dp 125 integer value {
+			range 1 30
+		}
+	}
+}

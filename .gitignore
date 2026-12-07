@@ -60,3 +60,6 @@ __pycache__/
 bindings/rust/Cargo.lock
 bindings/rust/target/
 node_modules/
+/tools/devfmt
+/tools/tuyalocal2dev
+/test_devfmt.d/

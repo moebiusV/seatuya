@@ -1,0 +1,71 @@
+# zx_gs21_gasmonitor: seatuya-device(5)
+model zx_gs21_gasmonitor {
+	name "Gas leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c345fb04769db13ae30058f3ca649d5fa84a15b164277515907a320b840f8475"
+	product ozcdjaqrxauonq1f {
+		model ZX-GS21
+	}
+	entity sensor {
+		name "Gas leak"
+		dp 2 integer sensor {
+			unit "% LEL"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class gas
+		dp 1 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity number {
+		name "Alarm duration"
+		class duration
+		category config
+		icon "mdi:timer"
+		dp 7 integer value {
+			unit min
+			range 0 60
+		}
+	}
+	entity button {
+		name "Self check"
+		category config
+		dp 8 boolean button
+		dp 9 string result
+	}
+	entity binary_sensor {
+		name Preheat
+		class heat
+		category diagnostic
+		dp 10 boolean sensor
+	}
+	entity binary_sensor {
+		name Lifecycle
+		category diagnostic
+		dp 12 boolean sensor
+	}
+	entity switch {
+		name Silent
+		category config
+		dp 16 boolean switch
+	}
+	entity binary_sensor {
+		name "Carbon monoxide alarm"
+		class gas
+		dp 18 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class carbon_monoxide
+		dp 19 integer sensor {
+			unit ppm
+			class measurement
+		}
+		dp 18 string alarm_state
+	}
+}

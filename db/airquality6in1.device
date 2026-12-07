@@ -1,0 +1,54 @@
+# airquality6in1: seatuya-device(5)
+model airquality6in1 {
+	name "Air quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7dafd9554d66dcdbcf131ee1de25b8d1ecd9f53c9d8d6f815d09ba16a20b5493"
+	product ugjbnqj2mffaexp5 {
+		model "Air Housekeeper 6-in-1"
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 18 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 19 integer sensor {
+			unit "%"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name Formaldehyde
+		class volatile_organic_compounds
+		dp 20 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds
+		dp 21 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 22 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+}

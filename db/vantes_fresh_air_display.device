@@ -1,0 +1,137 @@
+# vantes_fresh_air_display: seatuya-device(5)
+model vantes_fresh_air_display {
+	name Ventilation
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6e2427d410e11e555bb56eb4b3d0ad56d73aef2b5bc69787dc35172a38fa117a"
+	product onduum6xf3wqeuzy {
+		manufacturer Vantes
+		model "Fresh air display"
+	}
+	entity fan {
+		translation ventilation
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+			map { raw "timming" value "timer" hidden }
+		}
+		dp 101 string speed {
+			map { raw "low" value 33 }
+			map { raw "mid" value 66 }
+			map { raw "high" value 100 }
+			map { raw "off" value 0 }
+		}
+	}
+	entity fan {
+		name "Exhaust fan"
+		dp 102 string speed {
+			map { raw "low" value 33 }
+			map { raw "mid" value 66 }
+			map { raw "high" value 100 }
+			map { raw "off" value 0 }
+		}
+	}
+	entity switch {
+		name Bypass
+		category config
+		icon "mdi:valve"
+		dp 41 boolean switch
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		hidden
+		dp 4 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		hidden
+		dp 5 boolean switch
+	}
+	entity climate {
+		category config
+		translation heater
+		hidden
+		dp 42 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 45 integer temperature {
+			unit C
+			range 15 30
+		}
+		dp 9 integer current_temperature
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 13 boolean button
+	}
+	entity sensor {
+		class pm25
+		dp 3 integer sensor {
+			unit ugm3
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 6 integer sensor {
+			unit ppm
+		}
+	}
+	entity sensor {
+		class volatile_organic_compounds_parts
+		dp 7 integer sensor {
+			unit ppm
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 107 string sensor {
+			map { raw "Y" value "excellent" }
+			map { raw "L" value "good" }
+			map { raw "Z" value "moderate" }
+			map { raw "C" value "poor" }
+			map { raw "JC" value "severe" }
+		}
+	}
+	entity sensor {
+		name Formaldehyde
+		class volatile_organic_compounds
+		dp 19 integer sensor {
+			unit ugm3
+			class measurement
+			map { scale 0.1 }
+		}
+	}
+	entity sensor {
+		class carbon_monoxide
+		dp 108 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 8 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 9 integer sensor {
+			unit C
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 11 integer sensor {
+			unit "%"
+		}
+	}
+}

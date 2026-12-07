@@ -1,0 +1,56 @@
+# elechico_ccib001_heatpump: seatuya-device(5)
+model elechico_ccib001_heatpump {
+	name "Ice bath heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cc7c560a0135ddba3332cfbfe7d22a0fed72b05317154fe920dd95f078457af7"
+	product uliewnhms8amzxli {
+		manufacturer Elechico
+		model CCIB001-CC1177D
+	}
+	entity climate {
+		translation-only pool_heatpump
+		icon "mdi:hot-tub"
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "auto" }
+				condition { raw "heat" value "heat" }
+				condition { raw "cool" value "cool" }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 2 integer temperature {
+			range 3 45
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_set_f range 37 113 }
+			}
+		}
+		dp 25 integer temp_set_f {
+			optional
+			range 37 113
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect temp_current_f }
+			}
+		}
+		dp 26 integer temp_current_f {
+			optional
+		}
+		dp 17 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+	}
+}

@@ -1,0 +1,117 @@
+# cbc_pool_bp_heatpump: seatuya-device(5)
+model cbc_pool_bp_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dc8b107d6505aae783c3991ab5e41364f26f955a9d1cb08ba1fa7023b9228978"
+	product h6ttvtg8klgnleva {
+		manufacturer Sibrape
+		model "CBC-Pool BP"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Auto" value "heat_cool" }
+				condition { raw "Heating" value "heat" }
+				condition { raw "Cooling" value "cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 40
+		}
+		dp 3 integer current_temperature {
+			unit C
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string preset_mode {
+			map { raw "Power" value "quick" }
+			map { raw "Smart" value "smart" }
+			map { raw "Silent" value "quiet" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 101 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 102 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor exhaust"
+		class temperature
+		category diagnostic
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Heating coil temperature"
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 105 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Return temperature"
+		class temperature
+		category diagnostic
+		dp 106 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Operating frequency"
+		class frequency
+		category diagnostic
+		dp 107 integer sensor {
+			unit Hz
+		}
+	}
+	entity sensor {
+		name "Expansion valve"
+		category diagnostic
+		dp 108 integer sensor {
+			unit P
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code {
+			optional
+		}
+	}
+}

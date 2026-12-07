@@ -1,0 +1,50 @@
+# vtaplus_axial_fanheater: seatuya-device(5)
+model vtaplus_axial_fanheater {
+	name "Fan heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6df8783648ea433435adbec78076b6a062bf3f1fd0c96f071d6efd7ca3326e83"
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "null" value "fan_only" hidden }
+				condition { raw "level_1" value "fan_only" }
+				condition { raw "level_2" value "heat" }
+				condition { raw "level_3" value "heat" }
+			}
+		}
+		dp 5 string preset_mode {
+			map { raw "level_1" value "none" hidden }
+			map { raw "level_2" value "eco" }
+			map { raw "level_3" value "boost" }
+		}
+		dp 8 boolean swing_mode {
+			map { raw false value "off" }
+			map { raw true value "on" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+}

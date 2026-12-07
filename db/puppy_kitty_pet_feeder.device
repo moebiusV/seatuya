@@ -1,0 +1,59 @@
+# puppy_kitty_pet_feeder: seatuya-device(5)
+model puppy_kitty_pet_feeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7826eb8e06c855d57206d87f31237b516ce2148dbc20e3be508c92a51cc67b64"
+	product iwabnqimdhmzxzvp {
+		manufacturer "Puppy Kitty"
+	}
+	entity switch {
+		name "Enable feeder"
+		icon "mdi:food-drumstick"
+		dp 25 boolean switch
+	}
+	entity text {
+		category config
+		translation meal_plan
+		hidden
+		dp 1 base64 value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Feed report"
+		category diagnostic
+		icon "mdi:paw"
+		dp 14 integer sensor {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 24 boolean button {
+			optional
+		}
+	}
+	entity number {
+		translation manual_feed
+		dp 3 integer value {
+			optional
+			range 1 20
+		}
+	}
+	entity binary_sensor {
+		name Feeding
+		class running
+		category diagnostic
+		icon "mdi:paw"
+		dp 4 string sensor {
+			optional
+			map { raw "feeding" value true }
+			map { value false }
+		}
+		dp 4 string raw {
+			optional
+		}
+	}
+}

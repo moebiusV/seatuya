@@ -1,0 +1,229 @@
+# jiahong_et61plus_thermostat: seatuya-device(5)
+model jiahong_et61plus_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7af15fa4f463bb0df1c7012f58a13ba7f60ef036bdea7a4b3ab6ef7d60a1a3ab"
+	product tqS7rb8AmQtwAza1 {
+		manufacturer ThermoLife
+		model ET-61
+	}
+	product zy0etdu2dn118ahm {
+		manufacturer Jiahong
+		model ET-81
+	}
+	entity climate {
+		translation thermostat
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 102 integer temperature {
+			range 50 400
+			map { scale 10 step 5 constraint temperature_unit
+				condition { raw true range 410 1040 }
+			}
+		}
+		dp 103 string preset_mode {
+			map { raw "holiday" value "away" }
+			map { raw "smart" value "program" }
+			map { raw "hold" value "manual" }
+		}
+		dp 105 integer current_temperature {
+			map { scale 10 constraint sensor
+				condition { raw "1" redirect floor_temperature }
+			}
+		}
+		dp 106 integer floor_temperature {
+			hidden
+			map { scale 10 }
+		}
+		dp 107 boolean temperature_unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+		dp 111 string sensor {
+			hidden
+		}
+		dp 118 string hvac_action {
+			map { raw "heating" value "heating" }
+			map { value "idle" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 108 boolean lock
+	}
+	entity sensor {
+		name "Room temperature"
+		class temperature
+		icon "mdi:home-thermometer"
+		dp 105 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 107 boolean unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Floor temperature"
+		class temperature
+		icon "mdi:thermometer-lines"
+		dp 106 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 107 boolean unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name Runtime
+		class duration
+		icon "mdi:update"
+		dp 117 integer sensor {
+			unit min
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 107 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Floor temperature limit"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 121 integer value {
+			range 200 500
+			map { scale 10 step 5 constraint unit
+				condition { raw true range 680 1220 }
+			}
+		}
+		dp 107 boolean unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:thermometer-check"
+		dp 111 string option {
+			map { raw "0" value "Room" icon "mdi:home-thermometer" }
+			map { raw "1" value "Floor" icon "mdi:heating-coil" }
+			map { raw "2" value "Both" icon "mdi:thermometer" }
+		}
+	}
+	entity select {
+		name "Auto schedule"
+		category config
+		icon "mdi:calendar-sync"
+		dp 110 integer option {
+			map { raw 0 value "7" }
+			map { raw 1 value "5+1+1" }
+			map { raw 2 value "7 (Adaptive)" }
+			map { raw 3 value "5+1+1 (Adaptive)" }
+		}
+	}
+	entity number {
+		name "Power setting"
+		class power
+		category config
+		dp 116 integer value {
+			unit W
+			range 0 4500
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 104 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 104 bitfield fault_code
+	}
+	entity number {
+		name "Holiday length"
+		class duration
+		category config
+		icon "mdi:island"
+		dp 109 integer value {
+			unit d
+			optional
+			range 0 99
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 115 boolean button {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 119 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Floor temperature calibration"
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 112 integer value {
+			range -90 90
+			map { scale 10 }
+		}
+		dp 107 boolean unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity number {
+		name "Room temperature calibration"
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 113 integer value {
+			range -90 90
+			map { scale 10 }
+		}
+		dp 107 boolean unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity select {
+		name "Temperature hysteresis"
+		category config
+		icon "mdi:thermometer-lines"
+		dp 114 string option {
+			map { raw "0_5" value "0.5°" }
+			map { raw "1" value "1°" }
+			map { raw "2" value "2°" }
+			map { raw "3" value "3°" }
+		}
+	}
+	entity button {
+		name "Refresh schedule"
+		category config
+		hidden
+		dp 122 boolean button {
+			optional
+		}
+	}
+}

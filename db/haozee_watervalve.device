@@ -1,0 +1,106 @@
+# haozee_watervalve: seatuya-device(5)
+model haozee_watervalve {
+	name "Water valve"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c304dbefb2df7ebef4cf3652956cbc127a3c3126525255e2240dfd1080af7163"
+	product "7lpbjkvri3bnpny2" {
+		manufacturer Haozee
+	}
+	entity valve {
+		class water
+		dp 1 boolean valve
+		dp 121 string total_state
+	}
+	entity sensor {
+		class volume_flow_rate
+		category diagnostic
+		dp 5 integer sensor {
+			unit "gal/min"
+			class measurement
+			map { scale 600 }
+		}
+	}
+	entity sensor {
+		class water
+		category diagnostic
+		dp 6 integer sensor {
+			unit gal
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Last use"
+		class duration
+		category diagnostic
+		dp 102 integer sensor {
+			unit min
+		}
+	}
+	entity number {
+		name "Minimum flow rate"
+		class volume_flow_rate
+		category config
+		dp 108 integer value {
+			unit "gal/min"
+			range 0 4000
+			map { scale 60 }
+		}
+	}
+	entity number {
+		name "Maximum flow rate"
+		class volume_flow_rate
+		category config
+		dp 109 integer value {
+			unit "gal/min"
+			range 0 4000
+			map { scale 60 }
+		}
+	}
+	entity select {
+		name "Flow rate unit"
+		category config
+		dp 116 string option {
+			map { raw "1" value "gal/h" }
+			map { raw "2" value "m3/h" }
+			map { raw "3" value "L/h" }
+		}
+	}
+	entity switch {
+		name "Flow alarm"
+		category config
+		dp 123 boolean switch
+	}
+	entity button {
+		name "Reset total flow"
+		category config
+		dp 124 boolean button
+	}
+	entity sensor {
+		name "Last hour use"
+		class volume
+		category diagnostic
+		dp 125 integer sensor {
+			unit gal
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "High flow"
+		class problem
+		category diagnostic
+		dp 126 string sensor {
+			map { raw "on" value true }
+			map { raw "off" value false }
+		}
+	}
+	entity binary_sensor {
+		name "Low flow"
+		class problem
+		category diagnostic
+		dp 127 string sensor {
+			map { raw "on" value true }
+			map { raw "off" value false }
+		}
+	}
+}

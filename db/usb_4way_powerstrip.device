@@ -1,0 +1,78 @@
+# usb_4way_powerstrip: seatuya-device(5)
+model usb_4way_powerstrip {
+	name "USB 4way powerstrip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:66ce6a86a0acce77bc95dd18c8bcc59e4a8686d797d793ba0257b393584c0240"
+	product D7Hl3AxFbHDS98iO {
+		manufacturer AOFO
+		model ZLD-44EU-W
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity switch {
+		class outlet
+		translation outlet_x
+		placeholder x "4"
+		dp 4 boolean switch
+	}
+	entity switch {
+		name USB
+		dp 7 boolean switch
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 101 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 102 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 103 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "4"
+		dp 104 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		category config
+		translation timer_x
+		placeholder x "USB"
+		dp 105 integer second {
+			range 0 86400
+		}
+	}
+}

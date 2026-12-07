@@ -1,0 +1,47 @@
+# vivo_fd55_tvmount: seatuya-device(5)
+model vivo_fd55_tvmount {
+	name "TV mount"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8c9de71dd2a39fcc7dcaab67abef24e2cfdd8749581c162e5134641a14ea5329"
+	product ejr6szbimwutiaqp {
+		manufacturer Vivo
+		model FD55
+	}
+	entity button {
+		name Stop
+		icon "mdi:stop"
+		dp 101 string button {
+			map { raw "cancel" value true }
+		}
+	}
+	entity button {
+		name Up
+		icon "mdi:arrow-up-bold"
+		dp 101 string button {
+			map { raw "move_up" value true }
+		}
+	}
+	entity button {
+		name Down
+		icon "mdi:arrow-down-bold"
+		dp 101 string button {
+			map { raw "move_down" value true }
+		}
+	}
+	entity button {
+		name "Position 1"
+		icon "mdi:numeric-1-box"
+		dp 103 string button {
+			optional
+			map { raw "recall1" value true }
+		}
+	}
+	entity button {
+		name "Position 2"
+		icon "mdi:numeric-2-box"
+		dp 103 string button {
+			optional
+			map { raw "recall2" value true }
+		}
+	}
+}

@@ -1,0 +1,41 @@
+# dimming_lightbulb: seatuya-device(5)
+model dimming_lightbulb {
+	name "Dimming lightbulb"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e8001f337de0fdc8ca58206d5cd2e63cec26be9f1d9385f1cae194b36c753d6f"
+	product uoqzzanrvopvxddl {
+		manufacturer Deta
+		model "Grid Connect Smart 18W 1900lm Daylight T8 tube"
+		model-id DET018HA
+	}
+	product vjapigi170njdq09 {
+		manufacturer Arlec
+		model "Smart 4W 380lm Candle"
+		model-id GLD060HA
+	}
+	product aok3caeleulg1neh {
+		model "S10 wireless dimmer"
+	}
+	product yfhxw2yk6kyhs9rp {
+		manufacturer Miboxer
+		model FUT036W
+	}
+	product ajca7eeodi9ibhek {
+		manufacturer Gledopto
+		model GL-C-301W
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+}

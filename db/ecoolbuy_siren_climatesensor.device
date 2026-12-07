@@ -1,0 +1,140 @@
+# ecoolbuy_siren_climatesensor: seatuya-device(5)
+model ecoolbuy_siren_climatesensor {
+	name Siren
+	origin tuya-local "2026.11.2"
+	checksum "sha256:3c4e73d56beb2696cc00481013334d2460629b04aff0fcc95733114743134959"
+	product eISESdwVoVIV3axj {
+		manufacturer ECoolBuy
+		model "Siren with Temperature and Humidity sensor"
+	}
+	entity sensor {
+		class battery
+		dp 101 string sensor {
+			unit "%"
+			map { raw "0" value 100 }
+			map { raw "1" value 75 }
+			map { raw "2" value 50 }
+			map { raw "3" value 25 }
+			map { raw "4" value null }
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		dp 101 string sensor {
+			map { raw "4" value true }
+			map { value false }
+		}
+	}
+	entity siren {
+		dp 102 string tone {
+			map { raw "1" value "Tone 1" }
+			map { raw "2" value "Tone 2" }
+			map { raw "3" value "Tone 3" }
+			map { raw "4" value "Tone 4" }
+			map { raw "5" value "Tone 5" }
+			map { raw "6" value "Tone 6" }
+			map { raw "7" value "Tone 7" }
+			map { raw "8" value "Tone 8" }
+			map { raw "9" value "Tone 9" }
+			map { raw "10" value "Tone 10" }
+			map { raw "11" value "Tone 11" }
+			map { raw "12" value "Tone 12" }
+			map { raw "13" value "Tone 13" }
+			map { raw "14" value "Tone 14" }
+			map { raw "15" value "Tone 15" }
+			map { raw "16" value "Tone 16" }
+			map { raw "17" value "Tone 17" }
+			map { raw "18" value "Tone 18" }
+		}
+		dp 103 integer duration {
+			unit s
+			range 0 1800
+		}
+		dp 104 boolean switch
+	}
+	entity sensor {
+		class temperature
+		dp 105 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		category diagnostic
+		dp 106 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 107 integer value {
+			unit C
+			range -20 80
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 108 integer value {
+			unit C
+			range -20 80
+		}
+	}
+	entity number {
+		name "Minimum humidity"
+		class humidity
+		category config
+		dp 109 integer value {
+			unit "%"
+			range 1 100
+		}
+	}
+	entity number {
+		name "Maximum humidity"
+		class humidity
+		category config
+		dp 110 integer value {
+			unit "%"
+			range 1 100
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 112 boolean option {
+			map { raw true value "celsius" }
+			map { raw false value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name "Temperature alarm"
+		category config
+		icon "mdi:temperature-alert"
+		dp 113 boolean switch
+	}
+	entity switch {
+		name "Humidity alarm"
+		category config
+		icon "mdi:water-percent-alert"
+		dp 114 boolean switch
+	}
+	entity event {
+		translation alarm
+		dp 115 string event {
+			map { raw "0" value "Clear" }
+			map { raw "1" value "High temperature" }
+			map { raw "2" value "High humidity" }
+			map { raw "3" value "High temperature and humidity" }
+			map { raw "4" value "Low temperature" }
+			map { raw "6" value "Low temperature high humidity" }
+			map { raw "8" value "Low humidity" }
+			map { raw "9" value "High temperature low humidity" }
+			map { raw "12" value "Low temperature and humidity" }
+		}
+	}
+}

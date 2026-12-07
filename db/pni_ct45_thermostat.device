@@ -1,0 +1,430 @@
+# pni_ct45_thermostat: seatuya-device(5)
+model pni_ct45_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:068860ea46b25926bedfa3e8f23b2a422ec56585386e1eb0aa7f4e2e5b57c33f"
+	product ono8zmpmwfbm06ke {
+		manufacturer PNI
+		model CT45
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			optional
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 string available {
+			optional
+			map { raw "hotwater" value false }
+			map { value true }
+		}
+		dp 3 string hvac_action {
+			optional
+			map { raw "heating" value "heating" }
+			map { raw "holiday_heating" value "heating" }
+			map { raw "frost_heating" value "defrosting" }
+			map { value "idle" }
+		}
+		dp 4 boolean preset_mode {
+			optional
+			map { raw false value "comfort" }
+			map { raw true value "eco" }
+		}
+		dp 16 integer temperature {
+			unit C
+			optional
+			range 50 400
+			map { scale 10 step 5 }
+		}
+		dp 19 integer max_temperature {
+			optional
+		}
+		dp 24 integer current_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			optional
+		}
+		dp 34 integer current_humidity {
+			optional
+		}
+		dp 64 string fan_mode {
+			optional
+			map { raw "auto" value "auto" }
+			map { raw "on" value "on" }
+			map { raw "circulation" value "cycle" }
+		}
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			optional
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 2 string available {
+			optional
+			map { raw "hotwater" value true }
+			map { value false }
+		}
+		dp 16 integer temperature {
+			unit C
+			optional
+			range 50 400
+			map { scale 10 step 5 }
+		}
+		dp 19 integer max_temperature {
+			optional
+		}
+		dp 24 integer current_temperature {
+			optional
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			optional
+		}
+	}
+	entity select {
+		name Output
+		category config
+		translation mode
+		dp 2 string option {
+			optional
+			map { raw "heat" value "Heating" }
+			map { raw "hotwater" value "Hot water" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 6 boolean switch {
+			optional
+		}
+		dp 28 string brightness {
+			optional
+			map { raw "low" value 85 }
+			map { raw "middle" value 170 }
+			map { raw "high" value 255 }
+		}
+	}
+	entity valve {
+		dp 7 boolean valve {
+			optional
+		}
+	}
+	entity switch {
+		name Schedule
+		category config
+		dp 8 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation menu
+		dp 14 string option {
+			optional
+			map { raw "Default" value "Default" }
+			map { raw "Circle" value "Circle" }
+			map { raw "2" value "Screen 2" }
+			map { raw "3" value "Screen 3" }
+			map { raw "4" value "Screen 4" }
+			map { raw "5" value "Screen 5" }
+			map { raw "6" value "Screen 6" }
+			map { raw "DevPIN" value "PIN entry" }
+		}
+	}
+	entity number {
+		name "Home temperature"
+		class temperature
+		category config
+		dp 18 integer value {
+			unit C
+			optional
+			range 50 400
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Away temperature"
+		class temperature
+		category config
+		dp 20 integer value {
+			unit C
+			optional
+			range 50 400
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			optional
+			range 5 35
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			unit C
+			optional
+			range 5 35
+		}
+	}
+	entity number {
+		name "Anti-freeze temperature"
+		class temperature
+		category config
+		dp 27 integer value {
+			unit C
+			optional
+			range 0 400
+		}
+	}
+	entity switch {
+		name Override
+		category config
+		dp 40 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		translation mode
+		dp 41 string option {
+			optional
+			map { raw "program" value "schedule" }
+			map { raw "manual" value "manual" }
+			map { raw "boost" value "high" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 42 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+	}
+	entity select {
+		name "Display timeout"
+		category config
+		translation timer
+		dp 52 string option {
+			optional
+			map { raw "20s" value "20s" }
+			map { raw "1minute" value "1m" }
+			map { raw "3minutes" value "3m" }
+		}
+	}
+	entity number {
+		name "Running duration"
+		category config
+		translation timer
+		dp 56 integer value {
+			unit min
+			optional
+			range 15 180
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:bell"
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Child lock"
+		category config
+		icon "mdi:dialpad"
+		dp 102 integer value {
+			optional
+			range 0 9999
+		}
+	}
+	entity sensor {
+		name "External temperature 1"
+		class temperature
+		category diagnostic
+		dp 103 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "0000000000000000FFFF"
+			map { scale 10 }
+		}
+		dp 103 base64 raw {
+			optional
+		}
+	}
+	entity sensor {
+		name "External temperature 2"
+		class temperature
+		category diagnostic
+		dp 104 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "0000000000000000FFFF"
+			map { scale 10 }
+		}
+		dp 104 base64 raw {
+			optional
+		}
+	}
+	entity sensor {
+		name "External temperature 3"
+		class temperature
+		category diagnostic
+		dp 105 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "0000000000000000FFFF"
+			map { scale 10 }
+		}
+		dp 105 base64 raw {
+			optional
+		}
+	}
+	entity sensor {
+		name "Average temperature"
+		class temperature
+		category diagnostic
+		dp 107 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+		dp 108 integer heating {
+			optional
+		}
+		dp 109 integer cooling {
+			optional
+		}
+	}
+	entity sensor {
+		name "Heating per hour"
+		class duration
+		category diagnostic
+		dp 110 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		name "Cooling per hour"
+		class duration
+		category diagnostic
+		dp 111 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity sensor {
+		name "Hot water per hour"
+		class duration
+		category diagnostic
+		dp 112 integer sensor {
+			unit min
+			optional
+		}
+	}
+	entity text {
+		name "Heating schedule"
+		category config
+		hidden
+		icon "mdi:fire"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Hot water schedule"
+		category config
+		hidden
+		icon "mdi:water-boiler"
+		dp 115 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Vacation schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 116 base64 value {
+			optional
+		}
+	}
+	entity datetime {
+		category config
+		dp 118 base64 year {
+			optional
+			range 0 99
+			mask FF000000000000
+			map { target-range 2000 2099 }
+		}
+		dp 118 base64 month {
+			optional
+			mask "00FF0000000000"
+		}
+		dp 118 base64 day {
+			optional
+			mask "0000FF00000000"
+		}
+		dp 118 base64 hour {
+			optional
+			mask "000000FF000000"
+		}
+		dp 118 base64 minute {
+			optional
+			mask "00000000FF0000"
+		}
+		dp 118 base64 second {
+			optional
+			mask "0000000000FF00"
+		}
+		dp 118 base64 ampm24 {
+			optional
+			mask "000000000000FF"
+		}
+	}
+	entity text {
+		name "Open window settings"
+		category config
+		hidden
+		icon "mdi:window-open-variant"
+		dp 119 base64 value {
+			optional
+		}
+	}
+}

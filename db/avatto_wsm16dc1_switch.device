@@ -1,0 +1,66 @@
+# avatto_wsm16dc1_switch: seatuya-device(5)
+model avatto_wsm16dc1_switch {
+	name "Dry contact switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:647f6df13e8eca0e064471fd5c6c81e8d134a9eed9c27348b4f83a7648e2fb06"
+	product tyh5ryj3jfi3hkgv {
+		manufacturer Avatto
+		model WSM16-DC-1
+	}
+	entity switch {
+		class switch
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86399
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 17 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Randomized schedule"
+		category config
+		hidden
+		icon "mdi:island"
+		dp 18 string value {
+			optional
+		}
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 19 string value {
+			optional
+		}
+	}
+	entity select {
+		name "Switch type"
+		category config
+		icon "mdi:toggle-switch"
+		dp 47 string option {
+			map { raw "flip" value "Flip" }
+			map { raw "sync" value "Synchronized" }
+			map { raw "button" value "Button" }
+		}
+	}
+}

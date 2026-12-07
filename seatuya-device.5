@@ -1,0 +1,281 @@
+.TH SEATUYA-DEVICE 5 2026-12-03 seatuya "File Formats"
+.SH NAME
+seatuya-device \- seatuya's device database: one model of Tuya device per file
+.SH SYNOPSIS
+.IR db/ stem .device
+.br
+.IB $XDG_DATA_HOME /seatuya/devices/ product .device
+.SH DESCRIPTION
+seatuya's own database of Tuya devices is one file per model in
+.IR db/ ,
+written in the style of OpenBSD's configuration files: statements of words,
+strings and numbers, grouped in
+.B { }
+blocks.
+What a model is (its products, entities, data points and the meanings of
+their values) is held in its
+.B model
+block, the tables; facts added to a model from another source are kept
+apart in
+.B amend
+blocks.
+The format is defined by the grammar
+.IR grammars/seatuya-device.hbnf ,
+from which the parser is generated; this page says what it says.
+.BR devfmt (1)
+reads and checks the files and writes them in their canonical form.
+.PP
+The files of
+.I db/
+are compiled into the library by
+.BR gencat (1).
+A file may also be read at run time (see
+.BR tuya_get (3)),
+from
+.IB $XDG_DATA_HOME /seatuya/devices
+and each
+.IB $XDG_DATA_DIRS /seatuya/devicesR:
+a model fetched for a device seatuya does not know works at once.
+Such a file may have any name ending in
+.B .device
+and hold any number of models; its
+.B amend
+blocks are not applied.
+.SH LEXICAL RULES
+Statements are separated by blanks, line breaks or comments; a statement's
+own arguments are on its line, separated by blanks or tabs.
+A comment runs from
+.B #
+to the end of the line.
+.TP
+.I text
+a word: a letter or
+.BR _ ,
+then letters, digits,
+.BR "_ - ." ;
+or a string in double quotes, in which
+.BR \e" ", " \e\e ", " \en ", " \et ", " \er
+and
+.BI \ex HH
+are escapes (\ex00 is refused).
+Words and strings are the same text:
+.B heat
+and
+.B \(dqheat\(dq
+are one.
+.TP
+.I number
+.RB [ - ]\c
+.IR digits [ \fB.\fPdigits ][( \fBe\fP | \fBE\fP )[ \fB+\fP | \fB-\fP ] digits ]
+.TP
+.I value
+a number, a string,
+.BR true ", " false
+or
+.BR null .
+A value that is a string must be quoted:
+.B value \(dqoff\(dq
+.TP
+.I values
+.B [
+.IR value " ..."
+.BR ] ,
+separated by blanks.
+.SH STATEMENTS
+.SS The file
+A file holds
+.B model
+and
+.B amend
+blocks, in any order; a file in
+.I db/
+holds one model.
+.SS model \fIstem\fP { ... }
+A model of device, named by its stem (its file is
+.IR stem .device).
+.TP
+.BI name " text"
+its name.
+.TP
+.BI origin " source" " \fR[\fPversion\fR]\fP"
+where it came from:
+.B tuya-local
+(with the version imported),
+.B cloud
+(a report from a user's device) or
+.BR seatuya .
+.TP
+.BI checksum " text"
+.BI sha256: hex\c
+, the SHA-256 of the file's text without this line, as the program that
+wrote the file wrote it.
+A file whose text no longer matches was edited by hand since, and an import
+does not replace it.
+.TP
+.BI legacy " text"
+tuya-local's legacy_type.
+.TP
+.BI product " id" " \fR[\fP{ ... }\fR]\fP"
+a product id that is this model; its block may say
+.BI manufacturer " text" \fR,\fP
+.BI model " text"
+and
+.BI model-id " text" \fR.\fP
+.TP
+.BI entity " kind" " \fR[\fP{ ... }\fR]\fP"
+an entity of the model:
+.BR climate ", " switch ", " sensor ...
+.SS entity \fIkind\fP { ... }
+.TP
+.BI name " text" \fR,\fP " class" " text" \fR,\fP " category" " text"
+its name, device class and entity category.
+.TP
+.BI translation " text" \fR,\fP " translation-only" " text"
+tuya-local's translation_key and translation_only_key.
+.TP
+.BI placeholder " key text"
+a translation placeholder, in order.
+.TP
+.BR hidden " [" unavailable ]
+hidden; or hidden while unavailable.
+.TP
+.BR deprecated " [\fItext\fP]"
+deprecated, with the entity that replaces it.
+.TP
+.BR "mode box" " | " "mode slider"
+how a number is entered.
+.TP
+.BI icon " text" \fR,\fP " icon-priority" " number"
+Home Assistant's icon; the catalogue does not use it.
+.TP
+.BI dp " id type name" " \fR[\fP{ ... }\fR]\fP"
+a data point:
+.I type
+is one of
+.BR string ", " integer ", " boolean ", " bitfield ", " base64 ", "
+.BR utf16b64 ", " hex ", " json ", " unixtime .
+.SS dp \fIid type name\fP { ... }
+.TP
+.BI unit " text" \fR,\fP " class" " text"
+.TP
+.BR optional ", " hidden ", " readonly ", " no-persist ", " sensitive ", " force
+flags; each is given once at most.
+.B no-persist
+is tuya-local's persist: false.
+.TP
+.BI range " min max"
+.TP
+.BI mask " text" \fR,\fP " mask-signed" \fR,\fP " little-endian" \fR,\fP " bytes" " number"
+a packed value: its mask in hexadecimal, whether the masked value is
+signed, its byte order, its length.
+.TP
+.BI precision " number"
+.TP
+.BI field " name bytes" " \fR[\fPrange" " min max" \fR]\fP
+a field of a packed value, in order.
+.TP
+.B map { ... }
+a meaning of the data point's values, in order.
+.SS map { ... } and condition { ... }
+A
+.B map
+says what a raw value means; a
+.B condition
+in it applies when another data point
+.RB ( constraint )
+has the
+.B raw
+value given, and its own
+.B map
+blocks say what the raw value means then.
+In a block, the conditions come before the maps.
+.TP
+.BI raw " value" \fR|\fP " raw" " values"
+the raw value, or any of the values listed;
+.B raw null
+is no value.
+.TP
+.BI value " value"
+what it means.
+.TP
+.BI scale " number" \fR,\fP " step" " number" \fR,\fP " invert"
+.TP
+.BI range " min max" \fR,\fP " target-range" " min max"
+.TP
+.BR invalid ", " hidden ", " default
+.TP
+.BI redirect " name" \fR,\fP " constraint" " name" \fR,\fP " available" " name" \fR,\fP " mirror" " name"
+other data points of the entity, by name.
+.TP
+.BI icon " text" \fR,\fP " icon-priority" " number"
+.TP
+.BI source " text"
+where the fact comes from; given any number of times.
+.SS amend \fIstem\fP { ... }
+Facts that the model's source lacks, kept apart from it so that a new import
+of the model leaves them alone.
+.TP
+.BI source " text"
+.TP
+.BI dp " id name" " { ... }"
+its
+.B map
+blocks are added after those of the model's data point with that id and
+name; its
+.B source
+statements say where they come from.
+.SH CANONICAL FORM
+.BR devfmt (1)
+writes a file in one way: a header comment, the model's statements in the
+order of this page, one tab per level, a
+.B map
+block's own statements on its first line and its conditions and maps on the
+lines after, a text as a word when it is one and a string otherwise.
+Comments are not kept.
+.SH EXAMPLE
+.nf
+model inkbird_sousvide_cooker {
+	name "Sous vide"
+	origin tuya-local "2026.11.2"
+	entity climate {
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 103 integer temperature {
+			unit C
+			range 0 960
+			map { scale 10 }
+		}
+	}
+}
+
+amend inkbird_sousvide_cooker {
+	dp 107 fault_code {
+		source "seatuya: confirmed on hardware, 2026-12-03"
+		map { raw 2 value "E2 water-level probe" }
+	}
+}
+.fi
+.SH FILES
+.TP
+.IB db/ stem .device R, Pdb/amend/*.device
+the database, in the source; compiled in by
+.BR gencat (1)
+.TP
+.IB $XDG_DATA_HOME /seatuya/devices/*.device
+.TQ
+.IB $XDG_DATA_DIRS /seatuya/devices/*.device
+models read at run time (by default
+.I ~/.local/share
+and
+.IR /usr/local/share:/usr/share );
+a model here wins over one of the same stem compiled in, and the user's
+over the system's
+.SH SEE ALSO
+.BR devfmt (1),
+.BR gencat (1),
+.BR tuya_get (3),
+.BR tuya-device.yaml (5)
+.SH AUTHORS
+David Walther

@@ -1,0 +1,92 @@
+# mayborn_groclock: seatuya-device(5)
+model mayborn_groclock {
+	name "Alarm clock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d4c6eb62ee52d40d116e6fb65684bf3ba20753e543f43144678d816defa4cab3"
+	product pnauiuyatd821djd {
+		manufacturer Mayborn
+		model "GroClock Connect"
+	}
+	entity siren {
+		name Music
+		icon "mdi:music"
+		dp 103 boolean switch
+		dp 104 string tone {
+			map { raw "0" value "Track 1" }
+			map { raw "1" value "Track 2" }
+			map { raw "2" value "Track 3" }
+			map { raw "3" value "Track 4" }
+			map { raw "4" value "Track 5" }
+			map { raw "5" value "Track 6" }
+			map { raw "6" value "Track 7" }
+			map { raw "7" value "Track 8" }
+			map { raw "8" value "Track 9" }
+			map { raw "9" value "Track 10" }
+		}
+		dp 105 integer volume_level {
+			range 0 16
+			map { scale 16 }
+		}
+		dp 107 integer duration {
+			range 1 120
+		}
+		dp 108 string wake_alarm {
+			optional
+		}
+		dp 109 string nap_alarm {
+			optional
+		}
+		dp 110 string sleep_alarm {
+			optional
+		}
+		dp 111 string time_set {
+			optional
+		}
+		dp 114 string snooze {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation alarm_mode
+		icon "mdi:alarm"
+		dp 101 string option {
+			map { raw "awake" value "Wake up" }
+			map { raw "nap" value "Nap" }
+			map { raw "asleep" value "Sleep" }
+		}
+	}
+	entity select {
+		name "Music playback"
+		category config
+		icon "mdi:music"
+		dp 106 string option {
+			map { raw "0" value "Repeat" icon "mdi:repeat" }
+			map { raw "1" value "Normal" }
+			map { raw "2" value "Random" icon "mdi:shuffle" }
+		}
+	}
+	entity switch {
+		name "Auto time sync"
+		category config
+		icon "mdi:clock"
+		dp 112 boolean switch
+	}
+	entity select {
+		category config
+		translation time_format
+		dp 113 string option {
+			map { raw "12" value "12_hour" icon "mdi:hours-12" }
+			map { raw "24" value "24_hour" icon "mdi:hours-24" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 115 boolean lock
+	}
+	entity switch {
+		translation sleep
+		dp 116 boolean switch
+	}
+}

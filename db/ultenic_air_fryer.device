@@ -1,0 +1,146 @@
+# ultenic_air_fryer: seatuya-device(5)
+model ultenic_air_fryer {
+	name "Air fryer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c0f40bd2fe7ab8c0b77742947c62194027856f0a2969394ca8fb2a1aade33f8f"
+	product agpcmyexmpd49vpw {
+		manufacturer Ultenic
+		model K10
+	}
+	entity switch {
+		name Power
+		icon "mdi:power"
+		dp 1 boolean switch
+	}
+	entity switch {
+		name Cooking
+		icon "mdi:toaster-oven"
+		dp 2 boolean switch
+	}
+	entity select {
+		name "Cooking mode"
+		translation recipe
+		dp 3 string option {
+			map { raw "fries" value "fries" }
+			map { raw "wings" value "chicken_wings" }
+			map { raw "steak" value "steak" }
+			map { raw "shrimp" value "shrimp" }
+			map { raw "fish" value "fish" }
+			map { raw "onionrings" value "onion_rings" }
+			map { raw "pizza" value "pizza" }
+			map { raw "bacon" value "bacon" }
+			map { raw "cake" value "cake" }
+			map { raw "toast" value "toast" }
+			map { raw "vegetable" value "vegetables" }
+			map { raw "custom" value "custom" }
+			map { raw "cloud" value "cloud_recipe" }
+			map { raw "default" value "default" }
+			map { raw "warm" value "keep_warm" }
+			map { raw "preheat" value "preheat" }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 5 string sensor {
+			map { raw "0" value "standby" }
+			map { raw "1" value "pre_heating" }
+			map { raw "2" value "cooking" }
+			map { raw "3" value "done" }
+			map { raw "4" value "keeping_warm" }
+			map { raw "5" value "off" }
+			map { raw "8" value "scheduled" }
+		}
+	}
+	entity number {
+		name "Cooking temperature"
+		class temperature
+		dp 6 integer value {
+			range 75 400
+			map { step 5 }
+		}
+		dp 14 string unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+	}
+	entity sensor {
+		name "Internal temperature"
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		name "Cooking time"
+		class duration
+		icon "mdi:timer"
+		dp 9 integer value {
+			unit min
+			range 1 720
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 10 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 12 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 12 bitfield fault_code
+	}
+	entity switch {
+		name "Pause cooking"
+		dp 13 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 14 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name Preheat
+		icon "mdi:fire"
+		dp 15 boolean switch
+	}
+	entity switch {
+		name "Keep warm"
+		icon "mdi:heat-wave"
+		dp 101 boolean switch
+	}
+	entity binary_sensor {
+		name "Tray status"
+		class opening
+		icon "mdi:tray"
+		dp 103 boolean sensor
+	}
+	entity binary_sensor {
+		name Shake
+		icon "mdi:car-brake-alert"
+		dp 104 string sensor {
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity sensor {
+		name "Current stage remaining time"
+		class duration
+		dp 105 integer sensor {
+			unit min
+		}
+	}
+}

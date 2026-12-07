@@ -1,0 +1,254 @@
+# neptun_smart_waterleak: seatuya-device(5)
+model neptun_smart_waterleak {
+	name "Water leak detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:4b3407251a6891bfa4032966f58930fed630b49e4a147b90a603e6ce3ffe5b13"
+	product vptg13wa7y8xmoio {
+		manufacturer "Neptun Smart"
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 123 bitfield sensor {
+			optional
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 123 bitfield fault_code {
+			optional
+		}
+		dp 123 bitfield description {
+			optional
+			map { raw 0 value "ok" }
+			map { raw 1 value "alarm_zone_1" }
+			map { raw 2 value "alarm_zone_2" }
+			map { raw 4 value "sens_discharge" }
+			map { raw 8 value "sensor_lost" }
+			map { raw 16 value "closed_zone_1" }
+			map { raw 32 value "closed_zone_2" }
+			map { raw 64 value "cleaning_floor" }
+			map { raw 128 value "slot1_error" }
+			map { raw 256 value "slot2_error" }
+			map { raw 512 value "slot3_error" }
+			map { raw 1024 value "slot4_error" }
+			map { raw 2048 value "counter1_error" }
+			map { raw 4096 value "counter2_error" }
+			map { raw 8192 value "counter3_error" }
+			map { raw 16384 value "counter4_error" }
+			map { raw 32768 value "counter5_error" }
+			map { raw 65536 value "counter6_error" }
+			map { raw 131072 value "counter7_error" }
+			map { raw 262144 value "counter8_error" }
+		}
+		dp 114 string line_settings {
+			optional
+		}
+		dp 115 integer status_wire_line {
+			optional
+		}
+		dp 116 integer relay_settings {
+			optional
+		}
+		dp 134 string name_lines {
+			optional
+		}
+		dp 145 string slots_map {
+			optional
+		}
+	}
+	entity switch {
+		name "Floor cleaning"
+		category config
+		icon "mdi:pail"
+		dp 101 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity button {
+		name "Add sensor"
+		category config
+		icon "mdi:attachment-plus"
+		dp 108 boolean button {
+			optional
+		}
+	}
+	entity valve {
+		name "Zone 1"
+		class water
+		dp 109 boolean valve {
+			optional
+		}
+	}
+	entity valve {
+		name "Zone 2"
+		class water
+		dp 110 boolean valve {
+			optional
+		}
+		dp 111 boolean available {
+			optional
+			map { raw null value true }
+		}
+	}
+	entity switch {
+		name "Multi zone"
+		category config
+		icon "mdi:select-group"
+		dp 111 boolean switch {
+			optional
+		}
+		dp 135 string name_zones {
+			optional
+		}
+	}
+	entity switch {
+		name "Fail safe"
+		category config
+		icon "mdi:pipe-disconnected"
+		dp 112 boolean switch {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 113 boolean lock {
+			optional
+		}
+	}
+	entity number {
+		name "Modbus address"
+		category config
+		icon "mdi:serial-port"
+		dp 117 integer value {
+			optional
+			range 1 247
+		}
+	}
+	entity select {
+		name "Modbus speed"
+		category config
+		icon "mdi:serial-port"
+		dp 118 string option {
+			optional
+			map { raw "1200" value "1200 baud" }
+			map { raw "2400" value "2400 baud" }
+			map { raw "4800" value "4800 baud" }
+			map { raw "9600" value "9600 baud" }
+			map { raw "19200" value "19k2 baud" }
+			map { raw "38400" value "38k4 baud" }
+			map { raw "57600" value "57k6 baud" }
+			map { raw "115200" value "115k2 baud" }
+			map { raw "230400" value "230k4 baud" }
+			map { raw "460800" value "460k8 baud" }
+			map { raw "921600" value "921k6 baud" }
+		}
+	}
+	entity sensor {
+		name "RF sensors"
+		category diagnostic
+		dp 119 integer sensor {
+			optional
+		}
+		dp 120 string settings {
+			optional
+		}
+		dp 121 string status {
+			optional
+		}
+		dp 124 string name_rf_1_5 {
+			optional
+		}
+		dp 125 string name_rf_6_10 {
+			optional
+		}
+		dp 126 string name_rf_11_15 {
+			optional
+		}
+		dp 127 string name_rf_16_20 {
+			optional
+		}
+		dp 128 string name_rf_21_25 {
+			optional
+		}
+		dp 129 string name_rf_26_30 {
+			optional
+		}
+		dp 130 string name_rf_31_35 {
+			optional
+		}
+		dp 131 string name_rf_36_40 {
+			optional
+		}
+		dp 132 string name_rf_41_45 {
+			optional
+		}
+		dp 133 string name_rf_46_50 {
+			optional
+		}
+	}
+	entity sensor {
+		name "Counter 1"
+		category diagnostic
+		dp 137 integer sensor {
+			optional
+		}
+		dp 122 string counters_data {
+			optional
+		}
+		dp 136 string name_counters {
+			optional
+		}
+	}
+	entity sensor {
+		name "Counter 2"
+		category diagnostic
+		dp 138 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Counter 3"
+		category diagnostic
+		dp 139 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Counter 4"
+		category diagnostic
+		dp 140 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Counter 5"
+		category diagnostic
+		dp 141 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Counter 6"
+		category diagnostic
+		dp 142 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Counter 7"
+		category diagnostic
+		dp 143 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Counter 8"
+		category diagnostic
+		dp 144 integer sensor {
+			optional
+		}
+	}
+}

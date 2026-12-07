@@ -1,0 +1,96 @@
+# pv28aw_co2detector: seatuya-device(5)
+model pv28aw_co2detector {
+	name "CO2 detector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6913d1add12309c3ef8e27d1f473a3f511e8f6e01ea39185f36fa98a8cbd83a4"
+	entity binary_sensor {
+		name "CO2 level"
+		class safety
+		dp 1 string sensor {
+			map { raw "alarm" value true }
+			map { raw "normal" value false }
+		}
+	}
+	entity sensor {
+		class carbon_dioxide
+		dp 2 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity number {
+		name "CO2 alarm level"
+		class carbon_dioxide
+		category config
+		dp 7 integer value {
+			unit ppm
+			optional
+			range 800 2000
+			map { step 100 }
+		}
+	}
+	entity switch {
+		name "Alarm enable"
+		category config
+		dp 13 boolean switch {
+			map { raw true icon "mdi:bell" }
+			map { raw false icon "mdi:bell-off" }
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 14 string sensor {
+			map { raw "normal" value false }
+			map { raw "charge" value true }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 15 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 18 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 19 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 31 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity switch {
+		name "Screen sleep"
+		category config
+		dp 101 boolean switch {
+			map { raw true icon "mdi:sleep" }
+			map { raw false icon "mdi:sleep-off" }
+		}
+	}
+	entity number {
+		name "Screen sleep time"
+		category config
+		dp 102 integer value {
+			unit s
+			optional
+			range 10 300
+			map { step 10 }
+		}
+	}
+}

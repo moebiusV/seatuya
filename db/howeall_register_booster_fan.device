@@ -1,0 +1,73 @@
+# howeall_register_booster_fan: seatuya-device(5)
+model howeall_register_booster_fan {
+	name "Register booster fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f21861f4f791ffe7789ace66a4f3a5df5bed4607d65858a2fa6f390c5eadb1b1"
+	product zbhikxau56accfsp {
+		manufacturer "Howeall / Sanycasa"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint operating_mode
+				condition { raw "FAN" value "fan_only" }
+				condition { raw "COOL" value "cool" }
+				condition { raw "HEAT" value "heat" }
+				condition { raw "SLEEP" value "fan_only" hidden }
+			}
+		}
+		dp 2 string operating_mode {
+			hidden
+		}
+		dp 9 integer current_temperature
+		dp 45 integer temperature {
+			unit F
+			range 60 90
+			map { constraint operating_mode
+				condition { raw "HEAT" redirect heating_temp }
+				condition { raw "FAN" invalid }
+				condition { raw "SLEEP" invalid }
+			}
+		}
+		dp 106 integer heating_temp {
+			range 60 90
+		}
+		dp 2 string preset_mode {
+			map { raw "FAN" value "Manual" }
+			map { raw "HEAT" value "Heating" }
+			map { raw "COOL" value "Cooling" }
+			map { raw "SLEEP" value "sleep" }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 12 string speed {
+			map { raw "1" value 10 }
+			map { raw "2" value 20 }
+			map { raw "3" value 30 }
+			map { raw "4" value 40 }
+			map { raw "5" value 50 }
+			map { raw "6" value 60 }
+			map { raw "7" value 70 }
+			map { raw "8" value 80 }
+			map { raw "9" value 90 }
+			map { raw "10" value 100 }
+		}
+		dp 101 string cool_max
+		dp 103 string cool_min
+		dp 104 string heat_max
+		dp 105 string heat_min
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 14 boolean lock
+	}
+	entity light {
+		translation display
+		dp 102 string switch {
+			map { raw "on" value true }
+			map { raw "off" value false }
+		}
+	}
+}

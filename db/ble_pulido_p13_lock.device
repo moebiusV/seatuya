@@ -1,0 +1,171 @@
+# ble_pulido_p13_lock: seatuya-device(5)
+model ble_pulido_p13_lock {
+	name "Smart lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6751cc9bbae344650a8c0fd9d66a19816e47d3d6692e58b592b4faeebff905fc"
+	product kdq0tdbz {
+		manufacturer Pulido
+		model P13
+	}
+	entity lock {
+		dp 1 string create_unlock_method {
+			optional
+			sensitive
+		}
+		dp 2 string delete_unlock_method {
+			optional
+		}
+		dp 3 string modify_unlock_method {
+			optional
+			sensitive
+		}
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 15 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 47 boolean lock_state {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 55 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 61 base64 code_unlock {
+			optional
+			sensitive
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "Wrong Finger" }
+			map { raw "wrong_password" value "Wrong Password" }
+			map { raw "wrong_card" value "Wrong Card" }
+			map { raw "wrong_face" value "Wrong Face" }
+			map { raw "tongue_bad" value "Tongue Bad" }
+			map { raw "too_hot" value "Too Hot" }
+			map { raw "unclosed_time" value "Unclosed Time" }
+			map { raw "tongue_not_out" value "Tongue Not Out" }
+			map { raw "pry" value "Pry" }
+			map { raw "key_in" value "Key In" }
+			map { raw "low_battery" value "Low Battery" }
+			map { raw "power_off" value "Power Off" }
+			map { raw "shock" value "Shock" }
+			map { raw "defense" value "Defense" }
+			map { raw "wrong_unlock" value "Wrong Unlock" }
+		}
+	}
+	entity switch {
+		name "Auto lock"
+		category config
+		icon "mdi:lock-reset"
+		dp 33 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity select {
+		name "Auto lock delay"
+		category config
+		translation timer
+		icon "mdi:lock-clock"
+		dp 26 string option {
+			optional
+			map { raw "5s" value "5s" }
+			map { raw "10s" value "10s" }
+			map { raw "15s" value "15s" }
+			map { raw "30s" value "30s" }
+			map { raw "60s" value "1m" }
+			map { raw null redirect alt }
+		}
+		dp 36 string alt {
+			optional
+			map { raw "5s" value "5s" }
+			map { raw "10s" value "10s" }
+			map { raw "15s" value "15s" }
+			map { raw "30s" value "30s" }
+			map { raw "60s" value "1m" }
+		}
+	}
+	entity number {
+		name "Lock volume"
+		category config
+		dp 31 string value {
+			unit "%"
+			range 0 100
+			map { raw "mute" value 0 step 33 icon "mdi:volume-mute" }
+			map { raw "low" value 33 step 33 icon "mdi:volume-low" }
+			map { raw "normal" value 66 step 33 icon "mdi:volume-medium" }
+			map { raw "high" value 100 step 33 icon "mdi:volume-high" }
+		}
+	}
+	entity switch {
+		name "Double verification unlocking"
+		category config
+		icon "mdi:gesture-two-double-tap"
+		dp 68 string switch {
+			optional
+			map { raw "function1" value false }
+			map { raw "function2" value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 9 string sensor {
+			unit "%"
+			class measurement
+			optional
+			map { raw "high" value 100 }
+			map { raw "medium" value 66 }
+			map { raw "low" value 33 }
+			map { raw "poweroff" value 0 }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 28 string option {
+			optional
+			map { raw "chinese_simplified" value "chinese" }
+			map { raw "english" value "english" }
+			map { raw "spanish" value "spanish" }
+			map { raw "Portuguese" value "portuguese" }
+		}
+	}
+	entity sensor {
+		name "Offline password last sync"
+		class timestamp
+		category diagnostic
+		dp 64 string sensor {
+			optional
+		}
+	}
+}

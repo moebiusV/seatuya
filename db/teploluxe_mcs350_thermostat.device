@@ -1,0 +1,100 @@
+# teploluxe_mcs350_thermostat: seatuya-device(5)
+model teploluxe_mcs350_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5e044e005d3f8cd9538e0d33f056ba42305b12a2131e4536b8b20f07a06b55d0"
+	product tfmfbr341u0tx3fb {
+		manufacturer Teploluxe
+		model MCS350
+	}
+	entity climate {
+		translation thermostat
+		dp 111 string hvac_mode {
+			map { raw "OFF" value "off" }
+			map { raw "ON" constraint preset_mode
+				condition { raw "manual" value "heat" }
+				condition { raw "program" value "auto" }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "program" value "program" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 5 45
+		}
+		dp 24 integer current_temperature {
+			map { constraint temp_sensor
+				condition { raw "air" redirect air_temp }
+			}
+		}
+		dp 43 string temp_sensor {
+			hidden
+		}
+		dp 102 integer air_temp {
+			hidden
+		}
+		dp 106 boolean hvac_action {
+			map { raw true value "heating" }
+			map { raw false value "idle" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -9 9
+		}
+	}
+	entity number {
+		name "Maximum air temperature"
+		class temperature
+		category config
+		dp 103 integer value {
+			range 5 45
+		}
+	}
+	entity sensor {
+		class power
+		dp 22 integer sensor {
+			unit kW
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 102 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		dp 110 string switch {
+			map { raw "OFF" value false }
+			map { raw "ON" value true }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		dp 43 string option {
+			map { raw "flor" value "Floor" }
+			map { raw "air" value "Room" }
+			map { raw "booth" value "Both" }
+		}
+	}
+	entity switch {
+		name "Learning mode"
+		category config
+		dp 107 string switch {
+			map { raw "OFF" value false }
+			map { raw "ON" value true }
+		}
+	}
+}

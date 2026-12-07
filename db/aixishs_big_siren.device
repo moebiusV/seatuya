@@ -1,0 +1,137 @@
+# aixishs_big_siren: seatuya-device(5)
+model aixishs_big_siren {
+	name "Alarm siren"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:48d3a9737f9a167ee1d5986c1a76df162d60f4e5f9513837c0e288f1021b5c38"
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "sos" value "triggered" }
+		}
+		dp 24 string zone_attribute {
+			optional
+		}
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:location-exit"
+		dp 2 integer value {
+			unit s
+			range 0 120
+		}
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		icon "mdi:location-enter"
+		dp 28 integer value {
+			unit s
+			optional
+			range 0 120
+		}
+	}
+	entity number {
+		class duration
+		dp 3 integer value {
+			unit min
+			optional
+			range 1 5
+		}
+	}
+	entity switch {
+		translation sound
+		dp 25 boolean switch {
+			optional
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity switch {
+		name "Low battery alarm"
+		category config
+		icon "mdi:battery-alert-variant-outline"
+		dp 17 boolean switch
+	}
+	entity binary_sensor {
+		name Alarm
+		category diagnostic
+		dp 32 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		category config
+		translation language
+		dp 40 string option {
+			map { raw "english" value "english" }
+			map { raw "french" value "french" }
+			map { raw "italian" value "italian" }
+			map { raw "spanish" value "spanish" }
+			map { raw "russian" value "russian" }
+			map { raw "polish" value "polish" }
+		}
+	}
+	entity event {
+		translation alarm
+		dp 26 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 26 utf16b64 message {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 34 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Sub class"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 36 string option {
+			optional
+			map { raw "detector" value "Detector" }
+			map { raw "remote_controller" value "Remote control" }
+			map { raw "wired_detector" value "Wired detector" }
+			map { raw "rfid" value "RFID" }
+			map { raw "doorbell_door_lock" value "Doorbell lock" }
+			map { raw "alarm" value "Alarm" }
+			map { raw "others" value "Other" }
+		}
+	}
+	entity select {
+		name "Sub type"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 37 string option {
+			optional
+			map { raw "motion_sensor" value "Motion sensor" }
+			map { raw "contact_sensor" value "Contact sensor" }
+			map { raw "remote_controller" value "Remote control" }
+			map { raw "others" value "Other" }
+		}
+	}
+	entity text {
+		name "Sub admin"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 38 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,97 @@
+# rse_tywfh301_gate: seatuya-device(5)
+model rse_tywfh301_gate {
+	name "Gate controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9aec812cba29e43f235791432a0bf5a5c1e02e4efdd6ae2994e755e00b7a093d"
+	product q4tn6xb10zncammj {
+		manufacturer "Home Gate"
+		model "NI800z/NI600z"
+	}
+	entity button {
+		name Open
+		icon "mdi:gate-open"
+		dp 101 boolean button {
+			optional
+		}
+		dp 107 boolean locked {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity button {
+		name Close
+		icon "mdi:gate"
+		dp 102 boolean button {
+			optional
+		}
+		dp 106 boolean locked {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity button {
+		name Stop
+		icon "mdi:stop"
+		dp 103 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name Lock
+		icon "mdi:lock"
+		dp 104 boolean button {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 109 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity switch {
+		name "Fast opening"
+		category config
+		icon "mdi:fast-forward"
+		dp 110 boolean switch
+	}
+	entity binary_sensor {
+		name Gate
+		class garage_door
+		dp 105 integer sensor {
+			map { raw 12 value true }
+			map { raw 3 value true }
+			map { raw 5 value false }
+			map { raw 13 value false }
+			map { value null }
+		}
+		dp 105 integer return_state
+		dp 111 boolean hidden_state
+	}
+	entity binary_sensor {
+		class lock
+		dp 105 integer sensor {
+			map { raw 6 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class signal_strength
+		category diagnostic
+		dp 112 integer sensor {
+			unit dBm
+			class measurement
+		}
+	}
+	entity event {
+		name Infrared
+		class button
+		dp 108 boolean event {
+			optional
+			map { raw true value "press_start" }
+			map { raw false value "press_end" }
+		}
+	}
+}

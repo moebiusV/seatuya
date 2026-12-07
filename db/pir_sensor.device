@@ -1,0 +1,20 @@
+# pir_sensor: seatuya-device(5)
+model pir_sensor {
+	name "PIR sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:215936586ee40a824280eb6c4c0a718f13259f990fbac58f6d8fdcd6df47ad22"
+	product gaczanu8noooebfe
+	entity binary_sensor {
+		class motion
+		dp 1 string sensor {
+			map { raw "pir" value true }
+			map { raw "none" value false }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 4 integer sensor {
+			unit "%"
+		}
+	}
+}

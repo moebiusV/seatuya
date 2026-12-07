@@ -1,0 +1,135 @@
+# hisb80a_energymeter: seatuya-device(5)
+model hisb80a_energymeter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7b71b8fa9c33217280a6d803b582383a87b6d40abbc148fc9bd00e1ab3b73fac"
+	product w5nhjnc3linrto2x {
+		manufacturer Geonav
+		model "HISB 3P 80A"
+	}
+	entity switch {
+		class outlet
+		dp 16 boolean switch
+	}
+	entity sensor {
+		name "Total energy"
+		category diagnostic
+		dp 101 integer sensor {
+			unit kWh
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 102 integer sensor {
+			unit kWh
+			class total_increasing
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 103 integer sensor {
+			unit kWh
+			class total_increasing
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "1"
+		dp 110 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "1"
+		dp 104 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "1"
+		dp 107 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "2"
+		dp 111 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "2"
+		dp 105 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "2"
+		dp 108 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "3"
+		dp 112 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "3"
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "3"
+		dp 109 integer sensor {
+			unit W
+			class measurement
+		}
+	}
+}

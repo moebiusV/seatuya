@@ -1,0 +1,105 @@
+# lsc_rgbcct_ledstrip: seatuya-device(5)
+model lsc_rgbcct_ledstrip {
+	name "LED strip"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:59232399c47f9ddb3941e393dcde8d427f6b86a9bd59ed32fc2c009457e02ca8"
+	product jdsjyhct8uotmaiw {
+		manufacturer "LSC Smart Connect"
+		model "5m RGBIC+CCTIC"
+	}
+	product h4xcs3aemqldhnr9 {
+		manufacturer "LSC Smart Connect"
+		model "5m RGBIC+CCTIC"
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "color_temp" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 23 integer color_temp {
+			optional
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity text {
+		name "Music data"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Control data"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity sensor {
+		name Pixels
+		category diagnostic
+		icon "mdi:led-strip"
+		dp 47 integer sensor {
+			unit px
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 51 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Dreamlight music data"
+		category config
+		hidden
+		icon "mdi:music"
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity number {
+		name "Set pixels"
+		category config
+		icon "mdi:led-strip"
+		dp 53 integer value {
+			unit px
+			range 1 1000
+		}
+	}
+	entity text {
+		name "Paint data"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 61 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,144 @@
+# sime_ecomaxi_vb200_waterheater: seatuya-device(5)
+model sime_ecomaxi_vb200_waterheater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2fc0a2c9d5ac1aeafcd3fd7aaeeaf7d0a5d7c96e68fb2e12b88488390255d5d6"
+	product ukqqxsk7vfz8co9z {
+		manufacturer Sime
+		model "EcoMaxi VB 200 WiFi"
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "heat_pump" }
+		}
+		dp 4 integer temperature {
+			unit C
+			range 35 65
+		}
+		dp 16 integer current_temperature {
+			unit C
+		}
+	}
+	entity select {
+		name "Operating mode"
+		category config
+		dp 2 string option {
+			map { raw "0x00" value "auto" icon "mdi:autorenew" }
+			map { raw "0x02" value "heat pump" icon "mdi:water-boiler" }
+			map { raw "0x03" value "turbo" icon "mdi:rocket-launch" }
+		}
+	}
+	entity switch {
+		name Anti-legionella
+		category config
+		icon "mdi:bacteria"
+		dp 9 boolean switch
+	}
+	entity switch {
+		name "Electric anode"
+		category config
+		icon "mdi:heat-wave"
+		dp 101 boolean switch
+	}
+	entity sensor {
+		name "Evaporator temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Air outlet temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Solar collector temperature"
+		class temperature
+		category diagnostic
+		dp 102 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "EEV valve opening"
+		category diagnostic
+		icon "mdi:valve"
+		dp 113 integer sensor
+	}
+	entity sensor {
+		name "Main board temperature"
+		category diagnostic
+		icon "mdi:chip"
+		dp 111 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Display board temperature"
+		category diagnostic
+		icon "mdi:monitor"
+		dp 112 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Water pump"
+		class running
+		category diagnostic
+		icon "mdi:pump"
+		dp 28 boolean sensor
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		icon "mdi:engine"
+		dp 29 boolean sensor
+	}
+	entity binary_sensor {
+		name Fan
+		class running
+		category diagnostic
+		icon "mdi:fan"
+		dp 27 boolean sensor
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 32 boolean sensor
+	}
+	entity binary_sensor {
+		name "Electric heater"
+		category diagnostic
+		icon "mdi:lightning-bolt"
+		dp 33 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+}

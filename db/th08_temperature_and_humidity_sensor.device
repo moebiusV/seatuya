@@ -1,0 +1,98 @@
+# th08_temperature_and_humidity_sensor: seatuya-device(5)
+model th08_temperature_and_humidity_sensor {
+	name "Temperature and humidity sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:121bbe0ff52e97cf3ce6160afc518db6ce1343f50ff3eade5d849d3b39dcb1fd"
+	product xlk3mtpjo1zkmdvh {
+		manufacturer Zitech
+		model TH08
+	}
+	product ykdqgxukxt7rjyft {
+		manufacturer Zitech
+		model TH09B
+	}
+	product scyh3efocxxfgryg {
+		manufacturer Zitech
+		model TH08BCBU
+	}
+	product idypkbokardxt823 {
+		manufacturer Zitech
+		model TH08CBU
+	}
+	entity sensor {
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		dp 3 string sensor {
+			unit "%"
+			map { raw "low" value 20 }
+			map { raw "middle" value 50 }
+			map { raw "high" value 80 }
+		}
+	}
+	entity sensor {
+		name "Power state"
+		class enum
+		category diagnostic
+		deprecated sensor_battery
+		dp 3 string sensor {
+			map { raw "low" value "low" }
+			map { raw "middle" value "middle" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "f" value "fahrenheit" }
+			map { raw "c" value "celsius" }
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		hidden unavailable
+		dp 23 integer value {
+			unit C
+			optional
+			range -20 20
+			map { scale 10 }
+		}
+		dp 23 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity number {
+		name "Humidity calibration"
+		category config
+		hidden unavailable
+		icon "mdi:water-check"
+		dp 24 integer value {
+			unit "%"
+			optional
+			range -10 10
+		}
+		dp 24 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

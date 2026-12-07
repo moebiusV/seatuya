@@ -1,0 +1,227 @@
+# raddy_pt3_poolthermometer: seatuya-device(5)
+model raddy_pt3_poolthermometer {
+	name "Pool weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ba2aff0d6bd318b39b96a7b3aa06ced54267ab43b1a5b2db0627b38ffa8f6516"
+	product bev7tpincjaysgzs {
+		manufacturer Raddy
+		model PT-3
+	}
+	entity sensor {
+		class temperature
+		dp 101 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 112 boolean unit {
+			map { raw false value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 102 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Channel 1 temperature"
+		class temperature
+		dp 103 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 112 boolean unit {
+			map { raw false value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Channel 1 humidity"
+		class humidity
+		dp 104 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Channel 2 temperature"
+		class temperature
+		dp 106 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 112 boolean unit {
+			map { raw false value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Channel 2 humidity"
+		class humidity
+		dp 107 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Channel 3 temperature"
+		class temperature
+		dp 108 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+		dp 112 boolean unit {
+			map { raw false value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Channel 3 humidity"
+		class humidity
+		dp 109 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity text {
+		name "Time setting"
+		category config
+		hidden
+		icon "mdi:clock"
+		dp 105 string value {
+			optional
+		}
+	}
+	entity sensor {
+		class atmospheric_pressure
+		category diagnostic
+		dp 110 integer sensor {
+			class measurement
+			optional
+		}
+		dp 111 string unit {
+			optional
+			map { raw "inHg" value "inHg" }
+			map { raw "mmHg" value "mmHg" }
+			map { value "hPa" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 112 boolean option {
+			map { raw false value "fahrenheit" }
+			map { raw true value "celsius" }
+		}
+	}
+	entity text {
+		name "Temperature alarm settings"
+		category config
+		hidden
+		icon "mdi:thermometer-alert"
+		dp 113 string value {
+			optional
+		}
+	}
+	entity text {
+		name "Humidity alarm settings"
+		category config
+		hidden
+		icon "mdi:water-percent-alert"
+		dp 114 string value {
+			optional
+		}
+	}
+	entity text {
+		name "External temperature alarm settings"
+		category config
+		hidden
+		icon "mdi:thermometer-alert"
+		dp 115 string value {
+			optional
+		}
+	}
+	entity text {
+		name "External humidity alarm settings"
+		category config
+		hidden
+		icon "mdi:water-percent-alert"
+		dp 116 string value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 117 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 117 bitfield fault_code {
+			optional
+		}
+		dp 117 bitfield description {
+			optional
+			map { raw 0 value "ok" }
+			map { raw 1 value "temperature_high" }
+			map { raw 2 value "temperature_low" }
+			map { raw 4 value "humidity_high" }
+			map { raw 8 value "humidity_low" }
+			map { raw 16 value "external_temperature_high" }
+			map { raw 32 value "external_temperature_low" }
+			map { raw 64 value "external_humidity_high" }
+			map { raw 128 value "external_humidity_low" }
+			map { raw 256 value "channel_1_battery_low" }
+			map { raw 512 value "channel_2_battery_low" }
+			map { raw 1024 value "channel_3_battery_low" }
+		}
+		dp 122 string battery_levels
+		dp 123 base64 data {
+			optional
+		}
+		dp 124 base64 settings {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 118 string brightness {
+			map { raw "close" value 0 }
+			map { raw "low" value 85 }
+			map { raw "middle" value 170 }
+			map { raw "high" value 255 }
+		}
+	}
+	entity select {
+		category config
+		translation time_format
+		dp 119 boolean option {
+			map { raw true value "12_hour" }
+			map { raw false value "24_hour" }
+		}
+	}
+	entity switch {
+		name "Date display"
+		category config
+		dp 120 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Backlight duration"
+		class duration
+		category config
+		dp 121 integer value {
+			unit min
+			optional
+			range 0 1000
+			map { scale 10 }
+		}
+	}
+}

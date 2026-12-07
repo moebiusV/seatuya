@@ -1,0 +1,575 @@
+# inkbird_ibs_m2: seatuya-device(5)
+model inkbird_ibs_m2 {
+	name "Temperature probe hub"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:91d50792cc2adf3d9eadecbccfdc7eba45e7161552e191018b658023c9098454"
+	product cx7qfwsatomtk5p8 {
+		manufacturer Inkbird
+		model IBS-M2
+	}
+	entity select {
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 1"
+		class temperature
+		dp 103 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 103 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 1 battery"
+		class battery
+		category diagnostic
+		dp 103 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 103 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 1"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 103 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 103 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 2"
+		class temperature
+		hidden unavailable
+		dp 104 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 104 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 2 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 104 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 104 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 2"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 104 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 104 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 3"
+		class temperature
+		hidden unavailable
+		dp 105 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 105 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 3 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 105 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 105 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 3"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 105 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 105 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 4"
+		class temperature
+		hidden unavailable
+		dp 106 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 106 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 4 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 106 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 106 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 4"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 106 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 106 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 5"
+		class temperature
+		hidden unavailable
+		dp 107 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 107 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 5 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 107 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 107 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 5"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 107 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 107 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 6"
+		class temperature
+		hidden unavailable
+		dp 108 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 108 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 6 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 108 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 108 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 6"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 108 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 108 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 7"
+		class temperature
+		hidden unavailable
+		dp 109 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 109 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 7 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 109 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 109 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 7"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 109 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 109 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 8"
+		class temperature
+		hidden unavailable
+		dp 110 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 110 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 8 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 110 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 110 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 8"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 110 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 110 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 9"
+		class temperature
+		hidden unavailable
+		dp 111 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 111 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 9 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 111 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 111 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 9"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 111 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 111 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Temperature probe 10"
+		class temperature
+		hidden unavailable
+		dp 112 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask FFFF00
+			little-endian
+			map { scale 10 }
+		}
+		dp 112 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 10 battery"
+		class battery
+		category diagnostic
+		hidden unavailable
+		dp 112 base64 sensor {
+			unit "%"
+			optional
+			mask "000000000000000000FF"
+		}
+		dp 112 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Humidity probe 10"
+		class humidity
+		category diagnostic
+		hidden unavailable
+		dp 112 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask FFFF000000
+			little-endian
+			map { scale 10 }
+			map { raw 65535 value null }
+		}
+		dp 112 base64 available {
+			optional
+			mask FFFF000000
+			map { raw null value false }
+			map { raw 65535 value false }
+			map { value true }
+		}
+	}
+}

@@ -1,0 +1,159 @@
+# deakon_evi_waterheatpump: seatuya-device(5)
+model deakon_evi_waterheatpump {
+	name "Radiator heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:30c8328d6b6c04088afebfa179e0f79aac968ffd64e9f6212735fb96843c1b9b"
+	product "02ek8thasvo40fmd" {
+		manufacturer Deakon
+		model "EVI A2pro"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" hidden }
+			map { raw true constraint mode
+				condition { raw "hot" value "heat" hidden }
+				condition { raw "cold" value "cool" hidden }
+				condition { raw "hotwater" value "off" }
+				condition { raw "hot_hotwater" value "heat" }
+				condition { raw "cold_hotwater" value "cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 7 60
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 103 string hvac_action {
+			map { raw "off" value "idle" }
+			map { raw "on" value "heating" constraint mode
+				condition { raw "cold" value "cooling" }
+			}
+			map { raw "defrost" value "defrosting" }
+			map { raw "antifrozen" value "heating" }
+		}
+	}
+	entity select {
+		name "Combined mode"
+		category config
+		icon "mdi:heat-pump"
+		dp 4 string option {
+			map { raw "hot" value "Heating only" }
+			map { raw "cold" value "Cooling only" }
+			map { raw "hotwater" value "Hot water only" }
+			map { raw "hot_hotwater" value "Hot water + heating" }
+			map { raw "cold_hotwater" value "Hot water + cooling" }
+		}
+	}
+	entity select {
+		name "Temperature target"
+		category config
+		dp 5 string option {
+			map { raw "HotWater" value "Hot water" icon "mdi:water-thermometer" }
+			map { raw "Hot" value "Heating" icon "mdi:home-thermometer" }
+			map { raw "Cooling" icon "mdi:snowflake-thermometer" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+		dp 109 string error_code_table
+		dp 110 string error_code_table2
+		dp 111 string driver_error_code1
+		dp 112 string driver_error_code2
+		dp 113 string sen_sys_error_code1
+		dp 114 string sen_sys_error_code2
+	}
+	entity binary_sensor {
+		name Anti-freeze
+		class cold
+		category diagnostic
+		dp 103 string sensor {
+			map { raw "antifrozen" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		name "Diagnostic query"
+		category config
+		icon "mdi:database-search"
+		dp 104 string option {
+			map { raw "1" value "Version" }
+			map { raw "2" value "Ambient temperature" }
+			map { raw "3" value "Water tank temperature" }
+			map { raw "4" value "Outlet temperature" }
+			map { raw "5" value "Inlet temperature" }
+			map { raw "6" value "Evaporator coil temperature" }
+			map { raw "7" value "Exhaust gas temperature" }
+			map { raw "8" value "Condensor coil temperature" }
+			map { raw "9" value "Suction temperature" }
+			map { raw "10" value "Module temperature" }
+			map { raw "11" value "Main valve opening" }
+			map { raw "12" value "Secondary valve opening" }
+			map { raw "13" value "Exhaust valve opening" }
+			map { raw "14" value "Fan speed" }
+			map { raw "15" value "Running frequency" }
+			map { raw "16" value "AC voltage" }
+			map { raw "17" value "DC voltage" }
+			map { raw "18" value "Overall current" }
+			map { raw "19" value "Compressor current" }
+			map { raw "20" value "Output power" }
+			map { raw "21" value "EVI plate inlet" }
+			map { raw "22" value "EVI plate outlet" }
+			map { raw "23" value "Low pressure" }
+			map { raw "24" value "High pressure" }
+			map { raw "25" value "Error code" }
+			map { raw "26" value "Limited frequency code" }
+			map { raw "27" value "LCD version" }
+			map { raw "28" value "MCU1 version" }
+			map { raw "29" value "MCU2 version" }
+			map { raw "30" value "MCU3 version" }
+			map { raw "31" value "Error history" }
+		}
+	}
+	entity sensor {
+		name "Diagnostic value"
+		category diagnostic
+		icon "mdi:database-eye"
+		dp 105 integer sensor {
+			optional
+		}
+	}
+	entity select {
+		name "Parameter ID"
+		category config
+		icon "mdi:database-cog"
+		dp 106 string option {
+			map { raw "d01" value "Heating temperature" }
+			map { raw "d02" value "Water tank temperature" }
+			map { raw "d03" value "Cooling temperature" }
+			map { raw "d04" value "Temperature hysteresis" }
+			map { raw "d05" value "Basic control" }
+			map { raw "d06" value "Electric heat temperature" }
+			map { raw "d07" value "Electric heat start delay" }
+			map { raw "d08" value "Coil defrost temperature" }
+			map { raw "d09" value "Coil defrost end temperature" }
+			map { raw "d10" value "Defrost interval" }
+			map { raw "d11" value "Defrost time" }
+			map { raw "d12" value "Temperature reached control" }
+			map { raw "d13" value "Ambient temperature threshold" }
+			map { raw "d14" value "Inlet-outlet temperature difference" }
+			map { raw "d15" value "Water pump control" }
+		}
+	}
+	entity number {
+		name "Parameter value"
+		category config
+		icon "mdi:database-edit"
+		dp 107 integer value {
+			range -100 999
+		}
+	}
+}

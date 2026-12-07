@@ -1,0 +1,782 @@
+# nedis_pilldispenser: seatuya-device(5)
+model nedis_pilldispenser {
+	name "Pill dispenser"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:da24c4d8d0718cf2e1b509192ba2f1a004ee86e0ddddb45c757aa0cd15c4a770"
+	product "8noakuggsvhniojb" {
+		manufacturer Nedis
+		model WIFIPD10WT
+	}
+	entity event {
+		name Empty
+		icon "mdi:medication-outline"
+		dp 101 boolean event {
+			optional
+			map { raw true value "empty" }
+			map { value null }
+		}
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 102 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000001"
+			little-endian
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 104 boolean sensor {
+			optional
+			map { raw null constraint battery_state
+				condition { raw "low" value true }
+				condition { raw ["normal" "full" "charging"] value false }
+			}
+		}
+		dp 102 base64 battery_state {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000700"
+			little-endian
+			map { raw 0 value "normal" }
+			map { raw 1 value "full" }
+			map { raw 2 value "low" }
+			map { raw 3 value "charging" }
+			map { raw 4 value "not_fitted" }
+		}
+	}
+	entity binary_sensor {
+		class battery_charging
+		category diagnostic
+		dp 102 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000000700"
+			little-endian
+			map { raw 3 value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 102 base64 sensor {
+			unit "%"
+			class measurement
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000000FF0000"
+			little-endian
+		}
+	}
+	entity binary_sensor {
+		name Lid
+		class opening
+		category diagnostic
+		dp 102 base64 sensor {
+			optional
+			mask "0000000000000000000000000000000000000000000000000000000001000000"
+			little-endian
+		}
+	}
+	entity sensor {
+		name "Total compartments"
+		category diagnostic
+		icon "mdi:pill-multiple"
+		dp 102 base64 sensor {
+			optional
+			mask "000000000000000000000000000000000000000000000000000000FF00000000"
+			little-endian
+		}
+	}
+	entity sensor {
+		name "Loaded compartments"
+		category diagnostic
+		icon "mdi:pill-multiple"
+		dp 102 base64 sensor {
+			class measurement
+			optional
+			mask "0000000000000000000000000000000000000000000000000000FF0000000000"
+			little-endian
+		}
+	}
+	entity sensor {
+		name "Current compartment"
+		category diagnostic
+		icon "mdi:pill"
+		dp 102 base64 sensor {
+			class measurement
+			optional
+			mask "00000000000000000000000000000000000000000000000000FF000000000000"
+			little-endian
+		}
+	}
+	entity sensor {
+		name "Remaining compartments"
+		category diagnostic
+		icon "mdi:pill-multiple"
+		dp 102 base64 sensor {
+			class measurement
+			optional
+			mask "000000000000000000000000000000000000000000000000FF00000000000000"
+			little-endian
+		}
+	}
+	entity event {
+		name Medication
+		icon "mdi:medication"
+		dp 103 base64 event {
+			optional
+			mask "00FF"
+			map { raw 0 value null }
+			map { raw 1 value "ready" }
+			map { raw 2 value "late" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_out_of_schedule" }
+		}
+		dp 103 base64 compartment {
+			optional
+			mask FF0000000000000000000000000000
+		}
+		dp 103 base64 full_info {
+			optional
+		}
+	}
+	entity event {
+		name Reminder
+		icon "mdi:clock-in"
+		dp 105 boolean event {
+			optional
+			map { raw true value "due" }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Late reminder"
+		icon "mdi:clock-alert"
+		dp 106 boolean event {
+			optional
+			map { raw true value "past_due" }
+			map { value null }
+		}
+	}
+	entity event {
+		name "Missed notification"
+		icon "mdi:clock-remove"
+		dp 107 boolean event {
+			optional
+			map { raw true value "missed_dose" }
+			map { value null }
+		}
+	}
+	entity event {
+		name Refill
+		icon "mdi:reload-alert"
+		dp 108 boolean event {
+			optional
+			map { raw true value "refill" }
+			map { value null }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 109 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 109 bitfield fault_code {
+			optional
+		}
+		dp 109 bitfield description {
+			optional
+			map { raw 0 value "ok" }
+			map { raw 1 value "rotation_fault" }
+			map { raw 2 value "reset_fault" }
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 110 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 1"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 111 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 2"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 112 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 3"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 113 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 4"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 5"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 115 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 6"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 116 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 7"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 117 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 8"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 118 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Alarm config 9"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 119 base64 value {
+			optional
+		}
+	}
+	entity event {
+		name "Taken notification"
+		dp 120 boolean event {
+			optional
+			map { raw true value "taken" }
+			map { value null }
+		}
+	}
+	entity switch {
+		category config
+		translation do_not_disturb
+		hidden
+		dp 121 base64 switch {
+			optional
+			mask "0000000001"
+		}
+	}
+	entity number {
+		name "DND start hour"
+		category config
+		hidden
+		icon "mdi:bed-clock"
+		dp 121 base64 value {
+			unit h
+			optional
+			range 0 24
+			mask "000000FF00"
+		}
+	}
+	entity number {
+		name "DND start minute"
+		category config
+		hidden
+		icon "mdi:bed-clock"
+		dp 121 base64 value {
+			unit h
+			optional
+			range 0 59
+			mask "0000FF0000"
+		}
+	}
+	entity number {
+		name "DND end hour"
+		category config
+		hidden
+		icon "mdi:sun-clock"
+		dp 121 base64 value {
+			unit h
+			optional
+			range 0 24
+			mask "00FF000000"
+		}
+	}
+	entity number {
+		name "DND end minute"
+		category config
+		hidden
+		icon "mdi:sun-clock"
+		dp 121 base64 value {
+			unit h
+			optional
+			range 0 24
+			mask FF00000000
+		}
+	}
+	entity text {
+		name "Alarm period"
+		category config
+		hidden
+		icon "mdi:calendar"
+		dp 122 string value {
+			optional
+		}
+	}
+	entity select {
+		name "Date format"
+		category config
+		icon "mdi:calendar-question"
+		dp 123 string option {
+			map { raw "0" value "East Asia (ISO)" }
+			map { raw "1" value "Europe" }
+			map { raw "2" value "US" }
+		}
+	}
+	entity select {
+		category config
+		translation time_format
+		icon "mdi:wrench-clock"
+		dp 124 string option {
+			map { raw "0" value "24_hour" }
+			map { raw "1" value "12_hour" }
+		}
+	}
+	entity number {
+		name "Late timeout"
+		class duration
+		category config
+		icon "mdi:timer-alert"
+		dp 125 integer value {
+			unit min
+			optional
+			range 0 120
+		}
+	}
+	entity number {
+		name "Missed timeout"
+		class duration
+		category config
+		icon "mdi:timer-remove"
+		dp 126 integer value {
+			unit min
+			range 1 240
+		}
+	}
+	entity number {
+		name "Loaded compartments"
+		category config
+		icon "mdi:pill-mulitple"
+		dp 127 integer value {
+			range 0 28
+		}
+	}
+	entity select {
+		name "Remind method"
+		category config
+		hidden
+		icon "mdi:message"
+		dp 128 base64 option {
+			optional
+			mask "000003"
+			map { raw 0 value "No reminder" }
+			map { raw 1 value "Remind doses left" }
+			map { raw 2 value "Remind time left" }
+		}
+	}
+	entity number {
+		name "Remind doses threshold"
+		category config
+		hidden
+		icon "mdi:message-badge"
+		dp 128 base64 value {
+			unit doses
+			optional
+			range 0 255
+			mask "00FF00"
+		}
+	}
+	entity number {
+		name "Remind time threshold"
+		category config
+		hidden
+		icon "mdi:message-badge"
+		dp 128 base64 value {
+			optional
+			range 0 255
+			mask FF0000
+		}
+	}
+	entity siren {
+		name Alarm
+		dp 129 string tone {
+			map { raw "0" value "off" }
+			map { raw "1" value "Tone 1" }
+			map { raw "2" value "Tone 2" }
+			map { raw "3" value "Tone 3" }
+		}
+		dp 130 string volume_level {
+			map { raw "0" value 1.0 }
+			map { raw "1" value 0.7 }
+			map { raw "2" value 0.3 }
+			map { raw "3" value 0 }
+		}
+	}
+	entity event {
+		name "Emergency call"
+		icon "mdi:phone-alert"
+		dp 131 boolean event {
+			optional
+			map { raw true value "sos" }
+			map { raw false value "end" }
+		}
+	}
+	entity switch {
+		name "Auto time sync"
+		category config
+		hidden
+		icon "mdi:clock"
+		dp 132 base64 switch {
+			optional
+			mask "000000000001"
+		}
+	}
+	entity switch {
+		name "Auto time zone"
+		category config
+		hidden
+		icon "mdi:web-clock"
+		dp 132 base64 switch {
+			optional
+			mask "000000000100"
+		}
+	}
+	entity number {
+		name "Time offset"
+		category config
+		hidden
+		icon "mdi:clock-edit"
+		dp 132 base64 value {
+			optional
+			range 0 65535
+			mask "0000FFFF0000"
+			little-endian
+		}
+	}
+	entity number {
+		name "Area index"
+		category config
+		hidden
+		icon "mdi:map"
+		dp 132 base64 value {
+			optional
+			range 0 65535
+			mask FFFF00000000
+			little-endian
+		}
+	}
+	entity switch {
+		translation keytone
+		dp 133 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Emergency call delay"
+		class duration
+		category config
+		icon "mdi:phone-clock"
+		dp 134 integer value {
+			unit s
+			optional
+			range 0 3600
+		}
+	}
+	entity switch {
+		name "Low battery notification"
+		category config
+		icon "mdi:battery-alert-variant-outline"
+		dp 135 base64 switch {
+			optional
+			mask "00000000000000000003"
+			map { raw 1 value true }
+			map { raw 2 value false }
+			map { value null }
+		}
+	}
+	entity switch {
+		name "Medication due notification"
+		category config
+		icon "mdi:pill"
+		dp 135 base64 switch {
+			optional
+			mask "00000000000000000300"
+			map { raw 1 value true }
+			map { raw 2 value false }
+			map { value null }
+		}
+	}
+	entity switch {
+		name "Medication late notification"
+		category config
+		icon "mdi:pill"
+		dp 135 base64 switch {
+			optional
+			mask "00000000000000030000"
+			map { raw 1 value true }
+			map { raw 2 value false }
+			map { value null }
+		}
+	}
+	entity switch {
+		name "Medication missed notification"
+		category config
+		icon "mdi:pill-off"
+		dp 135 base64 switch {
+			optional
+			mask "00000000000003000000"
+			map { raw 1 value true }
+			map { raw 2 value false }
+			map { value null }
+		}
+	}
+	entity switch {
+		name "Medication empty notification"
+		category config
+		icon "mdi:pill-off"
+		dp 135 base64 switch {
+			optional
+			mask "00000000000300000000"
+			map { raw 1 value true }
+			map { raw 2 value false }
+			map { value null }
+		}
+	}
+	entity switch {
+		name "Medication taken notification"
+		category config
+		icon "mdi:pill"
+		dp 135 base64 switch {
+			optional
+			mask "00000000030000000000"
+			map { raw 1 value true }
+			map { raw 2 value false }
+			map { value null }
+		}
+	}
+	entity switch {
+		name "Emergency call notification"
+		category config
+		hidden
+		icon "mdi:phone-alert"
+		dp 135 base64 switch {
+			optional
+			mask "00000003000000000000"
+			map { raw 1 value true }
+			map { raw 2 value false }
+			map { value null }
+		}
+	}
+	entity sensor {
+		name "Alarm 1 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "00000000000000000000FF000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+	entity sensor {
+		name "Alarm 2 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "000000000000000000FF00000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+	entity sensor {
+		name "Alarm 3 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "0000000000000000FF0000000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+	entity sensor {
+		name "Alarm 4 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "00000000000000FF000000000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+	entity sensor {
+		name "Alarm 5 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "000000000000FF00000000000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+	entity sensor {
+		name "Alarm 6 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "0000000000FF0000000000000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+	entity sensor {
+		name "Alarm 7 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "00000000FF000000000000000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+	entity sensor {
+		name "Alarm 8 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "000000FF00000000000000000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+	entity sensor {
+		name "Alarm 9 status"
+		class enum
+		icon "mdi:alarm"
+		dp 102 base64 sensor {
+			optional
+			mask "0000FF0000000000000000000000000000000000000000000000000000000000"
+			little-endian
+			map { raw 0 value "none" }
+			map { raw 1 value "waiting" }
+			map { raw 2 value "overdue" }
+			map { raw 3 value "taken_early" }
+			map { raw 4 value "taken_on_time" }
+			map { raw 5 value "taken_late" }
+			map { raw 6 value "missed" }
+			map { raw 7 value "taken_after_missing" }
+		}
+	}
+}

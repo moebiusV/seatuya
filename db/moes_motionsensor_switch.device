@@ -1,0 +1,83 @@
+# moes_motionsensor_switch: seatuya-device(5)
+model moes_motionsensor_switch {
+	name "Motion sensor switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:621675ba1a9373082c3642e40c73c9611c1fb4b8461227569ec32b2678adfed5"
+	product vd5jgg8vgdbaqerq {
+		manufacturer Moes
+		model "Smart PIR switch"
+	}
+	entity switch {
+		dp 1 boolean switch
+		dp 44 string illuminance_state
+		dp 47 string motion_state
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "memory" value "memory" }
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 15 string option {
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+		}
+	}
+	entity switch {
+		name "Illuminance enable"
+		dp 43 boolean switch
+	}
+	entity select {
+		name "Illuminance threshold"
+		category config
+		dp 45 string option {
+			map { raw "default" value "Default" }
+			map { raw "now" value "Set current" }
+		}
+	}
+	entity switch {
+		translation motion_detection
+		dp 46 boolean switch
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 48 string option {
+			map { raw "low" value "low" }
+			map { raw "middle" value "medium" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity number {
+		name "Motion auto-off delay"
+		category config
+		dp 49 integer value {
+			unit s
+			range 5 3600
+		}
+	}
+	entity number {
+		name "Disable time"
+		category config
+		dp 101 integer value {
+			unit h
+			range 0 1440
+			map { scale 60 }
+		}
+	}
+	entity number {
+		name "Enable time"
+		category config
+		dp 102 integer value {
+			unit h
+			range 0 1440
+			map { scale 60 }
+		}
+	}
+}

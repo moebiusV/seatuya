@@ -1,0 +1,57 @@
+# gamp_bcv300_waterheater: seatuya-device(5)
+model gamp_bcv300_waterheater {
+	name "Water heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9469916673ac820ba7095f2d397b48351ee938c063dedc49032f8dc3d1a6ff8f"
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true constraint electric
+				condition { raw true value "electric" }
+				condition { raw false value "heat_pump" }
+				condition { raw null value "heat_pump" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 10 60
+		}
+		dp 3 integer current_temperature
+		dp 101 boolean electric {
+			optional
+			hidden
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 11 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "running" value "heating" }
+			map { raw "defrost" value "anti_freeze" }
+			map { raw "shutdown" value "off" }
+			map { raw "disinfect" value "sterilizing" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code {
+			optional
+		}
+	}
+}

@@ -1,0 +1,212 @@
+# vevor_selfcleaning_litterbox: seatuya-device(5)
+model vevor_selfcleaning_litterbox {
+	name "Litter box"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:00bd1b954768c548eb41035e3989caf2f2de622e509d726f1e3a313945a01c04"
+	product djxo7tynpa1aocaa {
+		manufacturer Vevor
+		model "76L"
+	}
+	product dqdhcckklsbbkksz {
+		manufacturer Hazrela
+	}
+	entity switch {
+		dp 1 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name Cleaning
+		category config
+		icon "mdi:broom"
+		dp 2 string option {
+			map { raw "auto_clean" value "Auto" }
+			map { raw "manual_clean" value "Manual" }
+		}
+	}
+	entity button {
+		name Start
+		icon "mdi:play"
+		dp 3 boolean button {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 4 boolean lock {
+			optional
+		}
+	}
+	entity number {
+		name "Cleaning delay"
+		category config
+		icon "mdi:timer-pause"
+		dp 5 integer value {
+			range 1 60
+		}
+	}
+	entity sensor {
+		class weight
+		dp 6 integer sensor {
+			class measurement
+			optional
+			map { scale 10 constraint unit
+				condition { raw "LB" redirect pounds }
+			}
+		}
+		dp 111 string unit {
+			optional
+			map { raw "LB" value "lb" }
+			map { value "kg" }
+		}
+		dp 112 integer pounds {
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Daily usage"
+		category diagnostic
+		dp 7 integer sensor {
+			unit times
+			optional
+		}
+	}
+	entity sensor {
+		name "Last usage"
+		class duration
+		category diagnostic
+		dp 8 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity button {
+		name Clean
+		icon "mdi:broom"
+		dp 9 boolean button {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 23 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		name "Visit count"
+		category diagnostic
+		dp 101 integer sensor {
+			unit times
+			optional
+		}
+	}
+	entity light {
+		dp 107 integer brightness {
+			optional
+			range 0 255
+		}
+		dp 102 string named_color {
+			optional
+			map { raw "red" value "red" }
+			map { raw "greed" value "green" }
+			map { raw "blue" value "blue" }
+			map { raw "yellow" value "yellow" }
+			map { raw "purple" value "purple" }
+			map { raw "white" value "white" }
+		}
+	}
+	entity sensor {
+		name "Cleans in bin"
+		category diagnostic
+		dp 103 integer sensor
+	}
+	entity event {
+		translation notification
+		dp 104 integer event {
+			optional
+			map { raw 0 value null }
+			map { raw null value null }
+			map { value "toilet" }
+		}
+		dp 104 integer value {
+			optional
+			map { scale 10 }
+		}
+		dp 108 string log {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 105 string sensor {
+			optional
+			map { raw "0" value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 105 string fault_code {
+			optional
+		}
+		dp 105 string description {
+			optional
+			map { raw "0" value "ok" }
+			map { raw "1" value "door" }
+			map { raw "2" value "bin" }
+			map { raw "3" value "pressure" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 106 integer brightness {
+			range 0 255
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 110 string sensor {
+			map { raw "Standby" value "standby" }
+			map { raw "Wait_Cluster" value "caking" }
+			map { raw "Clean_Pause" value "paused" }
+			map { raw "Clean_Start" value "starting" }
+			map { raw "Cleaning" value "cleaning" }
+			map { raw "Empty_Pause" value "paused" }
+			map { raw "Empty_Start" value "starting" }
+			map { raw "Emptying" value "emptying" }
+			map { raw "Reset_Pause" value "paused" }
+			map { raw "Reset_Start" value "starting" }
+			map { raw "Resetting" value "resetting" }
+			map { raw "Abnormal" value "fault" }
+			map { raw "Reverse_rotation" value "reverse" }
+			map { raw "Drawers_open" value "door_open" }
+			map { raw "Cat_into" value "occupied" }
+		}
+		dp 109 string trigger {
+			optional
+		}
+	}
+	entity select {
+		name "Weight unit"
+		category config
+		hidden unavailable
+		icon "mdi:scale"
+		dp 111 string option {
+			optional
+			map { raw "KG" value "kg" }
+			map { raw "LB" value "lb" }
+		}
+		dp 111 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

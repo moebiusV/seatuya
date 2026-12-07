@@ -1,0 +1,134 @@
+# steinbach_silent_mini_heatpump: seatuya-device(5)
+model steinbach_silent_mini_heatpump {
+	name "Heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:eb84f06700c3ecd0034e1e0d96fa92b96cf066d7bd6cf9c69bc08e92260a8832"
+	entity climate {
+		translation pool_heatpump
+		icon "mdi:heat-pump"
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Heating" value "heat" }
+				condition { raw "Cooling" value "cool" }
+			}
+		}
+		dp 4 string mode
+		dp 2 integer temperature {
+			range 10 45
+			map { constraint temperature_unit
+				condition { raw "f" range 50 113 }
+			}
+		}
+		dp 3 integer current_temperature
+		dp 13 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+	entity sensor {
+		name "Water temperature"
+		class temperature
+		hidden
+		dp 101 integer sensor {
+			class measurement
+			optional
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		hidden
+		dp 102 integer sensor {
+			class measurement
+			optional
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		hidden
+		dp 103 integer sensor {
+			class measurement
+			optional
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Compressor temperature"
+		class temperature
+		category diagnostic
+		hidden
+		dp 104 integer sensor {
+			class measurement
+			optional
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Aux coil temperature"
+		class temperature
+		category diagnostic
+		hidden
+		dp 106 integer sensor {
+			class measurement
+			optional
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		hidden
+		dp 107 integer sensor {
+			class measurement
+			optional
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+	entity sensor {
+		name "Target setpoint"
+		class temperature_delta
+		category diagnostic
+		hidden
+		dp 108 integer sensor {
+			optional
+			map { scale 10 }
+		}
+		dp 13 string unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+	}
+}

@@ -1,0 +1,216 @@
+# zx_db11b_doorbell_alarm: seatuya-device(5)
+model zx_db11b_doorbell_alarm {
+	name Doorbell
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b6d594dba26a1836d1260454028a0b728314ae365fb09850d5a2cde5150f5ac3"
+	product "4kfqpaat5buefsv0" {
+		model "Alarm hub with Melodies Pro"
+		model-id ZX-DB11B
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		category diagnostic
+		dp 32 string sensor {
+			map { raw "normal" value false }
+			map { raw "alarm" value true }
+		}
+		dp 24 string mode_state
+		dp 36 string sub_class
+		dp 37 string sub_type
+		dp 39 string sub_state
+		dp 40 string master_language
+	}
+	entity alarm_control_panel {
+		name Alarm
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "sos" value "triggered" }
+		}
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:timer-lock"
+		dp 2 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity siren {
+		name Alarm
+		dp 3 integer duration {
+			unit min
+			range 1 60
+		}
+		dp 8 string tone {
+			map { raw "1" value "Slow" }
+			map { raw "2" value "Fast" }
+			map { raw "3" value "Westminster quarters" }
+			map { raw "4" value "Für Elise" }
+			map { raw "5" value "Bird" }
+			map { raw "6" value "Rooster" }
+			map { raw "7" value "Phone" }
+			map { raw "8" value "Wolf" }
+			map { raw "9" value "Moonglow" }
+			map { raw "10" value "Cannon" }
+			map { raw "11" value "Yesterday once more" }
+			map { raw "12" value "Cuckoo clock" }
+			map { raw "13" value "Cuckoo waltz" }
+			map { raw "14" value "Class ringtone" }
+			map { raw "15" value "Everything is better" }
+			map { raw "16" value "Dreamtable - The dawn" }
+			map { raw "17" value "Turkish march" }
+			map { raw "18" value "Alarm" }
+			map { raw "19" value "The great mercy mantra" }
+			map { raw "20" value "Overture 1812" }
+			map { raw "21" value "The moon reflected in Er-quan" }
+			map { raw "22" value "Little star" }
+			map { raw "23" value "Waltz of the flowers" }
+			map { raw "24" value "Libiamo ne lieti calici" }
+			map { raw "25" value "Die Forelle" }
+			map { raw "26" value "Circus" }
+			map { raw "27" value "Danse des petit cygnes" }
+			map { raw "28" value "Fiddler on the roof" }
+			map { raw "29" value "Beautiful dreamer" }
+			map { raw "30" value "Carmen overture" }
+			map { raw "31" value "The fishermen - Evening song" }
+			map { raw "32" value "Dog" }
+			map { raw "33" value "Zhu Bajie" }
+			map { raw "34" value "Paris in autumn" }
+			map { raw "35" value "Nutcracker waltz" }
+			map { raw "36" value "Red river valley" }
+			map { raw "37" value "The four seasons" }
+			map { raw "38" value "Schubert Serenade" }
+			map { raw "39" value "Merry Christmas" }
+			map { raw "40" value "Malta" }
+			map { raw "41" value "Toy soldier" }
+			map { raw "42" value "Ode an die Freude" }
+			map { raw "43" value "Ievan Polkka" }
+			map { raw "44" value "Rondo a capriccio" }
+			map { raw "45" value "Hungarian dance" }
+			map { raw "46" value "Minuet in G-major" }
+			map { raw "47" value "Auld lang syne" }
+			map { raw "48" value "The nutcracker" }
+			map { raw "49" value "Pop dance" }
+			map { raw "50" value "Toreador song" }
+			map { raw "51" value "Lullaby" }
+			map { raw "52" value "Greensleeves" }
+			map { raw "53" value "Happy new year" }
+			map { raw "54" value "The wandering songstress" }
+			map { raw "55" value "Chopin Waltz" }
+			map { raw "56" value "Shepherd song" }
+			map { raw "57" value "Happy birthday" }
+			map { raw "58" value "A hulusi flute" }
+		}
+	}
+	entity switch {
+		name "Alarm sound"
+		category config
+		icon "mdi:bullhorn"
+		dp 4 boolean switch
+	}
+	entity switch {
+		name "Alarm light"
+		category config
+		icon "mdi:alarm-light"
+		dp 6 boolean switch
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 11 boolean switch
+	}
+	entity switch {
+		name "Door notify"
+		category config
+		icon "mdi:door-closed"
+		dp 12 boolean switch
+	}
+	entity switch {
+		name "Open notify"
+		category config
+		icon "mdi:door-open"
+		dp 13 boolean switch
+	}
+	entity binary_sensor {
+		name "Mains power"
+		class power
+		category diagnostic
+		dp 15 boolean sensor
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 16 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 17 boolean sensor {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		name Ringing
+		class sound
+		category diagnostic
+		dp 26 string sensor {
+			optional
+			no-persist
+			map { raw null value false }
+			map { value true }
+		}
+		dp 26 string alarm_msg {
+			optional
+			no-persist
+		}
+	}
+	entity switch {
+		name "Doorbell notify"
+		category config
+		icon "mdi:bell-badge"
+		dp 27 boolean switch
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		icon "mdi:timer-lock-open"
+		dp 28 integer value {
+			unit s
+			range 0 300
+		}
+	}
+	entity switch {
+		name "Tick countdown"
+		category config
+		icon "mdi:metronome"
+		dp 29 boolean switch
+	}
+	entity number {
+		name "Doorbell volume"
+		category config
+		dp 30 string value {
+			unit "%"
+			map { raw "high" value 100 icon "mdi:volume-high" }
+			map { raw "upper-middle" value 75 icon "mdi:volume-medium" }
+			map { raw "lower-middle" value 50 icon "mdi:volume-medium" }
+			map { raw "low" value 25 icon "mdi:volume-low" }
+			map { raw "mute" value 0 icon "mdi:volume-mute" }
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 34 boolean button
+	}
+}

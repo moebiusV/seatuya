@@ -1,0 +1,91 @@
+# zigbee_ultrasonic_watermeter: seatuya-device(5)
+model zigbee_ultrasonic_watermeter {
+	name "Water meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:05de41896b4dabea67c6a0fac60e73e7390c386856e1eb4c1292ac615e7539d4"
+	product vuwtqx0t {
+		manufacturer ZPMeter
+		model "214C-Z"
+	}
+	entity sensor {
+		class water
+		dp 1 integer sensor {
+			unit "m³"
+			class total_increasing
+			map { scale 1000 }
+		}
+		dp 2 string monthly {
+			optional
+		}
+		dp 3 string daily {
+			optional
+		}
+		dp 6 string frozen_time_set {
+			optional
+		}
+		dp 16 string meter_id
+		dp 18 hex reverse_use {
+			optional
+		}
+	}
+	entity select {
+		name "Reporting period"
+		category config
+		translation timer
+		icon "mdi:update"
+		dp 4 string option {
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "6h" value "6h" }
+			map { raw "8h" value "8h" }
+			map { raw "12h" value "12h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 5 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 5 bitfield fault_code
+	}
+	entity valve {
+		class water
+		dp 13 boolean valve
+	}
+	entity switch {
+		category config
+		translation auto_clean
+		dp 14 boolean switch
+	}
+	entity sensor {
+		class volume_flow_rate
+		dp 21 hex sensor {
+			unit "m³/h"
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 22 integer sensor {
+			unit C
+			class measurement
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 26 integer sensor {
+			unit V
+			class measurement
+			map { scale 100 }
+		}
+	}
+}

@@ -1,0 +1,50 @@
+# orion_outdoor_siren: seatuya-device(5)
+model orion_outdoor_siren {
+	name "Outdoor siren"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d6f7e56d578d181732b42b92725b165fd7ca8f153fd6e70635c6d749cdd26680"
+	product im2eqqhj72suwwko {
+		manufacturer Orion
+		model SWS08HA
+	}
+	product likuc5ld1ap3apcm {
+		manufacturer Elesion
+		model NX-4980
+	}
+	entity siren {
+		dp 1 string tone {
+			map { raw "alarm_sound" value "sound" }
+			map { raw "alarm_light" value "light" }
+			map { raw "alarm_sound_light" value "sound+light" default }
+			map { raw "normal" value "off" }
+		}
+		dp 5 string volume_level {
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.33 }
+			map { raw "middle" value 0.67 }
+			map { raw "high" value 1.0 }
+		}
+		dp 7 integer duration {
+			unit min
+			range 1 10
+		}
+	}
+	entity binary_sensor {
+		name Charging
+		class battery_charging
+		category diagnostic
+		dp 6 boolean sensor
+	}
+	entity sensor {
+		class battery
+		dp 15 integer sensor {
+			unit "%"
+		}
+	}
+	entity binary_sensor {
+		name "Tamper detect"
+		class tamper
+		category diagnostic
+		dp 20 boolean sensor
+	}
+}

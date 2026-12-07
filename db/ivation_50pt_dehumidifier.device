@@ -1,0 +1,91 @@
+# ivation_50pt_dehumidifier: seatuya-device(5)
+model ivation_50pt_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:715231b128792de9a5ee43f6fd0cc3e28cb94018d49c589e279578365b138522"
+	product gywqtqpgiu74ozok {
+		manufacturer Ivation
+		model IVADUWIFI50WP
+	}
+	entity humidifier {
+		class dehumidifier
+		translation extended
+		dp 1 boolean switch
+		dp 4 integer humidity {
+			range 30 80
+		}
+		dp 3 integer current_humidity
+		dp 113 boolean mode {
+			map { raw false value "normal" }
+			map { raw true value "continuous" }
+		}
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 6 string speed {
+			map { raw "1" value 50 }
+			map { raw "3" value 100 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		translation tank_full
+		dp 110 boolean sensor
+	}
+	entity binary_sensor {
+		translation defrost
+		dp 111 boolean sensor
+	}
+	entity binary_sensor {
+		name Compressor
+		class running
+		category diagnostic
+		dp 115 boolean sensor
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 11 bitfield sensor {
+			map { raw 0 value false }
+			map { default }
+		}
+		dp 11 bitfield fault_code
+	}
+	entity sensor {
+		class temperature
+		dp 109 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 114 integer sensor {
+			unit F
+			class measurement
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+	entity sensor {
+		name "Fan status"
+		class enum
+		category diagnostic
+		translation status
+		dp 116 string sensor {
+			map { raw "0" value "off" }
+			map { raw "1" value "sleep\"" }
+			map { raw "2" value "low" }
+			map { raw "3" value "normal" }
+			map { raw "4" value "high" }
+		}
+	}
+}

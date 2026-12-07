@@ -1,0 +1,311 @@
+# emos_ip300_camera: seatuya-device(5)
+model emos_ip300_camera {
+	name "Camera with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e57f5c75f8be4fdd357f02d2f682210b724d23436911ebefe188baaaec3e6e4d"
+	product wauxpj9p977uxhvb {
+		manufacturer EMOS
+		model IP-300
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity camera {
+		deprecated "switch_record, switch_motion_detection, event_motion"
+		dp 134 boolean motion_enable {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 150 boolean record {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 115 base64 snapshot {
+			optional
+			sensitive
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			optional
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			optional
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			optional
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" }
+		}
+		dp 109 string capacity {
+			optional
+		}
+	}
+	entity button {
+		name "Format SD card"
+		category config
+		icon "mdi:sd"
+		dp 111 boolean button {
+			optional
+		}
+		dp 117 integer sd_format_status {
+			optional
+			map { raw -2000 value "Formatting" }
+			map { raw -2001 value "Format error" }
+			map { raw -2002 value "No SD card" }
+			map { raw -2003 value "Card error" }
+		}
+	}
+	entity switch {
+		name "SD card recording"
+		category config
+		icon "mdi:record"
+		dp 113 boolean switch {
+			optional
+		}
+	}
+	entity button {
+		name "PTZ stop"
+		category config
+		icon "mdi:pan"
+		dp 116 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "PTZ right"
+		category config
+		icon "mdi:pan-right"
+		dp 119 string button {
+			optional
+			map { raw "2" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left"
+		category config
+		icon "mdi:pan-left"
+		dp 119 string button {
+			optional
+			map { raw "6" value true }
+			map { value false }
+		}
+	}
+	entity light {
+		name Floodlight
+		icon "mdi:light-flood-down"
+		dp 138 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 158 integer brightness {
+			optional
+			range 20 100
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			optional
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+			map { raw null value null }
+		}
+	}
+	entity siren {
+		category config
+		dp 159 boolean switch {
+			optional
+		}
+		dp 194 integer duration {
+			unit s
+			optional
+			range 10 600
+			map { step 10 }
+		}
+		dp 195 integer volume_level {
+			optional
+			range 10 100
+			map { scale 100 }
+		}
+	}
+	entity switch {
+		name "Motion tracking"
+		category config
+		icon "mdi:motion-sensor"
+		dp 161 boolean switch {
+			optional
+			map { raw false icon "mdi:motion-sensor-off" }
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		name "Motion area limit"
+		category config
+		icon "mdi:picture-in-picture-top-right-outline"
+		dp 168 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 169 json area {
+			optional
+		}
+	}
+	entity switch {
+		name "Light warning"
+		category config
+		icon "mdi:lightbulb-alert"
+		dp 172 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+	}
+	entity number {
+		name "Light warning duration"
+		category config
+		icon "mdi:timer-outline"
+		dp 173 integer value {
+			unit s
+			optional
+			range 5 600
+		}
+	}
+	entity event {
+		translation alarm
+		dp 185 base64 event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 185 utf16b64 alarm_message {
+			optional
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 base64 event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+	entity switch {
+		name "PIR sensor"
+		category config
+		icon "mdi:motion-sensor"
+		dp 240 boolean switch {
+			optional
+			map { raw null value null }
+		}
+	}
+	entity number {
+		name "PIR sensitivity"
+		category config
+		icon "mdi:motion-sensor"
+		dp 241 integer value {
+			optional
+			range 1 10
+		}
+	}
+	entity select {
+		name "Scene linkage"
+		category config
+		icon "mdi:link-variant"
+		dp 244 string option {
+			optional
+			map { raw "0" value "None" }
+			map { raw "1" value "Scene 1" }
+			map { raw "2" value "Scene 2" }
+			map { raw "3" value "Scene 3" }
+			map { raw "4" value "Scene 4" }
+			map { raw "5" value "Scene 5" }
+			map { raw "6" value "Scene 6" }
+			map { raw null value "None" hidden }
+		}
+	}
+	entity switch {
+		name ONVIF
+		category config
+		icon "mdi:protocol"
+		dp 255 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 254 string ip_address {
+			optional
+			sensitive
+		}
+		dp 253 string password_change {
+			optional
+			sensitive
+		}
+	}
+}

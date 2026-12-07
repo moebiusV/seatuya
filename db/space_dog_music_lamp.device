@@ -1,0 +1,156 @@
+# space_dog_music_lamp: seatuya-device(5)
+model space_dog_music_lamp {
+	name "Music lamp"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b87b7b314b5f4c6bd488f93a073dbd6d4ce9b5a0b1127cd66ebfc0c2fbf23713"
+	entity light {
+		icon "mdi:dog-side"
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 111 string option {
+			optional
+			map { raw "00" value "Passion - Single colors" }
+			map { raw "01" value "Passion - Mixed colors" }
+			map { raw "02" value "Passion - Multi colors" }
+			map { raw "03" value "Nature - Spring" }
+			map { raw "04" value "Nature - Summer" }
+			map { raw "05" value "Nature - Autumn" }
+			map { raw "06" value "Nature - Winter" }
+			map { raw "07" value "Nature - Coral Red" }
+			map { raw "08" value "Nature - Tangerine" }
+			map { raw "09" value "Nature - Light Yellow" }
+			map { raw "0a" value "Nature - Emerald" }
+			map { raw "0b" value "Nature - Aquamarine" }
+			map { raw "0c" value "Nature - Dodger Blue" }
+			map { raw "0d" value "Nature - Violet" }
+			map { raw "0e" value "Medley - Dynamic" }
+			map { raw "0f" value "Medley - Prairie" }
+			map { raw "10" value "Medley - Multi-colors" }
+			map { raw "11" value "Medley - Splendid" }
+			map { raw "12" value "Medley - Gorgeous" }
+			map { raw "13" value "Medley - Blue Sky" }
+			map { raw "14" value "Medley - Sunrise" }
+			map { raw "15" value "Medley - Sunset" }
+			map { raw "16" value "Medley - Ocean" }
+			map { raw "17" value "Medley - Forest" }
+			map { raw "18" value "Medley - Campfire" }
+			map { raw "19" value "Medley - Strobe" }
+			map { raw "1a" value "Medley - Pulse" }
+			map { raw "1b" value "Medley - Breathing" }
+			map { raw "1c" value "Medley - Dreamlike" }
+			map { raw "1d" value "Medley - Mediterranean" }
+			map { raw "1e" value "Medley - Flashing" }
+			map { raw "1f" value "Medley - Romance" }
+			map { raw "20" value "Medley - Passion" }
+			map { raw "21" value "Medley - Soft" }
+			map { raw "22" value "Medley - Peace" }
+			map { raw "23" value "Medley - Leasure" }
+			map { raw "24" value "Festival - Birthday" }
+			map { raw "2d" value "Theme - Romance" }
+			map { raw "2e" value "Theme - Gallop" }
+			map { raw "2f" value "Theme - Motivated" }
+		}
+	}
+	entity time {
+		class duration
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity switch {
+		name Laser
+		icon "mdi:laser-pointer"
+		dp 105 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Laser breather"
+		icon "mdi:laser-pointer"
+		dp 106 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Laser intensity"
+		icon "mdi:laser-pointer"
+		dp 116 integer value {
+			range 0 1000
+		}
+	}
+	entity switch {
+		name "Ocean wave"
+		icon "mdi:waves"
+		dp 102 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Ocean wave breathing"
+		icon "mdi:waves"
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name Microphone
+		dp 110 boolean switch {
+			optional
+			map { raw true icon "mdi:microphone" }
+			map { icon "mdi:microphone-off" }
+		}
+	}
+	entity number {
+		name "Microphone sensitivity"
+		icon "mdi:microphone-settings"
+		dp 109 integer value {
+			range 0 100
+		}
+	}
+	entity switch {
+		name "White light"
+		icon "mdi:lightbulb"
+		dp 114 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Color light"
+		icon "mdi:lightbulb"
+		dp 115 boolean switch {
+			optional
+		}
+	}
+	entity select {
+		name "Rhythm scene"
+		icon "mdi:music"
+		dp 108 string option {
+			optional
+			map { raw "1" value "Rock" }
+			map { raw "2" value "Jazz" }
+			map { raw "3" value "Classical" }
+			map { raw "4" value "Ball game" }
+			map { raw "5" value "Game" }
+		}
+	}
+}

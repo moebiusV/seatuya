@@ -1,0 +1,231 @@
+# neo_coolcam_16zone_sprinkler_controller: seatuya-device(5)
+model neo_coolcam_16zone_sprinkler_controller {
+	name "Sprinkler controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b009b6ad712c1f5cb74d8cd1d6f8d7a6682714798ae56e13635480fb99acba5e"
+	product ajg67sq0tpjxgd40 {
+		manufacturer "NEO Coolcam"
+		model "Smart Sprinkler Controller v1.1"
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "1"
+		dp 1 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "2"
+		dp 2 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "3"
+		dp 3 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "4"
+		dp 4 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "5"
+		dp 5 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "6"
+		dp 6 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "7"
+		dp 7 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "8"
+		dp 8 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "9"
+		dp 9 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "10"
+		dp 10 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "11"
+		dp 11 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "12"
+		dp 12 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "13"
+		dp 101 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "14"
+		dp 102 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "15"
+		dp 103 boolean valve
+	}
+	entity valve {
+		class water
+		translation valve_x
+		placeholder x "16"
+		dp 104 boolean valve
+	}
+	entity select {
+		name "Weather delay"
+		category config
+		translation timer
+		icon "mdi:weather-pouring"
+		dp 37 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "24h" value "1d" }
+			map { raw "48h" value "2d" }
+			map { raw "72h" value "3d" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 38 string value {
+			optional
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 39 string sensor {
+			optional
+			map { raw "idle" value "idle" }
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+		}
+	}
+	entity switch {
+		name Weather
+		category config
+		dp 42 boolean switch {
+			optional
+		}
+	}
+	entity button {
+		name Skip
+		dp 43 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Irrigation mode"
+		category config
+		icon "mdi:sprinkler-variant"
+		dp 44 string option {
+			optional
+			map { raw "Order1" value "Independent valves" }
+			map { raw "Order2" value "Master valve" }
+		}
+	}
+	entity text {
+		name "Irrigation restriction schedule"
+		category config
+		hidden
+		dp 46 string value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Countdown valve"
+		category diagnostic
+		dp 105 base64 sensor {
+			optional
+			mask FF000000
+		}
+	}
+	entity sensor {
+		name "Countdown remaining"
+		class duration
+		category diagnostic
+		dp 105 base64 sensor {
+			unit s
+			class measurement
+			optional
+			mask "00FFFFFF"
+		}
+	}
+	entity sensor {
+		name "Last used valve"
+		category diagnostic
+		dp 106 base64 sensor {
+			optional
+			mask FF000000
+		}
+	}
+	entity sensor {
+		name "Last irrigation duration"
+		class duration
+		category diagnostic
+		dp 106 base64 sensor {
+			unit s
+			class measurement
+			optional
+			mask "00FFFFFF"
+		}
+	}
+	entity event {
+		name Fault
+		category diagnostic
+		dp 107 string event {
+			optional
+			map { raw "normal" value "clear" }
+			map { raw "alram1" value "Valve 1" }
+			map { raw "alram2" value "Valve 2" }
+			map { raw "alram3" value "Valve 3" }
+			map { raw "alram4" value "Valve 4" }
+			map { raw "alram5" value "Valve 5" }
+			map { raw "alram6" value "Valve 6" }
+			map { raw "alram7" value "Valve 7" }
+			map { raw "alram8" value "Valve 8" }
+			map { raw "alram9" value "Valve 9" }
+			map { raw "alram10" value "Valve 10" }
+			map { raw "alram11" value "Valve 11" }
+			map { raw "alram12" value "Valve 12" }
+			map { raw "alram13" value "Valve 13" }
+			map { raw "alram14" value "Valve 14" }
+			map { raw "alram15" value "Valve 15" }
+			map { raw "alram16" value "Valve 16" }
+		}
+	}
+}

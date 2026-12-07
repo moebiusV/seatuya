@@ -1,0 +1,215 @@
+# otu_r1o1_lock: seatuya-device(5)
+model otu_r1o1_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:18dd346c0d61abb5d8a168b1689ab6950d1cdc7f2d08038d24ef26ace4493f0a"
+	product jqpmkfj7 {
+		manufacturer "O'TU"
+		model R1O1
+	}
+	entity lock {
+		dp 6 string bluetooth_proximity_unlock {
+			optional
+		}
+		dp 7 boolean bluetooth_proximity_feedback {
+			optional
+		}
+		dp 12 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 13 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 14 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 15 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 19 integer unlock_ble {
+			optional
+			no-persist
+		}
+		dp 21 string jammed {
+			optional
+			no-persist
+			map { raw "tongue_bad" value true }
+			map { raw "tongue_not_out" value true }
+			map { value false }
+		}
+		dp 35 string synch_member {
+			optional
+			sensitive
+		}
+		dp 44 boolean rtc_lock {
+			optional
+		}
+		dp 55 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 60 base64 set_unlock_code {
+			optional
+			sensitive
+		}
+		dp 61 base64 code_unlock {
+			optional
+			sensitive
+		}
+		dp 62 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 63 integer unlock_voice {
+			optional
+			no-persist
+		}
+		dp 67 string unlock_offline_pwd {
+			optional
+			no-persist
+			map { raw null value null }
+			map { value 1 }
+		}
+		dp 69 string record {
+			optional
+		}
+		dp 72 string unlock_record_check {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 9 string sensor {
+			unit "%"
+			map { raw "high" value 90 }
+			map { raw "medium" value 60 }
+			map { raw "low" value 30 }
+			map { raw "poweroff" value 0 }
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		dp 21 string sensor {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "wrong_card" value "wrong_card" }
+			map { raw "wrong_face" value "wrong_face" }
+			map { raw "tongue_bad" value "tongue_bad" }
+			map { raw "too_hot" value "too_hot" }
+			map { raw "unclosed_time" value "unclosed_time" }
+			map { raw "tongue_not_out" value "tongue_not_out" }
+			map { raw "pry" value "pry" }
+			map { raw "key_in" value "key_in" }
+			map { raw "low_battery" value "low_battery" }
+			map { raw "power_off" value "power_off" }
+			map { raw "shock" value "shock" }
+		}
+	}
+	entity binary_sensor {
+		name Duress
+		class safety
+		category diagnostic
+		dp 22 boolean sensor {
+			optional
+			no-persist
+			map { raw null value false }
+		}
+	}
+	entity text {
+		name "New credential"
+		category config
+		hidden
+		icon "mdi:card-plus"
+		dp 1 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete credential"
+		category config
+		hidden
+		icon "mdi:card-minus"
+		dp 2 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify credential"
+		category config
+		hidden
+		icon "mdi:credit-card-edit"
+		dp 3 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "New temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-plus"
+		dp 51 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Delete temp password"
+		category config
+		hidden
+		icon "mdi:lock-open-minus"
+		dp 52 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Modify temp password"
+		category config
+		hidden
+		icon "mdi:pencil-lock"
+		dp 53 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Sync credentials"
+		category config
+		hidden
+		icon "mdi:lock-reset"
+		dp 54 base64 value {
+			optional
+			sensitive
+		}
+	}
+	entity text {
+		name "Offline password timestamp"
+		category config
+		hidden
+		icon "mdi:clock-digital"
+		dp 64 string value {
+			optional
+		}
+	}
+	entity sensor {
+		name "Cleared offline passwords"
+		category diagnostic
+		hidden
+		icon "mdi:lock-remove"
+		dp 66 base64 sensor {
+			optional
+		}
+	}
+}

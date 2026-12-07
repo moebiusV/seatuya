@@ -1,0 +1,402 @@
+# elitech_ecs974t_thermostat: seatuya-device(5)
+model elitech_ecs974t_thermostat {
+	name "Refrigeration thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6c01abb1dec864547b1f2d95c6ac527337e52402cf7934f9d60508d3f0793732"
+	product hcsrgtxqugqadvms {
+		manufacturer Elitech
+		model ECS-974T
+	}
+	entity climate {
+		dp 106 boolean hvac_mode {
+			map { raw true value "cool" }
+			map { raw false value "off" }
+		}
+		dp 103 boolean hvac_action {
+			optional
+			readonly
+			map { raw true value "cooling" }
+			map { raw false value "idle" }
+		}
+		dp 101 integer current_temperature {
+			readonly
+			map { scale 10 }
+		}
+		dp 107 integer temperature {
+			optional
+			range -500 990
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Evaporator temperature"
+		class temperature
+		category diagnostic
+		dp 102 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation defrost
+		dp 104 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Fan
+		class running
+		category diagnostic
+		dp 105 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+	}
+	entity switch {
+		name "Manual defrost"
+		icon "mdi:snowflake-melt"
+		dp 138 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Compressor max on time"
+		class duration
+		category config
+		icon "mdi:timer-alert"
+		dp 111 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity number {
+		name "Compressor max off time"
+		class duration
+		category config
+		icon "mdi:timer-alert"
+		dp 112 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity number {
+		name "Compressor restart delay"
+		class duration
+		category config
+		icon "mdi:timer-sync"
+		dp 113 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity number {
+		name "Power on delay"
+		class duration
+		category config
+		icon "mdi:power-plug-outline"
+		dp 114 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity number {
+		name "Drainage duration"
+		class duration
+		category config
+		icon "mdi:water-pump"
+		dp 126 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity number {
+		name "Defrost interval"
+		class duration
+		category config
+		icon "mdi:clock-outline"
+		dp 116 integer value {
+			unit h
+			optional
+			range 1 250
+		}
+	}
+	entity select {
+		name "Defrost interval method"
+		category config
+		icon "mdi:counter"
+		dp 117 string option {
+			optional
+			map { raw "0" value "Compressor run time" }
+			map { raw "1" value "Real time" }
+			map { raw "2" value "Compressor stop time" }
+		}
+	}
+	entity number {
+		name "Defrost power on offset"
+		class duration
+		category config
+		icon "mdi:timer-sand"
+		dp 118 integer value {
+			unit min
+			optional
+			range 0 59
+		}
+	}
+	entity number {
+		name "Defrost duration"
+		class duration
+		category config
+		icon "mdi:timer-stop"
+		dp 119 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity number {
+		name "Defrost stop temperature"
+		class temperature
+		category config
+		dp 121 integer value {
+			unit C
+			optional
+			range -500 990
+			map { scale 10 }
+		}
+	}
+	entity switch {
+		name "Defrost at power on"
+		category config
+		icon "mdi:power-settings"
+		dp 122 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity select {
+		name "Defrost display mode"
+		category config
+		icon "mdi:monitor-lock"
+		dp 137 string option {
+			optional
+			map { raw "0" value "Current temperature" }
+			map { raw "1" value "Lock at temperature" }
+			map { raw "2" value "Display DEF" }
+		}
+	}
+	entity number {
+		name "Fan stop temperature"
+		class temperature
+		category config
+		dp 123 integer value {
+			unit C
+			optional
+			range -500 990
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Fan hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-lines"
+		dp 124 integer value {
+			unit C
+			optional
+			range 10 500
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Fan delay time"
+		class duration
+		category config
+		icon "mdi:fan-clock"
+		dp 125 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity switch {
+		name "Defrost fan disable"
+		category config
+		icon "mdi:fan-off"
+		dp 127 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity number {
+		name "Power alarm override"
+		class duration
+		category config
+		icon "mdi:alarm-light-off"
+		dp 131 integer value {
+			unit h
+			optional
+			range 0 15
+		}
+	}
+	entity number {
+		name "Defrost alarm override"
+		class duration
+		category config
+		icon "mdi:alarm-light-off"
+		dp 132 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity number {
+		name "Temperature alarm override"
+		class duration
+		category config
+		icon "mdi:alarm-light-off"
+		dp 133 integer value {
+			unit min
+			optional
+			range 0 250
+		}
+	}
+	entity switch {
+		name "Evaporator sensor"
+		category config
+		icon "mdi:thermometer"
+		dp 120 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity switch {
+		name "Decimal point display"
+		category config
+		icon "mdi:decimal-comma"
+		dp 134 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-lines"
+		dp 108 integer value {
+			unit C
+			optional
+			range 10 500
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 109 integer value {
+			unit C
+			optional
+			range -500 990
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 110 integer value {
+			unit C
+			optional
+			range -500 990
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Defrost type"
+		category config
+		icon "mdi:heating-coil"
+		dp 115 string option {
+			optional
+			map { raw "0" value "Electric" }
+			map { raw "1" value "Hot gas" }
+		}
+	}
+	entity switch {
+		name "Fan continuous operation"
+		category config
+		icon "mdi:fan-sync"
+		dp 128 string switch {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+	}
+	entity number {
+		name "High alarm limit"
+		class temperature
+		category config
+		dp 129 integer value {
+			unit C
+			optional
+			range -500 990
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Low alarm limit"
+		class temperature
+		category config
+		dp 130 integer value {
+			unit C
+			optional
+			range -500 990
+			map { scale 10 }
+		}
+	}
+	entity number {
+		category config
+		translation temperature_calibration
+		icon "mdi:tune-vertical"
+		dp 135 integer value {
+			unit C
+			optional
+			range -100 100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Evaporator sensor calibration"
+		category config
+		icon "mdi:tune-vertical"
+		dp 136 integer value {
+			unit C
+			optional
+			range -100 100
+			map { scale 10 }
+		}
+	}
+}

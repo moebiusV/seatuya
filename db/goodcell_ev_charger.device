@@ -1,0 +1,257 @@
+# goodcell_ev_charger: seatuya-device(5)
+model goodcell_ev_charger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:aa84647eb5b016f1f3f4d34d99c021966dfe24b2beef524b8db7e5ec69aa880b"
+	legacy feyree_3phase_ev_charger
+	product j6bzjwhiv2cljjcy {
+		manufacturer Goodcell
+		model "32A 85-264V 3 phase"
+	}
+	product basqjlsmzcq8ipva {
+		manufacturer Feyree
+		model "7.6kW 32A"
+	}
+	product xiptqjoa8q9ltqhr {
+		manufacturer Feyree
+		model "FEL4-3 22kW 3-phase"
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 101 string sensor {
+			optional
+			map { raw "no_connet" value "available" }
+			map { raw "connect" value "plugged_in" }
+			map { raw "charing" value "charging" }
+			map { raw "wait_rfid" value "waiting_for_authorization" }
+			map { raw "finish" value "charged" }
+			map { raw "wait_charing" value "waiting" }
+			map { raw "error" value "fault" }
+			map { raw null value "unknown" }
+		}
+		dp 3 string charger_status {
+			optional
+			map { raw "charger_free" value "Standby" }
+			map { raw "charger_insert" value "Cable connected" }
+			map { raw "charger_free_fault" value "Charger fault" }
+			map { raw "charger_wait" value "Charger ready" }
+			map { raw "charger_charging" value "Charging" }
+			map { raw "charger_pause" value "Charging paused" }
+			map { raw "charger_end" value "Charging ended" }
+			map { raw "charger_fault" value "Charger fault" }
+		}
+		dp 11 string alarm_set_1 {
+			optional
+		}
+		dp 12 string alarm_set_2 {
+			optional
+		}
+		dp 14 string mode {
+			optional
+			map { raw "charge_now" }
+			map { raw "charge_pct" }
+			map { raw "charge_energy" }
+			map { raw "charge_schedule" }
+		}
+		dp 15 integer balance_energy {
+			unit kWh
+			optional
+		}
+		dp 18 boolean switch {
+			optional
+		}
+		dp 23 string system_version {
+			optional
+		}
+		dp 25 integer charge_energy_once {
+			unit kWh
+			optional
+		}
+		dp 27 string online_state {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code {
+			optional
+		}
+	}
+	entity button {
+		name "Clear energy"
+		class restart
+		category config
+		dp 16 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Set charge current"
+		category config
+		icon "mdi:ev-plug-type2"
+		dp 115 integer value {
+			unit A
+			range 6 32
+			map { constraint max_current
+				condition { raw "Max16A" redirect value_alt range 6 16 }
+			}
+		}
+		dp 114 integer value_alt {
+			unit A
+			optional
+			range 6 16
+		}
+		dp 113 string max_current {
+			map { raw "Max16A" value "Max16A" }
+			map { raw "Max32A" value "Max32A" }
+		}
+		dp 125 integer display {
+			optional
+		}
+	}
+	entity number {
+		name "Charge delay"
+		category config
+		icon "mdi:car-clock"
+		dp 118 integer value {
+			unit h
+			range 0 15
+		}
+		dp 121 string display {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		dp 112 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "L1"
+		dp 102 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "L2"
+		dp 103 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "L3"
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "L1"
+		dp 105 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "L2"
+		dp 106 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "L3"
+		dp 107 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 109 integer sensor {
+			unit kW
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 110 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Charging duration"
+		category config
+		icon "mdi:car-clock"
+		dp 119 integer value {
+			unit h
+			range 0 15
+		}
+		dp 120 string session_duration {
+			optional
+		}
+		dp 122 string display {
+			optional
+		}
+	}
+	entity select {
+		name "Toggle charging"
+		category config
+		icon "mdi:ev-plug-type2"
+		dp 124 string option {
+			map { raw "OpenCharging" value "Start charging" }
+			map { raw "CloseCharging" value "Stop charging" }
+			map { raw "WaitOperation" value "Waiting for command" }
+		}
+	}
+	entity switch {
+		name RFID
+		category config
+		icon "mdi:credit-card-wireless"
+		dp 123 boolean switch {
+			optional
+		}
+	}
+}

@@ -1,0 +1,77 @@
+# hombli_cctxmas_lights: seatuya-device(5)
+model hombli_cctxmas_lights {
+	name "Christmas lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b81ca9328bdc6ce1f48aca418db9697aef970ec43f21e2e9d8917e38ab4a75ac"
+	product bcaam4fg2vjxvwup {
+		manufacturer Hombli
+		model "HBCL-0225 CCT 2024"
+	}
+	entity light {
+		icon "mdi:string-lights"
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "off" }
+			map { raw "colour" value "off" hidden }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 22 integer brightness {
+			range 10 1000
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 27 string value {
+			optional
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name Microphone
+		category config
+		hidden
+		icon "mdi:microphone"
+		dp 42 string value
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 52 base64 value {
+			optional
+		}
+		dp 51 base64 list {
+			optional
+		}
+	}
+	entity text {
+		name "Scene combination"
+		category config
+		hidden
+		icon "mdi:filmstrip-box-multiple"
+		dp 53 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Scene reset"
+		category config
+		hidden
+		icon "mdi:image-sync"
+		dp 54 base64 value {
+			optional
+		}
+	}
+}

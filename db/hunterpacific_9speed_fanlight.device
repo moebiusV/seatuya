@@ -1,0 +1,23 @@
+# hunterpacific_9speed_fanlight: seatuya-device(5)
+model hunterpacific_9speed_fanlight {
+	name "Ceiling fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:655b75c5c63e024d044ab53ec9396368f8df8c397cbbcae54e1405b75ca52396"
+	product agjbamgmrbcbazp7 {
+		manufacturer "Hunter Pacific"
+		model "9 speed"
+	}
+	entity fan {
+		dp 60 boolean switch
+		dp 62 integer speed {
+			range 1 9
+		}
+		dp 63 string direction
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 22 integer brightness {
+			range 1 9
+		}
+	}
+}

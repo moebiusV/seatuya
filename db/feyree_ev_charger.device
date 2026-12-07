@@ -1,0 +1,216 @@
+# feyree_ev_charger: seatuya-device(5)
+model feyree_ev_charger {
+	name "EV charger"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:159a248206335b216b861f3fb30539998e7533b1495b0123600320027ff73c51"
+	product hytatexziwaifxj1 {
+		manufacturer Feyree
+		model "32A 85-264V"
+	}
+	product emvuyyax4lekiooj {
+		manufacturer Feyree
+		model ChargePoint
+		model-id A_32A_1L
+	}
+	entity sensor {
+		class enum
+		translation status
+		icon "mdi:ev-station"
+		dp 101 string sensor {
+			map { raw "no_connect" value "available" }
+			map { raw "connect" value "plugged_in" }
+			map { raw "charing" value "charging" }
+			map { raw "wait_rfid" value "waiting_for_authorization" }
+			map { raw "finish" value "charged" }
+			map { raw "wait_charing" value "waiting" }
+			map { raw "error" value "fault" }
+		}
+		dp 3 string charger_status {
+			optional
+		}
+		dp 11 string alarm_set_1 {
+			optional
+		}
+		dp 12 string alarm_set_2 {
+			optional
+		}
+		dp 14 string mode {
+			optional
+			map { raw "charge_now" }
+			map { raw "charge_pct" }
+			map { raw "charge_energy" }
+			map { raw "charge_schedule" }
+		}
+		dp 15 integer balance_energy {
+			unit kWh
+			optional
+		}
+		dp 18 boolean switch {
+			optional
+		}
+		dp 23 string system_version {
+			optional
+		}
+		dp 25 integer charge_energy_once {
+			unit kWh
+			optional
+		}
+		dp 27 string online_state {
+			optional
+		}
+		dp 105 boolean require_authorization {
+			optional
+		}
+	}
+	entity sensor {
+		name "Alarm event"
+		class enum
+		icon "mdi:alert-outline"
+		dp 10 bitfield sensor {
+			map { raw 0 value "Ready" }
+			map { raw 1 value "Under voltage protection" }
+			map { raw 2 value "Over voltage protection" }
+			map { raw 4 value "Over current protection" }
+			map { raw 8 value "Protective earth error" }
+			map { raw 16 value "Temperature is to high" }
+			map { raw 32 value "Control pilot line error" }
+			map { raw 64 value "Leak" }
+			map { raw 128 value "Relay socket" }
+			map { raw 256 value "Protective earth error 2" }
+			map { raw 512 value "Plug temperature is to high." }
+			map { raw 1024 value "PCB temperature is to high." }
+			map { raw 2048 value "Core temperature is to high." }
+			map { raw 4096 value "ESB" }
+			map { raw 8192 value "Socket protective earth error" }
+			map { raw 16384 value "Socket leakage" }
+			map { raw 32768 value "Socket temperature is to high." }
+		}
+	}
+	entity button {
+		name "Clear energy"
+		class restart
+		category config
+		dp 16 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Clear event"
+		class restart
+		category config
+		dp 20 boolean button {
+			optional
+		}
+	}
+	entity number {
+		name "Set charge current"
+		icon "mdi:ev-plug-type2"
+		dp 102 integer value {
+			unit A
+			range 6 32
+		}
+	}
+	entity switch {
+		name "Leak enable"
+		category config
+		dp 103 boolean switch {
+			optional
+			force
+			map { raw false value false default }
+			map { raw true value true }
+		}
+	}
+	entity number {
+		name "Charge delay"
+		category config
+		icon "mdi:car-clock"
+		dp 104 integer value {
+			unit h
+			range 0 15
+		}
+	}
+	entity switch {
+		name "Power switch"
+		category config
+		icon "mdi:power"
+		dp 105 boolean switch {
+			optional
+			force
+		}
+	}
+	entity sensor {
+		class energy
+		dp 106 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 107 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity sensor {
+		class current
+		dp 108 integer sensor {
+			unit A
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 109 integer sensor {
+			unit kW
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 110 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Leakage calibration"
+		category config
+		dp 111 integer value {
+			optional
+			force
+			range 20 250
+			map { raw 20 value 20 default }
+		}
+	}
+	entity switch {
+		name "Charging enable"
+		icon "mdi:ev-station"
+		dp 112 boolean switch
+	}
+	entity sensor {
+		name "Charging time"
+		class duration
+		category diagnostic
+		dp 113 integer sensor {
+			unit h
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Charging duration"
+		category config
+		icon "mdi:car-clock"
+		dp 114 integer value {
+			unit h
+			range 0 15
+		}
+	}
+}

@@ -1,0 +1,50 @@
+# blitzwolf_bwsh2_humidifier: seatuya-device(5)
+model blitzwolf_bwsh2_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f59e2924c82effe71dfea296f494f982907a5ea1e6d196e3f0324b20d86cf364"
+	entity fan {
+		icon "mdi:humidifier"
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "sleep" value 10 }
+			map { raw "grade1" value 25 }
+			map { raw "grade2" value 40 }
+			map { raw "grade3" value 55 }
+			map { raw "grade4" value 70 }
+			map { raw "grade5" value 85 }
+			map { raw "grade6" value 100 }
+		}
+	}
+	entity light {
+		dp 6 string switch {
+			map { raw "close" value false }
+			map { raw "colour" value true }
+			map { value true hidden }
+		}
+		dp 6 string named_color {
+			map { raw "purple" value "purple" }
+			map { raw "blue" value "blue" }
+			map { raw "cyan" value "cyan" }
+			map { raw "green" value "green" }
+			map { raw "yellow" value "yellow" }
+			map { raw "orange" value "orange" }
+			map { raw "red" value "red" }
+			map { raw "colour" value "white" }
+			map { raw "close" value "black" }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "6h" value "6h" }
+			map { raw "8h" value "8h" }
+			map { raw "10h" value "10h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+}

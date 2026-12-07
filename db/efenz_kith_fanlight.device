@@ -1,0 +1,44 @@
+# efenz_kith_fanlight: seatuya-device(5)
+model efenz_kith_fanlight {
+	name "Ceiling Fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:d6ce34c3c26ffd6a39da14b7c47b889ca35d62ac825d14017b6a9c9d5a97c482"
+	product knhfgnbpneqras2y {
+		manufacturer Efenz
+		model Kith
+	}
+	entity fan {
+		translation fan_with_presets
+		dp 101 boolean switch {
+			optional
+		}
+		dp 2 string preset_mode {
+			optional
+			map { raw "other" value "normal" }
+			map { raw "nature" value "nature" }
+			map { raw "sleep" value "sleep" }
+			map { value "normal" hidden }
+		}
+		dp 3 integer speed {
+			range 1 5
+		}
+		dp 8 string direction {
+			optional
+		}
+	}
+	entity light {
+		dp 15 boolean switch
+		dp 16 integer brightness {
+			range 10 1000
+		}
+		dp 17 integer color_temp {
+			range 0 1000
+			map { target-range 2700 6500 }
+		}
+	}
+	entity switch {
+		name Power
+		category config
+		dp 1 boolean switch
+	}
+}

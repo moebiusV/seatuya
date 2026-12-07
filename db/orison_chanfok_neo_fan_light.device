@@ -1,0 +1,138 @@
+# orison_chanfok_neo_fan_light: seatuya-device(5)
+model orison_chanfok_neo_fan_light {
+	name "Ceiling fan with light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:0a0d2a9f78395d390ca34b329ce35572463cdc849932642140183955126308df"
+	product zfwgeelmqcypcdgh {
+		manufacturer Orison
+		model "Chanfok Neo"
+	}
+	entity fan {
+		dp 107 boolean switch
+		dp 106 string preset_mode {
+			map { raw "fresh" value "fresh" }
+			map { raw "nature" value "nature" }
+		}
+		dp 105 integer speed {
+			optional
+			range 1 6
+		}
+		dp 104 string direction
+	}
+	entity switch {
+		name Lights
+		category config
+		icon "mdi:lightbulb-multiple"
+		dp 20 boolean switch
+	}
+	entity light {
+		dp 20 boolean power
+		dp 51 base64 switch {
+			optional
+			force
+			mask "000100000000000000000000"
+			map { raw null mirror power }
+		}
+		dp 21 string work_mode
+		dp 22 integer std_brightness {
+			range 10 1000
+		}
+		dp 51 base64 brightness {
+			optional
+			range 0 1000
+			mask "0000000000000000FFFF0000"
+			map { raw null mirror std_brightness }
+		}
+		dp 23 integer std_color_temp {
+			optional
+			range 0 1000
+			map { step 500 target-range 2700 6500 }
+		}
+		dp 51 base64 color_temp {
+			optional
+			range 0 1000
+			mask "00000000000000000000FFFF"
+			map { raw null mirror std_color_temp }
+			map { target-range 3000 6500 }
+		}
+	}
+	entity light {
+		translation backlight
+		dp 51 base64 switch {
+			optional
+			mask "000200000000000000000000"
+			map { raw null value false }
+		}
+		dp 24 hex std_rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 51 base64 rgbhsv {
+			optional
+			field sw 2
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+			field wb 2
+			field wc 2
+		}
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity number {
+		name "Fan timer"
+		class duration
+		category config
+		translation timer
+		dp 103 integer value {
+			unit min
+			range 0 540
+		}
+	}
+	entity switch {
+		category config
+		translation keytone
+		dp 101 boolean switch
+	}
+	entity light {
+		category config
+		translation nightlight
+		dp 53 boolean switch
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 36 base64 value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 36 string option {
+			optional
+			map { raw "AAABAQIODQAAyAAAAAA=" value "night" }
+			map { raw "AAEBAQIODQAD6AH0AAA=" value "reading" }
+			map { raw "AAIBAQIODQAD6APoAAA=" value "working" }
+			map { raw "AAMBAQIODQAB9AH0AAA=" value "leisure" }
+			map { raw "AAQAAAECA0ZGAgB4A+gD6EZGAgB4A+gACg==" value "Prairie" }
+			map { raw "AAUAAAEGA0ZGAQAAA+gD6EZGAQB4A+gD6EZGAQDwA+gD6EZGAQA9A+gD6EZGAQCuA+gD6EZGAQETA+gD6A==" value "Fun" }
+			map { raw "AAYAAAEDA0ZGAQAAA+gD6EZGAQB4A+gD6EZGAQDwA+gD6A==" value "Dazzle" }
+			map { raw "AAcAAAEGA0ZGAgAAA+gD6EZGAgB4A+gD6EZGAgDwA+gD6EZGAgA9A+gD6EZGAgCuA+gD6EZGAgETA+gD6A==" value "Colorful" }
+			map { raw "ABQAAAEDA0ZGAgCuA+gD6EZGAgC0ASwD6EZGAgC0ADID6A==" value "Blue Sky" }
+			map { raw "AB0AAAEEA2RkAQAAA+gD6GRkAQDwA+gD6GRkAgB4A+gD6GRkAgA9A+gD6A==" value "Mediterranean" }
+			map { raw "ACAAAAEGA2RkAQA9A+gD6GRkAQB4A+gD6FpaAQETA+gD6FpaAQCuA+gD6GRkAQAyAfQD6GRkAQAAA+gD6A==" value "Birthday" }
+			map { raw "ACIAAAEGA1paAQDwA+gD6FpaAQA9A+gD6EZGAQAAA+gD6FpaAQCuA+gD6FpaAQETA+gD6EZGAQB4A+gD6A==" value "Christmas" }
+			map { raw "ADIBAQIODQAAyAAAAQYDRkYCAAAD6APoRkYCAHgD6APoRkYCAPAD6APoRkYCAD0D6APoRkYCAK4D6APoRkYCARMD6APo" value "Streamer" }
+			map { raw "ADMBAQIODQAB9AH0AQYDRkYBAAAD6APoRkYBAHgD6APoRkYBAPAD6APoRkYBAD0D6APoRkYBAK4D6APoRkYBARMD6APo" value "Entertainment" }
+		}
+	}
+}

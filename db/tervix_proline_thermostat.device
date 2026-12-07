@@ -1,0 +1,129 @@
+# tervix_proline_thermostat: seatuya-device(5)
+model tervix_proline_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:1992c0708d3c0096ab4c1d30beabbd1f0411158846fd2a274ad9825b99eaa04f"
+	product tervixwf11413000 {
+		manufacturer Tervix
+		model "Pro Line WiFi"
+	}
+	entity climate {
+		translation-only thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cool_mode" value "cool" }
+				condition { raw "heat_mode" value "heat" }
+			}
+		}
+		dp 2 string preset_mode {
+			map { raw "program" value "program" }
+			map { raw "manual" value "manual" }
+		}
+		dp 3 string hvac_action {
+			map { raw "Warming" value "idle" }
+			map { raw "working" constraint mode
+				condition { raw "cool_mode" value "cooling" }
+				condition { raw "heat_mode" value "heating" }
+			}
+		}
+		dp 16 integer temperature {
+			unit C
+			range 150 250
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 25 integer current_humidity
+		dp 102 string mode {
+			hidden
+		}
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		icon "mdi:window-open-variant"
+		dp 8 boolean switch
+	}
+	entity switch {
+		category config
+		translation anti_frost
+		dp 10 boolean switch
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -9 9
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 39 boolean button {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock {
+			optional
+		}
+	}
+	entity select {
+		name "Sensor selection"
+		category config
+		icon "mdi:home-thermometer"
+		dp 101 string option {
+			map { raw "in" value "Internal" }
+			map { raw "out" value "External" }
+			map { raw "all" value "Both" }
+		}
+	}
+	entity binary_sensor {
+		class window
+		category diagnostic
+		dp 109 string sensor {
+			map { raw "close" value false }
+			map { raw "open" value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			range 350 950
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "Floor minimum temperature"
+		class temperature
+		category config
+		icon "mdi:thermometer-chevron-down"
+		dp 105 integer value {
+			unit C
+			range 100 300
+			map { scale 10 step 5 }
+		}
+	}
+}

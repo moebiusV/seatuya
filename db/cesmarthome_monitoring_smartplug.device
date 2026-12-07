@@ -1,0 +1,65 @@
+# cesmarthome_monitoring_smartplug: seatuya-device(5)
+model cesmarthome_monitoring_smartplug {
+	name "Smart plug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:da06eefde7339e423feb4a79542c6e86bf8c336b953a43b3b029fd762be030b5"
+	entity switch {
+		dp 1 boolean switch
+		dp 7 integer test_result {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 2 integer second {
+			range 0 86399
+		}
+	}
+	entity sensor {
+		name "Add electricity"
+		category diagnostic
+		hidden
+		dp 3 integer sensor {
+			unit kWh
+			optional
+			no-persist
+			map { scale 1000 }
+		}
+		dp 11 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		dp 4 integer sensor {
+			unit mA
+			class measurement
+		}
+		dp 9 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		dp 5 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 10 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 6 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 8 integer calibration {
+			optional
+		}
+	}
+}

@@ -1,0 +1,112 @@
+# kkmoon_thermostat: seatuya-device(5)
+model kkmoon_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8b6feec46e3d8c9d019d8b2e75650bd05b8efff88843222cf02ac2fa10b81270"
+	product ixmi1hbw0omzpbjy {
+		manufacturer KKMoon
+		model "Knob thermostat"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "auto" }
+				condition { raw "manual" value "heat" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 3 string hvac_action {
+			map { raw "open" value "heating" }
+			map { raw "close" value "idle" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 450
+			map { scale 10 step 5 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 71 string schedule {
+			optional
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -9 9
+		}
+	}
+	entity valve {
+		class water
+		category diagnostic
+		dp 36 string valve {
+			readonly
+			map { raw "open" value true }
+			map { raw "close" value false }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 44 integer brightness {
+			range 0 100
+		}
+	}
+	entity sensor {
+		name "Floor temperature"
+		class temperature
+		category diagnostic
+		dp 101 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Temperature sensor"
+		category config
+		icon "mdi:home-thermometer"
+		dp 102 string option {
+			map { raw "IN" value "Internal" }
+			map { raw "OU" value "Floor" }
+			map { raw "AL" value "Both" }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 103 integer value {
+			unit C
+			range 0 5
+		}
+	}
+	entity number {
+		name "Overheat protection limit"
+		category config
+		icon "mdi:thermometer-chevron-up"
+		dp 104 integer value {
+			unit C
+			range 100 700
+			map { scale 10 step 10 }
+		}
+	}
+	entity number {
+		name "Anti-frost protection limit"
+		category config
+		icon "mdi:snowflake-thermometer"
+		dp 105 integer value {
+			unit C
+			range 0 100
+			map { scale 10 step 10 }
+		}
+	}
+}

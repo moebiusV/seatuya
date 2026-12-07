@@ -1,0 +1,169 @@
+# ct1203_clamp_meter: seatuya-device(5)
+model ct1203_clamp_meter {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:27f05b9dc257a53e9c3fe7919f34131836c64c0c0541824de67f8fa2d871b93c"
+	product tf6qp8t3hl9h7m94 {
+		model CT-1203
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "A"
+		dp 17 integer sensor {
+			unit kWh
+			class total_increasing
+			force
+			map { scale 1000 }
+		}
+	}
+	entity switch {
+		name "Power alarm A"
+		category config
+		icon "mdi:flash-alert"
+		dp 1 boolean switch
+	}
+	entity switch {
+		name "Power alarm B"
+		category config
+		icon "mdi:flash-alert"
+		dp 2 boolean switch
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed_x
+		placeholder x "B"
+		dp 101 integer sensor {
+			unit kWh
+			class total_increasing
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "A"
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "A"
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "A"
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		translation voltage_x
+		placeholder x "B"
+		dp 104 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation current_x
+		placeholder x "B"
+		dp 102 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		translation power_x
+		placeholder x "B"
+		dp 103 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity binary_sensor {
+		name "Fault A"
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			optional
+			no-persist
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name "Fault B"
+		class problem
+		category diagnostic
+		dp 105 bitfield sensor {
+			optional
+			no-persist
+			map { raw null value false }
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 105 bitfield fault_code {
+			optional
+		}
+	}
+	entity number {
+		name "Maximum power A"
+		class power
+		category config
+		dp 107 integer value {
+			unit W
+			optional
+			range 0 500000
+			map { raw null invalid }
+			map { scale 1 step 100 }
+		}
+	}
+	entity number {
+		name "Maximum power B"
+		class power
+		category config
+		dp 108 integer value {
+			unit W
+			optional
+			range 0 500000
+			map { raw null invalid }
+			map { scale 1 step 100 }
+		}
+	}
+}

@@ -1,0 +1,78 @@
+# etna_ab791_rangehood: seatuya-device(5)
+model etna_ab791_rangehood {
+	name "Range hood"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:76fddae715049d8823a5061e01ad5b2c4325a058ca07c39e337beaa5f705321e"
+	product ckrqmfj3mjoecvev {
+		manufacturer ETNA
+		model AB791
+	}
+	entity fan {
+		dp 1 boolean switch
+		dp 2 string speed {
+			map { raw "0" value 0 }
+			map { raw "1" value 25 }
+			map { raw "2" value 50 }
+			map { raw "3" value 75 }
+			map { raw "4" value 100 }
+		}
+		dp 12 string status {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 3 boolean lock {
+			optional
+		}
+	}
+	entity light {
+		dp 104 string brightness {
+			map { raw "Turn_off" value 0 }
+			map { raw "Level_1" value 128 }
+			map { raw "Level_2" value 255 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 5 integer value {
+			unit min
+			range 0 99
+		}
+	}
+	entity button {
+		name "Quick timer"
+		dp 6 boolean button
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code {
+			optional
+		}
+	}
+	entity sensor {
+		name "Total runtime"
+		class duration
+		category diagnostic
+		dp 15 integer sensor {
+			unit h
+		}
+	}
+}

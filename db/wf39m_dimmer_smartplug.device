@@ -1,0 +1,72 @@
+# wf39m_dimmer_smartplug: seatuya-device(5)
+model wf39m_dimmer_smartplug {
+	name "Dimmer smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5090374a24fc5232f41e55a15f3692375a9bfe5b84f338f05b8f7e72996f3d42"
+	product zbisbtukzuiifmp6 {
+		manufacturer Newone
+		model WF39M
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 integer brightness {
+			range 10 1000
+		}
+	}
+	entity select {
+		name "Light type"
+		category config
+		icon "mdi:lightbulb"
+		dp 4 string option {
+			map { raw "led" value "LED" }
+			map { raw "incandescent" value "Incandescent" }
+			map { raw "halogen" value "Halogen" }
+		}
+	}
+	entity number {
+		name "Minimum brightneess"
+		category config
+		icon "mdi:lightbulb-on-20"
+		dp 3 integer value {
+			unit "%"
+			range 10 1000
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Maximum brightness"
+		category config
+		icon "mdi:lightbulb-on-90"
+		dp 5 integer value {
+			unit "%"
+			range 10 1000
+			map { scale 10 }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 6 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 14 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 21 string option {
+			map { raw "none" value "off" }
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+		}
+	}
+}

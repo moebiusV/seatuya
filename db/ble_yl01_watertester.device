@@ -1,0 +1,192 @@
+# ble_yl01_watertester: seatuya-device(5)
+model ble_yl01_watertester {
+	name "Water quality monitor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9240e66dcdd80b785609ad363db1a6ae714d07f970802882ee17fe3f491592d1"
+	product v1jqz5cy {
+		model BLE-YL01
+	}
+	entity sensor {
+		class temperature
+		icon "mdi:pool-thermometer"
+		dp 2 integer sensor {
+			unit "°C"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name TDS
+		dp 1 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity sensor {
+		class battery
+		dp 7 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		class ph
+		dp 10 integer sensor {
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name EC
+		icon "mdi:omega"
+		dp 11 integer sensor {
+			unit "uS/cm"
+			class measurement
+		}
+	}
+	entity sensor {
+		name ORP
+		dp 101 integer sensor {
+			unit mV
+			class measurement
+		}
+	}
+	entity sensor {
+		name CL
+		dp 102 integer sensor {
+			unit "mg/L"
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "pH buffer standard"
+		category config
+		icon "mdi:ph"
+		dp 103 string option {
+			map { raw "AsiaStandard" value "Asia" }
+			map { raw "EUStandard" value "EU" }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 104 boolean switch
+	}
+	entity button {
+		name Update
+		category config
+		dp 105 integer button {
+			map { raw 1 value true }
+		}
+	}
+	entity number {
+		name "Maximum pH"
+		class ph
+		category config
+		dp 106 integer value {
+			range 0 140
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Minimum pH"
+		class ph
+		category config
+		dp 107 integer value {
+			range 0 140
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Maximum EC"
+		category config
+		icon "mdi:omega"
+		dp 108 integer value {
+			unit "uS/cm"
+			range 0 20000
+		}
+	}
+	entity number {
+		name "Minimum EC"
+		category config
+		icon "mdi:omega"
+		dp 109 integer value {
+			unit "uS/cm"
+			range 0 20000
+		}
+	}
+	entity number {
+		name "Maximum ORP"
+		category config
+		icon "mdi:virus-off"
+		dp 110 integer value {
+			unit mV
+			range -1200 1200
+		}
+	}
+	entity number {
+		name "Minimum ORP"
+		category config
+		icon "mdi:virus-off"
+		dp 111 integer value {
+			unit mV
+			range -1200 1200
+		}
+	}
+	entity number {
+		name "Maximum CL"
+		category config
+		dp 112 integer value {
+			unit "mg/L"
+			range 0 40
+		}
+	}
+	entity number {
+		name "Minimum CL"
+		category config
+		dp 113 integer value {
+			unit "mg/L"
+			range 0 40
+		}
+	}
+	entity number {
+		name "pH calibration"
+		category config
+		icon "mdi:ph"
+		dp 114 integer value {
+			range 0 1400
+			map { scale 100 }
+		}
+	}
+	entity number {
+		name "EC calibration"
+		category config
+		icon "mdi:omega"
+		dp 115 integer value {
+			unit "uS/cm"
+			range 0 20000
+		}
+	}
+	entity number {
+		name "ORP calibration"
+		category config
+		icon "mdi:virus-off"
+		dp 116 integer value {
+			unit mV
+			range -1200 1200
+		}
+	}
+	entity sensor {
+		name Salinity
+		dp 117 integer sensor {
+			unit ppm
+			class measurement
+		}
+	}
+	entity button {
+		name "pH reset"
+		class restart
+		category config
+		dp 118 boolean button
+	}
+}

@@ -1,0 +1,412 @@
+# weatherstationpro_weatherstation: seatuya-device(5)
+model weatherstationpro_weatherstation {
+	name "Weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:68a7f76ee771a08c7008adc9f66872fc912f9ebf0f0867e931cbee357cff9e02"
+	legacy tuya_000004rime_weather_station
+	product nghjvn2pcjllwska {
+		model "WeatherStation Pro™"
+	}
+	entity sensor {
+		name "Local temperature"
+		class temperature
+		dp 131 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Weather icon"
+		class enum
+		icon "mdi:weather-partly-snowy-rainy"
+		dp 103 base64 sensor {
+			optional
+			mask "000000FF00000000000000000000000000"
+			map { raw null value "None" }
+			map { raw 0 value "None" }
+			map { raw 1 value "Sunny" }
+			map { raw 2 value "Cloudy" }
+			map { raw 3 value "Sunny and cloudy" }
+			map { raw 4 value "Cloudy and light rain" }
+			map { raw 5 value "Cloudy and moderate rain" }
+			map { raw 6 value "Cloudy and heavy rain" }
+			map { raw 7 value "Cloudy, rain and thunder" }
+			map { raw 8 value "Snowy" }
+			map { raw 9 value "Cloudy and snowy" }
+			map { raw 10 value "Cloudy, rainy and snowy" }
+		}
+		dp 103 base64 payload {
+			optional
+		}
+	}
+	entity sensor {
+		name "Local humidity"
+		class humidity
+		dp 132 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Sensor 1 temperature"
+		class temperature
+		dp 133 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Sensor 1 humidity"
+		class humidity
+		dp 134 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Sensor 2 temperature"
+		class temperature
+		dp 135 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Sensor 2 humidity"
+		class humidity
+		dp 136 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Sensor 3 temperature"
+		class temperature
+		dp 137 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Sensor 3 humidity"
+		class humidity
+		dp 138 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity select {
+		name "Time mode"
+		category config
+		icon "mdi:clock-edit"
+		dp 102 boolean option {
+			map { raw true value "24h" }
+			map { raw false value "12h" }
+		}
+	}
+	entity switch {
+		name Alarm
+		category config
+		icon "mdi:alarm-light"
+		dp 104 boolean switch
+		dp 110 string alarm_state {
+			map { raw "0" value "Alarm" }
+			map { raw "1" value "Silent" }
+			map { raw "2" value "Enabled" }
+			map { raw "3" value "Disabled" }
+		}
+		dp 109 base64 settings_payload {
+			optional
+		}
+		dp 117 bitfield notifications_payload {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 105 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 106 integer brightness {
+			map { raw 0 value 0 }
+			map { raw 1 value 85 }
+			map { raw 2 value 170 }
+			map { raw 3 value 255 }
+		}
+	}
+	entity switch {
+		category config
+		translation network_time
+		dp 111 boolean switch
+		dp 101 base64 payload {
+			optional
+		}
+		dp 101 base64 year {
+			optional
+			mask FF000000000000
+		}
+		dp 101 base64 month {
+			optional
+			mask "00FF0000000000"
+			map { raw 1 value "January" }
+			map { raw 2 value "February" }
+			map { raw 3 value "March" }
+			map { raw 4 value "April" }
+			map { raw 5 value "May" }
+			map { raw 6 value "June" }
+			map { raw 7 value "July" }
+			map { raw 8 value "August" }
+			map { raw 9 value "September" }
+			map { raw 10 value "October" }
+			map { raw 11 value "November" }
+			map { raw 12 value "December" }
+		}
+		dp 101 base64 day {
+			optional
+			mask "0000FF00000000"
+		}
+		dp 101 base64 hour {
+			optional
+			mask "000000FF000000"
+		}
+		dp 101 base64 minute {
+			optional
+			mask "00000000FF0000"
+		}
+		dp 101 base64 second {
+			optional
+			mask "0000000000FF00"
+		}
+		dp 101 base64 weekday {
+			optional
+			mask "000000000000FF"
+			map { raw 1 value "Monday" }
+			map { raw 2 value "Tuesday" }
+			map { raw 3 value "Wednesday" }
+			map { raw 4 value "Thursday" }
+			map { raw 5 value "Friday" }
+			map { raw 6 value "Saturday" }
+			map { raw 7 value "Sunday" }
+		}
+	}
+	entity switch {
+		name "LCD night mode"
+		category config
+		icon "mdi:weather-night"
+		dp 129 boolean switch
+		dp 130 base64 payload {
+			optional
+		}
+		dp 130 base64 start_hour {
+			optional
+			mask FF000000
+		}
+		dp 130 base64 start_minute {
+			optional
+			mask "00FF0000"
+		}
+		dp 130 base64 end_hour {
+			optional
+			mask "0000FF00"
+		}
+		dp 130 base64 end_minute {
+			optional
+			mask "000000FF"
+		}
+	}
+	entity binary_sensor {
+		name "Display settings"
+		class problem
+		category diagnostic
+		dp 108 base64 sensor {
+			optional
+			map { raw null value true }
+			map { value false }
+		}
+		dp 108 base64 payload {
+			optional
+		}
+		dp 108 base64 uv_index {
+			optional
+			mask FF00000000000000000000
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 sunrise_sunset {
+			optional
+			mask "00FF000000000000000000"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 three_day_forecast_temperature {
+			optional
+			mask "0000FF0000000000000000"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 hourly_forecast {
+			optional
+			mask "000000FF00000000000000"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 three_day_forecast_weather {
+			optional
+			mask "00000000FF000000000000"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 local_temperature_humidity {
+			optional
+			mask "0000000000FF0000000000"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 date {
+			optional
+			mask "000000000000FF00000000"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 week {
+			optional
+			mask "00000000000000FF000000"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 hourly_forecast_weather {
+			optional
+			mask "0000000000000000FF0000"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 sensor_1_temperature_humidity {
+			optional
+			mask "000000000000000000FF00"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+		dp 108 base64 sensor_2_temperature_humidity {
+			optional
+			mask "00000000000000000000FF"
+			map { raw 1 value true }
+			map { raw 0 value false }
+		}
+	}
+	entity sensor {
+		name "Device status"
+		class enum
+		category diagnostic
+		dp 107 base64 sensor {
+			optional
+			mask FF000000000000
+			map { raw 0 value "Offline" }
+			map { raw 1 value "Online" }
+		}
+	}
+	entity sensor {
+		name "Sensor 1 status"
+		class enum
+		category diagnostic
+		dp 107 base64 sensor {
+			optional
+			mask "00FF0000000000"
+			map { raw 0 value "Offline" }
+			map { raw 1 value "Online" }
+			map { raw 2 value "Unpaired" }
+			map { raw 3 value "None" }
+		}
+	}
+	entity sensor {
+		name "Sensor 2 status"
+		class enum
+		category diagnostic
+		dp 107 base64 sensor {
+			optional
+			mask "0000FF00000000"
+			map { raw 0 value "Offline" }
+			map { raw 1 value "Online" }
+			map { raw 2 value "Unpaired" }
+			map { raw 3 value "None" }
+		}
+	}
+	entity sensor {
+		name "Sensor 3 status"
+		class enum
+		category diagnostic
+		dp 107 base64 sensor {
+			optional
+			mask "000000FF000000"
+			map { raw 0 value "Offline" }
+			map { raw 1 value "Online" }
+			map { raw 2 value "Unpaired" }
+			map { raw 3 value "None" }
+		}
+	}
+	entity sensor {
+		name "Sensor 1 batery status"
+		class enum
+		category diagnostic
+		dp 107 base64 sensor {
+			optional
+			mask "00000000FF0000"
+			map { raw 0 value "Low" }
+			map { raw 1 value "Normal" }
+			map { raw 2 value "None" }
+		}
+	}
+	entity sensor {
+		name "Sensor 2 batery status"
+		class enum
+		category diagnostic
+		dp 107 base64 sensor {
+			optional
+			mask "0000000000FF00"
+			map { raw 0 value "Low" }
+			map { raw 1 value "Normal" }
+			map { raw 2 value "None" }
+		}
+	}
+	entity sensor {
+		name "Sensor 3 batery status"
+		class enum
+		category diagnostic
+		dp 107 base64 sensor {
+			optional
+			mask "000000000000FF"
+			map { raw 0 value "Low" }
+			map { raw 1 value "Normal" }
+			map { raw 2 value "None" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 113 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw 1 value true }
+			map { raw 2 value true }
+			map { raw 3 value true }
+		}
+		dp 113 bitfield fault_code {
+			optional
+		}
+	}
+}

@@ -1,0 +1,153 @@
+# geyserwise_mws_water_heater: seatuya-device(5)
+model geyserwise_mws_water_heater {
+	name "Water heater"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7a146a9c068a38e883302edb008bd47bc946404f307ffb9a20b77f2a283dafc1"
+	product qwbyia2yr5ip9y4v {
+		manufacturer Geyserwise
+		model MWS
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 2 string away_mode {
+			map { raw "Timer" value false }
+			map { raw "Holiday" value true }
+		}
+		dp 10 integer current_temperature
+		dp 102 integer temperature {
+			unit C
+			range 30 75
+		}
+	}
+	entity binary_sensor {
+		name Element
+		class running
+		category diagnostic
+		dp 13 string sensor {
+			map { raw "Off" value false }
+			map { raw "On" value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 20 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 20 bitfield fault_code
+		dp 20 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "Over current" }
+			map { raw 2 value "Dry burn" }
+			map { raw 4 value "Wt sensor fault" }
+			map { raw 8 value "Heating loss" }
+			map { raw 16 value "Over temperature" }
+			map { raw 32 value "Water leak" }
+			map { raw 64 value "Comm failure" }
+			map { raw 128 value "Ct probe fault" }
+			map { raw 256 value "Pump failure" }
+		}
+	}
+	entity switch {
+		name "AC boost"
+		category config
+		dp 101 boolean switch
+	}
+	entity number {
+		name "Overnight temperature"
+		class temperature
+		category config
+		dp 103 integer value {
+			unit C
+			range 30 75
+		}
+	}
+	entity number {
+		name "Morning temperature"
+		class temperature
+		category config
+		dp 104 integer value {
+			unit C
+			range 30 75
+		}
+	}
+	entity number {
+		name "Afternoon temperature"
+		class temperature
+		category config
+		dp 105 integer value {
+			unit C
+			range 30 75
+		}
+	}
+	entity number {
+		name "Evening temperature"
+		class temperature
+		category config
+		dp 106 integer value {
+			unit C
+			range 30 75
+		}
+	}
+	entity sensor {
+		name "Element AC runtime"
+		class duration
+		category diagnostic
+		dp 107 integer sensor {
+			unit h
+		}
+	}
+	entity sensor {
+		name "Power source"
+		category diagnostic
+		dp 110 string sensor
+	}
+	entity sensor {
+		name "AC element power"
+		class power
+		category diagnostic
+		dp 108 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "PV power"
+		class power
+		category diagnostic
+		dp 113 integer sensor {
+			unit W
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "PV current"
+		class current
+		category diagnostic
+		dp 112 integer sensor {
+			unit A
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "PV voltage"
+		class voltage
+		category diagnostic
+		dp 111 integer sensor {
+			unit V
+			class measurement
+			force
+			map { scale 10 }
+		}
+	}
+}

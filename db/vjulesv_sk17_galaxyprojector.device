@@ -1,0 +1,220 @@
+# vjulesv_sk17_galaxyprojector: seatuya-device(5)
+model vjulesv_sk17_galaxyprojector {
+	name "Galaxy projector"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c522c1e0a8f1de35e5d69f897a165216ae293de815e6f84ffc87dfef48eb4374"
+	product hfvolspgnicmjhv2 {
+		manufacturer "V Jules.V"
+		model SK17
+	}
+	entity switch {
+		name Main
+		dp 20 boolean switch
+		dp 21 string work_mode {
+			optional
+		}
+	}
+	entity light {
+		name White
+		dp 63 boolean switch
+		dp 22 integer brightness {
+			range 10 1000
+		}
+	}
+	entity time {
+		name "Light timer"
+		category config
+		translation timer
+		dp 26 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity text {
+		name Control
+		category config
+		hidden
+		icon "mdi:tools"
+		dp 20 boolean available
+		dp 28 string value {
+			optional
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 20 boolean available
+		dp 42 string value {
+			optional
+		}
+	}
+	entity light {
+		name Color
+		dp 52 boolean switch
+		dp 24 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity light {
+		translation laser
+		dp 53 boolean switch
+		dp 64 string effect {
+			optional
+			map { raw "0" value "Mode 1" }
+			map { raw "1" value "Mode 2" }
+		}
+	}
+	entity fan {
+		dp 60 boolean switch {
+			optional
+			map { raw null value false hidden }
+		}
+		dp 62 integer speed {
+			range 1 100
+		}
+	}
+	entity text {
+		name "Star scene"
+		category config
+		hidden
+		icon "mdi:creation"
+		dp 20 boolean available
+		dp 65 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name Play
+		icon "mdi:play"
+		dp 66 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name Previous
+		icon "mdi:skip-previous"
+		dp 67 string button {
+			optional
+			map { raw "previous" value true }
+		}
+	}
+	entity button {
+		name Next
+		icon "mdi:skip-next"
+		dp 67 string button {
+			optional
+			map { raw "next" value true }
+		}
+	}
+	entity number {
+		translation volume
+		dp 68 integer value {
+			unit "%"
+			range 0 100
+		}
+	}
+	entity time {
+		name "Music timer"
+		category config
+		translation timer
+		dp 69 integer second {
+			optional
+			range 0 86399
+		}
+	}
+	entity select {
+		name "Playback mode"
+		icon "mdi:play-box-multiple"
+		dp 70 string option {
+			optional
+			map { raw "order" value "Normal" icon "mdi:shuffle-disabled" }
+			map { raw "repeat_one" value "Track repeat" icon "mdi:repeat-once" }
+			map { raw "random" value "Random" icon "mdi:shuffle-variant" }
+		}
+	}
+	entity select {
+		name Source
+		icon "mdi:import"
+		dp 71 string option {
+			optional
+			map { raw "0" value "White noise" }
+			map { raw "1" value "Bluetooth" icon "mdi:bluetooth-audio" }
+		}
+	}
+	entity select {
+		name Effect
+		category config
+		icon "mdi:surround-sound"
+		dp 72 string option {
+			map { raw "normal" value "Normal" }
+			map { raw "classical" value "Classical" }
+			map { raw "jazz" value "Jazz" }
+			map { raw "rock" value "Rock" }
+			map { raw "electronic" value "Electronic" }
+			map { raw "reverb" value "Reverb" }
+			map { raw "vocal" value "Vocal" }
+			map { raw "heavy_bass" value "Heavy bass" }
+			map { raw "concert_hall" value "Concert hall" }
+			map { raw "stereo" value "Wide stereo" }
+		}
+	}
+	entity number {
+		name Track
+		icon "mdi:playlist-music"
+		dp 101 integer value {
+			optional
+			range 0 100
+		}
+	}
+	entity select {
+		name Bluetooth
+		category config
+		icon "mdi:bluetooth"
+		dp 102 string option {
+			map { raw "connect" value "Connect" }
+			map { raw "disconnect" value "Disconnect" }
+		}
+	}
+	entity switch {
+		name "Laser breathe"
+		category config
+		icon "mdi:laser-pointer"
+		dp 20 boolean available {
+			map { raw true redirect laser_on }
+		}
+		dp 53 boolean laser_on {
+			hidden
+		}
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Laser breathe speed"
+		category config
+		icon "mdi:laser-pointer"
+		dp 103 boolean available {
+			optional
+			hidden
+			map { raw null value false }
+		}
+		dp 104 integer value {
+			optional
+			range 1 100
+		}
+	}
+	entity text {
+		name "Alarm clock"
+		category config
+		hidden
+		icon "mdi:alarm"
+		dp 105 string value {
+			optional
+		}
+	}
+}

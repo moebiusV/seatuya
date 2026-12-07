@@ -1,0 +1,131 @@
+# gotzejensen_kt975k_kettle: seatuya-device(5)
+model gotzejensen_kt975k_kettle {
+	name Kettle
+	origin tuya-local "2026.11.2"
+	checksum "sha256:caf885b0ad773628cc0ac02ac266905aaede775dd0166a2b03e810d3e4b0f6bb"
+	product m3piuietzgcgyrfk {
+		manufacturer "Götze & Jensen"
+		model KT975K
+	}
+	product vizuizty8seqa5h8 {
+		model "D3815ES-D V0.1"
+	}
+	entity water_heater {
+		translation kettle
+		dp 1 boolean operation_mode {
+			map { raw false value "off" }
+			map { raw true value "electric" }
+		}
+		dp 2 integer current_temperature
+		dp 4 integer temperature {
+			unit C
+			range 0 100
+		}
+	}
+	entity select {
+		translation kettle_mode
+		dp 11 string option {
+			map { raw "diy" value "custom" }
+			map { raw "boiled_water" value "boil" }
+			map { raw "dechlorination" value "dechlorinate" }
+			map { raw "black_tea" value "black_tea" }
+			map { raw "coffee" value "coffee" }
+			map { raw "green_tea" value "green_tea" }
+			map { raw "honey_water" value "honey_water" }
+			map { raw "milk_powder" value "infant_formula" }
+		}
+	}
+	entity number {
+		name "Keep warm temperature"
+		class temperature
+		category config
+		icon "mdi:coolant-temperature"
+		dp 15 integer value {
+			unit C
+			range 0 100
+		}
+		dp 14 boolean available
+	}
+	entity number {
+		name "Keep warm time"
+		class duration
+		category config
+		translation timer
+		dp 7 integer value {
+			unit min
+			range 0 120
+		}
+		dp 14 boolean available
+	}
+	entity switch {
+		name "Keep warm"
+		icon "mdi:kettle-outline"
+		dp 14 boolean switch
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation status
+		dp 8 string sensor {
+			map { raw "standby" value "standby" }
+			map { raw "heating" value "heating" }
+			map { raw "cooling" value "cooling" }
+			map { raw "warm" value "keeping_warm" }
+		}
+		dp 9 string setting {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		deprecated water_heater_kettle.current_temperature
+		dp 2 integer sensor {
+			unit C
+			class measurement
+			range 0 100
+		}
+	}
+	entity sensor {
+		name "Remaining time"
+		class duration
+		category diagnostic
+		dp 17 integer sensor {
+			unit min
+			range 0 720
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code
+		dp 10 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "dry_heating" }
+			map { raw 2 value "lack_water" }
+			map { raw 3 value "sensor_fault" }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 12 integer value {
+			unit min
+			optional
+			range 0 720
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 13 integer sensor {
+			unit min
+		}
+	}
+}

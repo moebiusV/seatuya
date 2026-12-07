@@ -1,0 +1,241 @@
+# furpipi_camera_petfeeder: seatuya-device(5)
+model furpipi_camera_petfeeder {
+	name "Pet feeder"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8636ddccf41b4c228c5f0b05226187beeed27184f2cbb6cded82a38e29566ad6"
+	product dnoridmn54kugdqe {
+		manufacturer FurPipi
+		model PF05
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch
+	}
+	entity switch {
+		name "Camera privacy"
+		category config
+		dp 105 boolean switch
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity text {
+		name "Motion timer"
+		category config
+		hidden
+		icon "mdi:clock-digital"
+		dp 114 string value
+		dp 135 boolean available
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch
+	}
+	entity switch {
+		name "Motion timer"
+		category config
+		dp 135 boolean switch
+	}
+	entity number {
+		category config
+		translation volume
+		dp 160 integer value {
+			unit "%"
+			range 1 100
+		}
+	}
+	entity button {
+		class restart
+		category config
+		dp 162 boolean button {
+			optional
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 utf16b64 event {
+			optional
+			map { raw null value null }
+			map { value "message" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+	entity sensor {
+		name "Portion weight"
+		class weight
+		dp 232 integer sensor {
+			unit g
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name Control
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 233 integer value {
+			optional
+			range 0 2147483646
+		}
+		dp 234 integer realtime_data {
+			optional
+		}
+		dp 235 integer encoded_dispensing {
+			optional
+		}
+		dp 236 integer history {
+			optional
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 237 hex value {
+			optional
+		}
+	}
+	entity sensor {
+		class battery
+		dp 238 string sensor {
+			unit "%"
+			optional
+			map { raw "high" value 80 }
+			map { raw "low" value 20 }
+			map { raw "no" value null }
+		}
+		dp 238 string available {
+			optional
+			map { raw null value false }
+			map { raw "no" value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Food level"
+		class enum
+		icon "mdi:food-drumstick"
+		dp 239 string sensor {
+			map { raw "full" value "Full" }
+			map { raw "less" value "Low" }
+			map { raw "lack" value "Empty" }
+		}
+	}
+	entity binary_sensor {
+		name "Food blocked"
+		class problem
+		category diagnostic
+		dp 240 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity binary_sensor {
+		name "Food stuck"
+		class problem
+		category diagnostic
+		dp 241 boolean sensor {
+			optional
+			map { raw null value false }
+		}
+	}
+	entity select {
+		name "Voice recording"
+		category config
+		icon "mdi:account-voice"
+		dp 242 string option {
+			optional
+			map { raw "0" value "Stop" }
+			map { raw "1" value "Record" }
+			map { raw "2" value "Cancel" }
+		}
+	}
+	entity event {
+		name "Manual feed"
+		dp 243 integer event {
+			optional
+			map { raw null value null }
+			map { raw 0 value "unfed" }
+			map { value "fed" }
+		}
+		dp 243 integer feed_size {
+			optional
+			map { scale 10 }
+		}
+	}
+	entity event {
+		name "Auto feed"
+		dp 244 integer event {
+			optional
+			map { raw null value null }
+			map { raw 0 value "unfed" }
+			map { value "fed" }
+		}
+		dp 244 integer feed_size {
+			optional
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Publish feed report"
+		category config
+		hidden
+		dp 245 integer value {
+			unit portions
+			range -2000 99
+		}
+	}
+	entity sensor {
+		name "Last feed"
+		category diagnostic
+		dp 246 integer sensor {
+			unit portions
+			class measurement
+		}
+	}
+	entity text {
+		name "Failover logging"
+		category config
+		hidden
+		icon "mdi:invoice-text-outline"
+		dp 247 base64 value {
+			optional
+		}
+	}
+}

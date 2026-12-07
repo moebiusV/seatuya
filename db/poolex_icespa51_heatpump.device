@@ -1,0 +1,320 @@
+# poolex_icespa51_heatpump: seatuya-device(5)
+model poolex_icespa51_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:657f052a2545a42768f8cf79605fa7ebb4f15c1e1c7577ba0cf4ba639836b48a"
+	product am4nomaadnhwvekq {
+		manufacturer Poolex
+		model "IceSpa 51"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "Heat" value "heat" }
+				condition { raw "Cool" value "cool" }
+				condition { raw "Auto" value "heat_cool" }
+				condition { raw "BoostHeat" value "heat" hidden }
+				condition { raw "SilentHeat" value "heat" hidden }
+				condition { raw "BoostCool" value "cool" hidden }
+				condition { raw "SilentCool" value "cool" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 0 40
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "Heat" value "smart_heat" }
+			map { raw "Cool" value "smart_cool" }
+			map { raw "Auto" value "auto" }
+			map { raw "BoostHeat" value "quick_heat" }
+			map { raw "SilentHeat" value "quiet_heat" }
+			map { raw "BoostCool" value "quick_cool" }
+			map { raw "SilentCool" value "quiet_cool" }
+		}
+		dp 115 integer hvac_action {
+			optional
+			map { raw 1 value "defrosting" }
+			map { value null }
+		}
+		dp 142 integer max_temperature
+		dp 145 integer min_temperature
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+	}
+	entity switch {
+		name "Aux heat"
+		category config
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name Pump
+		category config
+		dp 102 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 104 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Outdoor coil temperature"
+		class temperature
+		category diagnostic
+		dp 105 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation ambient_temperature
+		dp 106 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Indoor coil temperature"
+		class temperature
+		category diagnostic
+		dp 108 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Target frequency"
+		class frequency
+		category diagnostic
+		dp 109 integer sensor {
+			unit Hz
+			optional
+		}
+	}
+	entity sensor {
+		class frequency
+		category diagnostic
+		dp 110 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Main valve"
+		category diagnostic
+		dp 111 integer sensor {
+			unit P
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Aux valve"
+		category diagnostic
+		dp 112 integer sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 114 integer sensor {
+			unit rpm
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Exhaust temperature"
+		class temperature
+		category diagnostic
+		dp 116 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Return temperature"
+		class temperature
+		category diagnostic
+		dp 117 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 120 integer sensor {
+			unit V
+			class measurement
+		}
+	}
+	entity sensor {
+		class current
+		dp 121 integer sensor {
+			unit A
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Heating time"
+		class duration
+		category config
+		icon "mdi:fire"
+		dp 124 integer value {
+			unit min
+			range 30 120
+		}
+	}
+	entity number {
+		name "Defrost time limit"
+		class duration
+		category config
+		icon "mdi:snowflake-melt"
+		dp 125 integer value {
+			unit min
+			range 1 25
+		}
+	}
+	entity number {
+		name "Defrost cutout temperature"
+		class temperature
+		category config
+		icon "mdi:snowflake-melt"
+		dp 126 integer value {
+			unit C
+			range -20 20
+		}
+	}
+	entity number {
+		name "Heating start hysteresis"
+		class temperature_delta
+		category config
+		dp 127 integer value {
+			unit C
+			range 0 18
+		}
+	}
+	entity number {
+		name "Heating end hysteresis"
+		class temperature_delta
+		category config
+		dp 128 integer value {
+			unit C
+			range 0 18
+		}
+	}
+	entity number {
+		name "Cooling start hysteresis"
+		class temperature_delta
+		category config
+		dp 130 integer value {
+			unit C
+			range 0 18
+		}
+	}
+	entity number {
+		name "Cooling end hysteresis"
+		class temperature_delta
+		category config
+		dp 131 integer value {
+			unit C
+			range 0 18
+		}
+	}
+	entity number {
+		name "Defrost temperature"
+		class temperature
+		category config
+		icon "mdi:snowflake-thermometer"
+		dp 132 integer value {
+			unit C
+			range -20 20
+		}
+	}
+	entity switch {
+		name "Auto aux heating"
+		category config
+		dp 135 integer switch {
+			optional
+			map { raw 0 value false }
+			map { raw 1 value true }
+		}
+	}
+	entity number {
+		name "Aux heating start temperature"
+		class temperature
+		category config
+		dp 136 integer value {
+			unit C
+			optional
+			range 2 15
+		}
+	}
+	entity number {
+		name "Minimum EEV opening"
+		category config
+		dp 140 integer value {
+			unit P
+			range 50 480
+		}
+	}
+	entity switch {
+		name "Forced defrost"
+		category config
+		dp 141 integer switch {
+			optional
+			map { raw 0 value false }
+			map { raw 1 value true }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 142 integer value {
+			unit C
+			range 35 60
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 145 integer value {
+			unit C
+			range 2 10
+		}
+	}
+}

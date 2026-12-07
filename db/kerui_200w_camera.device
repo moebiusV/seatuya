@@ -1,0 +1,250 @@
+# kerui_200w_camera: seatuya-device(5)
+model kerui_200w_camera {
+	name Camera
+	origin tuya-local "2026.11.2"
+	checksum "sha256:adea9241743739cedca01dda35ffff69f83107cb87a4aac0afc9cecd6ef4278c"
+	product rahgfyryabpbyrql {
+		manufacturer Kerui
+		model "200W"
+	}
+	entity switch {
+		translation camera_record
+		dp 150 boolean switch {
+			optional
+		}
+	}
+	entity event {
+		class motion
+		dp 115 base64 event {
+			optional
+			map { raw null value null }
+			map { value "detected" }
+		}
+		dp 115 base64 snapshot {
+			optional
+		}
+	}
+	entity event {
+		translation notification
+		dp 212 base64 event {
+			optional
+			map { raw null value null }
+			map { value "alert" }
+		}
+		dp 212 utf16b64 message {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation motion_detection
+		dp 134 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Camera privacy"
+		icon "mdi:incognito"
+		dp 105 boolean switch
+	}
+	entity camera {
+		deprecated "switch_camera_record, switch_camera_privacy, event_motion, event_notification, switch_motion_detection"
+		dp 105 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 115 base64 snapshot {
+			optional
+			sensitive
+		}
+		dp 134 boolean motion_enable
+		dp 150 boolean record
+		dp 212 utf16b64 push_message {
+			optional
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 101 boolean switch
+	}
+	entity switch {
+		category config
+		translation flip_image
+		dp 103 boolean switch {
+			map { raw null value false hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation watermark
+		dp 104 boolean switch {
+			map { raw null value false hidden }
+		}
+	}
+	entity select {
+		category config
+		translation motion_sensitivity
+		dp 106 string option {
+			map { raw "0" value "low" }
+			map { raw "1" value "medium" }
+			map { raw "2" value "high" }
+		}
+	}
+	entity select {
+		category config
+		translation night_vision
+		dp 108 string option {
+			map { raw "0" value "auto" }
+			map { raw "1" value "off" }
+			map { raw "2" value "on" }
+		}
+	}
+	entity sensor {
+		class enum
+		category diagnostic
+		translation sd_status
+		dp 110 integer sensor {
+			map { raw 1 value "normal" }
+			map { raw 2 value "fault" }
+			map { raw 3 value "full" }
+			map { raw 4 value "formatting" }
+			map { raw 5 value "missing" }
+			map { raw null value "normal" }
+		}
+		dp 109 string capacity
+	}
+	entity button {
+		name "SD format"
+		category config
+		icon "mdi:micro-sd"
+		dp 111 boolean button {
+			optional
+			no-persist
+		}
+		dp 117 integer state {
+			optional
+			no-persist
+			map { raw 2000 value "Formatting" }
+			map { raw 2001 value "Format failed" }
+			map { raw 2002 value "Card missing" }
+			map { raw 2003 value "Card error" }
+			map { raw null value "Formatted" }
+			map { raw 0 value "Formatted" }
+		}
+	}
+	entity button {
+		name "PTZ stop"
+		category config
+		icon "mdi:stop"
+		dp 116 boolean button {
+			optional
+			no-persist
+		}
+	}
+	entity button {
+		name "PTZ up"
+		category config
+		icon "mdi:pan-up"
+		dp 119 string button {
+			optional
+			map { raw "0" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right-up"
+		category config
+		icon "mdi:top-right"
+		dp 119 string button {
+			optional
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right"
+		category config
+		icon "mdi:pan-right"
+		dp 119 string button {
+			optional
+			map { raw "2" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ right-down"
+		category config
+		icon "mdi:pan-bottom-right"
+		dp 119 string button {
+			optional
+			map { raw "3" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ down"
+		category config
+		icon "mdi:pan-down"
+		dp 119 string button {
+			optional
+			map { raw "4" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left-down"
+		category config
+		icon "mdi:pan-bottom-left"
+		dp 119 string button {
+			optional
+			map { raw "5" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left"
+		category config
+		icon "mdi:pan-left"
+		dp 119 string button {
+			optional
+			map { raw "6" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name "PTZ left-up"
+		category config
+		icon "mdi:pan-top-left"
+		dp 119 string button {
+			optional
+			map { raw "7" value true }
+			map { value false }
+		}
+	}
+	entity select {
+		category config
+		translation recording_mode
+		dp 151 string option {
+			map { raw "1" value "event" }
+			map { raw "2" value "continuous" }
+		}
+	}
+	entity switch {
+		name "Motion tracking"
+		category config
+		icon "mdi:motion"
+		dp 161 boolean switch
+	}
+	entity event {
+		translation alarm
+		dp 185 string event {
+			optional
+			map { raw null value null }
+			map { value "alert" }
+		}
+		dp 185 utf16b64 message {
+			optional
+		}
+	}
+}

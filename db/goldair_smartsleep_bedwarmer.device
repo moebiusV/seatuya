@@ -1,0 +1,94 @@
+# goldair_smartsleep_bedwarmer: seatuya-device(5)
+model goldair_smartsleep_bedwarmer {
+	name "Electric blanket"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:8cc33ee99001ce4ede6eef3e0b79fdb0b81a0cd39f5638cc8866455535d04204"
+	product mqcffjumdpuahxmi {
+		manufacturer Goldair
+		model "Platinum SmartSleep"
+	}
+	entity switch {
+		icon "mdi:bed"
+		dp 1 boolean switch
+	}
+	entity select {
+		name "Body level"
+		category config
+		icon "mdi:bed"
+		dp 14 string option {
+			map { raw "level_1" value "0" }
+			map { raw "level_2" value "1" }
+			map { raw "level_3" value "2" }
+			map { raw "level_4" value "3" }
+			map { raw "level_5" value "4" }
+			map { raw "level_6" value "5" }
+			map { raw "level_7" value "6" }
+		}
+	}
+	entity select {
+		name "Feet level"
+		category config
+		icon "mdi:bed"
+		dp 15 string option {
+			map { raw "level_1" value "0" }
+			map { raw "level_2" value "1" }
+			map { raw "level_3" value "2" }
+			map { raw "level_4" value "3" }
+			map { raw "level_5" value "4" }
+			map { raw "level_6" value "5" }
+			map { raw "level_7" value "6" }
+		}
+	}
+	entity select {
+		name "Body timer"
+		translation timer
+		dp 16 string option {
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity select {
+		name "Feet timer"
+		translation timer
+		dp 17 string option {
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+		}
+	}
+	entity sensor {
+		name "Body time remaining"
+		class duration
+		category diagnostic
+		dp 18 integer sensor {
+			unit s
+		}
+	}
+	entity sensor {
+		name "Feet time remaining"
+		class duration
+		category diagnostic
+		dp 19 integer sensor {
+			unit s
+		}
+	}
+}

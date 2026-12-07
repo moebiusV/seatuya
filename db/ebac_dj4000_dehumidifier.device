@@ -1,0 +1,129 @@
+# ebac_dj4000_dehumidifier: seatuya-device(5)
+model ebac_dj4000_dehumidifier {
+	name Dehumidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c875339046cd496c65a172c5a7d26e6134d0fa32bae9ea9d3ed26e0580029bf4"
+	product ehsgslj5gb0amqnx {
+		manufacturer EBAC
+		model DJ4000
+	}
+	entity humidifier {
+		class dehumidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 2 integer humidity {
+			range 35 80
+			map { step 5 }
+		}
+		dp 5 string mode {
+			map { raw "dehumidify" value "comfort" }
+			map { raw "drying" value "laundry" }
+			map { raw "manual" value "normal" }
+			map { raw "boost" value "boost" }
+		}
+		dp 6 integer current_humidity
+	}
+	entity fan {
+		dp 103 boolean switch {
+			readonly
+		}
+		dp 4 string speed {
+			map { raw "low" value 50 }
+			map { raw "high" value 100 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 7 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 23 integer sensor {
+			unit "%"
+		}
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 20 boolean button
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 18 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_full
+		dp 102 string sensor {
+			map { raw "Bucket_OK" value false }
+			map { raw "Bucket_Full" value true }
+		}
+	}
+	entity switch {
+		category config
+		translation night_mode
+		dp 101 boolean switch
+		dp 30 integer display_brightness {
+			map { scale 0.05 }
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 17 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity binary_sensor {
+		class defrost
+		category diagnostic
+		dp 9 boolean sensor {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 19 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 19 bitfield fault_code
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 13 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		name Runtime
+		class duration
+		category diagnostic
+		dp 27 integer sensor {
+			unit h
+		}
+	}
+	entity button {
+		name "Runtime reset"
+		category config
+		dp 28 boolean button
+	}
+}

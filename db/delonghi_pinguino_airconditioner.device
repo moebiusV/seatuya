@@ -1,0 +1,120 @@
+# delonghi_pinguino_airconditioner: seatuya-device(5)
+model delonghi_pinguino_airconditioner {
+	name "Portable air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:834d55a8571f913f6dfebc805e49f2cf2035c864d29937fa5584f32d86c8a90a"
+	product KzuG6E0LBir4AwXE {
+		manufacturer "De'Longhi"
+		model Pinguino
+		model-id PACEL276HGRFK
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint set_mode
+				condition { raw "0" value "heat" }
+				condition { raw "1" value "dry" }
+				condition { raw "2" value "cool" }
+				condition { raw "3" value "fan_only" }
+				condition { raw "4" value "heat_cool" }
+			}
+		}
+		dp 5 string set_mode {
+			hidden
+		}
+		dp 6 integer temperature {
+			range 13 32
+			map { constraint temperature_unit
+				condition { raw true range 55 90 }
+			}
+		}
+		dp 8 string fan_mode {
+			map { raw "0" value "auto" }
+			map { raw "1" value "low" }
+			map { raw "2" value "medium" }
+			map { raw "3" value "high" }
+		}
+		dp 21 boolean temperature_unit {
+			map { raw true value "F" }
+			map { value "C" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 2 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+	entity binary_sensor {
+		translation tank_full
+		dp 15 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name "Comfort level"
+		class enum
+		category diagnostic
+		dp 20 string sensor {
+			map { raw "0" value "uncomfortable" }
+			map { raw "1" value "blue" }
+			map { raw "2" value "green" }
+			map { raw "3" value "yellow" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 21 boolean option {
+			map { raw false value "celsius" }
+			map { raw true value "fahrenheit" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 23 string value
+	}
+	entity select {
+		name Command
+		category config
+		hidden
+		icon "mdi:remote"
+		dp 24 string option {
+			optional
+			no-persist
+			map { raw "0" value "off" }
+			map { raw "1" value "on" }
+			map { raw "2" value "mode" }
+			map { raw "3" value "fan_speed" }
+			map { raw "4" value "temperature_up" }
+			map { raw "5" value "temperature_down" }
+			map { raw "6" value "silent" }
+			map { raw "7" value "oscillation" }
+		}
+	}
+	entity button {
+		name Silent
+		category config
+		icon "mdi:sleep"
+		dp 24 string button {
+			optional
+			map { raw "6" value true }
+		}
+	}
+	entity button {
+		name Oscillation
+		category config
+		icon "mdi:rotate-3d-variant"
+		dp 24 string button {
+			optional
+			map { raw "7" value true }
+		}
+	}
+}

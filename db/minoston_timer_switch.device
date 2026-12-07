@@ -1,0 +1,126 @@
+# minoston_timer_switch: seatuya-device(5)
+model minoston_timer_switch {
+	name "Timer switch"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c91bd476f5a16f692a1915aeab1ee5ea449db86c8d365be0c172dbda25509513"
+	product ae0y7quogjcnzery {
+		manufacturer Minoston
+		model nhT06-WIFI
+	}
+	entity switch {
+		dp 1 boolean switch
+	}
+	entity time {
+		category config
+		translation timer
+		dp 7 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		name "Preset 1 time"
+		category config
+		translation timer
+		dp 101 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		name "Preset 2 time"
+		category config
+		translation timer
+		dp 102 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		name "Preset 3 time"
+		category config
+		translation timer
+		dp 103 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		name "Preset 4 time"
+		category config
+		translation timer
+		dp 104 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		name "Preset 5 time"
+		category config
+		translation timer
+		dp 105 integer second {
+			range 0 86400
+		}
+	}
+	entity time {
+		name "Preset 6 time"
+		category config
+		translation timer
+		dp 106 integer second {
+			range 0 86400
+		}
+	}
+	entity light {
+		category config
+		translation indicator
+		dp 107 integer brightness {
+			range 0 100
+		}
+	}
+	entity select {
+		name "Active timer"
+		category config
+		icon "mdi:timer-cog"
+		dp 108 integer option {
+			map { raw 0 value "None" }
+			map { raw 1 value "Preset 1" }
+			map { raw 2 value "Preset 2" }
+			map { raw 3 value "Preset 3" }
+			map { raw 4 value "Preset 4" }
+			map { raw 5 value "Preset 5" }
+			map { raw 6 value "Preset 6" }
+		}
+	}
+	entity sensor {
+		name "Active timer"
+		class enum
+		category diagnostic
+		deprecated select_active_timer
+		dp 108 integer sensor {
+			map { raw 0 value "None" }
+			map { raw 1 value "Preset 1" }
+			map { raw 2 value "Preset 2" }
+			map { raw 3 value "Preset 3" }
+			map { raw 4 value "Preset 4" }
+			map { raw 5 value "Preset 5" }
+			map { raw 6 value "Preset 6" }
+		}
+	}
+	entity select {
+		name "Power indicator"
+		category config
+		icon "mdi:led-on"
+		dp 109 string option {
+			map { raw "on" value "Solid" }
+			map { raw "flicker" value "Blink" }
+		}
+	}
+	entity select {
+		name "Timer indicator"
+		category config
+		icon "mdi:led-on"
+		dp 110 string option {
+			map { raw "on" value "Solid" }
+			map { raw "flicker" value "Blink" }
+		}
+	}
+	entity switch {
+		name Override
+		dp 111 boolean switch
+	}
+}

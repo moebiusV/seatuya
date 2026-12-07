@@ -1,0 +1,79 @@
+# ihunt_400_airpurifier: seatuya-device(5)
+model ihunt_400_airpurifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:571e6b7a655ca9bd721f73b84c67abcbf341d8ba6655564c1220bef2622789d0"
+	product lf1ikizwmvevldbp {
+		manufacturer iHunt
+		model "400m³/h"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 4 string speed {
+			map { raw "speed_1" value 25 }
+			map { raw "speed_2" value 50 }
+			map { raw "speed_3" value 75 }
+			map { raw "speed_4" value 100 }
+		}
+		dp 3 string preset_mode {
+			map { raw "manual" value "manual" }
+			map { raw "auto" value "auto" }
+			map { raw "sleep" value "sleep" }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		category diagnostic
+		translation filter_life
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 9 boolean switch
+	}
+	entity sensor {
+		name "Filter remaining"
+		class duration
+		category diagnostic
+		dp 16 integer sensor {
+			unit h
+		}
+	}
+	entity button {
+		category diagnostic
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity select {
+		category config
+		translation timer
+		dp 18 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+		}
+	}
+}

@@ -1,0 +1,208 @@
+# smartplugv2_energyv3: seatuya-device(5)
+model smartplugv2_energyv3 {
+	name "Energy monitoring smartplug"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:afc1d1d42e01bbeea5707f2610e399246528d7e744189fbb3a4e2611b397c35b"
+	product "2iepauebcvo74ujc" {
+		manufacturer Aubess
+		model "20A"
+	}
+	product wrz6vzch8htux2zp {
+		manufacturer Elivco
+		model CB2S-16DL
+	}
+	product "3lbgj7cu27nsmh0w" {
+		model AT-Q-SY2-JWT
+	}
+	product cipuwutzfuqk3iru {
+		model "UNSH SMKG-KNL"
+	}
+	product azpywu5zfg5wyzpn {
+		manufacturer EARU
+		model "1P Breaker"
+	}
+	product mkdejkrgvhsfwfrd {
+		manufacturer Antela
+		model F1s302-UK
+	}
+	product "74xo1nolwa6xkjeu" {
+		manufacturer Arlec
+		model "PC191HA Series 4"
+	}
+	product e8hlusu5owjlz48i {
+		manufacturer Antela
+		model "UK Smartplug"
+	}
+	product keyjup78v54myhan {
+		manufacturer Antela
+		model "UK Smartplug"
+	}
+	product keykmm3rjyqy5r8p {
+		manufacturer NovaDigital
+		model T20A
+	}
+	product rhvvzh71kuirphg2 {
+		manufacturer Wipro
+		model "16A"
+	}
+	product jwv5jtbscfluha0g {
+		model "10A"
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+		dp 21 integer test_bit {
+			optional
+		}
+		dp 44 base64 inching {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 42 base64 cycle_timer {
+			optional
+		}
+		dp 43 base64 random_timer {
+			optional
+		}
+	}
+	entity sensor {
+		name Energy
+		category diagnostic
+		hidden
+		dp 17 integer sensor {
+			unit Wh
+			class measurement
+			optional
+		}
+		dp 25 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 18 integer sensor {
+			unit mA
+			class measurement
+			optional
+			force
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			optional
+			force
+			map { scale 10 constraint switch
+				condition { raw false value 0 }
+			}
+		}
+		dp 1 boolean switch
+		dp 24 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			optional
+			force
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 26 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 26 bitfield fault_code
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			optional
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 41 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 41 boolean lock {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		hidden unavailable
+		dp 40 string option {
+			optional
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+			map { raw "on" value "on" }
+		}
+		dp 40 string available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+	entity switch {
+		name "Overcharge protection"
+		category config
+		hidden unavailable
+		dp 39 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 39 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		hidden unavailable
+		dp 47 integer available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+		dp 47 integer sensor {
+			unit C
+			class measurement
+			optional
+		}
+	}
+}

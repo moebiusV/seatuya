@@ -1,0 +1,91 @@
+# mountfield_azuro_poolheatpump: seatuya-device(5)
+model mountfield_azuro_poolheatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cdc4151ac662e0669f34b835c8d949e05d53098eb9552b0a17c5862193805cfb"
+	product vw4rtznkehten691 {
+		manufacturer Mountfield
+		model Azuro
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint hvac_mode_switch
+				condition { raw "Auto" value "auto" }
+				condition { raw "Cooling" value "cool" }
+				condition { raw "Heating" value "heat" }
+			}
+		}
+		dp 4 string hvac_mode_switch {
+			hidden
+		}
+		dp 2 integer temperature {
+			unit "°C"
+			range 5 40
+		}
+		dp 3 integer current_temperature
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 102 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Heatcoil temperature"
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 21 bitfield sensor {
+			map { raw 256 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 256 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+	entity sensor {
+		name "Compressor temperature"
+		class temperature
+		category diagnostic
+		dp 103 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 101 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 105 integer sensor {
+			unit "°C"
+			class measurement
+		}
+	}
+}

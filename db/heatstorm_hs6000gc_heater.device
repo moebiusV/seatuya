@@ -1,0 +1,90 @@
+# heatstorm_hs6000gc_heater: seatuya-device(5)
+model heatstorm_hs6000gc_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:f2a57a6cc00b86aec0cdf3913eb2957705f19d5cdbf1861d51e7903f3e6498a8"
+	legacy heatstorm_hs1500_heater
+	product wta6rb1zqwayghxv {
+		manufacturer Heatstorm
+		model HS-6000-GC
+	}
+	product gifk0oubmovuz3ky {
+		manufacturer Heatstorm
+		model HS-1500
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			range 4 37
+			map { constraint temperature_unit
+				condition { raw "f" redirect set_temp_f range 40 99 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect cur_temp_f }
+			}
+		}
+		dp 4 string preset_mode {
+			map { raw "Auto" value "comfort" }
+			map { raw "Low" value "eco" }
+			map { raw "High" value "boost" }
+		}
+		dp 19 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 20 integer set_temp_f {
+			hidden
+			range 40 99
+		}
+		dp 21 integer cur_temp_f {
+			hidden
+		}
+	}
+	entity light {
+		category config
+		translation display
+		dp 5 string brightness {
+			map { raw "Off" value 0 }
+			map { raw "10" value 26 }
+			map { raw "50" value 128 }
+			map { raw "100" value 255 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 13 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 13 bitfield fault_code
+		dp 13 bitfield description {
+			map { raw 0 value "ok" }
+			map { raw 1 value "Temp sensor fault" }
+			map { raw 2 value "Tilt over" }
+			map { raw 4 value "Over-voltage" }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 19 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+}

@@ -1,0 +1,47 @@
+# poolex_mag_fi_heatpump: seatuya-device(5)
+model poolex_mag_fi_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:378e14ace03569d5c15c473ed2511ef457d5a76548b724ecfe00d9e11efd67b4"
+	product s3aau3iaenjrspin {
+		manufacturer Poolex
+		model "Mag FI"
+	}
+	entity climate {
+		translation pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { constraint mode
+				condition { raw "Auto" value "auto" }
+				condition { raw "Cold" value "cool" }
+				condition { raw "Heating" value "heat" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 40
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 21 bitfield sensor {
+			map { raw 256 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 21 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 256 value false }
+			map { value true }
+		}
+		dp 21 bitfield fault_code
+	}
+}

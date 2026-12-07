@@ -1,0 +1,54 @@
+# eurom_saniwallheat2000_heater: seatuya-device(5)
+model eurom_saniwallheat2000_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:74693b8a34fe333ad94dd18cbbba2028a1e292035a076f67c0c3783e177340d7"
+	product keysjrn8pnr7mrd4 {
+		manufacturer Eurom
+		model "Sani-Wall-Heat 2000"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint preset_mode
+				condition { raw "off" value "fan_only" }
+				condition { raw "auto" value "heat" }
+				condition { raw "50_per" value "heat" hidden }
+				condition { raw "100_per" value "heat" hidden }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 10 35
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "off" value "none" }
+			map { raw "50_per" value "eco" }
+			map { raw "100_per" value "boost" }
+			map { raw "auto" value "comfort" }
+		}
+		dp 7 boolean swing_mode {
+			map { raw true value "vertical" }
+			map { raw false value "off" }
+		}
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 101 base64 value {
+			optional
+		}
+	}
+	entity switch {
+		name "Holiday mode"
+		category config
+		dp 102 string switch {
+			optional
+			map { raw "holiday" value true }
+			map { raw "program" value false }
+		}
+	}
+}

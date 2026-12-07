@@ -1,0 +1,87 @@
+# eberg_humi_h03g1_humidifier: seatuya-device(5)
+model eberg_humi_h03g1_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:edcc8081db7b3a3dc7f1f7568c76d924e82248b489184a559ec45c9d68ad6e7a"
+	product lfibaelags9yo9ol {
+		manufacturer Eberg
+		model "HUMI H03G1"
+	}
+	entity humidifier {
+		class humidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 13 integer humidity {
+			optional
+			range 30 80
+		}
+		dp 14 integer current_humidity
+		dp 4 string mode {
+			map { raw "Off" value "auto" }
+			map { raw "On" value "continuous" }
+		}
+	}
+	entity select {
+		name Mist
+		category config
+		icon "mdi:spray"
+		dp 23 string option {
+			map { raw "level_1" value "low" }
+			map { raw "level_2" value "medium" }
+			map { raw "level_3" value "high" }
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 16 boolean switch
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 21 boolean switch
+	}
+	entity switch {
+		name "Warm mist"
+		category config
+		icon "mdi:fire"
+		dp 26 boolean switch
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			optional
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "4h" value "4h" }
+			map { raw "8h" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+	}
+}

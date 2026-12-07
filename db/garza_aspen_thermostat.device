@@ -1,0 +1,338 @@
+# garza_aspen_thermostat: seatuya-device(5)
+model garza_aspen_thermostat {
+	name "Boiler thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c26822fe3c6d51b202ac1bdfdae02fb66e1f1c9f2246ff3bd1be1df3042322be"
+	product bmhaqlm7wc2trxfg {
+		manufacturer Garza
+		model Aspen
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 3 string work_state {
+			hidden
+		}
+		dp 4 boolean preset_mode {
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 500
+			map { scale 10 step 5 }
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			map { scale 10 }
+		}
+		dp 131 string hvac_action {
+			map { raw "1" value "defrosting" }
+			map { value "idle" constraint work_state
+				condition { raw "heating" value "heating" }
+			}
+		}
+	}
+	entity switch {
+		name "Window open detection"
+		category config
+		icon "mdi:window-open-variant"
+		dp 8 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			optional
+			range -60 60
+			map { scale 10 }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity select {
+		name "Sensor mode"
+		category config
+		icon "mdi:home-thermometer"
+		dp 43 string option {
+			optional
+			map { raw "t1" value "Room temperature" }
+			map { raw "t2" value "Floor temperature" }
+			map { raw "t3" value "Dual temperature, dual control" available dual_control }
+			map { raw "t4" value "Climate compensation" }
+			map { raw null value "Room temperature" hidden }
+		}
+		dp 136 string dual_control {
+			optional
+			hidden
+			map { raw "1" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code {
+			optional
+		}
+	}
+	entity switch {
+		name "Optimal start"
+		category config
+		dp 101 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Boost timer"
+		category config
+		icon "mdi:fire"
+		dp 102 integer value {
+			unit h
+			range 0 9
+		}
+	}
+	entity event {
+		name Pairing
+		hidden unavailable
+		dp 104 string event {
+			optional
+			map { raw "p0" value "failed" }
+			map { raw "p1" value "paired" }
+			map { raw "p2" value "started" }
+		}
+		dp 103 string available {
+			optional
+			map { raw "r1" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name Pair
+		category config
+		hidden unavailable
+		dp 105 string button {
+			optional
+			map { raw "q1" value true }
+		}
+		dp 103 string available {
+			optional
+			map { raw "r1" value true }
+			map { value false }
+		}
+	}
+	entity button {
+		name Unpair
+		category config
+		hidden unavailable
+		dp 105 string button {
+			optional
+			map { raw "q0" value true }
+		}
+		dp 103 string available {
+			optional
+			map { raw "r1" value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class connectivity
+		category diagnostic
+		hidden unavailable
+		dp 106 string sensor {
+			optional
+			map { raw "0" value false }
+			map { raw "1" value true }
+		}
+		dp 107 string receiver_status {
+			optional
+		}
+		dp 135 string control_box_status {
+			optional
+		}
+		dp 103 string available {
+			optional
+			map { raw "r1" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Auto time"
+		category config
+		dp 108 boolean switch {
+			optional
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 109 integer value {
+			unit C
+			optional
+			range 5 30
+			map { scale 10 step 5 }
+		}
+	}
+	entity number {
+		name "High temperature protection"
+		class temperature
+		category config
+		icon "mdi:thermometer-alert"
+		dp 110 integer value {
+			unit C
+			optional
+			range 27 70
+		}
+	}
+	entity switch {
+		name Program
+		category config
+		icon "mdi:calendar-clock"
+		dp 111 boolean switch
+	}
+	entity text {
+		name "Program 1"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 112 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 2"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 113 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 3"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 114 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 4"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 115 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 5"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 116 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 6"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 117 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Program 7"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 118 base64 value {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 132 boolean button {
+			optional
+		}
+	}
+	entity select {
+		name "Furnace type"
+		category config
+		icon "mdi:electric-switch"
+		dp 133 boolean option {
+			optional
+			map { raw false value "Normally closed" }
+			map { raw true value "Normally open" }
+			map { raw null value "Normally closed" hidden }
+		}
+	}
+	entity text {
+		name "Time set"
+		category config
+		hidden
+		icon "mdi:clock-edit"
+		dp 134 base64 value {
+			optional
+		}
+	}
+	entity button {
+		name "Remove device"
+		category config
+		hidden
+		dp 137 boolean button {
+			optional
+		}
+	}
+	entity switch {
+		name "Optimal stop"
+		category config
+		dp 138 boolean switch {
+			optional
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 139 integer sensor {
+			unit min
+			class measurement
+		}
+	}
+	entity switch {
+		name "Boost timer sync"
+		category config
+		dp 140 boolean switch {
+			optional
+		}
+	}
+}

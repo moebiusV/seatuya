@@ -1,0 +1,94 @@
+# idea_heatingbelt_airconditioner: seatuya-device(5)
+model idea_heatingbelt_airconditioner {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:38433e9c6a8b65c8d2c8d1b6e5d59a38b17908d7799b19f2b89d693a898148e7"
+	product "1dxlcglzadb1wwax" {
+		manufacturer Idea
+		model "CS1 ISP-D114 TYWE 1S"
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "cold" value "cool" }
+				condition { raw "hot" value "heat" }
+				condition { raw "wet" value "dry" }
+				condition { raw "wind" value "fan_only" }
+				condition { raw "auto" value "heat_cool" }
+			}
+		}
+		dp 2 integer temperature {
+			unit C
+			range 16 32
+		}
+		dp 3 integer current_temperature
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "low" value "low" }
+			map { raw "mid" value "medium" }
+			map { raw "high" value "high" }
+			map { raw "auto" value "auto" }
+		}
+		dp 8 boolean preset_mode {
+			optional
+			map { raw true value "eco" }
+			map { raw false value "comfort" }
+			map { raw null value "comfort" hidden }
+		}
+		dp 18 integer current_humidity {
+			optional
+		}
+		dp 30 boolean swing_mode {
+			optional
+			map { raw false value "off" }
+			map { raw true value "on" }
+			map { value "off" hidden }
+		}
+		dp 33 boolean swing_horizontal_mode {
+			optional
+			map { raw true value "on" }
+			map { raw false value "off" }
+			map { value "off" hidden }
+		}
+	}
+	entity switch {
+		name "Aux heat"
+		category config
+		icon "mdi:fire"
+		dp 12 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 25 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value true constraint fault_code_2
+				condition { raw null value false }
+				condition { raw 0 value false }
+			}
+			map { raw null value true constraint fault_code_2
+				condition { raw null value false }
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 22 bitfield fault_code {
+			optional
+		}
+		dp 101 bitfield fault_code_2 {
+			optional
+		}
+	}
+}

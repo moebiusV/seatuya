@@ -1,0 +1,41 @@
+# arlec_19speed_fan: seatuya-device(5)
+model arlec_19speed_fan {
+	name Fan
+	origin tuya-local "2026.11.2"
+	checksum "sha256:083d2bb50127741d25ffa224d48eb0c478dea87a9a1fc653f6c47005d74b2c25"
+	product "0waab4clioc3qaks" {
+		manufacturer Arlec
+		model "19-speed industrial wall fan"
+	}
+	entity fan {
+		translation-only fan_with_presets
+		dp 1 boolean switch
+		dp 2 string preset_mode {
+			map { raw "normal" value "normal" }
+			map { raw "sleep" value "sleep" }
+			map { raw "natural" value "nature" }
+		}
+		dp 3 integer speed {
+			range 1 19
+		}
+		dp 5 boolean oscillate
+	}
+	entity number {
+		class duration
+		category config
+		translation timer
+		dp 22 integer value {
+			unit h
+			range 0 24
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 24 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 24 bitfield fault_code
+	}
+}

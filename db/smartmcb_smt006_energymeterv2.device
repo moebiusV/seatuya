@@ -1,0 +1,139 @@
+# smartmcb_smt006_energymeterv2: seatuya-device(5)
+model smartmcb_smt006_energymeterv2 {
+	name "Energy meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:882e7fc0b84b5fa88e1865f33efd8d13ac5faa0dc2e161c7ab2f469223d65d31"
+	product "3xhdofmeo6lgpvd5" {
+		manufacturer SmartMCB
+		model SMT006-8
+	}
+	product i5mqmxkho1vahdt2 {
+		manufacturer SmartMCB
+		model SMT006-8
+	}
+	entity switch {
+		translation breaker
+		dp 16 boolean switch
+		dp 19 string breaker_number {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 9 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 9 bitfield fault_code
+		dp 9 bitfield description {
+			map { raw 0 value "OK" }
+			map { raw 1 value "Short circuit" }
+			map { raw 2 value "Surge" }
+			map { raw 4 value "Overload" }
+			map { raw 8 value "Earth leak" }
+			map { raw 16 value "High temperature" }
+			map { raw 32 value "Fire" }
+			map { raw 64 value "High power" }
+			map { raw 128 value "Self test" }
+			map { raw 256 value "Over current" }
+			map { raw 512 value "Unbalanced" }
+			map { raw 1024 value "Over voltage" }
+			map { raw 2048 value "Under voltage" }
+			map { raw 4096 value "Phase fault" }
+			map { raw 8192 value "Outage" }
+			map { raw 16384 value "Magnetism" }
+			map { raw 32768 value "Low credit" }
+			map { raw 65536 value "Credit expired" }
+		}
+	}
+	entity switch {
+		name Prepay
+		category config
+		icon "mdi:hand-coin"
+		dp 11 boolean switch
+	}
+	entity button {
+		name "Energy reset"
+		class restart
+		category config
+		dp 12 boolean button
+	}
+	entity sensor {
+		name "Balance energy"
+		class energy_storage
+		category diagnostic
+		icon "mdi:home-lightning-bolt"
+		dp 13 integer sensor {
+			unit kWh
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask FFFF000000000000
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "0000FFFFFF000000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class power
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "0000000000FFFFFF"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 103 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		translation leakage_current
+		dp 15 integer sensor {
+			unit mA
+			class measurement
+			optional
+		}
+	}
+	entity number {
+		name "Charge energy"
+		class energy_storage
+		category config
+		icon "mdi:cash"
+		dp 14 integer value {
+			unit kWh
+			optional
+			range 0 999999
+			map { scale 100 }
+		}
+	}
+}

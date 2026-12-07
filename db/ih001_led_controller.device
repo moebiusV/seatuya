@@ -1,0 +1,57 @@
+# ih001_led_controller: seatuya-device(5)
+model ih001_led_controller {
+	name "LED controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:bb41238bd47f53c792653e00e2880c57dabe5ce8637617dbc54d75e4ed157dd5"
+	product ajqxccmgfnhvtew4 {
+		model iH001
+	}
+	entity light {
+		dp 20 boolean switch
+		dp 21 string color_mode {
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 27 hex music_data {
+			optional
+		}
+		dp 28 hex control_data {
+			optional
+		}
+		dp 34 boolean unknown_34
+		dp 42 hex unknown_42
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 25 hex value
+	}
+	entity select {
+		category config
+		translation scene
+		dp 25 string option {
+			map { raw "000c0d0000000000000000c80000" value "night" }
+			map { raw "010e0d0000840000000003e801f4" value "reading" }
+			map { raw "020e0d0000e80383000003e803e8" value "working" }
+			map { raw "030e0d00001403e8000001f401f4" value "leisure" }
+			map { raw "04464602007803e803e800000000464602007803e8000a00000000" value "Soft" }
+			map { raw "05464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000464601003d03e803e80000000046460100ae03e803e800000000464601011303e803e800000000" value "Colorful" }
+			map { raw "06464601000003e803e800000000464601007803e803e80000000046460100f003e803e800000000" value "Dazzling" }
+			map { raw "07464602000003e803e800000000464602007803e803e80000000046460200f003e803e800000000464602003d03e803e80000000046460200ae03e803e800000000464602011303e803e800000000" value "Gorgeous" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+}

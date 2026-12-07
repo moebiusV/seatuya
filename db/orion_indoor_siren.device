@@ -1,0 +1,58 @@
+# orion_indoor_siren: seatuya-device(5)
+model orion_indoor_siren {
+	name "Indoor siren"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6f5969282a3a77c73b1c6386e17f575f506a4573372680d9ae6c0393cada220d"
+	product yytgthb3nxt1zp0e {
+		manufacturer Orion
+		model SWS07HA
+	}
+	entity siren {
+		dp 1 string switch {
+			map { raw "alarm_sound" value true }
+			map { raw "normal" value false }
+		}
+		dp 5 string volume_level {
+			map { raw "low" value 0.33 }
+			map { raw "middle" value 0.67 }
+			map { raw "high" value 1.0 }
+		}
+		dp 7 integer duration {
+			unit min
+			range 0 4
+		}
+		dp 21 string tone {
+			optional
+			map { raw "1" value "Tone 1" }
+			map { raw "2" value "Tone 2" }
+			map { raw "3" value "Tone 3" }
+			map { raw "4" value "Tone 4" }
+			map { raw "5" value "Tone 5" }
+			map { raw "6" value "Tone 6" }
+			map { raw "7" value "Tone 7" }
+			map { raw "8" value "Tone 8" }
+			map { raw "9" value "Tone 9" }
+			map { raw "10" value "Tone 10" }
+			map { raw "11" value "Tone 11" }
+			map { raw "12" value "Tone 12" }
+			map { raw "13" value "Tone 13" }
+			map { raw "14" value "Tone 14" }
+			map { raw "15" value "Tone 15" }
+			map { raw "16" value "Tone 16" }
+		}
+	}
+	entity alarm_control_panel {
+		dp 4 boolean alarm_state {
+			map { raw true value "armed_away" }
+			map { raw false value "disarmed" }
+		}
+	}
+	entity select {
+		translation alarm_mode
+		dp 19 string option {
+			map { raw "SOUND" value "sound" }
+			map { raw "Sound_Light" value "sound_and_light" }
+			map { raw "LINGHT" value "light" }
+		}
+	}
+}

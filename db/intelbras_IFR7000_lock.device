@@ -1,0 +1,120 @@
+# intelbras_IFR7000_lock: seatuya-device(5)
+model intelbras_IFR7000_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9f32e30391b202721976a6fded2215376def53b3f65c44e07b711116be107b14"
+	product a6nttc41 {
+		manufacturer Intelbras
+		model "IFR 7000"
+	}
+	entity lock {
+		dp 1 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 2 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 3 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 4 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 5 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 7 integer unlock_key {
+			optional
+			no-persist
+		}
+		dp 8 boolean lock_state {
+			map { raw true value false }
+			map { raw false value true }
+		}
+		dp 9 string alarm {
+			optional
+		}
+		dp 22 boolean remote_result {
+			optional
+		}
+		dp 41 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 47 string lock_raw {
+			optional
+		}
+		dp 57 boolean lock_motor_status {
+			optional
+		}
+		dp 62 integer unlock_voice {
+			optional
+			no-persist
+		}
+	}
+	entity sensor {
+		class battery
+		dp 10 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+	entity select {
+		name "Key volume"
+		category config
+		icon "mdi:dialpad"
+		dp 19 string option {
+			optional
+			map { raw "mute" value "Mute" }
+			map { raw "low" value "Low" }
+			map { raw "normal" value "Mid" }
+			map { raw "high" value "High" }
+		}
+	}
+	entity button {
+		name "Enable remote unlock"
+		category config
+		dp 23 boolean button {
+			optional
+		}
+	}
+	entity button {
+		name "Disable remote unlock"
+		category config
+		dp 23 boolean button {
+			optional
+			map { raw false value true }
+		}
+	}
+	entity event {
+		name Hijack
+		category diagnostic
+		dp 35 boolean event {
+			optional
+			map { raw true value "hijack" }
+			map { raw false value "clear" }
+		}
+	}
+	entity event {
+		name "Door open"
+		category diagnostic
+		dp 38 boolean event {
+			optional
+			map { raw true value "opened" }
+			map { raw false value "closed" }
+		}
+	}
+	entity switch {
+		name "One time password enabled"
+		category config
+		dp 61 boolean switch {
+			optional
+			map { raw null value true hidden }
+		}
+	}
+}

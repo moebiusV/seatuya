@@ -1,0 +1,93 @@
+# klarta_forste4_purifier: seatuya-device(5)
+model klarta_forste4_purifier {
+	name "Air purifier"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ef3fb2eb6c38fff7c82ec9a16265a3fbd734f6d2a027dc69897e6879b93969b7"
+	product zxpmhropoeoigxav {
+		manufacturer Klarta
+		model "Forste 4"
+	}
+	entity fan {
+		translation air_purifier
+		dp 1 boolean switch
+		dp 3 string preset_mode {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "manual" }
+			map { raw "sleep" value "sleep" }
+			map { raw "screenoff" value "displayoff" }
+		}
+		dp 4 string speed {
+			map { raw "8" value 100 }
+			map { raw "7" value 88 }
+			map { raw "6" value 75 }
+			map { raw "5" value 63 }
+			map { raw "4" value 50 }
+			map { raw "3" value 38 }
+			map { raw "2" value 25 }
+			map { raw "1" value 13 }
+		}
+	}
+	entity sensor {
+		class pm25
+		dp 2 integer sensor {
+			unit ugm3
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Active filter life"
+		category diagnostic
+		icon "mdi:air-filter"
+		dp 5 integer sensor {
+			unit "%"
+		}
+	}
+	entity switch {
+		category config
+		translation ionizer
+		dp 6 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 7 boolean lock
+	}
+	entity button {
+		category config
+		translation filter_reset
+		dp 11 boolean button
+	}
+	entity sensor {
+		class temperature
+		dp 12 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 13 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity sensor {
+		class enum
+		translation air_quality
+		dp 21 string sensor {
+			map { raw "great" value "excellent" }
+			map { raw "good" value "good" }
+			map { raw "mild" value "moderate" }
+			map { raw "poor" value "poor" }
+		}
+	}
+	entity select {
+		name "Auto mode"
+		icon "mdi:auto-mode"
+		dp 101 string option {
+			map { raw "sleep" value "Sleep" }
+			map { raw "normal" value "Normal" }
+			map { raw "turbo" value "Turbo" }
+		}
+	}
+}

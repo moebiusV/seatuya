@@ -1,0 +1,79 @@
+# mantra_fan: seatuya-device(5)
+model mantra_fan {
+	name "Ceiling fan"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:009fa217650d0bcee074953da5797fc57d405bb7a04a91439629f1ed5ce2ce43"
+	entity fan {
+		dp 1 boolean switch
+		dp 3 string speed {
+			map { raw "1" value 3 }
+			map { raw "2" value 6 }
+			map { raw "3" value 9 }
+			map { raw "4" value 13 }
+			map { raw "5" value 16 }
+			map { raw "6" value 19 }
+			map { raw "7" value 22 }
+			map { raw "8" value 25 }
+			map { raw "9" value 28 }
+			map { raw "10" value 31 }
+			map { raw "11" value 34 }
+			map { raw "12" value 38 }
+			map { raw "13" value 41 }
+			map { raw "14" value 44 }
+			map { raw "15" value 47 }
+			map { raw "16" value 50 }
+			map { raw "17" value 53 }
+			map { raw "18" value 56 }
+			map { raw "19" value 59 }
+			map { raw "20" value 63 }
+			map { raw "21" value 66 }
+			map { raw "22" value 69 }
+			map { raw "23" value 72 }
+			map { raw "24" value 75 }
+			map { raw "25" value 78 }
+			map { raw "26" value 81 }
+			map { raw "27" value 84 }
+			map { raw "28" value 88 }
+			map { raw "29" value 91 }
+			map { raw "30" value 94 }
+			map { raw "31" value 97 }
+			map { raw "32" value 100 }
+		}
+		dp 101 boolean direction {
+			map { raw false value "forward" }
+			map { raw true value "reverse" }
+		}
+	}
+	entity select {
+		translation timer
+		dp 6 string option {
+			map { raw "0" value "cancel" }
+			map { raw "1" value "1h" }
+			map { raw "2" value "2h" }
+			map { raw "3" value "3h" }
+			map { raw "4" value "4h" }
+			map { raw "5" value "5h" }
+			map { raw "6" value "6h" }
+			map { raw "7" value "7h" }
+			map { raw "8" value "8h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 7 integer sensor {
+			unit min
+		}
+	}
+	entity light {
+		dp 9 boolean switch
+		dp 10 integer brightness {
+			range 10 1000
+		}
+		dp 11 integer color_temp {
+			range 0 1000
+			map { target-range 2700 5000 }
+		}
+	}
+}

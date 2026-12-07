@@ -1,0 +1,61 @@
+# agl_ultracontato: seatuya-device(5)
+model agl_ultracontato {
+	name "Door opener"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:685e871753429080c84f57b73c9bd8e3ec93053b68ac61c4fe5c989f4e9ca92f"
+	entity cover {
+		class door
+		dp 1 boolean control {
+			map { raw true value "open" }
+			map { raw false value "close" }
+		}
+		dp 101 boolean open
+	}
+	entity select {
+		name "Switch type"
+		category config
+		icon "mdi:electric-switch-closed"
+		dp 108 string option {
+			map { raw "NA" value "Normally open" }
+			map { raw "NF" value "Normally closed" }
+		}
+	}
+	entity select {
+		name "Pulse type"
+		category config
+		icon "mdi:pulse"
+		dp 109 string option {
+			map { raw "Pulsado" value "Pulsed" }
+			map { raw "Retencao" value "Continuous" }
+			map { raw "ONOFF" value "On - Off" }
+		}
+	}
+	entity select {
+		name "Auto close"
+		category config
+		icon "mdi:door-closed"
+		dp 103 string option {
+			map { raw "habilitado" value "Enabled" }
+			map { raw "desabilitado" value "Disabled" }
+		}
+	}
+	entity number {
+		name "Unlock duration"
+		category config
+		icon "mdi:lock-clock"
+		dp 107 integer value {
+			unit s
+			range 1 65
+		}
+	}
+	entity binary_sensor {
+		name "Door opened"
+		category diagnostic
+		dp 111 boolean sensor
+	}
+	entity binary_sensor {
+		name "Door closed"
+		category diagnostic
+		dp 112 boolean sensor
+	}
+}

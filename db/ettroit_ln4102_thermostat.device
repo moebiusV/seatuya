@@ -1,0 +1,104 @@
+# ettroit_ln4102_thermostat: seatuya-device(5)
+model ettroit_ln4102_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7df13c05f5ad6ea1d73246b196e48344a051fa73b1de7eaff5a9bfcc5f5d850f"
+	product rfhbvecszj0m3ixe {
+		manufacturer Ettroit
+		model LN4102
+	}
+	entity climate {
+		translation thermostat
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 3 string hvac_action {
+			map { raw "open" value "heating" }
+			map { raw "close" value "idle" }
+		}
+		dp 16 integer temperature {
+			unit C
+			range 50 450
+			map { scale 10 }
+		}
+		dp 18 integer max_temp_f {
+			map { scale 10 }
+		}
+		dp 19 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 20 integer min_temp_f {
+			map { scale 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 26 integer min_temperature {
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 19 integer value {
+			unit C
+			range 159 450
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 26 integer value {
+			unit C
+			range 50 150
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 27 integer value {
+			unit C
+			range -9 9
+		}
+	}
+	entity binary_sensor {
+		name Output
+		category diagnostic
+		dp 36 string sensor {
+			map { raw "open" value true }
+			map { raw "close" value false }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 44 integer brightness {
+			optional
+			range 0 8
+		}
+	}
+	entity select {
+		name Sensor
+		category config
+		icon "mdi:thermometer-probe"
+		dp 102 string option {
+			map { raw "IN" value "internal" }
+			map { raw "OU" value "external" }
+		}
+	}
+	entity number {
+		name "Temperature hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-plus"
+		dp 103 integer value {
+			unit C
+			range 0 5
+		}
+	}
+}

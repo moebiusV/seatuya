@@ -1,0 +1,597 @@
+# owon_pc341_energymeter: seatuya-device(5)
+model owon_pc341_energymeter {
+	name "Clamp meter"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:96f56cb7e6cfb90fcbf4c5419d5ddf6de400d7ecab3e24f17a505a7b09c92e55"
+	product t88mk4nfhu7ejp4k {
+		manufacturer Owon
+		model PC341
+	}
+	entity sensor {
+		class energy
+		translation energy_consumed
+		dp 1 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		translation energy_produced
+		dp 2 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "Phase A"
+		dp 6 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask "0000FFFF0000000000000000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "Phase A"
+		dp 6 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "00000000FFFFFF0000000000000000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 6 base64 sign {
+			optional
+			mask "000000000000000000000000000000000001"
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "Phase A"
+		dp 6 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "00000000000000FFFFFF0000000000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 6 base64 sign {
+			optional
+			mask "000000000000000000000000000000000002"
+		}
+	}
+	entity sensor {
+		name "Reactive power Phase A"
+		class reactive_power
+		dp 6 base64 sensor {
+			unit kvar
+			class measurement
+			optional
+			mask "00000000000000000000FFFFFF0000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 6 base64 sign {
+			optional
+			mask "000000000000000000000000000000000004"
+		}
+	}
+	entity sensor {
+		name "Apparent power Phase A"
+		class apparent_power
+		dp 6 base64 sensor {
+			unit kVA
+			class measurement
+			optional
+			mask "00000000000000000000000000FFFFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Power factor Phase A"
+		class power_factor
+		dp 6 base64 sensor {
+			class measurement
+			optional
+			mask "00000000000000000000000000000000FF00"
+			map { scale 100 constraint sign
+				condition { raw 1 scale -100 }
+			}
+		}
+		dp 6 base64 sign {
+			optional
+			mask "000000000000000000000000000000000008"
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "Phase B"
+		dp 7 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask "0000FFFF0000000000000000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "Phase B"
+		dp 7 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "00000000FFFFFF0000000000000000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 7 base64 sign {
+			optional
+			mask "000000000000000000000000000000000001"
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "Phase B"
+		dp 7 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "00000000000000FFFFFF0000000000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 7 base64 sign {
+			optional
+			mask "000000000000000000000000000000000002"
+		}
+	}
+	entity sensor {
+		name "Reactive power Phase B"
+		class reactive_power
+		dp 7 base64 sensor {
+			unit kvar
+			class measurement
+			optional
+			mask "00000000000000000000FFFFFF0000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 7 base64 sign {
+			optional
+			mask "000000000000000000000000000000000004"
+		}
+	}
+	entity sensor {
+		name "Apparent power Phase B"
+		class apparent_power
+		dp 7 base64 sensor {
+			unit kVA
+			class measurement
+			optional
+			mask "00000000000000000000000000FFFFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Power factor Phase B"
+		class power_factor
+		dp 7 base64 sensor {
+			class measurement
+			optional
+			mask "00000000000000000000000000000000FF00"
+			map { scale 100 constraint sign
+				condition { raw 1 scale -100 }
+			}
+		}
+		dp 7 base64 sign {
+			optional
+			mask "000000000000000000000000000000000008"
+		}
+	}
+	entity sensor {
+		class voltage
+		translation voltage_x
+		placeholder x "Phase C"
+		dp 8 base64 sensor {
+			unit V
+			class measurement
+			optional
+			mask "0000FFFF0000000000000000000000000000"
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class current
+		translation current_x
+		placeholder x "Phase C"
+		dp 8 base64 sensor {
+			unit A
+			class measurement
+			optional
+			mask "00000000FFFFFF0000000000000000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 8 base64 sign {
+			optional
+			mask "000000000000000000000000000000000001"
+		}
+	}
+	entity sensor {
+		class power
+		translation power_x
+		placeholder x "Phase C"
+		dp 8 base64 sensor {
+			unit kW
+			class measurement
+			optional
+			mask "00000000000000FFFFFF0000000000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 8 base64 sign {
+			optional
+			mask "000000000000000000000000000000000002"
+		}
+	}
+	entity sensor {
+		name "Reactive power Phase C"
+		class reactive_power
+		dp 8 base64 sensor {
+			unit kvar
+			class measurement
+			optional
+			mask "00000000000000000000FFFFFF0000000000"
+			map { scale 1000 constraint sign
+				condition { raw 1 scale -1000 }
+			}
+		}
+		dp 8 base64 sign {
+			optional
+			mask "000000000000000000000000000000000004"
+		}
+	}
+	entity sensor {
+		name "Apparent power Phase C"
+		class apparent_power
+		dp 8 base64 sensor {
+			unit kVA
+			class measurement
+			optional
+			mask "00000000000000000000000000FFFFFF0000"
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "Power factor Phase C"
+		class power_factor
+		dp 8 base64 sensor {
+			class measurement
+			optional
+			mask "00000000000000000000000000000000FF00"
+			map { scale 100 constraint sign
+				condition { raw 1 scale -100 }
+			}
+		}
+		dp 8 base64 sign {
+			optional
+			mask "000000000000000000000000000000000008"
+		}
+	}
+	entity sensor {
+		class power
+		dp 9 integer sensor {
+			unit kW
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 10 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 10 bitfield fault_code {
+			optional
+		}
+	}
+	entity button {
+		name Clear
+		category config
+		dp 43 boolean button {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 1"
+		dp 56 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 101 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 2"
+		dp 57 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 102 base64 data {
+			optional
+			map { scale 100 }
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 3"
+		dp 58 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 103 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 4"
+		dp 117 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 104 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 5"
+		dp 118 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 105 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 6"
+		dp 119 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 106 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 7"
+		dp 120 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 107 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 8"
+		dp 121 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 108 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 9"
+		dp 122 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 109 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 10"
+		dp 123 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 110 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 11"
+		dp 124 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 111 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 12"
+		dp 125 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 112 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 13"
+		dp 126 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 113 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 14"
+		dp 127 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 114 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 15"
+		dp 128 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 115 base64 data {
+			optional
+		}
+	}
+	entity sensor {
+		class energy
+		category diagnostic
+		translation energy_consumed_x
+		placeholder x "Line 16"
+		dp 129 integer sensor {
+			unit kWh
+			class total_increasing
+			map { scale 100 }
+		}
+		dp 116 base64 data {
+			optional
+		}
+	}
+	entity text {
+		name Settings
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 130 base64 value {
+			optional
+		}
+	}
+	entity event {
+		translation alarm
+		dp 131 bitfield event {
+			optional
+			map { raw 1 value "Line 1" }
+			map { raw 2 value "Line 2" }
+			map { raw 4 value "Line 3" }
+			map { raw 8 value "Line 4" }
+			map { raw 16 value "Line 5" }
+			map { raw 32 value "Line 6" }
+			map { raw 64 value "Line 7" }
+			map { raw 128 value "Line 8" }
+			map { raw 256 value "Line 9" }
+			map { raw 512 value "Line 10" }
+			map { raw 1024 value "Line 11" }
+			map { raw 2048 value "Line 12" }
+			map { raw 4096 value "Line 13" }
+			map { raw 8192 value "Line 14" }
+			map { raw 16384 value "Line 15" }
+			map { raw 32768 value "Line 16" }
+		}
+	}
+	entity select {
+		name "Reporting rate"
+		category config
+		icon "mdi:invoice-text-fast"
+		dp 132 string option {
+			map { raw "slow_mode" value "Slow" }
+			map { raw "fast_mode" value "Fast" }
+		}
+	}
+}

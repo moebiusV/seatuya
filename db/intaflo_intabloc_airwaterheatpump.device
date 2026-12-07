@@ -1,0 +1,275 @@
+# intaflo_intabloc_airwaterheatpump: seatuya-device(5)
+model intaflo_intabloc_airwaterheatpump {
+	name "Air water heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:43956cd05e4e977d34a19bab7c525d96526ad2d19901dcea97c45c132b440b77"
+	product "6qoy5faayss9nnxj" {
+		manufacturer Intaflo
+		model Intabloc
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" available air_only }
+			map { raw true constraint mode
+				condition { raw "water" value "off" available dhw_active }
+				condition { raw "heat" value "heat" available air_only }
+				condition { raw "cool" value "cool" available air_only }
+				condition { raw "water_heat" value "heat" available dhw_active }
+				condition { raw "water_cool" value "cool" available dhw_active }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 2 string air_only {
+			hidden
+			map { raw "heat" value true }
+			map { raw "cool" value true }
+			map { value false }
+		}
+		dp 2 string dhw_active {
+			hidden
+			map { raw "water" value true }
+			map { raw "water_cool" value true }
+			map { raw "water_heat" value true }
+			map { value false }
+		}
+		dp 4 integer temperature {
+			unit C
+			range 10 60
+			map { constraint mode
+				condition { raw ["cool" "cool_water"] range 10 30 }
+			}
+		}
+		dp 17 string hvac_action {
+			map { raw "heat" value "heating" }
+			map { raw "cool" value "cooling" }
+			map { raw "autoheat" value "heating" }
+			map { raw "autocool" value "cooling" }
+			map { value "idle" }
+		}
+		dp 103 integer heating_temperature
+		dp 104 integer cooling_temperature
+		dp 122 integer current_temperature
+	}
+	entity water_heater {
+		dp 1 boolean operation_mode {
+			map { raw false value "off" available air_off }
+			map { raw true constraint mode
+				condition { raw "cool" value "off" available air_cool }
+				condition { raw "heat" value "off" available air_heat }
+				condition { raw "water" value "heat_pump" available air_off }
+				condition { raw "water_cool" value "heat_pump" available air_cool }
+				condition { raw "water_heat" value "heat_pump" available air_heat }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 2 string air_off {
+			hidden
+			map { raw "water" value true }
+			map { value false }
+		}
+		dp 2 string air_cool {
+			hidden
+			map { raw "cool" value true }
+			map { raw "water_cool" value true }
+			map { value false }
+		}
+		dp 2 string air_heat {
+			hidden
+			map { raw "heat" value true }
+			map { raw "water_heat" value true }
+			map { value false }
+		}
+		dp 101 integer temperature {
+			range 10 60
+		}
+		dp 102 integer current_temperature
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation inlet_temperature
+		dp 16 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 25 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 26 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity number {
+		name "Coil defrost start"
+		class temperature
+		category config
+		dp 105 integer value {
+			unit C
+			range -8 5
+		}
+	}
+	entity number {
+		name "Coil defrost stop"
+		class temperature
+		category config
+		dp 106 integer value {
+			unit C
+			range 5 30
+		}
+	}
+	entity number {
+		name "Defrost frequency"
+		class frequency
+		category config
+		dp 107 integer value {
+			unit Hz
+			range 30 90
+		}
+	}
+	entity number {
+		name T1
+		class temperature
+		category config
+		dp 108 integer value {
+			unit C
+			range 0 20
+		}
+	}
+	entity number {
+		name T2
+		class temperature
+		category config
+		dp 109 integer value {
+			unit C
+			range 0 20
+		}
+	}
+	entity sensor {
+		name "Coil temperature"
+		class temperature
+		category diagnostic
+		dp 110 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Discharge temperature"
+		class temperature
+		category diagnostic
+		dp 111 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Suction temperature"
+		class temperature
+		category diagnostic
+		dp 112 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Refrigerant temperature"
+		class temperature
+		category diagnostic
+		dp 113 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "High pressure"
+		class pressure
+		category diagnostic
+		dp 114 integer sensor {
+			unit kPa
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Low pressure"
+		class pressure
+		category diagnostic
+		dp 115 integer sensor {
+			unit kPa
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor frequency"
+		class frequency
+		category diagnostic
+		dp 116 integer sensor {
+			unit Hz
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan 1 speed"
+		category diagnostic
+		dp 117 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan 2 speed"
+		category diagnostic
+		dp 118 integer sensor {
+			unit rpm
+			class measurement
+		}
+	}
+	entity sensor {
+		name "EEV steps"
+		category diagnostic
+		dp 119 integer sensor {
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Compressor input"
+		class current
+		category diagnostic
+		dp 120 integer sensor {
+			unit A
+			class measurement
+		}
+	}
+	entity sensor {
+		name T6
+		class temperature
+		category diagnostic
+		dp 121 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+}

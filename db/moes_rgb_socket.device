@@ -1,0 +1,74 @@
+# moes_rgb_socket: seatuya-device(5)
+model moes_rgb_socket {
+	name "RGB socket"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:b426343f57384ccb4a9ff4ef82c78c3611d948f761d6bac65e878ec78c0d235f"
+	entity switch {
+		class outlet
+		dp 101 boolean switch
+	}
+	entity light {
+		translation nightlight
+		dp 1 boolean switch
+		dp 2 string color_mode {
+			map { raw "white" value "white" }
+			map { raw "colour" value "hs" }
+			map { raw "scene" value "Scene" }
+			map { raw "scene_1" value "Scene 1" }
+			map { raw "scene_2" value "Scene 2" }
+			map { raw "scene_3" value "Scene 3" }
+			map { raw "scene_4" value "Scene 4" }
+		}
+		dp 3 integer brightness {
+			range 25 255
+		}
+		dp 4 integer unknown_4
+		dp 5 hex rgbhsv {
+			field r 1
+			field g 1
+			field b 1
+			field h 2 range 0 360
+			field s 1
+			field v 1
+		}
+		dp 6 hex scene_data
+		dp 7 hex flash_scene_1
+		dp 8 hex flash_scene_2
+		dp 9 hex flash_scene_3
+		dp 10 hex flash_scene_4
+	}
+	entity time {
+		category config
+		translation timer
+		dp 102 integer second {
+			optional
+			range 0 86400
+		}
+	}
+	entity sensor {
+		class current
+		category diagnostic
+		dp 104 integer sensor {
+			unit mA
+			class measurement
+		}
+	}
+	entity sensor {
+		class power
+		category diagnostic
+		dp 105 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class voltage
+		category diagnostic
+		dp 106 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+	}
+}

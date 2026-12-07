@@ -1,0 +1,77 @@
+# btbcoin_ac5299_pccontroller: seatuya-device(5)
+model btbcoin_ac5299_pccontroller {
+	name "PCIe controller"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:01130fc6d55483c9ca3b01bd5f218c0dd85e6162f623bb5d8a4b33fe6e08c60f"
+	product ycsoojvkvwipbubo {
+		manufacturer BTBcoin
+		model AC5299
+	}
+	entity switch {
+		icon "mdi:power"
+		dp 1 boolean switch
+	}
+	entity button {
+		name "Force shutdown"
+		category config
+		icon "mdi:power-off"
+		dp 101 boolean button
+	}
+	entity switch {
+		name "Auto power-on"
+		category config
+		icon "mdi:refresh-auto"
+		dp 102 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 103 boolean lock
+	}
+	entity button {
+		name Reset
+		class restart
+		category config
+		dp 104 boolean button
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		dp 105 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity sensor {
+		name "Fan speed"
+		category diagnostic
+		dp 106 integer sensor {
+			unit rpm
+			class measurement
+			precision 0
+			map { scale 0.016667 }
+		}
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 107 string sensor {
+			map { raw "power_on" value "working" }
+			map { raw "power_off" value "off" }
+			map { raw "booting" value "starting" }
+			map { raw "shutting" value "standby" }
+			map { raw "restarting" value "resetting" }
+			map { raw "forced_off" value "close" }
+			map { raw "down_failure" value "fault" }
+			map { raw "on_failuer" value "warning" }
+			map { raw "forced_failure" value "blocked" }
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 108 integer second {
+			range 0 86400
+		}
+	}
+}

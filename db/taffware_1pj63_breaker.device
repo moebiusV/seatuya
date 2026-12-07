@@ -1,0 +1,102 @@
+# taffware_1pj63_breaker: seatuya-device(5)
+model taffware_1pj63_breaker {
+	name "Circuit breaker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dfb42c65d77e5611dda9217adf958b8e2f12fd6a127e5c7c101b32dac00b35f8"
+	product ifig8xvdbelujwt5 {
+		manufacturer Taffware
+		model "1P-J-63"
+	}
+	entity switch {
+		dp 1 boolean switch
+		dp 21 bitfield test_bit {
+			optional
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86399
+		}
+	}
+	entity sensor {
+		class current
+		dp 18 integer sensor {
+			unit A
+			class measurement
+			map { scale 1000 }
+		}
+		dp 23 integer calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		dp 19 integer sensor {
+			unit W
+			class measurement
+			map { scale 10 }
+		}
+		dp 17 integer add_ele {
+			optional
+		}
+		dp 24 integer calibration {
+			optional
+		}
+		dp 25 integer ele_calibration {
+			optional
+		}
+	}
+	entity sensor {
+		class voltage
+		dp 20 integer sensor {
+			unit V
+			class measurement
+			map { scale 10 }
+		}
+		dp 22 integer calibration {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 40 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+			map { raw "on" value "on" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 42 string value {
+			optional
+		}
+	}
+	entity switch {
+		name "Live updates"
+		category config
+		dp 66 string switch {
+			map { raw "online" value true }
+			map { raw "offline" value false }
+		}
+	}
+}

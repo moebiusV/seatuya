@@ -1,0 +1,103 @@
+# fairland_x20_poolheatpump: seatuya-device(5)
+model fairland_x20_poolheatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a5a52930e416ffd9ecb31e29c33d7152e831820db46846651469ea897fe2eb7a"
+	product "1ovawewadpk2jiaw" {
+		manufacturer Pool-Systems
+		model IPS-100MAX
+	}
+	product a4bepadftizzrd8g {
+		manufacturer Fairland
+		model "X20 series"
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 101 boolean hvac_mode {
+			map { raw false value "off" icon "mdi:hvac-off" icon-priority 1 }
+			map { raw true constraint work_mode
+				condition { raw "smart" value "auto" }
+				condition { raw "cool" value "cool" available cool_available }
+				condition { raw "warm" value "heat" }
+			}
+		}
+		dp 102 string preset_mode {
+			map { raw "silence" value "quiet" }
+			map { raw "smart" value "smart" }
+			map { raw "booster" value "quick" available boost_available }
+		}
+		dp 103 integer current_temperature
+		dp 104 boolean temperature_unit {
+			map { raw false value "C" }
+			map { raw true value "F" }
+		}
+		dp 106 string work_mode {
+			hidden
+		}
+		dp 107 integer temperature {
+			range -22 122
+		}
+		dp 108 integer min_temperature
+		dp 109 integer max_temperature
+		dp 114 string cool_available {
+			optional
+			map { raw "0" value false }
+			map { value true }
+		}
+		dp 115 string boost_available {
+			optional
+			map { raw "0" value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		class power_factor
+		category diagnostic
+		dp 105 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation water_flow
+		dp 110 bitfield sensor {
+			map { raw 4 value false }
+			map { value true }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 110 bitfield sensor {
+			map { raw 4 value true constraint fault_code_2
+				condition { raw 0 value false }
+				condition { raw null value false }
+			}
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+				condition { raw null value false }
+			}
+			map { value true }
+		}
+		dp 110 bitfield fault_code
+		dp 111 bitfield fault_code_2 {
+			optional
+		}
+	}
+	entity sensor {
+		class power
+		hidden unavailable
+		dp 112 integer sensor {
+			unit W
+			class measurement
+			optional
+		}
+		dp 113 boolean available {
+			optional
+			map { raw null value true constraint sensor
+				condition { raw null value false }
+			}
+		}
+	}
+}

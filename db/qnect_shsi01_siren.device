@@ -1,0 +1,51 @@
+# qnect_shsi01_siren: seatuya-device(5)
+model qnect_shsi01_siren {
+	name Siren
+	origin tuya-local "2026.11.2"
+	checksum "sha256:9185b1527c38ccb9e120b040eec146349c1ca6192eb600628dc5b63b5557673c"
+	product hf0phcrchgkquvke {
+		manufacturer Qnect
+		model SH-SI01-QNE
+	}
+	entity siren {
+		dp 5 string volume_level {
+			map { raw "mute" value 0.0 }
+			map { raw "low" value 0.3 }
+			map { raw "middle" value 0.6 }
+			map { raw "high" value 1.0 }
+		}
+		dp 7 integer duration {
+			range 1 60
+		}
+		dp 13 boolean switch
+	}
+	entity sensor {
+		class enum
+		translation status
+		dp 1 string sensor {
+			map { raw "1" value "Audible alarm" }
+			map { raw "2" value "Visual alarm" }
+			map { raw "3" value "Audio and visual alarm" }
+			map { raw "4" value "idle" }
+		}
+	}
+	entity binary_sensor {
+		class power
+		category diagnostic
+		dp 6 boolean sensor
+	}
+	entity switch {
+		name Muffling
+		dp 15 boolean switch
+	}
+	entity binary_sensor {
+		class tamper
+		category diagnostic
+		dp 101 boolean sensor
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 102 boolean sensor
+	}
+}

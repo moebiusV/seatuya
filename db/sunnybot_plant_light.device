@@ -1,0 +1,49 @@
+# sunnybot_plant_light: seatuya-device(5)
+model sunnybot_plant_light {
+	name "Plant light"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:51e550cdda490d49f18e57c98a2d1e95e492934513e5494e65cbc9523eefe5e3"
+	product ba8nq6kussycm5l1 {
+		manufacturer SunnyBot
+	}
+	entity light {
+		dp 1 boolean switch
+		dp 2 string work_mode
+		dp 3 integer brightness {
+			range 0 1000
+		}
+	}
+	entity text {
+		name Timer
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 37 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Timer report"
+		category config
+		hidden
+		icon "mdi:timer"
+		dp 38 base64 value {
+			optional
+		}
+	}
+	entity light {
+		name Violet
+		dp 54 integer brightness {
+			range 0 1000
+		}
+	}
+	entity text {
+		name Multiswitch
+		category config
+		hidden
+		icon "mdi:dip-switch"
+		dp 56 base64 value {
+			optional
+		}
+	}
+}

@@ -1,0 +1,43 @@
+# loeffen_LFIM6000_icecubemaker: seatuya-device(5)
+model loeffen_LFIM6000_icecubemaker {
+	name "Ice cube maker"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:03ca87dcb917f910cad10aa28676ea52b9006a837e80fb774fd6ecfd0c94cc08"
+	product "2y44i6euwk9eeiz8" {
+		manufacturer Loeffen
+		model LFIM6000
+	}
+	entity switch {
+		icon "mdi:delete-variant"
+		dp 1 boolean switch
+	}
+	entity select {
+		name "Ice cube size"
+		category config
+		icon "mdi:cube-scan"
+		dp 2 string option {
+			map { raw "big" value "Large" }
+			map { raw "small" value "Small" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 3 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 3 bitfield fault_code
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 101 boolean switch
+	}
+	entity switch {
+		name "Cleaning mode"
+		category config
+		icon "mdi:silverware-clean"
+		dp 102 boolean switch
+	}
+}

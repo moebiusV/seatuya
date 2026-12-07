@@ -1,0 +1,118 @@
+# diivoo_wt05_watervalve: seatuya-device(5)
+model diivoo_wt05_watervalve {
+	name "Dual water timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:a14cc212243689e22506202824701446f70466060381d38cbdb82c2cccfa463f"
+	legacy diivoo_wt05
+	product fdrbxxbg {
+		manufacturer Diivoo
+		model WT-05
+	}
+	product jntxv3q4 {
+		manufacturer Insoma
+		model "YZD02B,SGW02MB,SGW08MB"
+	}
+	product qycalacn {
+		manufacturer Yohgee
+	}
+	product hfgdqhho {
+		manufacturer Insoma
+		model SGW02
+	}
+	entity valve {
+		name "Valve 1"
+		class water
+		dp 105 boolean valve
+	}
+	entity valve {
+		name "Valve 2"
+		class water
+		dp 104 boolean valve
+	}
+	entity sensor {
+		class battery
+		dp 11 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Operation 1"
+		category diagnostic
+		dp 112 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Operation 2"
+		category diagnostic
+		dp 113 string sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Last use time 1"
+		class duration
+		category diagnostic
+		dp 111 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity sensor {
+		name "Last use time 2"
+		class duration
+		category diagnostic
+		dp 110 integer sensor {
+			unit s
+			optional
+		}
+	}
+	entity time {
+		name "Irrigation time 1"
+		category config
+		dp 106 integer minute {
+			optional
+			range 0 1440
+		}
+	}
+	entity time {
+		name "Irrigation time 2"
+		category config
+		dp 103 integer minute {
+			optional
+			range 0 1440
+		}
+	}
+	entity select {
+		name "Weather delay 1"
+		category config
+		icon "mdi:weather-cloudy-clock"
+		dp 117 string option {
+			optional
+			map { raw "OFF" value "Off" }
+			map { raw "1" value "1 day" }
+			map { raw "2" value "2 days" }
+			map { raw "3" value "3 days" }
+			map { raw "4" value "4 days" }
+			map { raw "5" value "5 days" }
+			map { raw "6" value "6 days" }
+			map { raw "7" value "7 days" }
+		}
+	}
+	entity select {
+		name "Weather delay 2"
+		category config
+		icon "mdi:weather-cloudy-clock"
+		dp 114 string option {
+			optional
+			map { raw "OFF" value "Off" }
+			map { raw "1" value "1 day" }
+			map { raw "2" value "2 days" }
+			map { raw "3" value "3 days" }
+			map { raw "4" value "4 days" }
+			map { raw "5" value "5 days" }
+			map { raw "6" value "6 days" }
+			map { raw "7" value "7 days" }
+		}
+	}
+}

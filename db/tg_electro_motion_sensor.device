@@ -1,0 +1,67 @@
+# tg_electro_motion_sensor: seatuya-device(5)
+model tg_electro_motion_sensor {
+	name "Motion sensor"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:46bbfb0f23d877a25f29cba0246a29c46702fc92507690b4e0cebd951f2dff17"
+	product ksxoagx7y6gsypck {
+		manufacturer "TG Electro"
+		model TG-MS-PIR-S201
+	}
+	entity switch {
+		name "PIR sensor"
+		icon "mdi:motion-sensor"
+		dp 51 string switch {
+			map { raw "auto" value true }
+			map { raw "manual" value false }
+		}
+	}
+	entity light {
+		dp 20 boolean switch
+	}
+	entity switch {
+		name Scanning
+		category config
+		icon "mdi:radar"
+		dp 56 boolean switch
+	}
+	entity select {
+		name "Ambient light sensitivity"
+		category config
+		icon "mdi:theme-light-dark"
+		dp 53 string option {
+			map { raw "5lux" value "dark" }
+			map { raw "10lux" value "late_evening" }
+			map { raw "50lux" value "evening" }
+			map { raw "300lux" value "early_evening" }
+			map { raw "2000lux" value "day" }
+		}
+	}
+	entity select {
+		name Sensitivity
+		category config
+		icon "mdi:signal-distance-variant"
+		dp 54 string option {
+			map { raw "low" value "low" }
+			map { raw "middle" value "middle" }
+			map { raw "high" value "high" }
+		}
+	}
+	entity number {
+		name "Light duration"
+		class duration
+		category config
+		icon "mdi:timer-star"
+		dp 55 integer value {
+			unit s
+			range 5 360
+		}
+	}
+	entity binary_sensor {
+		class motion
+		category diagnostic
+		dp 52 string sensor {
+			map { raw "motion" value true }
+			map { value false }
+		}
+	}
+}

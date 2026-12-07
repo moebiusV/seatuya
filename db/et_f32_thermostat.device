@@ -1,0 +1,122 @@
+# et_f32_thermostat: seatuya-device(5)
+model et_f32_thermostat {
+	name Thermostat
+	origin tuya-local "2026.11.2"
+	checksum "sha256:6ff5b8e69f794630358e45dd07fb577c3db6876afb8001b887879d8220d4bd31"
+	product enasdcyucyl7tgrz {
+		manufacturer ET
+		model "ET_4A F32"
+	}
+	entity climate {
+		translation thermostat
+		dp 2 string hvac_mode {
+			map { raw "AUTO" value "auto" }
+			map { raw "MANUAL" value "heat" }
+			map { raw "HOLIDAY" value "auto" hidden }
+			map { raw "FROST" value "heat" hidden }
+			map { raw "SLOW" value "heat" hidden }
+		}
+		dp 16 integer temperature {
+			range 5 40
+			map { scale 10 }
+		}
+		dp 17 integer temperature_f {
+			hidden
+			range 41 104
+			map { scale 10 step 10 }
+		}
+		dp 24 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 29 integer current_temperature_f {
+			hidden
+			map { scale 10 }
+		}
+		dp 23 string temperature_unit {
+			map { raw "c" value "C" }
+			map { raw "f" value "F" }
+		}
+		dp 2 string preset_mode {
+			map { raw "AUTO" value "program" }
+			map { raw "MANUAL" value "manual" }
+			map { raw "HOLIDAY" value "away" }
+			map { raw "FROST" value "Anti-frost" }
+			map { raw "SLOW" value "eco" }
+		}
+	}
+	entity select {
+		name Sensor
+		category config
+		icon "mdi:home-thermometer"
+		dp 103 string option {
+			map { raw "0" value "Internal" }
+			map { raw "1" value "External" }
+			map { raw "2" value "Both" }
+		}
+	}
+	entity number {
+		category config
+		translation temperature_calibration
+		dp 104 integer value {
+			range -9 9
+			map { scale 10 }
+		}
+	}
+	entity select {
+		name "Temperature hysteresis"
+		category config
+		icon "mdi:thermometer-lines"
+		dp 105 string option {
+			map { raw "0_5" value "0.5°C" }
+			map { raw "1" value "1.0°C" }
+			map { raw "2" value "2.0°C" }
+			map { raw "3" value "3.0°C" }
+		}
+	}
+	entity number {
+		name "Holiday days"
+		category config
+		icon "mdi:calendar-clock"
+		dp 101 integer value {
+			range 0 99
+		}
+	}
+	entity switch {
+		name Adaptive
+		category config
+		icon "mdi:auto-fix"
+		dp 110 boolean switch
+	}
+	entity switch {
+		name "Open window detection"
+		category config
+		icon "mdi:window-open"
+		dp 111 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 115 integer brightness {
+			range 1 8
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 40 boolean lock
+	}
+	entity button {
+		category config
+		translation factory_reset
+		dp 39 boolean button
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 45 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 45 bitfield fault_code
+	}
+}

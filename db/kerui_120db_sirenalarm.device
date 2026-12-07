@@ -1,0 +1,133 @@
+# kerui_120db_sirenalarm: seatuya-device(5)
+model kerui_120db_sirenalarm {
+	name "Alarm siren"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:ecbfe758be7219b88f838e96274cb28901d33a48499b54cdc1d35b8aad329e9a"
+	product nzopxptg7wxjnnan {
+		manufacturer Kerui
+		model "120dB siren alarm"
+	}
+	entity alarm_control_panel {
+		dp 1 string alarm_state {
+			map { raw "disarmed" value "disarmed" }
+			map { raw "arm" value "armed_away" }
+			map { raw "home" value "armed_home" }
+			map { raw "sos" value "triggered" }
+		}
+		dp 40 string unknown_40
+	}
+	entity number {
+		name "Exit delay"
+		class duration
+		category config
+		icon "mdi:clock-out"
+		dp 2 integer value {
+			unit s
+			range 0 99
+		}
+	}
+	entity number {
+		name "Siren duration"
+		class duration
+		category config
+		icon "mdi:bullhorn"
+		dp 3 integer value {
+			unit min
+			range 1 5
+		}
+	}
+	entity switch {
+		name "Alarm sound"
+		category config
+		icon "mdi:alarm-bell"
+		dp 4 boolean switch
+	}
+	entity switch {
+		name "Alarm light"
+		category config
+		icon "mdi:alarm-light"
+		dp 6 boolean switch
+	}
+	entity binary_sensor {
+		class plug
+		category diagnostic
+		dp 15 boolean sensor
+	}
+	entity button {
+		name Mute
+		icon "mdi:volume-mute"
+		dp 25 boolean button {
+			optional
+		}
+	}
+	entity event {
+		translation alarm
+		dp 26 string event {
+			optional
+			map { raw null value null }
+			map { value "alarm" }
+		}
+		dp 26 utf16b64 message {
+			optional
+		}
+	}
+	entity switch {
+		name Notifications
+		category config
+		icon "mdi:message-alert"
+		dp 27 boolean switch
+	}
+	entity number {
+		name "Entry delay"
+		class duration
+		category config
+		icon "mdi:clock-in"
+		dp 28 integer value {
+			unit s
+			range 0 200
+		}
+	}
+	entity switch {
+		name "Delay sound"
+		category config
+		icon "mdi:progress-alert"
+		dp 29 boolean switch {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name Alarm
+		class sound
+		category diagnostic
+		dp 32 string sensor {
+			map { raw "alarm" value true }
+			map { value false }
+		}
+		dp 33 string info {
+			optional
+		}
+	}
+	entity button {
+		category config
+		translation factory_reset
+		hidden
+		dp 34 boolean button {
+			optional
+		}
+	}
+	entity text {
+		name "Subdevice admin"
+		category config
+		hidden
+		icon "mdi:cogs"
+		dp 38 base64 value {
+			optional
+		}
+	}
+	entity binary_sensor {
+		name SOS
+		class safety
+		category diagnostic
+		dp 44 boolean sensor
+	}
+}

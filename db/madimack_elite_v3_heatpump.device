@@ -1,0 +1,171 @@
+# madimack_elite_v3_heatpump: seatuya-device(5)
+model madimack_elite_v3_heatpump {
+	name "Pool heat pump"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cdee2996a7e671dbd55aa17fe4a852ec692342c3a8a718df6af1a505cb4424b1"
+	product gpzittzfnzhduquz {
+		manufacturer Aquark
+		model "Mr Silence 90"
+	}
+	entity climate {
+		translation-only pool_heatpump
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "auto" value "heat_cool" }
+				condition { raw "cold" value "cool" }
+				condition { raw "heating" value "heat" }
+			}
+		}
+		dp 2 string mode {
+			hidden
+		}
+		dp 4 integer temperature {
+			range 18 40
+			map { constraint temperature_unit
+				condition { raw "f" range 60 104 }
+			}
+		}
+		dp 5 string preset_mode {
+			map { raw "silence" value "sleep" }
+			map { raw "power" value "comfort" }
+			map { raw "boost" value "boost" available has_boost }
+		}
+		dp 6 string temperature_unit {
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 21 integer max_temperature
+		dp 22 integer min_temperature
+		dp 16 integer current_temperature {
+			optional
+			map { raw null redirect inflow_temperature }
+		}
+		dp 102 integer inflow_temperature
+		dp 107 boolean has_boost {
+			hidden
+			map { raw false value true }
+			map { raw true value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 15 bitfield sensor {
+			map { raw 0 value true constraint fault_code_2
+				condition { raw 0 value false }
+			}
+			map { value true }
+		}
+		dp 15 bitfield fault_code
+		dp 101 bitfield fault_code_2
+	}
+	entity sensor {
+		name "Power level"
+		category diagnostic
+		dp 20 integer sensor {
+			unit "%"
+		}
+	}
+	entity sensor {
+		name "Evaporator coil pipe temperature"
+		class temperature
+		category diagnostic
+		dp 23 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Exhaust gas temperature"
+		class temperature
+		category diagnostic
+		dp 24 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		category diagnostic
+		translation outlet_temperature
+		dp 25 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		class temperature
+		translation ambient_temperature
+		dp 26 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Return gas temperature"
+		class temperature
+		category diagnostic
+		dp 103 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Cooling coil pipe temperature"
+		class temperature
+		category diagnostic
+		dp 104 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "Cooling plate temperature"
+		class temperature
+		category diagnostic
+		dp 105 integer sensor {
+			class measurement
+		}
+		dp 6 string unit {
+			map { raw "f" value "F" }
+			map { raw "c" value "C" }
+		}
+	}
+	entity sensor {
+		name "EEV opening"
+		category diagnostic
+		dp 106 integer sensor
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 3 boolean lock {
+			optional
+		}
+		dp 3 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

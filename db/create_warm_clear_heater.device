@@ -1,0 +1,109 @@
+# create_warm_clear_heater: seatuya-device(5)
+model create_warm_clear_heater {
+	name Heater
+	origin tuya-local "2026.11.2"
+	checksum "sha256:dec24b2a31e52edb82ac6334f01a1070cd3bc292ad0dc7776aad8a9495ba264e"
+	product ggz9d3bputnvntlx {
+		manufacturer Create
+		model "Warm Clear"
+	}
+	entity climate {
+		translation-only heater
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true value "heat" }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 5 35
+		}
+		dp 3 integer current_temperature
+		dp 4 string preset_mode {
+			map { raw "CF" value "comfort" }
+			map { raw "EC" value "eco" }
+			map { raw "AF" value "away" }
+			map { raw "P1" value "program1" }
+			map { raw "P2" value "progran2" }
+			map { raw "P3" value "program3" }
+			map { raw "ST" value "scheduled" }
+		}
+		dp 11 string hvac_action {
+			map { raw "standby" value "idle" }
+			map { raw "working" value "heating" }
+		}
+	}
+	entity text {
+		name "Custom program"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 26 string value {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+			map { raw "9h" value "9h" }
+			map { raw "10h" value "10h" }
+			map { raw "11h" value "11h" }
+			map { raw "12h" value "12h" }
+			map { raw "13h" value "13h" }
+			map { raw "14h" value "14h" }
+			map { raw "15h" value "15h" }
+			map { raw "16h" value "16h" }
+			map { raw "17h" value "17h" }
+			map { raw "18h" value "18h" }
+			map { raw "19h" value "19h" }
+			map { raw "20h" value "20h" }
+			map { raw "21h" value "21h" }
+			map { raw "22h" value "22h" }
+			map { raw "23h" value "23h" }
+			map { raw "24h" value "24h" }
+		}
+	}
+	entity sensor {
+		class duration
+		category diagnostic
+		translation time_remaining
+		dp 20 integer sensor {
+			unit min
+		}
+	}
+	entity switch {
+		category config
+		translation sleep
+		dp 103 boolean switch {
+			optional
+		}
+	}
+	entity switch {
+		name "Window check"
+		category config
+		icon "mdi:window-open-variant"
+		dp 104 boolean switch
+	}
+	entity binary_sensor {
+		class window
+		category diagnostic
+		dp 105 boolean sensor
+	}
+	entity number {
+		category config
+		translation temperature_calibration
+		dp 106 integer value {
+			unit C
+			range -5 35
+		}
+	}
+}

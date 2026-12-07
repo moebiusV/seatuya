@@ -1,0 +1,130 @@
+# ekaza_ekavt229z_lock: seatuya-device(5)
+model ekaza_ekavt229z_lock {
+	name "Door lock"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:fa1eaa2a25cc10c65c321b4eeffaef8542c03a7488dc856e73ce69de541ad830"
+	product nxma1uam {
+		manufacturer Ekaza
+		model EKAV-T229Z
+	}
+	entity lock {
+		dp 1 integer unlock_fingerprint {
+			optional
+			no-persist
+		}
+		dp 2 integer unlock_password {
+			optional
+			no-persist
+		}
+		dp 3 integer unlock_temp_pwd {
+			optional
+			no-persist
+		}
+		dp 4 integer unlock_dynamic_pwd {
+			optional
+			no-persist
+		}
+		dp 5 integer unlock_card {
+			optional
+			no-persist
+		}
+		dp 57 boolean lock_state {
+			optional
+		}
+		dp 9 string jammed {
+			optional
+			no-persist
+			map { raw "tongue_bad" value true }
+			map { raw "tongue_not_out" value true }
+			map { value false }
+		}
+		dp 22 boolean remote_result {
+			optional
+		}
+		dp 41 integer unlock_app {
+			optional
+			no-persist
+		}
+		dp 48 base64 set_unlock_code {
+			optional
+			sensitive
+		}
+		dp 49 base64 code_unlock {
+			optional
+			sensitive
+		}
+		dp 54 string unlock_method_create {
+			optional
+			sensitive
+		}
+		dp 55 string unlock_method_delete {
+			optional
+			sensitive
+		}
+		dp 62 integer unlock_voice {
+			optional
+			no-persist
+		}
+		dp 68 string unlock_offline_pwd {
+			optional
+			no-persist
+		}
+	}
+	entity binary_sensor {
+		class door
+		dp 47 string sensor {
+			optional
+			map { raw "open" value true }
+			map { raw "closed" value false }
+			map { value null }
+		}
+	}
+	entity sensor {
+		class battery
+		dp 10 integer sensor {
+			unit "%"
+			optional
+		}
+	}
+	entity sensor {
+		name Alert
+		class enum
+		category diagnostic
+		icon "mdi:alert"
+		dp 9 string sensor {
+			optional
+			no-persist
+			map { raw null value "ok" }
+			map { raw "wrong_finger" value "wrong_finger" }
+			map { raw "wrong_password" value "wrong_password" }
+			map { raw "wrong_card" value "wrong_card" }
+			map { raw "wrong_face" value "wrong_face" }
+			map { raw "tongue_bad" value "tongue_bad" }
+			map { raw "too_hot" value "too_hot" }
+			map { raw "tongue_not_out" value "tongue_not_out" }
+			map { raw "pry" value "pry" }
+			map { raw "key_in" value "key_in" }
+			map { raw "power_off" value "power_off" }
+			map { raw "shock" value "shock" }
+			map { raw "unclosed_time" value "unclosed_time" }
+			map { raw "low_battery" value "low_battery" }
+			map { raw "defense" value "defense" }
+		}
+	}
+	entity event {
+		class doorbell
+		dp 14 boolean event {
+			optional
+			map { raw true value "ring" }
+			map { raw false value null }
+		}
+	}
+	entity binary_sensor {
+		name Duress
+		class safety
+		category diagnostic
+		dp 35 boolean sensor {
+			optional
+		}
+	}
+}

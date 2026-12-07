@@ -1,0 +1,97 @@
+# beltax_aircondition: seatuya-device(5)
+model beltax_aircondition {
+	name "Air conditioner"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c1987de540f1b212a512500c49ba81019b8e4151ee8a1c783d8384479872a2b2"
+	legacy monzana_klimaanlage_air_conditioner
+	product q1z0isgflmccqzpz {
+		manufacturer Beltax
+		model "Air Condition-A011_D2"
+	}
+	product "3ofbq4q9ewc8yc4e" {
+		manufacturer Medion
+		model "Life P901"
+	}
+	product rcbmbxfhfjka1kap {
+		manufacturer Monzana
+		model Klimaanlage
+	}
+	entity climate {
+		dp 1 boolean hvac_mode {
+			map { raw false value "off" }
+			map { raw true constraint mode
+				condition { raw "Cool" value "cool" }
+				condition { raw "Heat" value "heat" available heat_supported }
+				condition { raw "Fan" value "fan_only" }
+				condition { raw "Dyr" value "dry" }
+			}
+		}
+		dp 2 integer temperature {
+			range 16 32
+			map { constraint temperature_unit
+				condition { raw "f" redirect temperature_f range 61 90 }
+			}
+		}
+		dp 3 integer current_temperature {
+			map { constraint temperature_unit
+				condition { raw "f" redirect current_temperature_f }
+			}
+		}
+		dp 4 string mode {
+			hidden
+		}
+		dp 5 string fan_mode {
+			map { raw "Low" value "low" }
+			map { raw "High" value "high" }
+		}
+		dp 19 string temperature_unit {
+			optional
+			map { raw "f" value "F" }
+			map { value "C" }
+		}
+		dp 23 integer temperature_f {
+			optional
+			hidden
+			range 61 90
+		}
+		dp 24 integer current_temperature_f {
+			optional
+			hidden
+		}
+		dp 103 string heat_supported {
+			optional
+			hidden
+			map { raw "C_H" value true }
+			map { value false }
+		}
+		dp 101 boolean preset_mode {
+			map { raw true value "sleep" }
+			map { raw false value "comfort" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code
+		dp 102 integer client_id {
+			optional
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		hidden unavailable
+		dp 14 boolean lock {
+			optional
+		}
+		dp 14 boolean available {
+			optional
+			map { raw null value false }
+			map { value true }
+		}
+	}
+}

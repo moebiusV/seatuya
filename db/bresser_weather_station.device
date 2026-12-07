@@ -1,0 +1,329 @@
+# bresser_weather_station: seatuya-device(5)
+model bresser_weather_station {
+	name "Weather station"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:68ae9ec561e26d2241f14b79ac90e1334a7f58e3e3b87cef05ad0aa445241547"
+	product "8qk6p78udvbjwlof" {
+		manufacturer Bresser
+		model "ClimateConnect C6085A"
+	}
+	entity sensor {
+		name "Indoor temperature"
+		class temperature
+		dp 1 integer sensor {
+			unit C
+			class measurement
+			map { scale 10 }
+		}
+		dp 68 string com_index
+	}
+	entity sensor {
+		name "Indoor humidity"
+		class humidity
+		dp 2 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		name "Base station battery"
+		class battery
+		category diagnostic
+		dp 3 string sensor {
+			map { raw "low" value true }
+			map { raw "high" value false }
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 9 string option {
+			map { raw "c" value "celsius" }
+			map { raw "f" value "fahrenheit" }
+		}
+	}
+	entity select {
+		name "Wind speed unit"
+		category config
+		icon "mdi:weather-windy"
+		dp 10 string option {
+			map { raw "m_s" value "m/s" }
+			map { raw "km_h" value "km/h" }
+			map { raw "knots" value "knots" }
+			map { raw "mph" value "mph" }
+		}
+		dp 58 string wind_direct
+	}
+	entity select {
+		name "Pressure unit"
+		category config
+		icon "mdi:gauge"
+		dp 11 string option {
+			map { raw "hpa" value "hPa" }
+			map { raw "inhg" value "inHg" }
+			map { raw "mmhg" value "mmHg" }
+		}
+	}
+	entity select {
+		name "Rain unit"
+		category config
+		icon "mdi:weather-rainy"
+		dp 12 string option {
+			map { raw "mm" value "mm" }
+			map { raw "inch" value "inch" }
+		}
+	}
+	entity select {
+		name "Light intensity unit"
+		category config
+		icon "mdi:brightness-5"
+		dp 13 string option {
+			map { raw "lux" value "lux" }
+			map { raw "fc" value "fc" }
+			map { raw "wm2" value "W/m2" }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 string sensor {
+			optional
+			map { raw "" value false }
+			map { raw null value false }
+			map { value true }
+		}
+		dp 22 string description {
+			optional
+		}
+	}
+	entity binary_sensor {
+		class battery
+		category diagnostic
+		dp 30 string sensor {
+			optional
+			map { raw "low" value true }
+			map { raw "high" value false }
+		}
+	}
+	entity binary_sensor {
+		name "Battery ch1"
+		class battery
+		category diagnostic
+		dp 31 string sensor {
+			optional
+			map { raw "low" value true }
+			map { raw "high" value false }
+		}
+	}
+	entity binary_sensor {
+		name "Battery ch2"
+		class battery
+		category diagnostic
+		dp 32 string sensor {
+			optional
+			map { raw "low" value true }
+			map { raw "high" value false }
+		}
+	}
+	entity binary_sensor {
+		name "Battery ch3"
+		class battery
+		category diagnostic
+		dp 33 string sensor {
+			optional
+			map { raw "low" value true }
+			map { raw "high" value false }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 38 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class humidity
+		dp 39 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Temperature ch1"
+		class temperature
+		dp 40 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Humidity ch1"
+		class humidity
+		dp 41 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Temperature ch2"
+		class temperature
+		dp 42 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Humidity ch2"
+		class humidity
+		dp 43 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Temperature ch3"
+		class temperature
+		dp 44 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Humidity ch3"
+		class humidity
+		dp 45 integer sensor {
+			unit "%"
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		class pressure
+		dp 54 integer sensor {
+			unit hPa
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Pressure drop"
+		class pressure
+		dp 55 integer sensor {
+			unit hPa
+			class measurement
+		}
+	}
+	entity sensor {
+		class wind_speed
+		dp 56 integer sensor {
+			unit "m/s"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Wind gust"
+		class wind_speed
+		dp 57 integer sensor {
+			unit "m/s"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class precipitation
+		dp 60 integer sensor {
+			unit mm
+			class measurement
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		class precipitation_intensity
+		dp 61 integer sensor {
+			unit "mm/h"
+			class measurement
+			optional
+			map { scale 1000 }
+		}
+	}
+	entity sensor {
+		name "UV index"
+		icon "mdi:weather-sunny"
+		dp 62 integer sensor {
+			unit "UV Index"
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class illuminance
+		dp 63 integer sensor {
+			unit lx
+			class measurement
+			optional
+		}
+	}
+	entity sensor {
+		name "Dew point"
+		class temperature
+		dp 64 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Feels like temperature"
+		class temperature
+		dp 65 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Heat index"
+		class temperature
+		dp 66 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Wind chill index"
+		class temperature
+		dp 67 integer sensor {
+			unit C
+			class measurement
+			optional
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		class wind_direction
+		dp 101 integer sensor {
+			unit "°"
+			class measurement_angle
+		}
+	}
+}

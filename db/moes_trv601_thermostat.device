@@ -1,0 +1,221 @@
+# moes_trv601_thermostat: seatuya-device(5)
+model moes_trv601_thermostat {
+	name "Radiator thermostat"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5711ae35b6be994916ebaa4a8e42c458d134ba2978206235fcd9b159842650a6"
+	product rtrmfadk {
+		manufacturer Moes
+		model "TRV605/TRV606"
+	}
+	entity climate {
+		translation thermostat
+		dp 1 string hvac_mode {
+			map { raw "auto" value "auto" }
+			map { raw "manual" value "heat" }
+			map { raw "off" value "off" }
+			map { raw "on" value "heat" hidden }
+		}
+		dp 2 integer temperature {
+			unit C
+			range 50 350
+			map { scale 10 step 5 }
+		}
+		dp 3 integer current_temperature {
+			map { scale 10 }
+		}
+		dp 6 string hvac_action {
+			map { raw "opened" value "heating" }
+			map { value "idle" }
+		}
+		dp 15 integer min_temperature {
+			map { scale 10 }
+		}
+		dp 16 integer max_temperature {
+			map { scale 10 }
+		}
+		dp 109 string model
+		dp 112 integer software_version
+		dp 114 string preset_mode {
+			map { raw "comfort_mode" value "comfort" }
+			map { raw "Eco_mode" value "eco" }
+		}
+	}
+	entity binary_sensor {
+		class window
+		dp 7 string sensor {
+			map { raw "opened" value true }
+			map { value false }
+		}
+	}
+	entity switch {
+		name "Window detection"
+		category config
+		icon "mdi:window-open-variant"
+		dp 8 boolean switch
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 12 boolean lock
+	}
+	entity sensor {
+		class battery
+		category diagnostic
+		dp 13 integer sensor {
+			unit "%"
+			class measurement
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 14 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+		dp 14 bitfield fault_code
+	}
+	entity number {
+		class temperature
+		category config
+		translation minimum_temperature
+		dp 15 integer value {
+			unit C
+			range 50 150
+			map { scale 10 }
+		}
+	}
+	entity number {
+		class temperature
+		category config
+		translation maximum_temperature
+		dp 16 integer value {
+			unit C
+			range 200 350
+			map { scale 10 }
+		}
+	}
+	entity text {
+		name "Schedule 1"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 17 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 2"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 18 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 3"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 19 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 4"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 20 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 5"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 21 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 6"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 22 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Schedule 7"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 23 base64 value {
+			optional
+		}
+	}
+	entity number {
+		class temperature_delta
+		category config
+		translation temperature_calibration
+		dp 101 integer value {
+			unit C
+			range -100 100
+			map { scale 10 }
+		}
+	}
+	entity valve {
+		name "Valve opening"
+		class water
+		category config
+		dp 108 integer valve {
+			map { scale 10 step 10 }
+		}
+	}
+	entity select {
+		name "Motor strength"
+		category config
+		icon "mdi:engine"
+		dp 110 string option {
+			map { raw "strong" value "strong" }
+			map { raw "middle" value "medium" }
+			map { raw "weak" value "weak" }
+		}
+		dp 116 string data
+	}
+	entity light {
+		category config
+		translation display
+		dp 111 string brightness {
+			map { raw "high" value 255 }
+			map { raw "mid" value 170 }
+			map { raw "low" value 85 }
+		}
+	}
+	entity select {
+		name "Screen orientation"
+		category config
+		icon "mdi:rotate-left-variant"
+		dp 113 string option {
+			map { raw "up" value "up" }
+			map { raw "right" value "right" }
+			map { raw "down" value "down" }
+			map { raw "left" value "left" }
+		}
+	}
+	entity number {
+		name "Eco hysteresis"
+		class temperature_delta
+		category config
+		icon "mdi:thermometer-minus"
+		dp 115 integer value {
+			unit C
+			range 5 50
+			map { scale 10 }
+		}
+	}
+}

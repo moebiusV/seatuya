@@ -1,0 +1,87 @@
+# rgbled_garland: seatuya-device(5)
+model rgbled_garland {
+	name "Fairy lights"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:7d4b913181783928d03e1139b010981172d15f65bd6b15ebe8e5742d514a5ff4"
+	product dpfvez4c2ui18yef
+	product kkeofybrzdqrg53p {
+		manufacturer Lampoteka
+	}
+	product myyutxuyqg6jz0mp {
+		manufacturer Moes
+		model "Smart Eaves"
+	}
+	product key5s38j99wu7r5f {
+		model ZL-1W3H-AW
+	}
+	entity light {
+		icon "mdi:led-strip"
+		dp 20 boolean switch
+		dp 21 string effect {
+			map { raw "white" value "none" hidden }
+			map { raw "colour" value "none" }
+			map { raw "scene" value "Scene" }
+			map { raw "music" value "Music" }
+		}
+		dp 24 hex rgbhsv {
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+	}
+	entity time {
+		category config
+		translation timer
+		dp 26 integer second {
+			range 0 86400
+		}
+	}
+	entity text {
+		category config
+		translation scene
+		hidden
+		dp 51 string value {
+			optional
+		}
+	}
+	entity number {
+		name "LED count"
+		category config
+		icon "mdi:led-strip-variant"
+		dp 53 integer value {
+			range 1 1000
+		}
+		dp 47 integer from_device
+	}
+	entity select {
+		name "Color order"
+		category config
+		icon "mdi:order-bool-ascending"
+		dp 101 string option {
+			map { raw "RGB" value "RGB" }
+			map { raw "RBG" value "RBG" }
+			map { raw "GRB" value "GRB" }
+			map { raw "GBR" value "GBR" }
+			map { raw "BRG" value "BRG" }
+			map { raw "BGR" value "BGR" }
+		}
+	}
+	entity text {
+		name Music
+		category config
+		hidden
+		icon "mdi:music"
+		dp 52 base64 value {
+			optional
+		}
+	}
+	entity text {
+		name "Painting control"
+		category config
+		hidden
+		icon "mdi:palette"
+		dp 61 base64 value {
+			optional
+		}
+	}
+}

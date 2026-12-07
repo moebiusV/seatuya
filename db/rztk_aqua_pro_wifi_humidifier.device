@@ -1,0 +1,110 @@
+# rztk_aqua_pro_wifi_humidifier: seatuya-device(5)
+model rztk_aqua_pro_wifi_humidifier {
+	name Humidifier
+	origin tuya-local "2026.11.2"
+	checksum "sha256:cacbeda1a0d7cb2e5c979b6ccc3b7cb8f88da5ef170eb4edd437b1bc80dbb74d"
+	product g7qj4zfr2rq5meak {
+		manufacturer RZTK
+		model "Aqua Pro Wifi"
+	}
+	entity humidifier {
+		class humidifier
+		translation-only extended
+		dp 1 boolean switch
+		dp 14 integer current_humidity
+		dp 101 string humidity {
+			map { raw "cancel" value null hidden }
+			map { raw "40" value 40 }
+			map { raw "45" value 45 }
+			map { raw "50" value 50 }
+			map { raw "55" value 55 }
+			map { raw "60" value 60 }
+			map { raw "65" value 65 }
+			map { raw "70" value 70 }
+			map { raw "75" value 75 }
+			map { raw "80" value 80 }
+		}
+		dp 101 string mode {
+			map { raw "cancel" value "continuous" }
+			map { raw "60" value "normal" }
+			map { value "normal" hidden }
+		}
+	}
+	entity switch {
+		category config
+		translation uv_sterilization
+		dp 21 boolean switch
+	}
+	entity fan {
+		name "Spray level"
+		icon "mdi:sprinkler-variant"
+		dp 1 boolean switch
+		dp 23 string speed {
+			map { raw "level_0" value 0 }
+			map { raw "level_1" value 33 }
+			map { raw "level_2" value 67 }
+			map { raw "level_3" value 100 }
+		}
+	}
+	entity light {
+		category config
+		translation backlight
+		dp 5 boolean switch
+	}
+	entity light {
+		category config
+		translation display
+		dp 16 boolean switch {
+			map { raw true value false }
+			map { raw false value true }
+		}
+	}
+	entity sensor {
+		class temperature
+		dp 10 integer sensor {
+			unit C
+			class measurement
+		}
+	}
+	entity select {
+		category config
+		translation timer
+		dp 19 string option {
+			map { raw "cancel" value "cancel" }
+			map { raw "1h" value "1h" }
+			map { raw "2h" value "2h" }
+			map { raw "3h" value "3h" }
+			map { raw "4h" value "4h" }
+			map { raw "5h" value "5h" }
+			map { raw "6h" value "6h" }
+			map { raw "7h" value "7h" }
+			map { raw "8h" value "8h" }
+		}
+		dp 20 integer remaining {
+			optional
+		}
+	}
+	entity binary_sensor {
+		category diagnostic
+		translation tank_empty
+		dp 22 bitfield sensor {
+			optional
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		class problem
+		category diagnostic
+		dp 22 bitfield sensor {
+			optional
+			map { raw 0 value false }
+			map { raw null value false }
+			map { raw 1 value false }
+			map { value true }
+		}
+		dp 22 bitfield fault_code {
+			optional
+		}
+	}
+}

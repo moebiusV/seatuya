@@ -1,0 +1,799 @@
+# inkbird_int12bw_thermometer: seatuya-device(5)
+model inkbird_int12bw_thermometer {
+	name "BBQ thermometer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:c043abe176388d8fa0b8f34bb82b31d756aca6277d480c8518427b320c6cebdd"
+	entity sensor {
+		class battery
+		dp 103 base64 sensor {
+			unit "%"
+			mask "000000FF"
+			little-endian
+		}
+	}
+	entity select {
+		category config
+		translation temperature_unit
+		dp 101 string option {
+			map { raw "C" value "celsius" }
+			map { raw "F" value "fahrenheit" }
+		}
+	}
+	entity number {
+		name "Screem brightness"
+		category config
+		dp 104 integer value {
+			unit "%"
+			range 1 100
+		}
+	}
+	entity select {
+		name "Alarm volume"
+		category config
+		dp 106 string option {
+			map { raw "EQJM" value "mute" }
+			map { raw "WgGJ" value "low" }
+			map { raw "WgKA" value "medium" }
+			map { raw "WgOH" value "high" }
+		}
+	}
+	entity select {
+		name "Automatic sleep"
+		category config
+		translation timer
+		dp 137 string option {
+			map { raw "ASwBPg==" value "5m" }
+			map { raw "AVgCwQ==" value "10m" }
+			map { raw "AYQDgA==" value "15m" }
+			map { raw "AbAEOA==" value "20m" }
+			map { raw "AQgH1g==" value "30m" }
+			map { raw "ARAOFg==" value "1h" }
+		}
+	}
+	entity sensor {
+		name "Probe 1A temperature"
+		class temperature
+		hidden unavailable
+		dp 109 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "00000000000000FFFF0000"
+			little-endian
+			map { scale 10 }
+		}
+		dp 131 bitfield available {
+			map { raw 2 value false }
+			map { value true }
+		}
+	}
+	entity sensor {
+		name "Probe 1F temperature"
+		class temperature
+		hidden unavailable
+		dp 109 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "000000000000000000FFFF"
+			little-endian
+			map { scale 10 }
+		}
+		dp 131 bitfield available {
+			map { raw 2 value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Probe 1F preset"
+		category config
+		dp 122 string option {
+			map { raw "EOgDAAAAApU=" value "38°C / 100 °F" }
+			map { raw "EEwEAAAAAs8=" value "43°C / 110 °F" }
+			map { raw "ELAEAAABAg4=" value "49°C / 120 °F" }
+			map { raw "EBQFAAADAjU=" value "54°C / 130 °F" }
+			map { raw "EHgFAAAFAu0=" value "60°C / 140 °F" }
+			map { raw "ENwFAAAHArQ=" value "66°C / 150 °F" }
+			map { raw "EEAGAAAKAmI=" value "71°C / 160 °F" }
+			map { raw "EKQGAAAKAmc=" value "77°C / 170 °F" }
+			map { raw "EAgHAAAKAjk=" value "82°C / 180 °F" }
+			map { raw "EGwHAAAKAtA=" value "88°C / 190 °F" }
+			map { raw "ENAHAAAKAnI=" value "93°C / 200 °F" }
+		}
+	}
+	entity button {
+		name "Probe 1 alarm"
+		category config
+		dp 126 base64 button {
+			map { raw "Ap1cMmmeXDJpEw" value true }
+		}
+	}
+	entity button {
+		name "Probe 1 alarm dismiss"
+		category config
+		dp 136 base64 button {
+			map { raw "MVVua25vd24" value true }
+		}
+	}
+	entity sensor {
+		name "Probe 2F temperature"
+		class temperature
+		hidden unavailable
+		dp 109 base64 sensor {
+			unit C
+			class measurement
+			optional
+			mask "00000000FFFF0000000000"
+			little-endian
+			map { scale 10 }
+		}
+		dp 131 bitfield available {
+			map { raw 131072 value false }
+			map { value true }
+		}
+	}
+	entity select {
+		name "Probe 2F preset"
+		category config
+		dp 123 string option {
+			map { raw "EOgDAAAAApU=" value "38°C / 100 °F" }
+			map { raw "EEwEAAAAAs8=" value "43°C / 110 °F" }
+			map { raw "ELAEAAABAg4=" value "49°C / 120 °F" }
+			map { raw "EBQFAAADAjU=" value "54°C / 130 °F" }
+			map { raw "EHgFAAAFAu0=" value "60°C / 140 °F" }
+			map { raw "ENwFAAAHArQ=" value "66°C / 150 °F" }
+			map { raw "EEAGAAAKAmI=" value "71°C / 160 °F" }
+			map { raw "EKQGAAAKAmc=" value "77°C / 170 °F" }
+			map { raw "EAgHAAAKAjk=" value "82°C / 180 °F" }
+			map { raw "EGwHAAAKAtA=" value "88°C / 190 °F" }
+			map { raw "ENAHAAAKAnI=" value "93°C / 200 °F" }
+		}
+		dp 131 bitfield available
+	}
+	entity button {
+		name "Probe 2 alarm"
+		category config
+		dp 127 base64 button {
+			map { raw "Ap1cMmmeXDJpEw" value true }
+		}
+	}
+	entity button {
+		name "Probe 2 alarm dismiss"
+		category config
+		dp 136 base64 button {
+			map { raw "MlVua25vd24" value true }
+		}
+	}
+	entity select {
+		name "Probe pre-alerts (1 / 2)"
+		category config
+		dp 116 string option {
+			map { raw "AwAAAACm" value "Probe1 0 °C / 2 0 °C" }
+			map { raw "AwkAAAAA" value "Probe1 5 °C / Probe2 0 °C" }
+			map { raw "AxIAAADt" value "Probe1 10 °C / Probe2 0 °C" }
+			map { raw "AyQAAAAw" value "Probe1 20 °C / Probe2 0 °C" }
+			map { raw "AzYAAAB7" value "Probe1 30 °C / Probe2 0 °C" }
+			map { raw "AwkJAAA6" value "Probe1 0 °C / Probe2 5 °C" }
+			map { raw "AxIJAADX" value "Probe1 0 °C / Probe2 10 °C" }
+			map { raw "AyQJAAAK" value "Probe1 0 °C / Probe2 20 °C" }
+			map { raw "AzYJAABB" value "Probe1 0 °C / Probe2 30 °C" }
+			map { raw "AwkJAAA6" value "Probe1 5 °C / Probe2 5 °C" }
+			map { raw "AwkJAADX" value "Probe1 5 °C / Probe2 10 °C" }
+			map { raw "AwkJAAAK" value "Probe1 5 °C / Probe2 20 °C" }
+			map { raw "AwkJAABB" value "Probe1 5 °C / Probe2 30 °C" }
+			map { raw "AxIJAAA6" value "Probe1 10 °C / Probe2 5 °C" }
+			map { raw "AxIJAADX" value "Probe1 10 °C / Probe2 10 °C" }
+			map { raw "AxIJAAAK" value "Probe1 10 °C / Probe2 20 °C" }
+			map { raw "AxIJAABB" value "Probe1 10 °C / Probe2 30 °C" }
+			map { raw "AyQJAAA6" value "Probe1 20 °C / Probe2 5 °C" }
+			map { raw "AyQJAADX" value "Probe1 20 °C / Probe2 10 °C" }
+			map { raw "AyQJAAAK" value "Probe1 20 °C / Probe2 20 °C" }
+			map { raw "AyQJAABB" value "Probe1 20 °C / Probe2 30 °C" }
+			map { raw "AzYJAAA6" value "Probe1 30 °C / Probe2 5 °C" }
+			map { raw "AzYJAADX" value "Probe1 30 °C / Probe2 10 °C" }
+			map { raw "AzYJAAAK" value "Probe1 30 °C / Probe2 20 °C" }
+			map { raw "AzYJAABB" value "Probe1 30 °C / Probe2 30 °C" }
+		}
+	}
+	entity sensor {
+		name "Probe temps"
+		category diagnostic
+		hidden
+		dp 109 base64 sensor {
+			optional
+		}
+	}
+	entity sensor {
+		name "Temperature compensation"
+		category diagnostic
+		hidden
+		dp 110 base64 sensor
+	}
+	entity sensor {
+		name "Dismiss low battery alert"
+		category diagnostic
+		hidden
+		dp 111 base64 sensor
+	}
+	entity sensor {
+		name "Device internal temperature"
+		class temperature
+		category diagnostic
+		hidden
+		dp 114 integer sensor {
+			unit F
+			class measurement
+			map { scale 10 }
+		}
+	}
+	entity sensor {
+		name "Pre alert value"
+		category diagnostic
+		hidden
+		dp 116 base64 sensor
+	}
+	entity sensor {
+		name "Preset alert state"
+		category diagnostic
+		hidden
+		dp 107 base64 sensor
+	}
+	entity sensor {
+		name "Probe 1 timer"
+		category diagnostic
+		hidden
+		dp 126 base64 sensor
+	}
+	entity sensor {
+		name "Probe 2 timer"
+		category diagnostic
+		hidden
+		dp 127 base64 sensor
+	}
+	entity sensor {
+		name "Timer running state"
+		category diagnostic
+		hidden
+		dp 130 base64 sensor
+	}
+	entity binary_sensor {
+		name "Probe 1 connection"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1 in box"
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1 charge"
+		class power
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1F low temp alert"
+		class cold
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1F high temp alert"
+		class heat
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 16 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1F low temp alert pending"
+		class problem
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 32 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1F high temp alert pending"
+		class problem
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 64 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1F temp exceed max"
+		class heat
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 128 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1F temp exceed min"
+		class cold
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 256 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1F pre alert state"
+		class safety
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 512 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1A temp exceed max"
+		class heat
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 1024 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1A temp exceed min"
+		class cold
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 2048 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1 paired"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 4096 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1 request paired"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 8192 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1 low battery alert"
+		class problem
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 16384 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name Bit15
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 32768 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 connected"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 65536 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 in box"
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 131072 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 charge"
+		class power
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 262144 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 low temp alert"
+		class cold
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 524288 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 high temp alert"
+		class heat
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 1048576 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 low temp alert pending"
+		class problem
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 2097152 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 high temp alert pending"
+		class problem
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 4194304 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2F temp exceed max"
+		class heat
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 8388608 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2F temp exceed min"
+		class cold
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 16777216 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2F prealert state"
+		class safety
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 33554432 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2A temp exceed max"
+		class heat
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 67108864 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2A temp exceed min"
+		class cold
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 134217728 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 paired"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 268435456 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 request paired"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 131 bitfield sensor {
+			map { raw 536870912 value true }
+			map { default }
+		}
+	}
+	entity sensor {
+		name "Alert status"
+		category diagnostic
+		hidden
+		dp 132 base64 sensor
+	}
+	entity binary_sensor {
+		name "Probe 2 low battery alert"
+		class problem
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 1 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Bit 31"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 2 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name USB
+		class power
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 4 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Base power"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 8 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Bit 34"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 16 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Bit 35"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 32 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Bit 36"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 64 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Bit 37"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 128 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "BLE connection"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 256 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "BLE request pairing"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 512 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "BLE authorize"
+		class connectivity
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 1024 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "WiFi reset"
+		class problem
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 2048 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Timestamp service"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 4096 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1 timer alert"
+		class safety
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 8192 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 timer alert"
+		class safety
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 16384 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 3 timer alert"
+		class safety
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 32768 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 4 timer alert"
+		class safety
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 65536 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 1 timer state"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 131072 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 2 timer state"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 262144 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 3 timer state"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 524288 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Probe 4 timer state"
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 1048576 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Device body high temp alert"
+		class heat
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 2097152 value true }
+			map { value false }
+		}
+	}
+	entity binary_sensor {
+		name "Device body low temp alert"
+		class cold
+		category diagnostic
+		hidden
+		dp 133 bitfield sensor {
+			map { raw 4194304 value true }
+			map { value false }
+		}
+	}
+	entity sensor {
+		name "Device name"
+		category diagnostic
+		hidden
+		dp 134 base64 sensor
+	}
+	entity sensor {
+		name "Device other info"
+		category diagnostic
+		hidden
+		dp 135 base64 sensor
+	}
+	entity sensor {
+		name "Dismiss pause alerts"
+		category diagnostic
+		hidden
+		dp 136 base64 sensor
+	}
+}

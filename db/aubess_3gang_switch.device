@@ -1,0 +1,103 @@
+# aubess_3gang_switch: seatuya-device(5)
+model aubess_3gang_switch {
+	name "Triple switch with timer"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:07ae62d475ce54675fe9d38dff6ddb9722429b3b3f8921e1cab1dd9b6cccdce5"
+	product "3njf1fgcsbuvkbhw" {
+		manufacturer Aubess
+		model MINI-W1
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "1"
+		dp 1 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "2"
+		dp 2 boolean switch
+	}
+	entity switch {
+		translation switch_x
+		placeholder x "3"
+		dp 3 boolean switch
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "1"
+		dp 9 integer value {
+			range 0 86400
+			map { scale 60 step 60 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "2"
+		dp 10 integer value {
+			range 0 86400
+			map { scale 60 step 60 }
+		}
+	}
+	entity number {
+		class duration
+		category config
+		translation timer_x
+		placeholder x "3"
+		dp 11 integer value {
+			range 0 86400
+			map { scale 60 step 60 }
+		}
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "memory" value "memory" }
+			map { raw "on" value "on" }
+			map { raw "off" value "off" }
+		}
+	}
+	entity text {
+		name "Random schedule"
+		category config
+		hidden
+		icon "mdi:calendar-clock"
+		dp 42 string value
+	}
+	entity text {
+		category config
+		translation schedule
+		hidden
+		dp 43 string value
+	}
+	entity text {
+		name Inching
+		category config
+		hidden
+		icon "mdi:toggle-switch"
+		dp 44 string value
+	}
+	entity select {
+		name "Switch type"
+		category config
+		icon "mdi:toggle-switch"
+		dp 47 string option {
+			map { raw "flip" value "Flip" }
+			map { raw "sync" value "Synchronized" }
+			map { raw "button" value "Button" }
+		}
+	}
+	entity text {
+		name Interlocking
+		category config
+		hidden
+		icon "mdi:link-lock"
+		dp 48 string value {
+			optional
+		}
+	}
+}

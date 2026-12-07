@@ -1,0 +1,51 @@
+# echief_sgh01_planter: seatuya-device(5)
+model echief_sgh01_planter {
+	name "Hydroponic grower"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:2eddf47eb92034f6e1c3d5cb85f42e82117bd4ca4f5c658d764f38b7be85c1d5"
+	product key8cpvp7wxgptce {
+		manufacturer "Dongguan E Chief"
+		model SGH01
+	}
+	entity switch {
+		icon "mdi:sprout"
+		dp 101 boolean switch
+	}
+	entity switch {
+		name Pump
+		icon "mdi:water-pump"
+		dp 102 boolean switch
+	}
+	entity light {
+		category config
+		icon "mdi:ceiling-light-multiple-outline"
+		dp 104 boolean switch
+	}
+	entity number {
+		name "Nutrient timer"
+		class duration
+		category config
+		translation timer
+		dp 106 integer value {
+			unit d
+			range 0 30
+		}
+	}
+	entity sensor {
+		name "Nutrient time remaining"
+		class duration
+		translation time_remaining
+		dp 107 integer sensor {
+			unit d
+		}
+	}
+	entity select {
+		name "LED mode"
+		category config
+		dp 105 string option {
+			map { raw "GROW" value "Seeding" }
+			map { raw "VEG" value "Vegetable" }
+			map { raw "BLOOM" value "Bloom" }
+		}
+	}
+}

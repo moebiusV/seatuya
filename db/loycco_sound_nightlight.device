@@ -1,0 +1,135 @@
+# loycco_sound_nightlight: seatuya-device(5)
+model loycco_sound_nightlight {
+	name "Sound machine nightlight"
+	origin tuya-local "2026.11.2"
+	checksum "sha256:e84589e4f357cd0d542d27455fc9c6cc7586e2a8e6a499b4041b67dfca4b98bc"
+	legacy momcozy_white_noise_machine
+	product woqiobw0jfafgmar {
+		manufacturer Momland
+		model "Nightlight with white noise"
+	}
+	entity light {
+		translation nightlight
+		dp 3 boolean switch
+		dp 4 string color_mode {
+			map { raw "change" value "Rainbow" }
+			map { raw "breath" value "Breath" }
+			map { raw "light_off" value "hs" }
+			map { raw "light_on" value "white" }
+		}
+		dp 6 integer brightness {
+			optional
+			range 10 1000
+		}
+		dp 5 hex rgbhsv {
+			optional
+			field h 2 range 0 360
+			field s 2 range 0 1000
+			field v 2 range 0 1000
+		}
+		dp 1 boolean power {
+			optional
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 4 string option {
+			map { raw "breath" value "breathe" }
+			map { raw "light_on" value "on" }
+			map { raw "light_off" value "off" }
+			map { raw "change" value "random" }
+		}
+	}
+	entity siren {
+		name Sound
+		icon "mdi:music"
+		dp 8 boolean switch
+		dp 9 integer volume_level {
+			range 10 100
+			map { scale 100 }
+		}
+		dp 10 string tone {
+			map { raw "1" value "White noise" }
+			map { raw "2" value "Pink noise" }
+			map { raw "3" value "Brown noise" }
+			map { raw "4" value "Wall fan" }
+			map { raw "5" value "Fan" }
+			map { raw "6" value "Floor fan" }
+			map { raw "7" value "Wind" }
+			map { raw "8" value "Rain on roof" }
+			map { raw "9" value "Rain" }
+			map { raw "10" value "Thunderstorm" }
+			map { raw "11" value "Light rain" }
+			map { raw "12" value "Ocean wave" }
+			map { raw "13" value "Water stream" }
+			map { raw "14" value "Birds" }
+			map { raw "15" value "Crickets" }
+			map { raw "16" value "Frog" }
+			map { raw "17" value "Fireplace" }
+			map { raw "18" value "Campfire" }
+			map { raw "19" value "Womb" }
+			map { raw "20" value "Shushing" }
+			map { raw "21" value "Cafe" }
+			map { raw "22" value "Maracas" }
+			map { raw "23" value "Clock" }
+			map { raw "24" value "Buddha" }
+			map { raw "25" value "Wind chimes" }
+			map { raw "26" value "Steamship" }
+			map { raw "27" value "Aircraft" }
+			map { raw "28" value "Train" }
+			map { raw "29" value "Lullaby" }
+			map { raw "30" value "Music box" }
+			map { raw "31" value "Twinkle little star" }
+			map { raw "32" value "Good morning" }
+			map { raw "33" value "Fantasy" }
+			map { raw "34" value "Joyful" }
+		}
+		dp 20 integer duration {
+			unit min
+			range 0 90
+		}
+		dp 11 string sound_group {
+			optional
+			map { raw "ringtone_1" value "Nature 1" }
+			map { raw "ringtone_2" value "Nature 2" }
+			map { raw "ringtone_3" value "Object" }
+			map { raw "ringtone_4" value "Sleep" }
+		}
+	}
+	entity select {
+		category config
+		translation scene
+		dp 12 string option {
+			optional
+			map { raw "wake_up" value "morning" }
+			map { raw "help_sleep" value "Help sleep" }
+			map { raw "breath" value "Breathing" }
+			map { raw "colourful" value "party" }
+			map { raw "play" value "leisure" }
+			map { raw "reading" value "reading" }
+			map { raw "night" value "night" }
+			map { raw null value "none" hidden }
+		}
+	}
+	entity select {
+		name "Custom scene"
+		category config
+		icon "mdi:palette"
+		dp 13 string option {
+			optional
+			map { raw "mode_1" value "Scene 1" }
+			map { raw "mode_2" value "Scene 2" }
+			map { raw "mode_3" value "Scene 3" }
+			map { raw "mode_4" value "Scene 4" }
+			map { raw "mode_5" value "Scene 5" }
+			map { raw "mode_6" value "Scene 6" }
+			map { raw "mode_7" value "Scene 7" }
+			map { raw "mode_8" value "Scene 8" }
+			map { raw null value "None" hidden }
+		}
+		dp 14 string setting_data {
+			optional
+		}
+	}
+}

@@ -1,0 +1,46 @@
+# smartplug_with_childlock: seatuya-device(5)
+model smartplug_with_childlock {
+	name Smartplug
+	origin tuya-local "2026.11.2"
+	checksum "sha256:5dc0f56bab8bd540b7e75a9a8c4322bf71dde8d9feb231649218bb60feadb5f7"
+	product r9xep1xwyoubglpn {
+		model "SX1 inline relay"
+	}
+	entity switch {
+		class outlet
+		dp 1 boolean switch
+		dp 44 string inching
+	}
+	entity time {
+		category config
+		translation timer
+		dp 9 integer second {
+			range 0 86400
+		}
+		dp 42 string cyclic_schedule
+		dp 43 string random_schedule
+	}
+	entity select {
+		category config
+		translation initial_state
+		dp 38 string option {
+			map { raw "off" value "off" }
+			map { raw "on" value "on" }
+			map { raw "memory" value "memory" }
+		}
+	}
+	entity select {
+		category config
+		translation light_mode
+		dp 40 string option {
+			map { raw "relay" value "state" }
+			map { raw "pos" value "locator" }
+			map { raw "none" value "off" }
+		}
+	}
+	entity lock {
+		category config
+		translation child_lock
+		dp 41 boolean lock
+	}
+}
