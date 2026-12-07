@@ -24,6 +24,7 @@ gen() {   # gen GRAMMAR OUTPUT FORMAT [DIR, default src]
 	(cd "$top/grammars" && "$HBNF" "$1" --backend=c) > "$tmp"
 	{
 	cat <<HDR
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
 /*
  * $2 -- the parser of $3 (see $3(5)).
  *

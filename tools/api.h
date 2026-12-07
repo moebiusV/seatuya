@@ -52,7 +52,6 @@ struct api_item {
 	char *returns;          /* call, callback: the C type of its result */
 	enum api_result result; /* call */
 	char *free_fn;          /* call whose result is new: what frees it */
-	int null;               /* call: may return NULL */
 	char *since;            /* call: the version it came in */
 	char *summary;          /* call: one line, for the bindings */
 	char *deprecated;       /* call: kept, not for new code; what instead */

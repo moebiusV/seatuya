@@ -148,12 +148,6 @@ ntaken(const struct api_item *it)
 	return n;
 }
 
-static int
-maybe_str(const struct api_item *it)
-{
-	return strcmp(it->returns, "const char *") == 0 && it->null;
-}
-
 /* ---- the stubs ---- */
 
 /* the OCaml value of the C value EXPR of type T, the result of IT */
@@ -168,10 +162,7 @@ result_value(struct out *o, const struct api *a, const struct api_item *it, cons
 			return -1;
 		putv(o, "wrap_", h->name, "(", expr, ")", NULL);
 	} else if (strcmp(t, "const char *") == 0) {
-		if (maybe_str(it))
-			putv(o, expr, " ? caml_alloc_some(caml_copy_string(", expr, ")) : Val_none", NULL);
-		else
-			putv(o, "caml_copy_string(", expr, " ? ", expr, " : \"\")", NULL);
+		putv(o, "caml_copy_string(", expr, " ? ", expr, " : \"\")", NULL);
 	} else if (strcmp(t, "bool") == 0)
 		putv(o, "Val_bool(", expr, ")", NULL);
 	else if (integral(t))
@@ -705,7 +696,7 @@ bind_ocaml(struct out *o, const struct api *a, char *err, size_t errlen)
 			if (it->result == API_RESULT_NEW && (h = handle_of(a, t, "*")))
 				tname(o, h->name);
 			else if (strcmp(t, "const char *") == 0)
-				puts_(o, maybe_str(it) ? "string option" : "string");
+				puts_(o, "string");
 			else if (strcmp(t, "bool") == 0)
 				puts_(o, "bool");
 			else if (integral(t))

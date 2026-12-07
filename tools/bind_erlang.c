@@ -136,7 +136,7 @@ term_of(struct out *o, const struct api *a, const struct api_item *it, const cha
 	if (it->result == API_RESULT_NEW && (h = handle_of(a, t, "*")))
 		putv(o, "res_new(env, rt_", h->name, ", ", expr, ", free_", h->name, ")", NULL);
 	else if (strcmp(t, "const char *") == 0)
-		putv(o, "str_term(env, ", expr, ", ", it->null ? "1" : "0", ")", NULL);
+		putv(o, "str_term(env, ", expr, ")", NULL);
 	else if (strcmp(t, "bool") == 0)
 		putv(o, "enif_make_atom(env, ", expr, " ? \"true\" : \"false\")", NULL);
 	else if (strcmp(t, "intptr_t") == 0)
@@ -335,7 +335,7 @@ nif(struct out *o, const struct api *a, const struct api_item *it, char *err, si
 			if (bind_is(ar, "buffer"))
 				putv(o, "\t\tv[", idx, "] = bin_term(env, c_", ar->name, ", rv);\n", NULL);
 			else if (strcmp(ar->type, "const char **") == 0)
-				putv(o, "\t\tv[", idx, "] = str_term(env, c_", ar->name, ", 0);\n", NULL);
+				putv(o, "\t\tv[", idx, "] = str_term(env, c_", ar->name, ");\n", NULL);
 			else if ((h = handle_of(a, ar->type, "**")))
 				putv(o, "\t\tv[", idx, "] = res_new(env, rt_", h->name, ", c_", ar->name, ", free_", h->name,
 				    ");\n", NULL);
@@ -446,15 +446,13 @@ bind_erlnif(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\treturn 1;\n"
 	    "}\n"
 	    "\n"
-	    "/* a string result: a binary; undefined for NULL when NULLABLE, else <<>> */\n"
+	    "/* a string result: a binary, <<>> for NULL */\n"
 	    "static ERL_NIF_TERM\n"
-	    "str_term(ErlNifEnv *env, const char *c, int nullable)\n"
+	    "str_term(ErlNifEnv *env, const char *c)\n"
 	    "{\n"
 	    "\tERL_NIF_TERM t;\n"
 	    "\tsize_t n;\n"
 	    "\n"
-	    "\tif (!c && nullable)\n"
-	    "\t\treturn enif_make_atom(env, \"undefined\");\n"
 	    "\tn = c ? strlen(c) : 0;\n"
 	    "\tif (n)\n"
 	    "\t\tmemcpy(enif_make_new_binary(env, n, &t), c, n);\n"
@@ -727,7 +725,7 @@ resspec(struct out *o, const struct api *a, const struct api_item *it)
 		if (it->result == API_RESULT_NEW && handle_of(a, t, "*"))
 			puts_(o, "reference() | undefined");
 		else if (strcmp(t, "const char *") == 0)
-			puts_(o, it->null ? "binary() | undefined" : "binary()");
+			puts_(o, "binary()");
 		else if (strcmp(t, "bool") == 0)
 			puts_(o, "boolean()");
 		else if (integral(t) || strcmp(t, "intptr_t") == 0)

@@ -168,7 +168,7 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		if (it->result == API_RESULT_NEW)
 			puts_(o, "rv");
 		else if (strcmp(t, "const char *") == 0)
-			puts_(o, it->null ? "(ptr->str rv)" : "(or (ptr->str rv) \"\")");
+			puts_(o, "(or (ptr->str rv) \"\")");
 		else if (strcmp(t, "bool") == 0)
 			puts_(o, "(not (zero? rv))");
 		else

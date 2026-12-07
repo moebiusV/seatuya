@@ -292,7 +292,7 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		if (!none) {
 			puts_(o, nouts ? " " : "");
 			if (strcmp(t, "const char *") == 0)
-				puts_(o, it->null ? "(ptr-string rv)" : "(or (ptr-string rv) \"\")");
+				puts_(o, "(or (ptr-string rv) \"\")");
 			else if (strcmp(t, "bool") == 0)
 				puts_(o, "(/= rv 0)");
 			else

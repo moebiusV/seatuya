@@ -161,13 +161,6 @@ bind_has_buffer(const struct api_item *it)
 	return 0;
 }
 
-/* 1 when the wrapper's result is a Maybe String */
-static int
-maybe_str(const struct api_item *it)
-{
-	return strcmp(it->returns, "const char *") == 0 && it->null;
-}
-
 /* the wrapper's type for the argument AR (the I-th of IT) */
 static int
 htype(struct out *o, const struct api *a, const struct api_item *it, size_t i)
@@ -221,7 +214,7 @@ rtype(struct out *o, const struct api *a, const struct api_item *it)
 		if (ctype(o, a, t) != 0)
 			return -1;
 	} else if (strcmp(t, "const char *") == 0)
-		puts_(o, maybe_str(it) ? "(Maybe String)" : "String");
+		puts_(o, "String");
 	else if (strcmp(t, "bool") == 0)
 		puts_(o, "Bool");
 	else if (integral(t))
@@ -394,7 +387,7 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		return 0;
 	}
 	if (!none && it->result != API_RESULT_NEW && strcmp(t, "const char *") == 0)
-		puts_(o, maybe_str(it) ? "    sv <- peekMaybeStr rv\n" : "    sv <- peekStr rv\n");
+		puts_(o, "    sv <- peekStr rv\n");
 	puts_(o, "    return ");
 	if (n + (none ? 0 : 1) > 1)
 		puts_(o, "(");
@@ -458,11 +451,7 @@ bind_haskell(struct out *o, const struct api *a, char *err, size_t errlen)
 	    "\n"
 	    "-- | a string the library returned, copied; NULL is \"\"\n"
 	    "peekStr :: CString -> IO String\n"
-	    "peekStr p = if p == nullPtr then return \"\" else GF.peekCString utf8 p\n"
-	    "\n"
-	    "-- | a string the library returned, copied, or Nothing for NULL\n"
-	    "peekMaybeStr :: CString -> IO (Maybe String)\n"
-	    "peekMaybeStr p = if p == nullPtr then return Nothing else Just <$> GF.peekCString utf8 p\n",
+	    "peekStr p = if p == nullPtr then return \"\" else GF.peekCString utf8 p\n",
 	    NULL);
 
 	/* handles and callbacks */

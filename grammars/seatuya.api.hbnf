@@ -29,7 +29,6 @@
 ;                             "handle" (a string belonging to the handle), "caller" (a string
 ;                             the caller frees with tuya_free_string), "new" (a new handle)
 ;     free = STRING           with "new" only, and then required: the call that frees it
-;     null = BOOLEAN          it may return NULL (default false)
 ;     since = STRING          the version it came in
 ;     summary = STRING        one line saying what it does, for the bindings
 ;     deprecated = STRING     it is kept but not to be used in new code: what to use
@@ -66,12 +65,12 @@ include "toml.hbnf"
 
 enum {
 	K_KIND, K_JOINED, K_TITLE, K_TEXT, K_NAME, K_RETURNS, K_RESULT, K_FREE,
-	K_NULL, K_SINCE, K_SUMMARY, K_ARGS, K_VALUES, K_VALUE, K_STRUCT,
+	K_SINCE, K_SUMMARY, K_ARGS, K_VALUES, K_VALUE, K_STRUCT,
 	K_DEPRECATED, K_N
 };
 static const char *const api_keys[K_N] = {
 	"kind", "joined", "title", "text", "name", "returns", "result", "free",
-	"null", "since", "summary", "args", "values", "value", "struct",
+	"since", "summary", "args", "values", "value", "struct",
 	"deprecated"
 };
 static const char *const api_kinds[] = {
@@ -87,7 +86,7 @@ static const unsigned api_allowed[] = {
 	1u << K_KIND | 1u << K_TITLE,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_TEXT,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_RETURNS |
-	    1u << K_RESULT | 1u << K_FREE | 1u << K_NULL | 1u << K_SINCE |
+	    1u << K_RESULT | 1u << K_FREE | 1u << K_SINCE |
 	    1u << K_SUMMARY | 1u << K_ARGS | 1u << K_DEPRECATED,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_VALUES,
 	1u << K_KIND | 1u << K_JOINED | 1u << K_NAME | 1u << K_VALUE,
@@ -378,7 +377,6 @@ static int api_field(struct api_walk *w, hbnf_str at, const char *k, const value
 		free(s);
 		return rc;
 	case K_JOINED:  return api_boolean(w, at, v, k, &it->joined);
-	case K_NULL:    return api_boolean(w, at, v, k, &it->null);
 	case K_TITLE:   return api_string(w, at, v, k, &it->title);
 	case K_TEXT:    return api_string(w, at, v, k, &it->text);
 	case K_NAME:    return api_string(w, at, v, k, &it->name);

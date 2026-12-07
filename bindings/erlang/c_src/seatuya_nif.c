@@ -82,15 +82,13 @@ str_of(ErlNifEnv *env, ERL_NIF_TERM t, struct scratch *s, const char **out)
 	return 1;
 }
 
-/* a string result: a binary; undefined for NULL when NULLABLE, else <<>> */
+/* a string result: a binary, <<>> for NULL */
 static ERL_NIF_TERM
-str_term(ErlNifEnv *env, const char *c, int nullable)
+str_term(ErlNifEnv *env, const char *c)
 {
 	ERL_NIF_TERM t;
 	size_t n;
 
-	if (!c && nullable)
-		return enif_make_atom(env, "undefined");
 	n = c ? strlen(c) : 0;
 	if (n)
 		memcpy(enif_make_new_binary(env, n, &t), c, n);
@@ -235,7 +233,7 @@ nif_tuya_version(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	(void)argc;
 	(void)argv;
 	rv = tuya_version();
-	result = str_term(env, rv, 0);
+	result = str_term(env, rv);
 	goto done;
 done:
 	if (locked) {
@@ -285,7 +283,7 @@ nif_tuya_errstr(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	if (!enif_get_int(env, argv[0], &i_err))
 		goto bad;
 	rv = tuya_errstr((int)i_err);
-	result = str_term(env, rv, 0);
+	result = str_term(env, rv);
 	goto done;
 bad:
 	result = enif_make_badarg(env);
@@ -365,7 +363,7 @@ nif_tuya_protocol_name(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	{
 		ERL_NIF_TERM v[2];
 		v[0] = enif_make_int(env, (int)rv);
-		v[1] = str_term(env, c_out, 0);
+		v[1] = str_term(env, c_out);
 		result = enif_make_tuple_from_array(env, v, 2);
 	}
 	goto done;
@@ -597,7 +595,7 @@ nif_tuya_device_id(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	{
 		ERL_NIF_TERM v[2];
 		v[0] = enif_make_int(env, (int)rv);
-		v[1] = str_term(env, c_out, 0);
+		v[1] = str_term(env, c_out);
 		result = enif_make_tuple_from_array(env, v, 2);
 	}
 	goto done;
@@ -639,7 +637,7 @@ nif_tuya_local_key(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	{
 		ERL_NIF_TERM v[2];
 		v[0] = enif_make_int(env, (int)rv);
-		v[1] = str_term(env, c_out, 0);
+		v[1] = str_term(env, c_out);
 		result = enif_make_tuple_from_array(env, v, 2);
 	}
 	goto done;
@@ -681,7 +679,7 @@ nif_tuya_host(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	{
 		ERL_NIF_TERM v[2];
 		v[0] = enif_make_int(env, (int)rv);
-		v[1] = str_term(env, c_out, 0);
+		v[1] = str_term(env, c_out);
 		result = enif_make_tuple_from_array(env, v, 2);
 	}
 	goto done;
@@ -1669,7 +1667,7 @@ nif_tuya_dp_str_at(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	{
 		ERL_NIF_TERM v[2];
 		v[0] = enif_make_int(env, (int)rv);
-		v[1] = str_term(env, c_out, 0);
+		v[1] = str_term(env, c_out);
 		result = enif_make_tuple_from_array(env, v, 2);
 	}
 	goto done;
@@ -1711,7 +1709,7 @@ nif_tuya_status_json(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	{
 		ERL_NIF_TERM v[2];
 		v[0] = enif_make_int(env, (int)rv);
-		v[1] = str_term(env, c_out, 0);
+		v[1] = str_term(env, c_out);
 		result = enif_make_tuple_from_array(env, v, 2);
 	}
 	goto done;
@@ -2737,7 +2735,7 @@ nif_tuya_conf_error(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	{
 		ERL_NIF_TERM v[2];
 		v[0] = enif_make_int(env, (int)rv);
-		v[1] = str_term(env, c_out, 0);
+		v[1] = str_term(env, c_out);
 		result = enif_make_tuple_from_array(env, v, 2);
 	}
 	goto done;
@@ -2785,7 +2783,7 @@ nif_tuya_conf_get(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
 	{
 		ERL_NIF_TERM v[2];
 		v[0] = enif_make_int(env, (int)rv);
-		v[1] = str_term(env, c_out, 0);
+		v[1] = str_term(env, c_out);
 		result = enif_make_tuple_from_array(env, v, 2);
 	}
 	goto done;

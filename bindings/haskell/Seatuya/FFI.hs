@@ -31,10 +31,6 @@ withStr s f = GF.withCString utf8 s f
 peekStr :: CString -> IO String
 peekStr p = if p == nullPtr then return "" else GF.peekCString utf8 p
 
--- | a string the library returned, copied, or Nothing for NULL
-peekMaybeStr :: CString -> IO (Maybe String)
-peekMaybeStr p = if p == nullPtr then return Nothing else Just <$> GF.peekCString utf8 p
-
 -- | tuya_device_t, a handle: only ever a Ptr
 data Device
 
