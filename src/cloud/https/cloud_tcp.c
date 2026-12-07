@@ -63,14 +63,3 @@ tuya_cloud_tcp(const char *host, const char *port, int secs)
 	setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
 	return fd;
 }
-
-/* the transport of libseatuya_cloud, set by a plain call: a binding passes no function
-   pointer (POLICIES 3.2) */
-int
-tuya_cloud_use_https(tuya_cloud_t *c)
-{
-	if (!c)
-		return TUYA_ERR_INVAL;
-	tuya_cloud_set_transport(c, tuya_cloud_https, NULL);
-	return TUYA_OK;
-}

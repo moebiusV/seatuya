@@ -124,6 +124,8 @@ TESTS = tests/api.sh tests/device.sh tests/test_entity tests/test_models_api tes
 TEST_EXTENSIONS = .sh
 SH_LOG_COMPILER = $(SHELL)
 AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI; \
+	SEATUYA_CLOUD_LIB=$(abs_top_builddir)/src/.libs/libseatuya_cloud.so; export SEATUYA_CLOUD_LIB; \
+	LD_LIBRARY_PATH=$(abs_top_builddir)/src/.libs:$$LD_LIBRARY_PATH; export LD_LIBRARY_PATH; \
 	DEVFMT=$(abs_top_builddir)/tools/devfmt; export DEVFMT; DEVDIR=$(abs_srcdir)/tests/device; export DEVDIR;
 CLEANFILES = tools/genapi tools/devfmt tools/tuyalocal2dev tools/*.o
 
@@ -321,7 +323,7 @@ tests/test_locale: tests/model/test_locale.c $(MODEL_LIBS)
 	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_locale.c $(MODEL_LIBS) -lm
 # the Tuya cloud client on a fake transport (the signature, the token, the calls, tuya_thing2dev)
 tests/test_cloud: tests/cloud/test_cloud.c $(MODEL_LIBS) src/.libs/libcloud_json.a
-	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -I$(srcdir)/src/cloud -I$(srcdir)/src -o $@ $(srcdir)/tests/cloud/test_cloud.c $(srcdir)/src/tuya_unquote.c src/.libs/libmodel.a src/.libs/libcloud_json.a src/.libs/libmodel_dev.a src/.libs/libcore.a -lm
+	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -I$(srcdir)/src/cloud -I$(srcdir)/src -o $@ $(srcdir)/tests/cloud/test_cloud.c $(srcdir)/src/tuya_unquote.c src/.libs/libmodel.a src/.libs/libcloud_json.a src/.libs/libmodel_dev.a src/.libs/libcore.a -lm $(LIBS)
 CLEANFILES += tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
 
 # the models, for the library to read at run time: $(datadir)/seatuya/devices (seatuya.h, "Models and

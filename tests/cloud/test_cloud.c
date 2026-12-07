@@ -494,6 +494,32 @@ test_thing2dev(void)
 }
 
 static void
+test_https(void)
+{
+	tuya_cloud_t *c = NULL;
+	const char *o = "x";
+	int rc;
+	printf("HTTPS, by libseatuya_cloud (no network needed)\n");
+	ck("new", tuya_cloud_new("nonexistent.invalid", "k", "s", &c) == TUYA_OK);
+	rc = tuya_cloud_use_https(c);
+	if (rc == TUYA_ERR_STATE) {
+		const char *why = "";
+		tuya_cloud_error(c, &why);
+		printf("  skip libseatuya_cloud not found: %s\n", why);
+		tuya_cloud_free(c);
+		return;
+	}
+	ck("the transport is found", rc == TUYA_OK);
+	rc = tuya_cloud_call(c, "GET", "/v1.0/x", NULL, &o);
+	ck("a host that does not exist fails by its own code", rc == TUYA_ERR_RESOLVE || rc == TUYA_ERR_CONNECT);
+	{
+		const char *why = "";
+		ck("  and says which host", tuya_cloud_error(c, &why) == rc && strstr(why, "nonexistent.invalid"));
+	}
+	tuya_cloud_free(c);
+}
+
+static void
 test_codes(void)
 {
 	tuya_cloud_t *c = NULL;
@@ -508,7 +534,7 @@ test_codes(void)
 	ck("no transport: STATE", tuya_cloud_call(c, "GET", "/v1.0/x", NULL, &o) == TUYA_ERR_STATE);
 	ck("a bad device id: INVAL", tuya_cloud_device_info(c, "../x", "name", &o) == TUYA_ERR_INVAL);
 	ck("past the end: ABSENT", tuya_cloud_device_at(c, 0, "id", &o) == TUYA_ERR_ABSENT);
-	ck("no https here: STATE", tuya_cloud_use_https(c) == TUYA_ERR_STATE || tuya_cloud_use_https(c) == TUYA_OK);
+	ck("no handle: use_https", tuya_cloud_use_https(NULL) == TUYA_ERR_STATE);
 	tuya_cloud_free(c);
 }
 
@@ -534,6 +560,7 @@ main(int argc, char **argv)
 	test_calls();
 	test_thing2dev();
 	test_codes();
+	test_https();
 	printf("%d checks, %d failures\n", checks, failures);
 	return failures != 0;
 }

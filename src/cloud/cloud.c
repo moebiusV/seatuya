@@ -1098,13 +1098,3 @@ tuya_cloud_error(tuya_cloud_t *c, const char **out)
 	*out = c->err.s ? c->err.s : "";
 	return c->code ? c->code : TUYA_ERR_PROTOCOL;
 }
-
-/* HTTPS: the transport is in libseatuya_cloud (src/cloud/https), found when it is used */
-int
-tuya_cloud_use_https(tuya_cloud_t *c)
-{
-	if (!c)
-		return TUYA_ERR_STATE;
-	tuya_cloud_failc(c, TUYA_ERR_STATE, "no HTTPS transport in this build");
-	return TUYA_ERR_STATE;
-}

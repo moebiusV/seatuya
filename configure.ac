@@ -51,6 +51,7 @@ AM_CONDITIONAL([NETBSD_VERSION_SCRIPT], [case $host_os in netbsd*) true;; *) fal
 AC_SUBST([core_var])
 # CLOCK_MONOTONIC may need -lrt on older systems; sockets need more on some
 AC_SEARCH_LIBS([clock_gettime], [rt])
+AC_SEARCH_LIBS([dlopen], [dl])   # tuya_cloud_use_https finds libseatuya_cloud
 AC_SEARCH_LIBS([socket], [socket network])
 AC_SEARCH_LIBS([getaddrinfo], [nsl])
 
@@ -117,6 +118,11 @@ AM_CONDITIONAL([USE_LIBTLS], [test "x$use_libtls" = "xyes"])
 if test "x$use_libtls" = "xyes"; then
     AC_DEFINE([HAVE_LIBTLS], [1], [Define if libtls is available])
 fi
+# HTTPS for the Tuya cloud client is libseatuya_cloud, a library of its own (libseatuya needs no
+# TLS): libtls if the wizard's check found it, else OpenSSL, else a stand-in whose calls all fail
+AM_CONDITIONAL([CLOUD_LIBTLS], [test "x$use_libtls" = "xyes"])
+AM_CONDITIONAL([CLOUD_OPENSSL], [test "x$use_libtls" != "xyes" && test "x$have_openssl" = "xyes"])
+AM_CONDITIONAL([CLOUD_NOTLS], [test "x$use_libtls" != "xyes" && test "x$have_openssl" != "xyes"])
 AC_MSG_NOTICE([seatuya-wizard TLS backend: $(test "x$use_libtls" = "xyes" && echo libtls || echo OpenSSL)])
 
 if test "x$use_libtls" != "xyes" && test "x$with_libtls" != "xno"; then

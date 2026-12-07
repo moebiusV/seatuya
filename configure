@@ -660,6 +660,12 @@ CATALOG_DEVICES
 CATALOG_MODE
 CATALOG_FALSE
 CATALOG_TRUE
+CLOUD_NOTLS_FALSE
+CLOUD_NOTLS_TRUE
+CLOUD_OPENSSL_FALSE
+CLOUD_OPENSSL_TRUE
+CLOUD_LIBTLS_FALSE
+CLOUD_LIBTLS_TRUE
 USE_LIBTLS_FALSE
 USE_LIBTLS_TRUE
 LIBTLS_LIBS
@@ -5156,6 +5162,73 @@ then :
 
 fi
 
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for library containing dlopen" >&5
+printf %s "checking for library containing dlopen... " >&6; }
+if test ${ac_cv_search_dlopen+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) ac_func_search_save_LIBS=$LIBS
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.
+   The 'extern "C"' is for builds by C++ compilers;
+   although this is not generally supported in C code supporting it here
+   has little cost and some practical benefit (sr 110532).  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char dlopen (void);
+int
+main (void)
+{
+return dlopen ();
+  ;
+  return 0;
+}
+_ACEOF
+for ac_lib in '' dl
+do
+  if test -z "$ac_lib"; then
+    ac_res="none required"
+  else
+    ac_res=-l$ac_lib
+    LIBS="-l$ac_lib  $ac_func_search_save_LIBS"
+  fi
+  if ac_fn_c_try_link "$LINENO"
+then :
+  ac_cv_search_dlopen=$ac_res
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext
+  if test ${ac_cv_search_dlopen+y}
+then :
+  break
+fi
+done
+if test ${ac_cv_search_dlopen+y}
+then :
+
+else case e in #(
+  e) ac_cv_search_dlopen=no ;;
+esac
+fi
+rm conftest.$ac_ext
+LIBS=$ac_func_search_save_LIBS ;;
+esac
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_cv_search_dlopen" >&5
+printf "%s\n" "$ac_cv_search_dlopen" >&6; }
+ac_res=$ac_cv_search_dlopen
+if test "$ac_res" != no
+then :
+  test "$ac_res" = "none required" || LIBS="$ac_res $LIBS"
+
+fi
+   # tuya_cloud_use_https finds libseatuya_cloud
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for library containing socket" >&5
 printf %s "checking for library containing socket... " >&6; }
 if test ${ac_cv_search_socket+y}
@@ -14668,6 +14741,32 @@ if test "x$use_libtls" = "xyes"; then
 printf "%s\n" "#define HAVE_LIBTLS 1" >>confdefs.h
 
 fi
+# HTTPS for the Tuya cloud client is libseatuya_cloud, a library of its own (libseatuya needs no
+# TLS): libtls if the wizard's check found it, else OpenSSL, else a stand-in whose calls all fail
+ if test "x$use_libtls" = "xyes"; then
+  CLOUD_LIBTLS_TRUE=
+  CLOUD_LIBTLS_FALSE='#'
+else
+  CLOUD_LIBTLS_TRUE='#'
+  CLOUD_LIBTLS_FALSE=
+fi
+
+ if test "x$use_libtls" != "xyes" && test "x$have_openssl" = "xyes"; then
+  CLOUD_OPENSSL_TRUE=
+  CLOUD_OPENSSL_FALSE='#'
+else
+  CLOUD_OPENSSL_TRUE='#'
+  CLOUD_OPENSSL_FALSE=
+fi
+
+ if test "x$use_libtls" != "xyes" && test "x$have_openssl" != "xyes"; then
+  CLOUD_NOTLS_TRUE=
+  CLOUD_NOTLS_FALSE='#'
+else
+  CLOUD_NOTLS_TRUE='#'
+  CLOUD_NOTLS_FALSE=
+fi
+
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: seatuya-wizard TLS backend: $(test \"x$use_libtls\" = \"xyes\" && echo libtls || echo OpenSSL)" >&5
 printf "%s\n" "$as_me: seatuya-wizard TLS backend: $(test \"x$use_libtls\" = \"xyes\" && echo libtls || echo OpenSSL)" >&6;}
 
@@ -15095,6 +15194,18 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${USE_LIBTLS_TRUE}" && test -z "${USE_LIBTLS_FALSE}"; then
   as_fn_error $? "conditional \"USE_LIBTLS\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${CLOUD_LIBTLS_TRUE}" && test -z "${CLOUD_LIBTLS_FALSE}"; then
+  as_fn_error $? "conditional \"CLOUD_LIBTLS\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${CLOUD_OPENSSL_TRUE}" && test -z "${CLOUD_OPENSSL_FALSE}"; then
+  as_fn_error $? "conditional \"CLOUD_OPENSSL\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${CLOUD_NOTLS_TRUE}" && test -z "${CLOUD_NOTLS_FALSE}"; then
+  as_fn_error $? "conditional \"CLOUD_NOTLS\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${CATALOG_TRUE}" && test -z "${CATALOG_FALSE}"; then
