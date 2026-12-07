@@ -1346,3 +1346,108 @@ final int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>) c_tuya_entity_e
     _free(_out);
   }
 }
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_prop_has_value = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_prop_has_value');
+
+/// TUYA_OK when a property has a value now
+int tuya_prop_has_value(Pointer<TuyaDevice> dev, String? ent, String? prop) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  try {
+    final r = c_tuya_prop_has_value(dev, _ent, _prop);
+    return r;
+  } finally {
+    _free(_ent);
+    _free(_prop);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_prop_int = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_prop_int');
+
+/// a property's value as an int (0 when it has none)
+int tuya_prop_int(Pointer<TuyaDevice> dev, String? ent, String? prop) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  try {
+    final r = c_tuya_prop_int(dev, _ent, _prop);
+    return r;
+  } finally {
+    _free(_ent);
+    _free(_prop);
+  }
+}
+
+final double Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_prop_float = seatuyaLib.lookupFunction<Double Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>), double Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_prop_float');
+
+/// a property's value as a double (0 when it has none)
+double tuya_prop_float(Pointer<TuyaDevice> dev, String? ent, String? prop) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  try {
+    final r = c_tuya_prop_float(dev, _ent, _prop);
+    return r;
+  } finally {
+    _free(_ent);
+    _free(_prop);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_prop_bool = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_prop_bool');
+
+/// a property's value as 0 or 1 (0 when it has none)
+int tuya_prop_bool(Pointer<TuyaDevice> dev, String? ent, String? prop) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  try {
+    final r = c_tuya_prop_bool(dev, _ent, _prop);
+    return r;
+  } finally {
+    _free(_ent);
+    _free(_prop);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, int) c_tuya_prop_set_int = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, int)>('tuya_prop_set_int');
+
+/// set a property to an int, by the rules of the model
+int tuya_prop_set_int(Pointer<TuyaDevice> dev, String? ent, String? prop, int value) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  try {
+    final r = c_tuya_prop_set_int(dev, _ent, _prop, value);
+    return r;
+  } finally {
+    _free(_ent);
+    _free(_prop);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, double) c_tuya_prop_set_float = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Double), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, double)>('tuya_prop_set_float');
+
+/// set a property to a double, by the rules of the model
+int tuya_prop_set_float(Pointer<TuyaDevice> dev, String? ent, String? prop, double value) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  try {
+    final r = c_tuya_prop_set_float(dev, _ent, _prop, value);
+    return r;
+  } finally {
+    _free(_ent);
+    _free(_prop);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, int) c_tuya_prop_set_bool = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Int32), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, int)>('tuya_prop_set_bool');
+
+/// set a property to 0 or 1, by the rules of the model
+int tuya_prop_set_bool(Pointer<TuyaDevice> dev, String? ent, String? prop, int value) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  try {
+    final r = c_tuya_prop_set_bool(dev, _ent, _prop, value);
+    return r;
+  } finally {
+    _free(_ent);
+    _free(_prop);
+  }
+}

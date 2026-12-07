@@ -739,6 +739,30 @@ int tuya_set_preview(tuya_device_t *dev, const char *ent, const char *prop,
                      const char *value, const char **out);
 int tuya_entity_error(tuya_device_t *dev, const char **out);
 
+/*
+ * A property as the type it has.  A property that is a whole number is an
+ * int, one with a scale or a fraction a double, a switch a boolean (0 or 1);
+ * tuya_prop_info says which ("type").  The readers are accessors, as
+ * tuya_dp_int_at is: they never fail, and give 0 when there is no value, so
+ * ask first: tuya_prop_has_value is TUYA_OK when the property has a value
+ * now, TUYA_ERR_ABSENT when it has none (never reported, or not valid
+ * now), TUYA_ERR_STATE when the device has no model, TUYA_ERR_INVAL for an
+ * entity or property the model lacks.  tuya_prop_int is the value rounded
+ * to the nearest int (saturating).  The *_set_* calls write by the rules of
+ * the model, as tuya_set does; the double goes in exactly (the shortest text
+ * that reads back as the same number, whatever the locale).
+ */
+int tuya_prop_has_value(tuya_device_t *dev, const char *ent, const char *prop);
+int32_t tuya_prop_int(tuya_device_t *dev, const char *ent, const char *prop);
+double tuya_prop_float(tuya_device_t *dev, const char *ent, const char *prop);
+int tuya_prop_bool(tuya_device_t *dev, const char *ent, const char *prop);
+int tuya_prop_set_int(tuya_device_t *dev, const char *ent, const char *prop,
+                      int32_t value);
+int tuya_prop_set_float(tuya_device_t *dev, const char *ent, const char *prop,
+                        double value);
+int tuya_prop_set_bool(tuya_device_t *dev, const char *ent, const char *prop,
+                       int value);
+
 
 #ifdef __cplusplus
 }

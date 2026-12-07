@@ -70,3 +70,13 @@ node_modules/
 /vendor/tuya-local/
 /vendor/tuya-local.new/
 /libseatuya_class.a
+/tests/fuzz_api
+/tests/fuzz_conf
+/tests/test_bf
+/tests/test_class
+/tests/test_codec
+/tests/test_entity
+/tests/test_locale
+/tests/test_model
+/tests/test_models_api
+/tests/test_overlay

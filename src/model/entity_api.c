@@ -15,7 +15,13 @@
 #include "device_link.h"
 #include "entity_internal.h"
 
+#include <errno.h>
+#include <stdio.h>
+#include <limits.h>
+#include <math.h>
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 
 /* the code for a call that gave NULL: no value now is ABSENT, no model is
    STATE, anything else the call's own */
@@ -105,6 +111,89 @@ tuya_entity_error(tuya_device_t *dev, const char **out)
 	const char *s = dev ? tuya_ei_error(dev) : NULL;
 	*out = s ? s : "";
 	return s ? TUYA_OK : TUYA_ERR_ABSENT;
+}
+
+/* ---- a property as the type it has ---- */
+
+/* the text of a value as a double, or a code: a number, or True and False as 1 and 0 */
+static int
+value_number(tuya_device_t *dev, const char *ent, const char *prop, double *x, int *integral)
+{
+	const char *s = tuya_ei_get(dev, ent, prop);
+	if (!s)
+		return why(dev);
+	if (strcmp(s, "True") == 0 || strcmp(s, "true") == 0 || strcmp(s, "False") == 0
+	    || strcmp(s, "false") == 0) {
+		*x = (s[0] == 'T' || s[0] == 't') ? 1.0 : 0.0;
+		*integral = 1;
+		return TUYA_OK;
+	}
+	char *end = NULL;
+	errno = 0;
+	double v = tuya_strtod(s, &end);
+	if (end == s || *end != '\0' || errno != 0 || !isfinite(v))
+		return TUYA_ERR_INVAL;
+	*x = v;
+	*integral = strpbrk(s, ".eEn") == NULL;
+	return TUYA_OK;
+}
+
+int
+tuya_prop_has_value(tuya_device_t *dev, const char *ent, const char *prop)
+{
+	const char *s = tuya_ei_get(dev, ent, prop);
+	return s ? TUYA_OK : why(dev);
+}
+
+double
+tuya_prop_float(tuya_device_t *dev, const char *ent, const char *prop)
+{
+	double x = 0.0;
+	int integral;
+	return value_number(dev, ent, prop, &x, &integral) == TUYA_OK ? x : 0.0;
+}
+
+int32_t
+tuya_prop_int(tuya_device_t *dev, const char *ent, const char *prop)
+{
+	double x = tuya_prop_float(dev, ent, prop);
+	if (x >= (double)INT32_MAX)
+		return INT32_MAX;
+	if (x <= (double)INT32_MIN)
+		return INT32_MIN;
+	return (int32_t)lround(x);
+}
+
+int
+tuya_prop_bool(tuya_device_t *dev, const char *ent, const char *prop)
+{
+	return tuya_prop_float(dev, ent, prop) != 0.0;
+}
+
+int
+tuya_prop_set_float(tuya_device_t *dev, const char *ent, const char *prop, double value)
+{
+	if (!isfinite(value))
+		return dev ? tuya_set(dev, ent, prop, "nan") : TUYA_ERR_STATE;   /* the layer refuses it */
+	tuya_sa_t t = { 0 };
+	tuya_ei_float_text(value, &t);
+	int rc = tuya_set(dev, ent, prop, t.s ? t.s : "0.0");
+	tuya_sa_free(&t);
+	return rc;
+}
+
+int
+tuya_prop_set_int(tuya_device_t *dev, const char *ent, const char *prop, int32_t value)
+{
+	char b[24];
+	snprintf(b, sizeof b, "%ld", (long)value);
+	return tuya_set(dev, ent, prop, b);
+}
+
+int
+tuya_prop_set_bool(tuya_device_t *dev, const char *ent, const char *prop, int value)
+{
+	return tuya_set(dev, ent, prop, value ? "true" : "false");
 }
 
 /* ---- the registry, by stem ---- */

@@ -1387,4 +1387,102 @@ public static unsafe partial class SeatuyaFFI
         @out = _out;
         return r;
     }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_has_value")]
+    private static partial int c_tuya_prop_has_value(nint dev, byte* ent, byte* prop);
+
+    /// <summary>TUYA_OK when a property has a value now</summary>
+    public static int tuya_prop_has_value(nint dev, string? ent, string? prop)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        {
+            var r = c_tuya_prop_has_value(dev, _ent, _prop);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_int")]
+    private static partial int c_tuya_prop_int(nint dev, byte* ent, byte* prop);
+
+    /// <summary>a property's value as an int (0 when it has none)</summary>
+    public static int tuya_prop_int(nint dev, string? ent, string? prop)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        {
+            var r = c_tuya_prop_int(dev, _ent, _prop);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_float")]
+    private static partial double c_tuya_prop_float(nint dev, byte* ent, byte* prop);
+
+    /// <summary>a property's value as a double (0 when it has none)</summary>
+    public static double tuya_prop_float(nint dev, string? ent, string? prop)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        {
+            var r = c_tuya_prop_float(dev, _ent, _prop);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_bool")]
+    private static partial int c_tuya_prop_bool(nint dev, byte* ent, byte* prop);
+
+    /// <summary>a property's value as 0 or 1 (0 when it has none)</summary>
+    public static int tuya_prop_bool(nint dev, string? ent, string? prop)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        {
+            var r = c_tuya_prop_bool(dev, _ent, _prop);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_set_int")]
+    private static partial int c_tuya_prop_set_int(nint dev, byte* ent, byte* prop, int value);
+
+    /// <summary>set a property to an int, by the rules of the model</summary>
+    public static int tuya_prop_set_int(nint dev, string? ent, string? prop, int value)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        {
+            var r = c_tuya_prop_set_int(dev, _ent, _prop, value);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_set_float")]
+    private static partial int c_tuya_prop_set_float(nint dev, byte* ent, byte* prop, double value);
+
+    /// <summary>set a property to a double, by the rules of the model</summary>
+    public static int tuya_prop_set_float(nint dev, string? ent, string? prop, double value)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        {
+            var r = c_tuya_prop_set_float(dev, _ent, _prop, value);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_set_bool")]
+    private static partial int c_tuya_prop_set_bool(nint dev, byte* ent, byte* prop, int value);
+
+    /// <summary>set a property to 0 or 1, by the rules of the model</summary>
+    public static int tuya_prop_set_bool(nint dev, string? ent, string? prop, int value)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        {
+            var r = c_tuya_prop_set_bool(dev, _ent, _prop, value);
+            return r;
+        }
+    }
 }

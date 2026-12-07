@@ -587,4 +587,32 @@ namespace Seatuya.Raw {
 	/* why the last entity call failed, into *out */
 	[CCode (cname = "tuya_entity_error")]
 	public int entity_error(DeviceT* dev, char** @out);
+
+	/* TUYA_OK when a property has a value now */
+	[CCode (cname = "tuya_prop_has_value")]
+	public int prop_has_value(DeviceT* dev, string? ent, string? prop);
+
+	/* a property's value as an int (0 when it has none) */
+	[CCode (cname = "tuya_prop_int")]
+	public int prop_int(DeviceT* dev, string? ent, string? prop);
+
+	/* a property's value as a double (0 when it has none) */
+	[CCode (cname = "tuya_prop_float")]
+	public double prop_float(DeviceT* dev, string? ent, string? prop);
+
+	/* a property's value as 0 or 1 (0 when it has none) */
+	[CCode (cname = "tuya_prop_bool")]
+	public int prop_bool(DeviceT* dev, string? ent, string? prop);
+
+	/* set a property to an int, by the rules of the model */
+	[CCode (cname = "tuya_prop_set_int")]
+	public int prop_set_int(DeviceT* dev, string? ent, string? prop, int @value);
+
+	/* set a property to a double, by the rules of the model */
+	[CCode (cname = "tuya_prop_set_float")]
+	public int prop_set_float(DeviceT* dev, string? ent, string? prop, double @value);
+
+	/* set a property to 0 or 1, by the rules of the model */
+	[CCode (cname = "tuya_prop_set_bool")]
+	public int prop_set_bool(DeviceT* dev, string? ent, string? prop, int @value);
 }

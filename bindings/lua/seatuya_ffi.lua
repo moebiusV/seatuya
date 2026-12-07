@@ -116,6 +116,13 @@ int tuya_get(tuya_device_t *dev, const char *ent, const char *prop, const char *
 int tuya_set(tuya_device_t *dev, const char *ent, const char *prop, const char *value);
 int tuya_set_preview(tuya_device_t *dev, const char *ent, const char *prop, const char *value, const char **out);
 int tuya_entity_error(tuya_device_t *dev, const char **out);
+int tuya_prop_has_value(tuya_device_t *dev, const char *ent, const char *prop);
+int32_t tuya_prop_int(tuya_device_t *dev, const char *ent, const char *prop);
+double tuya_prop_float(tuya_device_t *dev, const char *ent, const char *prop);
+int tuya_prop_bool(tuya_device_t *dev, const char *ent, const char *prop);
+int tuya_prop_set_int(tuya_device_t *dev, const char *ent, const char *prop, int32_t value);
+int tuya_prop_set_float(tuya_device_t *dev, const char *ent, const char *prop, double value);
+int tuya_prop_set_bool(tuya_device_t *dev, const char *ent, const char *prop, int value);
 ]]
 
 local F = {}
@@ -947,6 +954,48 @@ function F.tuya_entity_error(dev)
   local _out = ffi.new("const char *[1]")
   local r = C.tuya_entity_error(dev, _out)
   return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- TUYA_OK when a property has a value now
+function F.tuya_prop_has_value(dev, ent, prop)
+  local r = C.tuya_prop_has_value(dev, ent, prop)
+  return r
+end
+
+-- a property's value as an int (0 when it has none)
+function F.tuya_prop_int(dev, ent, prop)
+  local r = C.tuya_prop_int(dev, ent, prop)
+  return r
+end
+
+-- a property's value as a double (0 when it has none)
+function F.tuya_prop_float(dev, ent, prop)
+  local r = C.tuya_prop_float(dev, ent, prop)
+  return r
+end
+
+-- a property's value as 0 or 1 (0 when it has none)
+function F.tuya_prop_bool(dev, ent, prop)
+  local r = C.tuya_prop_bool(dev, ent, prop)
+  return r
+end
+
+-- set a property to an int, by the rules of the model
+function F.tuya_prop_set_int(dev, ent, prop, value)
+  local r = C.tuya_prop_set_int(dev, ent, prop, value)
+  return r
+end
+
+-- set a property to a double, by the rules of the model
+function F.tuya_prop_set_float(dev, ent, prop, value)
+  local r = C.tuya_prop_set_float(dev, ent, prop, value)
+  return r
+end
+
+-- set a property to 0 or 1, by the rules of the model
+function F.tuya_prop_set_bool(dev, ent, prop, value)
+  local r = C.tuya_prop_set_bool(dev, ent, prop, value)
+  return r
 end
 
 -- A C call that may call back into Lua (the trace) must not be made from

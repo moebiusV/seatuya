@@ -1643,4 +1643,102 @@ public final class SeatuyaFFI {
             throw rethrow(t);
         }
     }
+
+    private static final MethodHandle tuya_prop_has_value$ = down("tuya_prop_has_value", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** TUYA_OK when a property has a value now */
+    public static int tuya_prop_has_value(MemorySegment dev, String ent, String prop) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            int r = (int) tuya_prop_has_value$.invokeExact(nn(dev), _ent, _prop);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_int$ = down("tuya_prop_int", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a property's value as an int (0 when it has none) */
+    public static int tuya_prop_int(MemorySegment dev, String ent, String prop) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            int r = (int) tuya_prop_int$.invokeExact(nn(dev), _ent, _prop);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_float$ = down("tuya_prop_float", false, FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a property's value as a double (0 when it has none) */
+    public static double tuya_prop_float(MemorySegment dev, String ent, String prop) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            double r = (double) tuya_prop_float$.invokeExact(nn(dev), _ent, _prop);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_bool$ = down("tuya_prop_bool", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a property's value as 0 or 1 (0 when it has none) */
+    public static int tuya_prop_bool(MemorySegment dev, String ent, String prop) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            int r = (int) tuya_prop_bool$.invokeExact(nn(dev), _ent, _prop);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_set_int$ = down("tuya_prop_set_int", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_INT));
+
+    /** set a property to an int, by the rules of the model */
+    public static int tuya_prop_set_int(MemorySegment dev, String ent, String prop, int value) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            int r = (int) tuya_prop_set_int$.invokeExact(nn(dev), _ent, _prop, value);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_set_float$ = down("tuya_prop_set_float", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_DOUBLE));
+
+    /** set a property to a double, by the rules of the model */
+    public static int tuya_prop_set_float(MemorySegment dev, String ent, String prop, double value) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            int r = (int) tuya_prop_set_float$.invokeExact(nn(dev), _ent, _prop, value);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_set_bool$ = down("tuya_prop_set_bool", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_INT));
+
+    /** set a property to 0 or 1, by the rules of the model */
+    public static int tuya_prop_set_bool(MemorySegment dev, String ent, String prop, int value) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            int r = (int) tuya_prop_set_bool$.invokeExact(nn(dev), _ent, _prop, value);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
 }

@@ -1024,3 +1024,73 @@ func EntityError(dev Device) (int, string) {
 	r := C.tuya_entity_error((*C.tuya_device_t)(dev), &_out)
 	return int(r), C.GoString(_out)
 }
+
+// PropHasValue is tuya_prop_has_value: TUYA_OK when a property has a value now.
+func PropHasValue(dev Device, ent string, prop string) int {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	r := C.tuya_prop_has_value((*C.tuya_device_t)(dev), _ent, _prop)
+	return int(r)
+}
+
+// PropInt is tuya_prop_int: a property's value as an int (0 when it has none).
+func PropInt(dev Device, ent string, prop string) int {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	r := C.tuya_prop_int((*C.tuya_device_t)(dev), _ent, _prop)
+	return int(r)
+}
+
+// PropFloat is tuya_prop_float: a property's value as a double (0 when it has none).
+func PropFloat(dev Device, ent string, prop string) float64 {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	r := C.tuya_prop_float((*C.tuya_device_t)(dev), _ent, _prop)
+	return float64(r)
+}
+
+// PropBool is tuya_prop_bool: a property's value as 0 or 1 (0 when it has none).
+func PropBool(dev Device, ent string, prop string) int {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	r := C.tuya_prop_bool((*C.tuya_device_t)(dev), _ent, _prop)
+	return int(r)
+}
+
+// PropSetInt is tuya_prop_set_int: set a property to an int, by the rules of the model.
+func PropSetInt(dev Device, ent string, prop string, value int) int {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	r := C.tuya_prop_set_int((*C.tuya_device_t)(dev), _ent, _prop, C.int32_t(value))
+	return int(r)
+}
+
+// PropSetFloat is tuya_prop_set_float: set a property to a double, by the rules of the model.
+func PropSetFloat(dev Device, ent string, prop string, value float64) int {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	r := C.tuya_prop_set_float((*C.tuya_device_t)(dev), _ent, _prop, C.double(value))
+	return int(r)
+}
+
+// PropSetBool is tuya_prop_set_bool: set a property to 0 or 1, by the rules of the model.
+func PropSetBool(dev Device, ent string, prop string, value int) int {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	r := C.tuya_prop_set_bool((*C.tuya_device_t)(dev), _ent, _prop, C.int(value))
+	return int(r)
+}

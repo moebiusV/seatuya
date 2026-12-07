@@ -1199,4 +1199,119 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Entity_Error;
 
+   function Tuya_Prop_Has_Value
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      R : constant C.int :=
+        C_tuya_prop_has_value (Dev, S_Ent, S_Prop);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      return Integer (R);
+   end Tuya_Prop_Has_Value;
+
+   function Tuya_Prop_Int
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      R : constant Interfaces.Integer_32 :=
+        C_tuya_prop_int (Dev, S_Ent, S_Prop);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      return Integer (R);
+   end Tuya_Prop_Int;
+
+   function Tuya_Prop_Float
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String)
+      return Long_Float
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      R : constant C.double :=
+        C_tuya_prop_float (Dev, S_Ent, S_Prop);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      return Long_Float (R);
+   end Tuya_Prop_Float;
+
+   function Tuya_Prop_Bool
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      R : constant C.int :=
+        C_tuya_prop_bool (Dev, S_Ent, S_Prop);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      return Integer (R);
+   end Tuya_Prop_Bool;
+
+   function Tuya_Prop_Set_Int
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : Integer)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      R : constant C.int :=
+        C_tuya_prop_set_int (Dev, S_Ent, S_Prop, Interfaces.Integer_32 (Value));
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      return Integer (R);
+   end Tuya_Prop_Set_Int;
+
+   function Tuya_Prop_Set_Float
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : Long_Float)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      R : constant C.int :=
+        C_tuya_prop_set_float (Dev, S_Ent, S_Prop, C.double (Value));
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      return Integer (R);
+   end Tuya_Prop_Set_Float;
+
+   function Tuya_Prop_Set_Bool
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : Integer)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      R : constant C.int :=
+        C_tuya_prop_set_bool (Dev, S_Ent, S_Prop, C.int (Value));
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      return Integer (R);
+   end Tuya_Prop_Set_Bool;
+
 end Seatuya_FFI;

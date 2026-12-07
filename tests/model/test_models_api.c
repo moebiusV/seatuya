@@ -7,6 +7,8 @@
  */
 #include "config.h"   /* first: the feature-test macros configure chose */
 #include "seatuya.h"
+#include "sa.h"
+#include "entity_internal.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,6 +90,21 @@ main(void)
 	ci("a value never reported", tuya_get(dev, "climate", "temperature", &s), TUYA_ERR_ABSENT);
 	cs("  output set", s, "");
 	ci("no property of that name", tuya_get(dev, "climate", "nope", &s), TUYA_ERR_INVAL);
+	/* typed values */
+	ci("no value: has_value", tuya_prop_has_value(dev, "climate", "temperature"), TUYA_ERR_ABSENT);
+	ci("  float is 0", tuya_prop_float(dev, "climate", "temperature") == 0.0, 1);
+	ci("  int is 0", tuya_prop_int(dev, "climate", "temperature"), 0);
+	ci("  bool is 0", tuya_prop_bool(dev, "climate", "temperature"), 0);
+	ci("no model entity: has_value", tuya_prop_has_value(dev, "nope", "x"), TUYA_ERR_INVAL);
+	ci("no handle: has_value", tuya_prop_has_value(NULL, "a", "b"), TUYA_ERR_STATE);
+	ci("entity_put", tuya_entity_put(dev, 103, "i:555"), TUYA_OK);
+	ci("has_value now", tuya_prop_has_value(dev, "climate", "temperature"), TUYA_OK);
+	ci("float", tuya_prop_float(dev, "climate", "temperature") == 55.5, 1);
+	ci("int rounds", tuya_prop_int(dev, "climate", "temperature"), 56);
+	ci("bool", tuya_prop_bool(dev, "climate", "temperature"), 1);
+	ci("set_float (not connected)", tuya_prop_set_float(dev, "climate", "temperature", 60.5), tuya_set(dev, "climate", "temperature", "60.5"));
+	ci("set_int (not connected)", tuya_prop_set_int(dev, "climate", "temperature", 61), tuya_set(dev, "climate", "temperature", "61"));
+	ci("set_bool no such", tuya_prop_set_bool(dev, "climate", "nope", 1), TUYA_ERR_INVAL);
 	ci("why", tuya_entity_error(dev, &s), TUYA_OK);
 	ci("  says something", *s != '\0', 1);
 	tuya_free(dev);

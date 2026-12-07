@@ -165,6 +165,8 @@ result_value(struct out *o, const struct api *a, const struct api_item *it, cons
 		putv(o, "caml_copy_string(", expr, " ? ", expr, " : \"\")", NULL);
 	} else if (strcmp(t, "bool") == 0)
 		putv(o, "Val_bool(", expr, ")", NULL);
+	else if (strcmp(t, "double") == 0)
+		putv(o, "caml_copy_double(", expr, ")", NULL);
 	else if (integral(t))
 		putv(o, "Val_long((long)", expr, ")", NULL);
 	else
@@ -697,6 +699,8 @@ bind_ocaml(struct out *o, const struct api *a, char *err, size_t errlen)
 				tname(o, h->name);
 			else if (strcmp(t, "const char *") == 0)
 				puts_(o, "string");
+			else if (strcmp(t, "double") == 0)
+				puts_(o, "float");
 			else if (strcmp(t, "bool") == 0)
 				puts_(o, "bool");
 			else if (integral(t))

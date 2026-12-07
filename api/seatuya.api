@@ -1868,3 +1868,120 @@ args = [
   { type = "const char **", name = "out", role = "out" }
 ]
 joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+A property as the type it has.  A property that is a whole number is an
+int, one with a scale or a fraction a double, a switch a boolean (0 or 1);
+tuya_prop_info says which ("type").  The readers are accessors, as
+tuya_dp_int_at is: they never fail, and give 0 when there is no value, so
+ask first: tuya_prop_has_value is TUYA_OK when the property has a value
+now, TUYA_ERR_ABSENT when it has none (never reported, or not valid
+now), TUYA_ERR_STATE when the device has no model, TUYA_ERR_INVAL for an
+entity or property the model lacks.  tuya_prop_int is the value rounded
+to the nearest int (saturating).  The *_set_* calls write by the rules of
+the model, as tuya_set does; the double goes in exactly (the shortest text
+that reads back as the same number, whatever the locale).
+'''
+
+[[item]]
+kind = "call"
+name = "tuya_prop_has_value"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "TUYA_OK when a property has a value now"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "ent" },
+  { type = "const char *", name = "prop" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_prop_int"
+returns = "int32_t"
+result = "value"
+since = "0.2.0"
+summary = "a property's value as an int (0 when it has none)"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "ent" },
+  { type = "const char *", name = "prop" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_prop_float"
+returns = "double"
+result = "value"
+since = "0.2.0"
+summary = "a property's value as a double (0 when it has none)"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "ent" },
+  { type = "const char *", name = "prop" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_prop_bool"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "a property's value as 0 or 1 (0 when it has none)"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "ent" },
+  { type = "const char *", name = "prop" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_prop_set_int"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "set a property to an int, by the rules of the model"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "ent" },
+  { type = "const char *", name = "prop" },
+  { type = "int32_t", name = "value" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_prop_set_float"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "set a property to a double, by the rules of the model"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "ent" },
+  { type = "const char *", name = "prop" },
+  { type = "double", name = "value" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_prop_set_bool"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "set a property to 0 or 1, by the rules of the model"
+args = [
+  { type = "tuya_device_t *", name = "dev" },
+  { type = "const char *", name = "ent" },
+  { type = "const char *", name = "prop" },
+  { type = "int", name = "value" }
+]
+joined = true

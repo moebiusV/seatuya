@@ -139,11 +139,17 @@ earlier one only where it says so; both are kept here, the old one marked
      unlike tinytuya's convenience classes and helpers (2026-03-07).
 3.2  Simple and easy to use from FFI, "no hidden shit" (2026-12-03): only
      pointers to opaque handles, int and const char * cross the boundary;
-     no structs by value, no floats where an integer will do (carried out
-     2026-12-06: tuya_write_double and tuya_set_double are replaced by
-     tuya_write_number and tuya_set_number, which take the number as JSON
-     text; a binding formats its float itself, locale-independently; the one
-     other exception is tuya_fd's intptr_t, the socket of a Win64 build), no callbacks
+     no structs by value (some FFIs, newLISP's import among them, cannot
+     pass one; the author, 2026-12-07: "if some languages can't handle by
+     value struct passing, that is reason enough").  Floating point is NOT
+     excluded (the author, 2026-12-07: a number crosses as its own type, an
+     int or a double, as the property has it; newLISP with libffi passes
+     doubles): tuya_prop_int, tuya_prop_float, tuya_prop_bool and the
+     tuya_prop_set_* calls carry a property as the type it has, and
+     tuya_write_number and tuya_set_number still take JSON text when
+     exactness is wanted (2026-12-06).  Numbers mean the same in every
+     locale (tuya_strtod).  tuya_fd's intptr_t, the socket of a Win64 build,
+     is the one other wide type.  No callbacks
      a binding must supply (an optional debug hook excepted), no state the
      caller cannot see.  (So the cloud's HTTPS is set by a plain call,
      tuya_cloud_use_https; a transport given as a function is for C.)

@@ -502,3 +502,31 @@
 ;; why the last entity call failed, into *out
 (define-seatuya tuya_entity_error
   (_fun (dev : _tuya_device_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; TUYA_OK when a property has a value now
+(define-seatuya tuya_prop_has_value
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) -> (result : _int)))
+
+;; a property's value as an int (0 when it has none)
+(define-seatuya tuya_prop_int
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) -> (result : _int)))
+
+;; a property's value as a double (0 when it has none)
+(define-seatuya tuya_prop_float
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) -> (result : _double)))
+
+;; a property's value as 0 or 1 (0 when it has none)
+(define-seatuya tuya_prop_bool
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) -> (result : _int)))
+
+;; set a property to an int, by the rules of the model
+(define-seatuya tuya_prop_set_int
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) (value : _int) -> (result : _int)))
+
+;; set a property to a double, by the rules of the model
+(define-seatuya tuya_prop_set_float
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) (value : _double) -> (result : _int)))
+
+;; set a property to 0 or 1, by the rules of the model
+(define-seatuya tuya_prop_set_bool
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) (value : _int) -> (result : _int)))

@@ -483,7 +483,7 @@ checked_call(struct out *o, const struct api *a, const struct api_item *it,
 	const char *indent = h ? "    " : "";
 	size_t i, nout = 0, shown, first = h && !ctor ? 1 : 0;
 	int status = it->result == API_RESULT_STATUS || it->result == API_RESULT_COUNT;
-	int closure = 0, nparams = 0, fallible = 0;
+	int closure = 0, nparams = 0, fallible = 0, vfall = 0;
 
 	/* a callback with its ctx: the call stores a closure */
 	for (i = first; i < it->nargs; i++)
@@ -542,13 +542,22 @@ checked_call(struct out *o, const struct api *a, const struct api_item *it,
 	}
 	if (closure)
 		fallible = 0;
+	/* a plain value (an int or a double) from a call that takes a string:
+	   the string can still be refused, so the value comes as a Status */
+	vfall = fallible && it->result == API_RESULT_VALUE && nout == 0
+	    && strcmp(it->returns, "bool") != 0 && !enum_for(a, it->returns, 0);
 	if (it->result != API_RESULT_NONE)
 		fallible = 0;
 	if (fallible)
 		puts_(o, " -> Status<()>");
 	else
 		puts_(o, " -> ");
-	if (fallible) {
+	if (vfall) {
+		puts_(o, "Status<");
+		if (plain_type(o, a, it->returns) != 0)
+			return fail(err, errlen, it->name, it->returns);
+		puts_(o, ">");
+	} else if (fallible) {
 		/* the type is written */
 	} else if (ctor) {
 		puts_(o, "Opened<Self>");
@@ -779,6 +788,8 @@ checked_call(struct out *o, const struct api *a, const struct api_item *it,
 					putv(o, ", o_", it->args[i].name, NULL);
 			}
 			puts_(o, ")\n    }\n");
+		} else if (vfall) {
+			putv(o, "        Ok(unsafe { ", call.s, " })\n    }\n", NULL);
 		} else if (it->result == API_RESULT_STATIC || it->result == API_RESULT_HANDLE) {
 			putv(o, "        copy(unsafe { ", call.s, " })\n    }\n", NULL);
 		} else if (enum_for(a, it->returns, 0)) {

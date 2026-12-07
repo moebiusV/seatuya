@@ -1293,3 +1293,73 @@ def tuya_entity_error(dev):
     _out = ctypes.c_char_p()
     r = lib.tuya_entity_error(dev, ctypes.byref(_out))
     return r, _out.value
+
+
+lib.tuya_prop_has_value.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_prop_has_value.restype = ctypes.c_int
+
+
+def tuya_prop_has_value(dev, ent, prop):
+    """TUYA_OK when a property has a value now."""
+    r = lib.tuya_prop_has_value(dev, _s(ent), _s(prop))
+    return r
+
+
+lib.tuya_prop_int.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_prop_int.restype = ctypes.c_int32
+
+
+def tuya_prop_int(dev, ent, prop):
+    """a property's value as an int (0 when it has none)."""
+    r = lib.tuya_prop_int(dev, _s(ent), _s(prop))
+    return r
+
+
+lib.tuya_prop_float.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_prop_float.restype = ctypes.c_double
+
+
+def tuya_prop_float(dev, ent, prop):
+    """a property's value as a double (0 when it has none)."""
+    r = lib.tuya_prop_float(dev, _s(ent), _s(prop))
+    return r
+
+
+lib.tuya_prop_bool.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_prop_bool.restype = ctypes.c_int
+
+
+def tuya_prop_bool(dev, ent, prop):
+    """a property's value as 0 or 1 (0 when it has none)."""
+    r = lib.tuya_prop_bool(dev, _s(ent), _s(prop))
+    return r
+
+
+lib.tuya_prop_set_int.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int32]
+lib.tuya_prop_set_int.restype = ctypes.c_int
+
+
+def tuya_prop_set_int(dev, ent, prop, value):
+    """set a property to an int, by the rules of the model."""
+    r = lib.tuya_prop_set_int(dev, _s(ent), _s(prop), value)
+    return r
+
+
+lib.tuya_prop_set_float.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_double]
+lib.tuya_prop_set_float.restype = ctypes.c_int
+
+
+def tuya_prop_set_float(dev, ent, prop, value):
+    """set a property to a double, by the rules of the model."""
+    r = lib.tuya_prop_set_float(dev, _s(ent), _s(prop), value)
+    return r
+
+
+lib.tuya_prop_set_bool.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int]
+lib.tuya_prop_set_bool.restype = ctypes.c_int
+
+
+def tuya_prop_set_bool(dev, ent, prop, value):
+    """set a property to 0 or 1, by the rules of the model."""
+    r = lib.tuya_prop_set_bool(dev, _s(ent), _s(prop), value)
+    return r

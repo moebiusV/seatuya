@@ -79,6 +79,20 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int tuya_set(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", const char *" value ");"
 .br
+.BI "int tuya_prop_has_value(tuya_device_t *" dev ", const char *" ent ", const char *" prop ");"
+.br
+.BI "int32_t tuya_prop_int(tuya_device_t *" dev ", const char *" ent ", const char *" prop ");"
+.br
+.BI "double tuya_prop_float(tuya_device_t *" dev ", const char *" ent ", const char *" prop ");"
+.br
+.BI "int tuya_prop_bool(tuya_device_t *" dev ", const char *" ent ", const char *" prop ");"
+.br
+.BI "int tuya_prop_set_int(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", int32_t " value ");"
+.br
+.BI "int tuya_prop_set_float(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", double " value ");"
+.br
+.BI "int tuya_prop_set_bool(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", int " value ");"
+.br
 .BI "int tuya_set_preview(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", const char *" value ", const char **" out ");"
 .br
 .BI "int tuya_entity_error(tuya_device_t *" dev ", const char **" out ");"
@@ -388,7 +402,28 @@ and
 .BR tuya_prop_info ()
 list and describe them, and
 .BR tuya_entity_error ()
-says why the last call failed.  Every string is handed out through an output
+says why the last call failed.
+.PP
+A property can also be read and written as the type it has.
+.BR tuya_prop_int (),
+.BR tuya_prop_float ()
+and
+.BR tuya_prop_bool ()
+are accessors: they never fail and give 0 when there is no value, so ask
+first with
+.BR tuya_prop_has_value (),
+which is
+.B TUYA_OK
+or the code
+.BR tuya_get ()
+would give.
+.BR tuya_prop_int ()
+rounds to the nearest int (saturating).  The
+.BR tuya_prop_set_ *()
+calls write by the rules of the model, as
+.BR tuya_set ()
+does; a double goes in as the shortest text that reads back as the same
+number, and numbers mean the same in every locale.  Every string is handed out through an output
 that is always set, to
 .I \(dq\(dq
 when there is nothing, with

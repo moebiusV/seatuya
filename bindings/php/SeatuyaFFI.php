@@ -225,6 +225,13 @@ int tuya_get(tuya_device_t *dev, const char *ent, const char *prop, const char *
 int tuya_set(tuya_device_t *dev, const char *ent, const char *prop, const char *value);
 int tuya_set_preview(tuya_device_t *dev, const char *ent, const char *prop, const char *value, const char **out);
 int tuya_entity_error(tuya_device_t *dev, const char **out);
+int tuya_prop_has_value(tuya_device_t *dev, const char *ent, const char *prop);
+int32_t tuya_prop_int(tuya_device_t *dev, const char *ent, const char *prop);
+double tuya_prop_float(tuya_device_t *dev, const char *ent, const char *prop);
+int tuya_prop_bool(tuya_device_t *dev, const char *ent, const char *prop);
+int tuya_prop_set_int(tuya_device_t *dev, const char *ent, const char *prop, int32_t value);
+int tuya_prop_set_float(tuya_device_t *dev, const char *ent, const char *prop, double value);
+int tuya_prop_set_bool(tuya_device_t *dev, const char *ent, const char *prop, int value);
 C;
 
     /** the FFI object, made on first use */
@@ -1213,6 +1220,76 @@ C;
         $_out = $f->new('const char *');
         $r = $f->tuya_entity_error($dev, \FFI::addr($_out));
         return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * TUYA_OK when a property has a value now
+     */
+    public static function tuya_prop_has_value(\FFI\CData $dev, ?string $ent, ?string $prop): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_prop_has_value($dev, $ent, $prop);
+        return $r;
+    }
+
+    /**
+     * a property's value as an int (0 when it has none)
+     */
+    public static function tuya_prop_int(\FFI\CData $dev, ?string $ent, ?string $prop): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_prop_int($dev, $ent, $prop);
+        return $r;
+    }
+
+    /**
+     * a property's value as a double (0 when it has none)
+     */
+    public static function tuya_prop_float(\FFI\CData $dev, ?string $ent, ?string $prop): float
+    {
+        $f = self::ffi();
+        $r = $f->tuya_prop_float($dev, $ent, $prop);
+        return $r;
+    }
+
+    /**
+     * a property's value as 0 or 1 (0 when it has none)
+     */
+    public static function tuya_prop_bool(\FFI\CData $dev, ?string $ent, ?string $prop): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_prop_bool($dev, $ent, $prop);
+        return $r;
+    }
+
+    /**
+     * set a property to an int, by the rules of the model
+     */
+    public static function tuya_prop_set_int(\FFI\CData $dev, ?string $ent, ?string $prop, int $value): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_prop_set_int($dev, $ent, $prop, $value);
+        return $r;
+    }
+
+    /**
+     * set a property to a double, by the rules of the model
+     */
+    public static function tuya_prop_set_float(\FFI\CData $dev, ?string $ent, ?string $prop, float $value): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_prop_set_float($dev, $ent, $prop, $value);
+        return $r;
+    }
+
+    /**
+     * set a property to 0 or 1, by the rules of the model
+     */
+    public static function tuya_prop_set_bool(\FFI\CData $dev, ?string $ent, ?string $prop, int $value): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_prop_set_bool($dev, $ent, $prop, $value);
+        return $r;
     }
 }
 

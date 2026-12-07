@@ -23,14 +23,16 @@ data point plays which role, with its scale, range, unit and the labels of its
 values.  The names follow tinytuya where it has an equivalent
 .RB ( OutletDevice ", " BulbDevice ", " CoverDevice ", " ClimateDevice ).
 .PP
-This layer is for C programs.  It passes structures and floating point, which
-the interface of
+This layer is for C programs for now.  Some of its calls pass a structure by
+value or take a hook, which the interface of
 .BR seatuya (3)
-does not, so it is not in the description the language bindings are made from;
-a program in another language uses the entity calls of
+does not allow, so it is not yet in the description the language bindings
+are made from; its verbs are to move there as calls on an opaque object handle
+with int and double arguments.  Meanwhile a program in another language uses
+the entity calls of
 .BR seatuya (3)
-.RB ( tuya_get ", " tuya_set ),
-which read and write the same data by tuya-local's own rules.
+.RB ( tuya_get ", " tuya_set ", " tuya_prop_float ", " tuya_prop_set_float
+and the others), which read and write the same data by tuya-local's own rules.
 .SS Objects
 .TP
 .BI "tuya_obj_t *tuya_obj_new(tuya_device_t *" dev ", const tuya_cat_device_t *" cat ");"

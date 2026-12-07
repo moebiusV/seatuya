@@ -513,3 +513,31 @@ external tuya_set_preview : device -> string -> string -> string -> int * string
 (** why the last entity call failed, into *out *)
 external tuya_entity_error : device -> int * string
   = "seatuya_ffi_tuya_entity_error"
+
+(** TUYA_OK when a property has a value now *)
+external tuya_prop_has_value : device -> string -> string -> int
+  = "seatuya_ffi_tuya_prop_has_value"
+
+(** a property's value as an int (0 when it has none) *)
+external tuya_prop_int : device -> string -> string -> int
+  = "seatuya_ffi_tuya_prop_int"
+
+(** a property's value as a double (0 when it has none) *)
+external tuya_prop_float : device -> string -> string -> float
+  = "seatuya_ffi_tuya_prop_float"
+
+(** a property's value as 0 or 1 (0 when it has none) *)
+external tuya_prop_bool : device -> string -> string -> int
+  = "seatuya_ffi_tuya_prop_bool"
+
+(** set a property to an int, by the rules of the model *)
+external tuya_prop_set_int : device -> string -> string -> int -> int
+  = "seatuya_ffi_tuya_prop_set_int"
+
+(** set a property to a double, by the rules of the model *)
+external tuya_prop_set_float : device -> string -> string -> float -> int
+  = "seatuya_ffi_tuya_prop_set_float"
+
+(** set a property to 0 or 1, by the rules of the model *)
+external tuya_prop_set_bool : device -> string -> string -> int -> int
+  = "seatuya_ffi_tuya_prop_set_bool"

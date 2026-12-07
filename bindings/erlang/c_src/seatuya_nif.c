@@ -151,6 +151,20 @@ res_dtor(ErlNifEnv *env, void *obj)
 		enif_mutex_destroy(r->mu);
 }
 
+/* a float, or an integer as one */
+static int
+double_of(ErlNifEnv *env, ERL_NIF_TERM t, double *out)
+{
+	ErlNifSInt64 i;
+
+	if (enif_get_double(env, t, out))
+		return 1;
+	if (!enif_get_int64(env, t, &i))
+		return 0;
+	*out = (double)i;
+	return 1;
+}
+
 /* a list of integers from 0 to 65535 as uint16_t values, and how many */
 static int
 array_of(ErlNifEnv *env, ERL_NIF_TERM t, struct scratch *s, uint16_t **out, int *count)
@@ -3637,6 +3651,309 @@ done:
 	return result;
 }
 
+/* tuya_prop_has_value -- TUYA_OK when a property has a value now */
+static ERL_NIF_TERM
+nif_tuya_prop_has_value(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_has_value(c_dev, c_ent, c_prop);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_int -- a property's value as an int (0 when it has none) */
+static ERL_NIF_TERM
+nif_tuya_prop_int(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	int32_t rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_int(c_dev, c_ent, c_prop);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_float -- a property's value as a double (0 when it has none) */
+static ERL_NIF_TERM
+nif_tuya_prop_float(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	double rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_float(c_dev, c_ent, c_prop);
+	result = enif_make_double(env, rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_bool -- a property's value as 0 or 1 (0 when it has none) */
+static ERL_NIF_TERM
+nif_tuya_prop_bool(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_bool(c_dev, c_ent, c_prop);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_set_int -- set a property to an int, by the rules of the model */
+static ERL_NIF_TERM
+nif_tuya_prop_set_int(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	int i_value = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	if (!enif_get_int(env, argv[3], &i_value))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_set_int(c_dev, c_ent, c_prop, (int32_t)i_value);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_set_float -- set a property to a double, by the rules of the model */
+static ERL_NIF_TERM
+nif_tuya_prop_set_float(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	double c_value = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	if (!double_of(env, argv[3], &c_value))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_set_float(c_dev, c_ent, c_prop, c_value);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_set_bool -- set a property to 0 or 1, by the rules of the model */
+static ERL_NIF_TERM
+nif_tuya_prop_set_bool(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	int i_value = 0;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	if (!enif_get_int(env, argv[3], &i_value))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_set_bool(c_dev, c_ent, c_prop, (int)i_value);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
 static ErlNifFunc funcs[] = {
 	{ "tuya_version", 0, nif_tuya_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_abi_version", 0, nif_tuya_abi_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
@@ -3725,6 +4042,13 @@ static ErlNifFunc funcs[] = {
 	{ "tuya_set", 4, nif_tuya_set, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_set_preview", 4, nif_tuya_set_preview, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_entity_error", 1, nif_tuya_entity_error, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_has_value", 3, nif_tuya_prop_has_value, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_int", 3, nif_tuya_prop_int, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_float", 3, nif_tuya_prop_float, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_bool", 3, nif_tuya_prop_bool, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_set_int", 4, nif_tuya_prop_set_int, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_set_float", 4, nif_tuya_prop_set_float, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_set_bool", 4, nif_tuya_prop_set_bool, ERL_NIF_DIRTY_JOB_IO_BOUND },
 };
 
 /* the resource types, made when the library is loaded */

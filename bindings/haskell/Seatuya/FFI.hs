@@ -1103,3 +1103,73 @@ tuya_entity_error dev =
     rv <- c_tuya_entity_error dev c_out
     o_out <- peek c_out >>= peekStr
     return ((fromIntegral rv), o_out)
+
+-- | TUYA_OK when a property has a value now
+foreign import ccall "tuya_prop_has_value" c_tuya_prop_has_value :: (Ptr Device) -> CString -> CString -> IO CInt
+tuya_prop_has_value :: (Ptr Device) -> String -> String -> IO Int
+tuya_prop_has_value dev ent prop =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  do
+    rv <- c_tuya_prop_has_value dev c_ent c_prop
+    return (fromIntegral rv)
+
+-- | a property's value as an int (0 when it has none)
+foreign import ccall "tuya_prop_int" c_tuya_prop_int :: (Ptr Device) -> CString -> CString -> IO Int32
+tuya_prop_int :: (Ptr Device) -> String -> String -> IO Int
+tuya_prop_int dev ent prop =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  do
+    rv <- c_tuya_prop_int dev c_ent c_prop
+    return (fromIntegral rv)
+
+-- | a property's value as a double (0 when it has none)
+foreign import ccall "tuya_prop_float" c_tuya_prop_float :: (Ptr Device) -> CString -> CString -> IO CDouble
+tuya_prop_float :: (Ptr Device) -> String -> String -> IO Double
+tuya_prop_float dev ent prop =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  do
+    rv <- c_tuya_prop_float dev c_ent c_prop
+    return (realToFrac rv)
+
+-- | a property's value as 0 or 1 (0 when it has none)
+foreign import ccall "tuya_prop_bool" c_tuya_prop_bool :: (Ptr Device) -> CString -> CString -> IO CInt
+tuya_prop_bool :: (Ptr Device) -> String -> String -> IO Int
+tuya_prop_bool dev ent prop =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  do
+    rv <- c_tuya_prop_bool dev c_ent c_prop
+    return (fromIntegral rv)
+
+-- | set a property to an int, by the rules of the model
+foreign import ccall "tuya_prop_set_int" c_tuya_prop_set_int :: (Ptr Device) -> CString -> CString -> Int32 -> IO CInt
+tuya_prop_set_int :: (Ptr Device) -> String -> String -> Int -> IO Int
+tuya_prop_set_int dev ent prop value =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  do
+    rv <- c_tuya_prop_set_int dev c_ent c_prop (fromIntegral value)
+    return (fromIntegral rv)
+
+-- | set a property to a double, by the rules of the model
+foreign import ccall "tuya_prop_set_float" c_tuya_prop_set_float :: (Ptr Device) -> CString -> CString -> CDouble -> IO CInt
+tuya_prop_set_float :: (Ptr Device) -> String -> String -> Double -> IO Int
+tuya_prop_set_float dev ent prop value =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  do
+    rv <- c_tuya_prop_set_float dev c_ent c_prop (realToFrac value)
+    return (fromIntegral rv)
+
+-- | set a property to 0 or 1, by the rules of the model
+foreign import ccall "tuya_prop_set_bool" c_tuya_prop_set_bool :: (Ptr Device) -> CString -> CString -> CInt -> IO CInt
+tuya_prop_set_bool :: (Ptr Device) -> String -> String -> Int -> IO Int
+tuya_prop_set_bool dev ent prop value =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  do
+    rv <- c_tuya_prop_set_bool dev c_ent c_prop (fromIntegral value)
+    return (fromIntegral rv)

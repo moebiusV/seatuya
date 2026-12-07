@@ -605,6 +605,52 @@
   (check rc "entity-error")
   (values (or o-out "")))
 
+;; TUYA_OK when a property has a value now
+(define (prop-has-value dev ent prop)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (check (tuya_prop_has_value dev s-ent s-prop) "prop-has-value")
+  (void))
+
+;; a property's value as an int (0 when it has none)
+(define (prop-int dev ent prop)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (tuya_prop_int dev s-ent s-prop))
+
+;; a property's value as a double (0 when it has none)
+(define (prop-float dev ent prop)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (tuya_prop_float dev s-ent s-prop))
+
+;; a property's value as 0 or 1 (0 when it has none)
+(define (prop-bool dev ent prop)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (tuya_prop_bool dev s-ent s-prop))
+
+;; set a property to an int, by the rules of the model
+(define (prop-set-int dev ent prop value)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (check (tuya_prop_set_int dev s-ent s-prop value) "prop-set-int")
+  (void))
+
+;; set a property to a double, by the rules of the model
+(define (prop-set-float dev ent prop value)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (check (tuya_prop_set_float dev s-ent s-prop value) "prop-set-float")
+  (void))
+
+;; set a property to 0 or 1, by the rules of the model
+(define (prop-set-bool dev ent prop value)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (check (tuya_prop_set_bool dev s-ent s-prop value) "prop-set-bool")
+  (void))
+
 (provide (struct-out exn:fail:seatuya)
          (rename-out [fail seatuya-fail])
          (contract-out
@@ -694,4 +740,11 @@
           [get (-> handle-device-t/c string? string? any)]
           [set (-> handle-device-t/c string? string? string? any)]
           [set-preview (-> handle-device-t/c string? string? string? any)]
-          [entity-error (-> handle-device-t/c any)]))
+          [entity-error (-> handle-device-t/c any)]
+          [prop-has-value (-> handle-device-t/c string? string? any)]
+          [prop-int (-> handle-device-t/c string? string? any)]
+          [prop-float (-> handle-device-t/c string? string? any)]
+          [prop-bool (-> handle-device-t/c string? string? any)]
+          [prop-set-int (-> handle-device-t/c string? string? exact-integer? any)]
+          [prop-set-float (-> handle-device-t/c string? string? real? any)]
+          [prop-set-bool (-> handle-device-t/c string? string? exact-integer? any)]))

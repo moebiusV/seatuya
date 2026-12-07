@@ -141,6 +141,8 @@ term_of(struct out *o, const struct api *a, const struct api_item *it, const cha
 		putv(o, "enif_make_atom(env, ", expr, " ? \"true\" : \"false\")", NULL);
 	else if (strcmp(t, "intptr_t") == 0)
 		putv(o, "enif_make_int64(env, (ErlNifSInt64)", expr, ")", NULL);
+	else if (strcmp(t, "double") == 0)
+		putv(o, "enif_make_double(env, ", expr, ")", NULL);
 	else if (integral(t))
 		putv(o, "enif_make_int(env, (int)", expr, ")", NULL);
 	else
@@ -728,6 +730,8 @@ resspec(struct out *o, const struct api *a, const struct api_item *it)
 			puts_(o, "binary()");
 		else if (strcmp(t, "bool") == 0)
 			puts_(o, "boolean()");
+		else if (strcmp(t, "double") == 0)
+			puts_(o, "float()");
 		else if (integral(t) || strcmp(t, "intptr_t") == 0)
 			puts_(o, "integer()");
 		else

@@ -1016,6 +1016,62 @@ function tuya_entity_error(dev) {
   return [r, _out[0]];
 }
 
+c.tuya_prop_has_value = lib.func('int tuya_prop_has_value(tuya_device_t *, const char *, const char *)');
+
+/** TUYA_OK when a property has a value now */
+function tuya_prop_has_value(dev, ent, prop) {
+  let r = c.tuya_prop_has_value(dev, ent, prop);
+  return r;
+}
+
+c.tuya_prop_int = lib.func('int32_t tuya_prop_int(tuya_device_t *, const char *, const char *)');
+
+/** a property's value as an int (0 when it has none) */
+function tuya_prop_int(dev, ent, prop) {
+  let r = c.tuya_prop_int(dev, ent, prop);
+  return r;
+}
+
+c.tuya_prop_float = lib.func('double tuya_prop_float(tuya_device_t *, const char *, const char *)');
+
+/** a property's value as a double (0 when it has none) */
+function tuya_prop_float(dev, ent, prop) {
+  let r = c.tuya_prop_float(dev, ent, prop);
+  return r;
+}
+
+c.tuya_prop_bool = lib.func('int tuya_prop_bool(tuya_device_t *, const char *, const char *)');
+
+/** a property's value as 0 or 1 (0 when it has none) */
+function tuya_prop_bool(dev, ent, prop) {
+  let r = c.tuya_prop_bool(dev, ent, prop);
+  return r;
+}
+
+c.tuya_prop_set_int = lib.func('int tuya_prop_set_int(tuya_device_t *, const char *, const char *, int32_t)');
+
+/** set a property to an int, by the rules of the model */
+function tuya_prop_set_int(dev, ent, prop, value) {
+  let r = c.tuya_prop_set_int(dev, ent, prop, value);
+  return r;
+}
+
+c.tuya_prop_set_float = lib.func('int tuya_prop_set_float(tuya_device_t *, const char *, const char *, double)');
+
+/** set a property to a double, by the rules of the model */
+function tuya_prop_set_float(dev, ent, prop, value) {
+  let r = c.tuya_prop_set_float(dev, ent, prop, value);
+  return r;
+}
+
+c.tuya_prop_set_bool = lib.func('int tuya_prop_set_bool(tuya_device_t *, const char *, const char *, int)');
+
+/** set a property to 0 or 1, by the rules of the model */
+function tuya_prop_set_bool(dev, ent, prop, value) {
+  let r = c.tuya_prop_set_bool(dev, ent, prop, value);
+  return r;
+}
+
 module.exports = {
   koffi,
   lib,
@@ -1201,4 +1257,11 @@ module.exports = {
   tuya_set,
   tuya_set_preview,
   tuya_entity_error,
+  tuya_prop_has_value,
+  tuya_prop_int,
+  tuya_prop_float,
+  tuya_prop_bool,
+  tuya_prop_set_int,
+  tuya_prop_set_float,
+  tuya_prop_set_bool,
 };

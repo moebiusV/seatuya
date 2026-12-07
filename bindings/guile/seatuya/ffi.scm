@@ -69,7 +69,9 @@
             tuya_model_error tuya_set_model tuya_match_model tuya_device_model
             tuya_entity_count tuya_entity_at tuya_entity_info tuya_prop_count
             tuya_prop_at tuya_prop_info tuya_get tuya_set tuya_set_preview
-            tuya_entity_error))
+            tuya_entity_error tuya_prop_has_value tuya_prop_int
+            tuya_prop_float tuya_prop_bool tuya_prop_set_int
+            tuya_prop_set_float tuya_prop_set_bool))
 
 (define lib (dynamic-link (or (getenv "SEATUYA_LIB") "libseatuya.so.2")))
 
@@ -856,3 +858,59 @@
   (let* ((o-out (make-bytevector (sizeof '*) 0))
          (rv (%tuya_entity_error dev (bytevector->pointer o-out))))
     (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; TUYA_OK when a property has a value now
+(define %tuya_prop_has_value (fn "tuya_prop_has_value" int (list '* '* '*)))
+(define (tuya_prop_has_value dev ent prop)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (rv (%tuya_prop_has_value dev s-ent s-prop)))
+    rv))
+
+;; a property's value as an int (0 when it has none)
+(define %tuya_prop_int (fn "tuya_prop_int" int32 (list '* '* '*)))
+(define (tuya_prop_int dev ent prop)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (rv (%tuya_prop_int dev s-ent s-prop)))
+    rv))
+
+;; a property's value as a double (0 when it has none)
+(define %tuya_prop_float (fn "tuya_prop_float" double (list '* '* '*)))
+(define (tuya_prop_float dev ent prop)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (rv (%tuya_prop_float dev s-ent s-prop)))
+    rv))
+
+;; a property's value as 0 or 1 (0 when it has none)
+(define %tuya_prop_bool (fn "tuya_prop_bool" int (list '* '* '*)))
+(define (tuya_prop_bool dev ent prop)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (rv (%tuya_prop_bool dev s-ent s-prop)))
+    rv))
+
+;; set a property to an int, by the rules of the model
+(define %tuya_prop_set_int (fn "tuya_prop_set_int" int (list '* '* '* int32)))
+(define (tuya_prop_set_int dev ent prop value)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (rv (%tuya_prop_set_int dev s-ent s-prop value)))
+    rv))
+
+;; set a property to a double, by the rules of the model
+(define %tuya_prop_set_float (fn "tuya_prop_set_float" int (list '* '* '* double)))
+(define (tuya_prop_set_float dev ent prop value)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (rv (%tuya_prop_set_float dev s-ent s-prop value)))
+    rv))
+
+;; set a property to 0 or 1, by the rules of the model
+(define %tuya_prop_set_bool (fn "tuya_prop_set_bool" int (list '* '* '* int)))
+(define (tuya_prop_set_bool dev ent prop value)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (rv (%tuya_prop_set_bool dev s-ent s-prop value)))
+    rv))

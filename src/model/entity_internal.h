@@ -8,6 +8,7 @@
 #define ENTITY_INTERNAL_H
 
 #include "seatuya.h"
+#include "sa.h"
 
 /*
  * Put the last value of dp ID, as if the device had said it.  TAGGED is
@@ -48,6 +49,7 @@ const tuya_model_t *tuya_mi_device(tuya_device_t *dev);
 
 /* the entity layer (entity.c): NULL where the call has nothing to say; why: tuya_errno */
 const char *tuya_ei_error(tuya_device_t *dev);
+void tuya_ei_float_text(double x, tuya_sa_t *o);   /* the shortest text that reads back as X */
 int tuya_ei_count(tuya_device_t *dev);
 const char *tuya_ei_at(tuya_device_t *dev, int i);
 const char *tuya_ei_info(tuya_device_t *dev, const char *ent, const char *key);

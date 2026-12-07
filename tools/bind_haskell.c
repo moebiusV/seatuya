@@ -215,6 +215,8 @@ rtype(struct out *o, const struct api *a, const struct api_item *it)
 			return -1;
 	} else if (strcmp(t, "const char *") == 0)
 		puts_(o, "String");
+	else if (strcmp(t, "double") == 0)
+		puts_(o, "Double");
 	else if (strcmp(t, "bool") == 0)
 		puts_(o, "Bool");
 	else if (integral(t))
@@ -398,6 +400,8 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 			puts_(o, "sv");
 		else if (strcmp(t, "bool") == 0)
 			puts_(o, "(toBool rv)");
+		else if (strcmp(t, "double") == 0)
+			puts_(o, "(realToFrac rv)");
 		else
 			puts_(o, "(fromIntegral rv)");
 	}

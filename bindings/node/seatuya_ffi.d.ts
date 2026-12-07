@@ -514,3 +514,24 @@ export function tuya_set_preview(dev: Pointer | null, ent: string | null, prop: 
 
 /** why the last entity call failed, into *out */
 export function tuya_entity_error(dev: Pointer | null): [number, string | null];
+
+/** TUYA_OK when a property has a value now */
+export function tuya_prop_has_value(dev: Pointer | null, ent: string | null, prop: string | null): number;
+
+/** a property's value as an int (0 when it has none) */
+export function tuya_prop_int(dev: Pointer | null, ent: string | null, prop: string | null): number;
+
+/** a property's value as a double (0 when it has none) */
+export function tuya_prop_float(dev: Pointer | null, ent: string | null, prop: string | null): number;
+
+/** a property's value as 0 or 1 (0 when it has none) */
+export function tuya_prop_bool(dev: Pointer | null, ent: string | null, prop: string | null): number;
+
+/** set a property to an int, by the rules of the model */
+export function tuya_prop_set_int(dev: Pointer | null, ent: string | null, prop: string | null, value: number): number;
+
+/** set a property to a double, by the rules of the model */
+export function tuya_prop_set_float(dev: Pointer | null, ent: string | null, prop: string | null, value: number): number;
+
+/** set a property to 0 or 1, by the rules of the model */
+export function tuya_prop_set_bool(dev: Pointer | null, ent: string | null, prop: string | null, value: number): number;

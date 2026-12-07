@@ -115,6 +115,8 @@ obj_of(struct out *o, const struct api *a, const struct api_item *it, const char
 		putv(o, "Tcl_NewBooleanObj(", expr, ")", NULL);
 	else if (strcmp(t, "intptr_t") == 0)
 		putv(o, "Tcl_NewWideIntObj((Tcl_WideInt)", expr, ")", NULL);
+	else if (strcmp(t, "double") == 0)
+		putv(o, "Tcl_NewDoubleObj(", expr, ")", NULL);
 	else if (integral(t))
 		putv(o, "Tcl_NewIntObj((int)", expr, ")", NULL);
 	else

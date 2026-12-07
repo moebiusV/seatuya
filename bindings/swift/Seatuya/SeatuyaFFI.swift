@@ -862,4 +862,46 @@ public enum SeatuyaFFI {
         let r = CSeatuya.tuya_entity_error(dev, &_out)
         return (r, _out.map { String(cString: $0) } ?? "")
     }
+
+    /// TUYA_OK when a property has a value now
+    public static func tuya_prop_has_value(_ dev: OpaquePointer, _ ent: String?, _ prop: String?) -> Int32 {
+        let r = CSeatuya.tuya_prop_has_value(dev, ent, prop)
+        return r
+    }
+
+    /// a property's value as an int (0 when it has none)
+    public static func tuya_prop_int(_ dev: OpaquePointer, _ ent: String?, _ prop: String?) -> Int32 {
+        let r = CSeatuya.tuya_prop_int(dev, ent, prop)
+        return r
+    }
+
+    /// a property's value as a double (0 when it has none)
+    public static func tuya_prop_float(_ dev: OpaquePointer, _ ent: String?, _ prop: String?) -> Double {
+        let r = CSeatuya.tuya_prop_float(dev, ent, prop)
+        return r
+    }
+
+    /// a property's value as 0 or 1 (0 when it has none)
+    public static func tuya_prop_bool(_ dev: OpaquePointer, _ ent: String?, _ prop: String?) -> Int32 {
+        let r = CSeatuya.tuya_prop_bool(dev, ent, prop)
+        return r
+    }
+
+    /// set a property to an int, by the rules of the model
+    public static func tuya_prop_set_int(_ dev: OpaquePointer, _ ent: String?, _ prop: String?, _ value: Int32) -> Int32 {
+        let r = CSeatuya.tuya_prop_set_int(dev, ent, prop, value)
+        return r
+    }
+
+    /// set a property to a double, by the rules of the model
+    public static func tuya_prop_set_float(_ dev: OpaquePointer, _ ent: String?, _ prop: String?, _ value: Double) -> Int32 {
+        let r = CSeatuya.tuya_prop_set_float(dev, ent, prop, value)
+        return r
+    }
+
+    /// set a property to 0 or 1, by the rules of the model
+    public static func tuya_prop_set_bool(_ dev: OpaquePointer, _ ent: String?, _ prop: String?, _ value: Int32) -> Int32 {
+        let r = CSeatuya.tuya_prop_set_bool(dev, ent, prop, value)
+        return r
+    }
 }

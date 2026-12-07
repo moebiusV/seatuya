@@ -1581,3 +1581,132 @@ seatuya_ffi_tuya_entity_error(value v_dev)
 	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }
+
+/* TUYA_OK when a property has a value now */
+CAMLprim value
+seatuya_ffi_tuya_prop_has_value(value v_dev, value v_ent, value v_prop)
+{
+	CAMLparam3(v_dev, v_ent, v_prop);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	int rv = tuya_prop_has_value(c_dev, c_ent, c_prop);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* a property's value as an int (0 when it has none) */
+CAMLprim value
+seatuya_ffi_tuya_prop_int(value v_dev, value v_ent, value v_prop)
+{
+	CAMLparam3(v_dev, v_ent, v_prop);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	int32_t rv = tuya_prop_int(c_dev, c_ent, c_prop);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* a property's value as a double (0 when it has none) */
+CAMLprim value
+seatuya_ffi_tuya_prop_float(value v_dev, value v_ent, value v_prop)
+{
+	CAMLparam3(v_dev, v_ent, v_prop);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	double rv = tuya_prop_float(c_dev, c_ent, c_prop);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	res = caml_copy_double(rv);
+	CAMLreturn(res);
+}
+
+/* a property's value as 0 or 1 (0 when it has none) */
+CAMLprim value
+seatuya_ffi_tuya_prop_bool(value v_dev, value v_ent, value v_prop)
+{
+	CAMLparam3(v_dev, v_ent, v_prop);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	int rv = tuya_prop_bool(c_dev, c_ent, c_prop);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* set a property to an int, by the rules of the model */
+CAMLprim value
+seatuya_ffi_tuya_prop_set_int(value v_dev, value v_ent, value v_prop, value v_value)
+{
+	CAMLparam4(v_dev, v_ent, v_prop, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	int32_t c_value = (int32_t)Long_val(v_value);
+	int rv = tuya_prop_set_int(c_dev, c_ent, c_prop, c_value);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* set a property to a double, by the rules of the model */
+CAMLprim value
+seatuya_ffi_tuya_prop_set_float(value v_dev, value v_ent, value v_prop, value v_value)
+{
+	CAMLparam4(v_dev, v_ent, v_prop, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	double c_value = Double_val(v_value);
+	int rv = tuya_prop_set_float(c_dev, c_ent, c_prop, c_value);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* set a property to 0 or 1, by the rules of the model */
+CAMLprim value
+seatuya_ffi_tuya_prop_set_bool(value v_dev, value v_ent, value v_prop, value v_value)
+{
+	CAMLparam4(v_dev, v_ent, v_prop, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	int c_value = (int)Long_val(v_value);
+	int rv = tuya_prop_set_bool(c_dev, c_ent, c_prop, c_value);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}

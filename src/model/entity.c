@@ -182,6 +182,13 @@ float_repr(double x, tuya_sa_t *o)
 	}
 }
 
+/* a double as the text tuya_set reads back exactly */
+void
+tuya_ei_float_text(double x, tuya_sa_t *o)
+{
+	float_repr(x, o);
+}
+
 static void pv_append_str(pv_t v, tuya_sa_t *o);
 
 /* str(v), as Python has it */

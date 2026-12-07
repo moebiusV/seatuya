@@ -222,6 +222,13 @@ module seatuya_ffi
   public :: tuya_set
   public :: tuya_set_preview
   public :: tuya_entity_error
+  public :: tuya_prop_has_value
+  public :: tuya_prop_int
+  public :: tuya_prop_float
+  public :: tuya_prop_bool
+  public :: tuya_prop_set_int
+  public :: tuya_prop_set_float
+  public :: tuya_prop_set_bool
 
   interface
     function c_strlen(s) bind(C, name="strlen") result(r)
@@ -847,6 +854,65 @@ module seatuya_ffi
       type(c_ptr), intent(out) :: out
       integer(c_int) :: r
     end function c_tuya_entity_error
+    function c_tuya_prop_has_value(dev, ent, prop) &
+        bind(C, name="tuya_prop_has_value") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      integer(c_int) :: r
+    end function c_tuya_prop_has_value
+    function c_tuya_prop_int(dev, ent, prop) &
+        bind(C, name="tuya_prop_int") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      integer(c_int32_t) :: r
+    end function c_tuya_prop_int
+    function c_tuya_prop_float(dev, ent, prop) &
+        bind(C, name="tuya_prop_float") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      real(c_double) :: r
+    end function c_tuya_prop_float
+    function c_tuya_prop_bool(dev, ent, prop) &
+        bind(C, name="tuya_prop_bool") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      integer(c_int) :: r
+    end function c_tuya_prop_bool
+    function c_tuya_prop_set_int(dev, ent, prop, value) &
+        bind(C, name="tuya_prop_set_int") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      integer(c_int32_t), value :: value
+      integer(c_int) :: r
+    end function c_tuya_prop_set_int
+    function c_tuya_prop_set_float(dev, ent, prop, value) &
+        bind(C, name="tuya_prop_set_float") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      real(c_double), value :: value
+      integer(c_int) :: r
+    end function c_tuya_prop_set_float
+    function c_tuya_prop_set_bool(dev, ent, prop, value) &
+        bind(C, name="tuya_prop_set_bool") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      integer(c_int), value :: value
+      integer(c_int) :: r
+    end function c_tuya_prop_set_bool
   end interface
 
 contains
@@ -1788,5 +1854,101 @@ contains
     res = int(c_tuya_entity_error(dev, o_out))
     out = fstr(o_out)
   end function tuya_entity_error
+
+  !> TUYA_OK when a property has a value now
+  function tuya_prop_has_value(dev, ent, prop) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    res = int(c_tuya_prop_has_value(dev, cptr(ent, s_ent), cptr(prop, s_prop)))
+  end function tuya_prop_has_value
+
+  !> a property's value as an int (0 when it has none)
+  function tuya_prop_int(dev, ent, prop) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    res = int(c_tuya_prop_int(dev, cptr(ent, s_ent), cptr(prop, s_prop)))
+  end function tuya_prop_int
+
+  !> a property's value as a double (0 when it has none)
+  function tuya_prop_float(dev, ent, prop) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    res = int(c_tuya_prop_float(dev, cptr(ent, s_ent), cptr(prop, s_prop)))
+  end function tuya_prop_float
+
+  !> a property's value as 0 or 1 (0 when it has none)
+  function tuya_prop_bool(dev, ent, prop) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    res = int(c_tuya_prop_bool(dev, cptr(ent, s_ent), cptr(prop, s_prop)))
+  end function tuya_prop_bool
+
+  !> set a property to an int, by the rules of the model
+  function tuya_prop_set_int(dev, ent, prop, value) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    integer, intent(in) :: value
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    res = int(c_tuya_prop_set_int(dev, cptr(ent, s_ent), cptr(prop, s_prop), &
+          int(value, c_int32_t)))
+  end function tuya_prop_set_int
+
+  !> set a property to a double, by the rules of the model
+  function tuya_prop_set_float(dev, ent, prop, value) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    real(c_double), intent(in) :: value
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    res = int(c_tuya_prop_set_float(dev, cptr(ent, s_ent), cptr(prop, s_prop), value))
+  end function tuya_prop_set_float
+
+  !> set a property to 0 or 1, by the rules of the model
+  function tuya_prop_set_bool(dev, ent, prop, value) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    integer, intent(in) :: value
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    res = int(c_tuya_prop_set_bool(dev, cptr(ent, s_ent), cptr(prop, s_prop), &
+          int(value, c_int)))
+  end function tuya_prop_set_bool
 
 end module seatuya_ffi

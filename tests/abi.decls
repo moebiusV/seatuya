@@ -99,3 +99,10 @@ int tuya_get(tuya_device_t *dev,const char *ent,const char *prop,const char **ou
 int tuya_set(tuya_device_t *dev,const char *ent,const char *prop,const char *value);
 int tuya_set_preview(tuya_device_t *dev,const char *ent,const char *prop,const char *value,const char **out);
 int tuya_entity_error(tuya_device_t *dev,const char **out);
+int tuya_prop_has_value(tuya_device_t *dev,const char *ent,const char *prop);
+int32_t tuya_prop_int(tuya_device_t *dev,const char *ent,const char *prop);
+double tuya_prop_float(tuya_device_t *dev,const char *ent,const char *prop);
+int tuya_prop_bool(tuya_device_t *dev,const char *ent,const char *prop);
+int tuya_prop_set_int(tuya_device_t *dev,const char *ent,const char *prop,int32_t value);
+int tuya_prop_set_float(tuya_device_t *dev,const char *ent,const char *prop,double value);
+int tuya_prop_set_bool(tuya_device_t *dev,const char *ent,const char *prop,int value);

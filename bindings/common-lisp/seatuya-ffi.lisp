@@ -190,7 +190,14 @@
    #:tuya-get
    #:tuya-set
    #:tuya-set-preview
-   #:tuya-entity-error))
+   #:tuya-entity-error
+   #:tuya-prop-has-value
+   #:tuya-prop-int
+   #:tuya-prop-float
+   #:tuya-prop-bool
+   #:tuya-prop-set-int
+   #:tuya-prop-set-float
+   #:tuya-prop-set-bool))
 
 (in-package #:seatuya-ffi)
 
@@ -1277,3 +1284,90 @@
   (cffi:with-foreign-object (o-out :pointer)
     (let ((rv (%tuya-entity-error dev o-out)))
       (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
+
+(cffi:defcfun ("tuya_prop_has_value" %tuya-prop-has-value) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer))
+
+(defun tuya-prop-has-value (dev ent prop)
+  "TUYA_OK when a property has a value now"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (let ((rv (%tuya-prop-has-value dev s-ent s-prop)))
+        rv))))
+
+(cffi:defcfun ("tuya_prop_int" %tuya-prop-int) :int32
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer))
+
+(defun tuya-prop-int (dev ent prop)
+  "a property's value as an int (0 when it has none)"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (let ((rv (%tuya-prop-int dev s-ent s-prop)))
+        rv))))
+
+(cffi:defcfun ("tuya_prop_float" %tuya-prop-float) :double
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer))
+
+(defun tuya-prop-float (dev ent prop)
+  "a property's value as a double (0 when it has none)"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (let ((rv (%tuya-prop-float dev s-ent s-prop)))
+        rv))))
+
+(cffi:defcfun ("tuya_prop_bool" %tuya-prop-bool) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer))
+
+(defun tuya-prop-bool (dev ent prop)
+  "a property's value as 0 or 1 (0 when it has none)"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (let ((rv (%tuya-prop-bool dev s-ent s-prop)))
+        rv))))
+
+(cffi:defcfun ("tuya_prop_set_int" %tuya-prop-set-int) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer)
+  (value :int32))
+
+(defun tuya-prop-set-int (dev ent prop value)
+  "set a property to an int, by the rules of the model"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (let ((rv (%tuya-prop-set-int dev s-ent s-prop value)))
+        rv))))
+
+(cffi:defcfun ("tuya_prop_set_float" %tuya-prop-set-float) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer)
+  (value :double))
+
+(defun tuya-prop-set-float (dev ent prop value)
+  "set a property to a double, by the rules of the model"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (let ((rv (%tuya-prop-set-float dev s-ent s-prop value)))
+        rv))))
+
+(cffi:defcfun ("tuya_prop_set_bool" %tuya-prop-set-bool) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer)
+  (value :int))
+
+(defun tuya-prop-set-bool (dev ent prop value)
+  "set a property to 0 or 1, by the rules of the model"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (let ((rv (%tuya-prop-set-bool dev s-ent s-prop value)))
+        rv))))

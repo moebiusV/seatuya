@@ -226,7 +226,7 @@ glue(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	else if (it->result == API_RESULT_NEW || it->result == API_RESULT_CALLER)
 		putv(o, "\t", rt, (rt[strlen(rt) - 1] == '*' ? "" : " "), "r = ", NULL);
 	else if (strcmp(rt, "const char *") == 0 || strcmp(rt, "bool") == 0 || strcmp(rt, "intptr_t") == 0
-	    || integral(rt))
+	    || strcmp(rt, "double") == 0 || integral(rt))
 		putv(o, "\t", rt, (rt[strlen(rt) - 1] == '*' ? "" : " "), "r = ", NULL);
 	else
 		return fail(err, errlen, it->name, rt);
@@ -279,7 +279,7 @@ glue(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 		puts_(o, "r ? Rf_mkString(r) : R_NilValue");
 	else if (strcmp(rt, "bool") == 0)
 		puts_(o, "Rf_ScalarLogical(r ? TRUE : FALSE)");
-	else if (strcmp(rt, "intptr_t") == 0)
+	else if (strcmp(rt, "intptr_t") == 0 || strcmp(rt, "double") == 0)
 		puts_(o, "Rf_ScalarReal((double)r)");
 	else
 		puts_(o, "Rf_ScalarInteger((int)r)");

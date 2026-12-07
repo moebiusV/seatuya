@@ -1120,4 +1120,67 @@ sub tuya_entity_error {
     return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
+$ffi->attach([tuya_prop_has_value => 'c_tuya_prop_has_value'] => ['opaque', 'string', 'string'] => 'sint32');
+
+# TUYA_OK when a property has a value now
+sub tuya_prop_has_value {
+    my ($dev, $ent, $prop) = @_;
+    my $r = c_tuya_prop_has_value($dev, $ent, $prop);
+    return ($r);
+}
+
+$ffi->attach([tuya_prop_int => 'c_tuya_prop_int'] => ['opaque', 'string', 'string'] => 'sint32');
+
+# a property's value as an int (0 when it has none)
+sub tuya_prop_int {
+    my ($dev, $ent, $prop) = @_;
+    my $r = c_tuya_prop_int($dev, $ent, $prop);
+    return ($r);
+}
+
+$ffi->attach([tuya_prop_float => 'c_tuya_prop_float'] => ['opaque', 'string', 'string'] => 'double');
+
+# a property's value as a double (0 when it has none)
+sub tuya_prop_float {
+    my ($dev, $ent, $prop) = @_;
+    my $r = c_tuya_prop_float($dev, $ent, $prop);
+    return ($r);
+}
+
+$ffi->attach([tuya_prop_bool => 'c_tuya_prop_bool'] => ['opaque', 'string', 'string'] => 'sint32');
+
+# a property's value as 0 or 1 (0 when it has none)
+sub tuya_prop_bool {
+    my ($dev, $ent, $prop) = @_;
+    my $r = c_tuya_prop_bool($dev, $ent, $prop);
+    return ($r);
+}
+
+$ffi->attach([tuya_prop_set_int => 'c_tuya_prop_set_int'] => ['opaque', 'string', 'string', 'sint32'] => 'sint32');
+
+# set a property to an int, by the rules of the model
+sub tuya_prop_set_int {
+    my ($dev, $ent, $prop, $value) = @_;
+    my $r = c_tuya_prop_set_int($dev, $ent, $prop, $value);
+    return ($r);
+}
+
+$ffi->attach([tuya_prop_set_float => 'c_tuya_prop_set_float'] => ['opaque', 'string', 'string', 'double'] => 'sint32');
+
+# set a property to a double, by the rules of the model
+sub tuya_prop_set_float {
+    my ($dev, $ent, $prop, $value) = @_;
+    my $r = c_tuya_prop_set_float($dev, $ent, $prop, $value);
+    return ($r);
+}
+
+$ffi->attach([tuya_prop_set_bool => 'c_tuya_prop_set_bool'] => ['opaque', 'string', 'string', 'sint32'] => 'sint32');
+
+# set a property to 0 or 1, by the rules of the model
+sub tuya_prop_set_bool {
+    my ($dev, $ent, $prop, $value) = @_;
+    my $r = c_tuya_prop_set_bool($dev, $ent, $prop, $value);
+    return ($r);
+}
+
 1;

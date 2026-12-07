@@ -578,6 +578,59 @@ impl DeviceHandle {
         let _ = check(unsafe { sys::tuya_entity_error(self.p.as_ptr(), &mut o_out) }, "entity_error")?;
         Ok(copy(o_out))
     }
+
+    /// TUYA_OK when a property has a value now
+    pub fn prop_has_value(&self, ent: &str, prop: &str) -> Status<()> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        let _ = check(unsafe { sys::tuya_prop_has_value(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr()) }, "prop_has_value")?;
+        Ok(())
+    }
+
+    /// a property's value as an int (0 when it has none)
+    pub fn prop_int(&self, ent: &str, prop: &str) -> Status<i32> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        Ok(unsafe { sys::tuya_prop_int(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr()) })
+    }
+
+    /// a property's value as a double (0 when it has none)
+    pub fn prop_float(&self, ent: &str, prop: &str) -> Status<f64> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        Ok(unsafe { sys::tuya_prop_float(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr()) })
+    }
+
+    /// a property's value as 0 or 1 (0 when it has none)
+    pub fn prop_bool(&self, ent: &str, prop: &str) -> Status<i32> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        Ok(unsafe { sys::tuya_prop_bool(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr()) })
+    }
+
+    /// set a property to an int, by the rules of the model
+    pub fn prop_set_int(&self, ent: &str, prop: &str, value: i32) -> Status<()> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        let _ = check(unsafe { sys::tuya_prop_set_int(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr(), value) }, "prop_set_int")?;
+        Ok(())
+    }
+
+    /// set a property to a double, by the rules of the model
+    pub fn prop_set_float(&self, ent: &str, prop: &str, value: f64) -> Status<()> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        let _ = check(unsafe { sys::tuya_prop_set_float(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr(), value) }, "prop_set_float")?;
+        Ok(())
+    }
+
+    /// set a property to 0 or 1, by the rules of the model
+    pub fn prop_set_bool(&self, ent: &str, prop: &str, value: i32) -> Status<()> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        let _ = check(unsafe { sys::tuya_prop_set_bool(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr(), value) }, "prop_set_bool")?;
+        Ok(())
+    }
 }
 
 impl Drop for DeviceHandle {

@@ -102,7 +102,14 @@
          tuya_get/3,
          tuya_set/4,
          tuya_set_preview/4,
-         tuya_entity_error/1]).
+         tuya_entity_error/1,
+         tuya_prop_has_value/3,
+         tuya_prop_int/3,
+         tuya_prop_float/3,
+         tuya_prop_bool/3,
+         tuya_prop_set_int/4,
+         tuya_prop_set_float/4,
+         tuya_prop_set_bool/4]).
 -export([init/0,
          tuya_ok/0,
          tuya_err_inval/0,
@@ -681,6 +688,41 @@ tuya_set_preview(_Dev, _Ent, _Prop, _Value) ->
 %% why the last entity call failed, into *out
 -spec tuya_entity_error(reference()) -> {integer(), binary()}.
 tuya_entity_error(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% TUYA_OK when a property has a value now
+-spec tuya_prop_has_value(reference(), iodata() | undefined, iodata() | undefined) -> integer().
+tuya_prop_has_value(_Dev, _Ent, _Prop) ->
+    erlang:nif_error(not_loaded).
+
+%% a property's value as an int (0 when it has none)
+-spec tuya_prop_int(reference(), iodata() | undefined, iodata() | undefined) -> integer().
+tuya_prop_int(_Dev, _Ent, _Prop) ->
+    erlang:nif_error(not_loaded).
+
+%% a property's value as a double (0 when it has none)
+-spec tuya_prop_float(reference(), iodata() | undefined, iodata() | undefined) -> float().
+tuya_prop_float(_Dev, _Ent, _Prop) ->
+    erlang:nif_error(not_loaded).
+
+%% a property's value as 0 or 1 (0 when it has none)
+-spec tuya_prop_bool(reference(), iodata() | undefined, iodata() | undefined) -> integer().
+tuya_prop_bool(_Dev, _Ent, _Prop) ->
+    erlang:nif_error(not_loaded).
+
+%% set a property to an int, by the rules of the model
+-spec tuya_prop_set_int(reference(), iodata() | undefined, iodata() | undefined, integer()) -> integer().
+tuya_prop_set_int(_Dev, _Ent, _Prop, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% set a property to a double, by the rules of the model
+-spec tuya_prop_set_float(reference(), iodata() | undefined, iodata() | undefined, number()) -> integer().
+tuya_prop_set_float(_Dev, _Ent, _Prop, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% set a property to 0 or 1, by the rules of the model
+-spec tuya_prop_set_bool(reference(), iodata() | undefined, iodata() | undefined, integer()) -> integer().
+tuya_prop_set_bool(_Dev, _Ent, _Prop, _Value) ->
     erlang:nif_error(not_loaded).
 
 %%% ---- the constants ----

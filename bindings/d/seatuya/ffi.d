@@ -426,3 +426,24 @@ int tuya_set_preview(tuya_device_t* dev, const(char)* ent, const(char)* prop, co
 
 /// why the last entity call failed, into *out
 int tuya_entity_error(tuya_device_t* dev, const(char)** out_);
+
+/// TUYA_OK when a property has a value now
+int tuya_prop_has_value(tuya_device_t* dev, const(char)* ent, const(char)* prop);
+
+/// a property's value as an int (0 when it has none)
+int tuya_prop_int(tuya_device_t* dev, const(char)* ent, const(char)* prop);
+
+/// a property's value as a double (0 when it has none)
+double tuya_prop_float(tuya_device_t* dev, const(char)* ent, const(char)* prop);
+
+/// a property's value as 0 or 1 (0 when it has none)
+int tuya_prop_bool(tuya_device_t* dev, const(char)* ent, const(char)* prop);
+
+/// set a property to an int, by the rules of the model
+int tuya_prop_set_int(tuya_device_t* dev, const(char)* ent, const(char)* prop, int value);
+
+/// set a property to a double, by the rules of the model
+int tuya_prop_set_float(tuya_device_t* dev, const(char)* ent, const(char)* prop, double value);
+
+/// set a property to 0 or 1, by the rules of the model
+int tuya_prop_set_bool(tuya_device_t* dev, const(char)* ent, const(char)* prop, int value);

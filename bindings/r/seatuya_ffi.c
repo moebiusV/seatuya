@@ -28,6 +28,15 @@ int_of(SEXP s, const char *what)
 	return v;
 }
 
+static double
+real_of(SEXP s, const char *what)
+{
+	double v = Rf_asReal(s);
+	if (ISNA(v))
+		Rf_error("seatuya: %s must be a number", what);
+	return v;
+}
+
 /* a string, or NULL for NULL or NA */
 static const char *
 str_of(SEXP s, const char *what)
@@ -1393,4 +1402,91 @@ SEXP seatuya_ffi_tuya_entity_error(SEXP s_dev)
 	Rf_setAttrib(l, R_NamesSymbol, nm);
 	UNPROTECT(3);
 	return l;
+}
+
+/* TUYA_OK when a property has a value now */
+SEXP seatuya_ffi_tuya_prop_has_value(SEXP s_dev, SEXP s_ent, SEXP s_prop)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	int r = tuya_prop_has_value(c_dev, c_ent, c_prop);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* a property's value as an int (0 when it has none) */
+SEXP seatuya_ffi_tuya_prop_int(SEXP s_dev, SEXP s_ent, SEXP s_prop)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	int32_t r = tuya_prop_int(c_dev, c_ent, c_prop);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* a property's value as a double (0 when it has none) */
+SEXP seatuya_ffi_tuya_prop_float(SEXP s_dev, SEXP s_ent, SEXP s_prop)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	double r = tuya_prop_float(c_dev, c_ent, c_prop);
+	SEXP v = PROTECT(Rf_ScalarReal((double)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* a property's value as 0 or 1 (0 when it has none) */
+SEXP seatuya_ffi_tuya_prop_bool(SEXP s_dev, SEXP s_ent, SEXP s_prop)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	int r = tuya_prop_bool(c_dev, c_ent, c_prop);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* set a property to an int, by the rules of the model */
+SEXP seatuya_ffi_tuya_prop_set_int(SEXP s_dev, SEXP s_ent, SEXP s_prop, SEXP s_value)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	int32_t c_value = (int32_t)int_of(s_value, "value");
+	int r = tuya_prop_set_int(c_dev, c_ent, c_prop, c_value);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* set a property to a double, by the rules of the model */
+SEXP seatuya_ffi_tuya_prop_set_float(SEXP s_dev, SEXP s_ent, SEXP s_prop, SEXP s_value)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	double c_value = real_of(s_value, "value");
+	int r = tuya_prop_set_float(c_dev, c_ent, c_prop, c_value);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* set a property to 0 or 1, by the rules of the model */
+SEXP seatuya_ffi_tuya_prop_set_bool(SEXP s_dev, SEXP s_ent, SEXP s_prop, SEXP s_value)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	int c_value = (int)int_of(s_value, "value");
+	int r = tuya_prop_set_bool(c_dev, c_ent, c_prop, c_value);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
 }

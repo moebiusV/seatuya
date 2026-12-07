@@ -2017,6 +2017,157 @@ cmd_tuya_entity_error(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *cons
 	return TCL_OK;
 }
 
+/* tuya_prop_has_value -- TUYA_OK when a property has a value now */
+static int
+cmd_tuya_prop_has_value(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	int rv = tuya_prop_has_value(c_dev, c_ent, c_prop);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_prop_int -- a property's value as an int (0 when it has none) */
+static int
+cmd_tuya_prop_int(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	int32_t rv = tuya_prop_int(c_dev, c_ent, c_prop);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_prop_float -- a property's value as a double (0 when it has none) */
+static int
+cmd_tuya_prop_float(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	double rv = tuya_prop_float(c_dev, c_ent, c_prop);
+	Tcl_SetObjResult(interp, Tcl_NewDoubleObj(rv));
+	return TCL_OK;
+}
+
+/* tuya_prop_bool -- a property's value as 0 or 1 (0 when it has none) */
+static int
+cmd_tuya_prop_bool(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	int rv = tuya_prop_bool(c_dev, c_ent, c_prop);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_prop_set_int -- set a property to an int, by the rules of the model */
+static int
+cmd_tuya_prop_set_int(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop value");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	int i_value;
+	if (Tcl_GetIntFromObj(interp, objv[4], &i_value) != TCL_OK)
+		return TCL_ERROR;
+	int32_t c_value = (int32_t)i_value;
+	int rv = tuya_prop_set_int(c_dev, c_ent, c_prop, c_value);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_prop_set_float -- set a property to a double, by the rules of the model */
+static int
+cmd_tuya_prop_set_float(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop value");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	double c_value;
+	if (Tcl_GetDoubleFromObj(interp, objv[4], &c_value) != TCL_OK)
+		return TCL_ERROR;
+	int rv = tuya_prop_set_float(c_dev, c_ent, c_prop, c_value);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_prop_set_bool -- set a property to 0 or 1, by the rules of the model */
+static int
+cmd_tuya_prop_set_bool(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop value");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	int i_value;
+	if (Tcl_GetIntFromObj(interp, objv[4], &i_value) != TCL_OK)
+		return TCL_ERROR;
+	int c_value = (int)i_value;
+	int rv = tuya_prop_set_bool(c_dev, c_ent, c_prop, c_value);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
 /* the interpreter is deleted: its handles are freed, then the table */
 static void
 table_free(ClientData cd, Tcl_Interp *interp)
@@ -2228,5 +2379,12 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set", cmd_tuya_set, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_preview", cmd_tuya_set_preview, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_entity_error", cmd_tuya_entity_error, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_has_value", cmd_tuya_prop_has_value, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_int", cmd_tuya_prop_int, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_float", cmd_tuya_prop_float, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_bool", cmd_tuya_prop_bool, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_set_int", cmd_tuya_prop_set_int, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_set_float", cmd_tuya_prop_set_float, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_set_bool", cmd_tuya_prop_set_bool, NULL, NULL);
 	return Tcl_PkgProvide(interp, "seatuya_ffi", tuya_version());
 }

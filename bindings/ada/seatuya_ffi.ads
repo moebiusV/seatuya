@@ -1339,6 +1339,110 @@ package Seatuya_FFI is
       Out_Arg : out CS.chars_ptr)
       return Integer;
 
+   function C_tuya_prop_has_value
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_prop_has_value";
+
+   --  TUYA_OK when a property has a value now
+   function Tuya_Prop_Has_Value
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String)
+      return Integer;
+
+   function C_tuya_prop_int
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr)
+      return Interfaces.Integer_32
+     with Import, Convention => C, External_Name => "tuya_prop_int";
+
+   --  a property's value as an int (0 when it has none)
+   function Tuya_Prop_Int
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String)
+      return Integer;
+
+   function C_tuya_prop_float
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr)
+      return C.double
+     with Import, Convention => C, External_Name => "tuya_prop_float";
+
+   --  a property's value as a double (0 when it has none)
+   function Tuya_Prop_Float
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String)
+      return Long_Float;
+
+   function C_tuya_prop_bool
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_prop_bool";
+
+   --  a property's value as 0 or 1 (0 when it has none)
+   function Tuya_Prop_Bool
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String)
+      return Integer;
+
+   function C_tuya_prop_set_int
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr;
+      Value : Interfaces.Integer_32)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_prop_set_int";
+
+   --  set a property to an int, by the rules of the model
+   function Tuya_Prop_Set_Int
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : Integer)
+      return Integer;
+
+   function C_tuya_prop_set_float
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr;
+      Value : C.double)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_prop_set_float";
+
+   --  set a property to a double, by the rules of the model
+   function Tuya_Prop_Set_Float
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : Long_Float)
+      return Integer;
+
+   function C_tuya_prop_set_bool
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr;
+      Value : C.int)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_prop_set_bool";
+
+   --  set a property to 0 or 1, by the rules of the model
+   function Tuya_Prop_Set_Bool
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : Integer)
+      return Integer;
+
 private
 
    type Tuya_Device is null record;

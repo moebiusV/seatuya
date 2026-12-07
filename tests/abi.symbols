@@ -42,8 +42,15 @@ tuya_open
 tuya_overlay_apply
 tuya_ping
 tuya_prop_at
+tuya_prop_bool
 tuya_prop_count
+tuya_prop_float
+tuya_prop_has_value
 tuya_prop_info
+tuya_prop_int
+tuya_prop_set_bool
+tuya_prop_set_float
+tuya_prop_set_int
 tuya_protocol
 tuya_protocol_name
 tuya_protocol_parse
