@@ -3,6 +3,20 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* Phase 5, step 2c (POLICIES 4.2, 4.8, 3.3): models and entities in the
+	  library.  The registry (model.c), the entity layer (entity.c: tuya-local's
+	  device_config.py rules, 2437 lines), the run-time builder and the
+	  catalogue's accessors are in libseatuya; the 19 public calls (seatuya.h,
+	  "Models and entities") are made in entity_api.c of the layers' own
+	  pointer-returning functions, on the rules of the API: a status, every
+	  string through an output that is always set, a model named by its
+	  stem and no pointer crossing.  test_entity: 70233 checks against what
+	  tuya-local's own code gave, 0 failures; test_model (37), and
+	  test_models_api for the calls as a program sees them (39).  The library
+	  holds no models: it reads .device files at run time ($datadir/seatuya/
+	  devices, installed from db/); libseatuya_catalog.a, linked first,
+	  compiles them in.
+
 	* Phase 5, step 2b (overlay): the protocol overlay from the version-2
 	  tree, its x-macro table made a plain one (POLICIES 2.3):
 	  tuya_overlay_apply(dev, product_id, config_stem) is the one public

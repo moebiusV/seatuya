@@ -1124,4 +1124,267 @@ public static unsafe partial class SeatuyaFFI
     {
         c_tuya_conf_free(conf);
     }
+
+    // ---- Models and entities ----
+
+    [LibraryImport(Lib, EntryPoint = "tuya_model_count")]
+    private static partial int c_tuya_model_count();
+
+    /// <summary>how many models there are</summary>
+    public static int tuya_model_count()
+    {
+        var r = c_tuya_model_count();
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_model_at")]
+    private static partial int c_tuya_model_at(int i, nint* @out);
+
+    /// <summary>the stem of the Ith model (0 up, in the order of the stems), into *out</summary>
+    public static int tuya_model_at(int i, out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_model_at(i, &_out);
+        @out = _out;
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_model_for_product")]
+    private static partial int c_tuya_model_for_product(byte* product_id, int i, nint* @out);
+
+    /// <summary>the stem of the Ith model that lists the product id (run-time models first), into *out</summary>
+    public static int tuya_model_for_product(string? product_id, int i, out nint @out)
+    {
+        fixed (byte* _product_id = Utf8(product_id))
+        {
+            nint _out;
+            var r = c_tuya_model_for_product(_product_id, i, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_model_info")]
+    private static partial int c_tuya_model_info(byte* stem, byte* key, nint* @out);
+
+    /// <summary>a fact about the model of STEM, into *out</summary>
+    public static int tuya_model_info(string? stem, string? key, out nint @out)
+    {
+        fixed (byte* _stem = Utf8(stem))
+        fixed (byte* _key = Utf8(key))
+        {
+            nint _out;
+            var r = c_tuya_model_info(_stem, _key, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_model_load")]
+    private static partial int c_tuya_model_load(byte* path);
+
+    /// <summary>load the models of a .device file, or of every one in a directory, over those held: how many</summary>
+    public static int tuya_model_load(string? path)
+    {
+        fixed (byte* _path = Utf8(path))
+        {
+            var r = c_tuya_model_load(_path);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_model_error")]
+    private static partial int c_tuya_model_error(nint* @out);
+
+    /// <summary>what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out</summary>
+    public static int tuya_model_error(out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_model_error(&_out);
+        @out = _out;
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_set_model")]
+    private static partial int c_tuya_set_model(nint dev, byte* stem_or_product);
+
+    /// <summary>set a device's model, by stem or product id</summary>
+    public static int tuya_set_model(nint dev, string? stem_or_product)
+    {
+        fixed (byte* _stem_or_product = Utf8(stem_or_product))
+        {
+            var r = c_tuya_set_model(dev, _stem_or_product);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_match_model")]
+    private static partial int c_tuya_match_model(nint dev, byte* product_id, nint* @out);
+
+    /// <summary>the stem of the model a product id would get on this device, into *out</summary>
+    public static int tuya_match_model(nint dev, string? product_id, out nint @out)
+    {
+        fixed (byte* _product_id = Utf8(product_id))
+        {
+            nint _out;
+            var r = c_tuya_match_model(dev, _product_id, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_device_model")]
+    private static partial int c_tuya_device_model(nint dev, nint* @out);
+
+    /// <summary>the stem of a device's model, into *out</summary>
+    public static int tuya_device_model(nint dev, out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_device_model(dev, &_out);
+        @out = _out;
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_entity_count")]
+    private static partial int c_tuya_entity_count(nint dev);
+
+    /// <summary>how many entities a device's model has</summary>
+    public static int tuya_entity_count(nint dev)
+    {
+        var r = c_tuya_entity_count(dev);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_entity_at")]
+    private static partial int c_tuya_entity_at(nint dev, int i, nint* @out);
+
+    /// <summary>the key of the Ith entity, into *out</summary>
+    public static int tuya_entity_at(nint dev, int i, out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_entity_at(dev, i, &_out);
+        @out = _out;
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_entity_info")]
+    private static partial int c_tuya_entity_info(nint dev, byte* ent, byte* key, nint* @out);
+
+    /// <summary>a fact about an entity, into *out</summary>
+    public static int tuya_entity_info(nint dev, string? ent, string? key, out nint @out)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _key = Utf8(key))
+        {
+            nint _out;
+            var r = c_tuya_entity_info(dev, _ent, _key, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_count")]
+    private static partial int c_tuya_prop_count(nint dev, byte* ent);
+
+    /// <summary>how many properties an entity has</summary>
+    public static int tuya_prop_count(nint dev, string? ent)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        {
+            var r = c_tuya_prop_count(dev, _ent);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_at")]
+    private static partial int c_tuya_prop_at(nint dev, byte* ent, int i, nint* @out);
+
+    /// <summary>the name of the Ith property of an entity, into *out</summary>
+    public static int tuya_prop_at(nint dev, string? ent, int i, out nint @out)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        {
+            nint _out;
+            var r = c_tuya_prop_at(dev, _ent, i, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_prop_info")]
+    private static partial int c_tuya_prop_info(nint dev, byte* ent, byte* prop, byte* key, nint* @out);
+
+    /// <summary>a fact about a property, into *out</summary>
+    public static int tuya_prop_info(nint dev, string? ent, string? prop, string? key, out nint @out)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        fixed (byte* _key = Utf8(key))
+        {
+            nint _out;
+            var r = c_tuya_prop_info(dev, _ent, _prop, _key, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_get")]
+    private static partial int c_tuya_get(nint dev, byte* ent, byte* prop, nint* @out);
+
+    /// <summary>the value of a property, into *out</summary>
+    public static int tuya_get(nint dev, string? ent, string? prop, out nint @out)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        {
+            nint _out;
+            var r = c_tuya_get(dev, _ent, _prop, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_set")]
+    private static partial int c_tuya_set(nint dev, byte* ent, byte* prop, byte* value);
+
+    /// <summary>set a property to a value, by the rules of the model</summary>
+    public static int tuya_set(nint dev, string? ent, string? prop, string? value)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        fixed (byte* _value = Utf8(value))
+        {
+            var r = c_tuya_set(dev, _ent, _prop, _value);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_set_preview")]
+    private static partial int c_tuya_set_preview(nint dev, byte* ent, byte* prop, byte* value, nint* @out);
+
+    /// <summary>the ID=JSON lines tuya_set would write, into *out; writes nothing</summary>
+    public static int tuya_set_preview(nint dev, string? ent, string? prop, string? value, out nint @out)
+    {
+        fixed (byte* _ent = Utf8(ent))
+        fixed (byte* _prop = Utf8(prop))
+        fixed (byte* _value = Utf8(value))
+        {
+            nint _out;
+            var r = c_tuya_set_preview(dev, _ent, _prop, _value, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_entity_error")]
+    private static partial int c_tuya_entity_error(nint dev, nint* @out);
+
+    /// <summary>why the last entity call failed, into *out</summary>
+    public static int tuya_entity_error(nint dev, out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_entity_error(dev, &_out);
+        @out = _out;
+        return r;
+    }
 }

@@ -1083,6 +1083,262 @@ package Seatuya_FFI is
    procedure Tuya_Conf_Free
      (Conf : Tuya_Conf_Ptr);
 
+   --  ---- Models and entities ----
+
+   function C_tuya_model_count
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_model_count";
+
+   --  how many models there are
+   function Tuya_Model_Count
+      return Integer;
+
+   function C_tuya_model_at
+     (I : C.int;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_model_at";
+
+   --  the stem of the Ith model (0 up, in the order of the stems), into *out
+   function Tuya_Model_At
+     (I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_model_for_product
+     (Product_Id : CS.chars_ptr;
+      I : C.int;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_model_for_product";
+
+   --  the stem of the Ith model that lists the product id (run-time models first), into *out
+   function Tuya_Model_For_Product
+     (Product_Id : String;
+      I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_model_info
+     (Stem : CS.chars_ptr;
+      Key : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_model_info";
+
+   --  a fact about the model of STEM, into *out
+   function Tuya_Model_Info
+     (Stem : String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_model_load
+     (Path : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_model_load";
+
+   --  load the models of a .device file, or of every one in a directory, over those held: how many
+   function Tuya_Model_Load
+     (Path : String)
+      return Integer;
+
+   function C_tuya_model_error
+     (Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_model_error";
+
+   --  what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+   function Tuya_Model_Error
+     (Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_set_model
+     (Dev : Tuya_Device_Ptr;
+      Stem_Or_Product : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_set_model";
+
+   --  set a device's model, by stem or product id
+   function Tuya_Set_Model
+     (Dev : Tuya_Device_Ptr;
+      Stem_Or_Product : String)
+      return Integer;
+
+   function C_tuya_match_model
+     (Dev : Tuya_Device_Ptr;
+      Product_Id : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_match_model";
+
+   --  the stem of the model a product id would get on this device, into *out
+   function Tuya_Match_Model
+     (Dev : Tuya_Device_Ptr;
+      Product_Id : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_device_model
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_device_model";
+
+   --  the stem of a device's model, into *out
+   function Tuya_Device_Model
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_entity_count
+     (Dev : Tuya_Device_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_entity_count";
+
+   --  how many entities a device's model has
+   function Tuya_Entity_Count
+     (Dev : Tuya_Device_Ptr)
+      return Integer;
+
+   function C_tuya_entity_at
+     (Dev : Tuya_Device_Ptr;
+      I : C.int;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_entity_at";
+
+   --  the key of the Ith entity, into *out
+   function Tuya_Entity_At
+     (Dev : Tuya_Device_Ptr;
+      I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_entity_info
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Key : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_entity_info";
+
+   --  a fact about an entity, into *out
+   function Tuya_Entity_Info
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_prop_count
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_prop_count";
+
+   --  how many properties an entity has
+   function Tuya_Prop_Count
+     (Dev : Tuya_Device_Ptr;
+      Ent : String)
+      return Integer;
+
+   function C_tuya_prop_at
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      I : C.int;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_prop_at";
+
+   --  the name of the Ith property of an entity, into *out
+   function Tuya_Prop_At
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_prop_info
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr;
+      Key : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_prop_info";
+
+   --  a fact about a property, into *out
+   function Tuya_Prop_Info
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_get
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_get";
+
+   --  the value of a property, into *out
+   function Tuya_Get
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_set
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr;
+      Value : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_set";
+
+   --  set a property to a value, by the rules of the model
+   function Tuya_Set
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : String)
+      return Integer;
+
+   function C_tuya_set_preview
+     (Dev : Tuya_Device_Ptr;
+      Ent : CS.chars_ptr;
+      Prop : CS.chars_ptr;
+      Value : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_set_preview";
+
+   --  the ID=JSON lines tuya_set would write, into *out; writes nothing
+   function Tuya_Set_Preview
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_entity_error
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_entity_error";
+
+   --  why the last entity call failed, into *out
+   function Tuya_Entity_Error
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
 private
 
    type Tuya_Device is null record;

@@ -119,8 +119,8 @@ tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -std=c17 -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 check_PROGRAMS = tools/genapi
-check_DATA = tools/devfmt
-TESTS = tests/api.sh tests/device.sh
+check_DATA = tools/devfmt tests/test_entity tests/test_models_api
+TESTS = tests/api.sh tests/device.sh tests/test_entity tests/test_models_api
 TEST_EXTENSIONS = .sh
 SH_LOG_COMPILER = $(SHELL)
 AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI; \
@@ -218,7 +218,8 @@ import-tuya-local: tools/tuyalocal2dev
 	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db
 .PHONY: import-tuya-local
 
-EXTRA_DIST += src/model/catbuild.c src/model/catbuild.h src/model/catalog.c tools/gencat.c gencat.1 tests/test_catalog.c \
+EXTRA_DIST += tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
+	research/2026-12-03-entity src/model/catbuild.c src/model/catbuild.h src/model/catalog.c tools/gencat.c gencat.1 tests/test_catalog.c \
 	src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
 	src/model/device_kw.h src/model/hbnf_tape.h src/model/device_parse.c \
 	tools/tool.c tools/tool.h tools/devfmt.c tools/tuyalocal2dev.c tools/yamldoc.c tools/tuya_yaml.c \
@@ -249,26 +250,49 @@ $(CATALOG_STAMP): tools/gencat $(srcdir)/db $(srcdir)/db/amend
 	@touch $@
 catalog.o: src/model/catalog.c include/seatuya_catalog.h
 	$(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -c $(srcdir)/src/model/catalog.c -o $@
-libseatuya_catalog.a: $(CATALOG_STAMP) catalog.o
+model_cat.o: src/model/model.c src/model/entity_internal.h include/seatuya_catalog.h
+	$(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -I$(srcdir)/src/core -I$(srcdir)/src/model -c $(srcdir)/src/model/model.c -o $@
+libseatuya_catalog.a: $(CATALOG_STAMP) catalog.o model_cat.o
 	@set -e; for c in catalog.d/*.c; do o="$${c%.c}.o"; \
 	    { test "$$o" -nt "$$c" && test "$$o" -nt $(srcdir)/include/seatuya_catalog.h; } || \
 	        $(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -Wno-unused-variable -c "$$c" -o "$$o"; \
 	done
 	@$(RM) $@
 	@find catalog.d -name '*.o' -print0 | xargs -0 $(AR) rc $@
-	$(AR) rc $@ catalog.o
+	$(AR) rc $@ catalog.o model_cat.o
 	$(RANLIB) $@
 tests/test_catalog: tests/test_catalog.c libseatuya_catalog.a
 	$(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -o $@ $(srcdir)/tests/test_catalog.c libseatuya_catalog.a
-check_DATA += libseatuya_catalog.a tests/test_catalog
-TESTS += tests/test_catalog
+tests/test_model: tests/model/test_model.c libseatuya_catalog.a $(MODEL_LIBS)
+	$(MODEL_CC) -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_model.c libseatuya_catalog.a $(MODEL_LIBS) -lm
+check_DATA += libseatuya_catalog.a tests/test_catalog tests/test_model
+TESTS += tests/test_catalog tests/test_model
 all-local: libseatuya_catalog.a
 install-exec-local:
 	$(MKDIR_P) $(DESTDIR)$(libdir)
 	$(INSTALL_DATA) libseatuya_catalog.a $(DESTDIR)$(libdir)/libseatuya_catalog.a
 uninstall-local:
 	$(RM) $(DESTDIR)$(libdir)/libseatuya_catalog.a
-CLEANFILES += tools/gencat tests/test_catalog libseatuya_catalog.a catalog.o
+CLEANFILES += tools/gencat tests/test_catalog tests/test_model libseatuya_catalog.a catalog.o model_cat.o
 clean-local:
 	$(RM) -r catalog.d
 endif
+
+# the entity layer against tuya-local's own code: research/2026-12-03-entity's oracle ran
+# tuya-local's device_config.py on made-up states; test_entity builds each model from db/ and
+# compares every answer.  It links the library's own objects (the layers' internals are not exported).
+MODEL_LIBS = src/.libs/libmodel.a src/.libs/libmodel_dev.a src/.libs/libcore.a
+tests/test_entity: tests/model/test_entity.c $(MODEL_LIBS)
+	$(MODEL_CC) -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_entity.c $(MODEL_LIBS) -lm
+tests/test_models_api: tests/model/test_models_api.c $(MODEL_LIBS)
+	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_models_api.c $(MODEL_LIBS) -lm
+CLEANFILES += tests/test_entity tests/test_models_api
+
+# the models, for the library to read at run time: $(datadir)/seatuya/devices (seatuya.h, "Models and
+# entities"); the library itself holds none, and a program that wants them compiled in links
+# libseatuya_catalog.a
+install-data-local:
+	$(MKDIR_P) $(DESTDIR)$(datadir)/seatuya/devices
+	for f in $(srcdir)/db/*.device; do $(INSTALL_DATA) "$$f" $(DESTDIR)$(datadir)/seatuya/devices/; done
+uninstall-hook:
+	$(RM) -r $(DESTDIR)$(datadir)/seatuya/devices

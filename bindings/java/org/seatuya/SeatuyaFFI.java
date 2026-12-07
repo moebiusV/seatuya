@@ -1353,4 +1353,294 @@ public final class SeatuyaFFI {
             throw rethrow(t);
         }
     }
+
+    // ---- Models and entities ----
+
+    private static final MethodHandle tuya_model_count$ = down("tuya_model_count", false, FunctionDescriptor.of(JAVA_INT));
+
+    /** how many models there are */
+    public static int tuya_model_count() {
+        try {
+            int r = (int) tuya_model_count$.invokeExact();
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_model_at$ = down("tuya_model_at", false, FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS));
+
+    /** the stem of the Ith model (0 up, in the order of the stems), into *out */
+    public static int tuya_model_at(int i, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_model_at$.invokeExact(i, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_model_for_product$ = down("tuya_model_for_product", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
+
+    /** the stem of the Ith model that lists the product id (run-time models first), into *out */
+    public static int tuya_model_for_product(String product_id, int i, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _product_id = str(ar, product_id);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_model_for_product$.invokeExact(_product_id, i, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_model_info$ = down("tuya_model_info", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a fact about the model of STEM, into *out */
+    public static int tuya_model_info(String stem, String key, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _stem = str(ar, stem);
+            MemorySegment _key = str(ar, key);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_model_info$.invokeExact(_stem, _key, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_model_load$ = down("tuya_model_load", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** load the models of a .device file, or of every one in a directory, over those held: how many */
+    public static int tuya_model_load(String path) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _path = str(ar, path);
+            int r = (int) tuya_model_load$.invokeExact(_path);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_model_error$ = down("tuya_model_error", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out */
+    public static int tuya_model_error(MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_model_error$.invokeExact(_out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_set_model$ = down("tuya_set_model", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** set a device's model, by stem or product id */
+    public static int tuya_set_model(MemorySegment dev, String stem_or_product) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _stem_or_product = str(ar, stem_or_product);
+            int r = (int) tuya_set_model$.invokeExact(nn(dev), _stem_or_product);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_match_model$ = down("tuya_match_model", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** the stem of the model a product id would get on this device, into *out */
+    public static int tuya_match_model(MemorySegment dev, String product_id, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _product_id = str(ar, product_id);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_match_model$.invokeExact(nn(dev), _product_id, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_device_model$ = down("tuya_device_model", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** the stem of a device's model, into *out */
+    public static int tuya_device_model(MemorySegment dev, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_device_model$.invokeExact(nn(dev), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_entity_count$ = down("tuya_entity_count", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** how many entities a device's model has */
+    public static int tuya_entity_count(MemorySegment dev) {
+        try {
+            int r = (int) tuya_entity_count$.invokeExact(nn(dev));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_entity_at$ = down("tuya_entity_at", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS));
+
+    /** the key of the Ith entity, into *out */
+    public static int tuya_entity_at(MemorySegment dev, int i, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_entity_at$.invokeExact(nn(dev), i, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_entity_info$ = down("tuya_entity_info", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a fact about an entity, into *out */
+    public static int tuya_entity_info(MemorySegment dev, String ent, String key, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _key = str(ar, key);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_entity_info$.invokeExact(nn(dev), _ent, _key, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_count$ = down("tuya_prop_count", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** how many properties an entity has */
+    public static int tuya_prop_count(MemorySegment dev, String ent) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            int r = (int) tuya_prop_count$.invokeExact(nn(dev), _ent);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_at$ = down("tuya_prop_at", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS));
+
+    /** the name of the Ith property of an entity, into *out */
+    public static int tuya_prop_at(MemorySegment dev, String ent, int i, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_prop_at$.invokeExact(nn(dev), _ent, i, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_prop_info$ = down("tuya_prop_info", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a fact about a property, into *out */
+    public static int tuya_prop_info(MemorySegment dev, String ent, String prop, String key, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            MemorySegment _key = str(ar, key);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_prop_info$.invokeExact(nn(dev), _ent, _prop, _key, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_get$ = down("tuya_get", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** the value of a property, into *out */
+    public static int tuya_get(MemorySegment dev, String ent, String prop, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_get$.invokeExact(nn(dev), _ent, _prop, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_set$ = down("tuya_set", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** set a property to a value, by the rules of the model */
+    public static int tuya_set(MemorySegment dev, String ent, String prop, String value) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            MemorySegment _value = str(ar, value);
+            int r = (int) tuya_set$.invokeExact(nn(dev), _ent, _prop, _value);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_set_preview$ = down("tuya_set_preview", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** the ID=JSON lines tuya_set would write, into *out; writes nothing */
+    public static int tuya_set_preview(MemorySegment dev, String ent, String prop, String value, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _ent = str(ar, ent);
+            MemorySegment _prop = str(ar, prop);
+            MemorySegment _value = str(ar, value);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_set_preview$.invokeExact(nn(dev), _ent, _prop, _value, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_entity_error$ = down("tuya_entity_error", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** why the last entity call failed, into *out */
+    public static int tuya_entity_error(MemorySegment dev, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_entity_error$.invokeExact(nn(dev), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
 }

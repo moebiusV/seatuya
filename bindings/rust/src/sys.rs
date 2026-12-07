@@ -631,4 +631,63 @@ extern "C" {
 
     /// free the handle
     pub fn tuya_conf_free(conf: *mut tuya_conf_t);
+
+    // ---- Models and entities ----
+
+    /// how many models there are
+    pub fn tuya_model_count() -> c_int;
+
+    /// the stem of the Ith model (0 up, in the order of the stems), into *out
+    pub fn tuya_model_at(i: c_int, out: *mut *const c_char) -> c_int;
+
+    /// the stem of the Ith model that lists the product id (run-time models first), into *out
+    pub fn tuya_model_for_product(product_id: *const c_char, i: c_int, out: *mut *const c_char) -> c_int;
+
+    /// a fact about the model of STEM, into *out
+    pub fn tuya_model_info(stem: *const c_char, key: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// load the models of a .device file, or of every one in a directory, over those held: how many
+    pub fn tuya_model_load(path: *const c_char) -> c_int;
+
+    /// what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+    pub fn tuya_model_error(out: *mut *const c_char) -> c_int;
+
+    /// set a device's model, by stem or product id
+    pub fn tuya_set_model(dev: *mut tuya_device_t, stem_or_product: *const c_char) -> c_int;
+
+    /// the stem of the model a product id would get on this device, into *out
+    pub fn tuya_match_model(dev: *mut tuya_device_t, product_id: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// the stem of a device's model, into *out
+    pub fn tuya_device_model(dev: *mut tuya_device_t, out: *mut *const c_char) -> c_int;
+
+    /// how many entities a device's model has
+    pub fn tuya_entity_count(dev: *mut tuya_device_t) -> c_int;
+
+    /// the key of the Ith entity, into *out
+    pub fn tuya_entity_at(dev: *mut tuya_device_t, i: c_int, out: *mut *const c_char) -> c_int;
+
+    /// a fact about an entity, into *out
+    pub fn tuya_entity_info(dev: *mut tuya_device_t, ent: *const c_char, key: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// how many properties an entity has
+    pub fn tuya_prop_count(dev: *mut tuya_device_t, ent: *const c_char) -> c_int;
+
+    /// the name of the Ith property of an entity, into *out
+    pub fn tuya_prop_at(dev: *mut tuya_device_t, ent: *const c_char, i: c_int, out: *mut *const c_char) -> c_int;
+
+    /// a fact about a property, into *out
+    pub fn tuya_prop_info(dev: *mut tuya_device_t, ent: *const c_char, prop: *const c_char, key: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// the value of a property, into *out
+    pub fn tuya_get(dev: *mut tuya_device_t, ent: *const c_char, prop: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// set a property to a value, by the rules of the model
+    pub fn tuya_set(dev: *mut tuya_device_t, ent: *const c_char, prop: *const c_char, value: *const c_char) -> c_int;
+
+    /// the ID=JSON lines tuya_set would write, into *out; writes nothing
+    pub fn tuya_set_preview(dev: *mut tuya_device_t, ent: *const c_char, prop: *const c_char, value: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// why the last entity call failed, into *out
+    pub fn tuya_entity_error(dev: *mut tuya_device_t, out: *mut *const c_char) -> c_int;
 }

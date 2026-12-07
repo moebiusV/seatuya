@@ -509,4 +509,82 @@ namespace Seatuya.Raw {
 	/* free the handle */
 	[CCode (cname = "tuya_conf_free")]
 	public void conf_free(ConfT* conf);
+
+	/* ---- Models and entities ---- */
+
+	/* how many models there are */
+	[CCode (cname = "tuya_model_count")]
+	public int model_count();
+
+	/* the stem of the Ith model (0 up, in the order of the stems), into *out */
+	[CCode (cname = "tuya_model_at")]
+	public int model_at(int i, char** @out);
+
+	/* the stem of the Ith model that lists the product id (run-time models first), into *out */
+	[CCode (cname = "tuya_model_for_product")]
+	public int model_for_product(string? product_id, int i, char** @out);
+
+	/* a fact about the model of STEM, into *out */
+	[CCode (cname = "tuya_model_info")]
+	public int model_info(string? stem, string? key, char** @out);
+
+	/* load the models of a .device file, or of every one in a directory, over those held: how many */
+	[CCode (cname = "tuya_model_load")]
+	public int model_load(string? path);
+
+	/* what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out */
+	[CCode (cname = "tuya_model_error")]
+	public int model_error(char** @out);
+
+	/* set a device's model, by stem or product id */
+	[CCode (cname = "tuya_set_model")]
+	public int set_model(DeviceT* dev, string? stem_or_product);
+
+	/* the stem of the model a product id would get on this device, into *out */
+	[CCode (cname = "tuya_match_model")]
+	public int match_model(DeviceT* dev, string? product_id, char** @out);
+
+	/* the stem of a device's model, into *out */
+	[CCode (cname = "tuya_device_model")]
+	public int device_model(DeviceT* dev, char** @out);
+
+	/* how many entities a device's model has */
+	[CCode (cname = "tuya_entity_count")]
+	public int entity_count(DeviceT* dev);
+
+	/* the key of the Ith entity, into *out */
+	[CCode (cname = "tuya_entity_at")]
+	public int entity_at(DeviceT* dev, int i, char** @out);
+
+	/* a fact about an entity, into *out */
+	[CCode (cname = "tuya_entity_info")]
+	public int entity_info(DeviceT* dev, string? ent, string? key, char** @out);
+
+	/* how many properties an entity has */
+	[CCode (cname = "tuya_prop_count")]
+	public int prop_count(DeviceT* dev, string? ent);
+
+	/* the name of the Ith property of an entity, into *out */
+	[CCode (cname = "tuya_prop_at")]
+	public int prop_at(DeviceT* dev, string? ent, int i, char** @out);
+
+	/* a fact about a property, into *out */
+	[CCode (cname = "tuya_prop_info")]
+	public int prop_info(DeviceT* dev, string? ent, string? prop, string? key, char** @out);
+
+	/* the value of a property, into *out */
+	[CCode (cname = "tuya_get")]
+	public int @get(DeviceT* dev, string? ent, string? prop, char** @out);
+
+	/* set a property to a value, by the rules of the model */
+	[CCode (cname = "tuya_set")]
+	public int @set(DeviceT* dev, string? ent, string? prop, string? @value);
+
+	/* the ID=JSON lines tuya_set would write, into *out; writes nothing */
+	[CCode (cname = "tuya_set_preview")]
+	public int set_preview(DeviceT* dev, string? ent, string? prop, string? @value, char** @out);
+
+	/* why the last entity call failed, into *out */
+	[CCode (cname = "tuya_entity_error")]
+	public int entity_error(DeviceT* dev, char** @out);
 }

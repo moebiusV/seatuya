@@ -936,4 +936,188 @@ sub tuya_conf_free {
     return;
 }
 
+# ---- Models and entities ----
+
+$ffi->attach([tuya_model_count => 'c_tuya_model_count'] => [] => 'sint32');
+
+# how many models there are
+sub tuya_model_count {
+    my $r = c_tuya_model_count();
+    return ($r);
+}
+
+$ffi->attach([tuya_model_at => 'c_tuya_model_at'] => ['sint32', 'opaque*'] => 'sint32');
+
+# the stem of the Ith model (0 up, in the order of the stems), into *out
+sub tuya_model_at {
+    my ($i) = @_;
+    my $_out;
+    my $r = c_tuya_model_at($i, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_model_for_product => 'c_tuya_model_for_product'] => ['string', 'sint32', 'opaque*'] => 'sint32');
+
+# the stem of the Ith model that lists the product id (run-time models first), into *out
+sub tuya_model_for_product {
+    my ($product_id, $i) = @_;
+    my $_out;
+    my $r = c_tuya_model_for_product($product_id, $i, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_model_info => 'c_tuya_model_info'] => ['string', 'string', 'opaque*'] => 'sint32');
+
+# a fact about the model of STEM, into *out
+sub tuya_model_info {
+    my ($stem, $key) = @_;
+    my $_out;
+    my $r = c_tuya_model_info($stem, $key, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_model_load => 'c_tuya_model_load'] => ['string'] => 'sint32');
+
+# load the models of a .device file, or of every one in a directory, over those held: how many
+sub tuya_model_load {
+    my ($path) = @_;
+    my $r = c_tuya_model_load($path);
+    return ($r);
+}
+
+$ffi->attach([tuya_model_error => 'c_tuya_model_error'] => ['opaque*'] => 'sint32');
+
+# what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+sub tuya_model_error {
+    my $_out;
+    my $r = c_tuya_model_error(\$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_set_model => 'c_tuya_set_model'] => ['opaque', 'string'] => 'sint32');
+
+# set a device's model, by stem or product id
+sub tuya_set_model {
+    my ($dev, $stem_or_product) = @_;
+    my $r = c_tuya_set_model($dev, $stem_or_product);
+    return ($r);
+}
+
+$ffi->attach([tuya_match_model => 'c_tuya_match_model'] => ['opaque', 'string', 'opaque*'] => 'sint32');
+
+# the stem of the model a product id would get on this device, into *out
+sub tuya_match_model {
+    my ($dev, $product_id) = @_;
+    my $_out;
+    my $r = c_tuya_match_model($dev, $product_id, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_device_model => 'c_tuya_device_model'] => ['opaque', 'opaque*'] => 'sint32');
+
+# the stem of a device's model, into *out
+sub tuya_device_model {
+    my ($dev) = @_;
+    my $_out;
+    my $r = c_tuya_device_model($dev, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_entity_count => 'c_tuya_entity_count'] => ['opaque'] => 'sint32');
+
+# how many entities a device's model has
+sub tuya_entity_count {
+    my ($dev) = @_;
+    my $r = c_tuya_entity_count($dev);
+    return ($r);
+}
+
+$ffi->attach([tuya_entity_at => 'c_tuya_entity_at'] => ['opaque', 'sint32', 'opaque*'] => 'sint32');
+
+# the key of the Ith entity, into *out
+sub tuya_entity_at {
+    my ($dev, $i) = @_;
+    my $_out;
+    my $r = c_tuya_entity_at($dev, $i, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_entity_info => 'c_tuya_entity_info'] => ['opaque', 'string', 'string', 'opaque*'] => 'sint32');
+
+# a fact about an entity, into *out
+sub tuya_entity_info {
+    my ($dev, $ent, $key) = @_;
+    my $_out;
+    my $r = c_tuya_entity_info($dev, $ent, $key, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_prop_count => 'c_tuya_prop_count'] => ['opaque', 'string'] => 'sint32');
+
+# how many properties an entity has
+sub tuya_prop_count {
+    my ($dev, $ent) = @_;
+    my $r = c_tuya_prop_count($dev, $ent);
+    return ($r);
+}
+
+$ffi->attach([tuya_prop_at => 'c_tuya_prop_at'] => ['opaque', 'string', 'sint32', 'opaque*'] => 'sint32');
+
+# the name of the Ith property of an entity, into *out
+sub tuya_prop_at {
+    my ($dev, $ent, $i) = @_;
+    my $_out;
+    my $r = c_tuya_prop_at($dev, $ent, $i, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_prop_info => 'c_tuya_prop_info'] => ['opaque', 'string', 'string', 'string', 'opaque*'] => 'sint32');
+
+# a fact about a property, into *out
+sub tuya_prop_info {
+    my ($dev, $ent, $prop, $key) = @_;
+    my $_out;
+    my $r = c_tuya_prop_info($dev, $ent, $prop, $key, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_get => 'c_tuya_get'] => ['opaque', 'string', 'string', 'opaque*'] => 'sint32');
+
+# the value of a property, into *out
+sub tuya_get {
+    my ($dev, $ent, $prop) = @_;
+    my $_out;
+    my $r = c_tuya_get($dev, $ent, $prop, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_set => 'c_tuya_set'] => ['opaque', 'string', 'string', 'string'] => 'sint32');
+
+# set a property to a value, by the rules of the model
+sub tuya_set {
+    my ($dev, $ent, $prop, $value) = @_;
+    my $r = c_tuya_set($dev, $ent, $prop, $value);
+    return ($r);
+}
+
+$ffi->attach([tuya_set_preview => 'c_tuya_set_preview'] => ['opaque', 'string', 'string', 'string', 'opaque*'] => 'sint32');
+
+# the ID=JSON lines tuya_set would write, into *out; writes nothing
+sub tuya_set_preview {
+    my ($dev, $ent, $prop, $value) = @_;
+    my $_out;
+    my $r = c_tuya_set_preview($dev, $ent, $prop, $value, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_entity_error => 'c_tuya_entity_error'] => ['opaque', 'opaque*'] => 'sint32');
+
+# why the last entity call failed, into *out
+sub tuya_entity_error {
+    my ($dev) = @_;
+    my $_out;
+    my $r = c_tuya_entity_error($dev, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
 1;

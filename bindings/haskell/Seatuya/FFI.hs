@@ -889,3 +889,217 @@ tuya_conf_free conf =
   do
     rv <- c_tuya_conf_free conf
     return rv
+
+-- ---- Models and entities ----
+
+-- | how many models there are
+foreign import ccall "tuya_model_count" c_tuya_model_count :: IO CInt
+tuya_model_count :: IO Int
+tuya_model_count =
+  do
+    rv <- c_tuya_model_count
+    return (fromIntegral rv)
+
+-- | the stem of the Ith model (0 up, in the order of the stems), into *out
+foreign import ccall "tuya_model_at" c_tuya_model_at :: CInt -> (Ptr CString) -> IO CInt
+tuya_model_at :: Int -> IO (Int, String)
+tuya_model_at i =
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_model_at (fromIntegral i) c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | the stem of the Ith model that lists the product id (run-time models first), into *out
+foreign import ccall "tuya_model_for_product" c_tuya_model_for_product :: CString -> CInt -> (Ptr CString) -> IO CInt
+tuya_model_for_product :: String -> Int -> IO (Int, String)
+tuya_model_for_product product_id i =
+  withStr product_id $ \c_product_id ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_model_for_product c_product_id (fromIntegral i) c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | a fact about the model of STEM, into *out
+foreign import ccall "tuya_model_info" c_tuya_model_info :: CString -> CString -> (Ptr CString) -> IO CInt
+tuya_model_info :: String -> String -> IO (Int, String)
+tuya_model_info stem key =
+  withStr stem $ \c_stem ->
+  withStr key $ \c_key ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_model_info c_stem c_key c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | load the models of a .device file, or of every one in a directory, over those held: how many
+foreign import ccall "tuya_model_load" c_tuya_model_load :: CString -> IO CInt
+tuya_model_load :: String -> IO Int
+tuya_model_load path =
+  withStr path $ \c_path ->
+  do
+    rv <- c_tuya_model_load c_path
+    return (fromIntegral rv)
+
+-- | what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+foreign import ccall "tuya_model_error" c_tuya_model_error :: (Ptr CString) -> IO CInt
+tuya_model_error :: IO (Int, String)
+tuya_model_error =
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_model_error c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | set a device's model, by stem or product id
+foreign import ccall "tuya_set_model" c_tuya_set_model :: (Ptr Device) -> CString -> IO CInt
+tuya_set_model :: (Ptr Device) -> String -> IO Int
+tuya_set_model dev stem_or_product =
+  withStr stem_or_product $ \c_stem_or_product ->
+  do
+    rv <- c_tuya_set_model dev c_stem_or_product
+    return (fromIntegral rv)
+
+-- | the stem of the model a product id would get on this device, into *out
+foreign import ccall "tuya_match_model" c_tuya_match_model :: (Ptr Device) -> CString -> (Ptr CString) -> IO CInt
+tuya_match_model :: (Ptr Device) -> String -> IO (Int, String)
+tuya_match_model dev product_id =
+  withStr product_id $ \c_product_id ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_match_model dev c_product_id c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | the stem of a device's model, into *out
+foreign import ccall "tuya_device_model" c_tuya_device_model :: (Ptr Device) -> (Ptr CString) -> IO CInt
+tuya_device_model :: (Ptr Device) -> IO (Int, String)
+tuya_device_model dev =
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_device_model dev c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | how many entities a device's model has
+foreign import ccall "tuya_entity_count" c_tuya_entity_count :: (Ptr Device) -> IO CInt
+tuya_entity_count :: (Ptr Device) -> IO Int
+tuya_entity_count dev =
+  do
+    rv <- c_tuya_entity_count dev
+    return (fromIntegral rv)
+
+-- | the key of the Ith entity, into *out
+foreign import ccall "tuya_entity_at" c_tuya_entity_at :: (Ptr Device) -> CInt -> (Ptr CString) -> IO CInt
+tuya_entity_at :: (Ptr Device) -> Int -> IO (Int, String)
+tuya_entity_at dev i =
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_entity_at dev (fromIntegral i) c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | a fact about an entity, into *out
+foreign import ccall "tuya_entity_info" c_tuya_entity_info :: (Ptr Device) -> CString -> CString -> (Ptr CString) -> IO CInt
+tuya_entity_info :: (Ptr Device) -> String -> String -> IO (Int, String)
+tuya_entity_info dev ent key =
+  withStr ent $ \c_ent ->
+  withStr key $ \c_key ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_entity_info dev c_ent c_key c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | how many properties an entity has
+foreign import ccall "tuya_prop_count" c_tuya_prop_count :: (Ptr Device) -> CString -> IO CInt
+tuya_prop_count :: (Ptr Device) -> String -> IO Int
+tuya_prop_count dev ent =
+  withStr ent $ \c_ent ->
+  do
+    rv <- c_tuya_prop_count dev c_ent
+    return (fromIntegral rv)
+
+-- | the name of the Ith property of an entity, into *out
+foreign import ccall "tuya_prop_at" c_tuya_prop_at :: (Ptr Device) -> CString -> CInt -> (Ptr CString) -> IO CInt
+tuya_prop_at :: (Ptr Device) -> String -> Int -> IO (Int, String)
+tuya_prop_at dev ent i =
+  withStr ent $ \c_ent ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_prop_at dev c_ent (fromIntegral i) c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | a fact about a property, into *out
+foreign import ccall "tuya_prop_info" c_tuya_prop_info :: (Ptr Device) -> CString -> CString -> CString -> (Ptr CString) -> IO CInt
+tuya_prop_info :: (Ptr Device) -> String -> String -> String -> IO (Int, String)
+tuya_prop_info dev ent prop key =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  withStr key $ \c_key ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_prop_info dev c_ent c_prop c_key c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | the value of a property, into *out
+foreign import ccall "tuya_get" c_tuya_get :: (Ptr Device) -> CString -> CString -> (Ptr CString) -> IO CInt
+tuya_get :: (Ptr Device) -> String -> String -> IO (Int, String)
+tuya_get dev ent prop =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_get dev c_ent c_prop c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | set a property to a value, by the rules of the model
+foreign import ccall "tuya_set" c_tuya_set :: (Ptr Device) -> CString -> CString -> CString -> IO CInt
+tuya_set :: (Ptr Device) -> String -> String -> String -> IO Int
+tuya_set dev ent prop value =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  withStr value $ \c_value ->
+  do
+    rv <- c_tuya_set dev c_ent c_prop c_value
+    return (fromIntegral rv)
+
+-- | the ID=JSON lines tuya_set would write, into *out; writes nothing
+foreign import ccall "tuya_set_preview" c_tuya_set_preview :: (Ptr Device) -> CString -> CString -> CString -> (Ptr CString) -> IO CInt
+tuya_set_preview :: (Ptr Device) -> String -> String -> String -> IO (Int, String)
+tuya_set_preview dev ent prop value =
+  withStr ent $ \c_ent ->
+  withStr prop $ \c_prop ->
+  withStr value $ \c_value ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_set_preview dev c_ent c_prop c_value c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | why the last entity call failed, into *out
+foreign import ccall "tuya_entity_error" c_tuya_entity_error :: (Ptr Device) -> (Ptr CString) -> IO CInt
+tuya_entity_error :: (Ptr Device) -> IO (Int, String)
+tuya_entity_error dev =
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_entity_error dev c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)

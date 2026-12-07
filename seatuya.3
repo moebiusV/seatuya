@@ -45,6 +45,44 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int tuya_overlay_apply(tuya_device_t *" dev ", const char *" product_id ", const char *" config_stem ");"
 .br
+.BI "int tuya_model_count(void);"
+.br
+.BI "int tuya_model_at(int " i ", const char **" out ");"
+.br
+.BI "int tuya_model_for_product(const char *" product_id ", int " i ", const char **" out ");"
+.br
+.BI "int tuya_model_info(const char *" stem ", const char *" key ", const char **" out ");"
+.br
+.BI "int tuya_model_load(const char *" path ");"
+.br
+.BI "int tuya_model_error(const char **" out ");"
+.br
+.BI "int tuya_set_model(tuya_device_t *" dev ", const char *" stem_or_product ");"
+.br
+.BI "int tuya_match_model(tuya_device_t *" dev ", const char *" product_id ", const char **" out ");"
+.br
+.BI "int tuya_device_model(tuya_device_t *" dev ", const char **" out ");"
+.br
+.BI "int tuya_entity_count(tuya_device_t *" dev ");"
+.br
+.BI "int tuya_entity_at(tuya_device_t *" dev ", int " i ", const char **" out ");"
+.br
+.BI "int tuya_entity_info(tuya_device_t *" dev ", const char *" ent ", const char *" key ", const char **" out ");"
+.br
+.BI "int tuya_prop_count(tuya_device_t *" dev ", const char *" ent ");"
+.br
+.BI "int tuya_prop_at(tuya_device_t *" dev ", const char *" ent ", int " i ", const char **" out ");"
+.br
+.BI "int tuya_prop_info(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", const char *" key ", const char **" out ");"
+.br
+.BI "int tuya_get(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", const char **" out ");"
+.br
+.BI "int tuya_set(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", const char *" value ");"
+.br
+.BI "int tuya_set_preview(tuya_device_t *" dev ", const char *" ent ", const char *" prop ", const char *" value ", const char **" out ");"
+.br
+.BI "int tuya_entity_error(tuya_device_t *" dev ", const char **" out ");"
+.br
 .BI "int tuya_device_id(const tuya_device_t *" dev ", const char **" out ");"
 .br
 .BI "int tuya_local_key(const tuya_device_t *" dev ", const char **" out ");"
@@ -302,6 +340,66 @@ named by
 for one that is not,
 .B TUYA_ERR_STATE
 while connected).
+.SS Models and entities
+A model is what seatuya knows of one kind of device, in
+.BR seatuya-device (5):
+its products, entities and data points.  The library reads the models found
+at run time in
+.I $XDG_DATA_HOME/seatuya/devices
+and each
+.I $XDG_DATA_DIRS/seatuya/devices
+(installed from the distribution's
+.IR db/ ),
+and those compiled into a program that links
+.IR libseatuya_catalog.a ;
+one found in an earlier directory beats a later one of the same stem, and a
+run-time model beats a compiled one.  A model is named by its stem, and no
+pointer to one crosses the interface.
+.BR tuya_model_count (),
+.BR tuya_model_at (),
+.BR tuya_model_for_product (),
+.BR tuya_model_info (),
+.BR tuya_model_load ()
+and
+.BR tuya_model_error ()
+are the registry;
+.BR tuya_set_model (),
+.BR tuya_match_model ()
+and
+.BR tuya_device_model ()
+give a device its model.
+.PP
+The entities of a device's model are named by tuya-local's keys
+(\(dqclimate\(dq, \(dqswitch_outlet_2\(dq) and their properties by the names of the
+data points (\(dqtemperature\(dq, \(dqhvac_mode\(dq); values are text.
+.BR tuya_get ()
+and
+.BR tuya_set ()
+read and write them by tuya-local's own rules (maps, conditions, redirects,
+mirrors, scales, steps, ranges, inversions, masks);
+.BR tuya_set_preview ()
+says which data points a write would send, and writes nothing.
+.BR tuya_entity_count (),
+.BR tuya_entity_at (),
+.BR tuya_entity_info (),
+.BR tuya_prop_count (),
+.BR tuya_prop_at ()
+and
+.BR tuya_prop_info ()
+list and describe them, and
+.BR tuya_entity_error ()
+says why the last call failed.  Every string is handed out through an output
+that is always set, to
+.I \(dq\(dq
+when there is nothing, with
+.B TUYA_ERR_ABSENT
+for a value that is not there (never reported, or not valid now),
+.B TUYA_ERR_STATE
+for a device with no model, and
+.B TUYA_ERR_INVAL
+for an entity, property or key the model lacks.  The full lists of keys are in
+.IR seatuya.h .
+.SS Protocol overlay
 .BR tuya_overlay_apply ()
 sets the protocol, and device22 where it is needed, from what is known of the
 product: a small table of observed devices, looked up by the handle's device

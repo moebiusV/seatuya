@@ -367,3 +367,62 @@ int tuya_conf_get(const(tuya_conf_t)* conf, const(char)* table, const(char)* key
 
 /// free the handle
 void tuya_conf_free(tuya_conf_t* conf);
+
+// ---- Models and entities ----
+
+/// how many models there are
+int tuya_model_count();
+
+/// the stem of the Ith model (0 up, in the order of the stems), into *out
+int tuya_model_at(int i, const(char)** out_);
+
+/// the stem of the Ith model that lists the product id (run-time models first), into *out
+int tuya_model_for_product(const(char)* product_id, int i, const(char)** out_);
+
+/// a fact about the model of STEM, into *out
+int tuya_model_info(const(char)* stem, const(char)* key, const(char)** out_);
+
+/// load the models of a .device file, or of every one in a directory, over those held: how many
+int tuya_model_load(const(char)* path);
+
+/// what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+int tuya_model_error(const(char)** out_);
+
+/// set a device's model, by stem or product id
+int tuya_set_model(tuya_device_t* dev, const(char)* stem_or_product);
+
+/// the stem of the model a product id would get on this device, into *out
+int tuya_match_model(tuya_device_t* dev, const(char)* product_id, const(char)** out_);
+
+/// the stem of a device's model, into *out
+int tuya_device_model(tuya_device_t* dev, const(char)** out_);
+
+/// how many entities a device's model has
+int tuya_entity_count(tuya_device_t* dev);
+
+/// the key of the Ith entity, into *out
+int tuya_entity_at(tuya_device_t* dev, int i, const(char)** out_);
+
+/// a fact about an entity, into *out
+int tuya_entity_info(tuya_device_t* dev, const(char)* ent, const(char)* key, const(char)** out_);
+
+/// how many properties an entity has
+int tuya_prop_count(tuya_device_t* dev, const(char)* ent);
+
+/// the name of the Ith property of an entity, into *out
+int tuya_prop_at(tuya_device_t* dev, const(char)* ent, int i, const(char)** out_);
+
+/// a fact about a property, into *out
+int tuya_prop_info(tuya_device_t* dev, const(char)* ent, const(char)* prop, const(char)* key, const(char)** out_);
+
+/// the value of a property, into *out
+int tuya_get(tuya_device_t* dev, const(char)* ent, const(char)* prop, const(char)** out_);
+
+/// set a property to a value, by the rules of the model
+int tuya_set(tuya_device_t* dev, const(char)* ent, const(char)* prop, const(char)* value);
+
+/// the ID=JSON lines tuya_set would write, into *out; writes nothing
+int tuya_set_preview(tuya_device_t* dev, const(char)* ent, const(char)* prop, const(char)* value, const(char)** out_);
+
+/// why the last entity call failed, into *out
+int tuya_entity_error(tuya_device_t* dev, const(char)** out_);

@@ -171,7 +171,26 @@
    #:tuya-conf-load-tinytuya
    #:tuya-conf-error
    #:tuya-conf-get
-   #:tuya-conf-free))
+   #:tuya-conf-free
+   #:tuya-model-count
+   #:tuya-model-at
+   #:tuya-model-for-product
+   #:tuya-model-info
+   #:tuya-model-load
+   #:tuya-model-error
+   #:tuya-set-model
+   #:tuya-match-model
+   #:tuya-device-model
+   #:tuya-entity-count
+   #:tuya-entity-at
+   #:tuya-entity-info
+   #:tuya-prop-count
+   #:tuya-prop-at
+   #:tuya-prop-info
+   #:tuya-get
+   #:tuya-set
+   #:tuya-set-preview
+   #:tuya-entity-error))
 
 (in-package #:seatuya-ffi)
 
@@ -1038,3 +1057,223 @@
   (let ((rv (%tuya-conf-free conf)))
     (declare (ignore rv))
     (values)))
+
+;;; ---- Models and entities ----
+
+(cffi:defcfun ("tuya_model_count" %tuya-model-count) :int)
+
+(defun tuya-model-count ()
+  "how many models there are"
+  (let ((rv (%tuya-model-count)))
+    rv))
+
+(cffi:defcfun ("tuya_model_at" %tuya-model-at) :int
+  (i :int)
+  (out :pointer))
+
+(defun tuya-model-at (i)
+  "the stem of the Ith model (0 up, in the order of the stems), into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-model-at i o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
+
+(cffi:defcfun ("tuya_model_for_product" %tuya-model-for-product) :int
+  (product-id :pointer)
+  (i :int)
+  (out :pointer))
+
+(defun tuya-model-for-product (product-id i)
+  "the stem of the Ith model that lists the product id (run-time models first), into *out"
+  (with-cstr (s-product-id product-id)
+    (cffi:with-foreign-object (o-out :pointer)
+      (let ((rv (%tuya-model-for-product s-product-id i o-out)))
+        (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))
+
+(cffi:defcfun ("tuya_model_info" %tuya-model-info) :int
+  (stem :pointer)
+  (key :pointer)
+  (out :pointer))
+
+(defun tuya-model-info (stem key)
+  "a fact about the model of STEM, into *out"
+  (with-cstr (s-stem stem)
+    (with-cstr (s-key key)
+      (cffi:with-foreign-object (o-out :pointer)
+        (let ((rv (%tuya-model-info s-stem s-key o-out)))
+          (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))))
+
+(cffi:defcfun ("tuya_model_load" %tuya-model-load) :int
+  (path :pointer))
+
+(defun tuya-model-load (path)
+  "load the models of a .device file, or of every one in a directory, over those held: how many"
+  (with-cstr (s-path path)
+    (let ((rv (%tuya-model-load s-path)))
+      rv)))
+
+(cffi:defcfun ("tuya_model_error" %tuya-model-error) :int
+  (out :pointer))
+
+(defun tuya-model-error ()
+  "what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-model-error o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
+
+(cffi:defcfun ("tuya_set_model" %tuya-set-model) :int
+  (dev :pointer)
+  (stem-or-product :pointer))
+
+(defun tuya-set-model (dev stem-or-product)
+  "set a device's model, by stem or product id"
+  (with-cstr (s-stem-or-product stem-or-product)
+    (let ((rv (%tuya-set-model dev s-stem-or-product)))
+      rv)))
+
+(cffi:defcfun ("tuya_match_model" %tuya-match-model) :int
+  (dev :pointer)
+  (product-id :pointer)
+  (out :pointer))
+
+(defun tuya-match-model (dev product-id)
+  "the stem of the model a product id would get on this device, into *out"
+  (with-cstr (s-product-id product-id)
+    (cffi:with-foreign-object (o-out :pointer)
+      (let ((rv (%tuya-match-model dev s-product-id o-out)))
+        (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))
+
+(cffi:defcfun ("tuya_device_model" %tuya-device-model) :int
+  (dev :pointer)
+  (out :pointer))
+
+(defun tuya-device-model (dev)
+  "the stem of a device's model, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-device-model dev o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
+
+(cffi:defcfun ("tuya_entity_count" %tuya-entity-count) :int
+  (dev :pointer))
+
+(defun tuya-entity-count (dev)
+  "how many entities a device's model has"
+  (let ((rv (%tuya-entity-count dev)))
+    rv))
+
+(cffi:defcfun ("tuya_entity_at" %tuya-entity-at) :int
+  (dev :pointer)
+  (i :int)
+  (out :pointer))
+
+(defun tuya-entity-at (dev i)
+  "the key of the Ith entity, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-entity-at dev i o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))
+
+(cffi:defcfun ("tuya_entity_info" %tuya-entity-info) :int
+  (dev :pointer)
+  (ent :pointer)
+  (key :pointer)
+  (out :pointer))
+
+(defun tuya-entity-info (dev ent key)
+  "a fact about an entity, into *out"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-key key)
+      (cffi:with-foreign-object (o-out :pointer)
+        (let ((rv (%tuya-entity-info dev s-ent s-key o-out)))
+          (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))))
+
+(cffi:defcfun ("tuya_prop_count" %tuya-prop-count) :int
+  (dev :pointer)
+  (ent :pointer))
+
+(defun tuya-prop-count (dev ent)
+  "how many properties an entity has"
+  (with-cstr (s-ent ent)
+    (let ((rv (%tuya-prop-count dev s-ent)))
+      rv)))
+
+(cffi:defcfun ("tuya_prop_at" %tuya-prop-at) :int
+  (dev :pointer)
+  (ent :pointer)
+  (i :int)
+  (out :pointer))
+
+(defun tuya-prop-at (dev ent i)
+  "the name of the Ith property of an entity, into *out"
+  (with-cstr (s-ent ent)
+    (cffi:with-foreign-object (o-out :pointer)
+      (let ((rv (%tuya-prop-at dev s-ent i o-out)))
+        (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))
+
+(cffi:defcfun ("tuya_prop_info" %tuya-prop-info) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer)
+  (key :pointer)
+  (out :pointer))
+
+(defun tuya-prop-info (dev ent prop key)
+  "a fact about a property, into *out"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (with-cstr (s-key key)
+        (cffi:with-foreign-object (o-out :pointer)
+          (let ((rv (%tuya-prop-info dev s-ent s-prop s-key o-out)))
+            (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))))
+
+(cffi:defcfun ("tuya_get" %tuya-get) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer)
+  (out :pointer))
+
+(defun tuya-get (dev ent prop)
+  "the value of a property, into *out"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (cffi:with-foreign-object (o-out :pointer)
+        (let ((rv (%tuya-get dev s-ent s-prop o-out)))
+          (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))))
+
+(cffi:defcfun ("tuya_set" %tuya-set) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer)
+  (value :pointer))
+
+(defun tuya-set (dev ent prop value)
+  "set a property to a value, by the rules of the model"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (with-cstr (s-value value)
+        (let ((rv (%tuya-set dev s-ent s-prop s-value)))
+          rv)))))
+
+(cffi:defcfun ("tuya_set_preview" %tuya-set-preview) :int
+  (dev :pointer)
+  (ent :pointer)
+  (prop :pointer)
+  (value :pointer)
+  (out :pointer))
+
+(defun tuya-set-preview (dev ent prop value)
+  "the ID=JSON lines tuya_set would write, into *out; writes nothing"
+  (with-cstr (s-ent ent)
+    (with-cstr (s-prop prop)
+      (with-cstr (s-value value)
+        (cffi:with-foreign-object (o-out :pointer)
+          (let ((rv (%tuya-set-preview dev s-ent s-prop s-value o-out)))
+            (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))))
+
+(cffi:defcfun ("tuya_entity_error" %tuya-entity-error) :int
+  (dev :pointer)
+  (out :pointer))
+
+(defun tuya-entity-error (dev)
+  "why the last entity call failed, into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-entity-error dev o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))

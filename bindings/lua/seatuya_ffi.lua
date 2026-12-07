@@ -97,6 +97,25 @@ int tuya_conf_load_tinytuya(const char *path, tuya_conf_t **out);
 int tuya_conf_error(const tuya_conf_t *conf, const char **out);
 int tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key, const char **out);
 void tuya_conf_free(tuya_conf_t *conf);
+int tuya_model_count(void);
+int tuya_model_at(int i, const char **out);
+int tuya_model_for_product(const char *product_id, int i, const char **out);
+int tuya_model_info(const char *stem, const char *key, const char **out);
+int tuya_model_load(const char *path);
+int tuya_model_error(const char **out);
+int tuya_set_model(tuya_device_t *dev, const char *stem_or_product);
+int tuya_match_model(tuya_device_t *dev, const char *product_id, const char **out);
+int tuya_device_model(tuya_device_t *dev, const char **out);
+int tuya_entity_count(tuya_device_t *dev);
+int tuya_entity_at(tuya_device_t *dev, int i, const char **out);
+int tuya_entity_info(tuya_device_t *dev, const char *ent, const char *key, const char **out);
+int tuya_prop_count(tuya_device_t *dev, const char *ent);
+int tuya_prop_at(tuya_device_t *dev, const char *ent, int i, const char **out);
+int tuya_prop_info(tuya_device_t *dev, const char *ent, const char *prop, const char *key, const char **out);
+int tuya_get(tuya_device_t *dev, const char *ent, const char *prop, const char **out);
+int tuya_set(tuya_device_t *dev, const char *ent, const char *prop, const char *value);
+int tuya_set_preview(tuya_device_t *dev, const char *ent, const char *prop, const char *value, const char **out);
+int tuya_entity_error(tuya_device_t *dev, const char **out);
 ]]
 
 local F = {}
@@ -799,6 +818,135 @@ end
 -- free the handle
 function F.tuya_conf_free(conf)
   C.tuya_conf_free(conf)
+end
+
+-- ---- Models and entities ----
+
+-- how many models there are
+function F.tuya_model_count()
+  local r = C.tuya_model_count()
+  return r
+end
+
+-- the stem of the Ith model (0 up, in the order of the stems), into *out
+function F.tuya_model_at(i)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_model_at(i, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- the stem of the Ith model that lists the product id (run-time models first), into *out
+function F.tuya_model_for_product(product_id, i)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_model_for_product(product_id, i, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- a fact about the model of STEM, into *out
+function F.tuya_model_info(stem, key)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_model_info(stem, key, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- load the models of a .device file, or of every one in a directory, over those held: how many
+function F.tuya_model_load(path)
+  local r = C.tuya_model_load(path)
+  return r
+end
+
+-- what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+function F.tuya_model_error()
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_model_error(_out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- set a device's model, by stem or product id
+function F.tuya_set_model(dev, stem_or_product)
+  local r = C.tuya_set_model(dev, stem_or_product)
+  return r
+end
+
+-- the stem of the model a product id would get on this device, into *out
+function F.tuya_match_model(dev, product_id)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_match_model(dev, product_id, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- the stem of a device's model, into *out
+function F.tuya_device_model(dev)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_device_model(dev, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- how many entities a device's model has
+function F.tuya_entity_count(dev)
+  local r = C.tuya_entity_count(dev)
+  return r
+end
+
+-- the key of the Ith entity, into *out
+function F.tuya_entity_at(dev, i)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_entity_at(dev, i, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- a fact about an entity, into *out
+function F.tuya_entity_info(dev, ent, key)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_entity_info(dev, ent, key, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- how many properties an entity has
+function F.tuya_prop_count(dev, ent)
+  local r = C.tuya_prop_count(dev, ent)
+  return r
+end
+
+-- the name of the Ith property of an entity, into *out
+function F.tuya_prop_at(dev, ent, i)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_prop_at(dev, ent, i, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- a fact about a property, into *out
+function F.tuya_prop_info(dev, ent, prop, key)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_prop_info(dev, ent, prop, key, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- the value of a property, into *out
+function F.tuya_get(dev, ent, prop)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_get(dev, ent, prop, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- set a property to a value, by the rules of the model
+function F.tuya_set(dev, ent, prop, value)
+  local r = C.tuya_set(dev, ent, prop, value)
+  return r
+end
+
+-- the ID=JSON lines tuya_set would write, into *out; writes nothing
+function F.tuya_set_preview(dev, ent, prop, value)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_set_preview(dev, ent, prop, value, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- why the last entity call failed, into *out
+function F.tuya_entity_error(dev)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_entity_error(dev, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
 end
 
 -- A C call that may call back into Lua (the trace) must not be made from

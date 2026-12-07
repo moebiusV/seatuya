@@ -1,0 +1,44 @@
+2026-12-03: the entity layer reads and writes as tuya-local does
+
+Step E of the device-database plan: entity.c ports tuya-local's helpers/device_config.py (the
+rules by which a dp's raw value becomes a value and back).  To prove the port, tuya-local's own
+file is run on made-up device states and its answers compared with seatuya's.
+
+  oracle.py        runs tuya-local's device_config.py (vendor/tuya-local, unchanged; Home
+                   Assistant replaced by two stand-ins: slugify, and PyYAML's SafeLoader for
+                   load_yaml) on every property of every model, and prints what it reads
+                   (get_value) and writes (get_values_to_set).  The states are drawn from each
+                   dp's raw values (maps, list members, its range's ends and middle, bytes for
+                   packed values) and from the values of the dps its rules read (constraint,
+                   redirect, mirror, available).  Needs Python 3.14 (device_config.py uses its
+                   syntax) and PyYAML.  About 45 s.
+  expected-full.txt.xz
+                   its output for tuya-local 2026.11.2, all 1794 models: 256775 cases (170613
+                   reads, 86162 writes).  make check-entity-full runs test_entity on it.
+  subset.py        the part make check runs, tests/entity/expected.txt: 70235 cases, every
+                   model, the dps with rules beyond a plain map more than the others.
+
+To redo:
+  python3 -I research/2026-12-03-entity/oracle.py vendor/tuya-local \
+      > research/2026-12-03-entity/expected-full.txt
+  python3 -I research/2026-12-03-entity/subset.py db \
+      < research/2026-12-03-entity/expected-full.txt > tests/entity/expected.txt
+  xz -9 research/2026-12-03-entity/expected-full.txt
+
+Result: 256775 of 256775 agree, also under ASan and UBSan.  On the way to it, the comparison
+found:
+- the catalogue kept a float in a map as its integer part (scale 0.1 became 0), true as 1, and
+  "raw null" as "no raw" for strings: it now keeps every value's kind and text (commit E3);
+- a mask whose lowest bit is above bit 62 (12-byte masks on energy meters and lights) needs
+  tuya-local's int(result * mask_scale) beyond 64 bits: done with byte arrays;
+- two faults in the first version of test_entity itself.
+
+Where seatuya differs on purpose (and the oracle follows seatuya):
+- a unixtime value is its integer, not a datetime (the oracle converts back);
+- "stringify" is not carried from one call to the next: tuya-local keeps it in an object
+  Home Assistant holds, so its writes depend on what was read before; the oracle makes a
+  fresh object for each call, as seatuya does.
+
+Not covered: states the generator does not think of (it uses each dp's own values, not every
+combination of an entity's dps), and the text a person might type beyond the values, ranges and
+booleans of each dp.  The cases are deterministic: the same vendor tree gives the same table.

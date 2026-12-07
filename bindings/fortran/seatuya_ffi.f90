@@ -203,6 +203,25 @@ module seatuya_ffi
   public :: tuya_conf_error
   public :: tuya_conf_get
   public :: tuya_conf_free
+  public :: tuya_model_count
+  public :: tuya_model_at
+  public :: tuya_model_for_product
+  public :: tuya_model_info
+  public :: tuya_model_load
+  public :: tuya_model_error
+  public :: tuya_set_model
+  public :: tuya_match_model
+  public :: tuya_device_model
+  public :: tuya_entity_count
+  public :: tuya_entity_at
+  public :: tuya_entity_info
+  public :: tuya_prop_count
+  public :: tuya_prop_at
+  public :: tuya_prop_info
+  public :: tuya_get
+  public :: tuya_set
+  public :: tuya_set_preview
+  public :: tuya_entity_error
 
   interface
     function c_strlen(s) bind(C, name="strlen") result(r)
@@ -682,6 +701,152 @@ module seatuya_ffi
       import
       type(c_ptr), value :: conf
     end subroutine c_tuya_conf_free
+    function c_tuya_model_count() &
+        bind(C, name="tuya_model_count") result(r)
+      import
+      integer(c_int) :: r
+    end function c_tuya_model_count
+    function c_tuya_model_at(i, out) &
+        bind(C, name="tuya_model_at") result(r)
+      import
+      integer(c_int), value :: i
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_model_at
+    function c_tuya_model_for_product(product_id, i, out) &
+        bind(C, name="tuya_model_for_product") result(r)
+      import
+      type(c_ptr), value :: product_id
+      integer(c_int), value :: i
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_model_for_product
+    function c_tuya_model_info(stem, key, out) &
+        bind(C, name="tuya_model_info") result(r)
+      import
+      type(c_ptr), value :: stem
+      type(c_ptr), value :: key
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_model_info
+    function c_tuya_model_load(path) &
+        bind(C, name="tuya_model_load") result(r)
+      import
+      type(c_ptr), value :: path
+      integer(c_int) :: r
+    end function c_tuya_model_load
+    function c_tuya_model_error(out) &
+        bind(C, name="tuya_model_error") result(r)
+      import
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_model_error
+    function c_tuya_set_model(dev, stem_or_product) &
+        bind(C, name="tuya_set_model") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: stem_or_product
+      integer(c_int) :: r
+    end function c_tuya_set_model
+    function c_tuya_match_model(dev, product_id, out) &
+        bind(C, name="tuya_match_model") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: product_id
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_match_model
+    function c_tuya_device_model(dev, out) &
+        bind(C, name="tuya_device_model") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_device_model
+    function c_tuya_entity_count(dev) &
+        bind(C, name="tuya_entity_count") result(r)
+      import
+      type(c_ptr), value :: dev
+      integer(c_int) :: r
+    end function c_tuya_entity_count
+    function c_tuya_entity_at(dev, i, out) &
+        bind(C, name="tuya_entity_at") result(r)
+      import
+      type(c_ptr), value :: dev
+      integer(c_int), value :: i
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_entity_at
+    function c_tuya_entity_info(dev, ent, key, out) &
+        bind(C, name="tuya_entity_info") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: key
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_entity_info
+    function c_tuya_prop_count(dev, ent) &
+        bind(C, name="tuya_prop_count") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      integer(c_int) :: r
+    end function c_tuya_prop_count
+    function c_tuya_prop_at(dev, ent, i, out) &
+        bind(C, name="tuya_prop_at") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      integer(c_int), value :: i
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_prop_at
+    function c_tuya_prop_info(dev, ent, prop, key, out) &
+        bind(C, name="tuya_prop_info") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      type(c_ptr), value :: key
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_prop_info
+    function c_tuya_get(dev, ent, prop, out) &
+        bind(C, name="tuya_get") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_get
+    function c_tuya_set(dev, ent, prop, value) &
+        bind(C, name="tuya_set") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      type(c_ptr), value :: value
+      integer(c_int) :: r
+    end function c_tuya_set
+    function c_tuya_set_preview(dev, ent, prop, value, out) &
+        bind(C, name="tuya_set_preview") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: ent
+      type(c_ptr), value :: prop
+      type(c_ptr), value :: value
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_set_preview
+    function c_tuya_entity_error(dev, out) &
+        bind(C, name="tuya_entity_error") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_entity_error
   end interface
 
 contains
@@ -1385,5 +1550,243 @@ contains
     type(c_ptr), intent(in) :: conf
     call c_tuya_conf_free(conf)
   end subroutine tuya_conf_free
+
+  ! ---- Models and entities ----
+
+  !> how many models there are
+  function tuya_model_count() result(res)
+    integer :: res
+    res = int(c_tuya_model_count())
+  end function tuya_model_count
+
+  !> the stem of the Ith model (0 up, in the order of the stems), into *out
+  function tuya_model_at(i, out) result(res)
+    integer, intent(in) :: i
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_model_at(int(i, c_int), o_out))
+    out = fstr(o_out)
+  end function tuya_model_at
+
+  !> the stem of the Ith model that lists the product id (run-time models first), into *out
+  function tuya_model_for_product(product_id, i, out) result(res)
+    character(len=*), intent(in) :: product_id
+    integer, intent(in) :: i
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_product_id(:)
+    type(c_ptr) :: o_out
+    call to_c(product_id, s_product_id)
+    res = int(c_tuya_model_for_product(cptr(product_id, s_product_id), int(i, c_int), &
+          o_out))
+    out = fstr(o_out)
+  end function tuya_model_for_product
+
+  !> a fact about the model of STEM, into *out
+  function tuya_model_info(stem, key, out) result(res)
+    character(len=*), intent(in) :: stem
+    character(len=*), intent(in) :: key
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_stem(:)
+    character(kind=c_char), allocatable, target :: s_key(:)
+    type(c_ptr) :: o_out
+    call to_c(stem, s_stem)
+    call to_c(key, s_key)
+    res = int(c_tuya_model_info(cptr(stem, s_stem), cptr(key, s_key), o_out))
+    out = fstr(o_out)
+  end function tuya_model_info
+
+  !> load the models of a .device file, or of every one in a directory, over those held: how many
+  function tuya_model_load(path) result(res)
+    character(len=*), intent(in) :: path
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_path(:)
+    call to_c(path, s_path)
+    res = int(c_tuya_model_load(cptr(path, s_path)))
+  end function tuya_model_load
+
+  !> what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+  function tuya_model_error(out) result(res)
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_model_error(o_out))
+    out = fstr(o_out)
+  end function tuya_model_error
+
+  !> set a device's model, by stem or product id
+  function tuya_set_model(dev, stem_or_product) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: stem_or_product
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_stem_or_product(:)
+    call to_c(stem_or_product, s_stem_or_product)
+    res = int(c_tuya_set_model(dev, cptr(stem_or_product, s_stem_or_product)))
+  end function tuya_set_model
+
+  !> the stem of the model a product id would get on this device, into *out
+  function tuya_match_model(dev, product_id, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: product_id
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_product_id(:)
+    type(c_ptr) :: o_out
+    call to_c(product_id, s_product_id)
+    res = int(c_tuya_match_model(dev, cptr(product_id, s_product_id), o_out))
+    out = fstr(o_out)
+  end function tuya_match_model
+
+  !> the stem of a device's model, into *out
+  function tuya_device_model(dev, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_device_model(dev, o_out))
+    out = fstr(o_out)
+  end function tuya_device_model
+
+  !> how many entities a device's model has
+  function tuya_entity_count(dev) result(res)
+    type(c_ptr), intent(in) :: dev
+    integer :: res
+    res = int(c_tuya_entity_count(dev))
+  end function tuya_entity_count
+
+  !> the key of the Ith entity, into *out
+  function tuya_entity_at(dev, i, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    integer, intent(in) :: i
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_entity_at(dev, int(i, c_int), o_out))
+    out = fstr(o_out)
+  end function tuya_entity_at
+
+  !> a fact about an entity, into *out
+  function tuya_entity_info(dev, ent, key, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: key
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_key(:)
+    type(c_ptr) :: o_out
+    call to_c(ent, s_ent)
+    call to_c(key, s_key)
+    res = int(c_tuya_entity_info(dev, cptr(ent, s_ent), cptr(key, s_key), o_out))
+    out = fstr(o_out)
+  end function tuya_entity_info
+
+  !> how many properties an entity has
+  function tuya_prop_count(dev, ent) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    call to_c(ent, s_ent)
+    res = int(c_tuya_prop_count(dev, cptr(ent, s_ent)))
+  end function tuya_prop_count
+
+  !> the name of the Ith property of an entity, into *out
+  function tuya_prop_at(dev, ent, i, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    integer, intent(in) :: i
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    type(c_ptr) :: o_out
+    call to_c(ent, s_ent)
+    res = int(c_tuya_prop_at(dev, cptr(ent, s_ent), int(i, c_int), o_out))
+    out = fstr(o_out)
+  end function tuya_prop_at
+
+  !> a fact about a property, into *out
+  function tuya_prop_info(dev, ent, prop, key, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    character(len=*), intent(in) :: key
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    character(kind=c_char), allocatable, target :: s_key(:)
+    type(c_ptr) :: o_out
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    call to_c(key, s_key)
+    res = int(c_tuya_prop_info(dev, cptr(ent, s_ent), cptr(prop, s_prop), &
+          cptr(key, s_key), o_out))
+    out = fstr(o_out)
+  end function tuya_prop_info
+
+  !> the value of a property, into *out
+  function tuya_get(dev, ent, prop, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    type(c_ptr) :: o_out
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    res = int(c_tuya_get(dev, cptr(ent, s_ent), cptr(prop, s_prop), o_out))
+    out = fstr(o_out)
+  end function tuya_get
+
+  !> set a property to a value, by the rules of the model
+  function tuya_set(dev, ent, prop, value) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    character(len=*), intent(in) :: value
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    character(kind=c_char), allocatable, target :: s_value(:)
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    call to_c(value, s_value)
+    res = int(c_tuya_set(dev, cptr(ent, s_ent), cptr(prop, s_prop), cptr(value, s_value)))
+  end function tuya_set
+
+  !> the ID=JSON lines tuya_set would write, into *out; writes nothing
+  function tuya_set_preview(dev, ent, prop, value, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: ent
+    character(len=*), intent(in) :: prop
+    character(len=*), intent(in) :: value
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_ent(:)
+    character(kind=c_char), allocatable, target :: s_prop(:)
+    character(kind=c_char), allocatable, target :: s_value(:)
+    type(c_ptr) :: o_out
+    call to_c(ent, s_ent)
+    call to_c(prop, s_prop)
+    call to_c(value, s_value)
+    res = int(c_tuya_set_preview(dev, cptr(ent, s_ent), cptr(prop, s_prop), &
+          cptr(value, s_value), o_out))
+    out = fstr(o_out)
+  end function tuya_set_preview
+
+  !> why the last entity call failed, into *out
+  function tuya_entity_error(dev, out) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_entity_error(dev, o_out))
+    out = fstr(o_out)
+  end function tuya_entity_error
 
 end module seatuya_ffi

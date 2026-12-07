@@ -1608,6 +1608,415 @@ cmd_tuya_conf_free(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const o
 	return TCL_OK;
 }
 
+/* ---- Models and entities ---- */
+
+/* tuya_model_count -- how many models there are */
+static int
+cmd_tuya_model_count(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 1) {
+		Tcl_WrongNumArgs(interp, 1, objv, "");
+		return TCL_ERROR;
+	}
+	int rv = tuya_model_count();
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_model_at -- the stem of the Ith model (0 up, in the order of the stems), into *out */
+static int
+cmd_tuya_model_at(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "i");
+		return TCL_ERROR;
+	}
+	int i_i;
+	if (Tcl_GetIntFromObj(interp, objv[1], &i_i) != TCL_OK)
+		return TCL_ERROR;
+	int c_i = (int)i_i;
+	const char *c_out = NULL;
+	int rv = tuya_model_at(c_i, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_model_for_product -- the stem of the Ith model that lists the product id (run-time models first), into *out */
+static int
+cmd_tuya_model_for_product(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "product_id i");
+		return TCL_ERROR;
+	}
+	const char *c_product_id = str_of(objv[1]);
+	int i_i;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_i) != TCL_OK)
+		return TCL_ERROR;
+	int c_i = (int)i_i;
+	const char *c_out = NULL;
+	int rv = tuya_model_for_product(c_product_id, c_i, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_model_info -- a fact about the model of STEM, into *out */
+static int
+cmd_tuya_model_info(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "stem key");
+		return TCL_ERROR;
+	}
+	const char *c_stem = str_of(objv[1]);
+	const char *c_key = str_of(objv[2]);
+	const char *c_out = NULL;
+	int rv = tuya_model_info(c_stem, c_key, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_model_load -- load the models of a .device file, or of every one in a directory, over those held: how many */
+static int
+cmd_tuya_model_load(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "path");
+		return TCL_ERROR;
+	}
+	const char *c_path = str_of(objv[1]);
+	int rv = tuya_model_load(c_path);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_model_error -- what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out */
+static int
+cmd_tuya_model_error(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 1) {
+		Tcl_WrongNumArgs(interp, 1, objv, "");
+		return TCL_ERROR;
+	}
+	const char *c_out = NULL;
+	int rv = tuya_model_error(&c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_set_model -- set a device's model, by stem or product id */
+static int
+cmd_tuya_set_model(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev stem_or_product");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_stem_or_product = str_of(objv[2]);
+	int rv = tuya_set_model(c_dev, c_stem_or_product);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_match_model -- the stem of the model a product id would get on this device, into *out */
+static int
+cmd_tuya_match_model(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev product_id");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_product_id = str_of(objv[2]);
+	const char *c_out = NULL;
+	int rv = tuya_match_model(c_dev, c_product_id, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_device_model -- the stem of a device's model, into *out */
+static int
+cmd_tuya_device_model(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_out = NULL;
+	int rv = tuya_device_model(c_dev, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_entity_count -- how many entities a device's model has */
+static int
+cmd_tuya_entity_count(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	int rv = tuya_entity_count(c_dev);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_entity_at -- the key of the Ith entity, into *out */
+static int
+cmd_tuya_entity_at(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev i");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	int i_i;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_i) != TCL_OK)
+		return TCL_ERROR;
+	int c_i = (int)i_i;
+	const char *c_out = NULL;
+	int rv = tuya_entity_at(c_dev, c_i, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_entity_info -- a fact about an entity, into *out */
+static int
+cmd_tuya_entity_info(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent key");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_key = str_of(objv[3]);
+	const char *c_out = NULL;
+	int rv = tuya_entity_info(c_dev, c_ent, c_key, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_prop_count -- how many properties an entity has */
+static int
+cmd_tuya_prop_count(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	int rv = tuya_prop_count(c_dev, c_ent);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_prop_at -- the name of the Ith property of an entity, into *out */
+static int
+cmd_tuya_prop_at(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent i");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	int i_i;
+	if (Tcl_GetIntFromObj(interp, objv[3], &i_i) != TCL_OK)
+		return TCL_ERROR;
+	int c_i = (int)i_i;
+	const char *c_out = NULL;
+	int rv = tuya_prop_at(c_dev, c_ent, c_i, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_prop_info -- a fact about a property, into *out */
+static int
+cmd_tuya_prop_info(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop key");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	const char *c_key = str_of(objv[4]);
+	const char *c_out = NULL;
+	int rv = tuya_prop_info(c_dev, c_ent, c_prop, c_key, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_get -- the value of a property, into *out */
+static int
+cmd_tuya_get(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	const char *c_out = NULL;
+	int rv = tuya_get(c_dev, c_ent, c_prop, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_set -- set a property to a value, by the rules of the model */
+static int
+cmd_tuya_set(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop value");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	const char *c_value = str_of(objv[4]);
+	int rv = tuya_set(c_dev, c_ent, c_prop, c_value);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_set_preview -- the ID=JSON lines tuya_set would write, into *out; writes nothing */
+static int
+cmd_tuya_set_preview(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev ent prop value");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_ent = str_of(objv[2]);
+	const char *c_prop = str_of(objv[3]);
+	const char *c_value = str_of(objv[4]);
+	const char *c_out = NULL;
+	int rv = tuya_set_preview(c_dev, c_ent, c_prop, c_value, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_entity_error -- why the last entity call failed, into *out */
+static int
+cmd_tuya_entity_error(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_out = NULL;
+	int rv = tuya_entity_error(c_dev, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
 /* the interpreter is deleted: its handles are freed, then the table */
 static void
 table_free(ClientData cd, Tcl_Interp *interp)
@@ -1800,5 +2209,24 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_conf_error", cmd_tuya_conf_error, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_conf_get", cmd_tuya_conf_get, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_conf_free", cmd_tuya_conf_free, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_model_count", cmd_tuya_model_count, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_model_at", cmd_tuya_model_at, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_model_for_product", cmd_tuya_model_for_product, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_model_info", cmd_tuya_model_info, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_model_load", cmd_tuya_model_load, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_model_error", cmd_tuya_model_error, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_model", cmd_tuya_set_model, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_match_model", cmd_tuya_match_model, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_device_model", cmd_tuya_device_model, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_entity_count", cmd_tuya_entity_count, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_entity_at", cmd_tuya_entity_at, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_entity_info", cmd_tuya_entity_info, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_count", cmd_tuya_prop_count, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_at", cmd_tuya_prop_at, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_prop_info", cmd_tuya_prop_info, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_get", cmd_tuya_get, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set", cmd_tuya_set, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_preview", cmd_tuya_set_preview, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_entity_error", cmd_tuya_entity_error, NULL, NULL);
 	return Tcl_PkgProvide(interp, "seatuya_ffi", tuya_version());
 }

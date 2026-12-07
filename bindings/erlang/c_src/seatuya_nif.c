@@ -2872,6 +2872,771 @@ done:
 	return result;
 }
 
+/* ---- Models and entities ---- */
+
+/* tuya_model_count -- how many models there are */
+static ERL_NIF_TERM
+nif_tuya_model_count(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	int rv;
+
+	(void)argc;
+	(void)argv;
+	rv = tuya_model_count();
+	result = enif_make_int(env, (int)rv);
+	goto done;
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_model_at -- the stem of the Ith model (0 up, in the order of the stems), into *out */
+static ERL_NIF_TERM
+nif_tuya_model_at(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	int i_i = 0;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_int(env, argv[0], &i_i))
+		goto bad;
+	rv = tuya_model_at((int)i_i, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_model_for_product -- the stem of the Ith model that lists the product id (run-time models first), into *out */
+static ERL_NIF_TERM
+nif_tuya_model_for_product(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	const char *c_product_id = NULL;
+	int i_i = 0;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!str_of(env, argv[0], &s, &c_product_id))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_i))
+		goto bad;
+	rv = tuya_model_for_product(c_product_id, (int)i_i, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_model_info -- a fact about the model of STEM, into *out */
+static ERL_NIF_TERM
+nif_tuya_model_info(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	const char *c_stem = NULL;
+	const char *c_key = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!str_of(env, argv[0], &s, &c_stem))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_key))
+		goto bad;
+	rv = tuya_model_info(c_stem, c_key, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_model_load -- load the models of a .device file, or of every one in a directory, over those held: how many */
+static ERL_NIF_TERM
+nif_tuya_model_load(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	const char *c_path = NULL;
+	int rv;
+
+	(void)argc;
+	if (!str_of(env, argv[0], &s, &c_path))
+		goto bad;
+	rv = tuya_model_load(c_path);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_model_error -- what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out */
+static ERL_NIF_TERM
+nif_tuya_model_error(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	(void)argv;
+	rv = tuya_model_error(&c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_set_model -- set a device's model, by stem or product id */
+static ERL_NIF_TERM
+nif_tuya_set_model(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_stem_or_product = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_stem_or_product))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_set_model(c_dev, c_stem_or_product);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_match_model -- the stem of the model a product id would get on this device, into *out */
+static ERL_NIF_TERM
+nif_tuya_match_model(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_product_id = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_product_id))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_match_model(c_dev, c_product_id, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_device_model -- the stem of a device's model, into *out */
+static ERL_NIF_TERM
+nif_tuya_device_model(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_device_model(c_dev, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_entity_count -- how many entities a device's model has */
+static ERL_NIF_TERM
+nif_tuya_entity_count(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_entity_count(c_dev);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_entity_at -- the key of the Ith entity, into *out */
+static ERL_NIF_TERM
+nif_tuya_entity_at(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	int i_i = 0;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_i))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_entity_at(c_dev, (int)i_i, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_entity_info -- a fact about an entity, into *out */
+static ERL_NIF_TERM
+nif_tuya_entity_info(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_key = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_key))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_entity_info(c_dev, c_ent, c_key, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_count -- how many properties an entity has */
+static ERL_NIF_TERM
+nif_tuya_prop_count(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_count(c_dev, c_ent);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_at -- the name of the Ith property of an entity, into *out */
+static ERL_NIF_TERM
+nif_tuya_prop_at(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	int i_i = 0;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!enif_get_int(env, argv[2], &i_i))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_at(c_dev, c_ent, (int)i_i, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_prop_info -- a fact about a property, into *out */
+static ERL_NIF_TERM
+nif_tuya_prop_info(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	const char *c_key = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	if (!str_of(env, argv[3], &s, &c_key))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_prop_info(c_dev, c_ent, c_prop, c_key, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_get -- the value of a property, into *out */
+static ERL_NIF_TERM
+nif_tuya_get(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_get(c_dev, c_ent, c_prop, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_set -- set a property to a value, by the rules of the model */
+static ERL_NIF_TERM
+nif_tuya_set(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	const char *c_value = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	if (!str_of(env, argv[3], &s, &c_value))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_set(c_dev, c_ent, c_prop, c_value);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_set_preview -- the ID=JSON lines tuya_set would write, into *out; writes nothing */
+static ERL_NIF_TERM
+nif_tuya_set_preview(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_ent = NULL;
+	const char *c_prop = NULL;
+	const char *c_value = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_ent))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_prop))
+		goto bad;
+	if (!str_of(env, argv[3], &s, &c_value))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_set_preview(c_dev, c_ent, c_prop, c_value, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_entity_error -- why the last entity call failed, into *out */
+static ERL_NIF_TERM
+nif_tuya_entity_error(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_entity_error(c_dev, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
 static ErlNifFunc funcs[] = {
 	{ "tuya_version", 0, nif_tuya_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_abi_version", 0, nif_tuya_abi_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
@@ -2941,6 +3706,25 @@ static ErlNifFunc funcs[] = {
 	{ "tuya_conf_error", 1, nif_tuya_conf_error, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_conf_get", 3, nif_tuya_conf_get, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_conf_free", 1, nif_tuya_conf_free, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_model_count", 0, nif_tuya_model_count, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_model_at", 1, nif_tuya_model_at, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_model_for_product", 2, nif_tuya_model_for_product, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_model_info", 2, nif_tuya_model_info, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_model_load", 1, nif_tuya_model_load, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_model_error", 0, nif_tuya_model_error, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_set_model", 2, nif_tuya_set_model, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_match_model", 2, nif_tuya_match_model, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_device_model", 1, nif_tuya_device_model, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_entity_count", 1, nif_tuya_entity_count, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_entity_at", 2, nif_tuya_entity_at, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_entity_info", 3, nif_tuya_entity_info, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_count", 2, nif_tuya_prop_count, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_at", 3, nif_tuya_prop_at, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_prop_info", 4, nif_tuya_prop_info, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_get", 3, nif_tuya_get, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_set", 4, nif_tuya_set, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_set_preview", 4, nif_tuya_set_preview, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_entity_error", 1, nif_tuya_entity_error, ERL_NIF_DIRTY_JOB_IO_BOUND },
 };
 
 /* the resource types, made when the library is loaded */

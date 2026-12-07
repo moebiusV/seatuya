@@ -206,6 +206,25 @@ int tuya_conf_load_tinytuya(const char *path, tuya_conf_t **out);
 int tuya_conf_error(const tuya_conf_t *conf, const char **out);
 int tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key, const char **out);
 void tuya_conf_free(tuya_conf_t *conf);
+int tuya_model_count(void);
+int tuya_model_at(int i, const char **out);
+int tuya_model_for_product(const char *product_id, int i, const char **out);
+int tuya_model_info(const char *stem, const char *key, const char **out);
+int tuya_model_load(const char *path);
+int tuya_model_error(const char **out);
+int tuya_set_model(tuya_device_t *dev, const char *stem_or_product);
+int tuya_match_model(tuya_device_t *dev, const char *product_id, const char **out);
+int tuya_device_model(tuya_device_t *dev, const char **out);
+int tuya_entity_count(tuya_device_t *dev);
+int tuya_entity_at(tuya_device_t *dev, int i, const char **out);
+int tuya_entity_info(tuya_device_t *dev, const char *ent, const char *key, const char **out);
+int tuya_prop_count(tuya_device_t *dev, const char *ent);
+int tuya_prop_at(tuya_device_t *dev, const char *ent, int i, const char **out);
+int tuya_prop_info(tuya_device_t *dev, const char *ent, const char *prop, const char *key, const char **out);
+int tuya_get(tuya_device_t *dev, const char *ent, const char *prop, const char **out);
+int tuya_set(tuya_device_t *dev, const char *ent, const char *prop, const char *value);
+int tuya_set_preview(tuya_device_t *dev, const char *ent, const char *prop, const char *value, const char **out);
+int tuya_entity_error(tuya_device_t *dev, const char **out);
 C;
 
     /** the FFI object, made on first use */
@@ -989,6 +1008,211 @@ C;
     {
         $f = self::ffi();
         $f->tuya_conf_free($conf);
+    }
+
+    // ---- Models and entities ----
+
+    /**
+     * how many models there are
+     */
+    public static function tuya_model_count(): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_model_count();
+        return $r;
+    }
+
+    /**
+     * the stem of the Ith model (0 up, in the order of the stems), into *out
+     */
+    public static function tuya_model_at(int $i): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_model_at($i, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * the stem of the Ith model that lists the product id (run-time models first), into *out
+     */
+    public static function tuya_model_for_product(?string $product_id, int $i): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_model_for_product($product_id, $i, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * a fact about the model of STEM, into *out
+     */
+    public static function tuya_model_info(?string $stem, ?string $key): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_model_info($stem, $key, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * load the models of a .device file, or of every one in a directory, over those held: how many
+     */
+    public static function tuya_model_load(?string $path): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_model_load($path);
+        return $r;
+    }
+
+    /**
+     * what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+     */
+    public static function tuya_model_error(): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_model_error(\FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * set a device's model, by stem or product id
+     */
+    public static function tuya_set_model(\FFI\CData $dev, ?string $stem_or_product): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_set_model($dev, $stem_or_product);
+        return $r;
+    }
+
+    /**
+     * the stem of the model a product id would get on this device, into *out
+     */
+    public static function tuya_match_model(\FFI\CData $dev, ?string $product_id): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_match_model($dev, $product_id, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * the stem of a device's model, into *out
+     */
+    public static function tuya_device_model(\FFI\CData $dev): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_device_model($dev, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * how many entities a device's model has
+     */
+    public static function tuya_entity_count(\FFI\CData $dev): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_entity_count($dev);
+        return $r;
+    }
+
+    /**
+     * the key of the Ith entity, into *out
+     */
+    public static function tuya_entity_at(\FFI\CData $dev, int $i): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_entity_at($dev, $i, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * a fact about an entity, into *out
+     */
+    public static function tuya_entity_info(\FFI\CData $dev, ?string $ent, ?string $key): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_entity_info($dev, $ent, $key, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * how many properties an entity has
+     */
+    public static function tuya_prop_count(\FFI\CData $dev, ?string $ent): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_prop_count($dev, $ent);
+        return $r;
+    }
+
+    /**
+     * the name of the Ith property of an entity, into *out
+     */
+    public static function tuya_prop_at(\FFI\CData $dev, ?string $ent, int $i): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_prop_at($dev, $ent, $i, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * a fact about a property, into *out
+     */
+    public static function tuya_prop_info(\FFI\CData $dev, ?string $ent, ?string $prop, ?string $key): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_prop_info($dev, $ent, $prop, $key, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * the value of a property, into *out
+     */
+    public static function tuya_get(\FFI\CData $dev, ?string $ent, ?string $prop): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_get($dev, $ent, $prop, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * set a property to a value, by the rules of the model
+     */
+    public static function tuya_set(\FFI\CData $dev, ?string $ent, ?string $prop, ?string $value): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_set($dev, $ent, $prop, $value);
+        return $r;
+    }
+
+    /**
+     * the ID=JSON lines tuya_set would write, into *out; writes nothing
+     */
+    public static function tuya_set_preview(\FFI\CData $dev, ?string $ent, ?string $prop, ?string $value): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_set_preview($dev, $ent, $prop, $value, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * why the last entity call failed, into *out
+     */
+    public static function tuya_entity_error(\FFI\CData $dev): array
+    {
+        $f = self::ffi();
+        $_out = $f->new('const char *');
+        $r = $f->tuya_entity_error($dev, \FFI::addr($_out));
+        return [$r, (\FFI::isNull($_out) ? null : $_out)];
     }
 }
 

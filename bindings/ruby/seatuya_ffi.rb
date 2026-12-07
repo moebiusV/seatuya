@@ -848,4 +848,171 @@ module SeatuyaFFI
     r = c_tuya_conf_free(conf)
     nil
   end
+
+  # ---- Models and entities ----
+
+  attach_function :c_tuya_model_count, :tuya_model_count, [], :int
+
+  # how many models there are
+  def self.tuya_model_count()
+    r = c_tuya_model_count()
+    r
+  end
+
+  attach_function :c_tuya_model_at, :tuya_model_at, [:int, :pointer], :int
+
+  # the stem of the Ith model (0 up, in the order of the stems), into *out
+  def self.tuya_model_at(i)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_model_at(i, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_model_for_product, :tuya_model_for_product, [:string, :int, :pointer], :int
+
+  # the stem of the Ith model that lists the product id (run-time models first), into *out
+  def self.tuya_model_for_product(product_id, i)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_model_for_product(product_id, i, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_model_info, :tuya_model_info, [:string, :string, :pointer], :int
+
+  # a fact about the model of STEM, into *out
+  def self.tuya_model_info(stem, key)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_model_info(stem, key, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_model_load, :tuya_model_load, [:string], :int
+
+  # load the models of a .device file, or of every one in a directory, over those held: how many
+  def self.tuya_model_load(path)
+    r = c_tuya_model_load(path)
+    r
+  end
+
+  attach_function :c_tuya_model_error, :tuya_model_error, [:pointer], :int
+
+  # what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+  def self.tuya_model_error()
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_model_error(_out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_set_model, :tuya_set_model, [:pointer, :string], :int
+
+  # set a device's model, by stem or product id
+  def self.tuya_set_model(dev, stem_or_product)
+    r = c_tuya_set_model(dev, stem_or_product)
+    r
+  end
+
+  attach_function :c_tuya_match_model, :tuya_match_model, [:pointer, :string, :pointer], :int
+
+  # the stem of the model a product id would get on this device, into *out
+  def self.tuya_match_model(dev, product_id)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_match_model(dev, product_id, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_device_model, :tuya_device_model, [:pointer, :pointer], :int
+
+  # the stem of a device's model, into *out
+  def self.tuya_device_model(dev)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_device_model(dev, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_entity_count, :tuya_entity_count, [:pointer], :int
+
+  # how many entities a device's model has
+  def self.tuya_entity_count(dev)
+    r = c_tuya_entity_count(dev)
+    r
+  end
+
+  attach_function :c_tuya_entity_at, :tuya_entity_at, [:pointer, :int, :pointer], :int
+
+  # the key of the Ith entity, into *out
+  def self.tuya_entity_at(dev, i)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_entity_at(dev, i, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_entity_info, :tuya_entity_info, [:pointer, :string, :string, :pointer], :int
+
+  # a fact about an entity, into *out
+  def self.tuya_entity_info(dev, ent, key)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_entity_info(dev, ent, key, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_prop_count, :tuya_prop_count, [:pointer, :string], :int
+
+  # how many properties an entity has
+  def self.tuya_prop_count(dev, ent)
+    r = c_tuya_prop_count(dev, ent)
+    r
+  end
+
+  attach_function :c_tuya_prop_at, :tuya_prop_at, [:pointer, :string, :int, :pointer], :int
+
+  # the name of the Ith property of an entity, into *out
+  def self.tuya_prop_at(dev, ent, i)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_prop_at(dev, ent, i, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_prop_info, :tuya_prop_info, [:pointer, :string, :string, :string, :pointer], :int
+
+  # a fact about a property, into *out
+  def self.tuya_prop_info(dev, ent, prop, key)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_prop_info(dev, ent, prop, key, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_get, :tuya_get, [:pointer, :string, :string, :pointer], :int
+
+  # the value of a property, into *out
+  def self.tuya_get(dev, ent, prop)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_get(dev, ent, prop, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_set, :tuya_set, [:pointer, :string, :string, :string], :int
+
+  # set a property to a value, by the rules of the model
+  def self.tuya_set(dev, ent, prop, value)
+    r = c_tuya_set(dev, ent, prop, value)
+    r
+  end
+
+  attach_function :c_tuya_set_preview, :tuya_set_preview, [:pointer, :string, :string, :string, :pointer], :int
+
+  # the ID=JSON lines tuya_set would write, into *out; writes nothing
+  def self.tuya_set_preview(dev, ent, prop, value)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_set_preview(dev, ent, prop, value, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_entity_error, :tuya_entity_error, [:pointer, :pointer], :int
+
+  # why the last entity call failed, into *out
+  def self.tuya_entity_error(dev)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_entity_error(dev, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
 end

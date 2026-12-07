@@ -474,6 +474,110 @@ impl DeviceHandle {
         let _ = check(unsafe { sys::tuya_session_end(self.p.as_ptr(), r#in.as_ptr(), n_in) }, "session_end")?;
         Ok(())
     }
+
+    /// set a device's model, by stem or product id
+    pub fn set_model(&self, stem_or_product: &str) -> Status<()> {
+        let c_stem_or_product = cstr(stem_or_product)?;
+        let _ = check(unsafe { sys::tuya_set_model(self.p.as_ptr(), c_stem_or_product.as_ptr()) }, "set_model")?;
+        Ok(())
+    }
+
+    /// the stem of the model a product id would get on this device, into *out
+    pub fn match_model(&self, product_id: &str) -> Status<String> {
+        let c_product_id = cstr(product_id)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_match_model(self.p.as_ptr(), c_product_id.as_ptr(), &mut o_out) }, "match_model")?;
+        Ok(copy(o_out))
+    }
+
+    /// the stem of a device's model, into *out
+    pub fn model(&self) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_device_model(self.p.as_ptr(), &mut o_out) }, "model")?;
+        Ok(copy(o_out))
+    }
+
+    /// how many entities a device's model has
+    pub fn entity_count(&self) -> Status<usize> {
+        let n = check(unsafe { sys::tuya_entity_count(self.p.as_ptr()) }, "entity_count")?;
+        Ok(n as usize)
+    }
+
+    /// the key of the Ith entity, into *out
+    pub fn entity_at(&self, i: i32) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_entity_at(self.p.as_ptr(), i, &mut o_out) }, "entity_at")?;
+        Ok(copy(o_out))
+    }
+
+    /// a fact about an entity, into *out
+    pub fn entity_info(&self, ent: &str, key: &str) -> Status<String> {
+        let c_ent = cstr(ent)?;
+        let c_key = cstr(key)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_entity_info(self.p.as_ptr(), c_ent.as_ptr(), c_key.as_ptr(), &mut o_out) }, "entity_info")?;
+        Ok(copy(o_out))
+    }
+
+    /// how many properties an entity has
+    pub fn prop_count(&self, ent: &str) -> Status<usize> {
+        let c_ent = cstr(ent)?;
+        let n = check(unsafe { sys::tuya_prop_count(self.p.as_ptr(), c_ent.as_ptr()) }, "prop_count")?;
+        Ok(n as usize)
+    }
+
+    /// the name of the Ith property of an entity, into *out
+    pub fn prop_at(&self, ent: &str, i: i32) -> Status<String> {
+        let c_ent = cstr(ent)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_prop_at(self.p.as_ptr(), c_ent.as_ptr(), i, &mut o_out) }, "prop_at")?;
+        Ok(copy(o_out))
+    }
+
+    /// a fact about a property, into *out
+    pub fn prop_info(&self, ent: &str, prop: &str, key: &str) -> Status<String> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        let c_key = cstr(key)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_prop_info(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr(), c_key.as_ptr(), &mut o_out) }, "prop_info")?;
+        Ok(copy(o_out))
+    }
+
+    /// the value of a property, into *out
+    pub fn get(&self, ent: &str, prop: &str) -> Status<String> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_get(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr(), &mut o_out) }, "get")?;
+        Ok(copy(o_out))
+    }
+
+    /// set a property to a value, by the rules of the model
+    pub fn set(&self, ent: &str, prop: &str, value: &str) -> Status<()> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        let c_value = cstr(value)?;
+        let _ = check(unsafe { sys::tuya_set(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr(), c_value.as_ptr()) }, "set")?;
+        Ok(())
+    }
+
+    /// the ID=JSON lines tuya_set would write, into *out; writes nothing
+    pub fn set_preview(&self, ent: &str, prop: &str, value: &str) -> Status<String> {
+        let c_ent = cstr(ent)?;
+        let c_prop = cstr(prop)?;
+        let c_value = cstr(value)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_set_preview(self.p.as_ptr(), c_ent.as_ptr(), c_prop.as_ptr(), c_value.as_ptr(), &mut o_out) }, "set_preview")?;
+        Ok(copy(o_out))
+    }
+
+    /// why the last entity call failed, into *out
+    pub fn entity_error(&self) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_entity_error(self.p.as_ptr(), &mut o_out) }, "entity_error")?;
+        Ok(copy(o_out))
+    }
 }
 
 impl Drop for DeviceHandle {
@@ -574,5 +678,48 @@ pub fn protocol_parse(s: &str) -> Status<Protocol> {
 pub fn protocol_name(p: Protocol) -> Status<String> {
     let mut o_out: *const c_char = ptr::null();
         let _ = check(unsafe { sys::tuya_protocol_name(p as c_int, &mut o_out) }, "protocol_name")?;
+        Ok(copy(o_out))
+    }
+
+/// how many models there are
+pub fn model_count() -> i32 {
+        unsafe { sys::tuya_model_count() }
+    }
+
+/// the stem of the Ith model (0 up, in the order of the stems), into *out
+pub fn model_at(i: i32) -> Status<String> {
+    let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_model_at(i, &mut o_out) }, "model_at")?;
+        Ok(copy(o_out))
+    }
+
+/// the stem of the Ith model that lists the product id (run-time models first), into *out
+pub fn model_for_product(product_id: &str, i: i32) -> Status<String> {
+    let c_product_id = cstr(product_id)?;
+    let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_model_for_product(c_product_id.as_ptr(), i, &mut o_out) }, "model_for_product")?;
+        Ok(copy(o_out))
+    }
+
+/// a fact about the model of STEM, into *out
+pub fn model_info(stem: &str, key: &str) -> Status<String> {
+    let c_stem = cstr(stem)?;
+    let c_key = cstr(key)?;
+    let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_model_info(c_stem.as_ptr(), c_key.as_ptr(), &mut o_out) }, "model_info")?;
+        Ok(copy(o_out))
+    }
+
+/// load the models of a .device file, or of every one in a directory, over those held: how many
+pub fn model_load(path: &str) -> Status<usize> {
+    let c_path = cstr(path)?;
+        let n = check(unsafe { sys::tuya_model_load(c_path.as_ptr()) }, "model_load")?;
+        Ok(n as usize)
+    }
+
+/// what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+pub fn model_error() -> Status<String> {
+    let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_model_error(&mut o_out) }, "model_error")?;
         Ok(copy(o_out))
     }

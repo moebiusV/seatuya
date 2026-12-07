@@ -849,6 +849,173 @@ function tuya_conf_free(conf) {
   c.tuya_conf_free(conf);
 }
 
+// ---- Models and entities ----
+
+c.tuya_model_count = lib.func('int tuya_model_count()');
+
+/** how many models there are */
+function tuya_model_count() {
+  let r = c.tuya_model_count();
+  return r;
+}
+
+c.tuya_model_at = lib.func('int tuya_model_at(int, _Out_ const char **)');
+
+/** the stem of the Ith model (0 up, in the order of the stems), into *out */
+function tuya_model_at(i) {
+  const _out = [null];
+  let r = c.tuya_model_at(i, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_model_for_product = lib.func('int tuya_model_for_product(const char *, int, _Out_ const char **)');
+
+/** the stem of the Ith model that lists the product id (run-time models first), into *out */
+function tuya_model_for_product(product_id, i) {
+  const _out = [null];
+  let r = c.tuya_model_for_product(product_id, i, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_model_info = lib.func('int tuya_model_info(const char *, const char *, _Out_ const char **)');
+
+/** a fact about the model of STEM, into *out */
+function tuya_model_info(stem, key) {
+  const _out = [null];
+  let r = c.tuya_model_info(stem, key, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_model_load = lib.func('int tuya_model_load(const char *)');
+
+/** load the models of a .device file, or of every one in a directory, over those held: how many */
+function tuya_model_load(path) {
+  let r = c.tuya_model_load(path);
+  return r;
+}
+
+c.tuya_model_error = lib.func('int tuya_model_error(_Out_ const char **)');
+
+/** what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out */
+function tuya_model_error() {
+  const _out = [null];
+  let r = c.tuya_model_error(_out);
+  return [r, _out[0]];
+}
+
+c.tuya_set_model = lib.func('int tuya_set_model(tuya_device_t *, const char *)');
+
+/** set a device's model, by stem or product id */
+function tuya_set_model(dev, stem_or_product) {
+  let r = c.tuya_set_model(dev, stem_or_product);
+  return r;
+}
+
+c.tuya_match_model = lib.func('int tuya_match_model(tuya_device_t *, const char *, _Out_ const char **)');
+
+/** the stem of the model a product id would get on this device, into *out */
+function tuya_match_model(dev, product_id) {
+  const _out = [null];
+  let r = c.tuya_match_model(dev, product_id, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_device_model = lib.func('int tuya_device_model(tuya_device_t *, _Out_ const char **)');
+
+/** the stem of a device's model, into *out */
+function tuya_device_model(dev) {
+  const _out = [null];
+  let r = c.tuya_device_model(dev, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_entity_count = lib.func('int tuya_entity_count(tuya_device_t *)');
+
+/** how many entities a device's model has */
+function tuya_entity_count(dev) {
+  let r = c.tuya_entity_count(dev);
+  return r;
+}
+
+c.tuya_entity_at = lib.func('int tuya_entity_at(tuya_device_t *, int, _Out_ const char **)');
+
+/** the key of the Ith entity, into *out */
+function tuya_entity_at(dev, i) {
+  const _out = [null];
+  let r = c.tuya_entity_at(dev, i, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_entity_info = lib.func('int tuya_entity_info(tuya_device_t *, const char *, const char *, _Out_ const char **)');
+
+/** a fact about an entity, into *out */
+function tuya_entity_info(dev, ent, key) {
+  const _out = [null];
+  let r = c.tuya_entity_info(dev, ent, key, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_prop_count = lib.func('int tuya_prop_count(tuya_device_t *, const char *)');
+
+/** how many properties an entity has */
+function tuya_prop_count(dev, ent) {
+  let r = c.tuya_prop_count(dev, ent);
+  return r;
+}
+
+c.tuya_prop_at = lib.func('int tuya_prop_at(tuya_device_t *, const char *, int, _Out_ const char **)');
+
+/** the name of the Ith property of an entity, into *out */
+function tuya_prop_at(dev, ent, i) {
+  const _out = [null];
+  let r = c.tuya_prop_at(dev, ent, i, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_prop_info = lib.func('int tuya_prop_info(tuya_device_t *, const char *, const char *, const char *, _Out_ const char **)');
+
+/** a fact about a property, into *out */
+function tuya_prop_info(dev, ent, prop, key) {
+  const _out = [null];
+  let r = c.tuya_prop_info(dev, ent, prop, key, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_get = lib.func('int tuya_get(tuya_device_t *, const char *, const char *, _Out_ const char **)');
+
+/** the value of a property, into *out */
+function tuya_get(dev, ent, prop) {
+  const _out = [null];
+  let r = c.tuya_get(dev, ent, prop, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_set = lib.func('int tuya_set(tuya_device_t *, const char *, const char *, const char *)');
+
+/** set a property to a value, by the rules of the model */
+function tuya_set(dev, ent, prop, value) {
+  let r = c.tuya_set(dev, ent, prop, value);
+  return r;
+}
+
+c.tuya_set_preview = lib.func('int tuya_set_preview(tuya_device_t *, const char *, const char *, const char *, _Out_ const char **)');
+
+/** the ID=JSON lines tuya_set would write, into *out; writes nothing */
+function tuya_set_preview(dev, ent, prop, value) {
+  const _out = [null];
+  let r = c.tuya_set_preview(dev, ent, prop, value, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_entity_error = lib.func('int tuya_entity_error(tuya_device_t *, _Out_ const char **)');
+
+/** why the last entity call failed, into *out */
+function tuya_entity_error(dev) {
+  const _out = [null];
+  let r = c.tuya_entity_error(dev, _out);
+  return [r, _out[0]];
+}
+
 module.exports = {
   koffi,
   lib,
@@ -1015,4 +1182,23 @@ module.exports = {
   tuya_conf_error,
   tuya_conf_get,
   tuya_conf_free,
+  tuya_model_count,
+  tuya_model_at,
+  tuya_model_for_product,
+  tuya_model_info,
+  tuya_model_load,
+  tuya_model_error,
+  tuya_set_model,
+  tuya_match_model,
+  tuya_device_model,
+  tuya_entity_count,
+  tuya_entity_at,
+  tuya_entity_info,
+  tuya_prop_count,
+  tuya_prop_at,
+  tuya_prop_info,
+  tuya_get,
+  tuya_set,
+  tuya_set_preview,
+  tuya_entity_error,
 };

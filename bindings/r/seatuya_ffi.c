@@ -1079,3 +1079,318 @@ SEXP seatuya_ffi_tuya_conf_free(SEXP s_conf)
 	UNPROTECT(1);
 	return v;
 }
+
+/* ---- Models and entities ---- */
+
+/* how many models there are */
+SEXP seatuya_ffi_tuya_model_count(void)
+{
+	int r = tuya_model_count();
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* the stem of the Ith model (0 up, in the order of the stems), into *out */
+SEXP seatuya_ffi_tuya_model_at(SEXP s_i)
+{
+	int c_i = (int)int_of(s_i, "i");
+	const char *c_out = NULL;
+	int r = tuya_model_at(c_i, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* the stem of the Ith model that lists the product id (run-time models first), into *out */
+SEXP seatuya_ffi_tuya_model_for_product(SEXP s_product_id, SEXP s_i)
+{
+	const char *c_product_id = str_of(s_product_id, "product_id");
+	int c_i = (int)int_of(s_i, "i");
+	const char *c_out = NULL;
+	int r = tuya_model_for_product(c_product_id, c_i, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* a fact about the model of STEM, into *out */
+SEXP seatuya_ffi_tuya_model_info(SEXP s_stem, SEXP s_key)
+{
+	const char *c_stem = str_of(s_stem, "stem");
+	const char *c_key = str_of(s_key, "key");
+	const char *c_out = NULL;
+	int r = tuya_model_info(c_stem, c_key, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* load the models of a .device file, or of every one in a directory, over those held: how many */
+SEXP seatuya_ffi_tuya_model_load(SEXP s_path)
+{
+	const char *c_path = str_of(s_path, "path");
+	int r = tuya_model_load(c_path);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out */
+SEXP seatuya_ffi_tuya_model_error(void)
+{
+	const char *c_out = NULL;
+	int r = tuya_model_error(&c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* set a device's model, by stem or product id */
+SEXP seatuya_ffi_tuya_set_model(SEXP s_dev, SEXP s_stem_or_product)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_stem_or_product = str_of(s_stem_or_product, "stem_or_product");
+	int r = tuya_set_model(c_dev, c_stem_or_product);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* the stem of the model a product id would get on this device, into *out */
+SEXP seatuya_ffi_tuya_match_model(SEXP s_dev, SEXP s_product_id)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_product_id = str_of(s_product_id, "product_id");
+	const char *c_out = NULL;
+	int r = tuya_match_model(c_dev, c_product_id, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* the stem of a device's model, into *out */
+SEXP seatuya_ffi_tuya_device_model(SEXP s_dev)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_out = NULL;
+	int r = tuya_device_model(c_dev, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* how many entities a device's model has */
+SEXP seatuya_ffi_tuya_entity_count(SEXP s_dev)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	int r = tuya_entity_count(c_dev);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* the key of the Ith entity, into *out */
+SEXP seatuya_ffi_tuya_entity_at(SEXP s_dev, SEXP s_i)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	int c_i = (int)int_of(s_i, "i");
+	const char *c_out = NULL;
+	int r = tuya_entity_at(c_dev, c_i, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* a fact about an entity, into *out */
+SEXP seatuya_ffi_tuya_entity_info(SEXP s_dev, SEXP s_ent, SEXP s_key)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_key = str_of(s_key, "key");
+	const char *c_out = NULL;
+	int r = tuya_entity_info(c_dev, c_ent, c_key, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* how many properties an entity has */
+SEXP seatuya_ffi_tuya_prop_count(SEXP s_dev, SEXP s_ent)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	int r = tuya_prop_count(c_dev, c_ent);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* the name of the Ith property of an entity, into *out */
+SEXP seatuya_ffi_tuya_prop_at(SEXP s_dev, SEXP s_ent, SEXP s_i)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	int c_i = (int)int_of(s_i, "i");
+	const char *c_out = NULL;
+	int r = tuya_prop_at(c_dev, c_ent, c_i, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* a fact about a property, into *out */
+SEXP seatuya_ffi_tuya_prop_info(SEXP s_dev, SEXP s_ent, SEXP s_prop, SEXP s_key)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	const char *c_key = str_of(s_key, "key");
+	const char *c_out = NULL;
+	int r = tuya_prop_info(c_dev, c_ent, c_prop, c_key, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* the value of a property, into *out */
+SEXP seatuya_ffi_tuya_get(SEXP s_dev, SEXP s_ent, SEXP s_prop)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	const char *c_out = NULL;
+	int r = tuya_get(c_dev, c_ent, c_prop, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* set a property to a value, by the rules of the model */
+SEXP seatuya_ffi_tuya_set(SEXP s_dev, SEXP s_ent, SEXP s_prop, SEXP s_value)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	const char *c_value = str_of(s_value, "value");
+	int r = tuya_set(c_dev, c_ent, c_prop, c_value);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* the ID=JSON lines tuya_set would write, into *out; writes nothing */
+SEXP seatuya_ffi_tuya_set_preview(SEXP s_dev, SEXP s_ent, SEXP s_prop, SEXP s_value)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_ent = str_of(s_ent, "ent");
+	const char *c_prop = str_of(s_prop, "prop");
+	const char *c_value = str_of(s_value, "value");
+	const char *c_out = NULL;
+	int r = tuya_set_preview(c_dev, c_ent, c_prop, c_value, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* why the last entity call failed, into *out */
+SEXP seatuya_ffi_tuya_entity_error(SEXP s_dev)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_out = NULL;
+	int r = tuya_entity_error(c_dev, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}

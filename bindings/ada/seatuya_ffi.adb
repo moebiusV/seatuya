@@ -907,4 +907,296 @@ package body Seatuya_FFI is
       C_tuya_conf_free (Conf);
    end Tuya_Conf_Free;
 
+   --  ---- Models and entities ----
+
+   function Tuya_Model_Count
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_model_count;
+   begin
+      return Integer (R);
+   end Tuya_Model_Count;
+
+   function Tuya_Model_At
+     (I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_model_at (C.int (I), O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Model_At;
+
+   function Tuya_Model_For_Product
+     (Product_Id : String;
+      I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Product_Id : CS.chars_ptr := New_C (Product_Id);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_model_for_product (S_Product_Id, C.int (I), O_Out'Access);
+   begin
+      CS.Free (S_Product_Id);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Model_For_Product;
+
+   function Tuya_Model_Info
+     (Stem : String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Stem : CS.chars_ptr := New_C (Stem);
+      S_Key : CS.chars_ptr := New_C (Key);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_model_info (S_Stem, S_Key, O_Out'Access);
+   begin
+      CS.Free (S_Stem);
+      CS.Free (S_Key);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Model_Info;
+
+   function Tuya_Model_Load
+     (Path : String)
+      return Integer
+   is
+      S_Path : CS.chars_ptr := New_C (Path);
+      R : constant C.int :=
+        C_tuya_model_load (S_Path);
+   begin
+      CS.Free (S_Path);
+      return Integer (R);
+   end Tuya_Model_Load;
+
+   function Tuya_Model_Error
+     (Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_model_error (O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Model_Error;
+
+   function Tuya_Set_Model
+     (Dev : Tuya_Device_Ptr;
+      Stem_Or_Product : String)
+      return Integer
+   is
+      S_Stem_Or_Product : CS.chars_ptr := New_C (Stem_Or_Product);
+      R : constant C.int :=
+        C_tuya_set_model (Dev, S_Stem_Or_Product);
+   begin
+      CS.Free (S_Stem_Or_Product);
+      return Integer (R);
+   end Tuya_Set_Model;
+
+   function Tuya_Match_Model
+     (Dev : Tuya_Device_Ptr;
+      Product_Id : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Product_Id : CS.chars_ptr := New_C (Product_Id);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_match_model (Dev, S_Product_Id, O_Out'Access);
+   begin
+      CS.Free (S_Product_Id);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Match_Model;
+
+   function Tuya_Device_Model
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_device_model (Dev, O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Device_Model;
+
+   function Tuya_Entity_Count
+     (Dev : Tuya_Device_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_entity_count (Dev);
+   begin
+      return Integer (R);
+   end Tuya_Entity_Count;
+
+   function Tuya_Entity_At
+     (Dev : Tuya_Device_Ptr;
+      I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_entity_at (Dev, C.int (I), O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Entity_At;
+
+   function Tuya_Entity_Info
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Key : CS.chars_ptr := New_C (Key);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_entity_info (Dev, S_Ent, S_Key, O_Out'Access);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Key);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Entity_Info;
+
+   function Tuya_Prop_Count
+     (Dev : Tuya_Device_Ptr;
+      Ent : String)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      R : constant C.int :=
+        C_tuya_prop_count (Dev, S_Ent);
+   begin
+      CS.Free (S_Ent);
+      return Integer (R);
+   end Tuya_Prop_Count;
+
+   function Tuya_Prop_At
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      I : Integer;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_prop_at (Dev, S_Ent, C.int (I), O_Out'Access);
+   begin
+      CS.Free (S_Ent);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Prop_At;
+
+   function Tuya_Prop_Info
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      S_Key : CS.chars_ptr := New_C (Key);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_prop_info (Dev, S_Ent, S_Prop, S_Key, O_Out'Access);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      CS.Free (S_Key);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Prop_Info;
+
+   function Tuya_Get
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_get (Dev, S_Ent, S_Prop, O_Out'Access);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Get;
+
+   function Tuya_Set
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : String)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      S_Value : CS.chars_ptr := New_C (Value);
+      R : constant C.int :=
+        C_tuya_set (Dev, S_Ent, S_Prop, S_Value);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      CS.Free (S_Value);
+      return Integer (R);
+   end Tuya_Set;
+
+   function Tuya_Set_Preview
+     (Dev : Tuya_Device_Ptr;
+      Ent : String;
+      Prop : String;
+      Value : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Ent : CS.chars_ptr := New_C (Ent);
+      S_Prop : CS.chars_ptr := New_C (Prop);
+      S_Value : CS.chars_ptr := New_C (Value);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_set_preview (Dev, S_Ent, S_Prop, S_Value, O_Out'Access);
+   begin
+      CS.Free (S_Ent);
+      CS.Free (S_Prop);
+      CS.Free (S_Value);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Set_Preview;
+
+   function Tuya_Entity_Error
+     (Dev : Tuya_Device_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_entity_error (Dev, O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Entity_Error;
+
 end Seatuya_FFI;

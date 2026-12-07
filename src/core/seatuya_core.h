@@ -147,118 +147,12 @@ typedef struct tuya_device tuya_device_t;
 /*  Models of device: the registry                                    */
 /* ------------------------------------------------------------------ */
 
-/*
- * A model is what seatuya knows of one kind of device (seatuya-device(5)):
- * its products, entities and data points.  The registry holds every model
- * compiled into the program (libseatuya_catalog.a) and every model found
- * at run time in a .device file under $XDG_DATA_HOME/seatuya/devices,
- * then each $XDG_DATA_DIRS/seatuya/devices (%APPDATA%\seatuya\devices on
- * Windows).  A model given to tuya_model_load(), or found in an earlier
- * directory of that list, wins over one of the same stem found later,
- * and a model loaded at run time wins over a compiled one: the user's
- * files override the system's.  The directories are read on the first
- * call.
- *
- * The registry is filled on the first call and by tuya_model_load(); it
- * is not safe to do either from two threads at once: call
- * tuya_model_count() once before starting threads.  A model stays valid
- * until the program ends.  The strings returned belong to the registry
- * and last until the next call that returns a string.
- *
- * These are in libseatuya_catalog.a: a program that calls them links
- * every compiled model; one that names a single model by symbol
- * (tuya_cat_dev_STEM) links only that one.
- */
-typedef struct tuya_cat_device tuya_model_t;
-
-/* the model of stem STEM, or NULL */
-const tuya_model_t *tuya_model_find(const char *stem);
-/* the Ith model (0 up) that lists product id PRODUCT, run-time models
-   first, or NULL past the last: one product may be several models */
-const tuya_model_t *tuya_model_for_product(const char *product, int i);
-/* how many models there are; the Ith, in the order of their stems */
-int                 tuya_model_count(void);
-const tuya_model_t *tuya_model_at(int i);
-/*
- * A fact about model M: "stem", "name", "legacy" (tuya-local's
- * legacy_type), "products" (its product ids, each ended by a newline),
- * "source" ("compiled", or the file it was loaded from).  NULL for
- * another key.
- */
-const char *tuya_model_info(const tuya_model_t *m, const char *key);
-/*
- * Load the models of a .device file, or of every *.device file in a
- * directory, over those held.  The number of models loaded, or
- * TUYA_ERR_IO when PATH cannot be read; a file that does not parse is
- * skipped.  tuya_model_error() says what went wrong last in the call
- * ("FILE:LINE:COL: why"), or is NULL.  amend blocks are not applied:
- * they are for db/, the source of the compiled catalogue.
- */
-int         tuya_model_load(const char *path);
-const char *tuya_model_error(void);
-
-/*
- * A device's model.  tuya_set_model() takes a stem or a product id; a
- * product listed by several models is decided as tuya-local decides it,
- * by the types of the dps the device has reported (tuya_match_model()
- * says which it would take, or NULL).  Both are in libseatuya_catalog.a,
- * as the registry is; tuya_use_model() takes a model by pointer, such as
- * &tuya_cat_dev_STEM, and needs no registry.  The model is the device's
- * until another is set.
- */
-int tuya_set_model(tuya_device_t *dev, const char *stem_or_product);
-const char *tuya_match_model(tuya_device_t *dev, const char *product);
-int tuya_use_model(tuya_device_t *dev, const tuya_model_t *m);
-const tuya_model_t *tuya_device_model(tuya_device_t *dev);
-
-
-/* ------------------------------------------------------------------ */
-/*  Entities and their values                                         */
-/* ------------------------------------------------------------------ */
-
-/*
- * A model's entities are named by tuya-local's keys ("climate",
- * "switch_outlet_2", "sensor_temperature"), and each entity's properties
- * by the names of its dps ("temperature", "hvac_mode").  Values are text:
- * "55.5", "heat", "true".  They are read and written by tuya-local's
- * rules (its helpers/device_config.py): maps, conditions, redirects,
- * mirrors, scales, steps, ranges, inversions, masks of packed values.
- *
- * The device keeps the last value of every dp it has reported (every
- * frame is merged into it, from the moment a model is set), and the
- * rules read that: a condition on one dp, a redirect to another.
- *
- * tuya_get() is NULL when there is no value (TUYA_ERR_STATE: never
- * reported, or not valid now) or on an error (TUYA_ERR_INVAL);
- * tuya_entity_error() says why.  tuya_set() writes every dp the rules
- * ask for (a condition may set a second one) in one frame;
- * tuya_set_preview() says which, as "ID=JSON" lines, writing nothing.
- *
- * The *_info keys.  Entity: "kind", "name", "class", "category",
- * "translation", "translation-only", "hidden" (true, false, unavailable),
- * "deprecated" (what replaces it), "mode" (box, slider).  Property:
- * "dp", "type", "unit", "class", "readonly", "optional", "hidden",
- * "min", "max", "step", "scale" (as they are now: they may depend on
- * another dp), "precision", "values" (the labels a person may choose
- * now, each ended by a newline).  "" when a key has no value, NULL for
- * an unknown key.
- *
- * Every string returned belongs to the device and lasts until the next
- * call of this section on it.
- */
-int         tuya_entity_count(tuya_device_t *dev);
-const char *tuya_entity_at(tuya_device_t *dev, int i);
-const char *tuya_entity_info(tuya_device_t *dev, const char *ent, const char *key);
-int         tuya_prop_count(tuya_device_t *dev, const char *ent);
-const char *tuya_prop_at(tuya_device_t *dev, const char *ent, int i);
-const char *tuya_prop_info(tuya_device_t *dev, const char *ent, const char *prop,
-                           const char *key);
-const char *tuya_get(tuya_device_t *dev, const char *ent, const char *prop);
-int         tuya_set(tuya_device_t *dev, const char *ent, const char *prop,
-                     const char *value);
-const char *tuya_set_preview(tuya_device_t *dev, const char *ent, const char *prop,
-                             const char *value);
-const char *tuya_entity_error(tuya_device_t *dev);
+/* tuya_model_count, tuya_model_at, tuya_model_for_product, tuya_model_info,
+   tuya_model_load, tuya_model_error, tuya_set_model, tuya_match_model,
+   tuya_device_model, tuya_entity_count, tuya_entity_at, tuya_entity_info,
+   tuya_prop_count, tuya_prop_at, tuya_prop_info, tuya_get, tuya_set,
+   tuya_set_preview, tuya_entity_error: seatuya.h.  The layers' own forms,
+   which return pointers, are in model/entity_internal.h. */
 
 
 /* ------------------------------------------------------------------ */

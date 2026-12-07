@@ -853,3 +853,174 @@ func ConfGet(conf Conf, table string, key string) (int, string) {
 func ConfFree(conf Conf) {
 	C.tuya_conf_free((*C.tuya_conf_t)(conf))
 }
+
+// ---- Models and entities ----
+
+// ModelCount is tuya_model_count: how many models there are.
+func ModelCount() int {
+	r := C.tuya_model_count()
+	return int(r)
+}
+
+// ModelAt is tuya_model_at: the stem of the Ith model (0 up, in the order of the stems), into *out.
+func ModelAt(i int) (int, string) {
+	var _out *C.char
+	r := C.tuya_model_at(C.int(i), &_out)
+	return int(r), C.GoString(_out)
+}
+
+// ModelForProduct is tuya_model_for_product: the stem of the Ith model that lists the product id (run-time models first), into *out.
+func ModelForProduct(productId string, i int) (int, string) {
+	_product_id := C.CString(productId)
+	defer C.free(unsafe.Pointer(_product_id))
+	var _out *C.char
+	r := C.tuya_model_for_product(_product_id, C.int(i), &_out)
+	return int(r), C.GoString(_out)
+}
+
+// ModelInfo is tuya_model_info: a fact about the model of STEM, into *out.
+func ModelInfo(stem string, key string) (int, string) {
+	_stem := C.CString(stem)
+	defer C.free(unsafe.Pointer(_stem))
+	_key := C.CString(key)
+	defer C.free(unsafe.Pointer(_key))
+	var _out *C.char
+	r := C.tuya_model_info(_stem, _key, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// ModelLoad is tuya_model_load: load the models of a .device file, or of every one in a directory, over those held: how many.
+func ModelLoad(path string) int {
+	_path := C.CString(path)
+	defer C.free(unsafe.Pointer(_path))
+	r := C.tuya_model_load(_path)
+	return int(r)
+}
+
+// ModelError is tuya_model_error: what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out.
+func ModelError() (int, string) {
+	var _out *C.char
+	r := C.tuya_model_error(&_out)
+	return int(r), C.GoString(_out)
+}
+
+// SetModel is tuya_set_model: set a device's model, by stem or product id.
+func SetModel(dev Device, stemOrProduct string) int {
+	_stem_or_product := C.CString(stemOrProduct)
+	defer C.free(unsafe.Pointer(_stem_or_product))
+	r := C.tuya_set_model((*C.tuya_device_t)(dev), _stem_or_product)
+	return int(r)
+}
+
+// MatchModel is tuya_match_model: the stem of the model a product id would get on this device, into *out.
+func MatchModel(dev Device, productId string) (int, string) {
+	_product_id := C.CString(productId)
+	defer C.free(unsafe.Pointer(_product_id))
+	var _out *C.char
+	r := C.tuya_match_model((*C.tuya_device_t)(dev), _product_id, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// DeviceModel is tuya_device_model: the stem of a device's model, into *out.
+func DeviceModel(dev Device) (int, string) {
+	var _out *C.char
+	r := C.tuya_device_model((*C.tuya_device_t)(dev), &_out)
+	return int(r), C.GoString(_out)
+}
+
+// EntityCount is tuya_entity_count: how many entities a device's model has.
+func EntityCount(dev Device) int {
+	r := C.tuya_entity_count((*C.tuya_device_t)(dev))
+	return int(r)
+}
+
+// EntityAt is tuya_entity_at: the key of the Ith entity, into *out.
+func EntityAt(dev Device, i int) (int, string) {
+	var _out *C.char
+	r := C.tuya_entity_at((*C.tuya_device_t)(dev), C.int(i), &_out)
+	return int(r), C.GoString(_out)
+}
+
+// EntityInfo is tuya_entity_info: a fact about an entity, into *out.
+func EntityInfo(dev Device, ent string, key string) (int, string) {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_key := C.CString(key)
+	defer C.free(unsafe.Pointer(_key))
+	var _out *C.char
+	r := C.tuya_entity_info((*C.tuya_device_t)(dev), _ent, _key, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// PropCount is tuya_prop_count: how many properties an entity has.
+func PropCount(dev Device, ent string) int {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	r := C.tuya_prop_count((*C.tuya_device_t)(dev), _ent)
+	return int(r)
+}
+
+// PropAt is tuya_prop_at: the name of the Ith property of an entity, into *out.
+func PropAt(dev Device, ent string, i int) (int, string) {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	var _out *C.char
+	r := C.tuya_prop_at((*C.tuya_device_t)(dev), _ent, C.int(i), &_out)
+	return int(r), C.GoString(_out)
+}
+
+// PropInfo is tuya_prop_info: a fact about a property, into *out.
+func PropInfo(dev Device, ent string, prop string, key string) (int, string) {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	_key := C.CString(key)
+	defer C.free(unsafe.Pointer(_key))
+	var _out *C.char
+	r := C.tuya_prop_info((*C.tuya_device_t)(dev), _ent, _prop, _key, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// Get is tuya_get: the value of a property, into *out.
+func Get(dev Device, ent string, prop string) (int, string) {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	var _out *C.char
+	r := C.tuya_get((*C.tuya_device_t)(dev), _ent, _prop, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// Set is tuya_set: set a property to a value, by the rules of the model.
+func Set(dev Device, ent string, prop string, value string) int {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	_value := C.CString(value)
+	defer C.free(unsafe.Pointer(_value))
+	r := C.tuya_set((*C.tuya_device_t)(dev), _ent, _prop, _value)
+	return int(r)
+}
+
+// SetPreview is tuya_set_preview: the ID=JSON lines tuya_set would write, into *out; writes nothing.
+func SetPreview(dev Device, ent string, prop string, value string) (int, string) {
+	_ent := C.CString(ent)
+	defer C.free(unsafe.Pointer(_ent))
+	_prop := C.CString(prop)
+	defer C.free(unsafe.Pointer(_prop))
+	_value := C.CString(value)
+	defer C.free(unsafe.Pointer(_value))
+	var _out *C.char
+	r := C.tuya_set_preview((*C.tuya_device_t)(dev), _ent, _prop, _value, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// EntityError is tuya_entity_error: why the last entity call failed, into *out.
+func EntityError(dev Device) (int, string) {
+	var _out *C.char
+	r := C.tuya_entity_error((*C.tuya_device_t)(dev), &_out)
+	return int(r), C.GoString(_out)
+}

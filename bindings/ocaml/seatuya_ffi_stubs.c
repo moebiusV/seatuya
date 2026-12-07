@@ -1225,3 +1225,359 @@ seatuya_ffi_tuya_conf_free(value v_conf)
 	drop(b_conf);
 	CAMLreturn(Val_unit);
 }
+
+/* ---- Models and entities ---- */
+
+/* how many models there are */
+CAMLprim value
+seatuya_ffi_tuya_model_count(value v_unit)
+{
+	CAMLparam1(v_unit);
+	CAMLlocal3(res, ov, sv);
+	int rv = tuya_model_count();
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the stem of the Ith model (0 up, in the order of the stems), into *out */
+CAMLprim value
+seatuya_ffi_tuya_model_at(value v_i)
+{
+	CAMLparam1(v_i);
+	CAMLlocal3(res, ov, sv);
+	int c_i = (int)Long_val(v_i);
+	const char *c_out = NULL;
+	int rv = tuya_model_at(c_i, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* the stem of the Ith model that lists the product id (run-time models first), into *out */
+CAMLprim value
+seatuya_ffi_tuya_model_for_product(value v_product_id, value v_i)
+{
+	CAMLparam2(v_product_id, v_i);
+	CAMLlocal3(res, ov, sv);
+	char *c_product_id = str_dup(v_product_id);
+	int c_i = (int)Long_val(v_i);
+	const char *c_out = NULL;
+	int rv = tuya_model_for_product(c_product_id, c_i, &c_out);
+	if (c_product_id)
+		caml_stat_free(c_product_id);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* a fact about the model of STEM, into *out */
+CAMLprim value
+seatuya_ffi_tuya_model_info(value v_stem, value v_key)
+{
+	CAMLparam2(v_stem, v_key);
+	CAMLlocal3(res, ov, sv);
+	char *c_stem = str_dup(v_stem);
+	char *c_key = str_dup(v_key);
+	const char *c_out = NULL;
+	int rv = tuya_model_info(c_stem, c_key, &c_out);
+	if (c_stem)
+		caml_stat_free(c_stem);
+	if (c_key)
+		caml_stat_free(c_key);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* load the models of a .device file, or of every one in a directory, over those held: how many */
+CAMLprim value
+seatuya_ffi_tuya_model_load(value v_path)
+{
+	CAMLparam1(v_path);
+	CAMLlocal3(res, ov, sv);
+	char *c_path = str_dup(v_path);
+	int rv = tuya_model_load(c_path);
+	if (c_path)
+		caml_stat_free(c_path);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out */
+CAMLprim value
+seatuya_ffi_tuya_model_error(value v_unit)
+{
+	CAMLparam1(v_unit);
+	CAMLlocal3(res, ov, sv);
+	const char *c_out = NULL;
+	int rv = tuya_model_error(&c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* set a device's model, by stem or product id */
+CAMLprim value
+seatuya_ffi_tuya_set_model(value v_dev, value v_stem_or_product)
+{
+	CAMLparam2(v_dev, v_stem_or_product);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_stem_or_product = str_dup(v_stem_or_product);
+	int rv = tuya_set_model(c_dev, c_stem_or_product);
+	if (c_stem_or_product)
+		caml_stat_free(c_stem_or_product);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the stem of the model a product id would get on this device, into *out */
+CAMLprim value
+seatuya_ffi_tuya_match_model(value v_dev, value v_product_id)
+{
+	CAMLparam2(v_dev, v_product_id);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_product_id = str_dup(v_product_id);
+	const char *c_out = NULL;
+	int rv = tuya_match_model(c_dev, c_product_id, &c_out);
+	if (c_product_id)
+		caml_stat_free(c_product_id);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* the stem of a device's model, into *out */
+CAMLprim value
+seatuya_ffi_tuya_device_model(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	const char *c_out = NULL;
+	int rv = tuya_device_model(c_dev, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* how many entities a device's model has */
+CAMLprim value
+seatuya_ffi_tuya_entity_count(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int rv = tuya_entity_count(c_dev);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the key of the Ith entity, into *out */
+CAMLprim value
+seatuya_ffi_tuya_entity_at(value v_dev, value v_i)
+{
+	CAMLparam2(v_dev, v_i);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	int c_i = (int)Long_val(v_i);
+	const char *c_out = NULL;
+	int rv = tuya_entity_at(c_dev, c_i, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* a fact about an entity, into *out */
+CAMLprim value
+seatuya_ffi_tuya_entity_info(value v_dev, value v_ent, value v_key)
+{
+	CAMLparam3(v_dev, v_ent, v_key);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_key = str_dup(v_key);
+	const char *c_out = NULL;
+	int rv = tuya_entity_info(c_dev, c_ent, c_key, &c_out);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_key)
+		caml_stat_free(c_key);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* how many properties an entity has */
+CAMLprim value
+seatuya_ffi_tuya_prop_count(value v_dev, value v_ent)
+{
+	CAMLparam2(v_dev, v_ent);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	int rv = tuya_prop_count(c_dev, c_ent);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the name of the Ith property of an entity, into *out */
+CAMLprim value
+seatuya_ffi_tuya_prop_at(value v_dev, value v_ent, value v_i)
+{
+	CAMLparam3(v_dev, v_ent, v_i);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	int c_i = (int)Long_val(v_i);
+	const char *c_out = NULL;
+	int rv = tuya_prop_at(c_dev, c_ent, c_i, &c_out);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* a fact about a property, into *out */
+CAMLprim value
+seatuya_ffi_tuya_prop_info(value v_dev, value v_ent, value v_prop, value v_key)
+{
+	CAMLparam4(v_dev, v_ent, v_prop, v_key);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	char *c_key = str_dup(v_key);
+	const char *c_out = NULL;
+	int rv = tuya_prop_info(c_dev, c_ent, c_prop, c_key, &c_out);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	if (c_key)
+		caml_stat_free(c_key);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* the value of a property, into *out */
+CAMLprim value
+seatuya_ffi_tuya_get(value v_dev, value v_ent, value v_prop)
+{
+	CAMLparam3(v_dev, v_ent, v_prop);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	const char *c_out = NULL;
+	int rv = tuya_get(c_dev, c_ent, c_prop, &c_out);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* set a property to a value, by the rules of the model */
+CAMLprim value
+seatuya_ffi_tuya_set(value v_dev, value v_ent, value v_prop, value v_value)
+{
+	CAMLparam4(v_dev, v_ent, v_prop, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	char *c_value = str_dup(v_value);
+	int rv = tuya_set(c_dev, c_ent, c_prop, c_value);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	if (c_value)
+		caml_stat_free(c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* the ID=JSON lines tuya_set would write, into *out; writes nothing */
+CAMLprim value
+seatuya_ffi_tuya_set_preview(value v_dev, value v_ent, value v_prop, value v_value)
+{
+	CAMLparam4(v_dev, v_ent, v_prop, v_value);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_ent = str_dup(v_ent);
+	char *c_prop = str_dup(v_prop);
+	char *c_value = str_dup(v_value);
+	const char *c_out = NULL;
+	int rv = tuya_set_preview(c_dev, c_ent, c_prop, c_value, &c_out);
+	if (c_ent)
+		caml_stat_free(c_ent);
+	if (c_prop)
+		caml_stat_free(c_prop);
+	if (c_value)
+		caml_stat_free(c_value);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* why the last entity call failed, into *out */
+CAMLprim value
+seatuya_ffi_tuya_entity_error(value v_dev)
+{
+	CAMLparam1(v_dev);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	const char *c_out = NULL;
+	int rv = tuya_entity_error(c_dev, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}

@@ -478,6 +478,133 @@
   (tuya_conf_free conf)
   (void))
 
+;; ---- Models and entities ----
+
+;; how many models there are
+(define (model-count)
+  (tuya_model_count))
+
+;; the stem of the Ith model (0 up, in the order of the stems), into *out
+(define (model-at i)
+  (define-values (rc o-out) (tuya_model_at i))
+  (check rc "model-at")
+  (values (or o-out "")))
+
+;; the stem of the Ith model that lists the product id (run-time models first), into *out
+(define (model-for-product product-id i)
+  (define s-product-id (cs product-id))
+  (define-values (rc o-out) (tuya_model_for_product s-product-id i))
+  (check rc "model-for-product")
+  (values (or o-out "")))
+
+;; a fact about the model of STEM, into *out
+(define (model-info stem key)
+  (define s-stem (cs stem))
+  (define s-key (cs key))
+  (define-values (rc o-out) (tuya_model_info s-stem s-key))
+  (check rc "model-info")
+  (values (or o-out "")))
+
+;; load the models of a .device file, or of every one in a directory, over those held: how many
+(define (model-load path)
+  (define s-path (cs path))
+  (check (tuya_model_load s-path) "model-load"))
+
+;; what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+(define (model-error)
+  (define-values (rc o-out) (tuya_model_error))
+  (check rc "model-error")
+  (values (or o-out "")))
+
+;; set a device's model, by stem or product id
+(define (set-model dev stem-or-product)
+  (define s-stem-or-product (cs stem-or-product))
+  (check (tuya_set_model dev s-stem-or-product) "set-model")
+  (void))
+
+;; the stem of the model a product id would get on this device, into *out
+(define (match-model dev product-id)
+  (define s-product-id (cs product-id))
+  (define-values (rc o-out) (tuya_match_model dev s-product-id))
+  (check rc "match-model")
+  (values (or o-out "")))
+
+;; the stem of a device's model, into *out
+(define (device-model dev)
+  (define-values (rc o-out) (tuya_device_model dev))
+  (check rc "device-model")
+  (values (or o-out "")))
+
+;; how many entities a device's model has
+(define (entity-count dev)
+  (check (tuya_entity_count dev) "entity-count"))
+
+;; the key of the Ith entity, into *out
+(define (entity-at dev i)
+  (define-values (rc o-out) (tuya_entity_at dev i))
+  (check rc "entity-at")
+  (values (or o-out "")))
+
+;; a fact about an entity, into *out
+(define (entity-info dev ent key)
+  (define s-ent (cs ent))
+  (define s-key (cs key))
+  (define-values (rc o-out) (tuya_entity_info dev s-ent s-key))
+  (check rc "entity-info")
+  (values (or o-out "")))
+
+;; how many properties an entity has
+(define (prop-count dev ent)
+  (define s-ent (cs ent))
+  (check (tuya_prop_count dev s-ent) "prop-count"))
+
+;; the name of the Ith property of an entity, into *out
+(define (prop-at dev ent i)
+  (define s-ent (cs ent))
+  (define-values (rc o-out) (tuya_prop_at dev s-ent i))
+  (check rc "prop-at")
+  (values (or o-out "")))
+
+;; a fact about a property, into *out
+(define (prop-info dev ent prop key)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (define s-key (cs key))
+  (define-values (rc o-out) (tuya_prop_info dev s-ent s-prop s-key))
+  (check rc "prop-info")
+  (values (or o-out "")))
+
+;; the value of a property, into *out
+(define (get dev ent prop)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (define-values (rc o-out) (tuya_get dev s-ent s-prop))
+  (check rc "get")
+  (values (or o-out "")))
+
+;; set a property to a value, by the rules of the model
+(define (set dev ent prop value)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (define s-value (cs value))
+  (check (tuya_set dev s-ent s-prop s-value) "set")
+  (void))
+
+;; the ID=JSON lines tuya_set would write, into *out; writes nothing
+(define (set-preview dev ent prop value)
+  (define s-ent (cs ent))
+  (define s-prop (cs prop))
+  (define s-value (cs value))
+  (define-values (rc o-out) (tuya_set_preview dev s-ent s-prop s-value))
+  (check rc "set-preview")
+  (values (or o-out "")))
+
+;; why the last entity call failed, into *out
+(define (entity-error dev)
+  (define-values (rc o-out) (tuya_entity_error dev))
+  (check rc "entity-error")
+  (values (or o-out "")))
+
 (provide (struct-out exn:fail:seatuya)
          (rename-out [fail seatuya-fail])
          (contract-out
@@ -548,4 +675,23 @@
           [conf-load-tinytuya (-> (or/c #f string?) any)]
           [conf-error (-> handle-conf-t/c any)]
           [conf-get (-> handle-conf-t/c (or/c #f string?) string? any)]
-          [conf-free (-> handle-conf-t/c any)]))
+          [conf-free (-> handle-conf-t/c any)]
+          [model-count (-> any)]
+          [model-at (-> exact-integer? any)]
+          [model-for-product (-> string? exact-integer? any)]
+          [model-info (-> string? string? any)]
+          [model-load (-> string? any)]
+          [model-error (-> any)]
+          [set-model (-> handle-device-t/c string? any)]
+          [match-model (-> handle-device-t/c string? any)]
+          [device-model (-> handle-device-t/c any)]
+          [entity-count (-> handle-device-t/c any)]
+          [entity-at (-> handle-device-t/c exact-integer? any)]
+          [entity-info (-> handle-device-t/c string? string? any)]
+          [prop-count (-> handle-device-t/c string? any)]
+          [prop-at (-> handle-device-t/c string? exact-integer? any)]
+          [prop-info (-> handle-device-t/c string? string? string? any)]
+          [get (-> handle-device-t/c string? string? any)]
+          [set (-> handle-device-t/c string? string? string? any)]
+          [set-preview (-> handle-device-t/c string? string? string? any)]
+          [entity-error (-> handle-device-t/c any)]))

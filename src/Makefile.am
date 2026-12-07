@@ -6,7 +6,7 @@ lib_LTLIBRARIES = libseatuya.la
 # under another name; the warnings turned off are the generator's.  Every other call is the
 # C core's (libcore.la, below).
 libseatuya_la_SOURCES = tuya_conf.c tuya_unquote.c tuya_unquote.h tuya_conf_internal.h
-noinst_LTLIBRARIES = libconf_toml.la libconf_json.la
+noinst_LTLIBRARIES = libconf_toml.la libconf_json.la libmodel.la libmodel_dev.la
 CONF_GENERATED_CFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/src \
 	-Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 libconf_toml_la_SOURCES = seatuya_conf.c
@@ -51,14 +51,30 @@ endif
 # tiny-AES with ECB only: CBC and CTR are switched off here, not #defined
 libcore_la_CPPFLAGS = -I$(srcdir)/core -I$(top_srcdir)/include -DCBC=0 -DCTR=0
 libcore_la_CFLAGS = -std=c17
-EXTRA_DIST = core/plat_win32.c core/plat_posix.c core/var_linux.c core/var_bsd.c \
+EXTRA_DIST = model/device_parse.c core/plat_win32.c core/plat_posix.c core/var_linux.c core/var_bsd.c \
 	core/var_haiku.c core/var_qnx.c core/vendor/README.seatuya \
 	core/vendor/BCON-README.md core/vendor/unlicense.txt
 
 libseatuya_la_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/core
 libseatuya_la_CFLAGS = -std=c17
 
-libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libcore.la
+libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libmodel.la libmodel_dev.la libcore.la
+
+# Models and entities (POLICIES 4.x; seatuya.h, "Models and entities"): the model of a device in
+# memory, the catalogue's accessors and run-time builder, the registry, and the entity layer's rules
+# (tuya-local's device_config.py).  devfile.c holds the parser hbnf generated from
+# grammars/seatuya-device.hbnf, which exports parse_text, so it is built on its own.
+MODEL_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/core -I$(srcdir)/model
+libmodel_la_SOURCES = model/devmodel.c model/devmodel.h model/catbuild.c model/catbuild.h \
+	model/catalog.c model/entity.c model/entity_api.c model/entity_internal.h model/model.c \
+	model/compiled_none.c
+libmodel_la_CPPFLAGS = $(MODEL_CPPFLAGS)
+libmodel_la_CFLAGS = -std=c17
+libmodel_dev_la_SOURCES = model/devfile.c model/devfile.h model/device_kw.h \
+	model/hbnf_tape.h
+libmodel_dev_la_CPPFLAGS = $(MODEL_CPPFLAGS)
+libmodel_dev_la_CFLAGS = -std=c17 -Dparse_text=tuya_device_parse_text -Wno-unused-parameter \
+	-Wno-missing-field-initializers -Wno-unused-function -Wno-unused-variable
 
 # the exported names: every call in api/seatuya.api, written by make api
 # (tools/genapi -s); tests/api.sh checks it, tests/abi.symbols pins it

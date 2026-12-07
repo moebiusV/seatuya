@@ -362,6 +362,65 @@ function tuya_conf_get(conf: Ptuya_conf_t; table: PChar; key: PChar; out_: PPCha
 { free the handle }
 procedure tuya_conf_free(conf: Ptuya_conf_t); cdecl; external name 'tuya_conf_free';
 
+{ ---- Models and entities ---- }
+
+{ how many models there are }
+function tuya_model_count: cint; cdecl; external name 'tuya_model_count';
+
+{ the stem of the Ith model (0 up, in the order of the stems), into *out }
+function tuya_model_at(i: cint; out_: PPChar): cint; cdecl; external name 'tuya_model_at';
+
+{ the stem of the Ith model that lists the product id (run-time models first), into *out }
+function tuya_model_for_product(product_id: PChar; i: cint; out_: PPChar): cint; cdecl; external name 'tuya_model_for_product';
+
+{ a fact about the model of STEM, into *out }
+function tuya_model_info(stem: PChar; key: PChar; out_: PPChar): cint; cdecl; external name 'tuya_model_info';
+
+{ load the models of a .device file, or of every one in a directory, over those held: how many }
+function tuya_model_load(path: PChar): cint; cdecl; external name 'tuya_model_load';
+
+{ what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out }
+function tuya_model_error(out_: PPChar): cint; cdecl; external name 'tuya_model_error';
+
+{ set a device's model, by stem or product id }
+function tuya_set_model(dev: Ptuya_device_t; stem_or_product: PChar): cint; cdecl; external name 'tuya_set_model';
+
+{ the stem of the model a product id would get on this device, into *out }
+function tuya_match_model(dev: Ptuya_device_t; product_id: PChar; out_: PPChar): cint; cdecl; external name 'tuya_match_model';
+
+{ the stem of a device's model, into *out }
+function tuya_device_model(dev: Ptuya_device_t; out_: PPChar): cint; cdecl; external name 'tuya_device_model';
+
+{ how many entities a device's model has }
+function tuya_entity_count(dev: Ptuya_device_t): cint; cdecl; external name 'tuya_entity_count';
+
+{ the key of the Ith entity, into *out }
+function tuya_entity_at(dev: Ptuya_device_t; i: cint; out_: PPChar): cint; cdecl; external name 'tuya_entity_at';
+
+{ a fact about an entity, into *out }
+function tuya_entity_info(dev: Ptuya_device_t; ent: PChar; key: PChar; out_: PPChar): cint; cdecl; external name 'tuya_entity_info';
+
+{ how many properties an entity has }
+function tuya_prop_count(dev: Ptuya_device_t; ent: PChar): cint; cdecl; external name 'tuya_prop_count';
+
+{ the name of the Ith property of an entity, into *out }
+function tuya_prop_at(dev: Ptuya_device_t; ent: PChar; i: cint; out_: PPChar): cint; cdecl; external name 'tuya_prop_at';
+
+{ a fact about a property, into *out }
+function tuya_prop_info(dev: Ptuya_device_t; ent: PChar; prop: PChar; key: PChar; out_: PPChar): cint; cdecl; external name 'tuya_prop_info';
+
+{ the value of a property, into *out }
+function tuya_get(dev: Ptuya_device_t; ent: PChar; prop: PChar; out_: PPChar): cint; cdecl; external name 'tuya_get';
+
+{ set a property to a value, by the rules of the model }
+function tuya_set(dev: Ptuya_device_t; ent: PChar; prop: PChar; value: PChar): cint; cdecl; external name 'tuya_set';
+
+{ the ID=JSON lines tuya_set would write, into *out; writes nothing }
+function tuya_set_preview(dev: Ptuya_device_t; ent: PChar; prop: PChar; value: PChar; out_: PPChar): cint; cdecl; external name 'tuya_set_preview';
+
+{ why the last entity call failed, into *out }
+function tuya_entity_error(dev: Ptuya_device_t; out_: PPChar): cint; cdecl; external name 'tuya_entity_error';
+
 implementation
 
 end.

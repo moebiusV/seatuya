@@ -424,3 +424,81 @@
 ;; free the handle
 (define-seatuya tuya_conf_free
   (_fun (conf : _tuya_conf_t) -> (result : _void)))
+
+;; ---- Models and entities ----
+
+;; how many models there are
+(define-seatuya tuya_model_count
+  (_fun -> (result : _int)))
+
+;; the stem of the Ith model (0 up, in the order of the stems), into *out
+(define-seatuya tuya_model_at
+  (_fun (i : _int) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; the stem of the Ith model that lists the product id (run-time models first), into *out
+(define-seatuya tuya_model_for_product
+  (_fun (product_id : _string/utf-8) (i : _int) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; a fact about the model of STEM, into *out
+(define-seatuya tuya_model_info
+  (_fun (stem : _string/utf-8) (key : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; load the models of a .device file, or of every one in a directory, over those held: how many
+(define-seatuya tuya_model_load
+  (_fun (path : _string/utf-8) -> (result : _int)))
+
+;; what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+(define-seatuya tuya_model_error
+  (_fun (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; set a device's model, by stem or product id
+(define-seatuya tuya_set_model
+  (_fun (dev : _tuya_device_t) (stem_or_product : _string/utf-8) -> (result : _int)))
+
+;; the stem of the model a product id would get on this device, into *out
+(define-seatuya tuya_match_model
+  (_fun (dev : _tuya_device_t) (product_id : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; the stem of a device's model, into *out
+(define-seatuya tuya_device_model
+  (_fun (dev : _tuya_device_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; how many entities a device's model has
+(define-seatuya tuya_entity_count
+  (_fun (dev : _tuya_device_t) -> (result : _int)))
+
+;; the key of the Ith entity, into *out
+(define-seatuya tuya_entity_at
+  (_fun (dev : _tuya_device_t) (i : _int) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; a fact about an entity, into *out
+(define-seatuya tuya_entity_info
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (key : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; how many properties an entity has
+(define-seatuya tuya_prop_count
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) -> (result : _int)))
+
+;; the name of the Ith property of an entity, into *out
+(define-seatuya tuya_prop_at
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (i : _int) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; a fact about a property, into *out
+(define-seatuya tuya_prop_info
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) (key : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; the value of a property, into *out
+(define-seatuya tuya_get
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; set a property to a value, by the rules of the model
+(define-seatuya tuya_set
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) (value : _string/utf-8) -> (result : _int)))
+
+;; the ID=JSON lines tuya_set would write, into *out; writes nothing
+(define-seatuya tuya_set_preview
+  (_fun (dev : _tuya_device_t) (ent : _string/utf-8) (prop : _string/utf-8) (value : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; why the last entity call failed, into *out
+(define-seatuya tuya_entity_error
+  (_fun (dev : _tuya_device_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))

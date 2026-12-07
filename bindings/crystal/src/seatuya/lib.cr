@@ -354,4 +354,63 @@ lib LibSeatuya
 
   # free the handle
   fun tuya_conf_free(conf : ConfT*)
+
+  # ---- Models and entities ----
+
+  # how many models there are
+  fun tuya_model_count() : Int32
+
+  # the stem of the Ith model (0 up, in the order of the stems), into *out
+  fun tuya_model_at(i : Int32, out_ : UInt8**) : Int32
+
+  # the stem of the Ith model that lists the product id (run-time models first), into *out
+  fun tuya_model_for_product(product_id : UInt8*, i : Int32, out_ : UInt8**) : Int32
+
+  # a fact about the model of STEM, into *out
+  fun tuya_model_info(stem : UInt8*, key : UInt8*, out_ : UInt8**) : Int32
+
+  # load the models of a .device file, or of every one in a directory, over those held: how many
+  fun tuya_model_load(path : UInt8*) : Int32
+
+  # what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+  fun tuya_model_error(out_ : UInt8**) : Int32
+
+  # set a device's model, by stem or product id
+  fun tuya_set_model(dev : DeviceT*, stem_or_product : UInt8*) : Int32
+
+  # the stem of the model a product id would get on this device, into *out
+  fun tuya_match_model(dev : DeviceT*, product_id : UInt8*, out_ : UInt8**) : Int32
+
+  # the stem of a device's model, into *out
+  fun tuya_device_model(dev : DeviceT*, out_ : UInt8**) : Int32
+
+  # how many entities a device's model has
+  fun tuya_entity_count(dev : DeviceT*) : Int32
+
+  # the key of the Ith entity, into *out
+  fun tuya_entity_at(dev : DeviceT*, i : Int32, out_ : UInt8**) : Int32
+
+  # a fact about an entity, into *out
+  fun tuya_entity_info(dev : DeviceT*, ent : UInt8*, key : UInt8*, out_ : UInt8**) : Int32
+
+  # how many properties an entity has
+  fun tuya_prop_count(dev : DeviceT*, ent : UInt8*) : Int32
+
+  # the name of the Ith property of an entity, into *out
+  fun tuya_prop_at(dev : DeviceT*, ent : UInt8*, i : Int32, out_ : UInt8**) : Int32
+
+  # a fact about a property, into *out
+  fun tuya_prop_info(dev : DeviceT*, ent : UInt8*, prop : UInt8*, key : UInt8*, out_ : UInt8**) : Int32
+
+  # the value of a property, into *out
+  fun tuya_get(dev : DeviceT*, ent : UInt8*, prop : UInt8*, out_ : UInt8**) : Int32
+
+  # set a property to a value, by the rules of the model
+  fun tuya_set(dev : DeviceT*, ent : UInt8*, prop : UInt8*, value : UInt8*) : Int32
+
+  # the ID=JSON lines tuya_set would write, into *out; writes nothing
+  fun tuya_set_preview(dev : DeviceT*, ent : UInt8*, prop : UInt8*, value : UInt8*, out_ : UInt8**) : Int32
+
+  # why the last entity call failed, into *out
+  fun tuya_entity_error(dev : DeviceT*, out_ : UInt8**) : Int32
 end

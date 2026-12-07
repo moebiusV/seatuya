@@ -526,4 +526,82 @@ local({
   # free the handle
   F$tuya_conf_free <- function(conf)
     .Call("seatuya_ffi_tuya_conf_free", conf)
+
+  # ---- Models and entities ----
+
+  # how many models there are
+  F$tuya_model_count <- function()
+    .Call("seatuya_ffi_tuya_model_count")
+
+  # the stem of the Ith model (0 up, in the order of the stems), into *out
+  F$tuya_model_at <- function(i)
+    .Call("seatuya_ffi_tuya_model_at", i)
+
+  # the stem of the Ith model that lists the product id (run-time models first), into *out
+  F$tuya_model_for_product <- function(product_id, i)
+    .Call("seatuya_ffi_tuya_model_for_product", product_id, i)
+
+  # a fact about the model of STEM, into *out
+  F$tuya_model_info <- function(stem, key)
+    .Call("seatuya_ffi_tuya_model_info", stem, key)
+
+  # load the models of a .device file, or of every one in a directory, over those held: how many
+  F$tuya_model_load <- function(path)
+    .Call("seatuya_ffi_tuya_model_load", path)
+
+  # what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+  F$tuya_model_error <- function()
+    .Call("seatuya_ffi_tuya_model_error")
+
+  # set a device's model, by stem or product id
+  F$tuya_set_model <- function(dev, stem_or_product)
+    .Call("seatuya_ffi_tuya_set_model", dev, stem_or_product)
+
+  # the stem of the model a product id would get on this device, into *out
+  F$tuya_match_model <- function(dev, product_id)
+    .Call("seatuya_ffi_tuya_match_model", dev, product_id)
+
+  # the stem of a device's model, into *out
+  F$tuya_device_model <- function(dev)
+    .Call("seatuya_ffi_tuya_device_model", dev)
+
+  # how many entities a device's model has
+  F$tuya_entity_count <- function(dev)
+    .Call("seatuya_ffi_tuya_entity_count", dev)
+
+  # the key of the Ith entity, into *out
+  F$tuya_entity_at <- function(dev, i)
+    .Call("seatuya_ffi_tuya_entity_at", dev, i)
+
+  # a fact about an entity, into *out
+  F$tuya_entity_info <- function(dev, ent, key)
+    .Call("seatuya_ffi_tuya_entity_info", dev, ent, key)
+
+  # how many properties an entity has
+  F$tuya_prop_count <- function(dev, ent)
+    .Call("seatuya_ffi_tuya_prop_count", dev, ent)
+
+  # the name of the Ith property of an entity, into *out
+  F$tuya_prop_at <- function(dev, ent, i)
+    .Call("seatuya_ffi_tuya_prop_at", dev, ent, i)
+
+  # a fact about a property, into *out
+  F$tuya_prop_info <- function(dev, ent, prop, key)
+    .Call("seatuya_ffi_tuya_prop_info", dev, ent, prop, key)
+
+  # the value of a property, into *out
+  F$tuya_get <- function(dev, ent, prop)
+    .Call("seatuya_ffi_tuya_get", dev, ent, prop)
+
+  # set a property to a value, by the rules of the model
+  F$tuya_set <- function(dev, ent, prop, value)
+    .Call("seatuya_ffi_tuya_set", dev, ent, prop, value)
+
+  # the ID=JSON lines tuya_set would write, into *out; writes nothing
+  F$tuya_set_preview <- function(dev, ent, prop, value)
+    .Call("seatuya_ffi_tuya_set_preview", dev, ent, prop, value)
+
+  # why the last entity call failed, into *out
+  F$tuya_entity_error <- function(dev)
+    .Call("seatuya_ffi_tuya_entity_error", dev)
 })

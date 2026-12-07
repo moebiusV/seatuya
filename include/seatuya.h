@@ -655,6 +655,91 @@ int tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key,
 void tuya_conf_free(tuya_conf_t *conf);
 
 
+/* ------------------------------------------------------------------ */
+/*  Models and entities                                               */
+/* ------------------------------------------------------------------ */
+
+/*
+ * A model is what seatuya knows of one kind of device (seatuya-device(5)):
+ * its products, entities and data points.  The registry holds the models
+ * found at run time in .device files under $XDG_DATA_HOME/seatuya/devices,
+ * then each $XDG_DATA_DIRS/seatuya/devices (%APPDATA%\\seatuya\\devices on
+ * Windows), and those compiled into the program (libseatuya_catalog.a); a
+ * model of an earlier directory beats a later one of the same stem, and a
+ * run-time model beats a compiled one.  A model is named by its stem
+ * ("inkbird_sousvide_cooker"): no model pointer crosses.  The registry is
+ * filled on the first call and by tuya_model_load, and is not safe to fill
+ * from two threads at once: call tuya_model_count once before starting
+ * threads.  The strings belong to the registry and last until the next call
+ * that gives a string.
+ */
+int tuya_model_count(void);
+int tuya_model_at(int i, const char **out);
+int tuya_model_for_product(const char *product_id, int i, const char **out);
+int tuya_model_info(const char *stem, const char *key, const char **out);
+int tuya_model_load(const char *path);
+int tuya_model_error(const char **out);
+int tuya_set_model(tuya_device_t *dev, const char *stem_or_product);
+int tuya_match_model(tuya_device_t *dev, const char *product_id,
+                     const char **out);
+int tuya_device_model(tuya_device_t *dev, const char **out);
+
+/*
+ * tuya_model_info keys: "stem", "name", "legacy" (tuya-local's legacy_type),
+ * "products" (the product ids, each ended by a newline), "source"
+ * ("compiled", or the file it was loaded from).  TUYA_ERR_ABSENT when no
+ * model has the stem, TUYA_ERR_INVAL for another key.  tuya_model_load
+ * gives the number loaded, or TUYA_ERR_IO when PATH cannot be read; a file
+ * that does not parse is skipped, and tuya_model_error says why.
+ * tuya_set_model takes a stem or a product id (TUYA_ERR_INVAL when no model has it); a product that several
+ * models list is decided as tuya-local decides it, by the types of the dps
+ * the device has reported (tuya_match_model says which it would take).  The
+ * model is the device's until another is set.
+ *
+ * A model's entities are named by tuya-local's keys ("climate",
+ * "switch_outlet_2", "sensor_temperature"), each entity's properties by
+ * the names of its dps ("temperature", "hvac_mode").  Values are text:
+ * "55.5", "heat", "true".  They are read and written by tuya-local's rules
+ * (its helpers/device_config.py): maps, conditions, redirects, mirrors,
+ * scales, steps, ranges, inversions, masks of packed values.  The device
+ * keeps the last value of every dp it has reported (every frame is merged
+ * from the moment a model is set), and the rules read that.
+ *
+ * tuya_get gives the value into *out: TUYA_ERR_ABSENT (with "") when there
+ * is none (never reported, or not valid now), TUYA_ERR_STATE when the
+ * device has no model, TUYA_ERR_INVAL for an entity or property the model
+ * lacks; tuya_entity_error says why.  tuya_set writes every dp the rules
+ * ask for (a condition may set a second one) in one frame;
+ * tuya_set_preview gives which, as "ID=JSON" lines, writing nothing.
+ * tuya_entity_count and tuya_prop_count give a length, or a negative code
+ * when the device has no model.
+ *
+ * The *_info keys.  Entity: "kind", "name", "class", "category",
+ * "translation", "translation-only", "hidden" (true, false, unavailable),
+ * "deprecated" (what replaces it), "mode" (box, slider).  Property: "dp",
+ * "type", "unit", "class", "readonly", "optional", "hidden", "min", "max",
+ * "step", "scale" (as they are now: they may depend on another dp),
+ * "precision", "values" (the labels a person may choose now, each ended by
+ * a newline).  "" when a key has no value; TUYA_ERR_INVAL for an unknown
+ * key.
+ */
+int tuya_entity_count(tuya_device_t *dev);
+int tuya_entity_at(tuya_device_t *dev, int i, const char **out);
+int tuya_entity_info(tuya_device_t *dev, const char *ent, const char *key,
+                     const char **out);
+int tuya_prop_count(tuya_device_t *dev, const char *ent);
+int tuya_prop_at(tuya_device_t *dev, const char *ent, int i, const char **out);
+int tuya_prop_info(tuya_device_t *dev, const char *ent, const char *prop,
+                   const char *key, const char **out);
+int tuya_get(tuya_device_t *dev, const char *ent, const char *prop,
+             const char **out);
+int tuya_set(tuya_device_t *dev, const char *ent, const char *prop,
+             const char *value);
+int tuya_set_preview(tuya_device_t *dev, const char *ent, const char *prop,
+                     const char *value, const char **out);
+int tuya_entity_error(tuya_device_t *dev, const char **out);
+
+
 #ifdef __cplusplus
 }
 #endif

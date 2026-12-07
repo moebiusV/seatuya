@@ -1073,3 +1073,276 @@ final void Function(Pointer<TuyaConf>) c_tuya_conf_free = seatuyaLib.lookupFunct
 void tuya_conf_free(Pointer<TuyaConf> conf) {
   c_tuya_conf_free(conf);
 }
+
+// ---- Models and entities ----
+
+final int Function() c_tuya_model_count = seatuyaLib.lookupFunction<Int32 Function(), int Function()>('tuya_model_count');
+
+/// how many models there are
+int tuya_model_count() {
+  final r = c_tuya_model_count();
+  return r;
+}
+
+final int Function(int, Pointer<Pointer<Uint8>>) c_tuya_model_at = seatuyaLib.lookupFunction<Int32 Function(Int32, Pointer<Pointer<Uint8>>), int Function(int, Pointer<Pointer<Uint8>>)>('tuya_model_at');
+
+/// the stem of the Ith model (0 up, in the order of the stems), into *out
+(int value, String? out) tuya_model_at(int i) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_model_at(i, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<Uint8>, int, Pointer<Pointer<Uint8>>) c_tuya_model_for_product = seatuyaLib.lookupFunction<Int32 Function(Pointer<Uint8>, Int32, Pointer<Pointer<Uint8>>), int Function(Pointer<Uint8>, int, Pointer<Pointer<Uint8>>)>('tuya_model_for_product');
+
+/// the stem of the Ith model that lists the product id (run-time models first), into *out
+(int value, String? out) tuya_model_for_product(String? product_id, int i) {
+  final _product_id = _cstr(product_id);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_model_for_product(_product_id, i, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_product_id);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_model_info = seatuyaLib.lookupFunction<Int32 Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_model_info');
+
+/// a fact about the model of STEM, into *out
+(int value, String? out) tuya_model_info(String? stem, String? key) {
+  final _stem = _cstr(stem);
+  final _key = _cstr(key);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_model_info(_stem, _key, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_stem);
+    _free(_key);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<Uint8>) c_tuya_model_load = seatuyaLib.lookupFunction<Int32 Function(Pointer<Uint8>), int Function(Pointer<Uint8>)>('tuya_model_load');
+
+/// load the models of a .device file, or of every one in a directory, over those held: how many
+int tuya_model_load(String? path) {
+  final _path = _cstr(path);
+  try {
+    final r = c_tuya_model_load(_path);
+    return r;
+  } finally {
+    _free(_path);
+  }
+}
+
+final int Function(Pointer<Pointer<Uint8>>) c_tuya_model_error = seatuyaLib.lookupFunction<Int32 Function(Pointer<Pointer<Uint8>>), int Function(Pointer<Pointer<Uint8>>)>('tuya_model_error');
+
+/// what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+(int value, String? out) tuya_model_error() {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_model_error(_out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>) c_tuya_set_model = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>)>('tuya_set_model');
+
+/// set a device's model, by stem or product id
+int tuya_set_model(Pointer<TuyaDevice> dev, String? stem_or_product) {
+  final _stem_or_product = _cstr(stem_or_product);
+  try {
+    final r = c_tuya_set_model(dev, _stem_or_product);
+    return r;
+  } finally {
+    _free(_stem_or_product);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_match_model = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_match_model');
+
+/// the stem of the model a product id would get on this device, into *out
+(int value, String? out) tuya_match_model(Pointer<TuyaDevice> dev, String? product_id) {
+  final _product_id = _cstr(product_id);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_match_model(dev, _product_id, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_product_id);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>) c_tuya_device_model = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>)>('tuya_device_model');
+
+/// the stem of a device's model, into *out
+(int value, String? out) tuya_device_model(Pointer<TuyaDevice> dev) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_device_model(dev, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>) c_tuya_entity_count = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>), int Function(Pointer<TuyaDevice>)>('tuya_entity_count');
+
+/// how many entities a device's model has
+int tuya_entity_count(Pointer<TuyaDevice> dev) {
+  final r = c_tuya_entity_count(dev);
+  return r;
+}
+
+final int Function(Pointer<TuyaDevice>, int, Pointer<Pointer<Uint8>>) c_tuya_entity_at = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Int32, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, int, Pointer<Pointer<Uint8>>)>('tuya_entity_at');
+
+/// the key of the Ith entity, into *out
+(int value, String? out) tuya_entity_at(Pointer<TuyaDevice> dev, int i) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_entity_at(dev, i, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_entity_info = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_entity_info');
+
+/// a fact about an entity, into *out
+(int value, String? out) tuya_entity_info(Pointer<TuyaDevice> dev, String? ent, String? key) {
+  final _ent = _cstr(ent);
+  final _key = _cstr(key);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_entity_info(dev, _ent, _key, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_ent);
+    _free(_key);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>) c_tuya_prop_count = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>)>('tuya_prop_count');
+
+/// how many properties an entity has
+int tuya_prop_count(Pointer<TuyaDevice> dev, String? ent) {
+  final _ent = _cstr(ent);
+  try {
+    final r = c_tuya_prop_count(dev, _ent);
+    return r;
+  } finally {
+    _free(_ent);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Pointer<Uint8>>) c_tuya_prop_at = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Int32, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, int, Pointer<Pointer<Uint8>>)>('tuya_prop_at');
+
+/// the name of the Ith property of an entity, into *out
+(int value, String? out) tuya_prop_at(Pointer<TuyaDevice> dev, String? ent, int i) {
+  final _ent = _cstr(ent);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_prop_at(dev, _ent, i, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_ent);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_prop_info = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_prop_info');
+
+/// a fact about a property, into *out
+(int value, String? out) tuya_prop_info(Pointer<TuyaDevice> dev, String? ent, String? prop, String? key) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  final _key = _cstr(key);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_prop_info(dev, _ent, _prop, _key, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_ent);
+    _free(_prop);
+    _free(_key);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_get = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_get');
+
+/// the value of a property, into *out
+(int value, String? out) tuya_get(Pointer<TuyaDevice> dev, String? ent, String? prop) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_get(dev, _ent, _prop, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_ent);
+    _free(_prop);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_set = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_set');
+
+/// set a property to a value, by the rules of the model
+int tuya_set(Pointer<TuyaDevice> dev, String? ent, String? prop, String? value) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  final _value = _cstr(value);
+  try {
+    final r = c_tuya_set(dev, _ent, _prop, _value);
+    return r;
+  } finally {
+    _free(_ent);
+    _free(_prop);
+    _free(_value);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_set_preview = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_set_preview');
+
+/// the ID=JSON lines tuya_set would write, into *out; writes nothing
+(int value, String? out) tuya_set_preview(Pointer<TuyaDevice> dev, String? ent, String? prop, String? value) {
+  final _ent = _cstr(ent);
+  final _prop = _cstr(prop);
+  final _value = _cstr(value);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_set_preview(dev, _ent, _prop, _value, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_ent);
+    _free(_prop);
+    _free(_value);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>) c_tuya_entity_error = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaDevice>, Pointer<Pointer<Uint8>>)>('tuya_entity_error');
+
+/// why the last entity call failed, into *out
+(int value, String? out) tuya_entity_error(Pointer<TuyaDevice> dev) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_entity_error(dev, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
+  }
+}

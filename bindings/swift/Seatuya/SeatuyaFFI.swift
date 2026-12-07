@@ -733,4 +733,133 @@ public enum SeatuyaFFI {
     public static func tuya_conf_free(_ conf: OpaquePointer) {
         CSeatuya.tuya_conf_free(conf)
     }
+
+    // MARK: - Models and entities
+
+    /// how many models there are
+    public static func tuya_model_count() -> Int32 {
+        let r = CSeatuya.tuya_model_count()
+        return r
+    }
+
+    /// the stem of the Ith model (0 up, in the order of the stems), into *out
+    public static func tuya_model_at(_ i: Int32) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_model_at(i, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// the stem of the Ith model that lists the product id (run-time models first), into *out
+    public static func tuya_model_for_product(_ product_id: String?, _ i: Int32) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_model_for_product(product_id, i, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// a fact about the model of STEM, into *out
+    public static func tuya_model_info(_ stem: String?, _ key: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_model_info(stem, key, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// load the models of a .device file, or of every one in a directory, over those held: how many
+    public static func tuya_model_load(_ path: String?) -> Int32 {
+        let r = CSeatuya.tuya_model_load(path)
+        return r
+    }
+
+    /// what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+    public static func tuya_model_error() -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_model_error(&_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// set a device's model, by stem or product id
+    public static func tuya_set_model(_ dev: OpaquePointer, _ stem_or_product: String?) -> Int32 {
+        let r = CSeatuya.tuya_set_model(dev, stem_or_product)
+        return r
+    }
+
+    /// the stem of the model a product id would get on this device, into *out
+    public static func tuya_match_model(_ dev: OpaquePointer, _ product_id: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_match_model(dev, product_id, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// the stem of a device's model, into *out
+    public static func tuya_device_model(_ dev: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_device_model(dev, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// how many entities a device's model has
+    public static func tuya_entity_count(_ dev: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_entity_count(dev)
+        return r
+    }
+
+    /// the key of the Ith entity, into *out
+    public static func tuya_entity_at(_ dev: OpaquePointer, _ i: Int32) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_entity_at(dev, i, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// a fact about an entity, into *out
+    public static func tuya_entity_info(_ dev: OpaquePointer, _ ent: String?, _ key: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_entity_info(dev, ent, key, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// how many properties an entity has
+    public static func tuya_prop_count(_ dev: OpaquePointer, _ ent: String?) -> Int32 {
+        let r = CSeatuya.tuya_prop_count(dev, ent)
+        return r
+    }
+
+    /// the name of the Ith property of an entity, into *out
+    public static func tuya_prop_at(_ dev: OpaquePointer, _ ent: String?, _ i: Int32) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_prop_at(dev, ent, i, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// a fact about a property, into *out
+    public static func tuya_prop_info(_ dev: OpaquePointer, _ ent: String?, _ prop: String?, _ key: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_prop_info(dev, ent, prop, key, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// the value of a property, into *out
+    public static func tuya_get(_ dev: OpaquePointer, _ ent: String?, _ prop: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_get(dev, ent, prop, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// set a property to a value, by the rules of the model
+    public static func tuya_set(_ dev: OpaquePointer, _ ent: String?, _ prop: String?, _ value: String?) -> Int32 {
+        let r = CSeatuya.tuya_set(dev, ent, prop, value)
+        return r
+    }
+
+    /// the ID=JSON lines tuya_set would write, into *out; writes nothing
+    public static func tuya_set_preview(_ dev: OpaquePointer, _ ent: String?, _ prop: String?, _ value: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_set_preview(dev, ent, prop, value, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// why the last entity call failed, into *out
+    public static func tuya_entity_error(_ dev: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_entity_error(dev, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
 }

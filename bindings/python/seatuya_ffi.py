@@ -1061,3 +1061,235 @@ lib.tuya_conf_free.restype = None
 def tuya_conf_free(conf):
     """free the handle."""
     r = lib.tuya_conf_free(conf)
+
+
+# ---- Models and entities ----
+
+
+lib.tuya_model_count.argtypes = []
+lib.tuya_model_count.restype = ctypes.c_int
+
+
+def tuya_model_count():
+    """how many models there are."""
+    r = lib.tuya_model_count()
+    return r
+
+
+lib.tuya_model_at.argtypes = [ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_model_at.restype = ctypes.c_int
+
+
+def tuya_model_at(i):
+    """the stem of the Ith model (0 up, in the order of the stems), into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_model_at(i, ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_model_for_product.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_model_for_product.restype = ctypes.c_int
+
+
+def tuya_model_for_product(product_id, i):
+    """the stem of the Ith model that lists the product id (run-time models first), into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_model_for_product(_s(product_id), i, ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_model_info.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_model_info.restype = ctypes.c_int
+
+
+def tuya_model_info(stem, key):
+    """a fact about the model of STEM, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_model_info(_s(stem), _s(key), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_model_load.argtypes = [ctypes.c_char_p]
+lib.tuya_model_load.restype = ctypes.c_int
+
+
+def tuya_model_load(path):
+    """load the models of a .device file, or of every one in a directory, over those held: how many."""
+    r = lib.tuya_model_load(_s(path))
+    return r
+
+
+lib.tuya_model_error.argtypes = [ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_model_error.restype = ctypes.c_int
+
+
+def tuya_model_error():
+    """what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_model_error(ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_set_model.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_set_model.restype = ctypes.c_int
+
+
+def tuya_set_model(dev, stem_or_product):
+    """set a device's model, by stem or product id."""
+    r = lib.tuya_set_model(dev, _s(stem_or_product))
+    return r
+
+
+lib.tuya_match_model.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_match_model.restype = ctypes.c_int
+
+
+def tuya_match_model(dev, product_id):
+    """the stem of the model a product id would get on this device, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_match_model(dev, _s(product_id), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_device_model.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_device_model.restype = ctypes.c_int
+
+
+def tuya_device_model(dev):
+    """the stem of a device's model, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_device_model(dev, ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_entity_count.argtypes = [ctypes.c_void_p]
+lib.tuya_entity_count.restype = ctypes.c_int
+
+
+def tuya_entity_count(dev):
+    """how many entities a device's model has."""
+    r = lib.tuya_entity_count(dev)
+    return r
+
+
+lib.tuya_entity_at.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_entity_at.restype = ctypes.c_int
+
+
+def tuya_entity_at(dev, i):
+    """the key of the Ith entity, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_entity_at(dev, i, ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_entity_info.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_entity_info.restype = ctypes.c_int
+
+
+def tuya_entity_info(dev, ent, key):
+    """a fact about an entity, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_entity_info(dev, _s(ent), _s(key), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_prop_count.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_prop_count.restype = ctypes.c_int
+
+
+def tuya_prop_count(dev, ent):
+    """how many properties an entity has."""
+    r = lib.tuya_prop_count(dev, _s(ent))
+    return r
+
+
+lib.tuya_prop_at.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_prop_at.restype = ctypes.c_int
+
+
+def tuya_prop_at(dev, ent, i):
+    """the name of the Ith property of an entity, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_prop_at(dev, _s(ent), i, ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_prop_info.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_prop_info.restype = ctypes.c_int
+
+
+def tuya_prop_info(dev, ent, prop, key):
+    """a fact about a property, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_prop_info(dev, _s(ent), _s(prop), _s(key), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_get.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_get.restype = ctypes.c_int
+
+
+def tuya_get(dev, ent, prop):
+    """the value of a property, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_get(dev, _s(ent), _s(prop), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_set.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_set.restype = ctypes.c_int
+
+
+def tuya_set(dev, ent, prop, value):
+    """set a property to a value, by the rules of the model."""
+    r = lib.tuya_set(dev, _s(ent), _s(prop), _s(value))
+    return r
+
+
+lib.tuya_set_preview.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_set_preview.restype = ctypes.c_int
+
+
+def tuya_set_preview(dev, ent, prop, value):
+    """the ID=JSON lines tuya_set would write, into *out; writes nothing.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_set_preview(dev, _s(ent), _s(prop), _s(value), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_entity_error.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_entity_error.restype = ctypes.c_int
+
+
+def tuya_entity_error(dev):
+    """why the last entity call failed, into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_entity_error(dev, ctypes.byref(_out))
+    return r, _out.value

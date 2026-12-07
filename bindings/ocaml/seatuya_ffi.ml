@@ -435,3 +435,81 @@ external tuya_conf_get : conf -> string -> string -> int * string
 (** free the handle *)
 external tuya_conf_free : conf -> unit
   = "seatuya_ffi_tuya_conf_free"
+
+(* ---- Models and entities ---- *)
+
+(** how many models there are *)
+external tuya_model_count : unit -> int
+  = "seatuya_ffi_tuya_model_count"
+
+(** the stem of the Ith model (0 up, in the order of the stems), into *out *)
+external tuya_model_at : int -> int * string
+  = "seatuya_ffi_tuya_model_at"
+
+(** the stem of the Ith model that lists the product id (run-time models first), into *out *)
+external tuya_model_for_product : string -> int -> int * string
+  = "seatuya_ffi_tuya_model_for_product"
+
+(** a fact about the model of STEM, into *out *)
+external tuya_model_info : string -> string -> int * string
+  = "seatuya_ffi_tuya_model_info"
+
+(** load the models of a .device file, or of every one in a directory, over those held: how many *)
+external tuya_model_load : string -> int
+  = "seatuya_ffi_tuya_model_load"
+
+(** what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out *)
+external tuya_model_error : unit -> int * string
+  = "seatuya_ffi_tuya_model_error"
+
+(** set a device's model, by stem or product id *)
+external tuya_set_model : device -> string -> int
+  = "seatuya_ffi_tuya_set_model"
+
+(** the stem of the model a product id would get on this device, into *out *)
+external tuya_match_model : device -> string -> int * string
+  = "seatuya_ffi_tuya_match_model"
+
+(** the stem of a device's model, into *out *)
+external tuya_device_model : device -> int * string
+  = "seatuya_ffi_tuya_device_model"
+
+(** how many entities a device's model has *)
+external tuya_entity_count : device -> int
+  = "seatuya_ffi_tuya_entity_count"
+
+(** the key of the Ith entity, into *out *)
+external tuya_entity_at : device -> int -> int * string
+  = "seatuya_ffi_tuya_entity_at"
+
+(** a fact about an entity, into *out *)
+external tuya_entity_info : device -> string -> string -> int * string
+  = "seatuya_ffi_tuya_entity_info"
+
+(** how many properties an entity has *)
+external tuya_prop_count : device -> string -> int
+  = "seatuya_ffi_tuya_prop_count"
+
+(** the name of the Ith property of an entity, into *out *)
+external tuya_prop_at : device -> string -> int -> int * string
+  = "seatuya_ffi_tuya_prop_at"
+
+(** a fact about a property, into *out *)
+external tuya_prop_info : device -> string -> string -> string -> int * string
+  = "seatuya_ffi_tuya_prop_info"
+
+(** the value of a property, into *out *)
+external tuya_get : device -> string -> string -> int * string
+  = "seatuya_ffi_tuya_get"
+
+(** set a property to a value, by the rules of the model *)
+external tuya_set : device -> string -> string -> string -> int
+  = "seatuya_ffi_tuya_set"
+
+(** the ID=JSON lines tuya_set would write, into *out; writes nothing *)
+external tuya_set_preview : device -> string -> string -> string -> int * string
+  = "seatuya_ffi_tuya_set_preview"
+
+(** why the last entity call failed, into *out *)
+external tuya_entity_error : device -> int * string
+  = "seatuya_ffi_tuya_entity_error"

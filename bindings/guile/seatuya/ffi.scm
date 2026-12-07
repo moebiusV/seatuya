@@ -64,7 +64,12 @@
             tuya_readable tuya_writable make-tuya_trace_fn tuya_set_trace
             tuya_connect_tcp tuya_session_begin tuya_session_end
             tuya_conf_load tuya_conf_load_tinytuya tuya_conf_error
-            tuya_conf_get tuya_conf_free))
+            tuya_conf_get tuya_conf_free tuya_model_count tuya_model_at
+            tuya_model_for_product tuya_model_info tuya_model_load
+            tuya_model_error tuya_set_model tuya_match_model tuya_device_model
+            tuya_entity_count tuya_entity_at tuya_entity_info tuya_prop_count
+            tuya_prop_at tuya_prop_info tuya_get tuya_set tuya_set_preview
+            tuya_entity_error))
 
 (define lib (dynamic-link (or (getenv "SEATUYA_LIB") "libseatuya.so.2")))
 
@@ -701,3 +706,153 @@
 (define (tuya_conf_free conf)
   (let* ((rv (%tuya_conf_free conf)))
     *unspecified*))
+
+;; ---- Models and entities ----
+
+;; how many models there are
+(define %tuya_model_count (fn "tuya_model_count" int (list)))
+(define (tuya_model_count)
+  (let* ((rv (%tuya_model_count)))
+    rv))
+
+;; the stem of the Ith model (0 up, in the order of the stems), into *out
+(define %tuya_model_at (fn "tuya_model_at" int (list int '*)))
+(define (tuya_model_at i)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_model_at i (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; the stem of the Ith model that lists the product id (run-time models first), into *out
+(define %tuya_model_for_product (fn "tuya_model_for_product" int (list '* int '*)))
+(define (tuya_model_for_product product_id i)
+  (let* ((s-product_id (str->ptr product_id))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_model_for_product s-product_id i (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; a fact about the model of STEM, into *out
+(define %tuya_model_info (fn "tuya_model_info" int (list '* '* '*)))
+(define (tuya_model_info stem key)
+  (let* ((s-stem (str->ptr stem))
+         (s-key (str->ptr key))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_model_info s-stem s-key (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; load the models of a .device file, or of every one in a directory, over those held: how many
+(define %tuya_model_load (fn "tuya_model_load" int (list '*)))
+(define (tuya_model_load path)
+  (let* ((s-path (str->ptr path))
+         (rv (%tuya_model_load s-path)))
+    rv))
+
+;; what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+(define %tuya_model_error (fn "tuya_model_error" int (list '*)))
+(define (tuya_model_error)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_model_error (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; set a device's model, by stem or product id
+(define %tuya_set_model (fn "tuya_set_model" int (list '* '*)))
+(define (tuya_set_model dev stem_or_product)
+  (let* ((s-stem_or_product (str->ptr stem_or_product))
+         (rv (%tuya_set_model dev s-stem_or_product)))
+    rv))
+
+;; the stem of the model a product id would get on this device, into *out
+(define %tuya_match_model (fn "tuya_match_model" int (list '* '* '*)))
+(define (tuya_match_model dev product_id)
+  (let* ((s-product_id (str->ptr product_id))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_match_model dev s-product_id (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; the stem of a device's model, into *out
+(define %tuya_device_model (fn "tuya_device_model" int (list '* '*)))
+(define (tuya_device_model dev)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_device_model dev (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; how many entities a device's model has
+(define %tuya_entity_count (fn "tuya_entity_count" int (list '*)))
+(define (tuya_entity_count dev)
+  (let* ((rv (%tuya_entity_count dev)))
+    rv))
+
+;; the key of the Ith entity, into *out
+(define %tuya_entity_at (fn "tuya_entity_at" int (list '* int '*)))
+(define (tuya_entity_at dev i)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_entity_at dev i (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; a fact about an entity, into *out
+(define %tuya_entity_info (fn "tuya_entity_info" int (list '* '* '* '*)))
+(define (tuya_entity_info dev ent key)
+  (let* ((s-ent (str->ptr ent))
+         (s-key (str->ptr key))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_entity_info dev s-ent s-key (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; how many properties an entity has
+(define %tuya_prop_count (fn "tuya_prop_count" int (list '* '*)))
+(define (tuya_prop_count dev ent)
+  (let* ((s-ent (str->ptr ent))
+         (rv (%tuya_prop_count dev s-ent)))
+    rv))
+
+;; the name of the Ith property of an entity, into *out
+(define %tuya_prop_at (fn "tuya_prop_at" int (list '* '* int '*)))
+(define (tuya_prop_at dev ent i)
+  (let* ((s-ent (str->ptr ent))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_prop_at dev s-ent i (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; a fact about a property, into *out
+(define %tuya_prop_info (fn "tuya_prop_info" int (list '* '* '* '* '*)))
+(define (tuya_prop_info dev ent prop key)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (s-key (str->ptr key))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_prop_info dev s-ent s-prop s-key (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; the value of a property, into *out
+(define %tuya_get (fn "tuya_get" int (list '* '* '* '*)))
+(define (tuya_get dev ent prop)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_get dev s-ent s-prop (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; set a property to a value, by the rules of the model
+(define %tuya_set (fn "tuya_set" int (list '* '* '* '*)))
+(define (tuya_set dev ent prop value)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (s-value (str->ptr value))
+         (rv (%tuya_set dev s-ent s-prop s-value)))
+    rv))
+
+;; the ID=JSON lines tuya_set would write, into *out; writes nothing
+(define %tuya_set_preview (fn "tuya_set_preview" int (list '* '* '* '* '*)))
+(define (tuya_set_preview dev ent prop value)
+  (let* ((s-ent (str->ptr ent))
+         (s-prop (str->ptr prop))
+         (s-value (str->ptr value))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_set_preview dev s-ent s-prop s-value (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; why the last entity call failed, into *out
+(define %tuya_entity_error (fn "tuya_entity_error" int (list '* '*)))
+(define (tuya_entity_error dev)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_entity_error dev (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))

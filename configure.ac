@@ -229,4 +229,5 @@ AM_CONDITIONAL([CATALOG], [test x$enable_catalog != xno])
 AC_SUBST([CATALOG_MODE])
 AC_SUBST([CATALOG_DEVICES])
 
+AC_SEARCH_LIBS([nearbyint], [m])
 AC_OUTPUT

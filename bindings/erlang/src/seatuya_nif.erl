@@ -83,7 +83,26 @@
          tuya_conf_load_tinytuya/1,
          tuya_conf_error/1,
          tuya_conf_get/3,
-         tuya_conf_free/1]).
+         tuya_conf_free/1,
+         tuya_model_count/0,
+         tuya_model_at/1,
+         tuya_model_for_product/2,
+         tuya_model_info/2,
+         tuya_model_load/1,
+         tuya_model_error/0,
+         tuya_set_model/2,
+         tuya_match_model/2,
+         tuya_device_model/1,
+         tuya_entity_count/1,
+         tuya_entity_at/2,
+         tuya_entity_info/3,
+         tuya_prop_count/2,
+         tuya_prop_at/3,
+         tuya_prop_info/4,
+         tuya_get/3,
+         tuya_set/4,
+         tuya_set_preview/4,
+         tuya_entity_error/1]).
 -export([init/0,
          tuya_ok/0,
          tuya_err_inval/0,
@@ -565,6 +584,103 @@ tuya_conf_get(_Conf, _Table, _Key) ->
 %% free the handle
 -spec tuya_conf_free(reference()) -> ok.
 tuya_conf_free(_Conf) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- Models and entities ----
+
+%% how many models there are
+-spec tuya_model_count() -> integer().
+tuya_model_count() ->
+    erlang:nif_error(not_loaded).
+
+%% the stem of the Ith model (0 up, in the order of the stems), into *out
+-spec tuya_model_at(integer()) -> {integer(), binary()}.
+tuya_model_at(_I) ->
+    erlang:nif_error(not_loaded).
+
+%% the stem of the Ith model that lists the product id (run-time models first), into *out
+-spec tuya_model_for_product(iodata() | undefined, integer()) -> {integer(), binary()}.
+tuya_model_for_product(_ProductId, _I) ->
+    erlang:nif_error(not_loaded).
+
+%% a fact about the model of STEM, into *out
+-spec tuya_model_info(iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
+tuya_model_info(_Stem, _Key) ->
+    erlang:nif_error(not_loaded).
+
+%% load the models of a .device file, or of every one in a directory, over those held: how many
+-spec tuya_model_load(iodata() | undefined) -> integer().
+tuya_model_load(_Path) ->
+    erlang:nif_error(not_loaded).
+
+%% what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out
+-spec tuya_model_error() -> {integer(), binary()}.
+tuya_model_error() ->
+    erlang:nif_error(not_loaded).
+
+%% set a device's model, by stem or product id
+-spec tuya_set_model(reference(), iodata() | undefined) -> integer().
+tuya_set_model(_Dev, _StemOrProduct) ->
+    erlang:nif_error(not_loaded).
+
+%% the stem of the model a product id would get on this device, into *out
+-spec tuya_match_model(reference(), iodata() | undefined) -> {integer(), binary()}.
+tuya_match_model(_Dev, _ProductId) ->
+    erlang:nif_error(not_loaded).
+
+%% the stem of a device's model, into *out
+-spec tuya_device_model(reference()) -> {integer(), binary()}.
+tuya_device_model(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% how many entities a device's model has
+-spec tuya_entity_count(reference()) -> integer().
+tuya_entity_count(_Dev) ->
+    erlang:nif_error(not_loaded).
+
+%% the key of the Ith entity, into *out
+-spec tuya_entity_at(reference(), integer()) -> {integer(), binary()}.
+tuya_entity_at(_Dev, _I) ->
+    erlang:nif_error(not_loaded).
+
+%% a fact about an entity, into *out
+-spec tuya_entity_info(reference(), iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
+tuya_entity_info(_Dev, _Ent, _Key) ->
+    erlang:nif_error(not_loaded).
+
+%% how many properties an entity has
+-spec tuya_prop_count(reference(), iodata() | undefined) -> integer().
+tuya_prop_count(_Dev, _Ent) ->
+    erlang:nif_error(not_loaded).
+
+%% the name of the Ith property of an entity, into *out
+-spec tuya_prop_at(reference(), iodata() | undefined, integer()) -> {integer(), binary()}.
+tuya_prop_at(_Dev, _Ent, _I) ->
+    erlang:nif_error(not_loaded).
+
+%% a fact about a property, into *out
+-spec tuya_prop_info(reference(), iodata() | undefined, iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
+tuya_prop_info(_Dev, _Ent, _Prop, _Key) ->
+    erlang:nif_error(not_loaded).
+
+%% the value of a property, into *out
+-spec tuya_get(reference(), iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
+tuya_get(_Dev, _Ent, _Prop) ->
+    erlang:nif_error(not_loaded).
+
+%% set a property to a value, by the rules of the model
+-spec tuya_set(reference(), iodata() | undefined, iodata() | undefined, iodata() | undefined) -> integer().
+tuya_set(_Dev, _Ent, _Prop, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% the ID=JSON lines tuya_set would write, into *out; writes nothing
+-spec tuya_set_preview(reference(), iodata() | undefined, iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
+tuya_set_preview(_Dev, _Ent, _Prop, _Value) ->
+    erlang:nif_error(not_loaded).
+
+%% why the last entity call failed, into *out
+-spec tuya_entity_error(reference()) -> {integer(), binary()}.
+tuya_entity_error(_Dev) ->
     erlang:nif_error(not_loaded).
 
 %%% ---- the constants ----

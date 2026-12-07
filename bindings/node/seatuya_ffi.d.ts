@@ -455,3 +455,62 @@ export function tuya_conf_get(conf: Pointer | null, table: string | null, key: s
 
 /** free the handle */
 export function tuya_conf_free(conf: Pointer | null): void;
+
+// ---- Models and entities ----
+
+/** how many models there are */
+export function tuya_model_count(): number;
+
+/** the stem of the Ith model (0 up, in the order of the stems), into *out */
+export function tuya_model_at(i: number): [number, string | null];
+
+/** the stem of the Ith model that lists the product id (run-time models first), into *out */
+export function tuya_model_for_product(product_id: string | null, i: number): [number, string | null];
+
+/** a fact about the model of STEM, into *out */
+export function tuya_model_info(stem: string | null, key: string | null): [number, string | null];
+
+/** load the models of a .device file, or of every one in a directory, over those held: how many */
+export function tuya_model_load(path: string | null): number;
+
+/** what went wrong last in tuya_model_load (FILE:LINE:COL: why), into *out */
+export function tuya_model_error(): [number, string | null];
+
+/** set a device's model, by stem or product id */
+export function tuya_set_model(dev: Pointer | null, stem_or_product: string | null): number;
+
+/** the stem of the model a product id would get on this device, into *out */
+export function tuya_match_model(dev: Pointer | null, product_id: string | null): [number, string | null];
+
+/** the stem of a device's model, into *out */
+export function tuya_device_model(dev: Pointer | null): [number, string | null];
+
+/** how many entities a device's model has */
+export function tuya_entity_count(dev: Pointer | null): number;
+
+/** the key of the Ith entity, into *out */
+export function tuya_entity_at(dev: Pointer | null, i: number): [number, string | null];
+
+/** a fact about an entity, into *out */
+export function tuya_entity_info(dev: Pointer | null, ent: string | null, key: string | null): [number, string | null];
+
+/** how many properties an entity has */
+export function tuya_prop_count(dev: Pointer | null, ent: string | null): number;
+
+/** the name of the Ith property of an entity, into *out */
+export function tuya_prop_at(dev: Pointer | null, ent: string | null, i: number): [number, string | null];
+
+/** a fact about a property, into *out */
+export function tuya_prop_info(dev: Pointer | null, ent: string | null, prop: string | null, key: string | null): [number, string | null];
+
+/** the value of a property, into *out */
+export function tuya_get(dev: Pointer | null, ent: string | null, prop: string | null): [number, string | null];
+
+/** set a property to a value, by the rules of the model */
+export function tuya_set(dev: Pointer | null, ent: string | null, prop: string | null, value: string | null): number;
+
+/** the ID=JSON lines tuya_set would write, into *out; writes nothing */
+export function tuya_set_preview(dev: Pointer | null, ent: string | null, prop: string | null, value: string | null): [number, string | null];
+
+/** why the last entity call failed, into *out */
+export function tuya_entity_error(dev: Pointer | null): [number, string | null];
