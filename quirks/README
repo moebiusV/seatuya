@@ -1,0 +1,41 @@
+seatuya -- class layer, quirks, sousctl
+=======================================
+
+BUILD
+  ./configure && make                 # libseatuya.a (core + class layer)
+  make CATALOG_DEVICES="inkbird_sousvide_cooker" libseatuya_catalog.a
+                                       # generates device_*.c from the YAML
+                                       # roster and archives them
+  cc -I. sousctl.c libseatuya_catalog.a libseatuya.a -lm -o sousctl
+
+  Programs that use the class layer must link -lm (scale math uses lround).
+
+THE CLASS LAYER (seatuya_class.h)
+  tuya_obj_t binds a live device to its catalogue entry.  Verbs are data
+  driven from the tuya-local roster: cross-class mixins (tuya_switchable_*,
+  tuya_dimmable_*), then per-class verbs (tuya_climate_*, tuya_cover_*, ...),
+  then bitfield helpers (by name and by bit position).  See seatuya_class.h.
+
+SPECIAL-CASING A DEVICE
+  A device's override is one function whose address sits in its catalogue
+  struct's .quirk field.  Non-NULL -> consulted first; NULL -> pure generic.
+  No table, no registration.  Write device_<csym>_quirks.c defining
+    int tuya_quirk_<csym>(tuya_obj_t*, int op, void*);
+  and the generator, seeing that file, wires .quirk = tuya_quirk_<csym> into
+  the generated device_<csym>.c and links them by that symbol.  For a case
+  touching one helper on a few devices, embed tuya_is() in the helper
+  instead.  See device_example_quirks.c.
+
+STEM -> C SYMBOL
+  The device name (config string, used to match at runtime) is always the
+  raw YAML stem.  The C symbol/file name is safe-sym(stem): every character
+  outside [A-Za-z0-9_] becomes '_', a leading digit gets a '_' prefix.
+  Verified: 0 collisions across the 1794 devices of tuya-local 2026.11.2.
+  A symbol collision is a hard error at generation time (tools/gencat).
+
+sousctl (Inkbird ISV-300W)
+  sousctl [-v] [-p port] <ip> <device-id> <local-key> <set C | status | on | off>
+  -v dumps the raw status JSON, every dp with its role name, the protocol,
+  the decoded fault bits, AND a hex trace of every frame on the wire
+  (tuya_set_trace()).  That trace is the first thing to look at when a
+  device won't connect or won't decrypt.

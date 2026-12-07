@@ -3,6 +3,16 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* Phase 5, step 2d (POLICIES 4.2, 4.3, 4.5): the class layer from the
+	  version-2 tree: tuya_obj_t binds a device to its catalogue entry and the
+	  verbs (switchable, dimmable, climate, bulb, outlet, cover, fan, ...) go by
+	  role; the codec, the bitfield helpers, the escape hatch for a device that
+	  needs a hand (quirks/device_STEM_quirks.c, wired by gencat), in
+	  libseatuya_class.a, linked before libseatuya_catalog.a.  C only: it
+	  passes structs and floating point, which the FFI interface does not, and
+	  tuya_get/tuya_set do the same for the bindings.  seatuya_class(3);
+	  test_codec 8, test_bf 14, test_class 16 checks.
+
 	* vendor/tuya-local leaves the tree (the author, 2026-12-07: "we grab it
 	  and update it when we need it, only our parsed and rewritten version
 	  stays tracked"): make update-db fetches a release, make

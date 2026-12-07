@@ -1,0 +1,130 @@
+.\" Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+.TH SEATUYA_CLASS 3 "December 2026" "seatuya 0.2.0" "Library Functions Manual"
+.SH NAME
+seatuya_class \- the class layer: a device by role, over the catalogue (C only)
+.SH SYNOPSIS
+.nf
+.B #include <seatuya/seatuya_class.h>
+.PP
+.B cc prog.c \-lseatuya_class \-lseatuya_catalog \-lseatuya \-lm
+.fi
+.SH DESCRIPTION
+The class layer binds a live device handle
+.RB ( tuya_device_t ,
+see
+.BR seatuya (3))
+to its catalogue entry
+.RB ( tuya_cat_device_t ,
+the compiled form of a model of
+.BR seatuya\-device (5)),
+so that a program says "turn on" or "set the temperature" and not
+"write data point 101".  The verbs are data driven: the catalogue says which
+data point plays which role, with its scale, range, unit and the labels of its
+values.  The names follow tinytuya where it has an equivalent
+.RB ( OutletDevice ", " BulbDevice ", " CoverDevice ", " ClimateDevice ).
+.PP
+This layer is for C programs.  It passes structures and floating point, which
+the interface of
+.BR seatuya (3)
+does not, so it is not in the description the language bindings are made from;
+a program in another language uses the entity calls of
+.BR seatuya (3)
+.RB ( tuya_get ", " tuya_set ),
+which read and write the same data by tuya-local's own rules.
+.SS Objects
+.TP
+.BI "tuya_obj_t *tuya_obj_new(tuya_device_t *" dev ", const tuya_cat_device_t *" cat ");"
+Bind a device to a catalogue entry.  The class is inferred from the entry's
+primary category; neither pointer is owned, both must outlive the object.
+.TP
+.BI "void tuya_obj_free(tuya_obj_t *" o ");"
+.TQ
+.BI "tuya_class_t tuya_obj_class(const tuya_obj_t *" o ");"
+.TQ
+.BI "const char *tuya_class_name(tuya_class_t " c ");"
+.TQ
+.BI "tuya_device_t *tuya_obj_device(const tuya_obj_t *" o ");"
+.TQ
+.BI "const tuya_cat_device_t *tuya_obj_cat(const tuya_obj_t *" o ");"
+.PP
+There are 22 classes, resolved from the catalogue entry's primary entity
+category (\fBTUYA_CLASS_OUTLET\fP, \fBBULB\fP, \fBCOVER\fP, \fBCLIMATE\fP, \fBFAN\fP,
+\fBSENSOR\fP, \fBHUMIDIFIER\fP, \fBVACUUM\fP, \fBWATER_HEATER\fP, \fBVALVE\fP,
+\fBLOCK\fP, \fBSIREN\fP, ...).
+.SS Roles
+.BR tuya_obj_role_dp (),
+.BR tuya_obj_has_role (),
+.BR tuya_is ()
+(is the object this device, by stem);
+.BR tuya_obj_encode ()
+(a value to the wire form, without any I/O),
+.BR tuya_obj_set (),
+.BR tuya_obj_get ()
+and their
+.B _raw
+forms, which never consult a device's override; typed readers
+.BR tuya_obj_get_num ()
+and
+.BR tuya_obj_get_bool ().
+.SS Verbs
+Cross-class: the
+.B tuya_switchable_
+group (on, off, is_on, toggle), the
+.B tuya_dimmable_
+group (set and get percent) and
+.BR tuya_mode_set ().
+Per class, named for it:
+.B tuya_climate_
+(set_temp, get_temp, set_mode, set_preset),
+.B tuya_bulb_ ,
+.B tuya_outlet_
+(on, off, power_w, energy_kwh),
+.B tuya_cover_
+(open, close, stop, set and get position),
+.B tuya_fan_ ,
+.B tuya_humidifier_ ,
+.B tuya_vacuum_ ,
+.B tuya_lock_ ,
+.B tuya_water_heater_ ,
+.B tuya_valve_
+and
+.B tuya_siren_ .
+Each returns
+.B TUYA_OK
+or a negative
+.B TUYA_ERR_*
+code, as the rest of the library does; the readers return the value, and NaN
+or \-1 when there is none.
+.SS Bitfields
+.BR tuya_bit_get (),
+.BR tuya_bit_set (),
+.BR tuya_bitfield_mask (),
+.BR tuya_bitfield_test (),
+.BR tuya_bitfield_set ()
+and
+.BR tuya_bitfield_decode ()
+address the named bits of a data point (a fault word); on an object,
+.BR tuya_obj_flags (),
+.BR tuya_obj_flag ()
+and
+.BR tuya_obj_set_flag ().
+.SS Special-casing a device
+A device that departs from its class's generic behaviour has one function,
+whose address is the
+.I quirk
+field of its catalogue entry.  It is consulted first and returns
+.B TUYA_OP_NOT_HANDLED
+for what it leaves to the generic path.  It lives in its own hand-written file,
+.IR quirks/device_STEM_quirks.c ,
+defining
+.BI "int tuya_quirk_" STEM "(tuya_obj_t *, int op, void *arg)";
+.BR gencat (1),
+seeing the file, wires the function into the generated entry, and a data update
+never overwrites it.  See
+.I quirks/README
+and
+.IR quirks/device_example_quirks.c .
+.SH SEE ALSO
+.BR seatuya (3),
+.BR seatuya\-device (5),
+.BR gencat (1)
