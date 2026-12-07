@@ -89,7 +89,10 @@
             tuya_water_heater_on tuya_water_heater_off
             tuya_water_heater_set_temp tuya_water_heater_get_temp
             tuya_valve_open tuya_valve_close tuya_siren_on tuya_siren_off
-            tuya_siren_set_volume tuya_siren_set_tone))
+            tuya_siren_set_volume tuya_siren_set_tone tuya_cloud_new
+            tuya_cloud_free tuya_cloud_use_https tuya_cloud_call
+            tuya_cloud_device_info tuya_cloud_devices tuya_cloud_device_at
+            tuya_cloud_thing_model tuya_thing2dev tuya_cloud_error))
 
 (define lib (dynamic-link (or (getenv "SEATUYA_LIB") "libseatuya.so.2")))
 
@@ -1271,3 +1274,86 @@
   (let* ((s-tone (str->ptr tone))
          (rv (%tuya_siren_set_tone o s-tone)))
     rv))
+
+;; ---- The Tuya cloud ----
+
+;; a client of the Tuya cloud's OpenAPI, a handle into *out
+(define %tuya_cloud_new (fn "tuya_cloud_new" int (list '* '* '* '*)))
+(define (tuya_cloud_new region key secret)
+  (let* ((s-region (str->ptr region))
+         (s-key (str->ptr key))
+         (s-secret (str->ptr secret))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_cloud_new s-region s-key s-secret (bytevector->pointer o-out))))
+    (values rv (dereference-pointer (bytevector->pointer o-out)))))
+
+;; free the handle
+(define %tuya_cloud_free (fn "tuya_cloud_free" void (list '*)))
+(define (tuya_cloud_free c)
+  (let* ((rv (%tuya_cloud_free c)))
+    *unspecified*))
+
+;; use the HTTPS transport of libseatuya_cloud
+(define %tuya_cloud_use_https (fn "tuya_cloud_use_https" int (list '*)))
+(define (tuya_cloud_use_https c)
+  (let* ((rv (%tuya_cloud_use_https c)))
+    rv))
+
+;; a signed call of the OpenAPI, the result as JSON into *out
+(define %tuya_cloud_call (fn "tuya_cloud_call" int (list '* '* '* '* '*)))
+(define (tuya_cloud_call c method path body)
+  (let* ((s-method (str->ptr method))
+         (s-path (str->ptr path))
+         (s-body (str->ptr body))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_cloud_call c s-method s-path s-body (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; a fact of a device (local_key, name, ...) into *out
+(define %tuya_cloud_device_info (fn "tuya_cloud_device_info" int (list '* '* '* '*)))
+(define (tuya_cloud_device_info c device_id key)
+  (let* ((s-device_id (str->ptr device_id))
+         (s-key (str->ptr key))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_cloud_device_info c s-device_id s-key (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; the devices of the account of a device: how many, or a negative code
+(define %tuya_cloud_devices (fn "tuya_cloud_devices" int (list '* '*)))
+(define (tuya_cloud_devices c device_id)
+  (let* ((s-device_id (str->ptr device_id))
+         (rv (%tuya_cloud_devices c s-device_id)))
+    rv))
+
+;; a fact of the I-th device listed by tuya_cloud_devices into *out
+(define %tuya_cloud_device_at (fn "tuya_cloud_device_at" int (list '* int '* '*)))
+(define (tuya_cloud_device_at c i key)
+  (let* ((s-key (str->ptr key))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_cloud_device_at c i s-key (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; a device's thing model, as JSON text into *out
+(define %tuya_cloud_thing_model (fn "tuya_cloud_thing_model" int (list '* '* '*)))
+(define (tuya_cloud_thing_model c device_id)
+  (let* ((s-device_id (str->ptr device_id))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_cloud_thing_model c s-device_id (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; a thing model to the text of a .device file into *out
+(define %tuya_thing2dev (fn "tuya_thing2dev" int (list '* '* '* '* '*)))
+(define (tuya_thing2dev c model_json product_id product_name)
+  (let* ((s-model_json (str->ptr model_json))
+         (s-product_id (str->ptr product_id))
+         (s-product_name (str->ptr product_name))
+         (o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_thing2dev c s-model_json s-product_id s-product_name (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; why the last call failed: the code, and the words into *out
+(define %tuya_cloud_error (fn "tuya_cloud_error" int (list '* '*)))
+(define (tuya_cloud_error c)
+  (let* ((o-out (make-bytevector (sizeof '*) 0))
+         (rv (%tuya_cloud_error c (bytevector->pointer o-out))))
+    (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))

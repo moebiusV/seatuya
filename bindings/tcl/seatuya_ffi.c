@@ -3192,6 +3192,230 @@ cmd_tuya_siren_set_tone(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *co
 	return TCL_OK;
 }
 
+/* ---- The Tuya cloud ---- */
+
+/* tuya_cloud_new -- a client of the Tuya cloud's OpenAPI, a handle into *out */
+static int
+cmd_tuya_cloud_new(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "region key secret");
+		return TCL_ERROR;
+	}
+	const char *c_region = str_of(objv[1]);
+	const char *c_key = str_of(objv[2]);
+	const char *c_secret = str_of(objv[3]);
+	tuya_cloud_t *c_out = NULL;
+	int rv = tuya_cloud_new(c_region, c_key, c_secret, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, name_of(interp, "tuya_cloud_t", c_out));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_cloud_free -- free the handle */
+static int
+cmd_tuya_cloud_free(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 1);
+	if (!e_c)
+		return TCL_ERROR;
+	if (e_c->p)
+		tuya_cloud_free(e_c->p);
+	forget(interp, objv[1]);
+	return TCL_OK;
+}
+
+/* tuya_cloud_use_https -- use the HTTPS transport of libseatuya_cloud */
+static int
+cmd_tuya_cloud_use_https(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	int rv = tuya_cloud_use_https(c_c);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_cloud_call -- a signed call of the OpenAPI, the result as JSON into *out */
+static int
+cmd_tuya_cloud_call(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c method path body");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_method = str_of(objv[2]);
+	const char *c_path = str_of(objv[3]);
+	const char *c_body = str_of(objv[4]);
+	const char *c_out = NULL;
+	int rv = tuya_cloud_call(c_c, c_method, c_path, c_body, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_cloud_device_info -- a fact of a device (local_key, name, ...) into *out */
+static int
+cmd_tuya_cloud_device_info(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c device_id key");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_device_id = str_of(objv[2]);
+	const char *c_key = str_of(objv[3]);
+	const char *c_out = NULL;
+	int rv = tuya_cloud_device_info(c_c, c_device_id, c_key, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_cloud_devices -- the devices of the account of a device: how many, or a negative code */
+static int
+cmd_tuya_cloud_devices(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c device_id");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_device_id = str_of(objv[2]);
+	int rv = tuya_cloud_devices(c_c, c_device_id);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
+/* tuya_cloud_device_at -- a fact of the I-th device listed by tuya_cloud_devices into *out */
+static int
+cmd_tuya_cloud_device_at(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c i key");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	int i_i;
+	if (Tcl_GetIntFromObj(interp, objv[2], &i_i) != TCL_OK)
+		return TCL_ERROR;
+	int c_i = (int)i_i;
+	const char *c_key = str_of(objv[3]);
+	const char *c_out = NULL;
+	int rv = tuya_cloud_device_at(c_c, c_i, c_key, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_cloud_thing_model -- a device's thing model, as JSON text into *out */
+static int
+cmd_tuya_cloud_thing_model(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 3) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c device_id");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_device_id = str_of(objv[2]);
+	const char *c_out = NULL;
+	int rv = tuya_cloud_thing_model(c_c, c_device_id, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_thing2dev -- a thing model to the text of a .device file into *out */
+static int
+cmd_tuya_thing2dev(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c model_json product_id product_name");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_model_json = str_of(objv[2]);
+	const char *c_product_id = str_of(objv[3]);
+	const char *c_product_name = str_of(objv[4]);
+	const char *c_out = NULL;
+	int rv = tuya_thing2dev(c_c, c_model_json, c_product_id, c_product_name, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
+/* tuya_cloud_error -- why the last call failed: the code, and the words into *out */
+static int
+cmd_tuya_cloud_error(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 2) {
+		Tcl_WrongNumArgs(interp, 1, objv, "c");
+		return TCL_ERROR;
+	}
+	struct entry *e_c = entry_of(interp, objv[1], "tuya_cloud_t", 0);
+	if (!e_c)
+		return TCL_ERROR;
+	tuya_cloud_t *c_c = e_c->p;
+	const char *c_out = NULL;
+	int rv = tuya_cloud_error(c_c, &c_out);
+	Tcl_Obj *l = Tcl_NewListObj(0, NULL);
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewIntObj((int)rv));
+	Tcl_ListObjAppendElement(interp, l, Tcl_NewStringObj(c_out ? c_out : "", -1));
+	Tcl_SetObjResult(interp, l);
+	return TCL_OK;
+}
+
 /* the interpreter is deleted: its handles are freed, then the table */
 static void
 table_free(ClientData cd, Tcl_Interp *interp)
@@ -3209,6 +3433,8 @@ table_free(ClientData cd, Tcl_Interp *interp)
 			tuya_conf_free(e->p);
 		if (e->p && strcmp(e->type, "tuya_obj_t") == 0)
 			tuya_obj_free(e->p);
+		if (e->p && strcmp(e->type, "tuya_cloud_t") == 0)
+			tuya_cloud_free(e->p);
 		if (e->cb)
 			Tcl_DecrRefCount(e->cb);
 		ckfree((char *)e);
@@ -3466,5 +3692,15 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_siren_off", cmd_tuya_siren_off, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_siren_set_volume", cmd_tuya_siren_set_volume, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_siren_set_tone", cmd_tuya_siren_set_tone, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_new", cmd_tuya_cloud_new, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_free", cmd_tuya_cloud_free, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_use_https", cmd_tuya_cloud_use_https, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_call", cmd_tuya_cloud_call, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_device_info", cmd_tuya_cloud_device_info, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_devices", cmd_tuya_cloud_devices, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_device_at", cmd_tuya_cloud_device_at, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_thing_model", cmd_tuya_cloud_thing_model, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_thing2dev", cmd_tuya_thing2dev, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_cloud_error", cmd_tuya_cloud_error, NULL, NULL);
 	return Tcl_PkgProvide(interp, "seatuya_ffi", tuya_version());
 }

@@ -1230,4 +1230,72 @@ public enum SeatuyaFFI {
         let r = CSeatuya.tuya_siren_set_tone(o, tone)
         return r
     }
+
+    // MARK: - The Tuya cloud
+
+    /// a client of the Tuya cloud's OpenAPI, a handle into *out
+    public static func tuya_cloud_new(_ region: String?, _ key: String?, _ secret: String?) -> (Int32, OpaquePointer?) {
+        var _out: OpaquePointer? = nil
+        let r = CSeatuya.tuya_cloud_new(region, key, secret, &_out)
+        return (r, _out)
+    }
+
+    /// free the handle
+    public static func tuya_cloud_free(_ c: OpaquePointer) {
+        CSeatuya.tuya_cloud_free(c)
+    }
+
+    /// use the HTTPS transport of libseatuya_cloud
+    public static func tuya_cloud_use_https(_ c: OpaquePointer) -> Int32 {
+        let r = CSeatuya.tuya_cloud_use_https(c)
+        return r
+    }
+
+    /// a signed call of the OpenAPI, the result as JSON into *out
+    public static func tuya_cloud_call(_ c: OpaquePointer, _ method: String?, _ path: String?, _ body: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_cloud_call(c, method, path, body, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// a fact of a device (local_key, name, ...) into *out
+    public static func tuya_cloud_device_info(_ c: OpaquePointer, _ device_id: String?, _ key: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_cloud_device_info(c, device_id, key, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// the devices of the account of a device: how many, or a negative code
+    public static func tuya_cloud_devices(_ c: OpaquePointer, _ device_id: String?) -> Int32 {
+        let r = CSeatuya.tuya_cloud_devices(c, device_id)
+        return r
+    }
+
+    /// a fact of the I-th device listed by tuya_cloud_devices into *out
+    public static func tuya_cloud_device_at(_ c: OpaquePointer, _ i: Int32, _ key: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_cloud_device_at(c, i, key, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// a device's thing model, as JSON text into *out
+    public static func tuya_cloud_thing_model(_ c: OpaquePointer, _ device_id: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_cloud_thing_model(c, device_id, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// a thing model to the text of a .device file into *out
+    public static func tuya_thing2dev(_ c: OpaquePointer, _ model_json: String?, _ product_id: String?, _ product_name: String?) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_thing2dev(c, model_json, product_id, product_name, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
+
+    /// why the last call failed: the code, and the words into *out
+    public static func tuya_cloud_error(_ c: OpaquePointer) -> (Int32, String) {
+        var _out: UnsafePointer<CChar>? = nil
+        let r = CSeatuya.tuya_cloud_error(c, &_out)
+        return (r, _out.map { String(cString: $0) } ?? "")
+    }
 }

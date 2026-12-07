@@ -98,7 +98,7 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES VERSIONIN
 	dist/slackware/slack-desc \
 	dist/slackware/seatuya.info
 
-dist_man_MANS = seatuya.3 seatuya_class.3 seatuya.conf.5 tinytuya.json.5 seatuya.api.5
+dist_man_MANS = seatuya.3 seatuya_class.3 tuya_cloud.3 tuya-cloud.json.5 seatuya.conf.5 tinytuya.json.5 seatuya.api.5
 # the programs are built in the tree and not installed, so their pages are
 # shipped and not installed either
 EXTRA_DIST += seatuya-wizard.1 tuyascan.1 genapi.1
@@ -119,8 +119,8 @@ tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -std=c17 -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 check_PROGRAMS = tools/genapi
-check_DATA = tools/devfmt tests/test_entity tests/test_models_api tests/test_locale
-TESTS = tests/api.sh tests/device.sh tests/test_entity tests/test_models_api tests/test_locale
+check_DATA = tools/devfmt tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
+TESTS = tests/api.sh tests/device.sh tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
 TEST_EXTENSIONS = .sh
 SH_LOG_COMPILER = $(SHELL)
 AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI; \
@@ -235,7 +235,7 @@ import-tuya-local: tools/tuyalocal2dev
 	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db
 .PHONY: import-tuya-local
 
-EXTRA_DIST += tests/model/test_locale.c tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
+EXTRA_DIST += grammars/tuya-cloud.json.hbnf src/cloud/https/cloud_tcp.c src/cloud/https/cloud_https_libtls.c src/cloud/https/cloud_https_openssl.c src/cloud/https/cloud_https_none.c tools/cloud2dev.c cloud2dev.1 tests/model/test_locale.c tests/cloud/test_cloud.c tests/cloud/isv300w.device tests/cloud/isv300w-thing-model.json tests/cloud/README tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
 	research/2026-12-03-entity src/model/catbuild.c src/model/catbuild.h src/model/catalog.c tools/gencat.c gencat.1 tests/test_catalog.c \
 	src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
 	src/model/device_kw.h src/model/hbnf_tape.h src/model/device_parse.c \
@@ -319,7 +319,10 @@ tests/test_models_api: tests/model/test_models_api.c $(MODEL_LIBS)
 # skipped where no decimal-comma locale is installed
 tests/test_locale: tests/model/test_locale.c $(MODEL_LIBS)
 	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_locale.c $(MODEL_LIBS) -lm
-CLEANFILES += tests/test_entity tests/test_models_api tests/test_locale
+# the Tuya cloud client on a fake transport (the signature, the token, the calls, tuya_thing2dev)
+tests/test_cloud: tests/cloud/test_cloud.c $(MODEL_LIBS) src/.libs/libcloud_json.a
+	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -I$(srcdir)/src/cloud -I$(srcdir)/src -o $@ $(srcdir)/tests/cloud/test_cloud.c $(srcdir)/src/tuya_unquote.c src/.libs/libmodel.a src/.libs/libcloud_json.a src/.libs/libmodel_dev.a src/.libs/libcore.a -lm
+CLEANFILES += tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
 
 # the models, for the library to read at run time: $(datadir)/seatuya/devices (seatuya.h, "Models and
 # entities"); the library itself holds none, and a program that wants them compiled in links

@@ -1908,3 +1908,126 @@ def tuya_siren_set_tone(o, tone):
     """siren set tone (seatuya_class(3))."""
     r = lib.tuya_siren_set_tone(o, _s(tone))
     return r
+
+
+# ---- The Tuya cloud ----
+
+
+lib.tuya_cloud_new.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
+lib.tuya_cloud_new.restype = ctypes.c_int
+
+
+def tuya_cloud_new(region, key, secret):
+    """a client of the Tuya cloud's OpenAPI, a handle into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_void_p()
+    r = lib.tuya_cloud_new(_s(region), _s(key), _s(secret), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_cloud_free.argtypes = [ctypes.c_void_p]
+lib.tuya_cloud_free.restype = None
+
+
+def tuya_cloud_free(c):
+    """free the handle."""
+    r = lib.tuya_cloud_free(c)
+
+
+lib.tuya_cloud_use_https.argtypes = [ctypes.c_void_p]
+lib.tuya_cloud_use_https.restype = ctypes.c_int
+
+
+def tuya_cloud_use_https(c):
+    """use the HTTPS transport of libseatuya_cloud."""
+    r = lib.tuya_cloud_use_https(c)
+    return r
+
+
+lib.tuya_cloud_call.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_cloud_call.restype = ctypes.c_int
+
+
+def tuya_cloud_call(c, method, path, body):
+    """a signed call of the OpenAPI, the result as JSON into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_cloud_call(c, _s(method), _s(path), _s(body), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_cloud_device_info.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_cloud_device_info.restype = ctypes.c_int
+
+
+def tuya_cloud_device_info(c, device_id, key):
+    """a fact of a device (local_key, name, ...) into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_cloud_device_info(c, _s(device_id), _s(key), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_cloud_devices.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+lib.tuya_cloud_devices.restype = ctypes.c_int
+
+
+def tuya_cloud_devices(c, device_id):
+    """the devices of the account of a device: how many, or a negative code."""
+    r = lib.tuya_cloud_devices(c, _s(device_id))
+    return r
+
+
+lib.tuya_cloud_device_at.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_cloud_device_at.restype = ctypes.c_int
+
+
+def tuya_cloud_device_at(c, i, key):
+    """a fact of the I-th device listed by tuya_cloud_devices into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_cloud_device_at(c, i, _s(key), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_cloud_thing_model.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_cloud_thing_model.restype = ctypes.c_int
+
+
+def tuya_cloud_thing_model(c, device_id):
+    """a device's thing model, as JSON text into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_cloud_thing_model(c, _s(device_id), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_thing2dev.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_thing2dev.restype = ctypes.c_int
+
+
+def tuya_thing2dev(c, model_json, product_id, product_name):
+    """a thing model to the text of a .device file into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_thing2dev(c, _s(model_json), _s(product_id), _s(product_name), ctypes.byref(_out))
+    return r, _out.value
+
+
+lib.tuya_cloud_error.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+lib.tuya_cloud_error.restype = ctypes.c_int
+
+
+def tuya_cloud_error(c):
+    """why the last call failed: the code, and the words into *out.
+
+    Returns (result, out)."""
+    _out = ctypes.c_char_p()
+    r = lib.tuya_cloud_error(c, ctypes.byref(_out))
+    return r, _out.value

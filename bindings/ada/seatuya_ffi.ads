@@ -250,6 +250,11 @@ package Seatuya_FFI is
    type Tuya_Obj_Ptr is access all Tuya_Obj
      with Convention => C;
 
+   --  tuya_cloud_t, a handle
+   type Tuya_Cloud is limited private;
+   type Tuya_Cloud_Ptr is access all Tuya_Cloud
+     with Convention => C;
+
    --  ---- Version ----
 
    function C_tuya_version
@@ -2032,6 +2037,148 @@ package Seatuya_FFI is
       Tone : String)
       return Integer;
 
+   --  ---- The Tuya cloud ----
+
+   function C_tuya_cloud_new
+     (Region : CS.chars_ptr;
+      Key : CS.chars_ptr;
+      Secret : CS.chars_ptr;
+      Out_Arg : access Tuya_Cloud_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cloud_new";
+
+   --  a client of the Tuya cloud's OpenAPI, a handle into *out
+   function Tuya_Cloud_New
+     (Region : String;
+      Key : String;
+      Secret : String;
+      Out_Arg : out Tuya_Cloud_Ptr)
+      return Integer;
+
+   procedure C_tuya_cloud_free
+     (C_Arg : Tuya_Cloud_Ptr)
+     with Import, Convention => C, External_Name => "tuya_cloud_free";
+
+   --  free the handle
+   procedure Tuya_Cloud_Free
+     (C_Arg : Tuya_Cloud_Ptr);
+
+   function C_tuya_cloud_use_https
+     (C_Arg : Tuya_Cloud_Ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cloud_use_https";
+
+   --  use the HTTPS transport of libseatuya_cloud
+   function Tuya_Cloud_Use_Https
+     (C_Arg : Tuya_Cloud_Ptr)
+      return Integer;
+
+   function C_tuya_cloud_call
+     (C_Arg : Tuya_Cloud_Ptr;
+      Method : CS.chars_ptr;
+      Path : CS.chars_ptr;
+      Body_Arg : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cloud_call";
+
+   --  a signed call of the OpenAPI, the result as JSON into *out
+   function Tuya_Cloud_Call
+     (C_Arg : Tuya_Cloud_Ptr;
+      Method : String;
+      Path : String;
+      Body_Arg : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_cloud_device_info
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : CS.chars_ptr;
+      Key : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cloud_device_info";
+
+   --  a fact of a device (local_key, name, ...) into *out
+   function Tuya_Cloud_Device_Info
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_cloud_devices
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cloud_devices";
+
+   --  the devices of the account of a device: how many, or a negative code
+   function Tuya_Cloud_Devices
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : String)
+      return Integer;
+
+   function C_tuya_cloud_device_at
+     (C_Arg : Tuya_Cloud_Ptr;
+      I : C.int;
+      Key : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cloud_device_at";
+
+   --  a fact of the I-th device listed by tuya_cloud_devices into *out
+   function Tuya_Cloud_Device_At
+     (C_Arg : Tuya_Cloud_Ptr;
+      I : Integer;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_cloud_thing_model
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cloud_thing_model";
+
+   --  a device's thing model, as JSON text into *out
+   function Tuya_Cloud_Thing_Model
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_thing2dev
+     (C_Arg : Tuya_Cloud_Ptr;
+      Model_Json : CS.chars_ptr;
+      Product_Id : CS.chars_ptr;
+      Product_Name : CS.chars_ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_thing2dev";
+
+   --  a thing model to the text of a .device file into *out
+   function Tuya_Thing2dev
+     (C_Arg : Tuya_Cloud_Ptr;
+      Model_Json : String;
+      Product_Id : String;
+      Product_Name : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
+   function C_tuya_cloud_error
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : access CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_cloud_error";
+
+   --  why the last call failed: the code, and the words into *out
+   function Tuya_Cloud_Error
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer;
+
 private
 
    type Tuya_Device is null record;
@@ -2039,5 +2186,7 @@ private
    type Tuya_Conf is null record;
 
    type Tuya_Obj is null record;
+
+   type Tuya_Cloud is null record;
 
 end Seatuya_FFI;

@@ -838,4 +838,51 @@ namespace Seatuya.Raw {
 	/* siren set tone (seatuya_class(3)) */
 	[CCode (cname = "tuya_siren_set_tone")]
 	public int siren_set_tone(ObjT* o, string? tone);
+
+	/* ---- The Tuya cloud ---- */
+
+	/* an opaque handle */
+	[CCode (cname = "tuya_cloud_t", has_type_id = false)]
+	public struct CloudT {
+	}
+
+	/* a client of the Tuya cloud's OpenAPI, a handle into *out */
+	[CCode (cname = "tuya_cloud_new")]
+	public int cloud_new(string? region, string? key, string? secret, CloudT** @out);
+
+	/* free the handle */
+	[CCode (cname = "tuya_cloud_free")]
+	public void cloud_free(CloudT* c);
+
+	/* use the HTTPS transport of libseatuya_cloud */
+	[CCode (cname = "tuya_cloud_use_https")]
+	public int cloud_use_https(CloudT* c);
+
+	/* a signed call of the OpenAPI, the result as JSON into *out */
+	[CCode (cname = "tuya_cloud_call")]
+	public int cloud_call(CloudT* c, string? method, string? path, string? body, char** @out);
+
+	/* a fact of a device (local_key, name, ...) into *out */
+	[CCode (cname = "tuya_cloud_device_info")]
+	public int cloud_device_info(CloudT* c, string? device_id, string? key, char** @out);
+
+	/* the devices of the account of a device: how many, or a negative code */
+	[CCode (cname = "tuya_cloud_devices")]
+	public int cloud_devices(CloudT* c, string? device_id);
+
+	/* a fact of the I-th device listed by tuya_cloud_devices into *out */
+	[CCode (cname = "tuya_cloud_device_at")]
+	public int cloud_device_at(CloudT* c, int i, string? key, char** @out);
+
+	/* a device's thing model, as JSON text into *out */
+	[CCode (cname = "tuya_cloud_thing_model")]
+	public int cloud_thing_model(CloudT* c, string? device_id, char** @out);
+
+	/* a thing model to the text of a .device file into *out */
+	[CCode (cname = "tuya_thing2dev")]
+	public int thing2dev(CloudT* c, string? model_json, string? product_id, string? product_name, char** @out);
+
+	/* why the last call failed: the code, and the words into *out */
+	[CCode (cname = "tuya_cloud_error")]
+	public int cloud_error(CloudT* c, char** @out);
 }

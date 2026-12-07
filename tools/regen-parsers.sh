@@ -42,3 +42,4 @@ HDR
 gen seatuya.conf.hbnf seatuya_conf.c seatuya.conf
 gen tinytuya.json.hbnf tinytuya_conf.c tinytuya.json
 gen seatuya.api.hbnf seatuya_api.c seatuya.api tools
+gen tuya-cloud.json.hbnf cloud_json.c tuya-cloud.json src/cloud

@@ -178,6 +178,17 @@ int tuya_siren_on(tuya_obj_t *o);
 int tuya_siren_off(tuya_obj_t *o);
 int tuya_siren_set_volume(tuya_obj_t *o, int pct);
 int tuya_siren_set_tone(tuya_obj_t *o, const char *tone);
+typedef struct tuya_cloud tuya_cloud_t;
+int tuya_cloud_new(const char *region, const char *key, const char *secret, tuya_cloud_t **out);
+void tuya_cloud_free(tuya_cloud_t *c);
+int tuya_cloud_use_https(tuya_cloud_t *c);
+int tuya_cloud_call(tuya_cloud_t *c, const char *method, const char *path, const char *body, const char **out);
+int tuya_cloud_device_info(tuya_cloud_t *c, const char *device_id, const char *key, const char **out);
+int tuya_cloud_devices(tuya_cloud_t *c, const char *device_id);
+int tuya_cloud_device_at(tuya_cloud_t *c, int i, const char *key, const char **out);
+int tuya_cloud_thing_model(tuya_cloud_t *c, const char *device_id, const char **out);
+int tuya_thing2dev(tuya_cloud_t *c, const char *model_json, const char *product_id, const char *product_name, const char **out);
+int tuya_cloud_error(tuya_cloud_t *c, const char **out);
 ]]
 
 local F = {}
@@ -1377,6 +1388,74 @@ end
 function F.tuya_siren_set_tone(o, tone)
   local r = C.tuya_siren_set_tone(o, tone)
   return r
+end
+
+-- ---- The Tuya cloud ----
+
+-- a client of the Tuya cloud's OpenAPI, a handle into *out
+function F.tuya_cloud_new(region, key, secret)
+  local _out = ffi.new("tuya_cloud_t *[1]")
+  local r = C.tuya_cloud_new(region, key, secret, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- free the handle
+function F.tuya_cloud_free(c)
+  C.tuya_cloud_free(c)
+end
+
+-- use the HTTPS transport of libseatuya_cloud
+function F.tuya_cloud_use_https(c)
+  local r = C.tuya_cloud_use_https(c)
+  return r
+end
+
+-- a signed call of the OpenAPI, the result as JSON into *out
+function F.tuya_cloud_call(c, method, path, body)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_cloud_call(c, method, path, body, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- a fact of a device (local_key, name, ...) into *out
+function F.tuya_cloud_device_info(c, device_id, key)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_cloud_device_info(c, device_id, key, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- the devices of the account of a device: how many, or a negative code
+function F.tuya_cloud_devices(c, device_id)
+  local r = C.tuya_cloud_devices(c, device_id)
+  return r
+end
+
+-- a fact of the I-th device listed by tuya_cloud_devices into *out
+function F.tuya_cloud_device_at(c, i, key)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_cloud_device_at(c, i, key, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- a device's thing model, as JSON text into *out
+function F.tuya_cloud_thing_model(c, device_id)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_cloud_thing_model(c, device_id, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- a thing model to the text of a .device file into *out
+function F.tuya_thing2dev(c, model_json, product_id, product_name)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_thing2dev(c, model_json, product_id, product_name, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- why the last call failed: the code, and the words into *out
+function F.tuya_cloud_error(c)
+  local _out = ffi.new("const char *[1]")
+  local r = C.tuya_cloud_error(c, _out)
+  return r, (_out[0] ~= nil and _out[0] or nil)
 end
 
 -- A C call that may call back into Lua (the trace) must not be made from

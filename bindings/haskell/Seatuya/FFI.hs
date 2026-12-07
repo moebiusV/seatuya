@@ -46,6 +46,9 @@ data Conf
 -- | tuya_obj_t, a handle: only ever a Ptr
 data Obj
 
+-- | tuya_cloud_t, a handle: only ever a Ptr
+data Cloud
+
 -- enum tuya_err
 pattern TUYA_OK :: Int
 pattern TUYA_OK = 0
@@ -1625,3 +1628,120 @@ tuya_siren_set_tone o tone =
   do
     rv <- c_tuya_siren_set_tone o c_tone
     return (fromIntegral rv)
+
+-- ---- The Tuya cloud ----
+
+-- | a client of the Tuya cloud's OpenAPI, a handle into *out
+foreign import ccall "tuya_cloud_new" c_tuya_cloud_new :: CString -> CString -> CString -> (Ptr (Ptr Cloud)) -> IO CInt
+tuya_cloud_new :: String -> String -> String -> IO (Int, (Ptr Cloud))
+tuya_cloud_new region key secret =
+  withStr region $ \c_region ->
+  withStr key $ \c_key ->
+  withStr secret $ \c_secret ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_cloud_new c_region c_key c_secret c_out
+    o_out <- peek c_out
+    return ((fromIntegral rv), o_out)
+
+-- | free the handle
+foreign import ccall "tuya_cloud_free" c_tuya_cloud_free :: (Ptr Cloud) -> IO ()
+tuya_cloud_free :: (Ptr Cloud) -> IO ()
+tuya_cloud_free c =
+  do
+    rv <- c_tuya_cloud_free c
+    return rv
+
+-- | use the HTTPS transport of libseatuya_cloud
+foreign import ccall "tuya_cloud_use_https" c_tuya_cloud_use_https :: (Ptr Cloud) -> IO CInt
+tuya_cloud_use_https :: (Ptr Cloud) -> IO Int
+tuya_cloud_use_https c =
+  do
+    rv <- c_tuya_cloud_use_https c
+    return (fromIntegral rv)
+
+-- | a signed call of the OpenAPI, the result as JSON into *out
+foreign import ccall "tuya_cloud_call" c_tuya_cloud_call :: (Ptr Cloud) -> CString -> CString -> CString -> (Ptr CString) -> IO CInt
+tuya_cloud_call :: (Ptr Cloud) -> String -> String -> String -> IO (Int, String)
+tuya_cloud_call c method path body =
+  withStr method $ \c_method ->
+  withStr path $ \c_path ->
+  withStr body $ \c_body ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_cloud_call c c_method c_path c_body c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | a fact of a device (local_key, name, ...) into *out
+foreign import ccall "tuya_cloud_device_info" c_tuya_cloud_device_info :: (Ptr Cloud) -> CString -> CString -> (Ptr CString) -> IO CInt
+tuya_cloud_device_info :: (Ptr Cloud) -> String -> String -> IO (Int, String)
+tuya_cloud_device_info c device_id key =
+  withStr device_id $ \c_device_id ->
+  withStr key $ \c_key ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_cloud_device_info c c_device_id c_key c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | the devices of the account of a device: how many, or a negative code
+foreign import ccall "tuya_cloud_devices" c_tuya_cloud_devices :: (Ptr Cloud) -> CString -> IO CInt
+tuya_cloud_devices :: (Ptr Cloud) -> String -> IO Int
+tuya_cloud_devices c device_id =
+  withStr device_id $ \c_device_id ->
+  do
+    rv <- c_tuya_cloud_devices c c_device_id
+    return (fromIntegral rv)
+
+-- | a fact of the I-th device listed by tuya_cloud_devices into *out
+foreign import ccall "tuya_cloud_device_at" c_tuya_cloud_device_at :: (Ptr Cloud) -> CInt -> CString -> (Ptr CString) -> IO CInt
+tuya_cloud_device_at :: (Ptr Cloud) -> Int -> String -> IO (Int, String)
+tuya_cloud_device_at c i key =
+  withStr key $ \c_key ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_cloud_device_at c (fromIntegral i) c_key c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | a device's thing model, as JSON text into *out
+foreign import ccall "tuya_cloud_thing_model" c_tuya_cloud_thing_model :: (Ptr Cloud) -> CString -> (Ptr CString) -> IO CInt
+tuya_cloud_thing_model :: (Ptr Cloud) -> String -> IO (Int, String)
+tuya_cloud_thing_model c device_id =
+  withStr device_id $ \c_device_id ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_cloud_thing_model c c_device_id c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | a thing model to the text of a .device file into *out
+foreign import ccall "tuya_thing2dev" c_tuya_thing2dev :: (Ptr Cloud) -> CString -> CString -> CString -> (Ptr CString) -> IO CInt
+tuya_thing2dev :: (Ptr Cloud) -> String -> String -> String -> IO (Int, String)
+tuya_thing2dev c model_json product_id product_name =
+  withStr model_json $ \c_model_json ->
+  withStr product_id $ \c_product_id ->
+  withStr product_name $ \c_product_name ->
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_thing2dev c c_model_json c_product_id c_product_name c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)
+
+-- | why the last call failed: the code, and the words into *out
+foreign import ccall "tuya_cloud_error" c_tuya_cloud_error :: (Ptr Cloud) -> (Ptr CString) -> IO CInt
+tuya_cloud_error :: (Ptr Cloud) -> IO (Int, String)
+tuya_cloud_error c =
+  alloca $ \c_out ->
+  do
+    poke c_out nullPtr
+    rv <- c_tuya_cloud_error c c_out
+    o_out <- peek c_out >>= peekStr
+    return ((fromIntegral rv), o_out)

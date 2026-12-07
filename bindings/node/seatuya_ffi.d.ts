@@ -699,3 +699,35 @@ export function tuya_siren_set_volume(o: Pointer | null, pct: number): number;
 
 /** siren set tone (seatuya_class(3)) */
 export function tuya_siren_set_tone(o: Pointer | null, tone: string | null): number;
+
+// ---- The Tuya cloud ----
+
+/** a client of the Tuya cloud's OpenAPI, a handle into *out */
+export function tuya_cloud_new(region: string | null, key: string | null, secret: string | null): [number, Pointer | null];
+
+/** free the handle */
+export function tuya_cloud_free(c: Pointer | null): void;
+
+/** use the HTTPS transport of libseatuya_cloud */
+export function tuya_cloud_use_https(c: Pointer | null): number;
+
+/** a signed call of the OpenAPI, the result as JSON into *out */
+export function tuya_cloud_call(c: Pointer | null, method: string | null, path: string | null, body: string | null): [number, string | null];
+
+/** a fact of a device (local_key, name, ...) into *out */
+export function tuya_cloud_device_info(c: Pointer | null, device_id: string | null, key: string | null): [number, string | null];
+
+/** the devices of the account of a device: how many, or a negative code */
+export function tuya_cloud_devices(c: Pointer | null, device_id: string | null): number;
+
+/** a fact of the I-th device listed by tuya_cloud_devices into *out */
+export function tuya_cloud_device_at(c: Pointer | null, i: number, key: string | null): [number, string | null];
+
+/** a device's thing model, as JSON text into *out */
+export function tuya_cloud_thing_model(c: Pointer | null, device_id: string | null): [number, string | null];
+
+/** a thing model to the text of a .device file into *out */
+export function tuya_thing2dev(c: Pointer | null, model_json: string | null, product_id: string | null, product_name: string | null): [number, string | null];
+
+/** why the last call failed: the code, and the words into *out */
+export function tuya_cloud_error(c: Pointer | null): [number, string | null];

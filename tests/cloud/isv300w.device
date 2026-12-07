@@ -1,0 +1,64 @@
+# cloud_zztestisv300w01: seatuya-device(5)
+# made by tuya_thing2dev from the Tuya cloud's thing model
+# skipped: recipe_data (dp 108, type raw)
+model cloud_zztestisv300w01 {
+	name ISV-300W
+	origin cloud "zz0000"
+	product zztestisv300w01
+	entity switch {
+		name Switch
+		dp 101 boolean switch
+	}
+	entity sensor {
+		name "Work state"
+		dp 102 string sensor
+	}
+	entity number {
+		name "Temp set"
+		dp 103 integer value {
+			unit C
+			range 0 960
+			map { scale 10 step 5 }
+		}
+	}
+	entity sensor {
+		name "Temp current"
+		dp 104 integer sensor {
+			unit C
+			range -200 1100
+			map { scale 10 }
+		}
+	}
+	entity number {
+		name "Cook time"
+		dp 105 integer value {
+			unit min
+			range 0 5999
+		}
+	}
+	entity sensor {
+		name "Remain time"
+		dp 106 integer sensor {
+			unit min
+			range 0 5999
+		}
+	}
+	entity sensor {
+		name Fault
+		category diagnostic
+		dp 107 bitfield sensor {
+			map { raw 1 value "E1" }
+			map { raw 2 value "E2" }
+			map { raw 4 value "E3" }
+		}
+	}
+	entity binary_sensor {
+		name Fault
+		class problem
+		category diagnostic
+		dp 107 bitfield sensor {
+			map { raw 0 value false }
+			map { value true }
+		}
+	}
+}

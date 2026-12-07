@@ -17,6 +17,17 @@ tuya_climate_set_mode
 tuya_climate_set_preset
 tuya_climate_set_temp
 tuya_climate_set_temp_raw
+tuya_cloud_call
+tuya_cloud_device_at
+tuya_cloud_device_info
+tuya_cloud_devices
+tuya_cloud_error
+tuya_cloud_free
+tuya_cloud_new
+tuya_cloud_reply
+tuya_cloud_set_transport
+tuya_cloud_thing_model
+tuya_cloud_use_https
 tuya_codec_decode
 tuya_codec_encode
 tuya_conf_error
@@ -152,6 +163,7 @@ tuya_switchable_is_on
 tuya_switchable_off
 tuya_switchable_on
 tuya_switchable_toggle
+tuya_thing2dev
 tuya_timeout
 tuya_v_bool
 tuya_v_float

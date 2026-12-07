@@ -115,6 +115,7 @@
 (define _tuya_trace_fn (_fun _pointer _int _pointer _int -> _void))
 (define _tuya_conf_t (_cpointer/null 'tuya_conf_t))
 (define _tuya_obj_t (_cpointer/null 'tuya_obj_t))
+(define _tuya_cloud_t (_cpointer/null 'tuya_cloud_t))
 
 ;; ---- Version ----
 
@@ -749,3 +750,45 @@
 ;; siren set tone (seatuya_class(3))
 (define-seatuya tuya_siren_set_tone
   (_fun (o : _tuya_obj_t) (tone : _string/utf-8) -> (result : _int)))
+
+;; ---- The Tuya cloud ----
+
+;; a client of the Tuya cloud's OpenAPI, a handle into *out
+(define-seatuya tuya_cloud_new
+  (_fun (region : _string/utf-8) (key : _string/utf-8) (secret : _string/utf-8) (out : (_ptr o _tuya_cloud_t)) -> (result : _int) -> (values result out)))
+
+;; free the handle
+(define-seatuya tuya_cloud_free
+  (_fun (c : _tuya_cloud_t) -> (result : _void)))
+
+;; use the HTTPS transport of libseatuya_cloud
+(define-seatuya tuya_cloud_use_https
+  (_fun (c : _tuya_cloud_t) -> (result : _int)))
+
+;; a signed call of the OpenAPI, the result as JSON into *out
+(define-seatuya tuya_cloud_call
+  (_fun (c : _tuya_cloud_t) (method : _string/utf-8) (path : _string/utf-8) (body : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; a fact of a device (local_key, name, ...) into *out
+(define-seatuya tuya_cloud_device_info
+  (_fun (c : _tuya_cloud_t) (device_id : _string/utf-8) (key : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; the devices of the account of a device: how many, or a negative code
+(define-seatuya tuya_cloud_devices
+  (_fun (c : _tuya_cloud_t) (device_id : _string/utf-8) -> (result : _int)))
+
+;; a fact of the I-th device listed by tuya_cloud_devices into *out
+(define-seatuya tuya_cloud_device_at
+  (_fun (c : _tuya_cloud_t) (i : _int) (key : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; a device's thing model, as JSON text into *out
+(define-seatuya tuya_cloud_thing_model
+  (_fun (c : _tuya_cloud_t) (device_id : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; a thing model to the text of a .device file into *out
+(define-seatuya tuya_thing2dev
+  (_fun (c : _tuya_cloud_t) (model_json : _string/utf-8) (product_id : _string/utf-8) (product_name : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
+
+;; why the last call failed: the code, and the words into *out
+(define-seatuya tuya_cloud_error
+  (_fun (c : _tuya_cloud_t) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))

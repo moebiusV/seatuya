@@ -172,6 +172,17 @@ fin_tuya_obj_free(SEXP s)
 	tuya_obj_free(p);
 }
 
+static void
+fin_tuya_cloud_free(SEXP s)
+{
+	void *p = R_ExternalPtrAddr(s);
+	if (!p)
+		return;
+	R_ClearExternalPtr(s);
+	R_SetExternalPtrProtected(s, R_NilValue);
+	tuya_cloud_free(p);
+}
+
 /* told of each frame sent or received: calls the R function;
    an error in it is reported and goes no further */
 static void
@@ -2075,4 +2086,180 @@ SEXP seatuya_ffi_tuya_siren_set_tone(SEXP s_o, SEXP s_tone)
 	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
 	UNPROTECT(1);
 	return v;
+}
+
+/* ---- The Tuya cloud ---- */
+
+/* a client of the Tuya cloud's OpenAPI, a handle into *out */
+SEXP seatuya_ffi_tuya_cloud_new(SEXP s_region, SEXP s_key, SEXP s_secret)
+{
+	const char *c_region = str_of(s_region, "region");
+	const char *c_key = str_of(s_key, "key");
+	const char *c_secret = str_of(s_secret, "secret");
+	tuya_cloud_t *c_out = NULL;
+	int r = tuya_cloud_new(c_region, c_key, c_secret, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, wrap(c_out, "tuya_cloud_t", fin_tuya_cloud_free));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* free the handle */
+SEXP seatuya_ffi_tuya_cloud_free(SEXP s_c)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 1);
+	if (!c_c)
+		return R_NilValue;
+	tuya_cloud_free(c_c);
+	R_ClearExternalPtr(s_c);
+	R_SetExternalPtrProtected(s_c, R_NilValue);
+	SEXP v = PROTECT(R_NilValue);
+	UNPROTECT(1);
+	return v;
+}
+
+/* use the HTTPS transport of libseatuya_cloud */
+SEXP seatuya_ffi_tuya_cloud_use_https(SEXP s_c)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	int r = tuya_cloud_use_https(c_c);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* a signed call of the OpenAPI, the result as JSON into *out */
+SEXP seatuya_ffi_tuya_cloud_call(SEXP s_c, SEXP s_method, SEXP s_path, SEXP s_body)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_method = str_of(s_method, "method");
+	const char *c_path = str_of(s_path, "path");
+	const char *c_body = str_of(s_body, "body");
+	const char *c_out = NULL;
+	int r = tuya_cloud_call(c_c, c_method, c_path, c_body, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* a fact of a device (local_key, name, ...) into *out */
+SEXP seatuya_ffi_tuya_cloud_device_info(SEXP s_c, SEXP s_device_id, SEXP s_key)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_device_id = str_of(s_device_id, "device_id");
+	const char *c_key = str_of(s_key, "key");
+	const char *c_out = NULL;
+	int r = tuya_cloud_device_info(c_c, c_device_id, c_key, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* the devices of the account of a device: how many, or a negative code */
+SEXP seatuya_ffi_tuya_cloud_devices(SEXP s_c, SEXP s_device_id)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_device_id = str_of(s_device_id, "device_id");
+	int r = tuya_cloud_devices(c_c, c_device_id);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
+/* a fact of the I-th device listed by tuya_cloud_devices into *out */
+SEXP seatuya_ffi_tuya_cloud_device_at(SEXP s_c, SEXP s_i, SEXP s_key)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	int c_i = (int)int_of(s_i, "i");
+	const char *c_key = str_of(s_key, "key");
+	const char *c_out = NULL;
+	int r = tuya_cloud_device_at(c_c, c_i, c_key, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* a device's thing model, as JSON text into *out */
+SEXP seatuya_ffi_tuya_cloud_thing_model(SEXP s_c, SEXP s_device_id)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_device_id = str_of(s_device_id, "device_id");
+	const char *c_out = NULL;
+	int r = tuya_cloud_thing_model(c_c, c_device_id, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* a thing model to the text of a .device file into *out */
+SEXP seatuya_ffi_tuya_thing2dev(SEXP s_c, SEXP s_model_json, SEXP s_product_id, SEXP s_product_name)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_model_json = str_of(s_model_json, "model_json");
+	const char *c_product_id = str_of(s_product_id, "product_id");
+	const char *c_product_name = str_of(s_product_name, "product_name");
+	const char *c_out = NULL;
+	int r = tuya_thing2dev(c_c, c_model_json, c_product_id, c_product_name, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
+}
+
+/* why the last call failed: the code, and the words into *out */
+SEXP seatuya_ffi_tuya_cloud_error(SEXP s_c)
+{
+	tuya_cloud_t *c_c = handle_of(s_c, "tuya_cloud_t", 0);
+	const char *c_out = NULL;
+	int r = tuya_cloud_error(c_c, &c_out);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	SEXP l = PROTECT(Rf_allocVector(VECSXP, 2));
+	SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+	SET_VECTOR_ELT(l, 0, v);
+	SET_STRING_ELT(nm, 0, Rf_mkChar("value"));
+	SET_VECTOR_ELT(l, 1, (c_out ? Rf_mkString(c_out) : R_NilValue));
+	SET_STRING_ELT(nm, 1, Rf_mkChar("out"));
+	Rf_setAttrib(l, R_NamesSymbol, nm);
+	UNPROTECT(3);
+	return l;
 }

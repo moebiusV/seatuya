@@ -46,6 +46,8 @@ koffi.opaque('tuya_conf_t');
 
 koffi.opaque('tuya_obj_t');
 
+koffi.opaque('tuya_cloud_t');
+
 // enum tuya_err
 const TUYA_OK = 0;
 const TUYA_ERR_INVAL = -1;
@@ -1508,6 +1510,94 @@ function tuya_siren_set_tone(o, tone) {
   return r;
 }
 
+// ---- The Tuya cloud ----
+
+c.tuya_cloud_new = lib.func('int tuya_cloud_new(const char *, const char *, const char *, _Out_ tuya_cloud_t **)');
+
+/** a client of the Tuya cloud's OpenAPI, a handle into *out */
+function tuya_cloud_new(region, key, secret) {
+  const _out = [null];
+  let r = c.tuya_cloud_new(region, key, secret, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_cloud_free = lib.func('void tuya_cloud_free(tuya_cloud_t *)');
+
+/** free the handle */
+function tuya_cloud_free(c) {
+  c.tuya_cloud_free(c);
+}
+
+c.tuya_cloud_use_https = lib.func('int tuya_cloud_use_https(tuya_cloud_t *)');
+
+/** use the HTTPS transport of libseatuya_cloud */
+function tuya_cloud_use_https(c) {
+  let r = c.tuya_cloud_use_https(c);
+  return r;
+}
+
+c.tuya_cloud_call = lib.func('int tuya_cloud_call(tuya_cloud_t *, const char *, const char *, const char *, _Out_ const char **)');
+
+/** a signed call of the OpenAPI, the result as JSON into *out */
+function tuya_cloud_call(c, method, path, body) {
+  const _out = [null];
+  let r = c.tuya_cloud_call(c, method, path, body, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_cloud_device_info = lib.func('int tuya_cloud_device_info(tuya_cloud_t *, const char *, const char *, _Out_ const char **)');
+
+/** a fact of a device (local_key, name, ...) into *out */
+function tuya_cloud_device_info(c, device_id, key) {
+  const _out = [null];
+  let r = c.tuya_cloud_device_info(c, device_id, key, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_cloud_devices = lib.func('int tuya_cloud_devices(tuya_cloud_t *, const char *)');
+
+/** the devices of the account of a device: how many, or a negative code */
+function tuya_cloud_devices(c, device_id) {
+  let r = c.tuya_cloud_devices(c, device_id);
+  return r;
+}
+
+c.tuya_cloud_device_at = lib.func('int tuya_cloud_device_at(tuya_cloud_t *, int, const char *, _Out_ const char **)');
+
+/** a fact of the I-th device listed by tuya_cloud_devices into *out */
+function tuya_cloud_device_at(c, i, key) {
+  const _out = [null];
+  let r = c.tuya_cloud_device_at(c, i, key, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_cloud_thing_model = lib.func('int tuya_cloud_thing_model(tuya_cloud_t *, const char *, _Out_ const char **)');
+
+/** a device's thing model, as JSON text into *out */
+function tuya_cloud_thing_model(c, device_id) {
+  const _out = [null];
+  let r = c.tuya_cloud_thing_model(c, device_id, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_thing2dev = lib.func('int tuya_thing2dev(tuya_cloud_t *, const char *, const char *, const char *, _Out_ const char **)');
+
+/** a thing model to the text of a .device file into *out */
+function tuya_thing2dev(c, model_json, product_id, product_name) {
+  const _out = [null];
+  let r = c.tuya_thing2dev(c, model_json, product_id, product_name, _out);
+  return [r, _out[0]];
+}
+
+c.tuya_cloud_error = lib.func('int tuya_cloud_error(tuya_cloud_t *, _Out_ const char **)');
+
+/** why the last call failed: the code, and the words into *out */
+function tuya_cloud_error(c) {
+  const _out = [null];
+  let r = c.tuya_cloud_error(c, _out);
+  return [r, _out[0]];
+}
+
 module.exports = {
   koffi,
   lib,
@@ -1754,4 +1844,14 @@ module.exports = {
   tuya_siren_off,
   tuya_siren_set_volume,
   tuya_siren_set_tone,
+  tuya_cloud_new,
+  tuya_cloud_free,
+  tuya_cloud_use_https,
+  tuya_cloud_call,
+  tuya_cloud_device_info,
+  tuya_cloud_devices,
+  tuya_cloud_device_at,
+  tuya_cloud_thing_model,
+  tuya_thing2dev,
+  tuya_cloud_error,
 };

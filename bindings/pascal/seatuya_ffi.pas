@@ -125,6 +125,11 @@ type
   Ptuya_obj_t = ^tuya_obj_t;
   PPtuya_obj_t = ^Ptuya_obj_t;
 
+  { an opaque handle }
+  tuya_cloud_t = record end;
+  Ptuya_cloud_t = ^tuya_cloud_t;
+  PPtuya_cloud_t = ^Ptuya_cloud_t;
+
 { ---- Version ---- }
 
 { the library's version, "0.2.0" }
@@ -610,6 +615,38 @@ function tuya_siren_set_volume(o: Ptuya_obj_t; pct: cint): cint; cdecl; external
 
 { siren set tone (seatuya_class(3)) }
 function tuya_siren_set_tone(o: Ptuya_obj_t; tone: PChar): cint; cdecl; external name 'tuya_siren_set_tone';
+
+{ ---- The Tuya cloud ---- }
+
+{ a client of the Tuya cloud's OpenAPI, a handle into *out }
+function tuya_cloud_new(region: PChar; key: PChar; secret: PChar; out_: PPtuya_cloud_t): cint; cdecl; external name 'tuya_cloud_new';
+
+{ free the handle }
+procedure tuya_cloud_free(c: Ptuya_cloud_t); cdecl; external name 'tuya_cloud_free';
+
+{ use the HTTPS transport of libseatuya_cloud }
+function tuya_cloud_use_https(c: Ptuya_cloud_t): cint; cdecl; external name 'tuya_cloud_use_https';
+
+{ a signed call of the OpenAPI, the result as JSON into *out }
+function tuya_cloud_call(c: Ptuya_cloud_t; method: PChar; path: PChar; body: PChar; out_: PPChar): cint; cdecl; external name 'tuya_cloud_call';
+
+{ a fact of a device (local_key, name, ...) into *out }
+function tuya_cloud_device_info(c: Ptuya_cloud_t; device_id: PChar; key: PChar; out_: PPChar): cint; cdecl; external name 'tuya_cloud_device_info';
+
+{ the devices of the account of a device: how many, or a negative code }
+function tuya_cloud_devices(c: Ptuya_cloud_t; device_id: PChar): cint; cdecl; external name 'tuya_cloud_devices';
+
+{ a fact of the I-th device listed by tuya_cloud_devices into *out }
+function tuya_cloud_device_at(c: Ptuya_cloud_t; i: cint; key: PChar; out_: PPChar): cint; cdecl; external name 'tuya_cloud_device_at';
+
+{ a device's thing model, as JSON text into *out }
+function tuya_cloud_thing_model(c: Ptuya_cloud_t; device_id: PChar; out_: PPChar): cint; cdecl; external name 'tuya_cloud_thing_model';
+
+{ a thing model to the text of a .device file into *out }
+function tuya_thing2dev(c: Ptuya_cloud_t; model_json: PChar; product_id: PChar; product_name: PChar; out_: PPChar): cint; cdecl; external name 'tuya_thing2dev';
+
+{ why the last call failed: the code, and the words into *out }
+function tuya_cloud_error(c: Ptuya_cloud_t; out_: PPChar): cint; cdecl; external name 'tuya_cloud_error';
 
 implementation
 

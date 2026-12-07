@@ -283,6 +283,16 @@ module seatuya_ffi
   public :: tuya_siren_off
   public :: tuya_siren_set_volume
   public :: tuya_siren_set_tone
+  public :: tuya_cloud_new
+  public :: tuya_cloud_free
+  public :: tuya_cloud_use_https
+  public :: tuya_cloud_call
+  public :: tuya_cloud_device_info
+  public :: tuya_cloud_devices
+  public :: tuya_cloud_device_at
+  public :: tuya_cloud_thing_model
+  public :: tuya_thing2dev
+  public :: tuya_cloud_error
 
   interface
     function c_strlen(s) bind(C, name="strlen") result(r)
@@ -1312,6 +1322,86 @@ module seatuya_ffi
       type(c_ptr), value :: tone
       integer(c_int) :: r
     end function c_tuya_siren_set_tone
+    function c_tuya_cloud_new(region, key, secret, out) &
+        bind(C, name="tuya_cloud_new") result(r)
+      import
+      type(c_ptr), value :: region
+      type(c_ptr), value :: key
+      type(c_ptr), value :: secret
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_cloud_new
+    subroutine c_tuya_cloud_free(c) &
+        bind(C, name="tuya_cloud_free")
+      import
+      type(c_ptr), value :: c
+    end subroutine c_tuya_cloud_free
+    function c_tuya_cloud_use_https(c) &
+        bind(C, name="tuya_cloud_use_https") result(r)
+      import
+      type(c_ptr), value :: c
+      integer(c_int) :: r
+    end function c_tuya_cloud_use_https
+    function c_tuya_cloud_call(c, method, path, body, out) &
+        bind(C, name="tuya_cloud_call") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: method
+      type(c_ptr), value :: path
+      type(c_ptr), value :: body
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_cloud_call
+    function c_tuya_cloud_device_info(c, device_id, key, out) &
+        bind(C, name="tuya_cloud_device_info") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: device_id
+      type(c_ptr), value :: key
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_cloud_device_info
+    function c_tuya_cloud_devices(c, device_id) &
+        bind(C, name="tuya_cloud_devices") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: device_id
+      integer(c_int) :: r
+    end function c_tuya_cloud_devices
+    function c_tuya_cloud_device_at(c, i, key, out) &
+        bind(C, name="tuya_cloud_device_at") result(r)
+      import
+      type(c_ptr), value :: c
+      integer(c_int), value :: i
+      type(c_ptr), value :: key
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_cloud_device_at
+    function c_tuya_cloud_thing_model(c, device_id, out) &
+        bind(C, name="tuya_cloud_thing_model") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: device_id
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_cloud_thing_model
+    function c_tuya_thing2dev(c, model_json, product_id, product_name, out) &
+        bind(C, name="tuya_thing2dev") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), value :: model_json
+      type(c_ptr), value :: product_id
+      type(c_ptr), value :: product_name
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_thing2dev
+    function c_tuya_cloud_error(c, out) &
+        bind(C, name="tuya_cloud_error") result(r)
+      import
+      type(c_ptr), value :: c
+      type(c_ptr), intent(out) :: out
+      integer(c_int) :: r
+    end function c_tuya_cloud_error
   end interface
 
 contains
@@ -2774,5 +2864,141 @@ contains
     call to_c(tone, s_tone)
     res = int(c_tuya_siren_set_tone(o, cptr(tone, s_tone)))
   end function tuya_siren_set_tone
+
+  ! ---- The Tuya cloud ----
+
+  !> a client of the Tuya cloud's OpenAPI, a handle into *out
+  function tuya_cloud_new(region, key, secret, out) result(res)
+    character(len=*), intent(in) :: region
+    character(len=*), intent(in) :: key
+    character(len=*), intent(in) :: secret
+    type(c_ptr), intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_region(:)
+    character(kind=c_char), allocatable, target :: s_key(:)
+    character(kind=c_char), allocatable, target :: s_secret(:)
+    call to_c(region, s_region)
+    call to_c(key, s_key)
+    call to_c(secret, s_secret)
+    res = int(c_tuya_cloud_new(cptr(region, s_region), cptr(key, s_key), &
+          cptr(secret, s_secret), out))
+  end function tuya_cloud_new
+
+  !> free the handle
+  subroutine tuya_cloud_free(c)
+    type(c_ptr), intent(in) :: c
+    call c_tuya_cloud_free(c)
+  end subroutine tuya_cloud_free
+
+  !> use the HTTPS transport of libseatuya_cloud
+  function tuya_cloud_use_https(c) result(res)
+    type(c_ptr), intent(in) :: c
+    integer :: res
+    res = int(c_tuya_cloud_use_https(c))
+  end function tuya_cloud_use_https
+
+  !> a signed call of the OpenAPI, the result as JSON into *out
+  function tuya_cloud_call(c, method, path, body, out) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: method
+    character(len=*), intent(in) :: path
+    character(len=*), intent(in) :: body
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_method(:)
+    character(kind=c_char), allocatable, target :: s_path(:)
+    character(kind=c_char), allocatable, target :: s_body(:)
+    type(c_ptr) :: o_out
+    call to_c(method, s_method)
+    call to_c(path, s_path)
+    call to_c(body, s_body)
+    res = int(c_tuya_cloud_call(c, cptr(method, s_method), cptr(path, s_path), &
+          cptr(body, s_body), o_out))
+    out = fstr(o_out)
+  end function tuya_cloud_call
+
+  !> a fact of a device (local_key, name, ...) into *out
+  function tuya_cloud_device_info(c, device_id, key, out) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: device_id
+    character(len=*), intent(in) :: key
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_device_id(:)
+    character(kind=c_char), allocatable, target :: s_key(:)
+    type(c_ptr) :: o_out
+    call to_c(device_id, s_device_id)
+    call to_c(key, s_key)
+    res = int(c_tuya_cloud_device_info(c, cptr(device_id, s_device_id), cptr(key, s_key), &
+          o_out))
+    out = fstr(o_out)
+  end function tuya_cloud_device_info
+
+  !> the devices of the account of a device: how many, or a negative code
+  function tuya_cloud_devices(c, device_id) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: device_id
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_device_id(:)
+    call to_c(device_id, s_device_id)
+    res = int(c_tuya_cloud_devices(c, cptr(device_id, s_device_id)))
+  end function tuya_cloud_devices
+
+  !> a fact of the I-th device listed by tuya_cloud_devices into *out
+  function tuya_cloud_device_at(c, i, key, out) result(res)
+    type(c_ptr), intent(in) :: c
+    integer, intent(in) :: i
+    character(len=*), intent(in) :: key
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_key(:)
+    type(c_ptr) :: o_out
+    call to_c(key, s_key)
+    res = int(c_tuya_cloud_device_at(c, int(i, c_int), cptr(key, s_key), o_out))
+    out = fstr(o_out)
+  end function tuya_cloud_device_at
+
+  !> a device's thing model, as JSON text into *out
+  function tuya_cloud_thing_model(c, device_id, out) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: device_id
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_device_id(:)
+    type(c_ptr) :: o_out
+    call to_c(device_id, s_device_id)
+    res = int(c_tuya_cloud_thing_model(c, cptr(device_id, s_device_id), o_out))
+    out = fstr(o_out)
+  end function tuya_cloud_thing_model
+
+  !> a thing model to the text of a .device file into *out
+  function tuya_thing2dev(c, model_json, product_id, product_name, out) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=*), intent(in) :: model_json
+    character(len=*), intent(in) :: product_id
+    character(len=*), intent(in) :: product_name
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_model_json(:)
+    character(kind=c_char), allocatable, target :: s_product_id(:)
+    character(kind=c_char), allocatable, target :: s_product_name(:)
+    type(c_ptr) :: o_out
+    call to_c(model_json, s_model_json)
+    call to_c(product_id, s_product_id)
+    call to_c(product_name, s_product_name)
+    res = int(c_tuya_thing2dev(c, cptr(model_json, s_model_json), &
+          cptr(product_id, s_product_id), cptr(product_name, s_product_name), o_out))
+    out = fstr(o_out)
+  end function tuya_thing2dev
+
+  !> why the last call failed: the code, and the words into *out
+  function tuya_cloud_error(c, out) result(res)
+    type(c_ptr), intent(in) :: c
+    character(len=:), allocatable, intent(out) :: out
+    integer :: res
+    type(c_ptr) :: o_out
+    res = int(c_tuya_cloud_error(c, o_out))
+    out = fstr(o_out)
+  end function tuya_cloud_error
 
 end module seatuya_ffi

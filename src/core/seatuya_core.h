@@ -266,51 +266,7 @@ void tuya_conf_free(tuya_conf_t *conf);
 /*  The Tuya cloud                                                    */
 /* ------------------------------------------------------------------ */
 
-/*
- * A client of the Tuya cloud's OpenAPI (an IoT platform project's access
- * id and secret, as tinytuya.json holds them): signed calls, the token
- * and its renewal, a device's facts, the account's devices, a device's
- * thing model; and tuya_thing2dev(), a thing model to the text of a
- * .device file (seatuya-device(5)), which tuya_model_load() reads.
- * tuya_cloud(3) says it all.
- *
- * The library makes the requests and reads the replies; the bytes go
- * through a transport: tuya_cloud_use_https() sets the one in
- * libseatuya_cloud (TLS by libtls or OpenSSL); a C program may give its
- * own with tuya_cloud_set_transport().  A transport
- * sends REQUEST (LEN bytes, a whole HTTP/1.1 request) to HOST, port 443,
- * over TLS, hands every byte of the response to tuya_cloud_reply(), and
- * returns TUYA_OK or a TUYA_ERR_*.
- *
- * REGION is a data centre ("us", "us-e", "eu", "eu-w", "cn", "in", "sg")
- * or a host name; KEY and SECRET may be NULL for a handle that only runs
- * tuya_thing2dev().  The strings returned belong to the handle and last
- * until its next call that returns a string; NULL is a failure, and
- * tuya_cloud_error() says why (NULL when the last call succeeded).
- * tuya_cloud_device_info(c, id, "local_key") is a device's local key:
- * a secret.
- */
-typedef struct tuya_cloud tuya_cloud_t;
-
-typedef int (*tuya_cloud_send_t)(void *arg, tuya_cloud_t *c, const char *host,
-    const char *request, int len);
-
-int tuya_cloud_new(tuya_cloud_t **out, const char *region, const char *key,
-    const char *secret);
-void tuya_cloud_free(tuya_cloud_t *c);
-void tuya_cloud_set_transport(tuya_cloud_t *c, tuya_cloud_send_t send, void *arg);
-int tuya_cloud_reply(tuya_cloud_t *c, const char *bytes, int len);
-
-const char *tuya_cloud_call(tuya_cloud_t *c, const char *method, const char *path,
-    const char *body);
-const char *tuya_cloud_device_info(tuya_cloud_t *c, const char *device_id,
-    const char *key);
-int tuya_cloud_devices(tuya_cloud_t *c, const char *device_id);
-const char *tuya_cloud_device_at(tuya_cloud_t *c, int i, const char *key);
-const char *tuya_cloud_thing_model(tuya_cloud_t *c, const char *device_id);
-const char *tuya_thing2dev(tuya_cloud_t *c, const char *model_json,
-    const char *product, const char *product_name);
-const char *tuya_cloud_error(tuya_cloud_t *c);
+/* the Tuya cloud client is in seatuya.h (api/seatuya.api) and seatuya_cloud.h */
 
 /*
  * Reports of models seatuya does not know (tuya_report(3)).  A report is

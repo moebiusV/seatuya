@@ -80,3 +80,4 @@ node_modules/
 /tests/test_model
 /tests/test_models_api
 /tests/test_overlay
+/tests/test_cloud

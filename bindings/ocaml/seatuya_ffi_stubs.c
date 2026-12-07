@@ -187,6 +187,33 @@ wrap_tuya_obj_t(tuya_obj_t *p)
 	return v;
 }
 
+/* a tuya_cloud_t: freed by the GC unless tuya_cloud_free has freed it */
+static void
+fin_tuya_cloud_t(value v)
+{
+	struct box *b = Data_custom_val(v);
+	if (b->p)
+		tuya_cloud_free(b->p);
+	b->p = NULL;
+	drop(b);
+}
+
+static struct custom_operations ops_tuya_cloud_t = {
+	"seatuya.tuya_cloud_t", fin_tuya_cloud_t, custom_compare_default,
+	custom_hash_default, custom_serialize_default, custom_deserialize_default,
+	custom_compare_ext_default, custom_fixed_length_default,
+};
+
+static value
+wrap_tuya_cloud_t(tuya_cloud_t *p)
+{
+	value v = caml_alloc_custom(&ops_tuya_cloud_t, sizeof(struct box), 0, 1);
+	struct box *b = Data_custom_val(v);
+	b->p = p;
+	b->root = NULL;
+	return v;
+}
+
 /* told of each frame sent or received: calls the OCaml function;
    an exception it raises goes no further */
 static void
@@ -2438,5 +2465,207 @@ seatuya_ffi_tuya_siren_set_tone(value v_o, value v_tone)
 	if (c_tone)
 		caml_stat_free(c_tone);
 	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* ---- The Tuya cloud ---- */
+
+/* a client of the Tuya cloud's OpenAPI, a handle into *out */
+CAMLprim value
+seatuya_ffi_tuya_cloud_new(value v_region, value v_key, value v_secret)
+{
+	CAMLparam3(v_region, v_key, v_secret);
+	CAMLlocal3(res, ov, sv);
+	char *c_region = str_dup(v_region);
+	char *c_key = str_dup(v_key);
+	char *c_secret = str_dup(v_secret);
+	tuya_cloud_t *c_out = NULL;
+	int rv = tuya_cloud_new(c_region, c_key, c_secret, &c_out);
+	if (c_region)
+		caml_stat_free(c_region);
+	if (c_key)
+		caml_stat_free(c_key);
+	if (c_secret)
+		caml_stat_free(c_secret);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = wrap_tuya_cloud_t(c_out);
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* free the handle */
+CAMLprim value
+seatuya_ffi_tuya_cloud_free(value v_c)
+{
+	CAMLparam1(v_c);
+	CAMLlocal3(res, ov, sv);
+	struct box *b_c = Data_custom_val(v_c);
+	if (!b_c->p)
+		CAMLreturn(Val_unit);
+	tuya_cloud_free(b_c->p);
+	b_c->p = NULL;
+	drop(b_c);
+	CAMLreturn(Val_unit);
+}
+
+/* use the HTTPS transport of libseatuya_cloud */
+CAMLprim value
+seatuya_ffi_tuya_cloud_use_https(value v_c)
+{
+	CAMLparam1(v_c);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	int rv = tuya_cloud_use_https(c_c);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* a signed call of the OpenAPI, the result as JSON into *out */
+CAMLprim value
+seatuya_ffi_tuya_cloud_call(value v_c, value v_method, value v_path, value v_body)
+{
+	CAMLparam4(v_c, v_method, v_path, v_body);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_method = str_dup(v_method);
+	char *c_path = str_dup(v_path);
+	char *c_body = str_dup(v_body);
+	const char *c_out = NULL;
+	int rv = tuya_cloud_call(c_c, c_method, c_path, c_body, &c_out);
+	if (c_method)
+		caml_stat_free(c_method);
+	if (c_path)
+		caml_stat_free(c_path);
+	if (c_body)
+		caml_stat_free(c_body);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* a fact of a device (local_key, name, ...) into *out */
+CAMLprim value
+seatuya_ffi_tuya_cloud_device_info(value v_c, value v_device_id, value v_key)
+{
+	CAMLparam3(v_c, v_device_id, v_key);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_device_id = str_dup(v_device_id);
+	char *c_key = str_dup(v_key);
+	const char *c_out = NULL;
+	int rv = tuya_cloud_device_info(c_c, c_device_id, c_key, &c_out);
+	if (c_device_id)
+		caml_stat_free(c_device_id);
+	if (c_key)
+		caml_stat_free(c_key);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* the devices of the account of a device: how many, or a negative code */
+CAMLprim value
+seatuya_ffi_tuya_cloud_devices(value v_c, value v_device_id)
+{
+	CAMLparam2(v_c, v_device_id);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_device_id = str_dup(v_device_id);
+	int rv = tuya_cloud_devices(c_c, c_device_id);
+	if (c_device_id)
+		caml_stat_free(c_device_id);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
+/* a fact of the I-th device listed by tuya_cloud_devices into *out */
+CAMLprim value
+seatuya_ffi_tuya_cloud_device_at(value v_c, value v_i, value v_key)
+{
+	CAMLparam3(v_c, v_i, v_key);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	int c_i = (int)Long_val(v_i);
+	char *c_key = str_dup(v_key);
+	const char *c_out = NULL;
+	int rv = tuya_cloud_device_at(c_c, c_i, c_key, &c_out);
+	if (c_key)
+		caml_stat_free(c_key);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* a device's thing model, as JSON text into *out */
+CAMLprim value
+seatuya_ffi_tuya_cloud_thing_model(value v_c, value v_device_id)
+{
+	CAMLparam2(v_c, v_device_id);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_device_id = str_dup(v_device_id);
+	const char *c_out = NULL;
+	int rv = tuya_cloud_thing_model(c_c, c_device_id, &c_out);
+	if (c_device_id)
+		caml_stat_free(c_device_id);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* a thing model to the text of a .device file into *out */
+CAMLprim value
+seatuya_ffi_tuya_thing2dev(value v_c, value v_model_json, value v_product_id, value v_product_name)
+{
+	CAMLparam4(v_c, v_model_json, v_product_id, v_product_name);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	char *c_model_json = str_dup(v_model_json);
+	char *c_product_id = str_dup(v_product_id);
+	char *c_product_name = str_dup(v_product_name);
+	const char *c_out = NULL;
+	int rv = tuya_thing2dev(c_c, c_model_json, c_product_id, c_product_name, &c_out);
+	if (c_model_json)
+		caml_stat_free(c_model_json);
+	if (c_product_id)
+		caml_stat_free(c_product_id);
+	if (c_product_name)
+		caml_stat_free(c_product_name);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
+	CAMLreturn(res);
+}
+
+/* why the last call failed: the code, and the words into *out */
+CAMLprim value
+seatuya_ffi_tuya_cloud_error(value v_c)
+{
+	CAMLparam1(v_c);
+	CAMLlocal3(res, ov, sv);
+	tuya_cloud_t *c_c = ptr_of(v_c, "tuya_cloud_t");
+	const char *c_out = NULL;
+	int rv = tuya_cloud_error(c_c, &c_out);
+	res = caml_alloc_tuple(2);
+	sv = Val_long((long)rv);
+	Store_field(res, 0, sv);
+	ov = caml_copy_string(c_out ? c_out : "");
+	Store_field(res, 1, ov);
 	CAMLreturn(res);
 }

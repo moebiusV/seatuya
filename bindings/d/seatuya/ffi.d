@@ -614,3 +614,38 @@ int tuya_siren_set_volume(tuya_obj_t* o, int pct);
 
 /// siren set tone (seatuya_class(3))
 int tuya_siren_set_tone(tuya_obj_t* o, const(char)* tone);
+
+// ---- The Tuya cloud ----
+
+/// an opaque handle
+struct tuya_cloud_t;
+
+/// a client of the Tuya cloud's OpenAPI, a handle into *out
+int tuya_cloud_new(const(char)* region, const(char)* key, const(char)* secret, tuya_cloud_t** out_);
+
+/// free the handle
+void tuya_cloud_free(tuya_cloud_t* c);
+
+/// use the HTTPS transport of libseatuya_cloud
+int tuya_cloud_use_https(tuya_cloud_t* c);
+
+/// a signed call of the OpenAPI, the result as JSON into *out
+int tuya_cloud_call(tuya_cloud_t* c, const(char)* method, const(char)* path, const(char)* body_, const(char)** out_);
+
+/// a fact of a device (local_key, name, ...) into *out
+int tuya_cloud_device_info(tuya_cloud_t* c, const(char)* device_id, const(char)* key, const(char)** out_);
+
+/// the devices of the account of a device: how many, or a negative code
+int tuya_cloud_devices(tuya_cloud_t* c, const(char)* device_id);
+
+/// a fact of the I-th device listed by tuya_cloud_devices into *out
+int tuya_cloud_device_at(tuya_cloud_t* c, int i, const(char)* key, const(char)** out_);
+
+/// a device's thing model, as JSON text into *out
+int tuya_cloud_thing_model(tuya_cloud_t* c, const(char)* device_id, const(char)** out_);
+
+/// a thing model to the text of a .device file into *out
+int tuya_thing2dev(tuya_cloud_t* c, const(char)* model_json, const(char)* product_id, const(char)* product_name, const(char)** out_);
+
+/// why the last call failed: the code, and the words into *out
+int tuya_cloud_error(tuya_cloud_t* c, const(char)** out_);

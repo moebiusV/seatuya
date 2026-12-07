@@ -837,6 +837,47 @@ int tuya_siren_set_volume(tuya_obj_t *o, int pct);
 int tuya_siren_set_tone(tuya_obj_t *o, const char *tone);
 
 
+/* ------------------------------------------------------------------ */
+/*  The Tuya cloud                                                    */
+/* ------------------------------------------------------------------ */
+typedef struct tuya_cloud tuya_cloud_t;
+
+/*
+ * A client of the Tuya cloud's OpenAPI (an IoT platform project's access id
+ * and secret, as tinytuya.json holds them): signed calls, the token and its
+ * renewal, a device's facts, the account's devices, a device's thing model;
+ * and tuya_thing2dev, a thing model to the text of a .device file
+ * (seatuya-device(5)), which tuya_model_load reads.  tuya_cloud(3) says it
+ * all.  The library makes the requests and reads the replies; the bytes go
+ * through a transport.  tuya_cloud_use_https sets the one in libseatuya_cloud
+ * (TLS by libtls or OpenSSL); a C program may give its own
+ * (seatuya_cloud.h).  REGION is a data centre ("us", "us-e", "eu", "eu-w",
+ * "cn", "in", "sg") or a host name; KEY and SECRET may be NULL for a handle
+ * that only runs tuya_thing2dev.  A string comes out through *out, always set
+ * (to "" on a failure), and belongs to the handle until its next call that
+ * gives a string; the code says why, and tuya_cloud_error gives the words.
+ * tuya_cloud_device_info(c, id, "local_key") is a device's local key: a
+ * secret.
+ */
+int tuya_cloud_new(const char *region, const char *key, const char *secret,
+                   tuya_cloud_t **out);
+void tuya_cloud_free(tuya_cloud_t *c);
+int tuya_cloud_use_https(tuya_cloud_t *c);
+int tuya_cloud_call(tuya_cloud_t *c, const char *method, const char *path,
+                    const char *body, const char **out);
+int tuya_cloud_device_info(tuya_cloud_t *c, const char *device_id,
+                           const char *key, const char **out);
+int tuya_cloud_devices(tuya_cloud_t *c, const char *device_id);
+int tuya_cloud_device_at(tuya_cloud_t *c, int i, const char *key,
+                         const char **out);
+int tuya_cloud_thing_model(tuya_cloud_t *c, const char *device_id,
+                           const char **out);
+int tuya_thing2dev(tuya_cloud_t *c, const char *model_json,
+                   const char *product_id, const char *product_name,
+                   const char **out);
+int tuya_cloud_error(tuya_cloud_t *c, const char **out);
+
+
 #ifdef __cplusplus
 }
 #endif

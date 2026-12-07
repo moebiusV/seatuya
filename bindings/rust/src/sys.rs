@@ -393,6 +393,12 @@ pub struct tuya_obj_t {
     _private: [u8; 0],
 }
 
+/// struct tuya_cloud, opaque
+#[repr(C)]
+pub struct tuya_cloud_t {
+    _private: [u8; 0],
+}
+
 #[link(name = "seatuya")]
 extern "C" {
 
@@ -881,4 +887,36 @@ extern "C" {
 
     /// siren set tone (seatuya_class(3))
     pub fn tuya_siren_set_tone(o: *mut tuya_obj_t, tone: *const c_char) -> c_int;
+
+    // ---- The Tuya cloud ----
+
+    /// a client of the Tuya cloud's OpenAPI, a handle into *out
+    pub fn tuya_cloud_new(region: *const c_char, key: *const c_char, secret: *const c_char, out: *mut *mut tuya_cloud_t) -> c_int;
+
+    /// free the handle
+    pub fn tuya_cloud_free(c: *mut tuya_cloud_t);
+
+    /// use the HTTPS transport of libseatuya_cloud
+    pub fn tuya_cloud_use_https(c: *mut tuya_cloud_t) -> c_int;
+
+    /// a signed call of the OpenAPI, the result as JSON into *out
+    pub fn tuya_cloud_call(c: *mut tuya_cloud_t, method: *const c_char, path: *const c_char, body: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// a fact of a device (local_key, name, ...) into *out
+    pub fn tuya_cloud_device_info(c: *mut tuya_cloud_t, device_id: *const c_char, key: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// the devices of the account of a device: how many, or a negative code
+    pub fn tuya_cloud_devices(c: *mut tuya_cloud_t, device_id: *const c_char) -> c_int;
+
+    /// a fact of the I-th device listed by tuya_cloud_devices into *out
+    pub fn tuya_cloud_device_at(c: *mut tuya_cloud_t, i: c_int, key: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// a device's thing model, as JSON text into *out
+    pub fn tuya_cloud_thing_model(c: *mut tuya_cloud_t, device_id: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// a thing model to the text of a .device file into *out
+    pub fn tuya_thing2dev(c: *mut tuya_cloud_t, model_json: *const c_char, product_id: *const c_char, product_name: *const c_char, out: *mut *const c_char) -> c_int;
+
+    /// why the last call failed: the code, and the words into *out
+    pub fn tuya_cloud_error(c: *mut tuya_cloud_t, out: *mut *const c_char) -> c_int;
 }

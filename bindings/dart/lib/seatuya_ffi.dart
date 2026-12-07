@@ -312,6 +312,9 @@ final class TuyaConf extends Opaque {}
 /// tuya_obj_t, a handle
 final class TuyaObj extends Opaque {}
 
+/// tuya_cloud_t, a handle
+final class TuyaCloud extends Opaque {}
+
 // ---- Version ----
 
 final Pointer<Uint8> Function() c_tuya_version = seatuyaLib.lookupFunction<Pointer<Uint8> Function(), Pointer<Uint8> Function()>('tuya_version');
@@ -1947,5 +1950,152 @@ int tuya_siren_set_tone(Pointer<TuyaObj> o, String? tone) {
     return r;
   } finally {
     _free(_tone);
+  }
+}
+
+// ---- The Tuya cloud ----
+
+final int Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<TuyaCloud>>) c_tuya_cloud_new = seatuyaLib.lookupFunction<Int32 Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<TuyaCloud>>), int Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<TuyaCloud>>)>('tuya_cloud_new');
+
+/// a client of the Tuya cloud's OpenAPI, a handle into *out
+(int value, Pointer<TuyaCloud> out) tuya_cloud_new(String? region, String? key, String? secret) {
+  final _region = _cstr(region);
+  final _key = _cstr(key);
+  final _secret = _cstr(secret);
+  final _out = _alloc<Pointer<TuyaCloud>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_cloud_new(_region, _key, _secret, _out);
+    return (r, _out.value);
+  } finally {
+    _free(_region);
+    _free(_key);
+    _free(_secret);
+    _free(_out);
+  }
+}
+
+final void Function(Pointer<TuyaCloud>) c_tuya_cloud_free = seatuyaLib.lookupFunction<Void Function(Pointer<TuyaCloud>), void Function(Pointer<TuyaCloud>)>('tuya_cloud_free');
+
+/// free the handle
+void tuya_cloud_free(Pointer<TuyaCloud> c) {
+  c_tuya_cloud_free(c);
+}
+
+final int Function(Pointer<TuyaCloud>) c_tuya_cloud_use_https = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>), int Function(Pointer<TuyaCloud>)>('tuya_cloud_use_https');
+
+/// use the HTTPS transport of libseatuya_cloud
+int tuya_cloud_use_https(Pointer<TuyaCloud> c) {
+  final r = c_tuya_cloud_use_https(c);
+  return r;
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_cloud_call = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_cloud_call');
+
+/// a signed call of the OpenAPI, the result as JSON into *out
+(int value, String? out) tuya_cloud_call(Pointer<TuyaCloud> c, String? method, String? path, String? body) {
+  final _method = _cstr(method);
+  final _path = _cstr(path);
+  final _body = _cstr(body);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_cloud_call(c, _method, _path, _body, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_method);
+    _free(_path);
+    _free(_body);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_cloud_device_info = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_cloud_device_info');
+
+/// a fact of a device (local_key, name, ...) into *out
+(int value, String? out) tuya_cloud_device_info(Pointer<TuyaCloud> c, String? device_id, String? key) {
+  final _device_id = _cstr(device_id);
+  final _key = _cstr(key);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_cloud_device_info(c, _device_id, _key, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_device_id);
+    _free(_key);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>) c_tuya_cloud_devices = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>)>('tuya_cloud_devices');
+
+/// the devices of the account of a device: how many, or a negative code
+int tuya_cloud_devices(Pointer<TuyaCloud> c, String? device_id) {
+  final _device_id = _cstr(device_id);
+  try {
+    final r = c_tuya_cloud_devices(c, _device_id);
+    return r;
+  } finally {
+    _free(_device_id);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, int, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_cloud_device_at = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Int32, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, int, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_cloud_device_at');
+
+/// a fact of the I-th device listed by tuya_cloud_devices into *out
+(int value, String? out) tuya_cloud_device_at(Pointer<TuyaCloud> c, int i, String? key) {
+  final _key = _cstr(key);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_cloud_device_at(c, i, _key, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_key);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_cloud_thing_model = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_cloud_thing_model');
+
+/// a device's thing model, as JSON text into *out
+(int value, String? out) tuya_cloud_thing_model(Pointer<TuyaCloud> c, String? device_id) {
+  final _device_id = _cstr(device_id);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_cloud_thing_model(c, _device_id, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_device_id);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>) c_tuya_thing2dev = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Pointer<Uint8>>)>('tuya_thing2dev');
+
+/// a thing model to the text of a .device file into *out
+(int value, String? out) tuya_thing2dev(Pointer<TuyaCloud> c, String? model_json, String? product_id, String? product_name) {
+  final _model_json = _cstr(model_json);
+  final _product_id = _cstr(product_id);
+  final _product_name = _cstr(product_name);
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_thing2dev(c, _model_json, _product_id, _product_name, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_model_json);
+    _free(_product_id);
+    _free(_product_name);
+    _free(_out);
+  }
+}
+
+final int Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>) c_tuya_cloud_error = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>), int Function(Pointer<TuyaCloud>, Pointer<Pointer<Uint8>>)>('tuya_cloud_error');
+
+/// why the last call failed: the code, and the words into *out
+(int value, String? out) tuya_cloud_error(Pointer<TuyaCloud> c) {
+  final _out = _alloc<Pointer<Uint8>>(sizeOf<Pointer<Void>>());
+  try {
+    final r = c_tuya_cloud_error(c, _out);
+    return (r, _str(_out.value));
+  } finally {
+    _free(_out);
   }
 }

@@ -1672,4 +1672,103 @@ sub tuya_siren_set_tone {
     return ($r);
 }
 
+# ---- The Tuya cloud ----
+
+$ffi->attach([tuya_cloud_new => 'c_tuya_cloud_new'] => ['string', 'string', 'string', 'opaque*'] => 'sint32');
+
+# a client of the Tuya cloud's OpenAPI, a handle into *out
+sub tuya_cloud_new {
+    my ($region, $key, $secret) = @_;
+    my $_out;
+    my $r = c_tuya_cloud_new($region, $key, $secret, \$_out);
+    return ($r, $_out);
+}
+
+$ffi->attach([tuya_cloud_free => 'c_tuya_cloud_free'] => ['opaque'] => 'void');
+
+# free the handle
+sub tuya_cloud_free {
+    my ($c) = @_;
+    c_tuya_cloud_free($c);
+    return;
+}
+
+$ffi->attach([tuya_cloud_use_https => 'c_tuya_cloud_use_https'] => ['opaque'] => 'sint32');
+
+# use the HTTPS transport of libseatuya_cloud
+sub tuya_cloud_use_https {
+    my ($c) = @_;
+    my $r = c_tuya_cloud_use_https($c);
+    return ($r);
+}
+
+$ffi->attach([tuya_cloud_call => 'c_tuya_cloud_call'] => ['opaque', 'string', 'string', 'string', 'opaque*'] => 'sint32');
+
+# a signed call of the OpenAPI, the result as JSON into *out
+sub tuya_cloud_call {
+    my ($c, $method, $path, $body) = @_;
+    my $_out;
+    my $r = c_tuya_cloud_call($c, $method, $path, $body, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_cloud_device_info => 'c_tuya_cloud_device_info'] => ['opaque', 'string', 'string', 'opaque*'] => 'sint32');
+
+# a fact of a device (local_key, name, ...) into *out
+sub tuya_cloud_device_info {
+    my ($c, $device_id, $key) = @_;
+    my $_out;
+    my $r = c_tuya_cloud_device_info($c, $device_id, $key, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_cloud_devices => 'c_tuya_cloud_devices'] => ['opaque', 'string'] => 'sint32');
+
+# the devices of the account of a device: how many, or a negative code
+sub tuya_cloud_devices {
+    my ($c, $device_id) = @_;
+    my $r = c_tuya_cloud_devices($c, $device_id);
+    return ($r);
+}
+
+$ffi->attach([tuya_cloud_device_at => 'c_tuya_cloud_device_at'] => ['opaque', 'sint32', 'string', 'opaque*'] => 'sint32');
+
+# a fact of the I-th device listed by tuya_cloud_devices into *out
+sub tuya_cloud_device_at {
+    my ($c, $i, $key) = @_;
+    my $_out;
+    my $r = c_tuya_cloud_device_at($c, $i, $key, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_cloud_thing_model => 'c_tuya_cloud_thing_model'] => ['opaque', 'string', 'opaque*'] => 'sint32');
+
+# a device's thing model, as JSON text into *out
+sub tuya_cloud_thing_model {
+    my ($c, $device_id) = @_;
+    my $_out;
+    my $r = c_tuya_cloud_thing_model($c, $device_id, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_thing2dev => 'c_tuya_thing2dev'] => ['opaque', 'string', 'string', 'string', 'opaque*'] => 'sint32');
+
+# a thing model to the text of a .device file into *out
+sub tuya_thing2dev {
+    my ($c, $model_json, $product_id, $product_name) = @_;
+    my $_out;
+    my $r = c_tuya_thing2dev($c, $model_json, $product_id, $product_name, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
+$ffi->attach([tuya_cloud_error => 'c_tuya_cloud_error'] => ['opaque', 'opaque*'] => 'sint32');
+
+# why the last call failed: the code, and the words into *out
+sub tuya_cloud_error {
+    my ($c) = @_;
+    my $_out;
+    my $r = c_tuya_cloud_error($c, \$_out);
+    return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
+}
+
 1;

@@ -1,0 +1,10 @@
+tests/cloud: what test_cloud reads.
+
+isv300w-thing-model.json is MADE UP, not recorded: a thing model in the form Tuya's
+documentation gives for GET /v2.0/cloud/thing/{device_id}/model (the "model" string of its
+result), with the ISV-300W's dp ids (101 to 107, as tuya-local and the cooker use them) and
+codes, ranges and labels that are plausible guesses.  It has one property of a type seatuya
+skips (raw) and Chinese names, as real models have.  Replace it with a recorded reply (ids
+masked) when the IoT Core subscription is renewed.
+
+isv300w.device is what tuya_thing2dev makes of it, checked by hand; test_cloud compares.

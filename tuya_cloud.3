@@ -1,0 +1,331 @@
+.\" Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+.TH TUYA_CLOUD 3 "December 2026" "seatuya 0.2.0" "Library Functions Manual"
+.SH NAME
+tuya_cloud_new, tuya_cloud_free, tuya_cloud_set_transport, tuya_cloud_reply,
+tuya_cloud_call, tuya_cloud_device_info, tuya_cloud_devices,
+tuya_cloud_device_at, tuya_cloud_thing_model, tuya_thing2dev,
+tuya_cloud_error, tuya_cloud_https, tuya_cloud_use_https
+\- a client of the Tuya cloud, and a device's thing model as a .device file
+.SH SYNOPSIS
+.nf
+.B #include <seatuya.h>
+.PP
+.BI "int tuya_cloud_new(const char *" region ", const char *" key ", const char *" secret ,
+.BI "                   tuya_cloud_t **" out );
+.BI "void tuya_cloud_free(tuya_cloud_t *" c );
+.BI "int tuya_cloud_use_https(tuya_cloud_t *" c );
+.PP
+.BI "int tuya_cloud_call(tuya_cloud_t *" c ", const char *" method ", const char *" path ,
+.BI "                    const char *" body ", const char **" out );
+.BI "int tuya_cloud_device_info(tuya_cloud_t *" c ", const char *" device_id ,
+.BI "                           const char *" key ", const char **" out );
+.BI "int tuya_cloud_devices(tuya_cloud_t *" c ", const char *" device_id );
+.BI "int tuya_cloud_device_at(tuya_cloud_t *" c ", int " i ", const char *" key ,
+.BI "                         const char **" out );
+.BI "int tuya_cloud_thing_model(tuya_cloud_t *" c ", const char *" device_id ,
+.BI "                           const char **" out );
+.BI "int tuya_thing2dev(tuya_cloud_t *" c ", const char *" model_json ,
+.BI "                   const char *" product_id ", const char *" product_name ", const char **" out );
+.BI "int tuya_cloud_error(tuya_cloud_t *" c ", const char **" out );
+.PP
+.B #include <seatuya_cloud.h>
+(C only: a transport is a function)
+.PP
+.BI "typedef int (*tuya_cloud_send_t)(void *" arg ", tuya_cloud_t *" c ,
+.BI "                                 const char *" host ", const char *" request ", int " len );
+.BI "void tuya_cloud_set_transport(tuya_cloud_t *" c ", tuya_cloud_send_t " send ", void *" arg );
+.BI "int tuya_cloud_reply(tuya_cloud_t *" c ", const char *" bytes ", int " len );
+.BI "int tuya_cloud_https(void *" arg ", tuya_cloud_t *" c ", const char *" host ,
+.BI "                     const char *" request ", int " len );
+.fi
+.PP
+Link with
+.BR -lseatuya .
+HTTPS is in a separate library,
+.IR libseatuya_cloud ,
+that
+.B tuya_cloud_use_https
+finds when it is used (it is made when configure found a TLS library, libtls
+or OpenSSL); a program with a transport of its own does not need it.
+.SH DESCRIPTION
+These functions use the Tuya cloud's OpenAPI with the access id and secret
+of a project of the Tuya IoT platform, the ones
+.BR tinytuya.json
+holds
+.RB ( tuya_conf_load_tinytuya (3)).
+seatuya does not need the cloud to drive a device; it uses it to learn
+what it cannot see on the network: a device's local key, its product, and
+the model of a product it does not know.
+.SS The handle
+.B tuya_cloud_new
+makes a handle for a data centre:
+.I region
+is
+.BR us ", " us-e ", " eu ", " eu-w ", " cn ", " in " or " sg
+(and tinytuya's
+.BR az ", " ue ", " we ", " ay ),
+or a host name; NULL is
+.BR us .
+.I key
+and
+.I secret
+may be NULL for a handle that only runs
+.BR tuya_thing2dev .
+The handle comes out through
+.IR out ;
+the call returns
+.B TUYA_OK
+or
+.B TUYA_ERR_INVAL
+for an unknown region.
+.B tuya_cloud_free
+frees it, overwriting the secret and the token first.
+.SS The transport
+The library makes each request and reads its reply; the bytes go through
+a function the program gives (C only, in
+.IR seatuya_cloud.h ),
+.BR tuya_cloud_set_transport .
+It is called with the whole HTTP/1.1 request
+.RI ( len
+bytes) and the host; it sends the request to the host, port 443, over
+TLS, checking the host's certificate, passes every byte of the response
+to
+.BR tuya_cloud_reply ,
+in as many calls as it likes, and returns
+.B TUYA_OK
+or a
+.BR TUYA_ERR_* .
+.B tuya_cloud_reply
+is refused outside such a call, and past 16 MB.
+.PP
+.B tuya_cloud_https
+is such a function, in
+.IR libseatuya_cloud :
+by libtls (LibreSSL's API) or by OpenSSL, as
+.B configure --with-tls
+found; with neither, every call fails.
+It gives up on a step (connecting, sending, receiving) after 15 seconds.
+.B tuya_cloud_use_https
+makes it the handle's transport: it is the call a binding makes, which passes no
+function pointer.  It returns
+.B TUYA_OK
+or
+.B TUYA_ERR_STATE
+when this build has no HTTPS (the reason is in
+.BR tuya_cloud_error ).
+.SS The calls
+Every call is signed as tinytuya signs it: HMAC-SHA256, keyed by the
+secret, of the access id, the token, the time in milliseconds, the
+method, the SHA-256 of the body, the signed headers and the path.
+The first call gets a token
+.RB ( "GET /v1.0/token?grant_type=1" );
+it is renewed a minute before it ends, and once more when the cloud
+answers that it is invalid or expired (codes 1010 and 1011).
+The secret is never sent.
+.PP
+.B tuya_cloud_call
+makes any call:
+.I method
+is
+.BR GET ", " POST ", " PUT " or " DELETE ,
+.I path
+begins with
+.B /
+and holds its query, and
+.I body
+is JSON or NULL.
+It gives the
+.B result
+of the reply, as compact JSON.
+.PP
+.B tuya_cloud_device_info
+gives a fact of a device
+.RB ( "GET /v1.0/devices/" \fIid\fP),
+by the name of its member in the reply:
+.BR name ,
+.BR product_id ,
+.BR product_name ,
+.BR category ,
+.BR uid ,
+.BR online ,
+.BR ip ,
+.BR local_key ,
+and others.
+The reply is kept: asking for another fact of the same device makes no
+second call.
+.B local_key
+is the device's key, a secret: do not print it or send it on.
+.PP
+.B tuya_cloud_devices
+reads the devices of the account that
+.I device_id
+belongs to
+.RB ( "GET /v1.0/users/" \fIuid\fP "/devices" )
+and returns how many, or a
+.BR TUYA_ERR_* ;
+.B tuya_cloud_device_at
+gives a fact of the
+.IR i th
+(from 0), as
+.B tuya_cloud_device_info
+does.
+.PP
+.B tuya_cloud_thing_model
+gives a device's thing model
+.RB ( "GET /v2.0/cloud/thing/" \fIid\fP "/model" ),
+JSON: its properties, each with its dp
+.RB ( abilityId ),
+code, access mode and type
+.RB ( typeSpec ).
+.PP
+A device id must be letters, digits,
+.B _
+and
+.BR - ;
+another is refused before any call.
+.SS A thing model as a .device file
+.B tuya_thing2dev
+makes, of a thing model, the text of a
+.B .device
+file
+.RB ( seatuya-device (5)),
+in its canonical form, which
+.BR tuya_model_load (3)
+reads: a model named
+.BI cloud_ product\fR,
+.BR "origin cloud" ,
+listing
+.IR product ,
+named
+.I product_name
+(or the product id when it is NULL).
+It needs no network.
+Each property becomes an entity, named for its code (\c
+.B temp_set
+becomes
+.BR "Temp set" ,
+whose key is
+.BR number_temp_set ),
+with tuya-local's names for its dp:
+.TP
+.B bool
+a
+.B switch
+(read-only: a
+.BR binary_sensor ),
+a boolean dp;
+.TP
+.B value
+a
+.B number
+(read-only: a
+.BR sensor ),
+an integer dp with its range and unit, scaled by 10 to the power of its
+scale, and its step;
+.TP
+.B enum
+a
+.B select
+mapping each of its values (read-only: a
+.BR sensor ),
+a string dp;
+.TP
+.B bitmap
+a
+.BR sensor ,
+a bitfield dp with each bit's label;
+.TP
+.B string
+a
+.B text
+(read-only: a
+.BR sensor ),
+a string dp.
+.PP
+A bitmap whose code holds
+.BR fault ,
+.B alarm
+or
+.B error
+is also a
+.B binary_sensor
+of class
+.BR problem ,
+true when any bit is set.
+Other types (raw, struct, array) are skipped, and the file says so in a
+comment.
+.B \[u2103]
+and
+.B \[u2109]
+become
+.B C
+and
+.BR F .
+The file holds nothing of the account or the device: no device id, key,
+address or token.
+.PP
+.B tuya_cloud_error
+says why the last call failed (the cloud's code and message, an HTTP
+status, the transport's error): it returns the code of the failure, and
+the words come out through
+.IR out ;
+it returns
+.B TUYA_OK
+and "" when the last call succeeded.
+.SH RETURN VALUE
+Every call returns
+.B TUYA_OK
+or a negative code, and a string comes out through
+.IR out ,
+which is always set, to "" when the call failed.
+The string belongs to the handle and lasts until its next call that gives a
+string; the caller frees nothing.
+.BR tuya_cloud_devices
+returns how many devices, or the code.
+The codes:
+.B TUYA_ERR_INVAL
+for a bad argument (a method, a path, a device id),
+.B TUYA_ERR_STATE
+for no handle or no transport,
+.B TUYA_ERR_ABSENT
+for a fact the device lacks or a device past the list,
+.B TUYA_ERR_DEVICE
+when the cloud or its HTTP status refuses,
+.B TUYA_ERR_PROTOCOL
+for a reply that is not what the OpenAPI sends,
+and the transport's own code
+.RB ( TUYA_ERR_RESOLVE ,
+.BR TUYA_ERR_CONNECT ,
+.BR TUYA_ERR_TIMEOUT ,
+.BR TUYA_ERR_IO ).
+.SH ERRORS
+Out of memory ends the program
+.RB ( abort (3)).
+.SH EXAMPLE
+.nf
+tuya_cloud_t *c;
+const char *p, *why;
+if (tuya_cloud_new("eu", key, secret, &c) != TUYA_OK)
+	return 1;
+tuya_cloud_use_https(c);
+if (tuya_cloud_device_info(c, id, "product_id", &p) != TUYA_OK) {
+	tuya_cloud_error(c, &why);
+	fprintf(stderr, "%s\en", why);
+}
+tuya_cloud_free(c);
+.fi
+.SH SEE ALSO
+.BR cloud2dev (1),
+.BR seatuya-report (1),
+.BR tuya_get (3),
+.BR tuya_report (3),
+.BR seatuya-device (5),
+.BR tuya-cloud.json (5)
+.SH BUGS
+The signature was checked against Python's
+.B hmac
+and the documented algorithm, and the transports against Tuya's servers
+with a made-up access id (which they refuse); a call with a real account
+has not yet been made with this code.
+.SH AUTHORS
+David Walther.

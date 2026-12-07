@@ -41,6 +41,9 @@ type Conf unsafe.Pointer
 // Obj is a tuya_obj_t *, opaque.
 type Obj unsafe.Pointer
 
+// Cloud is a tuya_cloud_t *, opaque.
+type Cloud unsafe.Pointer
+
 func bytesPtr(b []byte) *C.uchar {
 	if len(b) == 0 {
 		return nil
@@ -1446,4 +1449,100 @@ func SirenSetTone(o Obj, tone string) int {
 	defer C.free(unsafe.Pointer(_tone))
 	r := C.tuya_siren_set_tone((*C.tuya_obj_t)(o), _tone)
 	return int(r)
+}
+
+// ---- The Tuya cloud ----
+
+// CloudNew is tuya_cloud_new: a client of the Tuya cloud's OpenAPI, a handle into *out.
+func CloudNew(region string, key string, secret string) (int, Cloud) {
+	_region := C.CString(region)
+	defer C.free(unsafe.Pointer(_region))
+	_key := C.CString(key)
+	defer C.free(unsafe.Pointer(_key))
+	_secret := C.CString(secret)
+	defer C.free(unsafe.Pointer(_secret))
+	var _out *C.tuya_cloud_t
+	r := C.tuya_cloud_new(_region, _key, _secret, &_out)
+	return int(r), Cloud(unsafe.Pointer(_out))
+}
+
+// CloudFree is tuya_cloud_free: free the handle.
+func CloudFree(c Cloud) {
+	C.tuya_cloud_free((*C.tuya_cloud_t)(c))
+}
+
+// CloudUseHttps is tuya_cloud_use_https: use the HTTPS transport of libseatuya_cloud.
+func CloudUseHttps(c Cloud) int {
+	r := C.tuya_cloud_use_https((*C.tuya_cloud_t)(c))
+	return int(r)
+}
+
+// CloudCall is tuya_cloud_call: a signed call of the OpenAPI, the result as JSON into *out.
+func CloudCall(c Cloud, method string, path string, body string) (int, string) {
+	_method := C.CString(method)
+	defer C.free(unsafe.Pointer(_method))
+	_path := C.CString(path)
+	defer C.free(unsafe.Pointer(_path))
+	_body := C.CString(body)
+	defer C.free(unsafe.Pointer(_body))
+	var _out *C.char
+	r := C.tuya_cloud_call((*C.tuya_cloud_t)(c), _method, _path, _body, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// CloudDeviceInfo is tuya_cloud_device_info: a fact of a device (local_key, name, ...) into *out.
+func CloudDeviceInfo(c Cloud, deviceId string, key string) (int, string) {
+	_device_id := C.CString(deviceId)
+	defer C.free(unsafe.Pointer(_device_id))
+	_key := C.CString(key)
+	defer C.free(unsafe.Pointer(_key))
+	var _out *C.char
+	r := C.tuya_cloud_device_info((*C.tuya_cloud_t)(c), _device_id, _key, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// CloudDevices is tuya_cloud_devices: the devices of the account of a device: how many, or a negative code.
+func CloudDevices(c Cloud, deviceId string) int {
+	_device_id := C.CString(deviceId)
+	defer C.free(unsafe.Pointer(_device_id))
+	r := C.tuya_cloud_devices((*C.tuya_cloud_t)(c), _device_id)
+	return int(r)
+}
+
+// CloudDeviceAt is tuya_cloud_device_at: a fact of the I-th device listed by tuya_cloud_devices into *out.
+func CloudDeviceAt(c Cloud, i int, key string) (int, string) {
+	_key := C.CString(key)
+	defer C.free(unsafe.Pointer(_key))
+	var _out *C.char
+	r := C.tuya_cloud_device_at((*C.tuya_cloud_t)(c), C.int(i), _key, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// CloudThingModel is tuya_cloud_thing_model: a device's thing model, as JSON text into *out.
+func CloudThingModel(c Cloud, deviceId string) (int, string) {
+	_device_id := C.CString(deviceId)
+	defer C.free(unsafe.Pointer(_device_id))
+	var _out *C.char
+	r := C.tuya_cloud_thing_model((*C.tuya_cloud_t)(c), _device_id, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// Thing2dev is tuya_thing2dev: a thing model to the text of a .device file into *out.
+func Thing2dev(c Cloud, modelJson string, productId string, productName string) (int, string) {
+	_model_json := C.CString(modelJson)
+	defer C.free(unsafe.Pointer(_model_json))
+	_product_id := C.CString(productId)
+	defer C.free(unsafe.Pointer(_product_id))
+	_product_name := C.CString(productName)
+	defer C.free(unsafe.Pointer(_product_name))
+	var _out *C.char
+	r := C.tuya_thing2dev((*C.tuya_cloud_t)(c), _model_json, _product_id, _product_name, &_out)
+	return int(r), C.GoString(_out)
+}
+
+// CloudError is tuya_cloud_error: why the last call failed: the code, and the words into *out.
+func CloudError(c Cloud) (int, string) {
+	var _out *C.char
+	r := C.tuya_cloud_error((*C.tuya_cloud_t)(c), &_out)
+	return int(r), C.GoString(_out)
 }

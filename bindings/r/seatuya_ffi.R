@@ -850,4 +850,46 @@ local({
   # siren set tone (seatuya_class(3))
   F$tuya_siren_set_tone <- function(o, tone)
     .Call("seatuya_ffi_tuya_siren_set_tone", o, tone)
+
+  # ---- The Tuya cloud ----
+
+  # a client of the Tuya cloud's OpenAPI, a handle into *out
+  F$tuya_cloud_new <- function(region, key, secret)
+    .Call("seatuya_ffi_tuya_cloud_new", region, key, secret)
+
+  # free the handle
+  F$tuya_cloud_free <- function(c)
+    .Call("seatuya_ffi_tuya_cloud_free", c)
+
+  # use the HTTPS transport of libseatuya_cloud
+  F$tuya_cloud_use_https <- function(c)
+    .Call("seatuya_ffi_tuya_cloud_use_https", c)
+
+  # a signed call of the OpenAPI, the result as JSON into *out
+  F$tuya_cloud_call <- function(c, method, path, body)
+    .Call("seatuya_ffi_tuya_cloud_call", c, method, path, body)
+
+  # a fact of a device (local_key, name, ...) into *out
+  F$tuya_cloud_device_info <- function(c, device_id, key)
+    .Call("seatuya_ffi_tuya_cloud_device_info", c, device_id, key)
+
+  # the devices of the account of a device: how many, or a negative code
+  F$tuya_cloud_devices <- function(c, device_id)
+    .Call("seatuya_ffi_tuya_cloud_devices", c, device_id)
+
+  # a fact of the I-th device listed by tuya_cloud_devices into *out
+  F$tuya_cloud_device_at <- function(c, i, key)
+    .Call("seatuya_ffi_tuya_cloud_device_at", c, i, key)
+
+  # a device's thing model, as JSON text into *out
+  F$tuya_cloud_thing_model <- function(c, device_id)
+    .Call("seatuya_ffi_tuya_cloud_thing_model", c, device_id)
+
+  # a thing model to the text of a .device file into *out
+  F$tuya_thing2dev <- function(c, model_json, product_id, product_name)
+    .Call("seatuya_ffi_tuya_thing2dev", c, model_json, product_id, product_name)
+
+  # why the last call failed: the code, and the words into *out
+  F$tuya_cloud_error <- function(c)
+    .Call("seatuya_ffi_tuya_cloud_error", c)
 })

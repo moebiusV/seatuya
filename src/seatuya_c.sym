@@ -29,3 +29,5 @@ tuya_v_float
 tuya_v_int
 tuya_v_none
 tuya_v_str
+tuya_cloud_set_transport
+tuya_cloud_reply

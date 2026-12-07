@@ -1506,4 +1506,93 @@ module SeatuyaFFI
     r = c_tuya_siren_set_tone(o, tone)
     r
   end
+
+  # ---- The Tuya cloud ----
+
+  attach_function :c_tuya_cloud_new, :tuya_cloud_new, [:string, :string, :string, :pointer], :int
+
+  # a client of the Tuya cloud's OpenAPI, a handle into *out
+  def self.tuya_cloud_new(region, key, secret)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_cloud_new(region, key, secret, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer)]
+  end
+
+  attach_function :c_tuya_cloud_free, :tuya_cloud_free, [:pointer], :void
+
+  # free the handle
+  def self.tuya_cloud_free(c)
+    r = c_tuya_cloud_free(c)
+    nil
+  end
+
+  attach_function :c_tuya_cloud_use_https, :tuya_cloud_use_https, [:pointer], :int
+
+  # use the HTTPS transport of libseatuya_cloud
+  def self.tuya_cloud_use_https(c)
+    r = c_tuya_cloud_use_https(c)
+    r
+  end
+
+  attach_function :c_tuya_cloud_call, :tuya_cloud_call, [:pointer, :string, :string, :string, :pointer], :int
+
+  # a signed call of the OpenAPI, the result as JSON into *out
+  def self.tuya_cloud_call(c, method, path, body)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_cloud_call(c, method, path, body, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_cloud_device_info, :tuya_cloud_device_info, [:pointer, :string, :string, :pointer], :int
+
+  # a fact of a device (local_key, name, ...) into *out
+  def self.tuya_cloud_device_info(c, device_id, key)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_cloud_device_info(c, device_id, key, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_cloud_devices, :tuya_cloud_devices, [:pointer, :string], :int
+
+  # the devices of the account of a device: how many, or a negative code
+  def self.tuya_cloud_devices(c, device_id)
+    r = c_tuya_cloud_devices(c, device_id)
+    r
+  end
+
+  attach_function :c_tuya_cloud_device_at, :tuya_cloud_device_at, [:pointer, :int, :string, :pointer], :int
+
+  # a fact of the I-th device listed by tuya_cloud_devices into *out
+  def self.tuya_cloud_device_at(c, i, key)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_cloud_device_at(c, i, key, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_cloud_thing_model, :tuya_cloud_thing_model, [:pointer, :string, :pointer], :int
+
+  # a device's thing model, as JSON text into *out
+  def self.tuya_cloud_thing_model(c, device_id)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_cloud_thing_model(c, device_id, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_thing2dev, :tuya_thing2dev, [:pointer, :string, :string, :string, :pointer], :int
+
+  # a thing model to the text of a .device file into *out
+  def self.tuya_thing2dev(c, model_json, product_id, product_name)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_thing2dev(c, model_json, product_id, product_name, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
+
+  attach_function :c_tuya_cloud_error, :tuya_cloud_error, [:pointer, :pointer], :int
+
+  # why the last call failed: the code, and the words into *out
+  def self.tuya_cloud_error(c)
+    _out = FFI::MemoryPointer.new(:pointer)
+    r = c_tuya_cloud_error(c, _out)
+    [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
+  end
 end

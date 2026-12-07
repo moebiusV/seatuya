@@ -75,6 +75,7 @@
 (define (handle-device-t/c p) (and p (cpointer-has-tag? p 'tuya_device_t)))
 (define (handle-conf-t/c p) (and p (cpointer-has-tag? p 'tuya_conf_t)))
 (define (handle-obj-t/c p) (and p (cpointer-has-tag? p 'tuya_obj_t)))
+(define (handle-cloud-t/c p) (and p (cpointer-has-tag? p 'tuya_cloud_t)))
 (define keep-set-trace (make-hash))
 
 ;; ---- Version ----
@@ -924,6 +925,77 @@
   (check (tuya_siren_set_tone o s-tone) "siren-set-tone")
   (void))
 
+;; ---- The Tuya cloud ----
+
+;; a client of the Tuya cloud's OpenAPI, a handle into *out
+(define (cloud-new region key secret)
+  (define s-region (and region (cs region)))
+  (define s-key (and key (cs key)))
+  (define s-secret (and secret (cs secret)))
+  (define-values (rc out) (tuya_cloud_new s-region s-key s-secret))
+  (made rc out "cloud-new" tuya_cloud_free))
+
+;; free the handle
+(define (cloud-free c)
+  (define key (cast c _pointer _intptr))
+  (tuya_cloud_free c)
+  (void))
+
+;; use the HTTPS transport of libseatuya_cloud
+(define (cloud-use-https c)
+  (check (tuya_cloud_use_https c) "cloud-use-https")
+  (void))
+
+;; a signed call of the OpenAPI, the result as JSON into *out
+(define (cloud-call c method path body)
+  (define s-method (cs method))
+  (define s-path (cs path))
+  (define s-body (and body (cs body)))
+  (define-values (rc o-out) (tuya_cloud_call c s-method s-path s-body))
+  (check rc "cloud-call")
+  (values (or o-out "")))
+
+;; a fact of a device (local_key, name, ...) into *out
+(define (cloud-device-info c device-id key)
+  (define s-device-id (cs device-id))
+  (define s-key (cs key))
+  (define-values (rc o-out) (tuya_cloud_device_info c s-device-id s-key))
+  (check rc "cloud-device-info")
+  (values (or o-out "")))
+
+;; the devices of the account of a device: how many, or a negative code
+(define (cloud-devices c device-id)
+  (define s-device-id (cs device-id))
+  (check (tuya_cloud_devices c s-device-id) "cloud-devices"))
+
+;; a fact of the I-th device listed by tuya_cloud_devices into *out
+(define (cloud-device-at c i key)
+  (define s-key (cs key))
+  (define-values (rc o-out) (tuya_cloud_device_at c i s-key))
+  (check rc "cloud-device-at")
+  (values (or o-out "")))
+
+;; a device's thing model, as JSON text into *out
+(define (cloud-thing-model c device-id)
+  (define s-device-id (cs device-id))
+  (define-values (rc o-out) (tuya_cloud_thing_model c s-device-id))
+  (check rc "cloud-thing-model")
+  (values (or o-out "")))
+
+;; a thing model to the text of a .device file into *out
+(define (thing2dev c model-json product-id product-name)
+  (define s-model-json (cs model-json))
+  (define s-product-id (cs product-id))
+  (define s-product-name (and product-name (cs product-name)))
+  (define-values (rc o-out) (tuya_thing2dev c s-model-json s-product-id s-product-name))
+  (check rc "thing2dev")
+  (values (or o-out "")))
+
+;; why the last call failed: the code, and the words into *out
+(define (cloud-error c)
+  (define-values (v o-out) (tuya_cloud_error c))
+  (values v (or o-out "")))
+
 (provide (struct-out exn:fail:seatuya)
          (rename-out [fail seatuya-fail])
          (contract-out
@@ -1074,4 +1146,14 @@
           [siren-on (-> handle-obj-t/c any)]
           [siren-off (-> handle-obj-t/c any)]
           [siren-set-volume (-> handle-obj-t/c exact-integer? any)]
-          [siren-set-tone (-> handle-obj-t/c string? any)]))
+          [siren-set-tone (-> handle-obj-t/c string? any)]
+          [cloud-new (-> (or/c #f string?) (or/c #f string?) (or/c #f string?) any)]
+          [cloud-free (-> handle-cloud-t/c any)]
+          [cloud-use-https (-> handle-cloud-t/c any)]
+          [cloud-call (-> handle-cloud-t/c string? string? (or/c #f string?) any)]
+          [cloud-device-info (-> handle-cloud-t/c string? string? any)]
+          [cloud-devices (-> handle-cloud-t/c string? any)]
+          [cloud-device-at (-> handle-cloud-t/c exact-integer? string? any)]
+          [cloud-thing-model (-> handle-cloud-t/c string? any)]
+          [thing2dev (-> handle-cloud-t/c string? string? (or/c #f string?) any)]
+          [cloud-error (-> handle-cloud-t/c any)]))

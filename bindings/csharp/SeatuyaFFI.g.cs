@@ -2062,4 +2062,147 @@ public static unsafe partial class SeatuyaFFI
             return r;
         }
     }
+
+    // ---- The Tuya cloud ----
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_new")]
+    private static partial int c_tuya_cloud_new(byte* region, byte* key, byte* secret, nint* @out);
+
+    /// <summary>a client of the Tuya cloud's OpenAPI, a handle into *out</summary>
+    public static int tuya_cloud_new(string? region, string? key, string? secret, out nint @out)
+    {
+        fixed (byte* _region = Utf8(region))
+        fixed (byte* _key = Utf8(key))
+        fixed (byte* _secret = Utf8(secret))
+        {
+            nint _out;
+            var r = c_tuya_cloud_new(_region, _key, _secret, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_free")]
+    private static partial void c_tuya_cloud_free(nint c);
+
+    /// <summary>free the handle</summary>
+    public static void tuya_cloud_free(nint c)
+    {
+        c_tuya_cloud_free(c);
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_use_https")]
+    private static partial int c_tuya_cloud_use_https(nint c);
+
+    /// <summary>use the HTTPS transport of libseatuya_cloud</summary>
+    public static int tuya_cloud_use_https(nint c)
+    {
+        var r = c_tuya_cloud_use_https(c);
+        return r;
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_call")]
+    private static partial int c_tuya_cloud_call(nint c, byte* method, byte* path, byte* body, nint* @out);
+
+    /// <summary>a signed call of the OpenAPI, the result as JSON into *out</summary>
+    public static int tuya_cloud_call(nint c, string? method, string? path, string? body, out nint @out)
+    {
+        fixed (byte* _method = Utf8(method))
+        fixed (byte* _path = Utf8(path))
+        fixed (byte* _body = Utf8(body))
+        {
+            nint _out;
+            var r = c_tuya_cloud_call(c, _method, _path, _body, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_device_info")]
+    private static partial int c_tuya_cloud_device_info(nint c, byte* device_id, byte* key, nint* @out);
+
+    /// <summary>a fact of a device (local_key, name, ...) into *out</summary>
+    public static int tuya_cloud_device_info(nint c, string? device_id, string? key, out nint @out)
+    {
+        fixed (byte* _device_id = Utf8(device_id))
+        fixed (byte* _key = Utf8(key))
+        {
+            nint _out;
+            var r = c_tuya_cloud_device_info(c, _device_id, _key, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_devices")]
+    private static partial int c_tuya_cloud_devices(nint c, byte* device_id);
+
+    /// <summary>the devices of the account of a device: how many, or a negative code</summary>
+    public static int tuya_cloud_devices(nint c, string? device_id)
+    {
+        fixed (byte* _device_id = Utf8(device_id))
+        {
+            var r = c_tuya_cloud_devices(c, _device_id);
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_device_at")]
+    private static partial int c_tuya_cloud_device_at(nint c, int i, byte* key, nint* @out);
+
+    /// <summary>a fact of the I-th device listed by tuya_cloud_devices into *out</summary>
+    public static int tuya_cloud_device_at(nint c, int i, string? key, out nint @out)
+    {
+        fixed (byte* _key = Utf8(key))
+        {
+            nint _out;
+            var r = c_tuya_cloud_device_at(c, i, _key, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_thing_model")]
+    private static partial int c_tuya_cloud_thing_model(nint c, byte* device_id, nint* @out);
+
+    /// <summary>a device's thing model, as JSON text into *out</summary>
+    public static int tuya_cloud_thing_model(nint c, string? device_id, out nint @out)
+    {
+        fixed (byte* _device_id = Utf8(device_id))
+        {
+            nint _out;
+            var r = c_tuya_cloud_thing_model(c, _device_id, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_thing2dev")]
+    private static partial int c_tuya_thing2dev(nint c, byte* model_json, byte* product_id, byte* product_name, nint* @out);
+
+    /// <summary>a thing model to the text of a .device file into *out</summary>
+    public static int tuya_thing2dev(nint c, string? model_json, string? product_id, string? product_name, out nint @out)
+    {
+        fixed (byte* _model_json = Utf8(model_json))
+        fixed (byte* _product_id = Utf8(product_id))
+        fixed (byte* _product_name = Utf8(product_name))
+        {
+            nint _out;
+            var r = c_tuya_thing2dev(c, _model_json, _product_id, _product_name, &_out);
+            @out = _out;
+            return r;
+        }
+    }
+
+    [LibraryImport(Lib, EntryPoint = "tuya_cloud_error")]
+    private static partial int c_tuya_cloud_error(nint c, nint* @out);
+
+    /// <summary>why the last call failed: the code, and the words into *out</summary>
+    public static int tuya_cloud_error(nint c, out nint @out)
+    {
+        nint _out;
+        var r = c_tuya_cloud_error(c, &_out);
+        @out = _out;
+        return r;
+    }
 }

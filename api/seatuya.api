@@ -2681,3 +2681,175 @@ args = [
   { type = "const char *", name = "tone" }
 ]
 joined = true
+
+[[item]]
+kind = "section"
+title = "The Tuya cloud"
+
+[[item]]
+kind = "typedef"
+struct = "tuya_cloud"
+name = "tuya_cloud_t"
+joined = true
+
+[[item]]
+kind = "comment"
+text = '''
+A client of the Tuya cloud's OpenAPI (an IoT platform project's access id
+and secret, as tinytuya.json holds them): signed calls, the token and its
+renewal, a device's facts, the account's devices, a device's thing model;
+and tuya_thing2dev, a thing model to the text of a .device file
+(seatuya-device(5)), which tuya_model_load reads.  tuya_cloud(3) says it
+all.  The library makes the requests and reads the replies; the bytes go
+through a transport.  tuya_cloud_use_https sets the one in libseatuya_cloud
+(TLS by libtls or OpenSSL); a C program may give its own
+(seatuya_cloud.h).  REGION is a data centre ("us", "us-e", "eu", "eu-w",
+"cn", "in", "sg") or a host name; KEY and SECRET may be NULL for a handle
+that only runs tuya_thing2dev.  A string comes out through *out, always set
+(to "" on a failure), and belongs to the handle until its next call that
+gives a string; the code says why, and tuya_cloud_error gives the words.
+tuya_cloud_device_info(c, id, "local_key") is a device's local key: a
+secret.
+'''
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_new"
+returns = "int"
+result = "status"
+free = "tuya_cloud_free"
+since = "0.2.0"
+summary = "a client of the Tuya cloud's OpenAPI, a handle into *out"
+args = [
+  { type = "const char *", name = "region", role = "optional" },
+  { type = "const char *", name = "key", role = "optional" },
+  { type = "const char *", name = "secret", role = "optional" },
+  { type = "tuya_cloud_t **", name = "out", role = "out" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_free"
+returns = "void"
+result = "none"
+since = "0.2.0"
+summary = "free the handle"
+args = [
+  { type = "tuya_cloud_t *", name = "c" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_use_https"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "use the HTTPS transport of libseatuya_cloud"
+args = [
+  { type = "tuya_cloud_t *", name = "c" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_call"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "a signed call of the OpenAPI, the result as JSON into *out"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "method" },
+  { type = "const char *", name = "path" },
+  { type = "const char *", name = "body", role = "optional" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_device_info"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "a fact of a device (local_key, name, ...) into *out"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "device_id" },
+  { type = "const char *", name = "key" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_devices"
+returns = "int"
+result = "count"
+since = "0.2.0"
+summary = "the devices of the account of a device: how many, or a negative code"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "device_id" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_device_at"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "a fact of the I-th device listed by tuya_cloud_devices into *out"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "int", name = "i" },
+  { type = "const char *", name = "key" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_thing_model"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "a device's thing model, as JSON text into *out"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "device_id" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_thing2dev"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "a thing model to the text of a .device file into *out"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char *", name = "model_json" },
+  { type = "const char *", name = "product_id" },
+  { type = "const char *", name = "product_name", role = "optional" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true
+
+[[item]]
+kind = "call"
+name = "tuya_cloud_error"
+returns = "int"
+result = "value"
+since = "0.2.0"
+summary = "why the last call failed: the code, and the words into *out"
+args = [
+  { type = "tuya_cloud_t *", name = "c" },
+  { type = "const char **", name = "out", role = "out" }
+]
+joined = true

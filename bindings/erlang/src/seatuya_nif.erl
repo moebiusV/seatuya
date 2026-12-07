@@ -163,7 +163,17 @@
          tuya_siren_on/1,
          tuya_siren_off/1,
          tuya_siren_set_volume/2,
-         tuya_siren_set_tone/2]).
+         tuya_siren_set_tone/2,
+         tuya_cloud_new/3,
+         tuya_cloud_free/1,
+         tuya_cloud_use_https/1,
+         tuya_cloud_call/4,
+         tuya_cloud_device_info/3,
+         tuya_cloud_devices/2,
+         tuya_cloud_device_at/3,
+         tuya_cloud_thing_model/2,
+         tuya_thing2dev/4,
+         tuya_cloud_error/1]).
 -export([init/0,
          tuya_ok/0,
          tuya_err_inval/0,
@@ -1049,6 +1059,58 @@ tuya_siren_set_volume(_O, _Pct) ->
 %% siren set tone (seatuya_class(3))
 -spec tuya_siren_set_tone(reference(), iodata() | undefined) -> integer().
 tuya_siren_set_tone(_O, _Tone) ->
+    erlang:nif_error(not_loaded).
+
+%%% ---- The Tuya cloud ----
+
+%% a client of the Tuya cloud's OpenAPI, a handle into *out
+-spec tuya_cloud_new(iodata() | undefined, iodata() | undefined, iodata() | undefined) -> {integer(), reference() | undefined}.
+tuya_cloud_new(_Region, _Key, _Secret) ->
+    erlang:nif_error(not_loaded).
+
+%% free the handle
+-spec tuya_cloud_free(reference()) -> ok.
+tuya_cloud_free(_C) ->
+    erlang:nif_error(not_loaded).
+
+%% use the HTTPS transport of libseatuya_cloud
+-spec tuya_cloud_use_https(reference()) -> integer().
+tuya_cloud_use_https(_C) ->
+    erlang:nif_error(not_loaded).
+
+%% a signed call of the OpenAPI, the result as JSON into *out
+-spec tuya_cloud_call(reference(), iodata() | undefined, iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
+tuya_cloud_call(_C, _Method, _Path, _Body) ->
+    erlang:nif_error(not_loaded).
+
+%% a fact of a device (local_key, name, ...) into *out
+-spec tuya_cloud_device_info(reference(), iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
+tuya_cloud_device_info(_C, _DeviceId, _Key) ->
+    erlang:nif_error(not_loaded).
+
+%% the devices of the account of a device: how many, or a negative code
+-spec tuya_cloud_devices(reference(), iodata() | undefined) -> integer().
+tuya_cloud_devices(_C, _DeviceId) ->
+    erlang:nif_error(not_loaded).
+
+%% a fact of the I-th device listed by tuya_cloud_devices into *out
+-spec tuya_cloud_device_at(reference(), integer(), iodata() | undefined) -> {integer(), binary()}.
+tuya_cloud_device_at(_C, _I, _Key) ->
+    erlang:nif_error(not_loaded).
+
+%% a device's thing model, as JSON text into *out
+-spec tuya_cloud_thing_model(reference(), iodata() | undefined) -> {integer(), binary()}.
+tuya_cloud_thing_model(_C, _DeviceId) ->
+    erlang:nif_error(not_loaded).
+
+%% a thing model to the text of a .device file into *out
+-spec tuya_thing2dev(reference(), iodata() | undefined, iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
+tuya_thing2dev(_C, _ModelJson, _ProductId, _ProductName) ->
+    erlang:nif_error(not_loaded).
+
+%% why the last call failed: the code, and the words into *out
+-spec tuya_cloud_error(reference()) -> {integer(), binary()}.
+tuya_cloud_error(_C) ->
     erlang:nif_error(not_loaded).
 
 %%% ---- the constants ----

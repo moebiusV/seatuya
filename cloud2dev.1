@@ -1,0 +1,81 @@
+.TH CLOUD2DEV 1 2026-12-03 seatuya "User Commands"
+.SH NAME
+cloud2dev \- a device's thing model, from the Tuya cloud, as a .device file
+.SH SYNOPSIS
+.B cloud2dev
+.RB [ \-c
+.IR tinytuya.json ]
+.RB [ \-o
+.IR file ]
+.I device-id
+.br
+.B cloud2dev
+.B \-f
+.I model.json
+.B \-p
+.I product
+.RB [ \-n
+.IR name ]
+.RB [ \-o
+.IR file ]
+.SH DESCRIPTION
+.B cloud2dev
+asks the Tuya cloud for a device's product and its thing model (its data
+points, their types, ranges, scales, values and labels) and writes them as
+a model of seatuya's device database,
+.BR seatuya-device (5).
+Put in
+.IR $XDG_DATA_HOME/seatuya/devices/ ,
+the file is read at run time
+.RB ( tuya_get (3)),
+so a device seatuya does not know works at once.
+How each property becomes an entity is in
+.BR tuya_cloud (3).
+.PP
+The file holds the product and its model, nothing of the account or the
+device: no device id, key, address or token.
+.PP
+With
+.BR \-f ,
+it needs no network: it reads a thing model saved before, either the
+model itself or a whole reply of the cloud that holds it.
+.SH OPTIONS
+.TP
+.BI \-c " tinytuya.json"
+the Tuya IoT platform's access id, secret and data centre
+.RB ( apiKey ,
+.BR apiSecret ,
+.BR apiRegion ,
+as tinytuya writes them); by default
+.IR $XDG_CONFIG_HOME/seatuya/tinytuya.json ,
+else
+.I tinytuya.json
+in the current directory.
+.TP
+.BI \-o " file"
+write the file there (through a temporary file beside it, renamed into
+place), not to the standard output.
+.TP
+.BI \-f " model.json"
+read the thing model from this file.
+.TP
+.BI \-p " product"
+the product id, with
+.BR \-f .
+.TP
+.BI \-n " name"
+the product's name, with
+.BR \-f .
+.SH EXIT STATUS
+0, 1 on an error (said on the standard error), 2 on a bad command line.
+.SH EXAMPLES
+.nf
+cloud2dev -o ~/.local/share/seatuya/devices/mydevice.device 0123456789abcdef0123
+cloud2dev -f model.json -p ljrmmds82n6kln4u -n "ISV-300W"
+.fi
+.SH SEE ALSO
+.BR tuya_cloud (3),
+.BR tuya_get (3),
+.BR seatuya-device (5)
+.SH AUTHORS
+David Walther.

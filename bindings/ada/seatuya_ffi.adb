@@ -1901,4 +1901,166 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Siren_Set_Tone;
 
+   --  ---- The Tuya cloud ----
+
+   function Tuya_Cloud_New
+     (Region : String;
+      Key : String;
+      Secret : String;
+      Out_Arg : out Tuya_Cloud_Ptr)
+      return Integer
+   is
+      S_Region : CS.chars_ptr := New_C (Region);
+      S_Key : CS.chars_ptr := New_C (Key);
+      S_Secret : CS.chars_ptr := New_C (Secret);
+      O_Out : aliased Tuya_Cloud_Ptr;
+      R : constant C.int :=
+        C_tuya_cloud_new (S_Region, S_Key, S_Secret, O_Out'Access);
+   begin
+      CS.Free (S_Region);
+      CS.Free (S_Key);
+      CS.Free (S_Secret);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Cloud_New;
+
+   procedure Tuya_Cloud_Free
+     (C_Arg : Tuya_Cloud_Ptr)
+   is
+   begin
+      C_tuya_cloud_free (C_Arg);
+   end Tuya_Cloud_Free;
+
+   function Tuya_Cloud_Use_Https
+     (C_Arg : Tuya_Cloud_Ptr)
+      return Integer
+   is
+      R : constant C.int :=
+        C_tuya_cloud_use_https (C_Arg);
+   begin
+      return Integer (R);
+   end Tuya_Cloud_Use_Https;
+
+   function Tuya_Cloud_Call
+     (C_Arg : Tuya_Cloud_Ptr;
+      Method : String;
+      Path : String;
+      Body_Arg : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Method : CS.chars_ptr := New_C (Method);
+      S_Path : CS.chars_ptr := New_C (Path);
+      S_Body : CS.chars_ptr := New_C (Body_Arg);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_cloud_call (C_Arg, S_Method, S_Path, S_Body, O_Out'Access);
+   begin
+      CS.Free (S_Method);
+      CS.Free (S_Path);
+      CS.Free (S_Body);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Cloud_Call;
+
+   function Tuya_Cloud_Device_Info
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : String;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Device_Id : CS.chars_ptr := New_C (Device_Id);
+      S_Key : CS.chars_ptr := New_C (Key);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_cloud_device_info (C_Arg, S_Device_Id, S_Key, O_Out'Access);
+   begin
+      CS.Free (S_Device_Id);
+      CS.Free (S_Key);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Cloud_Device_Info;
+
+   function Tuya_Cloud_Devices
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : String)
+      return Integer
+   is
+      S_Device_Id : CS.chars_ptr := New_C (Device_Id);
+      R : constant C.int :=
+        C_tuya_cloud_devices (C_Arg, S_Device_Id);
+   begin
+      CS.Free (S_Device_Id);
+      return Integer (R);
+   end Tuya_Cloud_Devices;
+
+   function Tuya_Cloud_Device_At
+     (C_Arg : Tuya_Cloud_Ptr;
+      I : Integer;
+      Key : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Key : CS.chars_ptr := New_C (Key);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_cloud_device_at (C_Arg, C.int (I), S_Key, O_Out'Access);
+   begin
+      CS.Free (S_Key);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Cloud_Device_At;
+
+   function Tuya_Cloud_Thing_Model
+     (C_Arg : Tuya_Cloud_Ptr;
+      Device_Id : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Device_Id : CS.chars_ptr := New_C (Device_Id);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_cloud_thing_model (C_Arg, S_Device_Id, O_Out'Access);
+   begin
+      CS.Free (S_Device_Id);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Cloud_Thing_Model;
+
+   function Tuya_Thing2dev
+     (C_Arg : Tuya_Cloud_Ptr;
+      Model_Json : String;
+      Product_Id : String;
+      Product_Name : String;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      S_Model_Json : CS.chars_ptr := New_C (Model_Json);
+      S_Product_Id : CS.chars_ptr := New_C (Product_Id);
+      S_Product_Name : CS.chars_ptr := New_C (Product_Name);
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_thing2dev (C_Arg, S_Model_Json, S_Product_Id, S_Product_Name, O_Out'Access);
+   begin
+      CS.Free (S_Model_Json);
+      CS.Free (S_Product_Id);
+      CS.Free (S_Product_Name);
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Thing2dev;
+
+   function Tuya_Cloud_Error
+     (C_Arg : Tuya_Cloud_Ptr;
+      Out_Arg : out CS.chars_ptr)
+      return Integer
+   is
+      O_Out : aliased CS.chars_ptr := CS.Null_Ptr;
+      R : constant C.int :=
+        C_tuya_cloud_error (C_Arg, O_Out'Access);
+   begin
+      Out_Arg := O_Out;
+      return Integer (R);
+   end Tuya_Cloud_Error;
+
 end Seatuya_FFI;

@@ -251,7 +251,17 @@
    #:tuya-siren-on
    #:tuya-siren-off
    #:tuya-siren-set-volume
-   #:tuya-siren-set-tone))
+   #:tuya-siren-set-tone
+   #:tuya-cloud-new
+   #:tuya-cloud-free
+   #:tuya-cloud-use-https
+   #:tuya-cloud-call
+   #:tuya-cloud-device-info
+   #:tuya-cloud-devices
+   #:tuya-cloud-device-at
+   #:tuya-cloud-thing-model
+   #:tuya-thing2dev
+   #:tuya-cloud-error))
 
 (in-package #:seatuya-ffi)
 
@@ -1895,3 +1905,128 @@
   (with-cstr (s-tone tone)
     (let ((rv (%tuya-siren-set-tone o s-tone)))
       rv)))
+
+;;; ---- The Tuya cloud ----
+
+(cffi:defcfun ("tuya_cloud_new" %tuya-cloud-new) :int
+  (region :pointer)
+  (key :pointer)
+  (secret :pointer)
+  (out :pointer))
+
+(defun tuya-cloud-new (region key secret)
+  "a client of the Tuya cloud's OpenAPI, a handle into *out"
+  (with-cstr (s-region region)
+    (with-cstr (s-key key)
+      (with-cstr (s-secret secret)
+        (cffi:with-foreign-object (o-out :pointer)
+          (let ((rv (%tuya-cloud-new s-region s-key s-secret o-out)))
+            (values rv (cffi:mem-ref o-out :pointer))))))))
+
+(cffi:defcfun ("tuya_cloud_free" %tuya-cloud-free) :void
+  (c :pointer))
+
+(defun tuya-cloud-free (c)
+  "free the handle"
+  (let ((rv (%tuya-cloud-free c)))
+    (declare (ignore rv))
+    (values)))
+
+(cffi:defcfun ("tuya_cloud_use_https" %tuya-cloud-use-https) :int
+  (c :pointer))
+
+(defun tuya-cloud-use-https (c)
+  "use the HTTPS transport of libseatuya_cloud"
+  (let ((rv (%tuya-cloud-use-https c)))
+    rv))
+
+(cffi:defcfun ("tuya_cloud_call" %tuya-cloud-call) :int
+  (c :pointer)
+  (method :pointer)
+  (path :pointer)
+  (body :pointer)
+  (out :pointer))
+
+(defun tuya-cloud-call (c method path body)
+  "a signed call of the OpenAPI, the result as JSON into *out"
+  (with-cstr (s-method method)
+    (with-cstr (s-path path)
+      (with-cstr (s-body body)
+        (cffi:with-foreign-object (o-out :pointer)
+          (let ((rv (%tuya-cloud-call c s-method s-path s-body o-out)))
+            (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))))
+
+(cffi:defcfun ("tuya_cloud_device_info" %tuya-cloud-device-info) :int
+  (c :pointer)
+  (device-id :pointer)
+  (key :pointer)
+  (out :pointer))
+
+(defun tuya-cloud-device-info (c device-id key)
+  "a fact of a device (local_key, name, ...) into *out"
+  (with-cstr (s-device-id device-id)
+    (with-cstr (s-key key)
+      (cffi:with-foreign-object (o-out :pointer)
+        (let ((rv (%tuya-cloud-device-info c s-device-id s-key o-out)))
+          (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))))
+
+(cffi:defcfun ("tuya_cloud_devices" %tuya-cloud-devices) :int
+  (c :pointer)
+  (device-id :pointer))
+
+(defun tuya-cloud-devices (c device-id)
+  "the devices of the account of a device: how many, or a negative code"
+  (with-cstr (s-device-id device-id)
+    (let ((rv (%tuya-cloud-devices c s-device-id)))
+      rv)))
+
+(cffi:defcfun ("tuya_cloud_device_at" %tuya-cloud-device-at) :int
+  (c :pointer)
+  (i :int)
+  (key :pointer)
+  (out :pointer))
+
+(defun tuya-cloud-device-at (c i key)
+  "a fact of the I-th device listed by tuya_cloud_devices into *out"
+  (with-cstr (s-key key)
+    (cffi:with-foreign-object (o-out :pointer)
+      (let ((rv (%tuya-cloud-device-at c i s-key o-out)))
+        (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))
+
+(cffi:defcfun ("tuya_cloud_thing_model" %tuya-cloud-thing-model) :int
+  (c :pointer)
+  (device-id :pointer)
+  (out :pointer))
+
+(defun tuya-cloud-thing-model (c device-id)
+  "a device's thing model, as JSON text into *out"
+  (with-cstr (s-device-id device-id)
+    (cffi:with-foreign-object (o-out :pointer)
+      (let ((rv (%tuya-cloud-thing-model c s-device-id o-out)))
+        (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))
+
+(cffi:defcfun ("tuya_thing2dev" %tuya-thing2dev) :int
+  (c :pointer)
+  (model-json :pointer)
+  (product-id :pointer)
+  (product-name :pointer)
+  (out :pointer))
+
+(defun tuya-thing2dev (c model-json product-id product-name)
+  "a thing model to the text of a .device file into *out"
+  (with-cstr (s-model-json model-json)
+    (with-cstr (s-product-id product-id)
+      (with-cstr (s-product-name product-name)
+        (cffi:with-foreign-object (o-out :pointer)
+          (let ((rv (%tuya-thing2dev c s-model-json s-product-id s-product-name o-out)))
+            (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) ""))))))))
+
+(cffi:defcfun ("tuya_cloud_error" %tuya-cloud-error) :int
+  (c :pointer)
+  (out :pointer))
+
+(defun tuya-cloud-error (c)
+  "why the last call failed: the code, and the words into *out"
+  (cffi:with-foreign-object (o-out :pointer)
+    (let ((rv (%tuya-cloud-error c o-out)))
+      (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))

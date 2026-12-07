@@ -1048,6 +1048,109 @@ impl Drop for ObjHandle {
     fn drop(&mut self) { unsafe { sys::tuya_obj_free(self.p.as_ptr()) } }
 }
 
+/// tuya_cloud_t: owns the C handle and frees it when dropped.  One thread at a
+/// time: it is neither Send nor Sync.
+pub struct CloudHandle {
+    p: NonNull<sys::tuya_cloud_t>,
+}
+
+impl CloudHandle {
+    fn from_raw(p: NonNull<sys::tuya_cloud_t>) -> Self {
+        CloudHandle {
+            p,
+        }
+    }
+
+    /// The raw pointer, for seatuya::sys's calls.  It belongs to this handle:
+    /// using it after the handle is dropped, on two threads, or to free what
+    /// the handle keeps is the caller's to answer for.
+    pub fn as_ptr(&self) -> *mut sys::tuya_cloud_t { self.p.as_ptr() }
+
+    /// a client of the Tuya cloud's OpenAPI, a handle into *out
+    pub fn new(region: Option<&str>, key: Option<&str>, secret: Option<&str>) -> Opened<Self> {
+        let c_region = region.map(cstr).transpose().map_err(|e| (e, None))?;
+        let c_key = key.map(cstr).transpose().map_err(|e| (e, None))?;
+        let c_secret = secret.map(cstr).transpose().map_err(|e| (e, None))?;
+        let mut o_out: *mut sys::tuya_cloud_t = ptr::null_mut();
+        let rc = unsafe { sys::tuya_cloud_new(c_region.as_ref().map_or(ptr::null(), |c| c.as_ptr()), c_key.as_ref().map_or(ptr::null(), |c| c.as_ptr()), c_secret.as_ref().map_or(ptr::null(), |c| c.as_ptr()), &mut o_out) };
+        let h = NonNull::new(o_out).map(|p| CloudHandle::from_raw(p));
+        match (check(rc, "new"), h) {
+            (Ok(_), Some(h)) => Ok(h),
+            (Ok(_), None) => Err((StatusError::new(sys::TUYA_ERR_NOMEM, "new"), None)),
+            (Err(e), h) => Err((e, h)),
+        }
+    }
+
+    /// use the HTTPS transport of libseatuya_cloud
+    pub fn use_https(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_cloud_use_https(self.p.as_ptr()) }, "use_https")?;
+        Ok(())
+    }
+
+    /// a signed call of the OpenAPI, the result as JSON into *out
+    pub fn call(&self, method: &str, path: &str, body: Option<&str>) -> Status<String> {
+        let c_method = cstr(method)?;
+        let c_path = cstr(path)?;
+        let c_body = body.map(cstr).transpose()?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_cloud_call(self.p.as_ptr(), c_method.as_ptr(), c_path.as_ptr(), c_body.as_ref().map_or(ptr::null(), |c| c.as_ptr()), &mut o_out) }, "call")?;
+        Ok(copy(o_out))
+    }
+
+    /// a fact of a device (local_key, name, ...) into *out
+    pub fn device_info(&self, device_id: &str, key: &str) -> Status<String> {
+        let c_device_id = cstr(device_id)?;
+        let c_key = cstr(key)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_cloud_device_info(self.p.as_ptr(), c_device_id.as_ptr(), c_key.as_ptr(), &mut o_out) }, "device_info")?;
+        Ok(copy(o_out))
+    }
+
+    /// the devices of the account of a device: how many, or a negative code
+    pub fn devices(&self, device_id: &str) -> Status<usize> {
+        let c_device_id = cstr(device_id)?;
+        let n = check(unsafe { sys::tuya_cloud_devices(self.p.as_ptr(), c_device_id.as_ptr()) }, "devices")?;
+        Ok(n as usize)
+    }
+
+    /// a fact of the I-th device listed by tuya_cloud_devices into *out
+    pub fn device_at(&self, i: i32, key: &str) -> Status<String> {
+        let c_key = cstr(key)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_cloud_device_at(self.p.as_ptr(), i, c_key.as_ptr(), &mut o_out) }, "device_at")?;
+        Ok(copy(o_out))
+    }
+
+    /// a device's thing model, as JSON text into *out
+    pub fn thing_model(&self, device_id: &str) -> Status<String> {
+        let c_device_id = cstr(device_id)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_cloud_thing_model(self.p.as_ptr(), c_device_id.as_ptr(), &mut o_out) }, "thing_model")?;
+        Ok(copy(o_out))
+    }
+
+    /// a thing model to the text of a .device file into *out
+    pub fn thing2dev(&self, model_json: &str, product_id: &str, product_name: Option<&str>) -> Status<String> {
+        let c_model_json = cstr(model_json)?;
+        let c_product_id = cstr(product_id)?;
+        let c_product_name = product_name.map(cstr).transpose()?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_thing2dev(self.p.as_ptr(), c_model_json.as_ptr(), c_product_id.as_ptr(), c_product_name.as_ref().map_or(ptr::null(), |c| c.as_ptr()), &mut o_out) }, "thing2dev")?;
+        Ok(copy(o_out))
+    }
+
+    /// why the last call failed: the code, and the words into *out
+    pub fn error(&self) -> (i32, String) {
+        let mut o_out: *const c_char = ptr::null();
+        let v = unsafe { sys::tuya_cloud_error(self.p.as_ptr(), &mut o_out) };
+        (v, copy(o_out))
+    }
+}
+
+impl Drop for CloudHandle {
+    fn drop(&mut self) { unsafe { sys::tuya_cloud_free(self.p.as_ptr()) } }
+}
+
 // ---- the calls that need no handle ----
 
 /// the library's version, "0.2.0"

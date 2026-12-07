@@ -25,6 +25,9 @@ type conf
 (** tuya_obj_t, a handle *)
 type obj
 
+(** tuya_cloud_t, a handle *)
+type cloud
+
 (* enum tuya_err *)
 let tuya_ok = 0
 let tuya_err_inval = (-1)
@@ -762,3 +765,45 @@ external tuya_siren_set_volume : obj -> int -> int
 (** siren set tone (seatuya_class(3)) *)
 external tuya_siren_set_tone : obj -> string -> int
   = "seatuya_ffi_tuya_siren_set_tone"
+
+(* ---- The Tuya cloud ---- *)
+
+(** a client of the Tuya cloud's OpenAPI, a handle into *out *)
+external tuya_cloud_new : string -> string -> string -> int * cloud
+  = "seatuya_ffi_tuya_cloud_new"
+
+(** free the handle *)
+external tuya_cloud_free : cloud -> unit
+  = "seatuya_ffi_tuya_cloud_free"
+
+(** use the HTTPS transport of libseatuya_cloud *)
+external tuya_cloud_use_https : cloud -> int
+  = "seatuya_ffi_tuya_cloud_use_https"
+
+(** a signed call of the OpenAPI, the result as JSON into *out *)
+external tuya_cloud_call : cloud -> string -> string -> string -> int * string
+  = "seatuya_ffi_tuya_cloud_call"
+
+(** a fact of a device (local_key, name, ...) into *out *)
+external tuya_cloud_device_info : cloud -> string -> string -> int * string
+  = "seatuya_ffi_tuya_cloud_device_info"
+
+(** the devices of the account of a device: how many, or a negative code *)
+external tuya_cloud_devices : cloud -> string -> int
+  = "seatuya_ffi_tuya_cloud_devices"
+
+(** a fact of the I-th device listed by tuya_cloud_devices into *out *)
+external tuya_cloud_device_at : cloud -> int -> string -> int * string
+  = "seatuya_ffi_tuya_cloud_device_at"
+
+(** a device's thing model, as JSON text into *out *)
+external tuya_cloud_thing_model : cloud -> string -> int * string
+  = "seatuya_ffi_tuya_cloud_thing_model"
+
+(** a thing model to the text of a .device file into *out *)
+external tuya_thing2dev : cloud -> string -> string -> string -> int * string
+  = "seatuya_ffi_tuya_thing2dev"
+
+(** why the last call failed: the code, and the words into *out *)
+external tuya_cloud_error : cloud -> int * string
+  = "seatuya_ffi_tuya_cloud_error"

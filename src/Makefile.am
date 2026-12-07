@@ -6,7 +6,7 @@ lib_LTLIBRARIES = libseatuya.la
 # under another name; the warnings turned off are the generator's.  Every other call is the
 # C core's (libcore.la, below).
 libseatuya_la_SOURCES = tuya_conf.c tuya_unquote.c tuya_unquote.h tuya_conf_internal.h
-noinst_LTLIBRARIES = libconf_toml.la libconf_json.la libmodel.la libmodel_dev.la
+noinst_LTLIBRARIES = libconf_toml.la libconf_json.la libmodel.la libmodel_dev.la libcloud_json.la
 CONF_GENERATED_CFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/src \
 	-Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 libconf_toml_la_SOURCES = seatuya_conf.c
@@ -58,18 +58,25 @@ EXTRA_DIST = model/device_parse.c core/plat_win32.c core/plat_posix.c core/var_l
 libseatuya_la_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/core
 libseatuya_la_CFLAGS = -std=c17
 
-libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libmodel.la libmodel_dev.la libcore.la
+libseatuya_la_LIBADD = libconf_toml.la libconf_json.la libmodel.la libmodel_dev.la libcloud_json.la libcore.la
 
 # Models and entities (POLICIES 4.x; seatuya.h, "Models and entities"): the model of a device in
 # memory, the catalogue's accessors and run-time builder, the registry, and the entity layer's rules
 # (tuya-local's device_config.py).  devfile.c holds the parser hbnf generated from
 # grammars/seatuya-device.hbnf, which exports parse_text, so it is built on its own.
-MODEL_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/core -I$(srcdir)/model
+MODEL_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/core -I$(srcdir)/model -I$(srcdir)/cloud
 libmodel_la_SOURCES = model/devmodel.c model/devmodel.h model/catbuild.c model/catbuild.h \
 	model/catalog.c model/entity.c model/entity_api.c model/entity_internal.h model/model.c \
-	model/compiled_none.c class/class.c class/bitfield.c class/codec.c
+	model/compiled_none.c class/class.c class/bitfield.c class/codec.c \
+	cloud/cloud.c cloud/cloud_internal.h
 libmodel_la_CPPFLAGS = $(MODEL_CPPFLAGS)
 libmodel_la_CFLAGS = -std=c17
+# the cloud's replies: the parser hbnf generated from grammars/tuya-cloud.json.hbnf, which exports
+# parse_text, so it is built on its own and renamed
+libcloud_json_la_SOURCES = cloud/cloud_json.c
+libcloud_json_la_CPPFLAGS = $(MODEL_CPPFLAGS) -I$(srcdir)
+libcloud_json_la_CFLAGS = -std=c17 -Dparse_text=tuya_cloud_parse_json -Wno-unused-parameter \
+	-Wno-missing-field-initializers -Wno-unused-function -Wno-unused-variable
 libmodel_dev_la_SOURCES = model/devfile.c model/devfile.h model/device_kw.h \
 	model/hbnf_tape.h
 libmodel_dev_la_CPPFLAGS = $(MODEL_CPPFLAGS)

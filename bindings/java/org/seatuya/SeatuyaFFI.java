@@ -2405,4 +2405,160 @@ public final class SeatuyaFFI {
             throw rethrow(t);
         }
     }
+
+    // ---- The Tuya cloud ----
+
+    private static final MethodHandle tuya_cloud_new$ = down("tuya_cloud_new", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a client of the Tuya cloud's OpenAPI, a handle into *out */
+    public static int tuya_cloud_new(String region, String key, String secret, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _region = str(ar, region);
+            MemorySegment _key = str(ar, key);
+            MemorySegment _secret = str(ar, secret);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_cloud_new$.invokeExact(_region, _key, _secret, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cloud_free$ = down("tuya_cloud_free", false, FunctionDescriptor.ofVoid(ADDRESS));
+
+    /** free the handle */
+    public static void tuya_cloud_free(MemorySegment c) {
+        try {
+            tuya_cloud_free$.invokeExact(nn(c));
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cloud_use_https$ = down("tuya_cloud_use_https", false, FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /** use the HTTPS transport of libseatuya_cloud */
+    public static int tuya_cloud_use_https(MemorySegment c) {
+        try {
+            int r = (int) tuya_cloud_use_https$.invokeExact(nn(c));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cloud_call$ = down("tuya_cloud_call", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a signed call of the OpenAPI, the result as JSON into *out */
+    public static int tuya_cloud_call(MemorySegment c, String method, String path, String body, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _method = str(ar, method);
+            MemorySegment _path = str(ar, path);
+            MemorySegment _body = str(ar, body);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_cloud_call$.invokeExact(nn(c), _method, _path, _body, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cloud_device_info$ = down("tuya_cloud_device_info", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a fact of a device (local_key, name, ...) into *out */
+    public static int tuya_cloud_device_info(MemorySegment c, String device_id, String key, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _device_id = str(ar, device_id);
+            MemorySegment _key = str(ar, key);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_cloud_device_info$.invokeExact(nn(c), _device_id, _key, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cloud_devices$ = down("tuya_cloud_devices", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** the devices of the account of a device: how many, or a negative code */
+    public static int tuya_cloud_devices(MemorySegment c, String device_id) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _device_id = str(ar, device_id);
+            int r = (int) tuya_cloud_devices$.invokeExact(nn(c), _device_id);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cloud_device_at$ = down("tuya_cloud_device_at", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+
+    /** a fact of the I-th device listed by tuya_cloud_devices into *out */
+    public static int tuya_cloud_device_at(MemorySegment c, int i, String key, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _key = str(ar, key);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_cloud_device_at$.invokeExact(nn(c), i, _key, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cloud_thing_model$ = down("tuya_cloud_thing_model", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a device's thing model, as JSON text into *out */
+    public static int tuya_cloud_thing_model(MemorySegment c, String device_id, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _device_id = str(ar, device_id);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_cloud_thing_model$.invokeExact(nn(c), _device_id, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_thing2dev$ = down("tuya_thing2dev", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** a thing model to the text of a .device file into *out */
+    public static int tuya_thing2dev(MemorySegment c, String model_json, String product_id, String product_name, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _model_json = str(ar, model_json);
+            MemorySegment _product_id = str(ar, product_id);
+            MemorySegment _product_name = str(ar, product_name);
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_thing2dev$.invokeExact(nn(c), _model_json, _product_id, _product_name, _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    private static final MethodHandle tuya_cloud_error$ = down("tuya_cloud_error", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /** why the last call failed: the code, and the words into *out */
+    public static int tuya_cloud_error(MemorySegment c, MemorySegment[] out) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _out = ar.allocate(ADDRESS);
+            int r = (int) tuya_cloud_error$.invokeExact(nn(c), _out);
+            if (out != null && out.length > 0)
+                out[0] = ptr(_out.get(ADDRESS, 0));
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
 }

@@ -601,4 +601,39 @@ lib LibSeatuya
 
   # siren set tone (seatuya_class(3))
   fun tuya_siren_set_tone(o : ObjT*, tone : UInt8*) : Int32
+
+  # ---- The Tuya cloud ----
+
+  # an opaque handle
+  type CloudT = Void
+
+  # a client of the Tuya cloud's OpenAPI, a handle into *out
+  fun tuya_cloud_new(region : UInt8*, key : UInt8*, secret : UInt8*, out_ : CloudT**) : Int32
+
+  # free the handle
+  fun tuya_cloud_free(c : CloudT*)
+
+  # use the HTTPS transport of libseatuya_cloud
+  fun tuya_cloud_use_https(c : CloudT*) : Int32
+
+  # a signed call of the OpenAPI, the result as JSON into *out
+  fun tuya_cloud_call(c : CloudT*, method : UInt8*, path : UInt8*, body : UInt8*, out_ : UInt8**) : Int32
+
+  # a fact of a device (local_key, name, ...) into *out
+  fun tuya_cloud_device_info(c : CloudT*, device_id : UInt8*, key : UInt8*, out_ : UInt8**) : Int32
+
+  # the devices of the account of a device: how many, or a negative code
+  fun tuya_cloud_devices(c : CloudT*, device_id : UInt8*) : Int32
+
+  # a fact of the I-th device listed by tuya_cloud_devices into *out
+  fun tuya_cloud_device_at(c : CloudT*, i : Int32, key : UInt8*, out_ : UInt8**) : Int32
+
+  # a device's thing model, as JSON text into *out
+  fun tuya_cloud_thing_model(c : CloudT*, device_id : UInt8*, out_ : UInt8**) : Int32
+
+  # a thing model to the text of a .device file into *out
+  fun tuya_thing2dev(c : CloudT*, model_json : UInt8*, product_id : UInt8*, product_name : UInt8*, out_ : UInt8**) : Int32
+
+  # why the last call failed: the code, and the words into *out
+  fun tuya_cloud_error(c : CloudT*, out_ : UInt8**) : Int32
 end

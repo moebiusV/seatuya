@@ -222,6 +222,14 @@ free_tuya_obj_t(void *p)
 	tuya_obj_free(p);
 }
 
+static ErlNifResourceType *rt_tuya_cloud_t;
+
+static void
+free_tuya_cloud_t(void *p)
+{
+	tuya_cloud_free(p);
+}
+
 /* told of each frame sent or received: {tuya_trace_fn, Handle, Args...} to the pid,
    from within the call that holds the handle */
 static void
@@ -5973,6 +5981,439 @@ done:
 	return result;
 }
 
+/* ---- The Tuya cloud ---- */
+
+/* tuya_cloud_new -- a client of the Tuya cloud's OpenAPI, a handle into *out */
+static ERL_NIF_TERM
+nif_tuya_cloud_new(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	const char *c_region = NULL;
+	const char *c_key = NULL;
+	const char *c_secret = NULL;
+	tuya_cloud_t *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!str_of(env, argv[0], &s, &c_region))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_key))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_secret))
+		goto bad;
+	rv = tuya_cloud_new(c_region, c_key, c_secret, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = res_new(env, rt_tuya_cloud_t, c_out, free_tuya_cloud_t);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cloud_free -- free the handle */
+static ERL_NIF_TERM
+nif_tuya_cloud_free(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (locked->p)
+		tuya_cloud_free(locked->p);
+	locked->p = NULL;
+	locked->has_pid = 0;
+	result = enif_make_atom(env, "ok");
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cloud_use_https -- use the HTTPS transport of libseatuya_cloud */
+static ERL_NIF_TERM
+nif_tuya_cloud_use_https(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_cloud_use_https(c_c);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cloud_call -- a signed call of the OpenAPI, the result as JSON into *out */
+static ERL_NIF_TERM
+nif_tuya_cloud_call(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_method = NULL;
+	const char *c_path = NULL;
+	const char *c_body = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_method))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_path))
+		goto bad;
+	if (!str_of(env, argv[3], &s, &c_body))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_cloud_call(c_c, c_method, c_path, c_body, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cloud_device_info -- a fact of a device (local_key, name, ...) into *out */
+static ERL_NIF_TERM
+nif_tuya_cloud_device_info(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_device_id = NULL;
+	const char *c_key = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_device_id))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_key))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_cloud_device_info(c_c, c_device_id, c_key, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cloud_devices -- the devices of the account of a device: how many, or a negative code */
+static ERL_NIF_TERM
+nif_tuya_cloud_devices(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_device_id = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_device_id))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_cloud_devices(c_c, c_device_id);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cloud_device_at -- a fact of the I-th device listed by tuya_cloud_devices into *out */
+static ERL_NIF_TERM
+nif_tuya_cloud_device_at(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	int i_i = 0;
+	const char *c_key = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!enif_get_int(env, argv[1], &i_i))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_key))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_cloud_device_at(c_c, (int)i_i, c_key, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cloud_thing_model -- a device's thing model, as JSON text into *out */
+static ERL_NIF_TERM
+nif_tuya_cloud_thing_model(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_device_id = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_device_id))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_cloud_thing_model(c_c, c_device_id, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_thing2dev -- a thing model to the text of a .device file into *out */
+static ERL_NIF_TERM
+nif_tuya_thing2dev(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_model_json = NULL;
+	const char *c_product_id = NULL;
+	const char *c_product_name = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_model_json))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_product_id))
+		goto bad;
+	if (!str_of(env, argv[3], &s, &c_product_name))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_thing2dev(c_c, c_model_json, c_product_id, c_product_name, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
+/* tuya_cloud_error -- why the last call failed: the code, and the words into *out */
+static ERL_NIF_TERM
+nif_tuya_cloud_error(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_c;
+	tuya_cloud_t *c_c = NULL;
+	const char *c_out = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_cloud_t, (void **)&r_c))
+		goto bad;
+	enif_mutex_lock(r_c->mu);
+	locked = r_c;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_c = locked->p;
+	rv = tuya_cloud_error(c_c, &c_out);
+	{
+		ERL_NIF_TERM v[2];
+		v[0] = enif_make_int(env, (int)rv);
+		v[1] = str_term(env, c_out);
+		result = enif_make_tuple_from_array(env, v, 2);
+	}
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
 static ErlNifFunc funcs[] = {
 	{ "tuya_version", 0, nif_tuya_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_abi_version", 0, nif_tuya_abi_version, ERL_NIF_DIRTY_JOB_IO_BOUND },
@@ -6122,6 +6563,16 @@ static ErlNifFunc funcs[] = {
 	{ "tuya_siren_off", 1, nif_tuya_siren_off, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_siren_set_volume", 2, nif_tuya_siren_set_volume, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_siren_set_tone", 2, nif_tuya_siren_set_tone, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_new", 3, nif_tuya_cloud_new, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_free", 1, nif_tuya_cloud_free, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_use_https", 1, nif_tuya_cloud_use_https, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_call", 4, nif_tuya_cloud_call, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_device_info", 3, nif_tuya_cloud_device_info, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_devices", 2, nif_tuya_cloud_devices, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_device_at", 3, nif_tuya_cloud_device_at, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_thing_model", 2, nif_tuya_cloud_thing_model, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_thing2dev", 4, nif_tuya_thing2dev, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_cloud_error", 1, nif_tuya_cloud_error, ERL_NIF_DIRTY_JOB_IO_BOUND },
 };
 
 /* the resource types, made when the library is loaded */
@@ -6137,6 +6588,9 @@ load(ErlNifEnv *env, void **priv, ERL_NIF_TERM info)
 	    ERL_NIF_RT_CREATE, NULL)))
 		return 1;
 	if (!(rt_tuya_obj_t = enif_open_resource_type(env, NULL, "tuya_obj_t", res_dtor,
+	    ERL_NIF_RT_CREATE, NULL)))
+		return 1;
+	if (!(rt_tuya_cloud_t = enif_open_resource_type(env, NULL, "tuya_cloud_t", res_dtor,
 	    ERL_NIF_RT_CREATE, NULL)))
 		return 1;
 	return 0;
