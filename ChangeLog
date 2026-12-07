@@ -3,6 +3,11 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* Phase 5, step 3c: cloud2dev(1), a device's thing model from the Tuya
+	  cloud (or a saved one, -f) as a .device file, installed;
+	  tests/cloud2dev.sh checks the offline path byte for byte against
+	  tests/cloud/isv300w.device.
+
 	* Phase 5, step 3b: HTTPS for the cloud client is libseatuya_cloud, a
 	  library of its own (src/cloud/https: libtls, else OpenSSL, else a
 	  stand-in whose calls fail) so that libseatuya needs no TLS;

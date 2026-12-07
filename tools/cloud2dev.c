@@ -113,10 +113,13 @@ main(int argc, char **argv)
 		if (tuya_read_file(file, &text) != 0)
 			die(file, "cannot read");
 		char *model = model_of(text.s);
-		tuya_cloud_new(&c, NULL, NULL, NULL);
-		const char *dev = tuya_thing2dev(c, model, product, name);
-		if (!dev)
-			die(file, tuya_cloud_error(c));
+		const char *dev = "", *why = "";
+		if (tuya_cloud_new(NULL, NULL, NULL, &c) != TUYA_OK)
+			die("tuya_cloud_new", "failed");
+		if (tuya_thing2dev(c, model, product, name, &dev) != TUYA_OK) {
+			tuya_cloud_error(c, &why);
+			die(file, why);
+		}
 		write_out(out, dev);
 		tuya_cloud_free(c);
 		free(model);
@@ -131,35 +134,41 @@ main(int argc, char **argv)
 		default_conf(conf_buf, sizeof conf_buf);
 		conf_path = conf_buf;
 	}
-	tuya_conf_t *conf = tuya_conf_load_tinytuya(conf_path);
-	if (!conf)
-		die(conf_path, "out of memory");
-	if (tuya_conf_error(conf))
-		die(tuya_conf_error(conf), NULL);
-	const char *key = tuya_conf_get(conf, NULL, "apiKey");
-	const char *secret = tuya_conf_get(conf, NULL, "apiSecret");
-	const char *region = tuya_conf_get(conf, NULL, "apiRegion");
-	if (!key || !secret)
+	tuya_conf_t *conf = NULL;
+	const char *key = "", *secret = "", *region = "", *v = "", *why = "", *dev = "";
+	if (tuya_conf_load_tinytuya(conf_path, &conf) != TUYA_OK) {
+		tuya_conf_error(conf, &why);
+		die(why, NULL);
+	}
+	tuya_conf_get(conf, "", "apiKey", &key);
+	tuya_conf_get(conf, "", "apiSecret", &secret);
+	tuya_conf_get(conf, "", "apiRegion", &region);
+	if (!*key || !*secret)
 		die(conf_path, "it gives no apiKey or apiSecret");
-	if (tuya_cloud_new(&c, region, key, secret) != TUYA_OK)
+	if (tuya_cloud_new(*region ? region : NULL, key, secret, &c) != TUYA_OK)
 		die(conf_path, "an unknown apiRegion");
 	tuya_conf_free(conf);
-	tuya_cloud_use_https(c);
+	if (tuya_cloud_use_https(c) != TUYA_OK) {
+		tuya_cloud_error(c, &why);
+		die("HTTPS", why);
+	}
 
 	/* each string lasts until the next call: kept */
-	const char *v = tuya_cloud_device_info(c, id, "product_id");
-	if (!v)
-		die(id, tuya_cloud_error(c));
+	if (tuya_cloud_device_info(c, id, "product_id", &v) != TUYA_OK) {
+		tuya_cloud_error(c, &why);
+		die(id, why);
+	}
 	char *prod = tuya_xstrdup(v);
-	v = tuya_cloud_device_info(c, id, "product_name");
-	char *pname = v ? tuya_xstrdup(v) : NULL;
-	v = tuya_cloud_thing_model(c, id);
-	if (!v)
-		die(id, tuya_cloud_error(c));
+	char *pname = tuya_cloud_device_info(c, id, "product_name", &v) == TUYA_OK ? tuya_xstrdup(v) : NULL;
+	if (tuya_cloud_thing_model(c, id, &v) != TUYA_OK) {
+		tuya_cloud_error(c, &why);
+		die(id, why);
+	}
 	char *model = tuya_xstrdup(v);
-	const char *dev = tuya_thing2dev(c, model, prod, pname);
-	if (!dev)
-		die(id, tuya_cloud_error(c));
+	if (tuya_thing2dev(c, model, prod, pname, &dev) != TUYA_OK) {
+		tuya_cloud_error(c, &why);
+		die(id, why);
+	}
 	write_out(out, dev);
 	free(prod);
 	free(pname);

@@ -119,14 +119,25 @@ tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -std=c17 -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 check_PROGRAMS = tools/genapi
-check_DATA = tools/devfmt tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
-TESTS = tests/api.sh tests/device.sh tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
+check_DATA = cloud2dev tools/devfmt tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
+TESTS = tests/api.sh tests/device.sh tests/cloud2dev.sh tests/test_entity tests/test_models_api tests/test_locale tests/test_cloud
 TEST_EXTENSIONS = .sh
 SH_LOG_COMPILER = $(SHELL)
 AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI; \
 	SEATUYA_CLOUD_LIB=$(abs_top_builddir)/src/.libs/libseatuya_cloud.so; export SEATUYA_CLOUD_LIB; \
 	LD_LIBRARY_PATH=$(abs_top_builddir)/src/.libs:$$LD_LIBRARY_PATH; export LD_LIBRARY_PATH; \
+	CLOUD2DEV=$(abs_top_builddir)/cloud2dev; export CLOUD2DEV; CLOUD_DATA=$(abs_srcdir)/tests/cloud; export CLOUD_DATA; \
 	DEVFMT=$(abs_top_builddir)/tools/devfmt; export DEVFMT; DEVDIR=$(abs_srcdir)/tests/device; export DEVDIR;
+# cloud2dev(1): a device's thing model from the Tuya cloud, as a .device file.  It links the
+# library's parts it needs by name (not exported from the shared library), and finds HTTPS the way
+# any program does, by tuya_cloud_use_https.
+bin_PROGRAMS = cloud2dev
+cloud2dev_SOURCES = tools/cloud2dev.c src/tuya_unquote.c
+cloud2dev_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/src -I$(top_srcdir)/src/core \
+	-I$(top_srcdir)/src/model -I$(top_srcdir)/src/cloud
+cloud2dev_CFLAGS = -std=c17 -D_DEFAULT_SOURCE
+cloud2dev_LDADD = src/libmodel.la src/libmodel_dev.la src/libcloud_json.la src/libcore.la src/libseatuya.la
+dist_man_MANS += cloud2dev.1
 CLEANFILES = tools/genapi tools/devfmt tools/tuyalocal2dev tools/*.o
 
 api: tools/genapi
@@ -237,7 +248,7 @@ import-tuya-local: tools/tuyalocal2dev
 	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db
 .PHONY: import-tuya-local
 
-EXTRA_DIST += grammars/tuya-cloud.json.hbnf src/cloud/https/cloud_tcp.c src/cloud/https/cloud_https_libtls.c src/cloud/https/cloud_https_openssl.c src/cloud/https/cloud_https_none.c tools/cloud2dev.c cloud2dev.1 tests/model/test_locale.c tests/cloud/test_cloud.c tests/cloud/isv300w.device tests/cloud/isv300w-thing-model.json tests/cloud/README tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
+EXTRA_DIST += grammars/tuya-cloud.json.hbnf src/cloud/https/cloud_tcp.c src/cloud/https/cloud_https_libtls.c src/cloud/https/cloud_https_openssl.c src/cloud/https/cloud_https_none.c tests/model/test_locale.c tests/cloud2dev.sh tests/cloud/test_cloud.c tests/cloud/isv300w.device tests/cloud/isv300w-thing-model.json tests/cloud/README tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
 	research/2026-12-03-entity src/model/catbuild.c src/model/catbuild.h src/model/catalog.c tools/gencat.c gencat.1 tests/test_catalog.c \
 	src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
 	src/model/device_kw.h src/model/hbnf_tape.h src/model/device_parse.c \
