@@ -349,6 +349,15 @@ sub tuya_set_protocol {
     return ($r);
 }
 
+$ffi->attach([tuya_overlay_apply => 'c_tuya_overlay_apply'] => ['opaque', 'string', 'string'] => 'sint32');
+
+# set a handle's protocol and device22 from what is known of the product
+sub tuya_overlay_apply {
+    my ($dev, $product_id, $config_stem) = @_;
+    my $r = c_tuya_overlay_apply($dev, $product_id, $config_stem);
+    return ($r);
+}
+
 $ffi->attach([tuya_set_credentials => 'c_tuya_set_credentials'] => ['opaque', 'string', 'string'] => 'sint32');
 
 # set the device id and local key

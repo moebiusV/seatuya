@@ -169,6 +169,9 @@ procedure tuya_free(dev: Ptuya_device_t); cdecl; external name 'tuya_free';
 { change the protocol of a handle that is not connected }
 function tuya_set_protocol(dev: Ptuya_device_t; version: PChar): cint; cdecl; external name 'tuya_set_protocol';
 
+{ set a handle's protocol and device22 from what is known of the product }
+function tuya_overlay_apply(dev: Ptuya_device_t; product_id: PChar; config_stem: PChar): cint; cdecl; external name 'tuya_overlay_apply';
+
 { set the device id and local key }
 function tuya_set_credentials(dev: Ptuya_device_t; device_id: PChar; local_key: PChar): cint; cdecl; external name 'tuya_set_credentials';
 

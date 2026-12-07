@@ -184,6 +184,10 @@ external tuya_free : device -> unit
 external tuya_set_protocol : device -> string -> int
   = "seatuya_ffi_tuya_set_protocol"
 
+(** set a handle's protocol and device22 from what is known of the product *)
+external tuya_overlay_apply : device -> string -> string -> int
+  = "seatuya_ffi_tuya_overlay_apply"
+
 (** set the device id and local key *)
 external tuya_set_credentials : device -> string -> string -> int
   = "seatuya_ffi_tuya_set_credentials"

@@ -263,6 +263,9 @@ export function tuya_free(dev: Pointer | null): void;
 /** change the protocol of a handle that is not connected */
 export function tuya_set_protocol(dev: Pointer | null, version: string | null): number;
 
+/** set a handle's protocol and device22 from what is known of the product */
+export function tuya_overlay_apply(dev: Pointer | null, product_id: string | null, config_stem: string | null): number;
+
 /** set the device id and local key */
 export function tuya_set_credentials(dev: Pointer | null, device_id: string | null, local_key: string | null): number;
 

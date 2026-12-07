@@ -26,6 +26,7 @@ tuya_is_device22
 tuya_local_key
 tuya_new
 tuya_open
+tuya_overlay_apply
 tuya_ping
 tuya_protocol
 tuya_protocol_name

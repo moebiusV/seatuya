@@ -156,6 +156,9 @@ lib LibSeatuya
   # change the protocol of a handle that is not connected
   fun tuya_set_protocol(dev : DeviceT*, version : UInt8*) : Int32
 
+  # set a handle's protocol and device22 from what is known of the product
+  fun tuya_overlay_apply(dev : DeviceT*, product_id : UInt8*, config_stem : UInt8*) : Int32
+
   # set the device id and local key
   fun tuya_set_credentials(dev : DeviceT*, device_id : UInt8*, local_key : UInt8*) : Int32
 

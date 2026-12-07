@@ -439,6 +439,21 @@ int tuya_set_protocol(Pointer<TuyaDevice> dev, String? version) {
   }
 }
 
+final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_overlay_apply = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_overlay_apply');
+
+/// set a handle's protocol and device22 from what is known of the product
+int tuya_overlay_apply(Pointer<TuyaDevice> dev, String? product_id, String? config_stem) {
+  final _product_id = _cstr(product_id);
+  final _config_stem = _cstr(config_stem);
+  try {
+    final r = c_tuya_overlay_apply(dev, _product_id, _config_stem);
+    return r;
+  } finally {
+    _free(_product_id);
+    _free(_config_stem);
+  }
+}
+
 final int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_set_credentials = seatuyaLib.lookupFunction<Int32 Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<TuyaDevice>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_set_credentials');
 
 /// set the device id and local key

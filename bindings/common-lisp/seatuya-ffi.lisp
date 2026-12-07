@@ -105,6 +105,7 @@
    #:tuya-open
    #:tuya-free
    #:tuya-set-protocol
+   #:tuya-overlay-apply
    #:tuya-set-credentials
    #:tuya-device-id
    #:tuya-local-key
@@ -447,6 +448,18 @@
   (with-cstr (s-version version)
     (let ((rv (%tuya-set-protocol dev s-version)))
       rv)))
+
+(cffi:defcfun ("tuya_overlay_apply" %tuya-overlay-apply) :int
+  (dev :pointer)
+  (product-id :pointer)
+  (config-stem :pointer))
+
+(defun tuya-overlay-apply (dev product-id config-stem)
+  "set a handle's protocol and device22 from what is known of the product"
+  (with-cstr (s-product-id product-id)
+    (with-cstr (s-config-stem config-stem)
+      (let ((rv (%tuya-overlay-apply dev s-product-id s-config-stem)))
+        rv))))
 
 (cffi:defcfun ("tuya_set_credentials" %tuya-set-credentials) :int
   (dev :pointer)

@@ -3,6 +3,16 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* Phase 5, step 2b (overlay): the protocol overlay from the version-2
+	  tree, its x-macro table made a plain one (POLICIES 2.3):
+	  tuya_overlay_apply(dev, product_id, config_stem) is the one public
+	  call (a hit TUYA_OK, a miss TUYA_ERR_ABSENT with the defaults
+	  applied); the lookup and the poll-list parser are internal and
+	  tested (tests/core/test_overlay.c, 37 checks).  The tracked
+	  configure is regenerated for the catalogue options of 2a, which
+	  that commit forgot.  Details tbd: these facts belong in db/ as
+	  model attributes (POLICIES 4.6).
+
 	* Phase 5, step 2a (POLICIES 4.1): the compiled catalogue.  gencat(1)
 	  turns db/ into one C file per model (catalog.d/, not committed),
 	  compiled into libseatuya_catalog.a (--disable-catalog,

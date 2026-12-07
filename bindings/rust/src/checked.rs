@@ -134,6 +134,14 @@ impl DeviceHandle {
         Ok(())
     }
 
+    /// set a handle's protocol and device22 from what is known of the product
+    pub fn overlay_apply(&self, product_id: Option<&str>, config_stem: Option<&str>) -> Status<()> {
+        let c_product_id = product_id.map(cstr).transpose()?;
+        let c_config_stem = config_stem.map(cstr).transpose()?;
+        let _ = check(unsafe { sys::tuya_overlay_apply(self.p.as_ptr(), c_product_id.as_ref().map_or(ptr::null(), |c| c.as_ptr()), c_config_stem.as_ref().map_or(ptr::null(), |c| c.as_ptr())) }, "overlay_apply")?;
+        Ok(())
+    }
+
     /// set the device id and local key
     pub fn set_credentials(&self, device_id: &str, local_key: &str) -> Status<()> {
         let c_device_id = cstr(device_id)?;

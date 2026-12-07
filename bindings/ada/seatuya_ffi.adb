@@ -208,6 +208,22 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Set_Protocol;
 
+   function Tuya_Overlay_Apply
+     (Dev : Tuya_Device_Ptr;
+      Product_Id : String;
+      Config_Stem : String)
+      return Integer
+   is
+      S_Product_Id : CS.chars_ptr := New_C (Product_Id);
+      S_Config_Stem : CS.chars_ptr := New_C (Config_Stem);
+      R : constant C.int :=
+        C_tuya_overlay_apply (Dev, S_Product_Id, S_Config_Stem);
+   begin
+      CS.Free (S_Product_Id);
+      CS.Free (S_Config_Stem);
+      return Integer (R);
+   end Tuya_Overlay_Apply;
+
    function Tuya_Set_Credentials
      (Dev : Tuya_Device_Ptr;
       Device_Id : String;

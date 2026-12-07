@@ -144,6 +144,7 @@ module seatuya_ffi
   public :: tuya_open
   public :: tuya_free
   public :: tuya_set_protocol
+  public :: tuya_overlay_apply
   public :: tuya_set_credentials
   public :: tuya_device_id
   public :: tuya_local_key
@@ -268,6 +269,14 @@ module seatuya_ffi
       type(c_ptr), value :: version
       integer(c_int) :: r
     end function c_tuya_set_protocol
+    function c_tuya_overlay_apply(dev, product_id, config_stem) &
+        bind(C, name="tuya_overlay_apply") result(r)
+      import
+      type(c_ptr), value :: dev
+      type(c_ptr), value :: product_id
+      type(c_ptr), value :: config_stem
+      integer(c_int) :: r
+    end function c_tuya_overlay_apply
     function c_tuya_set_credentials(dev, device_id, local_key) &
         bind(C, name="tuya_set_credentials") result(r)
       import
@@ -843,6 +852,20 @@ contains
     call to_c(version, s_version)
     res = int(c_tuya_set_protocol(dev, cptr(version, s_version)))
   end function tuya_set_protocol
+
+  !> set a handle's protocol and device22 from what is known of the product
+  function tuya_overlay_apply(dev, product_id, config_stem) result(res)
+    type(c_ptr), intent(in) :: dev
+    character(len=*), intent(in) :: product_id
+    character(len=*), intent(in) :: config_stem
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_product_id(:)
+    character(kind=c_char), allocatable, target :: s_config_stem(:)
+    call to_c(product_id, s_product_id)
+    call to_c(config_stem, s_config_stem)
+    res = int(c_tuya_overlay_apply(dev, cptr(product_id, s_product_id), &
+          cptr(config_stem, s_config_stem)))
+  end function tuya_overlay_apply
 
   !> set the device id and local key
   function tuya_set_credentials(dev, device_id, local_key) result(res)

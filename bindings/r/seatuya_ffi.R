@@ -275,6 +275,10 @@ local({
   F$tuya_set_protocol <- function(dev, version)
     .Call("seatuya_ffi_tuya_set_protocol", dev, version)
 
+  # set a handle's protocol and device22 from what is known of the product
+  F$tuya_overlay_apply <- function(dev, product_id, config_stem)
+    .Call("seatuya_ffi_tuya_overlay_apply", dev, product_id, config_stem)
+
   # set the device id and local key
   F$tuya_set_credentials <- function(dev, device_id, local_key)
     .Call("seatuya_ffi_tuya_set_credentials", dev, device_id, local_key)

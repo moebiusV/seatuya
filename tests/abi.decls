@@ -16,6 +16,7 @@ int tuya_new(tuya_device_t **out,const char *version);
 int tuya_open(tuya_device_t **out,const char *device_id,const char *host,const char *local_key,const char *version);
 void tuya_free(tuya_device_t *dev);
 int tuya_set_protocol(tuya_device_t *dev,const char *version);
+int tuya_overlay_apply(tuya_device_t *dev,const char *product_id,const char *config_stem);
 int tuya_set_credentials(tuya_device_t *dev,const char *device_id,const char *local_key);
 int tuya_device_id(const tuya_device_t *dev,const char **out);
 int tuya_local_key(const tuya_device_t *dev,const char **out);

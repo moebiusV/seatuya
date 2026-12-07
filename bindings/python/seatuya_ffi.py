@@ -411,6 +411,16 @@ def tuya_set_protocol(dev, version):
     return r
 
 
+lib.tuya_overlay_apply.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_overlay_apply.restype = ctypes.c_int
+
+
+def tuya_overlay_apply(dev, product_id, config_stem):
+    """set a handle's protocol and device22 from what is known of the product."""
+    r = lib.tuya_overlay_apply(dev, _s(product_id), _s(config_stem))
+    return r
+
+
 lib.tuya_set_credentials.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]
 lib.tuya_set_credentials.restype = ctypes.c_int
 

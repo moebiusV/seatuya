@@ -338,6 +338,12 @@ public enum SeatuyaFFI {
         return r
     }
 
+    /// set a handle's protocol and device22 from what is known of the product
+    public static func tuya_overlay_apply(_ dev: OpaquePointer, _ product_id: String?, _ config_stem: String?) -> Int32 {
+        let r = CSeatuya.tuya_overlay_apply(dev, product_id, config_stem)
+        return r
+    }
+
     /// set the device id and local key
     public static func tuya_set_credentials(_ dev: OpaquePointer, _ device_id: String?, _ local_key: String?) -> Int32 {
         let r = CSeatuya.tuya_set_credentials(dev, device_id, local_key)

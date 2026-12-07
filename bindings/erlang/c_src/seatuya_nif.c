@@ -526,6 +526,48 @@ done:
 	return result;
 }
 
+/* tuya_overlay_apply -- set a handle's protocol and device22 from what is known of the product */
+static ERL_NIF_TERM
+nif_tuya_overlay_apply(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	struct res *r_dev;
+	tuya_device_t *c_dev = NULL;
+	const char *c_product_id = NULL;
+	const char *c_config_stem = NULL;
+	int rv;
+
+	(void)argc;
+	if (!enif_get_resource(env, argv[0], rt_tuya_device_t, (void **)&r_dev))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_product_id))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_config_stem))
+		goto bad;
+	enif_mutex_lock(r_dev->mu);
+	locked = r_dev;
+	locked->env = env;
+	if (!locked->p) {
+		result = enif_raise_exception(env, enif_make_atom(env, "closed"));
+		goto done;
+	}
+	c_dev = locked->p;
+	rv = tuya_overlay_apply(c_dev, c_product_id, c_config_stem);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
 /* tuya_set_credentials -- set the device id and local key */
 static ERL_NIF_TERM
 nif_tuya_set_credentials(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
@@ -2840,6 +2882,7 @@ static ErlNifFunc funcs[] = {
 	{ "tuya_open", 4, nif_tuya_open, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_free", 1, nif_tuya_free, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_set_protocol", 2, nif_tuya_set_protocol, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_overlay_apply", 3, nif_tuya_overlay_apply, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_set_credentials", 3, nif_tuya_set_credentials, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_device_id", 1, nif_tuya_device_id, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_local_key", 1, nif_tuya_local_key, ERL_NIF_DIRTY_JOB_IO_BOUND },

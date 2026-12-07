@@ -25,6 +25,7 @@
          tuya_open/4,
          tuya_free/1,
          tuya_set_protocol/2,
+         tuya_overlay_apply/3,
          tuya_set_credentials/3,
          tuya_device_id/1,
          tuya_local_key/1,
@@ -253,6 +254,11 @@ tuya_free(_Dev) ->
 %% change the protocol of a handle that is not connected
 -spec tuya_set_protocol(reference(), iodata() | undefined) -> integer().
 tuya_set_protocol(_Dev, _Version) ->
+    erlang:nif_error(not_loaded).
+
+%% set a handle's protocol and device22 from what is known of the product
+-spec tuya_overlay_apply(reference(), iodata() | undefined, iodata() | undefined) -> integer().
+tuya_overlay_apply(_Dev, _ProductId, _ConfigStem) ->
     erlang:nif_error(not_loaded).
 
 %% set the device id and local key

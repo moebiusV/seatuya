@@ -656,6 +656,10 @@ ac_subst_vars='am__EXEEXT_FALSE
 am__EXEEXT_TRUE
 LTLIBOBJS
 LIBOBJS
+CATALOG_DEVICES
+CATALOG_MODE
+CATALOG_FALSE
+CATALOG_TRUE
 USE_LIBTLS_FALSE
 USE_LIBTLS_TRUE
 LIBTLS_LIBS
@@ -819,6 +823,8 @@ with_sysroot
 enable_libtool_lock
 with_openssl
 with_libtls
+enable_catalog
+with_catalog_devices
 '
       ac_precious_vars='build_alias
 host_alias
@@ -1472,6 +1478,7 @@ Optional Features:
                           shared library versioning (aka "SONAME") variant to
                           provide on AIX, [default=aix].
   --disable-libtool-lock  avoid locking (might break parallel builds)
+  --disable-catalog       omit the device catalogue
 
 Optional Packages:
   --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
@@ -1482,6 +1489,9 @@ Optional Packages:
   --without-openssl       do not build seatuya-wizard-openssl
   --with-libtls           use libtls instead of OpenSSL BIO for HTTPS in
                           seatuya-wizard
+  --with-catalog-devices=LIST
+                          space-separated model stems to include (default:
+                          all)
 
 Some influential environment variables:
   CC          C compiler command
@@ -14793,6 +14803,48 @@ printf "%s\n" "#define uint32_t $ac_cv_c_uint32_t" >>confdefs.h
 
 ac_config_files="$ac_config_files Makefile bindings/Makefile bindings/node/Makefile bindings/ada/Makefile bindings/csharp/Makefile bindings/lua/Makefile bindings/perl/Makefile bindings/python/Makefile bindings/cpp/Makefile bindings/java/Makefile bindings/go/Makefile bindings/ruby/Makefile bindings/dart/Makefile bindings/rust/Makefile bindings/swift/Makefile bindings/r/Makefile bindings/php/Makefile bindings/haskell/Makefile bindings/ocaml/Makefile bindings/tcl/Makefile bindings/guile/Makefile bindings/fsharp/Makefile bindings/fortran/Makefile bindings/d/Makefile bindings/objc/Makefile bindings/common-lisp/Makefile bindings/erlang/Makefile bindings/elixir/Makefile bindings/clojure/Makefile bindings/scala/Makefile bindings/crystal/Makefile bindings/pascal/Makefile bindings/vala/Makefile bindings/racket/Makefile src/Makefile include/Makefile tests/Makefile examples/Makefile"
 
+# The device catalogue (POLICIES 4.1): tools/gencat turns db/ into one C file per device, compiled
+# into libseatuya_catalog.a, from which the linker pulls only the devices a program names.
+#   --disable-catalog          omit it
+#   --enable-catalog=grouped   one object per category (about 46% smaller, category-granular linking)
+#   --with-catalog-devices="stem stem ..."   only those models (default: all)
+# Check whether --enable-catalog was given.
+if test ${enable_catalog+y}
+then :
+  enableval=$enable_catalog;
+else case e in #(
+  e) enable_catalog=yes ;;
+esac
+fi
+
+
+# Check whether --with-catalog-devices was given.
+if test ${with_catalog_devices+y}
+then :
+  withval=$with_catalog_devices; CATALOG_DEVICES="$withval"
+else case e in #(
+  e) CATALOG_DEVICES= ;;
+esac
+fi
+
+if test x$enable_catalog = xgrouped
+then :
+  CATALOG_MODE=grouped
+else case e in #(
+  e) CATALOG_MODE=perdev ;;
+esac
+fi
+ if test x$enable_catalog != xno; then
+  CATALOG_TRUE=
+  CATALOG_FALSE='#'
+else
+  CATALOG_TRUE='#'
+  CATALOG_FALSE=
+fi
+
+
+
+
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
 # tests run on this system so they can be shared between configure
@@ -14976,6 +15028,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${USE_LIBTLS_TRUE}" && test -z "${USE_LIBTLS_FALSE}"; then
   as_fn_error $? "conditional \"USE_LIBTLS\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${CATALOG_TRUE}" && test -z "${CATALOG_FALSE}"; then
+  as_fn_error $? "conditional \"CATALOG\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 

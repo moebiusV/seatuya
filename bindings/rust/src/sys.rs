@@ -439,6 +439,9 @@ extern "C" {
     /// change the protocol of a handle that is not connected
     pub fn tuya_set_protocol(dev: *mut tuya_device_t, version: *const c_char) -> c_int;
 
+    /// set a handle's protocol and device22 from what is known of the product
+    pub fn tuya_overlay_apply(dev: *mut tuya_device_t, product_id: *const c_char, config_stem: *const c_char) -> c_int;
+
     /// set the device id and local key
     pub fn tuya_set_credentials(dev: *mut tuya_device_t, device_id: *const c_char, local_key: *const c_char) -> c_int;
 

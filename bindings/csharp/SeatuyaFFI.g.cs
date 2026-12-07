@@ -443,6 +443,20 @@ public static unsafe partial class SeatuyaFFI
         }
     }
 
+    [LibraryImport(Lib, EntryPoint = "tuya_overlay_apply")]
+    private static partial int c_tuya_overlay_apply(nint dev, byte* product_id, byte* config_stem);
+
+    /// <summary>set a handle's protocol and device22 from what is known of the product</summary>
+    public static int tuya_overlay_apply(nint dev, string? product_id, string? config_stem)
+    {
+        fixed (byte* _product_id = Utf8(product_id))
+        fixed (byte* _config_stem = Utf8(config_stem))
+        {
+            var r = c_tuya_overlay_apply(dev, _product_id, _config_stem);
+            return r;
+        }
+    }
+
     [LibraryImport(Lib, EntryPoint = "tuya_set_credentials")]
     private static partial int c_tuya_set_credentials(nint dev, byte* device_id, byte* local_key);
 

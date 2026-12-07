@@ -249,6 +249,10 @@ namespace Seatuya.Raw {
 	[CCode (cname = "tuya_set_protocol")]
 	public int set_protocol(DeviceT* dev, string? version);
 
+	/* set a handle's protocol and device22 from what is known of the product */
+	[CCode (cname = "tuya_overlay_apply")]
+	public int overlay_apply(DeviceT* dev, string? product_id, string? config_stem);
+
 	/* set the device id and local key */
 	[CCode (cname = "tuya_set_credentials")]
 	public int set_credentials(DeviceT* dev, string? device_id, string? local_key);

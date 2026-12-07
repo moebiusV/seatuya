@@ -332,6 +332,14 @@ module SeatuyaFFI
     r
   end
 
+  attach_function :c_tuya_overlay_apply, :tuya_overlay_apply, [:pointer, :string, :string], :int
+
+  # set a handle's protocol and device22 from what is known of the product
+  def self.tuya_overlay_apply(dev, product_id, config_stem)
+    r = c_tuya_overlay_apply(dev, product_id, config_stem)
+    r
+  end
+
   attach_function :c_tuya_set_credentials, :tuya_set_credentials, [:pointer, :string, :string], :int
 
   # set the device id and local key

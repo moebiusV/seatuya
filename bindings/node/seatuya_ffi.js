@@ -348,6 +348,14 @@ function tuya_set_protocol(dev, version) {
   return r;
 }
 
+c.tuya_overlay_apply = lib.func('int tuya_overlay_apply(tuya_device_t *, const char *, const char *)');
+
+/** set a handle's protocol and device22 from what is known of the product */
+function tuya_overlay_apply(dev, product_id, config_stem) {
+  let r = c.tuya_overlay_apply(dev, product_id, config_stem);
+  return r;
+}
+
 c.tuya_set_credentials = lib.func('int tuya_set_credentials(tuya_device_t *, const char *, const char *)');
 
 /** set the device id and local key */
@@ -939,6 +947,7 @@ module.exports = {
   tuya_open,
   tuya_free,
   tuya_set_protocol,
+  tuya_overlay_apply,
   tuya_set_credentials,
   tuya_device_id,
   tuya_local_key,

@@ -22,7 +22,7 @@ noinst_LTLIBRARIES += libcore.la
 libcore_la_SOURCES = core/seatuya_core.h \
 	core/crypto.c core/seatuya_crypto.h \
 	core/frame.c core/seatuya_frame.h \
-	core/device.c core/device_link.h \
+	core/device.c core/device_link.h core/overlay.c core/overlay.h \
 	core/seatuya_plat.h core/sa.c core/sa.h \
 	core/vendor/aes.c core/vendor/aes.h \
 	core/vendor/sha256.c core/vendor/sha256.h \

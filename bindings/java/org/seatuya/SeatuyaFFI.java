@@ -579,6 +579,20 @@ public final class SeatuyaFFI {
         }
     }
 
+    private static final MethodHandle tuya_overlay_apply$ = down("tuya_overlay_apply", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /** set a handle's protocol and device22 from what is known of the product */
+    public static int tuya_overlay_apply(MemorySegment dev, String product_id, String config_stem) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _product_id = str(ar, product_id);
+            MemorySegment _config_stem = str(ar, config_stem);
+            int r = (int) tuya_overlay_apply$.invokeExact(nn(dev), _product_id, _config_stem);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
     private static final MethodHandle tuya_set_credentials$ = down("tuya_set_credentials", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
     /** set the device id and local key */

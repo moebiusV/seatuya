@@ -160,6 +160,9 @@ void tuya_free(tuya_device_t* dev);
 /// change the protocol of a handle that is not connected
 int tuya_set_protocol(tuya_device_t* dev, const(char)* version_);
 
+/// set a handle's protocol and device22 from what is known of the product
+int tuya_overlay_apply(tuya_device_t* dev, const(char)* product_id, const(char)* config_stem);
+
 /// set the device id and local key
 int tuya_set_credentials(tuya_device_t* dev, const(char)* device_id, const(char)* local_key);
 

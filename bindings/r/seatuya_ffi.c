@@ -321,6 +321,18 @@ SEXP seatuya_ffi_tuya_set_protocol(SEXP s_dev, SEXP s_version)
 	return v;
 }
 
+/* set a handle's protocol and device22 from what is known of the product */
+SEXP seatuya_ffi_tuya_overlay_apply(SEXP s_dev, SEXP s_product_id, SEXP s_config_stem)
+{
+	tuya_device_t *c_dev = handle_of(s_dev, "tuya_device_t", 0);
+	const char *c_product_id = str_of(s_product_id, "product_id");
+	const char *c_config_stem = str_of(s_config_stem, "config_stem");
+	int r = tuya_overlay_apply(c_dev, c_product_id, c_config_stem);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
 /* set the device id and local key */
 SEXP seatuya_ffi_tuya_set_credentials(SEXP s_dev, SEXP s_device_id, SEXP s_local_key)
 {

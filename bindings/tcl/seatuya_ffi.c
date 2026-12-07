@@ -353,6 +353,26 @@ cmd_tuya_set_protocol(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *cons
 	return TCL_OK;
 }
 
+/* tuya_overlay_apply -- set a handle's protocol and device22 from what is known of the product */
+static int
+cmd_tuya_overlay_apply(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 4) {
+		Tcl_WrongNumArgs(interp, 1, objv, "dev product_id config_stem");
+		return TCL_ERROR;
+	}
+	struct entry *e_dev = entry_of(interp, objv[1], "tuya_device_t", 0);
+	if (!e_dev)
+		return TCL_ERROR;
+	tuya_device_t *c_dev = e_dev->p;
+	const char *c_product_id = str_of(objv[2]);
+	const char *c_config_stem = str_of(objv[3]);
+	int rv = tuya_overlay_apply(c_dev, c_product_id, c_config_stem);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
 /* tuya_set_credentials -- set the device id and local key */
 static int
 cmd_tuya_set_credentials(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
@@ -1713,6 +1733,7 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_open", cmd_tuya_open, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_free", cmd_tuya_free, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_protocol", cmd_tuya_set_protocol, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_overlay_apply", cmd_tuya_overlay_apply, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_set_credentials", cmd_tuya_set_credentials, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_device_id", cmd_tuya_device_id, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_local_key", cmd_tuya_local_key, NULL, NULL);

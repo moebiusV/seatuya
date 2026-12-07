@@ -46,7 +46,7 @@
             TUYA_SOCK_CONNECTING TUYA_SOCK_CONNECTED TUYA_SOCK_READY
             TUYA_SOCK_RECEIVING TUYA_DEFAULT_PORT TUYA_DEFAULT_RETRY_LIMIT
             TUYA_DEFAULT_RETRY_DELAY_MS tuya_protocol_parse tuya_protocol_name
-            tuya_new tuya_open tuya_free tuya_set_protocol
+            tuya_new tuya_open tuya_free tuya_set_protocol tuya_overlay_apply
             tuya_set_credentials tuya_device_id tuya_local_key tuya_host
             tuya_protocol tuya_session tuya_socket tuya_errno tuya_connect
             tuya_connect_resume tuya_disconnect tuya_reconnect tuya_fd
@@ -301,6 +301,14 @@
 (define (tuya_set_protocol dev version)
   (let* ((s-version (str->ptr version))
          (rv (%tuya_set_protocol dev s-version)))
+    rv))
+
+;; set a handle's protocol and device22 from what is known of the product
+(define %tuya_overlay_apply (fn "tuya_overlay_apply" int (list '* '* '*)))
+(define (tuya_overlay_apply dev product_id config_stem)
+  (let* ((s-product_id (str->ptr product_id))
+         (s-config_stem (str->ptr config_stem))
+         (rv (%tuya_overlay_apply dev s-product_id s-config_stem)))
     rv))
 
 ;; set the device id and local key

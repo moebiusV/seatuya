@@ -43,6 +43,8 @@ seatuya \- C library for local control of Tuya smart devices
 .br
 .BI "int tuya_set_protocol(tuya_device_t *" dev ", const char *" version ");"
 .br
+.BI "int tuya_overlay_apply(tuya_device_t *" dev ", const char *" product_id ", const char *" config_stem ");"
+.br
 .BI "int tuya_device_id(const tuya_device_t *" dev ", const char **" out ");"
 .br
 .BI "int tuya_local_key(const tuya_device_t *" dev ", const char **" out ");"
@@ -300,6 +302,20 @@ named by
 for one that is not,
 .B TUYA_ERR_STATE
 while connected).
+.BR tuya_overlay_apply ()
+sets the protocol, and device22 where it is needed, from what is known of the
+product: a small table of observed devices, looked up by the handle's device
+id, then
+.IR product_id ,
+then
+.I config_stem
+(either may be NULL).
+It returns
+.B TUYA_OK
+when a row matched and
+.B TUYA_ERR_ABSENT
+when none did, in which case the defaults (3.3, no device22) were applied, which
+is a valid configuration and not a failure.
 .BR tuya_device_id (),
 .BR tuya_local_key ()
 and

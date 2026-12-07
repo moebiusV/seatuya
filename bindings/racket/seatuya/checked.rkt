@@ -151,6 +151,13 @@
   (check (tuya_set_protocol dev s-version) "set-protocol")
   (void))
 
+;; set a handle's protocol and device22 from what is known of the product
+(define (overlay-apply dev product-id config-stem)
+  (define s-product-id (and product-id (cs product-id)))
+  (define s-config-stem (and config-stem (cs config-stem)))
+  (check (tuya_overlay_apply dev s-product-id s-config-stem) "overlay-apply")
+  (void))
+
 ;; set the device id and local key
 (define (set-credentials dev device-id local-key)
   (define s-device-id (cs device-id))
@@ -483,6 +490,7 @@
           [open (-> string? string? string? string? any)]
           [free (-> handle-device-t/c any)]
           [set-protocol (-> handle-device-t/c string? any)]
+          [overlay-apply (-> handle-device-t/c (or/c #f string?) (or/c #f string?) any)]
           [set-credentials (-> handle-device-t/c string? string? any)]
           [device-id (-> handle-device-t/c any)]
           [local-key (-> handle-device-t/c any)]

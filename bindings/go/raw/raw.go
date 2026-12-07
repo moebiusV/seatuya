@@ -447,6 +447,16 @@ func SetProtocol(dev Device, version string) int {
 	return int(r)
 }
 
+// OverlayApply is tuya_overlay_apply: set a handle's protocol and device22 from what is known of the product.
+func OverlayApply(dev Device, productId string, configStem string) int {
+	_product_id := C.CString(productId)
+	defer C.free(unsafe.Pointer(_product_id))
+	_config_stem := C.CString(configStem)
+	defer C.free(unsafe.Pointer(_config_stem))
+	r := C.tuya_overlay_apply((*C.tuya_device_t)(dev), _product_id, _config_stem)
+	return int(r)
+}
+
 // SetCredentials is tuya_set_credentials: set the device id and local key.
 func SetCredentials(dev Device, deviceId string, localKey string) int {
 	_device_id := C.CString(deviceId)

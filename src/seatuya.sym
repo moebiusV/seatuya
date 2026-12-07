@@ -7,6 +7,7 @@ tuya_new
 tuya_open
 tuya_free
 tuya_set_protocol
+tuya_overlay_apply
 tuya_set_credentials
 tuya_device_id
 tuya_local_key

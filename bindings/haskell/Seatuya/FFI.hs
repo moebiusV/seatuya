@@ -349,6 +349,16 @@ tuya_set_protocol dev version =
     rv <- c_tuya_set_protocol dev c_version
     return (fromIntegral rv)
 
+-- | set a handle's protocol and device22 from what is known of the product
+foreign import ccall "tuya_overlay_apply" c_tuya_overlay_apply :: (Ptr Device) -> CString -> CString -> IO CInt
+tuya_overlay_apply :: (Ptr Device) -> String -> String -> IO Int
+tuya_overlay_apply dev product_id config_stem =
+  withStr product_id $ \c_product_id ->
+  withStr config_stem $ \c_config_stem ->
+  do
+    rv <- c_tuya_overlay_apply dev c_product_id c_config_stem
+    return (fromIntegral rv)
+
 -- | set the device id and local key
 foreign import ccall "tuya_set_credentials" c_tuya_set_credentials :: (Ptr Device) -> CString -> CString -> IO CInt
 tuya_set_credentials :: (Ptr Device) -> String -> String -> IO Int

@@ -29,6 +29,9 @@ test_frame_LDADD = $(top_builddir)/src/libcore.la
 test_device_SOURCES = core/test_device.c
 test_device_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
 test_device_LDADD = $(top_builddir)/src/libcore.la
+test_overlay_SOURCES = core/test_overlay.c
+test_overlay_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
+test_overlay_LDADD = $(top_builddir)/src/libcore.la
 # and against the fake device, in every version (core_wire.sh)
 test_core_wire_SOURCES = core/test_core_wire.c
 test_core_wire_CPPFLAGS = $(CORE_TEST_CPPFLAGS)
@@ -40,10 +43,10 @@ test_wire_CPPFLAGS = $(AM_CPPFLAGS) -D_DEFAULT_SOURCE
 test_wire_CFLAGS = -std=c17 -I$(top_srcdir)/include
 test_wire_LDADD = $(top_builddir)/src/libseatuya.la
 
-check_PROGRAMS += fakedev test_wire test_crypto test_frame test_device \
+check_PROGRAMS += fakedev test_wire test_crypto test_frame test_device test_overlay \
 	test_core_wire
 
-TESTS = test_seatuya conf_test test_crypto test_frame test_device \
+TESTS = test_seatuya conf_test test_crypto test_frame test_device test_overlay \
 	core_wire.sh wire.sh abi.sh bindings.sh
 TEST_EXTENSIONS = .lsp .sh
 SH_LOG_COMPILER = $(SHELL)

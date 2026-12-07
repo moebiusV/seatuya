@@ -367,6 +367,20 @@ package Seatuya_FFI is
       Version : String)
       return Integer;
 
+   function C_tuya_overlay_apply
+     (Dev : Tuya_Device_Ptr;
+      Product_Id : CS.chars_ptr;
+      Config_Stem : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_overlay_apply";
+
+   --  set a handle's protocol and device22 from what is known of the product
+   function Tuya_Overlay_Apply
+     (Dev : Tuya_Device_Ptr;
+      Product_Id : String;
+      Config_Stem : String)
+      return Integer;
+
    function C_tuya_set_credentials
      (Dev : Tuya_Device_Ptr;
       Device_Id : CS.chars_ptr;

@@ -342,6 +342,24 @@ seatuya_ffi_tuya_set_protocol(value v_dev, value v_version)
 	CAMLreturn(res);
 }
 
+/* set a handle's protocol and device22 from what is known of the product */
+CAMLprim value
+seatuya_ffi_tuya_overlay_apply(value v_dev, value v_product_id, value v_config_stem)
+{
+	CAMLparam3(v_dev, v_product_id, v_config_stem);
+	CAMLlocal3(res, ov, sv);
+	tuya_device_t *c_dev = ptr_of(v_dev, "tuya_device_t");
+	char *c_product_id = str_dup(v_product_id);
+	char *c_config_stem = str_dup(v_config_stem);
+	int rv = tuya_overlay_apply(c_dev, c_product_id, c_config_stem);
+	if (c_product_id)
+		caml_stat_free(c_product_id);
+	if (c_config_stem)
+		caml_stat_free(c_config_stem);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
 /* set the device id and local key */
 CAMLprim value
 seatuya_ffi_tuya_set_credentials(value v_dev, value v_device_id, value v_local_key)

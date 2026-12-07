@@ -285,6 +285,20 @@ void tuya_free(tuya_device_t *dev);
  * TUYA_ERR_STATE while connected.
  */
 int tuya_set_protocol(tuya_device_t *dev, const char *version);
+int tuya_overlay_apply(tuya_device_t *dev, const char *product_id,
+                       const char *config_stem);
+
+/*
+ * tuya_overlay_apply: tuya-local's files say nothing of the wire protocol a
+ * product speaks, or whether it needs device22; that knowledge comes from
+ * talking to the hardware, and the library keeps it in a small table of
+ * observed devices, by device id, then product id, then model stem (the
+ * handle's own id is used; PRODUCT_ID and CONFIG_STEM may be NULL).  Sets
+ * the protocol (not while connected), and for a device22 row the poll set
+ * and device22 mode.  TUYA_OK when a row matched; TUYA_ERR_ABSENT when none
+ * did, in which case the defaults (3.3, no device22) were applied, which is
+ * a valid configuration, not a failure.
+ */
 
 /*
  * Store device_id and local_key on the handle, before it connects:

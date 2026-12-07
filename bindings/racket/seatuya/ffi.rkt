@@ -173,6 +173,10 @@
 (define-seatuya tuya_set_protocol
   (_fun (dev : _tuya_device_t) (version : _string/utf-8) -> (result : _int)))
 
+;; set a handle's protocol and device22 from what is known of the product
+(define-seatuya tuya_overlay_apply
+  (_fun (dev : _tuya_device_t) (product_id : _string/utf-8) (config_stem : _string/utf-8) -> (result : _int)))
+
 ;; set the device id and local key
 (define-seatuya tuya_set_credentials
   (_fun (dev : _tuya_device_t) (device_id : _string/utf-8) (local_key : _string/utf-8) -> (result : _int)))
