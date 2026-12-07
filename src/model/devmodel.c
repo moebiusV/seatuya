@@ -102,7 +102,7 @@ tuya_dval_number(const char *s, size_t n)
 	tuya_dval_t v = { V_INT, tuya_xstrndup(s, n), 0, 0 };
 	if (memchr(s, '.', n) || memchr(s, 'e', n) || memchr(s, 'E', n)) {
 		v.k = V_FLOAT;
-		v.f = strtod(v.text, NULL);
+		v.f = tuya_strtod(v.text, NULL);
 		return v;
 	}
 	errno = 0;

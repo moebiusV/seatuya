@@ -136,8 +136,8 @@ float_repr(double x, tuya_sa_t *o)
 	char buf[40];
 	int p;
 	for (p = 1; p <= 17; p++) {
-		snprintf(buf, sizeof buf, "%.*e", p - 1, x);
-		if (strtod(buf, NULL) == x)
+		tuya_snprintf_e(buf, sizeof buf, p - 1, x);
+		if (tuya_strtod(buf, NULL) == x)
 			break;
 	}
 	/* buf: [-]d[.ddd]e[+-]XX */
@@ -355,12 +355,12 @@ num_text(const char *t)
 	if (!t || !*t)
 		return NONE;
 	if (strpbrk(t, ".eEn")) {   /* 1.5, 1e3, inf, nan */
-		return pv_float(strtod(t, NULL));
+		return pv_float(tuya_strtod(t, NULL));
 	}
 	long long i;
 	if (parse_pyint(t, strlen(t), &i) == 0)
 		return pv_int(i);
-	return pv_float(strtod(t, NULL));
+	return pv_float(tuya_strtod(t, NULL));
 }
 
 /* a value of kind K and text T, as tuya-local's YAML gave it */
@@ -2156,7 +2156,7 @@ from_text(cx_t *c, int row, const char *text)
 		return pv_int(i);
 	char *end;
 	errno = 0;
-	double f = strtod(text, &end);
+	double f = tuya_strtod(text, &end);
 	if (n && *end == '\0' && errno == 0 && (strchr(text, '.') || strpbrk(text, "eE")))
 		return pv_float(f);
 	return pv_str(text, n);
@@ -2345,7 +2345,7 @@ tuya_entity_put(tuya_device_t *dev, unsigned id, const char *tagged)
 			return TUYA_ERR_INVAL;
 		put(es, (uint16_t)id, pv_int(i));
 		break;
-	case 'f': put(es, (uint16_t)id, pv_float(strtod(t, NULL))); break;
+	case 'f': put(es, (uint16_t)id, pv_float(tuya_strtod(t, NULL))); break;
 	case 's': put(es, (uint16_t)id, pv_str(t, strlen(t))); break;
 	case '-': {   /* forget it */
 		slot_t *s = slot(es, (uint16_t)id, 0);

@@ -69,3 +69,4 @@ node_modules/
 /libseatuya_catalog.a
 /vendor/tuya-local/
 /vendor/tuya-local.new/
+/libseatuya_class.a

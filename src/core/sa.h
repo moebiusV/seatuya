@@ -23,6 +23,12 @@ void tuya_sa_catc(tuya_sa_t *a, char c);
 void tuya_sa_printf(tuya_sa_t *a, const char *fmt, ...);
 void tuya_sa_free(tuya_sa_t *a);
 
+/* strtod, and the %e form of snprintf, with "." as the decimal point whatever the
+   program's locale (a program that called setlocale for a language that writes
+   55,5 must not change what a model or a value means); the end is as strtod's */
+double tuya_strtod(const char *s, char **end);
+int tuya_snprintf_e(char *buf, size_t cap, int prec, double x);
+
 void *tuya_xrealloc(void *p, size_t n);
 char *tuya_xstrdup(const char *s);
 char *tuya_xstrndup(const char *s, size_t n);

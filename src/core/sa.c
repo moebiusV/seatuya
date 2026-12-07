@@ -10,6 +10,8 @@
 #include "config.h"   /* first: the feature-test macros configure chose */
 #include "sa.h"
 
+#include <ctype.h>
+#include <locale.h>
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -120,4 +122,69 @@ tuya_sa_free(tuya_sa_t *a)
 	free(a->s);
 	a->s = NULL;
 	a->len = a->cap = 0;
+}
+
+/* ---- numbers, in every locale ---- */
+
+static const char *
+point(size_t *len)
+{
+	const struct lconv *lc = localeconv();
+	const char *dp = lc && lc->decimal_point && *lc->decimal_point ? lc->decimal_point : ".";
+	*len = strlen(dp);
+	return dp;
+}
+
+double
+tuya_strtod(const char *s, char **end)
+{
+	size_t dl;
+	const char *dp = point(&dl);
+	if (dl == 1 && dp[0] == '.')
+		return strtod(s, end);
+	/* the numeric prefix with the point the locale means */
+	char buf[400];
+	size_t n = 0, i = 0;
+	while (s[i] && n + dl + 1 < sizeof buf) {
+		unsigned char c = (unsigned char)s[i];
+		if (c == '.') {
+			memcpy(buf + n, dp, dl);
+			n += dl;
+		} else if (isalnum(c) || c == '+' || c == '-' || c == ' ' || c == '\t') {
+			buf[n++] = (char)c;
+		} else {
+			break;
+		}
+		i++;
+	}
+	buf[n] = '\0';
+	char *e;
+	double v = strtod(buf, &e);
+	if (end) {
+		/* the offset in S of the offset E - BUF in BUF */
+		size_t used = (size_t)(e - buf), b = 0, k = 0;
+		while (b < used && s[k]) {
+			b += s[k] == '.' ? dl : 1;
+			k++;
+		}
+		*end = (char *)s + k;
+	}
+	return v;
+}
+
+int
+tuya_snprintf_e(char *buf, size_t cap, int prec, double x)
+{
+	int n = snprintf(buf, cap, "%.*e", prec, x);
+	size_t dl;
+	const char *dp = point(&dl);
+	if (n < 0 || (dl == 1 && dp[0] == '.') || (size_t)n >= cap)
+		return n;
+	char *at = strstr(buf, dp);
+	if (at) {
+		*at = '.';
+		memmove(at + 1, at + dl, strlen(at + dl) + 1);
+		n -= (int)(dl - 1);
+	}
+	return n;
 }

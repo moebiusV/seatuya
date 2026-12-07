@@ -119,8 +119,8 @@ tools_genapi_SOURCES = tools/genapi.c tools/api.h tools/seatuya_api.c \
 tools_genapi_CPPFLAGS = -D_DEFAULT_SOURCE -I$(top_srcdir)/tools -I$(top_srcdir)/src
 tools_genapi_CFLAGS = -std=c17 -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 check_PROGRAMS = tools/genapi
-check_DATA = tools/devfmt tests/test_entity tests/test_models_api
-TESTS = tests/api.sh tests/device.sh tests/test_entity tests/test_models_api
+check_DATA = tools/devfmt tests/test_entity tests/test_models_api tests/test_locale
+TESTS = tests/api.sh tests/device.sh tests/test_entity tests/test_models_api tests/test_locale
 TEST_EXTENSIONS = .sh
 SH_LOG_COMPILER = $(SHELL)
 AM_TESTS_ENVIRONMENT = GENAPI=$(abs_top_builddir)/tools/genapi; export GENAPI; \
@@ -235,7 +235,7 @@ import-tuya-local: tools/tuyalocal2dev
 	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db
 .PHONY: import-tuya-local
 
-EXTRA_DIST += src/class/class.c src/class/bitfield.c src/class/codec.c tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
+EXTRA_DIST += tests/model/test_locale.c src/class/class.c src/class/bitfield.c src/class/codec.c tests/class/test_codec.c tests/class/test_bf.c tests/class/test_class.c quirks/README quirks/device_example_quirks.c tests/model/test_entity.c tests/model/test_model.c tests/model/test_models_api.c tests/entity/expected.txt \
 	research/2026-12-03-entity src/model/catbuild.c src/model/catbuild.h src/model/catalog.c tools/gencat.c gencat.1 tests/test_catalog.c \
 	src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
 	src/model/device_kw.h src/model/hbnf_tape.h src/model/device_parse.c \
@@ -326,7 +326,11 @@ tests/test_entity: tests/model/test_entity.c $(MODEL_LIBS)
 	$(MODEL_CC) -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_entity.c $(MODEL_LIBS) -lm
 tests/test_models_api: tests/model/test_models_api.c $(MODEL_LIBS)
 	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_models_api.c $(MODEL_LIBS) -lm
-CLEANFILES += tests/test_entity tests/test_models_api
+# numbers mean the same in every locale (a model's scale of 0.1 read under a German locale was 0);
+# skipped where no decimal-comma locale is installed
+tests/test_locale: tests/model/test_locale.c $(MODEL_LIBS)
+	$(MODEL_CC) -D_DEFAULT_SOURCE -I$(srcdir)/src/core -o $@ $(srcdir)/tests/model/test_locale.c $(MODEL_LIBS) -lm
+CLEANFILES += tests/test_entity tests/test_models_api tests/test_locale
 
 # the models, for the library to read at run time: $(datadir)/seatuya/devices (seatuya.h, "Models and
 # entities"); the library itself holds none, and a program that wants them compiled in links
