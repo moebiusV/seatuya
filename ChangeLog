@@ -3,6 +3,12 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* vendor/tuya-local leaves the tree (the author, 2026-12-07: "we grab it
+	  and update it when we need it, only our parsed and rewritten version
+	  stays tracked"): make update-db fetches a release, make
+	  import-tuya-local rewrites db/ from it; db/LICENSE.tuya-local keeps
+	  its MIT licence beside the files derived from it.
+
 	* Phase 5, step 2c (POLICIES 4.2, 4.8, 3.3): models and entities in the
 	  library.  The registry (model.c), the entity layer (entity.c: tuya-local's
 	  device_config.py rules, 2437 lines), the run-time builder and the

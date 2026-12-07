@@ -67,3 +67,5 @@ node_modules/
 /tools/gencat
 /tests/test_catalog
 /libseatuya_catalog.a
+/vendor/tuya-local/
+/vendor/tuya-local.new/

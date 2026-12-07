@@ -211,8 +211,25 @@ tools/devfmt: tools/devfmt.c $(MODEL_OBJ)
 tools/tuyalocal2dev: tools/tuyalocal2dev.c tools/yamldoc.c tools/tuya_yaml.c $(MODEL_OBJ)
 	$(MODEL_CC) -Dparse_text=yaml_parse_text -o $@ $(srcdir)/tools/tuyalocal2dev.c $(MODEL_OBJ) -lm
 
-# bring db/ up to the tuya-local in vendor/: each model is written anew unless it was edited by hand
-# since the last import (tuyalocal2dev(1) names those)
+# tuya-local (MIT) is not kept in this tree: db/ is what was made from it, and db/LICENSE.tuya-local
+# is its licence.  make update-db TUYA_LOCAL_REV=<release tag> fetches a release into vendor/tuya-local
+# (git, the network; untracked), and make import-tuya-local brings db/ up to it: each model is written
+# anew unless it was edited by hand since the last import (tuyalocal2dev(1) names those).
+TUYA_LOCAL_URL = https://github.com/make-all/tuya-local
+TUYA_LOCAL_REV =
+update-db:
+	@test -n "$(TUYA_LOCAL_REV)" || { echo "make update-db TUYA_LOCAL_REV=<release tag>"; exit 2; }
+	$(RM) -r $(srcdir)/vendor/tuya-local.new
+	git clone -q --depth 1 --branch '$(TUYA_LOCAL_REV)' '$(TUYA_LOCAL_URL)' $(srcdir)/vendor/tuya-local.new
+	$(RM) -r $(srcdir)/vendor/tuya-local
+	$(MKDIR_P) $(srcdir)/vendor/tuya-local
+	mv $(srcdir)/vendor/tuya-local.new/custom_components $(srcdir)/vendor/tuya-local.new/LICENSE.md \
+	    $(srcdir)/vendor/tuya-local.new/ACKNOWLEDGEMENTS.md $(srcdir)/vendor/tuya-local/
+	printf '%s %s %s\n' '$(TUYA_LOCAL_REV)' "$$(git -C $(srcdir)/vendor/tuya-local.new rev-parse HEAD)" \
+	    '$(TUYA_LOCAL_URL)' > $(srcdir)/vendor/tuya-local/VERSION
+	$(RM) -r $(srcdir)/vendor/tuya-local.new
+	@echo "now: make import-tuya-local"
+.PHONY: update-db
 TUYA_LOCAL_DEVICES = $(srcdir)/vendor/tuya-local/custom_components/tuya_local/devices
 import-tuya-local: tools/tuyalocal2dev
 	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db

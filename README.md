@@ -645,6 +645,8 @@ at every step (POLICIES has the rules):
 ISC (see `COPYING`).  The vendored parts compiled into the library keep
 their own licences, all permissive: jsmn is MIT, tiny-AES-c is under the
 Unlicense, Brad Conte's SHA-256 and MD5 are public domain; `COPYING`
-lists them.  `vendor/tuya-local` (MIT) is in the source tree, for
-`tools/yaml2lsp.lsp`, and is not built into the library.  Earlier versions compiled in tuyapp and so were
+lists them.  `db/` (the device models) derives from tuya-local (MIT; its licence is
+`db/LICENSE.tuya-local`); tuya-local itself is not kept in the tree: `make update-db
+TUYA_LOCAL_REV=TAG` fetches a release into `vendor/tuya-local` (untracked) and
+`make import-tuya-local` brings `db/` up to it.  Earlier versions compiled in tuyapp and so were
 GPL-3.0-or-later as a whole; this one has no GPL code in it.
