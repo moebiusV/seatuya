@@ -1,0 +1,11 @@
+guard = "G"
+includes = []
+
+[[item]]
+kind = "call"
+name = "f"
+returns = "const char *"
+result = "status"
+since = "1"
+summary = "s"
+args = []

@@ -214,6 +214,8 @@ rtype(const struct api_item *it)
 	case API_RESULT_NEW:
 		return "OpaquePointer?";
 	case API_RESULT_VALUE:
+	case API_RESULT_STATUS:
+	case API_RESULT_COUNT:
 		break;
 	}
 	return stype(it->returns);

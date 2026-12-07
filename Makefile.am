@@ -26,6 +26,14 @@ EXTRA_DIST = README.md COPYING AUTHORS NEWS ChangeLog INSTALL POLICIES VERSIONIN
 	tests/api/bad-missing.out \
 	tests/api/bad-new-no-free.api \
 	tests/api/bad-new-no-free.out \
+	tests/api/bad-free-stray.api \
+	tests/api/bad-free-stray.out \
+	tests/api/bad-status-type.api \
+	tests/api/bad-status-type.out \
+	tests/api/bad-role-optional.api \
+	tests/api/bad-role-optional.out \
+	tests/api/ok-status.api \
+	tests/api/ok-status.out \
 	tests/api/bad-no-includes.api \
 	tests/api/bad-no-includes.out \
 	tests/api/bad-not-of-kind.api \

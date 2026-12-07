@@ -110,6 +110,8 @@ rtype(const struct api_item *it)
 	case API_RESULT_NEW:
 		return "?\\FFI\\CData";
 	case API_RESULT_VALUE:
+	case API_RESULT_STATUS:
+	case API_RESULT_COUNT:
 		break;
 	}
 	if (strcmp(t, "bool") == 0)

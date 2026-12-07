@@ -539,7 +539,8 @@ tscall(struct out *o, const struct api *a, const struct api_item *it, char *err,
 	if (nout && (!none || nout > 1))
 		puts_(o, "[");
 	if (!(nout && none)) {
-		if (it->result == API_RESULT_VALUE || it->result == API_RESULT_NONE) {
+		if (it->result == API_RESULT_VALUE || it->result == API_RESULT_STATUS
+		    || it->result == API_RESULT_COUNT || it->result == API_RESULT_NONE) {
 			if (tstype(o, a, it->returns, NULL) != 0)
 				return fail(err, errlen, it->name, it->returns);
 		} else if (it->result == API_RESULT_NEW)

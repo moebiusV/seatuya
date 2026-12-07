@@ -1,0 +1,20 @@
+/* Copyright (c) 2026 David Walther.  ISC licence: see COPYING. */
+#ifndef G
+#define G
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int f(tuya_device_t **out, const char *name);
+
+int n(void);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* G */
+exit 0

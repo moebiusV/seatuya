@@ -304,7 +304,7 @@ anything else.  Wire versions only: device22 is not a version
 kind = "call"
 name = "tuya_protocol_parse"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "a protocol version from its name, \"3.1\" to \"3.5\""
 args = [
@@ -323,7 +323,7 @@ The name of a protocol version, "3.3", into *out; static.  TUYA_ERR_INVAL
 kind = "call"
 name = "tuya_protocol_name"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "the name of a protocol version, \"3.3\", into *out"
 args = [
@@ -348,7 +348,8 @@ it with tuya_free().'''
 kind = "call"
 name = "tuya_new"
 returns = "int"
-result = "value"
+result = "status"
+free = "tuya_free"
 since = "0.2.0"
 summary = "a new handle, not connected, into *out"
 args = [
@@ -367,7 +368,8 @@ in one call.  On failure *out is NULL and nothing is left allocated.'''
 kind = "call"
 name = "tuya_open"
 returns = "int"
-result = "value"
+result = "status"
+free = "tuya_free"
 since = "0.2.0"
 summary = "a new handle into *out, its credentials set, connected and negotiated"
 args = [
@@ -408,7 +410,7 @@ TUYA_ERR_STATE while connected.'''
 kind = "call"
 name = "tuya_set_protocol"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "change the protocol of a handle that is not connected"
 args = [
@@ -428,7 +430,7 @@ TUYA_OK, or TUYA_ERR_INVAL when an argument is missing, the device id is
 kind = "call"
 name = "tuya_set_credentials"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.1.0"
 summary = "set the device id and local key"
 args = [
@@ -449,7 +451,7 @@ set, TUYA_ERR_STATE for no handle.'''
 kind = "call"
 name = "tuya_device_id"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "the device id, into *out"
 args = [
@@ -462,7 +464,7 @@ joined = true
 kind = "call"
 name = "tuya_local_key"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "the local key, into *out"
 args = [
@@ -475,7 +477,7 @@ joined = true
 kind = "call"
 name = "tuya_host"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "the host it connects to, into *out"
 args = [
@@ -559,7 +561,7 @@ wait until tuya_fd() is writable, then call tuya_connect_resume().'''
 kind = "call"
 name = "tuya_connect"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "connect to a host and port and negotiate the session"
 args = [
@@ -573,7 +575,7 @@ joined = true
 kind = "call"
 name = "tuya_connect_resume"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "carry on a non-blocking connect"
 args = [
@@ -608,7 +610,7 @@ the protocol needs it: TUYA_OK, or TUYA_ERR_STATE when there is no host.'''
 kind = "call"
 name = "tuya_reconnect"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "reconnect to the same host, with a status code"
 args = [
@@ -655,7 +657,7 @@ sleep: a device that answers in 8 ms costs 8 ms.'''
 kind = "call"
 name = "tuya_set_timeout"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "the deadline of a round trip, in milliseconds"
 args = [
@@ -675,7 +677,7 @@ at once, for a caller with a retry policy of its own.'''
 kind = "call"
 name = "tuya_set_retry"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "how often, and how far apart, a failed exchange is retried"
 args = [
@@ -737,7 +739,7 @@ wait returns TUYA_ERR_AGAIN, to be carried on when tuya_fd() is ready.'''
 kind = "call"
 name = "tuya_set_nonblocking"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "non-blocking mode on (1) or off (0)"
 args = [
@@ -762,7 +764,7 @@ them as JSON and also switches device22 on.)'''
 kind = "call"
 name = "tuya_set_poll_dps"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "the data points a device22 status query asks for"
 args = [
@@ -800,7 +802,7 @@ since = "0.1.0"
 summary = "poll the data points named (device22 mode), or stop with NULL"
 args = [
   { type = "tuya_device_t *", name = "dev" },
-  { type = "const char *", name = "null_dps_json" },
+  { type = "const char *", name = "null_dps_json", role = "optional" },
 ]
 joined = true
 
@@ -860,7 +862,7 @@ for within the timeout.'''
 kind = "call"
 name = "tuya_refresh"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "ask the device for its data points and keep them on the handle"
 args = [
@@ -877,7 +879,7 @@ A heartbeat: whether the device is there and answers.'''
 kind = "call"
 name = "tuya_ping"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "a heartbeat: whether the device answers"
 args = [
@@ -962,7 +964,7 @@ joined = true
 kind = "call"
 name = "tuya_dp_str_at"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "the value at position i as text, into *out"
 args = [
@@ -983,7 +985,7 @@ would rather use its own parser; nothing needs it.  The handle's, into
 kind = "call"
 name = "tuya_status_json"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "the data points as the device sent them, JSON, into *out"
 args = [
@@ -1020,7 +1022,7 @@ TUYA_ERR_INVAL for text that is not one.'''
 kind = "call"
 name = "tuya_write_begin"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "open a batch of writes"
 args = [
@@ -1032,7 +1034,7 @@ joined = true
 kind = "call"
 name = "tuya_write_bool"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "add a bool (0 or 1) to the batch"
 args = [
@@ -1046,7 +1048,7 @@ joined = true
 kind = "call"
 name = "tuya_write_int"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "add an integer to the batch"
 args = [
@@ -1060,7 +1062,7 @@ joined = true
 kind = "call"
 name = "tuya_write_str"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "add a string to the batch"
 args = [
@@ -1074,7 +1076,7 @@ joined = true
 kind = "call"
 name = "tuya_write_number"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "add a number, given as text, to the batch"
 args = [
@@ -1088,7 +1090,7 @@ joined = true
 kind = "call"
 name = "tuya_write_commit"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "send the batch in one frame and keep the answer"
 args = [
@@ -1117,7 +1119,7 @@ One data point: begin, write, commit.'''
 kind = "call"
 name = "tuya_set_bool"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "write one bool (0 or 1)"
 args = [
@@ -1131,7 +1133,7 @@ joined = true
 kind = "call"
 name = "tuya_set_int"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "write one integer"
 args = [
@@ -1145,7 +1147,7 @@ joined = true
 kind = "call"
 name = "tuya_set_str"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "write one string"
 args = [
@@ -1159,7 +1161,7 @@ joined = true
 kind = "call"
 name = "tuya_set_number"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "write one number, given as text"
 args = [
@@ -1197,13 +1199,13 @@ gives the command's usual payload for the handle's device.'''
 kind = "call"
 name = "tuya_frame_build"
 returns = "int"
-result = "value"
+result = "count"
 since = "0.2.0"
 summary = "an encrypted frame for a command, into the caller's buffer"
 args = [
   { type = "tuya_device_t *", name = "dev" },
   { type = "enum tuya_command", name = "cmd" },
-  { type = "const char *", name = "payload" },
+  { type = "const char *", name = "payload", role = "optional" },
   { type = "unsigned char *", name = "out", role = "buffer" },
   { type = "int", name = "cap", role = "cap" },
 ]
@@ -1219,7 +1221,7 @@ with what it holds: TUYA_OK, TUYA_ERR_CRYPTO or TUYA_ERR_PROTOCOL.'''
 kind = "call"
 name = "tuya_frame_decode"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "decrypt a received frame and keep its data points"
 args = [
@@ -1240,7 +1242,7 @@ tuya_recv first gives back what an exchange read beyond its frame.'''
 kind = "call"
 name = "tuya_send"
 returns = "int"
-result = "value"
+result = "count"
 since = "0.2.0"
 summary = "send bytes as they are"
 args = [
@@ -1254,7 +1256,7 @@ joined = true
 kind = "call"
 name = "tuya_recv"
 returns = "int"
-result = "value"
+result = "count"
 since = "0.2.0"
 summary = "receive what bytes there are"
 args = [
@@ -1278,7 +1280,7 @@ frames that came after it.'''
 kind = "call"
 name = "tuya_recv_frame"
 returns = "int"
-result = "value"
+result = "count"
 since = "0.2.0"
 summary = "receive one whole frame"
 args = [
@@ -1386,7 +1388,7 @@ session ESTABLISHED at once and send nothing.'''
 kind = "call"
 name = "tuya_connect_tcp"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "connect to a host and port without the handshake"
 args = [
@@ -1400,7 +1402,7 @@ joined = true
 kind = "call"
 name = "tuya_session_begin"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "send the handshake's opening frame"
 args = [
@@ -1412,7 +1414,7 @@ joined = true
 kind = "call"
 name = "tuya_session_end"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.2.0"
 summary = "check the device's answer and send the closing frame"
 args = [
@@ -1454,11 +1456,12 @@ joined = true
 kind = "call"
 name = "tuya_conf_load"
 returns = "int"
-result = "value"
+result = "status"
+free = "tuya_conf_free"
 since = "0.1.0"
 summary = "read seatuya.conf at PATH (NULL or \"\": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out"
 args = [
-  { type = "const char *", name = "path" },
+  { type = "const char *", name = "path", role = "optional" },
   { type = "tuya_conf_t **", name = "out", role = "out" },
 ]
 
@@ -1466,11 +1469,12 @@ args = [
 kind = "call"
 name = "tuya_conf_load_tinytuya"
 returns = "int"
-result = "value"
+result = "status"
+free = "tuya_conf_free"
 since = "0.1.0"
 summary = "read tinytuya.json at PATH (NULL or \"\": tinytuya.json in the current directory), a handle into *out"
 args = [
-  { type = "const char *", name = "path" },
+  { type = "const char *", name = "path", role = "optional" },
   { type = "tuya_conf_t **", name = "out", role = "out" },
 ]
 joined = true
@@ -1479,7 +1483,7 @@ joined = true
 kind = "call"
 name = "tuya_conf_error"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.1.0"
 summary = "why the file was not read: the code, and the words into *out"
 args = [
@@ -1492,12 +1496,12 @@ joined = true
 kind = "call"
 name = "tuya_conf_get"
 returns = "int"
-result = "value"
+result = "status"
 since = "0.1.0"
 summary = "the value of KEY in [TABLE], into *out"
 args = [
   { type = "const tuya_conf_t *", name = "conf" },
-  { type = "const char *", name = "table" },
+  { type = "const char *", name = "table", role = "optional" },
   { type = "const char *", name = "key" },
   { type = "const char **", name = "out", role = "out" },
 ]

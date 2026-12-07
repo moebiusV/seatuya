@@ -1,0 +1,13 @@
+guard = "G"
+includes = []
+
+[[item]]
+kind = "call"
+name = "f"
+returns = "int"
+result = "status"
+since = "1"
+summary = "s"
+args = [
+  { type = "int", name = "x", role = "optional" },
+]

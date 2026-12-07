@@ -4191,7 +4191,7 @@ static const char *const api_kinds[] = {
 	"section", "comment", "call", "enum", "const", "typedef", "callback"
 };
 static const char *const api_results[] = {
-	"none", "value", "static", "handle", "caller", "new"
+	"none", "value", "static", "handle", "caller", "new", "status", "count"
 };
 
 /* the keys each kind allows, and those it requires (free, for "new", is
@@ -4389,7 +4389,7 @@ static int api_roles(struct api_walk *w, hbnf_str at, const struct api_item *it)
 {
 	static const char *const roles[] = {
 		"in", "out", "bytes", "len", "buffer", "cap", "array", "count", "ctx",
-		"frame"
+		"frame", "optional"
 	};
 	size_t i, j;
 
@@ -4405,7 +4405,7 @@ static int api_roles(struct api_walk *w, hbnf_str at, const struct api_item *it)
 				break;
 		if (j == sizeof roles / sizeof *roles)
 			return api_fail(w, at, "%s: a role is one of in, out, bytes,"
-			    " len, buffer, cap, array, count, ctx, frame", what);
+			    " len, buffer, cap, array, count, ctx, frame, optional", what);
 		next = i + 1 < it->nargs ? it->args[i + 1].role : NULL;
 		prev = i > 0 ? it->args[i - 1].role : NULL;
 		if ((strcmp(r, "bytes") == 0 && !(next && strcmp(next, "len") == 0))
@@ -4418,7 +4418,7 @@ static int api_roles(struct api_walk *w, hbnf_str at, const struct api_item *it)
 			return api_fail(w, at, "%s must follow the argument it sizes",
 			    what);
 		if ((strcmp(r, "out") == 0 || strcmp(r, "buffer") == 0
-		    || strcmp(r, "frame") == 0)
+		    || strcmp(r, "frame") == 0 || strcmp(r, "optional") == 0)
 		    && !strchr(a->type, '*'))
 			return api_fail(w, at, "%s must be a pointer", what);
 	}
@@ -4485,7 +4485,7 @@ static int api_field(struct api_walk *w, hbnf_str at, const char *k, const value
 			for (i = 0; i < sizeof api_results / sizeof *api_results && strcmp(s, api_results[i]); i++)
 				;
 			if (i == sizeof api_results / sizeof *api_results)
-				rc = api_fail(w, at, "result %s is not one of none, value, static, handle, caller, new", s);
+				rc = api_fail(w, at, "result %s is not one of none, value, static, handle, caller, new, status, count", s);
 			it->result = (enum api_result)i;
 		}
 		free(s);
@@ -4510,7 +4510,17 @@ static int api_field(struct api_walk *w, hbnf_str at, const char *k, const value
 			    &it->args[i].name, &it->args[i].type, "role",
 			    &it->args[i].role);
 		free(vs);
-		return rc ? rc : api_roles(w, at, it);
+		if (rc || (rc = api_roles(w, at, it)) != 0)
+			return rc;
+		/* "optional" is a fact about the string, not a role: the writers that
+		   read roles see an ordinary input */
+		for (i = 0; i < it->nargs; i++)
+			if (it->args[i].role && strcmp(it->args[i].role, "optional") == 0) {
+				free(it->args[i].role);
+				it->args[i].role = NULL;
+				it->args[i].optional = 1;
+			}
+		return 0;
 	default:        /* K_VALUES */
 		if ((rc = api_array(w, at, v, k, &vs, &n)) != 0)
 			return rc;
@@ -4538,8 +4548,21 @@ static int api_done(struct api_walk *w)
 	for (f = 0; f < K_N; f++)
 		if (miss & 1u << f)
 			return api_fail(w, w->item_at, "this item lacks its %s", api_keys[f]);
-	if (it->kind == API_CALL && (it->result == API_RESULT_NEW) != (it->free_fn != NULL))
-		return api_fail(w, w->item_at, "%s", "free is given with result \"new\", and only then");
+	if (it->kind == API_CALL) {
+		size_t i;
+		int has_out = 0;
+
+		for (i = 0; i < it->nargs; i++)
+			if (it->args[i].role && strcmp(it->args[i].role, "out") == 0)
+				has_out = 1;
+		if (it->result == API_RESULT_NEW && it->free_fn == NULL)
+			return api_fail(w, w->item_at, "%s", "result \"new\" needs free, the call that frees it");
+		if (it->free_fn != NULL && it->result != API_RESULT_NEW && !has_out)
+			return api_fail(w, w->item_at, "%s", "free is given with result \"new\" or with an out argument, and only then");
+		if ((it->result == API_RESULT_STATUS || it->result == API_RESULT_COUNT)
+		    && strcmp(it->returns, "int") != 0)
+			return api_fail(w, w->item_at, "%s", "result \"status\" and \"count\" are for a call that returns int");
+	}
 	return 0;
 }
 

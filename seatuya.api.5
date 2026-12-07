@@ -92,12 +92,25 @@ What the result is, and who owns it.  Required; one of:
 (a string the caller frees; no call has one since 0.2.0, and the
 bindings then leave out their helper for it),
 .B new
-(a new handle).
+(a new handle),
+.B status
+(an int: TUYA_OK, or a negative TUYA_ERR_*),
+.B count
+(an int: a length or count of zero or more, or a negative TUYA_ERR_*).
+.B status
+and
+.B count
+are for a call that returns
+.BR int ;
+.B value
+is for an int that is just a value (a state, a count that cannot fail).
 .TP
 .BI "free = " STRING
-With
-.B result = """new"""
-only, and then required: the call that frees the handle.
+The call that frees a handle this call makes: required with
+.B result = """new""" ,
+and allowed with an
+.B out
+argument (a handle made through it), and then only.
 .TP
 .BI "since = " STRING
 The version it came in.  Required.
@@ -140,7 +153,10 @@ an array passed in, followed by its length, role
 a callback's user data;
 .TP
 .B frame
-a buffer of 1024 bytes with no size argument (no call has one now).
+a buffer of 1024 bytes with no size argument (no call has one now);
+.TP
+.B optional
+a pointer that may be NULL, a string left out (a binding takes an option).
 .RE
 .IP
 A
@@ -220,8 +236,14 @@ a required key left out;
 given after another key;
 .B free
 without
-.B result = """new""" ,
-or that result without it;
+.B result = """new"""
+or an
+.B out
+argument, or that result without it;
+.B result = """status"""
+or
+.B """count"""
+on a call that does not return int;
 a table other than
 .BR [[item]] ;
 dotted keys;

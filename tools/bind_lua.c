@@ -265,6 +265,8 @@ call(struct out *o, const struct api *a, const struct api_item *it)
 		puts_(o, "  if r == nil then r = nil end\n");
 		break;
 	case API_RESULT_VALUE:
+	case API_RESULT_STATUS:
+	case API_RESULT_COUNT:
 		if (wide(it->returns) || strncmp(it->returns, "enum ", 5) == 0)
 			puts_(o, "  r = tonumber(r)\n");
 		break;

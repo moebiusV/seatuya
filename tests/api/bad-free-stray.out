@@ -1,0 +1,2 @@
+genapi: api/bad-free-stray.api:4:3: free is given with result "new" or with an out argument, and only then
+exit 1

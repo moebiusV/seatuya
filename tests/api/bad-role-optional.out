@@ -1,0 +1,2 @@
+genapi: api/bad-role-optional.api:11:1: x (role optional) must be a pointer
+exit 1

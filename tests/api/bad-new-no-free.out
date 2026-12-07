@@ -1,2 +1,2 @@
-genapi: api/bad-new-no-free.api:4:3: free is given with result "new", and only then
+genapi: api/bad-new-no-free.api:4:3: result "new" needs free, the call that frees it
 exit 1

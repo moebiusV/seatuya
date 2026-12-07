@@ -28,7 +28,9 @@ enum api_result {
 	API_RESULT_STATIC,      /* a string that lives as long as the library */
 	API_RESULT_HANDLE,      /* a string that belongs to the handle */
 	API_RESULT_CALLER,      /* a string the caller frees with tuya_free_string */
-	API_RESULT_NEW          /* a new handle the caller frees with FREE */
+	API_RESULT_NEW,         /* a new handle the caller frees with FREE */
+	API_RESULT_STATUS,      /* an int: TUYA_OK, or a negative TUYA_ERR_* */
+	API_RESULT_COUNT        /* an int: a count or length >= 0, or a negative TUYA_ERR_* */
 };
 
 struct api_arg {
@@ -36,6 +38,7 @@ struct api_arg {
 	char *name;
 	char *role;             /* NULL (in), out, bytes, len, buffer, cap,
 	                           array, count, ctx: seatuya.api(5) */
+	int optional;           /* a string that may be NULL (role "optional": role stays NULL) */
 };
 
 struct api_value {

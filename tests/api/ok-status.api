@@ -1,0 +1,24 @@
+guard = "G"
+includes = []
+
+[[item]]
+kind = "call"
+name = "f"
+returns = "int"
+result = "status"
+free = "g"
+since = "1"
+summary = "s"
+args = [
+  { type = "tuya_device_t **", name = "out", role = "out" },
+  { type = "const char *", name = "name", role = "optional" },
+]
+
+[[item]]
+kind = "call"
+name = "n"
+returns = "int"
+result = "count"
+since = "1"
+summary = "s"
+args = []

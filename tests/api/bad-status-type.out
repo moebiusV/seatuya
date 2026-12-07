@@ -1,0 +1,2 @@
+genapi: api/bad-status-type.api:4:3: result "status" and "count" are for a call that returns int
+exit 1
