@@ -130,6 +130,7 @@ api: tools/genapi
 	    -b python=$(srcdir)/bindings/python/seatuya_ffi.py \
 	    -b cpp=$(srcdir)/bindings/cpp/seatuya_gen.hpp \
 	    -b rust=$(srcdir)/bindings/rust/src/sys.rs \
+	    -b rustchecked=$(srcdir)/bindings/rust/src/checked.rs \
 	    -b ruby=$(srcdir)/bindings/ruby/seatuya_ffi.rb \
 	    -b js=$(srcdir)/bindings/node/seatuya_ffi.js \
 	    -b ts=$(srcdir)/bindings/node/seatuya_ffi.d.ts \

@@ -20,7 +20,7 @@ else
 fi
 # each generated binding, as make api writes it
 for b in python=bindings/python/seatuya_ffi.py cpp=bindings/cpp/seatuya_gen.hpp \
-    rust=bindings/rust/src/sys.rs ruby=bindings/ruby/seatuya_ffi.rb \
+    rust=bindings/rust/src/sys.rs rustchecked=bindings/rust/src/checked.rs ruby=bindings/ruby/seatuya_ffi.rb \
     js=bindings/node/seatuya_ffi.js ts=bindings/node/seatuya_ffi.d.ts \
     java=bindings/java/org/seatuya/SeatuyaFFI.java csharp=bindings/csharp/SeatuyaFFI.g.cs \
     go=bindings/go/raw/raw.go gocb=bindings/go/raw/callbacks.go \

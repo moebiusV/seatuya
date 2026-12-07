@@ -1,7 +1,7 @@
 # Rust binding for libseatuya
 
 No dependency but libseatuya (installed with `make install`); Rust 1.70
-or later, edition 2021.  Two layers, in one crate:
+or later, edition 2021.  Three layers, in one crate:
 
 - **`seatuya::sys`** (`src/sys.rs`), the raw layer: every C call with its
   exact C types, the opaque handle types, the callback type, and the C
@@ -9,7 +9,18 @@ or later, edition 2021.  Two layers, in one crate:
   (the safe layer uses these: `seatuya::Protocol` is `sys::Protocol`).
   It is made by `tools/genapi` from `api/seatuya.api` (`make api`), and
   `make check` fails when it differs from what the description makes.
-- **`seatuya`** (`src/lib.rs`), the safe layer, written by hand over it.
+- **`seatuya::checked`** (`src/checked.rs`), the checked layer: a safe
+  function for every call, made by `tools/genapi` from the same description,
+  using what it says about each argument and result.  Strings are `&str`
+  (a NUL byte in one is `TUYA_ERR_INVAL`), a buffer or a block of bytes is a
+  slice whose length is the call's, outputs are returned, a status below zero
+  is an `Err`, a string the library hands out is copied, a handle
+  (`DeviceHandle`, `ConfHandle`) is freed when dropped, and a trace closure
+  is kept for as long as the handle lives, called through a trampoline that
+  stops a panic at the C boundary.  Nothing in it is `unsafe` to call.
+- **`seatuya`** (`src/lib.rs`), the ergonomic layer, written by hand over the
+  checked one: `Value`, `BTreeMap`, closures.  It holds no `unsafe` but
+  `raw_handle`.
 
 ## Build
 

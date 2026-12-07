@@ -8,5 +8,6 @@ dist_seatuya_bindings_DATA = \
 	build.rs \
 	src/lib.rs \
 	src/sys.rs \
+	src/checked.rs \
 	examples/example.rs \
 	README.md

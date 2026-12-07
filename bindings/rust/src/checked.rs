@@ -1,0 +1,570 @@
+// checked.rs -- the checked layer of seatuya's Rust binding: seatuya::checked.
+// Made by tools/genapi from api/seatuya.api (make api): do not edit.
+// Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
+//
+// Every call of the description as a safe function: strings are &str and
+// are copied to C strings (a NUL byte is TUYA_ERR_INVAL), buffers and
+// arrays are slices whose lengths are the call's, outputs are returned,
+// a status below zero is an Err, a string the library hands out is
+// copied before the next call can change it, and a handle is freed when
+// it is dropped.  No unsafe is left to the caller.  lib.rs is the
+// ergonomic layer over this one; seatuya::sys is the raw layer.
+#![allow(dead_code)]
+
+use std::ffi::{CStr, CString};
+use std::fmt;
+use std::os::raw::{c_char, c_int, c_uchar, c_void};
+use std::ptr::{self, NonNull};
+
+use crate::sys;
+pub use crate::sys::{Command, Protocol, SessionState, SocketState, ValueType};
+
+/// A call failed: code() is its status, a negative TUYA_ERR_*.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StatusError {
+    code: i32,
+    what: String,
+}
+
+impl StatusError {
+    pub fn new(code: i32, what: &str) -> Self { StatusError { code, what: what.into() } }
+    pub fn code(&self) -> i32 { self.code }
+    pub fn err(&self) -> Option<sys::Err> { sys::Err::from_i32(self.code) }
+}
+
+impl fmt::Display for StatusError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let msg = errstr(self.code);
+        if self.what.is_empty() { write!(f, "{}", msg) } else { write!(f, "{}: {}", self.what, msg) }
+    }
+}
+
+impl std::error::Error for StatusError {}
+
+pub type Status<T> = std::result::Result<T, StatusError>;
+
+/// What a call that makes a handle gives: the handle, or why not and the
+/// handle it left, if any (a configuration that could not be read holds why).
+pub type Opened<H> = std::result::Result<H, (StatusError, Option<H>)>;
+
+fn check(rc: c_int, what: &str) -> Status<c_int> {
+    if rc < 0 { Err(StatusError::new(rc, what)) } else { Ok(rc) }
+}
+
+// a &str as a C string: a NUL byte inside it is TUYA_ERR_INVAL
+fn cstr(s: &str) -> Status<CString> {
+    CString::new(s).map_err(|_| StatusError::new(sys::TUYA_ERR_INVAL, "nul byte in string"))
+}
+
+// a length for C: it must fit an int
+fn clen(n: usize) -> Status<c_int> {
+    c_int::try_from(n).map_err(|_| StatusError::new(sys::TUYA_ERR_INVAL, "too long"))
+}
+
+// a string the library returned, copied; NULL is ""
+fn copy(p: *const c_char) -> String {
+    if p.is_null() { return String::new(); }
+    unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()
+}
+
+/// told of each frame sent or received
+pub type TraceFn = Box<dyn FnMut(i32, &[u8])>;
+
+unsafe extern "C" fn tramp_trace_fn(ctx: *mut c_void, tx: c_int, buf: *const c_uchar, len: c_int) {
+    if ctx.is_null() { return; }
+    let f = &mut *(ctx as *mut TraceFn);
+    let buf = if buf.is_null() || len < 0 { &[][..] } else { std::slice::from_raw_parts(buf, len as usize) };
+    // a panic must not unwind into C: it ends this call, nothing more
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(tx, buf)));
+}
+
+/// tuya_device_t: owns the C handle and frees it when dropped.  One thread at a
+/// time: it is neither Send nor Sync.
+pub struct DeviceHandle {
+    p: NonNull<sys::tuya_device_t>,
+    keep_set_trace: Option<Box<TraceFn>>,
+}
+
+impl DeviceHandle {
+    fn from_raw(p: NonNull<sys::tuya_device_t>) -> Self {
+        DeviceHandle {
+            p,
+            keep_set_trace: None,
+        }
+    }
+
+    /// The raw pointer, for seatuya::sys's calls.  It belongs to this handle:
+    /// using it after the handle is dropped, on two threads, or to free what
+    /// the handle keeps is the caller's to answer for.
+    pub fn as_ptr(&self) -> *mut sys::tuya_device_t { self.p.as_ptr() }
+
+    /// a new handle, not connected, into *out
+    pub fn new(version: &str) -> Opened<Self> {
+        let mut o_out: *mut sys::tuya_device_t = ptr::null_mut();
+        let c_version = cstr(version).map_err(|e| (e, None))?;
+        let rc = unsafe { sys::tuya_new(&mut o_out, c_version.as_ptr()) };
+        let h = NonNull::new(o_out).map(|p| DeviceHandle::from_raw(p));
+        match (check(rc, "new"), h) {
+            (Ok(_), Some(h)) => Ok(h),
+            (Ok(_), None) => Err((StatusError::new(sys::TUYA_ERR_NOMEM, "new"), None)),
+            (Err(e), h) => Err((e, h)),
+        }
+    }
+
+    /// a new handle into *out, its credentials set, connected and negotiated
+    pub fn open(device_id: &str, host: &str, local_key: &str, version: &str) -> Opened<Self> {
+        let mut o_out: *mut sys::tuya_device_t = ptr::null_mut();
+        let c_device_id = cstr(device_id).map_err(|e| (e, None))?;
+        let c_host = cstr(host).map_err(|e| (e, None))?;
+        let c_local_key = cstr(local_key).map_err(|e| (e, None))?;
+        let c_version = cstr(version).map_err(|e| (e, None))?;
+        let rc = unsafe { sys::tuya_open(&mut o_out, c_device_id.as_ptr(), c_host.as_ptr(), c_local_key.as_ptr(), c_version.as_ptr()) };
+        let h = NonNull::new(o_out).map(|p| DeviceHandle::from_raw(p));
+        match (check(rc, "open"), h) {
+            (Ok(_), Some(h)) => Ok(h),
+            (Ok(_), None) => Err((StatusError::new(sys::TUYA_ERR_NOMEM, "open"), None)),
+            (Err(e), h) => Err((e, h)),
+        }
+    }
+
+    /// change the protocol of a handle that is not connected
+    pub fn set_protocol(&self, version: &str) -> Status<()> {
+        let c_version = cstr(version)?;
+        let _ = check(unsafe { sys::tuya_set_protocol(self.p.as_ptr(), c_version.as_ptr()) }, "set_protocol")?;
+        Ok(())
+    }
+
+    /// set the device id and local key
+    pub fn set_credentials(&self, device_id: &str, local_key: &str) -> Status<()> {
+        let c_device_id = cstr(device_id)?;
+        let c_local_key = cstr(local_key)?;
+        let _ = check(unsafe { sys::tuya_set_credentials(self.p.as_ptr(), c_device_id.as_ptr(), c_local_key.as_ptr()) }, "set_credentials")?;
+        Ok(())
+    }
+
+    /// the device id, into *out
+    pub fn id(&self) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_device_id(self.p.as_ptr(), &mut o_out) }, "id")?;
+        Ok(copy(o_out))
+    }
+
+    /// the local key, into *out
+    pub fn local_key(&self) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_local_key(self.p.as_ptr(), &mut o_out) }, "local_key")?;
+        Ok(copy(o_out))
+    }
+
+    /// the host it connects to, into *out
+    pub fn host(&self) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_host(self.p.as_ptr(), &mut o_out) }, "host")?;
+        Ok(copy(o_out))
+    }
+
+    /// the protocol version
+    pub fn protocol(&self) -> Option<Protocol> {
+        Protocol::from_i32(unsafe { sys::tuya_protocol(self.p.as_ptr()) })
+    }
+
+    /// the state of the session
+    pub fn session(&self) -> Option<SessionState> {
+        SessionState::from_i32(unsafe { sys::tuya_session(self.p.as_ptr()) })
+    }
+
+    /// the state of the socket
+    pub fn socket(&self) -> Option<SocketState> {
+        SocketState::from_i32(unsafe { sys::tuya_socket(self.p.as_ptr()) })
+    }
+
+    /// the status code of the handle's last failing call, TUYA_OK when it succeeded
+    pub fn errno(&self) -> i32 {
+        unsafe { sys::tuya_errno(self.p.as_ptr()) }
+    }
+
+    /// connect to a host and port and negotiate the session
+    pub fn connect(&self, host: &str, port: i32) -> Status<()> {
+        let c_host = cstr(host)?;
+        let _ = check(unsafe { sys::tuya_connect(self.p.as_ptr(), c_host.as_ptr(), port) }, "connect")?;
+        Ok(())
+    }
+
+    /// carry on a non-blocking connect
+    pub fn connect_resume(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_connect_resume(self.p.as_ptr()) }, "connect_resume")?;
+        Ok(())
+    }
+
+    /// close the connection
+    pub fn disconnect(&self) -> () {
+        unsafe { sys::tuya_disconnect(self.p.as_ptr()) }
+    }
+
+    /// reconnect to the same host, with a status code
+    pub fn reconnect(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_reconnect(self.p.as_ptr()) }, "reconnect")?;
+        Ok(())
+    }
+
+    /// the socket, for an event loop; -1 when not connected
+    pub fn fd(&self) -> isize {
+        unsafe { sys::tuya_fd(self.p.as_ptr()) }
+    }
+
+    /// the deadline of a round trip, in milliseconds
+    pub fn set_timeout(&self, ms: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_set_timeout(self.p.as_ptr(), ms) }, "set_timeout")?;
+        Ok(())
+    }
+
+    /// how often, and how far apart, a failed exchange is retried
+    pub fn set_retry(&self, limit: i32, delay_ms: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_set_retry(self.p.as_ptr(), limit, delay_ms) }, "set_retry")?;
+        Ok(())
+    }
+
+    /// the deadline of a round trip, in milliseconds
+    pub fn timeout(&self) -> i32 {
+        unsafe { sys::tuya_timeout(self.p.as_ptr()) }
+    }
+
+    /// how often a failed exchange is retried
+    pub fn retry_limit(&self) -> i32 {
+        unsafe { sys::tuya_retry_limit(self.p.as_ptr()) }
+    }
+
+    /// the milliseconds between retries
+    pub fn retry_delay(&self) -> i32 {
+        unsafe { sys::tuya_retry_delay(self.p.as_ptr()) }
+    }
+
+    /// non-blocking mode on (1) or off (0)
+    pub fn set_nonblocking(&self, enable: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_set_nonblocking(self.p.as_ptr(), enable) }, "set_nonblocking")?;
+        Ok(())
+    }
+
+    /// the data points a device22 status query asks for
+    pub fn set_poll_dps(&self, dps: &[u16]) -> Status<()> {
+        let n_dps = clen(dps.len())?;
+        let _ = check(unsafe { sys::tuya_set_poll_dps(self.p.as_ptr(), dps.as_ptr(), n_dps) }, "set_poll_dps")?;
+        Ok(())
+    }
+
+    /// poll the data points named (device22 mode), or stop with NULL
+    pub fn set_device22(&self, null_dps_json: Option<&str>) -> Status<()> {
+        let c_null_dps_json = null_dps_json.map(cstr).transpose()?;
+        unsafe { sys::tuya_set_device22(self.p.as_ptr(), c_null_dps_json.as_ref().map_or(ptr::null(), |c| c.as_ptr())) };
+        Ok(())
+    }
+
+    /// whether device22 mode is on
+    pub fn is_device22(&self) -> bool {
+        unsafe { sys::tuya_is_device22(self.p.as_ptr()) }
+    }
+
+    /// ask the device for its data points and keep them on the handle
+    pub fn refresh(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_refresh(self.p.as_ptr()) }, "refresh")?;
+        Ok(())
+    }
+
+    /// a heartbeat: whether the device answers
+    pub fn ping(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_ping(self.p.as_ptr()) }, "ping")?;
+        Ok(())
+    }
+
+    /// how many data points the handle holds
+    pub fn dp_count(&self) -> i32 {
+        unsafe { sys::tuya_dp_count(self.p.as_ptr()) }
+    }
+
+    /// the position of data point dp, or -1
+    pub fn dp_index(&self, dp: u16) -> i32 {
+        unsafe { sys::tuya_dp_index(self.p.as_ptr(), dp) }
+    }
+
+    /// the id of the data point at position i
+    pub fn dp_id_at(&self, i: i32) -> u16 {
+        unsafe { sys::tuya_dp_id_at(self.p.as_ptr(), i) }
+    }
+
+    /// the kind of the value at position i, enum tuya_value_type
+    pub fn dp_type_at(&self, i: i32) -> i32 {
+        unsafe { sys::tuya_dp_type_at(self.p.as_ptr(), i) }
+    }
+
+    /// the value at position i, a bool or int
+    pub fn dp_int_at(&self, i: i32) -> i32 {
+        unsafe { sys::tuya_dp_int_at(self.p.as_ptr(), i) }
+    }
+
+    /// the value at position i as text, into *out
+    pub fn dp_str_at(&self, i: i32) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_dp_str_at(self.p.as_ptr(), i, &mut o_out) }, "dp_str_at")?;
+        Ok(copy(o_out))
+    }
+
+    /// the data points as the device sent them, JSON, into *out
+    pub fn status_json(&self) -> Status<String> {
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_status_json(self.p.as_ptr(), &mut o_out) }, "status_json")?;
+        Ok(copy(o_out))
+    }
+
+    /// open a batch of writes
+    pub fn write_begin(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_write_begin(self.p.as_ptr()) }, "write_begin")?;
+        Ok(())
+    }
+
+    /// add a bool (0 or 1) to the batch
+    pub fn write_bool(&self, dp: u16, value: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_write_bool(self.p.as_ptr(), dp, value) }, "write_bool")?;
+        Ok(())
+    }
+
+    /// add an integer to the batch
+    pub fn write_int(&self, dp: u16, value: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_write_int(self.p.as_ptr(), dp, value) }, "write_int")?;
+        Ok(())
+    }
+
+    /// add a string to the batch
+    pub fn write_str(&self, dp: u16, value: &str) -> Status<()> {
+        let c_value = cstr(value)?;
+        let _ = check(unsafe { sys::tuya_write_str(self.p.as_ptr(), dp, c_value.as_ptr()) }, "write_str")?;
+        Ok(())
+    }
+
+    /// add a number, given as text, to the batch
+    pub fn write_number(&self, dp: u16, text: &str) -> Status<()> {
+        let c_text = cstr(text)?;
+        let _ = check(unsafe { sys::tuya_write_number(self.p.as_ptr(), dp, c_text.as_ptr()) }, "write_number")?;
+        Ok(())
+    }
+
+    /// send the batch in one frame and keep the answer
+    pub fn write_commit(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_write_commit(self.p.as_ptr()) }, "write_commit")?;
+        Ok(())
+    }
+
+    /// drop the batch
+    pub fn write_abort(&self) -> () {
+        unsafe { sys::tuya_write_abort(self.p.as_ptr()) }
+    }
+
+    /// write one bool (0 or 1)
+    pub fn set_bool(&self, dp: u16, value: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_set_bool(self.p.as_ptr(), dp, value) }, "set_bool")?;
+        Ok(())
+    }
+
+    /// write one integer
+    pub fn set_int(&self, dp: u16, value: i32) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_set_int(self.p.as_ptr(), dp, value) }, "set_int")?;
+        Ok(())
+    }
+
+    /// write one string
+    pub fn set_str(&self, dp: u16, value: &str) -> Status<()> {
+        let c_value = cstr(value)?;
+        let _ = check(unsafe { sys::tuya_set_str(self.p.as_ptr(), dp, c_value.as_ptr()) }, "set_str")?;
+        Ok(())
+    }
+
+    /// write one number, given as text
+    pub fn set_number(&self, dp: u16, text: &str) -> Status<()> {
+        let c_text = cstr(text)?;
+        let _ = check(unsafe { sys::tuya_set_number(self.p.as_ptr(), dp, c_text.as_ptr()) }, "set_number")?;
+        Ok(())
+    }
+
+    /// an encrypted frame for a command, into the caller's buffer
+    pub fn frame_build(&self, cmd: Command, payload: Option<&str>, out: &mut [u8]) -> Status<usize> {
+        let c_payload = payload.map(cstr).transpose()?;
+        let n_out = clen(out.len())?;
+        let n = check(unsafe { sys::tuya_frame_build(self.p.as_ptr(), cmd as c_int, c_payload.as_ref().map_or(ptr::null(), |c| c.as_ptr()), out.as_mut_ptr(), n_out) }, "frame_build")?;
+        Ok(n as usize)
+    }
+
+    /// decrypt a received frame and keep its data points
+    pub fn frame_decode(&self, r#in: &[u8]) -> Status<()> {
+        let n_in = clen(r#in.len())?;
+        let _ = check(unsafe { sys::tuya_frame_decode(self.p.as_ptr(), r#in.as_ptr(), n_in) }, "frame_decode")?;
+        Ok(())
+    }
+
+    /// send bytes as they are
+    pub fn send(&self, buf: &[u8]) -> Status<usize> {
+        let n_buf = clen(buf.len())?;
+        let n = check(unsafe { sys::tuya_send(self.p.as_ptr(), buf.as_ptr(), n_buf) }, "send")?;
+        Ok(n as usize)
+    }
+
+    /// receive what bytes there are
+    pub fn recv(&self, buf: &mut [u8]) -> Status<usize> {
+        let n_buf = clen(buf.len())?;
+        let n = check(unsafe { sys::tuya_recv(self.p.as_ptr(), buf.as_mut_ptr(), n_buf) }, "recv")?;
+        Ok(n as usize)
+    }
+
+    /// receive one whole frame
+    pub fn recv_frame(&self, buf: &mut [u8], minsize: i32) -> Status<usize> {
+        let n_buf = clen(buf.len())?;
+        let n = check(unsafe { sys::tuya_recv_frame(self.p.as_ptr(), buf.as_mut_ptr(), n_buf, minsize) }, "recv_frame")?;
+        Ok(n as usize)
+    }
+
+    /// 1 when a receive would not wait
+    pub fn readable(&self) -> i32 {
+        unsafe { sys::tuya_readable(self.p.as_ptr()) }
+    }
+
+    /// 1 when a send would not wait
+    pub fn writable(&self) -> i32 {
+        unsafe { sys::tuya_writable(self.p.as_ptr()) }
+    }
+
+    /// a function told of every frame, for debugging
+    pub fn set_trace(&mut self, f: Option<TraceFn>) -> () {
+        match f {
+            Some(f) => {
+                let mut b: Box<TraceFn> = Box::new(f);
+                let ctx = &mut *b as *mut TraceFn as *mut c_void;
+                unsafe { sys::tuya_set_trace(self.p.as_ptr(), Some(tramp_trace_fn), ctx) };
+                self.keep_set_trace = Some(b);
+            }
+            None => {
+                let ctx: *mut c_void = ptr::null_mut();
+                unsafe { sys::tuya_set_trace(self.p.as_ptr(), None, ctx) };
+                self.keep_set_trace = None;
+            }
+        }
+    }
+
+    /// connect to a host and port without the handshake
+    pub fn connect_tcp(&self, host: &str, port: i32) -> Status<()> {
+        let c_host = cstr(host)?;
+        let _ = check(unsafe { sys::tuya_connect_tcp(self.p.as_ptr(), c_host.as_ptr(), port) }, "connect_tcp")?;
+        Ok(())
+    }
+
+    /// send the handshake's opening frame
+    pub fn session_begin(&self) -> Status<()> {
+        let _ = check(unsafe { sys::tuya_session_begin(self.p.as_ptr()) }, "session_begin")?;
+        Ok(())
+    }
+
+    /// check the device's answer and send the closing frame
+    pub fn session_end(&self, r#in: &[u8]) -> Status<()> {
+        let n_in = clen(r#in.len())?;
+        let _ = check(unsafe { sys::tuya_session_end(self.p.as_ptr(), r#in.as_ptr(), n_in) }, "session_end")?;
+        Ok(())
+    }
+}
+
+impl Drop for DeviceHandle {
+    fn drop(&mut self) { unsafe { sys::tuya_free(self.p.as_ptr()) } }
+}
+
+/// tuya_conf_t: owns the C handle and frees it when dropped.  One thread at a
+/// time: it is neither Send nor Sync.
+pub struct ConfHandle {
+    p: NonNull<sys::tuya_conf_t>,
+}
+
+impl ConfHandle {
+    fn from_raw(p: NonNull<sys::tuya_conf_t>) -> Self {
+        ConfHandle {
+            p,
+        }
+    }
+
+    /// The raw pointer, for seatuya::sys's calls.  It belongs to this handle:
+    /// using it after the handle is dropped, on two threads, or to free what
+    /// the handle keeps is the caller's to answer for.
+    pub fn as_ptr(&self) -> *mut sys::tuya_conf_t { self.p.as_ptr() }
+
+    /// read seatuya.conf at PATH (NULL or "": $XDG_CONFIG_HOME/seatuya/seatuya.conf), a handle into *out
+    pub fn load(path: Option<&str>) -> Opened<Self> {
+        let c_path = path.map(cstr).transpose().map_err(|e| (e, None))?;
+        let mut o_out: *mut sys::tuya_conf_t = ptr::null_mut();
+        let rc = unsafe { sys::tuya_conf_load(c_path.as_ref().map_or(ptr::null(), |c| c.as_ptr()), &mut o_out) };
+        let h = NonNull::new(o_out).map(|p| ConfHandle::from_raw(p));
+        match (check(rc, "load"), h) {
+            (Ok(_), Some(h)) => Ok(h),
+            (Ok(_), None) => Err((StatusError::new(sys::TUYA_ERR_NOMEM, "load"), None)),
+            (Err(e), h) => Err((e, h)),
+        }
+    }
+
+    /// read tinytuya.json at PATH (NULL or "": tinytuya.json in the current directory), a handle into *out
+    pub fn load_tinytuya(path: Option<&str>) -> Opened<Self> {
+        let c_path = path.map(cstr).transpose().map_err(|e| (e, None))?;
+        let mut o_out: *mut sys::tuya_conf_t = ptr::null_mut();
+        let rc = unsafe { sys::tuya_conf_load_tinytuya(c_path.as_ref().map_or(ptr::null(), |c| c.as_ptr()), &mut o_out) };
+        let h = NonNull::new(o_out).map(|p| ConfHandle::from_raw(p));
+        match (check(rc, "load_tinytuya"), h) {
+            (Ok(_), Some(h)) => Ok(h),
+            (Ok(_), None) => Err((StatusError::new(sys::TUYA_ERR_NOMEM, "load_tinytuya"), None)),
+            (Err(e), h) => Err((e, h)),
+        }
+    }
+
+    /// why the file was not read: the code, and the words into *out
+    pub fn error(&self) -> (i32, String) {
+        let mut o_out: *const c_char = ptr::null();
+        let v = unsafe { sys::tuya_conf_error(self.p.as_ptr(), &mut o_out) };
+        (v, copy(o_out))
+    }
+
+    /// the value of KEY in [TABLE], into *out
+    pub fn get(&self, table: Option<&str>, key: &str) -> Status<String> {
+        let c_table = table.map(cstr).transpose()?;
+        let c_key = cstr(key)?;
+        let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_conf_get(self.p.as_ptr(), c_table.as_ref().map_or(ptr::null(), |c| c.as_ptr()), c_key.as_ptr(), &mut o_out) }, "get")?;
+        Ok(copy(o_out))
+    }
+}
+
+impl Drop for ConfHandle {
+    fn drop(&mut self) { unsafe { sys::tuya_conf_free(self.p.as_ptr()) } }
+}
+
+// ---- the calls that need no handle ----
+
+/// the library's version, "0.2.0"
+pub fn version() -> String {
+        copy(unsafe { sys::tuya_version() })
+    }
+
+/// the ABI generation, raised only when a symbol changes meaning or goes
+pub fn abi_version() -> i32 {
+        unsafe { sys::tuya_abi_version() }
+    }
+
+/// the words for a status code
+pub fn errstr(err: i32) -> String {
+        copy(unsafe { sys::tuya_errstr(err) })
+    }
+
+/// a protocol version from its name, "3.1" to "3.5"
+pub fn protocol_parse(s: &str) -> Status<Protocol> {
+    let c_s = cstr(s)?;
+    let mut o_out: sys::tuya_protocol = 0;
+        let _ = check(unsafe { sys::tuya_protocol_parse(c_s.as_ptr(), &mut o_out) }, "protocol_parse")?;
+        Ok(Protocol::from_i32(o_out).ok_or_else(|| StatusError::new(sys::TUYA_ERR_INVAL, "protocol_parse"))?)
+    }
+
+/// the name of a protocol version, "3.3", into *out
+pub fn protocol_name(p: Protocol) -> Status<String> {
+    let mut o_out: *const c_char = ptr::null();
+        let _ = check(unsafe { sys::tuya_protocol_name(p as c_int, &mut o_out) }, "protocol_name")?;
+        Ok(copy(o_out))
+    }

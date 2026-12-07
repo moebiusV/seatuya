@@ -241,6 +241,20 @@ test_null_safety(void)
 	      tuya_frame_build(NULL, TUYA_CMD_DP_QUERY, "{}", NULL, 0)
 	          == TUYA_ERR_INVAL);
 	check("errstr is never NULL", tuya_errstr(12345) != NULL);
+	{
+		/* a handle with no credentials has no frame codec yet */
+		tuya_device_t *d = NULL;
+		unsigned char b[64];
+
+		if (tuya_new(&d, "3.3") == TUYA_OK) {
+			check("frame_build before credentials: STATE",
+			      tuya_frame_build(d, TUYA_CMD_DP_QUERY, NULL, b, (int)sizeof b)
+			          == TUYA_ERR_STATE);
+			check("frame_decode before credentials: STATE",
+			      tuya_frame_decode(d, b, (int)sizeof b) == TUYA_ERR_STATE);
+			tuya_free(d);
+		}
+	}
 	check("null safety: no crashes", 1);
 }
 

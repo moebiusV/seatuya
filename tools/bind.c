@@ -15,6 +15,7 @@ static const struct {
 	{ "python", bind_python },
 	{ "cpp", bind_cpp },
 	{ "rust", bind_rust },
+	{ "rustchecked", bind_rust_checked },
 	{ "ruby", bind_ruby },
 	{ "js", bind_js },
 	{ "ts", bind_ts },
@@ -62,7 +63,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python, cpp, rust, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody, haskell, ocaml, ocamlc, tcl, guile, fortran, d, cl, erlnif, erlang, erlhrl, crystal, pascal, vala, racket";
+	return "python, cpp, rust, rustchecked, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody, haskell, ocaml, ocamlc, tcl, guile, fortran, d, cl, erlnif, erlang, erlhrl, crystal, pascal, vala, racket";
 }
 
 const char *

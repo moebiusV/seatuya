@@ -54,6 +54,28 @@ fn main() {
     check("enum", sys::Err::from_i32(-6), Some(sys::Err::ErrTimeout));
     check("a bad version", Protocol::parse("9.9").map_err(|e| e.code()), Err(sys::TUYA_ERR_INVAL));
 
+    // the checked layer refuses what C would take blindly
+    {
+        use seatuya::checked::{self, ConfHandle, DeviceHandle};
+        check("checked: a NUL in a string", checked::protocol_parse("3\0.3").map_err(|e| e.code()), Err(sys::TUYA_ERR_INVAL));
+        let h = DeviceHandle::new("3.3").map_err(|(e, _)| e.code()).expect("a handle");
+        check("checked: a frame before credentials", h.frame_build(Command::DpQuery, None, &mut [0u8; 64]).map_err(|e| e.code()), Err(sys::TUYA_ERR_STATE));
+        h.set_credentials(DEV, KEY).expect("credentials");
+        let mut small = [0u8; 4];
+        check("checked: a buffer too small", h.frame_build(Command::DpQuery, None, &mut small).map_err(|e| e.code()), Err(sys::TUYA_ERR_NOSPACE));
+        check("checked: a NUL in a payload", h.frame_build(Command::DpQuery, Some("a\0b"), &mut small).map_err(|e| e.code()), Err(sys::TUYA_ERR_INVAL));
+        check("checked: not connected", h.refresh().map_err(|e| e.code()), Err(sys::TUYA_ERR_STATE));
+        check("checked: an enum out", checked::protocol_parse("3.5").ok(), Some(Protocol::V35));
+        match ConfHandle::load(Some("/nonexistent/seatuya.conf")) {
+            Err((e, Some(c))) => {
+                check("checked: a failed load", e.code(), sys::TUYA_ERR_IO);
+                let (code, why) = c.error();
+                check("checked: and the handle says why", code == sys::TUYA_ERR_IO && !why.is_empty(), true);
+            }
+            _ => check("checked: a failed load", false, true),
+        }
+    }
+
     for (v, p) in [("3.3", Protocol::V33), ("3.5", Protocol::V35)] {
         let log = format!("{}/fake-rust-{}.log", tmp, v);
         check(&format!("{} refused", v),

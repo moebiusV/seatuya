@@ -19,6 +19,7 @@ typedef int (*bind_fn)(struct out *o, const struct api *a, char *err, size_t err
 int bind_python(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_cpp(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_rust(struct out *o, const struct api *a, char *err, size_t errlen);
+int bind_rust_checked(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_ruby(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_js(struct out *o, const struct api *a, char *err, size_t errlen);
 int bind_java(struct out *o, const struct api *a, char *err, size_t errlen);

@@ -1091,6 +1091,7 @@ int tuya_frame_build(tuya_device_t *d, enum tuya_command cmd,
 	int n;
 
 	if (!d || !out) return TUYA_ERR_INVAL;
+	if (!d->fc.ops) return fail(d, TUYA_ERR_STATE);   /* no credentials, no codec yet */
 	if (!payload) {
 		n = tuya_gen_payload(cmd, d->device_id, NULL, gen, (int)sizeof gen);
 		if (n < 0) return fail(d, n);
@@ -1108,6 +1109,7 @@ int tuya_frame_decode(tuya_device_t *d, const unsigned char *in, int len)
 	int rc, used = 0, code = 0;
 
 	if (!d || !in) return TUYA_ERR_INVAL;
+	if (!d->fc.ops) return fail(d, TUYA_ERR_STATE);
 	rc = d->fc.ops->decode(&d->fc, in, len, d->json, (int)sizeof d->json,
 	                       &code, &used);
 	if (rc < 0) return fail(d, rc);
