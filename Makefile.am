@@ -190,14 +190,16 @@ fuzz:
 # both are tools of the build, not installed, made with the parser hbnf generated from
 # grammars/seatuya-device.hbnf (src/model/device_parse.c) and from grammars/tuya-device.yaml.hbnf
 # (tools/tuya_yaml.c).  Each hbnf parser exports parse_text, so each is renamed where it is compiled.
-MODEL_CC = $(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/src/core -I$(srcdir)/src/model -I$(srcdir)/tools
-MODEL_OBJ = tools/devmodel.o tools/devfile.o tools/tool.o tools/sa.o tools/sha256.o
-MODEL_HDR = src/model/devmodel.h src/model/devfile.h src/model/device_kw.h src/model/hbnf_tape.h \
+MODEL_CC = $(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/src/core -I$(srcdir)/src/model -I$(srcdir)/include -I$(srcdir)/tools
+MODEL_OBJ = tools/devmodel.o tools/devfile.o tools/catbuild.o tools/tool.o tools/sa.o tools/sha256.o
+MODEL_HDR = src/model/catbuild.h include/seatuya_catalog.h src/model/devmodel.h src/model/devfile.h src/model/device_kw.h src/model/hbnf_tape.h \
 	src/core/sa.h tools/tool.h
 tools/devmodel.o: src/model/devmodel.c $(MODEL_HDR)
 	$(MODEL_CC) -c $(srcdir)/src/model/devmodel.c -o $@
 tools/devfile.o: src/model/devfile.c src/model/device_parse.c $(MODEL_HDR)
 	$(MODEL_CC) -Dparse_text=tuya_device_parse_text -Wno-unused-variable -c $(srcdir)/src/model/devfile.c -o $@
+tools/catbuild.o: src/model/catbuild.c src/model/catbuild.h $(MODEL_HDR)
+	$(MODEL_CC) -c $(srcdir)/src/model/catbuild.c -o $@
 tools/tool.o: tools/tool.c $(MODEL_HDR)
 	$(MODEL_CC) -c $(srcdir)/tools/tool.c -o $@
 tools/sa.o: src/core/sa.c src/core/sa.h
@@ -216,7 +218,8 @@ import-tuya-local: tools/tuyalocal2dev
 	tools/tuyalocal2dev -r "$$(cut -d' ' -f1 $(srcdir)/vendor/tuya-local/VERSION)" $(TUYA_LOCAL_DEVICES) $(srcdir)/db
 .PHONY: import-tuya-local
 
-EXTRA_DIST += src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
+EXTRA_DIST += src/model/catbuild.c src/model/catbuild.h src/model/catalog.c tools/gencat.c gencat.1 tests/test_catalog.c \
+	src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/model/devfile.h \
 	src/model/device_kw.h src/model/hbnf_tape.h src/model/device_parse.c \
 	tools/tool.c tools/tool.h tools/devfmt.c tools/tuyalocal2dev.c tools/yamldoc.c tools/tuya_yaml.c \
 	grammars/seatuya-device.hbnf grammars/tuya-device.yaml.hbnf grammars/yaml-tokens.hbnf \
@@ -225,3 +228,47 @@ EXTRA_DIST += src/model/devmodel.c src/model/devmodel.h src/model/devfile.c src/
 dist-hook:
 	cp -R $(srcdir)/db $(distdir)/db
 	cp -R $(srcdir)/tests/device $(distdir)/tests/
+
+# The device catalogue: gencat turns db/ (and db/amend) into one C file per model under catalog.d/,
+# compiled and archived; the linker pulls only the models a program references.  gencat runs on the
+# build machine.  It is made again when a model is added or removed (the directories change); after
+# editing a file in db/, delete catalog.d/.stamp.
+if CATALOG
+CATALOG_STAMP = catalog.d/.stamp
+tools/gencat: tools/gencat.c $(MODEL_OBJ)
+	$(MODEL_CC) -o $@ $(srcdir)/tools/gencat.c $(MODEL_OBJ) -lm
+$(CATALOG_STAMP): tools/gencat $(srcdir)/db $(srcdir)/db/amend
+	@mkdir -p catalog.d
+	@if test "$(CATALOG_MODE)" = grouped; then \
+	    echo "generating the catalogue (by category)"; \
+	    tools/gencat --by-category $(srcdir)/db catalog.d $(CATALOG_DEVICES); \
+	else \
+	    echo "generating the catalogue (one object per model)"; \
+	    tools/gencat $(srcdir)/db catalog.d $(CATALOG_DEVICES); \
+	fi
+	@touch $@
+catalog.o: src/model/catalog.c include/seatuya_catalog.h
+	$(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -c $(srcdir)/src/model/catalog.c -o $@
+libseatuya_catalog.a: $(CATALOG_STAMP) catalog.o
+	@set -e; for c in catalog.d/*.c; do o="$${c%.c}.o"; \
+	    { test "$$o" -nt "$$c" && test "$$o" -nt $(srcdir)/include/seatuya_catalog.h; } || \
+	        $(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -Wno-unused-variable -c "$$c" -o "$$o"; \
+	done
+	@$(RM) $@
+	@find catalog.d -name '*.o' -print0 | xargs -0 $(AR) rc $@
+	$(AR) rc $@ catalog.o
+	$(RANLIB) $@
+tests/test_catalog: tests/test_catalog.c libseatuya_catalog.a
+	$(CC) $(CFLAGS) -std=c17 -I. -I$(srcdir)/include -o $@ $(srcdir)/tests/test_catalog.c libseatuya_catalog.a
+check_DATA += libseatuya_catalog.a tests/test_catalog
+TESTS += tests/test_catalog
+all-local: libseatuya_catalog.a
+install-exec-local:
+	$(MKDIR_P) $(DESTDIR)$(libdir)
+	$(INSTALL_DATA) libseatuya_catalog.a $(DESTDIR)$(libdir)/libseatuya_catalog.a
+uninstall-local:
+	$(RM) $(DESTDIR)$(libdir)/libseatuya_catalog.a
+CLEANFILES += tools/gencat tests/test_catalog libseatuya_catalog.a catalog.o
+clean-local:
+	$(RM) -r catalog.d
+endif

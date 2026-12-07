@@ -3,6 +3,14 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* Phase 5, step 2a (POLICIES 4.1): the compiled catalogue.  gencat(1)
+	  turns db/ into one C file per model (catalog.d/, not committed),
+	  compiled into libseatuya_catalog.a (--disable-catalog,
+	  --enable-catalog=grouped, --with-catalog-devices=LIST); catalog.c,
+	  catbuild.c and seatuya_catalog.h come from the version-2 tree;
+	  tests/test_catalog (55 checks) reads a model's dps, scales and
+	  mappings from the compiled records.  1794 models, built in 18 s.
+
 	* Phase 5, step 1 (POLICIES 4.6, 4.8): the device database comes in from
 	  the version-2 tree: db/ (one seatuya-device(5) file per model, 1795),
 	  the grammar and its generated parser (src/model/device_parse.c), the

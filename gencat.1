@@ -1,0 +1,84 @@
+.TH GENCAT 1 2026-12-03 seatuya "User Commands"
+.SH NAME
+gencat \- generate seatuya's device catalogue from its device database
+.SH SYNOPSIS
+.B tools/gencat
+.RB [ \-\-by\-category ]
+.I dbdir outdir
+.RI [ stem " ...]"
+.SH DESCRIPTION
+.B gencat
+reads every
+.IB dbdir / stem .device
+(see
+.BR seatuya-device (5)),
+or only the
+.IR stem s
+named, applies to each model the
+.B amend
+blocks of
+.IB dbdir /amend/*.device
+that name it, and writes the C tables declared in
+.IR seatuya_catalog.h :
+.IB outdir /device_ symbol .c
+for each model, where
+.I symbol
+is the stem with every character outside
+.B [A-Za-z0-9_]
+made
+.B _
+and a
+.B _
+put before a leading digit.
+A model with no entities is skipped.
+It is an error when a file does not parse, holds anything but one model
+named for the file, when two stems would give one symbol, when two
+entities of a model have one key (tuya-local's entity key), when an
+amend names a model or a data point that does not exist, or when a number
+the tables hold only as an integer (a dp's id, range, bytes or precision)
+is written with a fraction.
+.PP
+It also writes
+.IB outdir /registry.cR:
+the list of every model it made,
+.BR tuya_cat_compiled ,
+which the registry of
+.BR tuya_get (3)
+reads.
+It is a unit of its own, so that only a program that looks models up
+links them all.
+.PP
+The tables are made by the library's own builder (catbuild.c), the one
+that makes a model read at run time, so a model is the same either way.
+.PP
+When
+.IB outdir /device_ symbol _quirks.c
+exists, the device's
+.B quirk
+field names its function
+.BI tuya_quirk_ symbol\fR.
+.PP
+The build runs it on
+.IR db/ ;
+it is not installed.
+.SH OPTIONS
+.TP
+.B \-\-by\-category
+one file per kind of first entity,
+.IB outdir /cat_ kind .c\fR,
+each device a named extern in it, instead of one file per device.
+.SH HISTORY
+Until 2026-12-03 it read tuya-local's YAML and seatuya's
+.IR device_extra/ ;
+the catalogue it makes from
+.I db/
+is byte for byte the one it made from them.
+.SH EXIT STATUS
+0, or 1 on an error, with a message.
+.SH SEE ALSO
+.BR devfmt (1),
+.BR tuyalocal2dev (1),
+.BR tuya_get (3),
+.BR seatuya-device (5)
+.SH AUTHORS
+David Walther

@@ -63,3 +63,7 @@ node_modules/
 /tools/devfmt
 /tools/tuyalocal2dev
 /test_devfmt.d/
+/catalog.d/
+/tools/gencat
+/tests/test_catalog
+/libseatuya_catalog.a

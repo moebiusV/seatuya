@@ -213,4 +213,20 @@ AC_CONFIG_FILES([Makefile
                  include/Makefile
                  tests/Makefile
                  examples/Makefile])
+# The device catalogue (POLICIES 4.1): tools/gencat turns db/ into one C file per device, compiled
+# into libseatuya_catalog.a, from which the linker pulls only the devices a program names.
+#   --disable-catalog          omit it
+#   --enable-catalog=grouped   one object per category (about 46% smaller, category-granular linking)
+#   --with-catalog-devices="stem stem ..."   only those models (default: all)
+AC_ARG_ENABLE([catalog],
+  [AS_HELP_STRING([--disable-catalog], [omit the device catalogue])],
+  [], [enable_catalog=yes])
+AC_ARG_WITH([catalog-devices],
+  [AS_HELP_STRING([--with-catalog-devices=LIST], [space-separated model stems to include (default: all)])],
+  [CATALOG_DEVICES="$withval"], [CATALOG_DEVICES=])
+AS_IF([test x$enable_catalog = xgrouped], [CATALOG_MODE=grouped], [CATALOG_MODE=perdev])
+AM_CONDITIONAL([CATALOG], [test x$enable_catalog != xno])
+AC_SUBST([CATALOG_MODE])
+AC_SUBST([CATALOG_DEVICES])
+
 AC_OUTPUT
