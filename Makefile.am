@@ -162,6 +162,7 @@ api: tools/genapi
 	    -b crystal=$(srcdir)/bindings/crystal/src/seatuya/lib.cr \
 	    -b pascal=$(srcdir)/bindings/pascal/seatuya_ffi.pas \
 	    -b vala=$(srcdir)/bindings/vala/seatuya-raw.vapi \
+	    -b racketchecked=$(srcdir)/bindings/racket/seatuya/checked.rkt \
 	    -b racket=$(srcdir)/bindings/racket/seatuya/ffi.rkt \
 	    $(srcdir)/api/seatuya.api
 	@echo "wrote include/seatuya.h, src/seatuya.sym and the bindings from api/seatuya.api"

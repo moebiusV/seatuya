@@ -12,7 +12,18 @@ Racket 8 or later and libseatuya installed.  One collection, `seatuya`:
   constants and enum members are defined under their C names
   (`TUYA_ERR_TIMEOUT`).  The library is `$SEATUYA_LIB`, or
   `libseatuya.so.2` found the usual way.
-- `seatuya/main.rkt`: the idiomatic layer, by hand: `(require seatuya)`.
+- `seatuya/checked.rkt`: the checked layer (module `seatuya/checked`), made
+  from the same description: every call as a function under contract.  A
+  handle must be a live pointer of its own type (`#f`, or a pointer of another
+  kind, is refused before C sees it); a string is a string (a NUL in one is
+  `TUYA_ERR_INVAL`); bytes and buffers carry their own length; outputs are
+  returned as values; a status below zero raises `exn:fail:seatuya` (its
+  `handle` is the handle a failed call left, a configuration that says why);
+  a string the library hands out is copied; the closure given to
+  `set-trace` is kept for as long as the handle lives.  Names are the C
+  names without `tuya_`, with hyphens: `(c:refresh h)`.
+- `seatuya/main.rkt`: the idiomatic layer, by hand, over the checked one:
+  `(require seatuya)`.
 
 Make the collection known with `raco pkg install --link bindings/racket`
 (a package that holds the collection), or run with

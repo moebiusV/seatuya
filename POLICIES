@@ -225,6 +225,16 @@ earlier one only where it says so; both are kept here, the old one marked
      idiomatic layer over it, and a test for each, the most common
      languages first ("beautifully comprehensive FFI shims for all
      supported languages, the most common languages first", 2026-12-03).
+     The description also carries what the C comments said only in prose:
+     which int results are statuses (result = "status") or lengths
+     ("count"), which calls make a handle and what frees it, which strings
+     may be NULL (role "optional"), which arguments are buffers with their
+     sizes.  A third layer is made from these: a CHECKED layer, safe to call
+     by construction (strings copied, lengths from the slices, outputs
+     returned, statuses raised, handles freed on drop, callbacks kept alive
+     and stopped from throwing into C).  Done for Rust (checked.rs) and
+     Racket (checked.rkt), whose hand-written layers now sit over it;
+     the other languages follow from the same annotations, one at a time.
 
 
 4  Device data and classes

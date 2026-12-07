@@ -16,14 +16,26 @@
 ;; 'connect, 'state ...) and code the TUYA_ERR_* status.  A value is a boolean,
 ;; an exact integer, a flonum, a string, or a json (an object or array, as its
 ;; text).  A device is closed by device-close!, by call-with-device, or by the
-;; garbage collector when it was forgotten; one thread uses it at a time.  The
-;; raw layer stays open: device-handle for any call of seatuya/ffi.
+;; garbage collector when it was forgotten; one thread uses it at a time.  This
+;; layer is over seatuya/checked (every call under contract, generated from the
+;; description), itself over seatuya/ffi (the raw calls); both stay open:
+;; device-handle is the raw pointer for any call of either.
 ;;
 ;; Copyright (c) 2026 David Walther.  ISC licence: see COPYING.
 
-(require (only-in ffi/unsafe register-finalizer memcpy)
+(require (only-in ffi/unsafe register-finalizer)
          racket/contract
-         "ffi.rkt")
+         (only-in "ffi.rkt"
+                  TUYA_ERR_INVAL TUYA_ERR_NOMEM TUYA_ERR_STATE TUYA_ERR_ABSENT TUYA_SESSION_ESTABLISHED
+                  TUYA_VAL_BOOL TUYA_VAL_INT TUYA_VAL_STR TUYA_VAL_JSON TUYA_VAL_NUMBER TUYA_MAX_FRAME)
+         (only-in "checked.rkt"
+                  exn:fail:seatuya exn:fail:seatuya? struct:exn:fail:seatuya
+                  exn:fail:seatuya-code exn:fail:seatuya-reason exn:fail:seatuya-handle
+                  [seatuya-fail fail])
+         (prefix-in c: (except-in "checked.rkt"
+                                  exn:fail:seatuya exn:fail:seatuya? struct:exn:fail:seatuya
+                                  exn:fail:seatuya-code exn:fail:seatuya-reason exn:fail:seatuya-handle
+                                  seatuya-fail)))
 
 ;; an object or array, as its text
 (struct json (text) #:transparent)
@@ -31,8 +43,8 @@
 (define dp/c (integer-in 0 65535))
 (define value/c (or/c boolean? exact-integer? flonum? string? json?))
 
-;; a failed call: the TUYA_ERR_* status and its reason as a symbol
-(struct exn:fail:seatuya exn:fail (code reason))
+;; a failed call, exn:fail:seatuya, is defined by seatuya/checked: code is the
+;; TUYA_ERR_* status, reason a symbol, handle the handle the call left, if any
 ;; a configuration file that cannot be read
 (struct exn:fail:seatuya:config exn:fail ())
 
@@ -82,30 +94,16 @@
           [config-ref (->* (config? (or/c #f string?) string?) (any/c) any)]
           [config-close! (-> config? void?)]))
 
-(define (seatuya-version) (or (tuya_version) ""))
-(define (seatuya-errstr code) (or (tuya_errstr code) ""))
-
-(define reasons
-  (hasheqv TUYA_ERR_INVAL 'inval TUYA_ERR_NOMEM 'nomem TUYA_ERR_STATE 'state
-           TUYA_ERR_RESOLVE 'resolve TUYA_ERR_CONNECT 'connect TUYA_ERR_TIMEOUT 'timeout
-           TUYA_ERR_IO 'io TUYA_ERR_PROTOCOL 'protocol TUYA_ERR_CRYPTO 'crypto
-           TUYA_ERR_SESSION 'session TUYA_ERR_DEVICE 'device TUYA_ERR_NOSPACE 'nospace
-           TUYA_ERR_AGAIN 'again))
-
-(define (fail code what)
-  (define text (seatuya-errstr code))
-  (raise (exn:fail:seatuya (if what (string-append what ": " text) text)
-                           (current-continuation-marks)
-                           code
-                           (hash-ref reasons code 'unknown))))
-
-;; RC when it is not negative; else raises
-(define (check rc [what #f])
-  (if (< rc 0) (fail rc what) rc))
+(define (seatuya-version) (c:version))
+(define (seatuya-errstr code) (c:errstr code))
 
 ;; a string for C: #f for "" (NULL)
 (define (c-str s)
   (and s (not (string=? s "")) s))
+
+;; the library gives "" for what is absent
+(define (text-or-empty thunk)
+  (with-handlers ([exn:fail:seatuya? (lambda (e) "")]) (thunk)))
 
 (define (any-exn? e) #t)
 
@@ -136,13 +134,12 @@
 (define (device-open id host key
                      #:version [version "3.3"] #:port [port 0]
                      #:timeout-ms [timeout-ms #f] #:connect? [connect? #t])
-  (define-values (rc h) (tuya_new version))
-  (check rc (format "tuya_new ~s" version))
+  (define h (c:new version))
   (define d (wrap h))
   (with-handlers ([any-exn? (lambda (e) (device-close! d) (raise e))])
-    (check (tuya_set_credentials h (c-str id) (c-str key)) "credentials")
-    (when timeout-ms (check (tuya_set_timeout h timeout-ms) "timeout"))
-    (when connect? (check (tuya_connect h host port) (string-append "connect " host))))
+    (c:set-credentials h id key)
+    (when timeout-ms (c:set-timeout h timeout-ms))
+    (when connect? (c:connect h host port)))
   d)
 
 (define (device-from-config name [path #f])
@@ -165,38 +162,35 @@
   (locked d
     (define h (device-h d))
     (when h
-      (tuya_set_trace h #f #f)
-      (tuya_free h)
+      (c:set-trace h #f)
+      (c:free h)
       (set-device-h! d #f))
     (set-device-tracer! d #f)))
 
 (define (device-closed? d) (not (device-h d)))
 (define (device-handle d) (live d))
 
-(define (device-reconnect! d) (locked d (check (tuya_reconnect (live d)) "reconnect") (void)))
-(define (device-disconnect! d) (locked d (tuya_disconnect (live d)) (void)))
-
-(define (text-of rc s) (or s ""))   ; the library gives "" when absent
+(define (device-reconnect! d) (locked d (c:reconnect (live d))))
+(define (device-disconnect! d) (locked d (c:disconnect (live d))))
 
 (define (device-id d)
-  (locked d (let ([h (device-h d)]) (if h (call-with-values (lambda () (tuya_device_id h)) text-of) ""))))
+  (locked d (let ([h (device-h d)]) (if h (text-or-empty (lambda () (c:device-id h))) ""))))
 (define (device-host d)
-  (locked d (let ([h (device-h d)]) (if h (call-with-values (lambda () (tuya_host h)) text-of) ""))))
+  (locked d (let ([h (device-h d)]) (if h (text-or-empty (lambda () (c:host h))) ""))))
 (define (device-protocol d)
   (locked d
     (let ([h (device-h d)])
-      (if h (call-with-values (lambda () (tuya_protocol_name (tuya_protocol h))) text-of) ""))))
-(define (device-session d) (locked d (let ([h (device-h d)]) (if h (tuya_session h) -1))))
-(define (device-connected? d) (locked d (let ([h (device-h d)]) (and h (>= (tuya_fd h) 0)))))
+      (if h (text-or-empty (lambda () (c:protocol-name (c:protocol h)))) ""))))
+(define (device-session d) (locked d (let ([h (device-h d)]) (if h (c:session h) -1))))
+(define (device-connected? d) (locked d (let ([h (device-h d)]) (and h (>= (c:fd h) 0)))))
 (define (device-established? d) (= (device-session d) TUYA_SESSION_ESTABLISHED))
 (define (device-status-json d)
   (locked d
     (let ([h (device-h d)])
-      (and h (call-with-values (lambda () (tuya_status_json h))
-                               (lambda (rc s) (and (= rc TUYA_OK) s)))))))
+      (and h (with-handlers ([exn:fail:seatuya? (lambda (e) #f)]) (c:status-json h))))))
 
 ;; the value at position I as text
-(define (dp-str h i) (call-with-values (lambda () (tuya_dp_str_at h i)) text-of))
+(define (dp-str h i) (text-or-empty (lambda () (c:dp-str-at h i))))
 
 ;; a flonum as a JSON number: the shortest text that reads back the same,
 ;; a point whatever the locale; #f for +inf.0, -inf.0 and +nan.0
@@ -205,9 +199,9 @@
 
 ;; the value at position I, or #f with the second value #f when there is none
 (define (value-at h i)
-  (define t (tuya_dp_type_at h i))
-  (cond [(= t TUYA_VAL_BOOL) (values (not (zero? (tuya_dp_int_at h i))) #t)]
-        [(= t TUYA_VAL_INT) (values (tuya_dp_int_at h i) #t)]
+  (define t (c:dp-type-at h i))
+  (cond [(= t TUYA_VAL_BOOL) (values (not (zero? (c:dp-int-at h i))) #t)]
+        [(= t TUYA_VAL_INT) (values (c:dp-int-at h i) #t)]
         [(= t TUYA_VAL_STR) (values (dp-str h i) #t)]
         [(= t TUYA_VAL_JSON) (values (json (dp-str h i)) #t)]
         [(= t TUYA_VAL_NUMBER)
@@ -222,23 +216,23 @@
 
 ;; the data points the last exchange left, by number
 (define (dps-of h)
-  (for/fold ([m (hasheqv)]) ([i (in-range (tuya_dp_count h))])
+  (for/fold ([m (hasheqv)]) ([i (in-range (c:dp-count h))])
     (define-values (v ok) (value-at h i))
-    (if ok (hash-set m (tuya_dp_id_at h i) v) m)))
+    (if ok (hash-set m (c:dp-id-at h i) v) m)))
 (define (device-dps d) (locked d (dps-of (live d))))
 
 ;; asks the device for its data points
 (define (device-refresh! d)
   (locked d
     (define h (live d))
-    (check (tuya_refresh h) "refresh")
+    (c:refresh h)
     (dps-of h)))
 
 ;; one data point's value, or DEFAULT (#f) when the device has none
 (define (device-ref d dp [default #f])
   (locked d
     (define h (live d))
-    (define i (tuya_dp_index h dp))
+    (define i (c:dp-index h dp))
     (if (< i 0)
         default
         (let-values ([(v ok) (value-at h i)]) (if ok v default)))))
@@ -252,46 +246,43 @@
   (define h (live d))
   (define sorted
     (sort (if (hash? values) (hash->list values) values) < #:key car))
-  (check (tuya_write_begin h) "write")
-  (with-handlers ([any-exn? (lambda (e) (tuya_write_abort h) (raise e))])
+  (c:write-begin h)
+  (with-handlers ([any-exn? (lambda (e) (c:write-abort h) (raise e))])
     (for ([p (in-list sorted)])
       (define dp (car p))
       (define v (cdr p))
-      (check (cond [(boolean? v) (tuya_write_bool h dp (if v 1 0))]
-                   [(exact-integer? v) (tuya_write_int h dp v)]
-                   [(flonum? v) (let ([t (flonum->json-text v)])
-                                  (if t (tuya_write_number h dp t) TUYA_ERR_INVAL))]
-                   [(json? v) (tuya_write_str h dp (json-text v))]
-                   [else (tuya_write_str h dp v)])
-             (format "dp ~a" dp))))
-  (check (tuya_write_commit h) "write")
+      (cond [(boolean? v) (c:write-bool h dp (if v 1 0))]
+            [(exact-integer? v) (c:write-int h dp v)]
+            [(flonum? v) (let ([t (flonum->json-text v)])
+                           (if t (c:write-number h dp t) (fail TUYA_ERR_INVAL (format "dp ~a" dp))))]
+            [(json? v) (c:write-str h dp (json-text v))]
+            [else (c:write-str h dp v)])))
+  (c:write-commit h)
   (void))
 
 ;; sends a heartbeat and waits for its answer
-(define (device-ping! d) (locked d (check (tuya_ping (live d)) "ping") (void)))
+(define (device-ping! d) (locked d (c:ping (live d))))
 
 ;; ---- frames and bytes (the lower layers)
 
 ;; an encrypted frame for CMD (a TUYA_CMD_* value), with PAYLOAD (#f: the command's own)
 (define (device-frame-build d cmd [payload #f])
   (define buf (make-bytes TUYA_MAX_FRAME))
-  (define n (locked d (check (tuya_frame_build (live d) cmd (c-str payload) buf (bytes-length buf))
-                             "frame_build")))
+  (define n (locked d (c:frame-build (live d) cmd (c-str payload) buf)))
   (subbytes buf 0 n))
 
 ;; decrypts a received frame and keeps its data points
 (define (device-frame-decode! d frame)
-  (locked d (check (tuya_frame_decode (live d) frame (bytes-length frame)) "frame_decode"))
-  (void))
+  (locked d (c:frame-decode (live d) frame)))
 
 ;; sends bytes as they are; how many were sent
 (define (device-send-raw! d bs)
-  (locked d (check (tuya_send (live d) bs (bytes-length bs)) "send_raw")))
+  (locked d (c:send (live d) bs)))
 
 ;; receives one whole frame, of MIN-SIZE bytes at least
 (define (device-recv-frame! d [min-size 0])
   (define buf (make-bytes TUYA_MAX_FRAME))
-  (define n (locked d (check (tuya_recv_frame (live d) buf (bytes-length buf) min-size) "recv_frame")))
+  (define n (locked d (c:recv-frame (live d) buf min-size)))
   (subbytes buf 0 n))
 
 ;; calls PROC (sent? frame) for every frame sent or received; #f stops it.  An
@@ -300,22 +291,9 @@
   (locked d (device-trace!/locked d proc)))
 (define (device-trace!/locked d proc)
   (define h (live d))
-  (cond
-    [proc
-     (define cb
-       (lambda (ctx tx buf len)
-         (with-handlers ([exn:fail? void])
-           (define frame
-             (if (and buf (> len 0))
-                 (let ([b (make-bytes len)]) (memcpy b buf len) b)
-                 #""))
-           (proc (not (zero? tx)) frame))
-         (void)))
-     (set-device-tracer! d cb)           ; keeps the callback alive
-     (tuya_set_trace h cb #f)]
-    [else
-     (tuya_set_trace h #f #f)
-     (set-device-tracer! d #f)])
+  ;; the closure is kept by seatuya/checked for as long as the handle lives
+  (c:set-trace h (and proc (lambda (tx frame) (proc (not (zero? tx)) frame))))
+  (set-device-tracer! d proc)
   (void))
 
 ;; ---- configuration (seatuya.conf(5), or a tinytuya.json)
@@ -323,14 +301,18 @@
 ;; the file at PATH (#f: the usual place); raises when it cannot be read
 (define (config-open [path #f] #:tinytuya? [tinytuya? #f])
   (define p (and path (path->string* path)))
-  (define-values (rc c) (if tinytuya? (tuya_conf_load_tinytuya p) (tuya_conf_load p)))
-  (unless c (fail TUYA_ERR_NOMEM "the configuration"))
+  (define c
+    (with-handlers ([exn:fail:seatuya?
+                     (lambda (e)
+                       ;; a file that could not be read leaves a handle that says why
+                       (define h (exn:fail:seatuya-handle e))
+                       (define why (and h (let-values ([(code words) (c:conf-error h)]) words)))
+                       (raise (if (and why (not (string=? why "")))
+                                  (exn:fail:seatuya:config why (current-continuation-marks))
+                                  e)))])
+      (if tinytuya? (c:conf-load-tinytuya p) (c:conf-load p))))
   (define cfg (config c))
   (register-finalizer cfg config-close!)
-  (define-values (erc e) (tuya_conf_error c))
-  (when (or (not (= erc TUYA_OK)) (and e (not (string=? e ""))))
-    (config-close! cfg)
-    (raise (exn:fail:seatuya:config e (current-continuation-marks))))
   cfg)
 
 (define (path->string* p) (if (path? p) (path->string p) p))
@@ -338,12 +320,12 @@
 ;; KEY in [TABLE] (#f: tinytuya.json's top level), or DEFAULT (#f)
 (define (config-ref cfg table key [default #f])
   (define c (config-c cfg))
-  (or (and c (let-values ([(rc v) (tuya_conf_get c table key)]) (and (= rc TUYA_OK) v)))
+  (or (and c (with-handlers ([exn:fail:seatuya? (lambda (e) #f)]) (c:conf-get c table key)))
       default))
 
 ;; frees it; it may be called more than once
 (define (config-close! cfg)
   (define c (config-c cfg))
-  (when c (tuya_conf_free c))
+  (when c (c:conf-free c))
   (set-config-c! cfg #f)
   (void))

@@ -48,6 +48,7 @@ static const struct {
 	{ "pascal", bind_pascal },
 	{ "vala", bind_vala },
 	{ "racket", bind_racket },
+	{ "racketchecked", bind_racket_checked },
 };
 
 bind_fn
@@ -63,7 +64,7 @@ bind_find(const char *lang)
 const char *
 bind_languages(void)
 {
-	return "python, cpp, rust, rustchecked, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody, haskell, ocaml, ocamlc, tcl, guile, fortran, d, cl, erlnif, erlang, erlhrl, crystal, pascal, vala, racket";
+	return "python, cpp, rust, rustchecked, ruby, js, ts, java, csharp, go, gocb, php, swift, swiftshim, lua, perl, r, rc, dart, ada, adabody, haskell, ocaml, ocamlc, tcl, guile, fortran, d, cl, erlnif, erlang, erlhrl, crystal, pascal, vala, racket, racketchecked";
 }
 
 const char *

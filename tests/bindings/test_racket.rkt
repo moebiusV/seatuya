@@ -4,7 +4,9 @@
 ;; tests/bindings.sh with the collection on the path and FAKEDEV and
 ;; TMPDIR_BIND set.  Copyright (c) 2026 David Walther.  ISC licence: see
 ;; COPYING.
-(require racket/list racket/string racket/port racket/file seatuya seatuya/ffi)
+(require racket/list racket/string racket/port racket/file seatuya seatuya/ffi
+         (prefix-in c: seatuya/checked)
+         (only-in ffi/unsafe cast _intptr _pointer))
 
 (define KEY "0123456789abcdef")
 (define DEV "bfa1b2c3d4e5f60718293a")
@@ -55,6 +57,34 @@
 (check "enum" (format "~a~a" TUYA_ERR_TIMEOUT TUYA_PROTO_V35) "-63")
 (check "errstr" (seatuya-errstr TUYA_ERR_TIMEOUT) "timed out")
 (check "a bad version" (open-reason "9.9") 'inval)
+
+;; the checked layer refuses what C would take blindly
+(define (reason-of thunk)
+  (with-handlers ([exn:fail:seatuya? exn:fail:seatuya-reason]
+                  [exn:fail:contract? (lambda (e) 'contract)])
+    (thunk)
+    'no-error))
+(let ([h (c:new "3.3")])
+  (check "checked: a NUL in a string" (reason-of (lambda () (c:protocol-parse "3\u0000.3"))) 'inval)
+  (check "checked: a frame before credentials"
+         (reason-of (lambda () (c:frame-build h TUYA_CMD_DP_QUERY #f (make-bytes 64)))) 'state)
+  (c:set-credentials h DEV KEY)
+  (check "checked: a buffer too small"
+         (reason-of (lambda () (c:frame-build h TUYA_CMD_DP_QUERY #f (make-bytes 4)))) 'nospace)
+  (check "checked: a NUL in a payload"
+         (reason-of (lambda () (c:frame-build h TUYA_CMD_DP_QUERY "a\u0000b" (make-bytes 64)))) 'inval)
+  (check "checked: not connected" (reason-of (lambda () (c:refresh h))) 'state)
+  (check "checked: no handle" (reason-of (lambda () (c:refresh #f))) 'contract)
+  (check "checked: a wrong kind of pointer" (reason-of (lambda () (c:refresh (cast 0 _intptr _pointer)))) 'contract)
+  (c:free h))
+(let ([e (with-handlers ([exn:fail:seatuya? values]) (c:conf-load "/nonexistent/seatuya.conf") #f)])
+  (check "checked: a failed load"
+         (and e (exn:fail:seatuya-reason e)) 'io)
+  (check "checked: and its handle says why"
+         (and e (exn:fail:seatuya-handle e)
+              (let-values ([(code why) (c:conf-error (exn:fail:seatuya-handle e))])
+                (and (= code TUYA_ERR_IO) (not (string=? why "")))))
+         #t))
 
 (for ([v (in-list '("3.3" "3.5"))])
   (define log (format "~a/fake-racket-~a.log" tmp v))

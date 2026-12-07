@@ -3,6 +3,14 @@ keeps the notes written as the work went, newest first.
 
 2026-12-06  David Walther
 
+	* Phase 2 (POLICIES 3.11): the description says which int results are
+	  statuses and which are lengths, which calls make and free a handle,
+	  which strings may be NULL; genapi makes a checked layer from it for
+	  Rust (checked.rs) and Racket (checked.rkt); lib.rs and main.rkt are
+	  rewritten over them (no unsafe in lib.rs but raw_handle).  A test
+	  of it found tuya_frame_build and tuya_frame_decode crashing on a
+	  handle with no credentials: they give TUYA_ERR_STATE now.
+
 	* The dead "null" flag is gone from the API description: grammar,
 	  seatuya.api(5), the parser (regenerated with hbnf), tools/api.h and
 	  the Erlang, Haskell, OCaml, Common Lisp and Guile writers.  No call
