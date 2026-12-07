@@ -26,6 +26,12 @@ Runtime:
   - libc, nothing else.  The library carries its own AES, SHA-256, MD5,
     GCM, HMAC and CRC-32 (src/core), and its own JSON tokenizer.
 
+HTTPS for the cloud client: libseatuya_cloud is a separate library (package
+it with the main one or as its own, it needs libtls or OpenSSL); libseatuya
+finds it by dlopen when tuya_cloud_use_https is called, so it carries no TLS
+dependency itself.  seatuya-report and cloud2dev go in the main package;
+seatuya-collect (a CGI receiver, sbin) is for a server and may be its own.
+
 Optional, not packaged: the example program seatuya-wizard-openssl (not
 installed) is built when OpenSSL is found; seatuya-wizard when libtls is.
 newLISP, when present, lets make check test seatuya.lsp.

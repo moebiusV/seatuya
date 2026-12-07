@@ -5,7 +5,9 @@ Prerequisites:
 
     - a C17 compiler (gcc 8+, clang 6+) and make
     - nothing else for the library: it needs libc alone
-    - optional: libtls (LibreSSL) or OpenSSL, for the example wizard
+    - optional: libtls (LibreSSL) or OpenSSL, for libseatuya_cloud (HTTPS of
+      the cloud client, cloud2dev, seatuya-report) and the example wizard;
+      without either, those calls fail with TUYA_ERR_STATE
     - optional: newLISP, to test seatuya.lsp in make check
 
 configure, config.h.in and build-aux/ are in the repository (POLICIES 1.8), so

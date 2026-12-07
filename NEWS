@@ -16,6 +16,19 @@ tuya_abi_version() is 2.  ChangeLog has the steps.
   by temporary name and rename, mode 0600.  Rust: handle() is the unsafe
   raw_handle() and a panic in a trace closure no longer unwinds into C;
   Racket: a semaphore per device.
+- The Tuya cloud and reports of unknown models (Phase 5, from seatuya2):
+  tuya_cloud_* (signed OpenAPI calls, token renewal, device info and thing
+  model; tuya_cloud(3)), HTTPS in libseatuya_cloud, a library of its own
+  that libseatuya finds with dlopen (tuya_cloud_use_https; SEATUYA_CLOUD_LIB
+  names it), cloud2dev(1); tuya_report_* (tuya_report(3)) with
+  seatuya-report(1), seatuya-collect(8), seatuya-report.journal(5) and
+  PRIVACY: a report is made only from the cloud's model, sent only after
+  the user's yes, every answer kept in an append-only journal.  The report
+  address is none unless configure --with-report-url or -u gives one
+  (details tbd).  The device database (db/), the model files
+  (seatuya-device(5)), the catalogue and the class layer
+  (seatuya_class(3)) are in libseatuya; numbers are locale independent;
+  typed property accessors (tuya_prop_*).
 - C, needing libc alone: the protocol core is C17 (AES, GCM, HMAC,
   SHA-256, MD5 and CRC32 vendored); tuyapp, C++, jsoncpp, pthreads and
   OpenSSL are gone from the library.  The licence is ISC.  OpenSSL is

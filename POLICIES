@@ -310,6 +310,8 @@ earlier one only where it says so; both are kept here, the old one marked
      receiver keeps: PRIVACY.  The host and its URL: details tbd (until
      then a report agreed to waits in the user's outbox, or goes where
      configure --with-report-url or -u says).
+     Brought into this tree 2026-12-07 (Phase 5): HTTPS is libseatuya_cloud,
+     found by dlopen, so libseatuya needs no TLS.
 
 
 5  newLISP, the model of the user interface

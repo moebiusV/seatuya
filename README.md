@@ -4,10 +4,13 @@ Parent: [All Projects](https://moebiusv.github.io/) | Git Repo: [github.com/moeb
 
 A C library with a stable C ABI for controlling Tuya / Smart Life
 devices on the local network.  Supports protocol versions 3.1, 3.3,
-3.4, and 3.5, and needs libc alone.  The cloud (fetching each device's
-local key) and UDP discovery are done by the example programs that come
-with it, the wizards and `tuyascan`, not by the library; a cloud client
-and discovery in the library are planned.
+3.4, and 3.5, and needs libc alone.  It holds a client for the Tuya cloud
+(`tuya_cloud(3)`: each device's local key and thing model) whose HTTPS is
+a separate library, `libseatuya_cloud`, so the main library still needs no
+TLS; with it come `cloud2dev` (a device's model from the cloud as a
+`.device` file) and `seatuya-report` (offers, on your yes, to send the
+model of a product seatuya does not know).  UDP discovery is done by the
+example programs, the wizards and `tuyascan`, not by the library.
 
 ## The three points
 
@@ -54,8 +57,9 @@ ABI that any language can call.
 
 1. **No runtime dependencies but libc.**  No interpreter, no package
    from a language's ecosystem, no crypto library: libseatuya carries
-   its own AES, GCM, SHA-256, HMAC, MD5 and CRC-32.  (The example
-   seatuya-wizard links libtls or OpenSSL for the cloud's HTTPS.)
+   its own AES, GCM, SHA-256, HMAC, MD5 and CRC-32.  (HTTPS for the
+   cloud client is `libseatuya_cloud`, which links libtls or OpenSSL and
+   is found when first used; so does the example seatuya-wizard.)
 
 2. **Any language gets Tuya for free.**  tuyapp is C++ and tinytuya
    is Python -- both are great in their ecosystems, but not every
@@ -122,7 +126,10 @@ ABI that any language can call.
 | `libseatuya.so` / `libseatuya.a` | shared and static library |
 | `seatuya/seatuya.h` | public header (pure C17) |
 | `seatuya.3` | section 3 manpage |
+| `libseatuya_cloud.so` | HTTPS for the cloud client (libtls or OpenSSL), loaded by `tuya_cloud_use_https`; `SEATUYA_CLOUD_LIB` names it for an uninstalled tree |
 | `seatuya.conf.5`, `tinytuya.json.5` | the configuration files: the devices' credentials (TOML) and the cloud credentials (JSON) |
+| `tuya_cloud.3`, `tuya_report.3`, `seatuya_class.3` | the cloud client, the reports of unknown models, the class layer |
+| `seatuya-device.5`, `tuya-cloud.json.5`, `seatuya-report.journal.5` | the model files, the cloud's replies, the report journal |
 
 **newLISP modules:**
 
@@ -141,6 +148,14 @@ ABI that any language can call.
 | `seatuya-wizard` | cloud wizard (libtls backend) |
 | `seatuya-wizard-openssl` | cloud wizard (OpenSSL backend) |
 | `tuyascan` | zero-dependency UDP broadcast scanner (also cross-compiles for Windows) |
+
+**Programs (installed):**
+
+| File | Description |
+|------|-------------|
+| `cloud2dev` (`cloud2dev.1`) | a device's thing model from the Tuya cloud, or a saved one, as a `.device` file |
+| `seatuya-report` (`seatuya-report.1`) | installs the models of your devices seatuya does not know and, only on your yes, sends them; the address is `--with-report-url` or `-u` (none by default) |
+| `seatuya-collect` (`seatuya-collect.8`) | the CGI receiver of those reports; `PRIVACY` says what is held |
 
 **Example programs (newLISP):**
 
@@ -191,8 +206,10 @@ Nothing is fetched.  The few third-party sources the library needs
 (AES, SHA-256, MD5, a JSON tokenizer) are small, vendored in
 `src/core/vendor`, and listed in `COPYING`.
 
-The example wizard is built with OpenSSL when it is found, and with
-libtls when that is found; `configure` prints a hint with the install
+`libseatuya_cloud` (HTTPS for the cloud client) is built with libtls when
+it is found, else OpenSSL, else as a stand-in whose calls fail with
+`TUYA_ERR_STATE`.  The example wizard is built with OpenSSL when it is
+found, and with libtls when that is found; `configure` prints a hint with the install
 command for your distribution if libtls is missing.  `make fuzz` runs
 the frame decoders under libFuzzer (clang, ASan, UBSan).
 
@@ -209,8 +226,8 @@ the frame decoders under libFuzzer (clang, ASan, UBSan).
 
 | Dependency | Notes |
 |------------|-------|
-| OpenSSL or LibreSSL | for the example wizard's HTTPS |
-| libtls | for the libtls wizard variant |
+| OpenSSL or LibreSSL | for `libseatuya_cloud` (cloud client HTTPS) and the example wizard |
+| libtls | preferred for `libseatuya_cloud`; for the libtls wizard variant |
 | clang with libFuzzer | for `make fuzz` |
 | newLISP 10.7+ | for the newLISP examples and modules |
 
