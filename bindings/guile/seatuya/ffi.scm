@@ -64,17 +64,17 @@
             tuya_readable tuya_writable make-tuya_trace_fn tuya_set_trace
             tuya_connect_tcp tuya_session_begin tuya_session_end
             tuya_conf_load tuya_conf_load_tinytuya tuya_conf_error
-            tuya_conf_get tuya_conf_free tuya_model_count tuya_model_at
-            tuya_model_for_product tuya_model_info tuya_model_load
-            tuya_model_error tuya_set_model tuya_match_model tuya_device_model
-            tuya_entity_count tuya_entity_at tuya_entity_info tuya_prop_count
-            tuya_prop_at tuya_prop_info tuya_get tuya_set tuya_set_preview
-            tuya_entity_error tuya_prop_has_value tuya_prop_int
-            tuya_prop_float tuya_prop_bool tuya_prop_set_int
-            tuya_prop_set_float tuya_prop_set_bool tuya_obj_open tuya_obj_free
-            tuya_obj_role_dp tuya_obj_has_role tuya_is tuya_obj_get_num
-            tuya_obj_get_bool tuya_switchable_on tuya_switchable_off
-            tuya_switchable_toggle tuya_switchable_is_on
+            tuya_conf_get tuya_conf_set tuya_conf_free tuya_model_count
+            tuya_model_at tuya_model_for_product tuya_model_info
+            tuya_model_load tuya_model_error tuya_set_model tuya_match_model
+            tuya_device_model tuya_entity_count tuya_entity_at
+            tuya_entity_info tuya_prop_count tuya_prop_at tuya_prop_info
+            tuya_get tuya_set tuya_set_preview tuya_entity_error
+            tuya_prop_has_value tuya_prop_int tuya_prop_float tuya_prop_bool
+            tuya_prop_set_int tuya_prop_set_float tuya_prop_set_bool
+            tuya_obj_open tuya_obj_free tuya_obj_role_dp tuya_obj_has_role
+            tuya_is tuya_obj_get_num tuya_obj_get_bool tuya_switchable_on
+            tuya_switchable_off tuya_switchable_toggle tuya_switchable_is_on
             tuya_dimmable_set_percent tuya_dimmable_get_percent tuya_mode_set
             tuya_climate_set_temp tuya_climate_get_temp tuya_climate_set_mode
             tuya_climate_set_preset tuya_bulb_on tuya_bulb_off
@@ -733,6 +733,16 @@
          (o-out (make-bytevector (sizeof '*) 0))
          (rv (%tuya_conf_get conf s-table s-key (bytevector->pointer o-out))))
     (values rv (or (ptr->str (dereference-pointer (bytevector->pointer o-out))) ""))))
+
+;; write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+(define %tuya_conf_set (fn "tuya_conf_set" int (list '* '* '* '*)))
+(define (tuya_conf_set path table key value)
+  (let* ((s-path (str->ptr path))
+         (s-table (str->ptr table))
+         (s-key (str->ptr key))
+         (s-value (str->ptr value))
+         (rv (%tuya_conf_set s-path s-table s-key s-value)))
+    rv))
 
 ;; free the handle
 (define %tuya_conf_free (fn "tuya_conf_free" void (list '*)))

@@ -2870,6 +2870,42 @@ done:
 	return result;
 }
 
+/* tuya_conf_set -- write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept */
+static ERL_NIF_TERM
+nif_tuya_conf_set(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
+{
+	struct scratch s = { 0 };
+	struct res *locked = NULL;
+	ERL_NIF_TERM result;
+	const char *c_path = NULL;
+	const char *c_table = NULL;
+	const char *c_key = NULL;
+	const char *c_value = NULL;
+	int rv;
+
+	(void)argc;
+	if (!str_of(env, argv[0], &s, &c_path))
+		goto bad;
+	if (!str_of(env, argv[1], &s, &c_table))
+		goto bad;
+	if (!str_of(env, argv[2], &s, &c_key))
+		goto bad;
+	if (!str_of(env, argv[3], &s, &c_value))
+		goto bad;
+	rv = tuya_conf_set(c_path, c_table, c_key, c_value);
+	result = enif_make_int(env, (int)rv);
+	goto done;
+bad:
+	result = enif_make_badarg(env);
+done:
+	if (locked) {
+		locked->env = NULL;
+		enif_mutex_unlock(locked->mu);
+	}
+	drop(&s);
+	return result;
+}
+
 /* tuya_conf_free -- free the handle */
 static ERL_NIF_TERM
 nif_tuya_conf_free(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
@@ -6767,6 +6803,7 @@ static ErlNifFunc funcs[] = {
 	{ "tuya_conf_load_tinytuya", 1, nif_tuya_conf_load_tinytuya, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_conf_error", 1, nif_tuya_conf_error, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_conf_get", 3, nif_tuya_conf_get, ERL_NIF_DIRTY_JOB_IO_BOUND },
+	{ "tuya_conf_set", 4, nif_tuya_conf_set, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_conf_free", 1, nif_tuya_conf_free, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_model_count", 0, nif_tuya_model_count, ERL_NIF_DIRTY_JOB_IO_BOUND },
 	{ "tuya_model_at", 1, nif_tuya_model_at, ERL_NIF_DIRTY_JOB_IO_BOUND },

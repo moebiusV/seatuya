@@ -535,6 +535,10 @@ local({
   F$tuya_conf_get <- function(conf, table, key)
     .Call("seatuya_ffi_tuya_conf_get", conf, table, key)
 
+  # write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+  F$tuya_conf_set <- function(path, table, key, value)
+    .Call("seatuya_ffi_tuya_conf_set", path, table, key, value)
+
   # free the handle
   F$tuya_conf_free <- function(conf)
     .Call("seatuya_ffi_tuya_conf_free", conf)

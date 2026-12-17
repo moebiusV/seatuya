@@ -1087,6 +1087,25 @@ final int Function(Pointer<TuyaConf>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Po
   }
 }
 
+final int Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>) c_tuya_conf_set = seatuyaLib.lookupFunction<Int32 Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>), int Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>)>('tuya_conf_set');
+
+/// write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+int tuya_conf_set(String? path, String? table, String? key, String? value) {
+  final _path = _cstr(path);
+  final _table = _cstr(table);
+  final _key = _cstr(key);
+  final _value = _cstr(value);
+  try {
+    final r = c_tuya_conf_set(_path, _table, _key, _value);
+    return r;
+  } finally {
+    _free(_path);
+    _free(_table);
+    _free(_key);
+    _free(_value);
+  }
+}
+
 final void Function(Pointer<TuyaConf>) c_tuya_conf_free = seatuyaLib.lookupFunction<Void Function(Pointer<TuyaConf>), void Function(Pointer<TuyaConf>)>('tuya_conf_free');
 
 /// free the handle

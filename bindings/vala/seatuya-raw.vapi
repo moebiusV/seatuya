@@ -514,6 +514,10 @@ namespace Seatuya.Raw {
 	[CCode (cname = "tuya_conf_get")]
 	public int conf_get(ConfT* conf, string? table, string? key, char** @out);
 
+	/* write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept */
+	[CCode (cname = "tuya_conf_set")]
+	public int conf_set(string? path, string? table, string? key, string? @value);
+
 	/* free the handle */
 	[CCode (cname = "tuya_conf_free")]
 	public void conf_free(ConfT* conf);

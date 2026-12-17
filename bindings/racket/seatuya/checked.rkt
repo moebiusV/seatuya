@@ -474,6 +474,15 @@
   (check rc "conf-get")
   (values (or o-out "")))
 
+;; write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+(define (conf-set path table key value)
+  (define s-path (and path (cs path)))
+  (define s-table (cs table))
+  (define s-key (cs key))
+  (define s-value (cs value))
+  (check (tuya_conf_set s-path s-table s-key s-value) "conf-set")
+  (void))
+
 ;; free the handle
 (define (conf-free conf)
   (define key (cast conf _pointer _intptr))
@@ -1107,6 +1116,7 @@
           [conf-load-tinytuya (-> (or/c #f string?) any)]
           [conf-error (-> handle-conf-t/c any)]
           [conf-get (-> handle-conf-t/c (or/c #f string?) string? any)]
+          [conf-set (-> (or/c #f string?) string? string? string? any)]
           [conf-free (-> handle-conf-t/c any)]
           [model-count (-> any)]
           [model-at (-> exact-integer? any)]

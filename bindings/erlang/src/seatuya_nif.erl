@@ -83,6 +83,7 @@
          tuya_conf_load_tinytuya/1,
          tuya_conf_error/1,
          tuya_conf_get/3,
+         tuya_conf_set/4,
          tuya_conf_free/1,
          tuya_model_count/0,
          tuya_model_at/1,
@@ -661,6 +662,11 @@ tuya_conf_error(_Conf) ->
 %% the value of KEY in [TABLE], into *out
 -spec tuya_conf_get(reference(), iodata() | undefined, iodata() | undefined) -> {integer(), binary()}.
 tuya_conf_get(_Conf, _Table, _Key) ->
+    erlang:nif_error(not_loaded).
+
+%% write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+-spec tuya_conf_set(iodata() | undefined, iodata() | undefined, iodata() | undefined, iodata() | undefined) -> integer().
+tuya_conf_set(_Path, _Table, _Key, _Value) ->
     erlang:nif_error(not_loaded).
 
 %% free the handle

@@ -28,6 +28,9 @@ seatuya \- C library for local control of Tuya smart devices
 .BI "int tuya_conf_get(const tuya_conf_t *" conf ", const char *" table ","
 .BI "    const char *" key ", const char **" out ");"
 .br
+.BI "int tuya_conf_set(const char *" path ", const char *" table ","
+.BI "    const char *" key ", const char *" value ");"
+.br
 .BI "void tuya_conf_free(tuya_conf_t *" conf ");"
 .PP
 .BI "int tuya_protocol_parse(const char *" s ", enum tuya_protocol *" out ");"
@@ -767,6 +770,39 @@ and returns
 .BR TUYA_OK ;
 .B TUYA_ERR_ABSENT
 (with \(dq\(dq) when it is not given.
+.PP
+.BR tuya_conf_set ()
+puts
+.I value
+as the string
+.I key
+in the table
+.I table
+of the
+.I seatuya.conf
+at
+.I path
+(NULL or \(dq\(dq: the usual one).
+The file is read by its grammar, its parse tree is written out again with that
+one value changed, the result is read once more and must hold what the file
+held but for that value, and it is put in place through a temporary name, so
+the file is whole or as it was.
+What the tree does not hold, comments and blank lines, is not kept, and the
+new file is readable by its owner only.
+It returns
+.BR TUYA_OK ;
+.B TUYA_ERR_ABSENT
+when the key is not given in the table;
+.B TUYA_ERR_PROTOCOL
+when the file is not good (it is never rewritten);
+.B TUYA_ERR_IO
+when it cannot be read or written; and
+.B TUYA_ERR_INVAL
+for a NULL
+.IR table ,
+.I key
+or
+.IR value .
 A number given for
 .I version
 is returned as written.

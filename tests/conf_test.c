@@ -216,6 +216,96 @@ main(int argc, char **argv)
 		rmdir(dir);
 	}
 
+	/*
+	 * tuya_conf_set: the tree written out again with one value changed.
+	 * Every other value must read back as it was; the comments go (the
+	 * tree does not hold them); a file that is not good is never touched.
+	 */
+	{
+		char dir[] = "/tmp/seatuya-conf-set-XXXXXX";
+		char p[300], bad[300], cmp[2048];
+		const char *v = "", *w = "";
+		tuya_conf_t *a = NULL, *b = NULL;
+		FILE *fp;
+		int ok = 0;
+
+		if (mkdtemp(dir)) {
+			snprintf(p, sizeof p, "%s/seatuya.conf", dir);
+			snprintf(bad, sizeof bad, "%s/bad.conf", dir);
+			fp = fopen(p, "w");
+			if (fp) {
+				fputs("# a comment\n[sousvide]\ndevice_id = \"dev1\"\n"
+				    "ip = \"10.0.0.2\"  # old\nversion = 3.5\n\n"
+				    "[kettle]\nip = \"10.9.9.9\"\n", fp);
+				fclose(fp);
+			}
+			fp = fopen(bad, "w");
+			if (fp) {
+				fputs("[sousvide]\nip = \"1.2.3.4\"\nip = \"5.6.7.8\"\n", fp);
+				fclose(fp);
+			}
+			n++;
+			if (tuya_conf_set(p, "sousvide", "ip", "192.168.1.66") == TUYA_OK
+			    && tuya_conf_load(p, &a) == TUYA_OK
+			    && tuya_conf_get(a, "sousvide", "ip", &v) == TUYA_OK
+			    && strcmp(v, "192.168.1.66") == 0
+			    && tuya_conf_get(a, "sousvide", "device_id", &v) == TUYA_OK
+			    && strcmp(v, "dev1") == 0
+			    && tuya_conf_get(a, "sousvide", "version", &v) == TUYA_OK
+			    && strcmp(v, "3.5") == 0
+			    && tuya_conf_get(a, "kettle", "ip", &v) == TUYA_OK
+			    && strcmp(v, "10.9.9.9") == 0)
+				ok = 1;
+			tuya_conf_free(a);
+			a = NULL;
+			printf("%s: conf_set changes one value, the rest as it was\n", ok ? "PASS" : "FAIL");
+			failed += !ok;
+
+			/* a value needing escapes comes back the same */
+			n++;
+			ok = tuya_conf_set(p, "kettle", "ip", "a\"b\\c\td\n\xc3\xa9") == TUYA_OK
+			    && tuya_conf_load(p, &a) == TUYA_OK
+			    && tuya_conf_get(a, "kettle", "ip", &v) == TUYA_OK
+			    && strcmp(v, "a\"b\\c\td\n\xc3\xa9") == 0
+			    && tuya_conf_get(a, "sousvide", "ip", &w) == TUYA_OK
+			    && strcmp(w, "192.168.1.66") == 0;
+			tuya_conf_free(a);
+			a = NULL;
+			printf("%s: conf_set escapes\n", ok ? "PASS" : "FAIL");
+			failed += !ok;
+
+			/* what it says and does not say */
+			n++;
+			ok = tuya_conf_set(p, "sousvide", "mac", "x") == TUYA_ERR_ABSENT
+			    && tuya_conf_set(p, "nope", "ip", "x") == TUYA_ERR_ABSENT
+			    && tuya_conf_set(p, NULL, "ip", "x") == TUYA_ERR_INVAL
+			    && tuya_conf_set(p, "sousvide", "ip", NULL) == TUYA_ERR_INVAL
+			    && tuya_conf_set(dir, "sousvide", "ip", "x") == TUYA_ERR_IO
+			    && tuya_conf_set(bad, "sousvide", "ip", "x") == TUYA_ERR_PROTOCOL;
+			fp = fopen(bad, "r");
+			if (fp) {
+				size_t k = fread(cmp, 1, sizeof cmp - 1, fp);
+
+				cmp[k] = '\0';
+				fclose(fp);
+				ok = ok && strcmp(cmp, "[sousvide]\nip = \"1.2.3.4\"\nip = \"5.6.7.8\"\n") == 0;
+			} else
+				ok = 0;
+			if (tuya_conf_load(p, &b) == TUYA_OK) {
+				ok = ok && tuya_conf_get(b, "sousvide", "ip", &v) == TUYA_OK
+				    && strcmp(v, "192.168.1.66") == 0;
+				tuya_conf_free(b);
+			} else
+				ok = 0;
+			printf("%s: conf_set refusals leave the files alone\n", ok ? "PASS" : "FAIL");
+			failed += !ok;
+
+			unlink(p);
+			unlink(bad);
+			rmdir(dir);
+		}
+	}
+
 	/* NULL is safe */
 	n++;
 	{

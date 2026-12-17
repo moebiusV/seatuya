@@ -853,6 +853,14 @@ module SeatuyaFFI
     [r, (_out.read_pointer.null? ? nil : _out.read_pointer.read_string)]
   end
 
+  attach_function :c_tuya_conf_set, :tuya_conf_set, [:string, :string, :string, :string], :int
+
+  # write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+  def self.tuya_conf_set(path, table, key, value)
+    r = c_tuya_conf_set(path, table, key, value)
+    r
+  end
+
   attach_function :c_tuya_conf_free, :tuya_conf_free, [:pointer], :void
 
   # free the handle

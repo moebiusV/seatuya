@@ -1265,6 +1265,29 @@ seatuya_ffi_tuya_conf_get(value v_conf, value v_table, value v_key)
 	CAMLreturn(res);
 }
 
+/* write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept */
+CAMLprim value
+seatuya_ffi_tuya_conf_set(value v_path, value v_table, value v_key, value v_value)
+{
+	CAMLparam4(v_path, v_table, v_key, v_value);
+	CAMLlocal3(res, ov, sv);
+	char *c_path = str_dup(v_path);
+	char *c_table = str_dup(v_table);
+	char *c_key = str_dup(v_key);
+	char *c_value = str_dup(v_value);
+	int rv = tuya_conf_set(c_path, c_table, c_key, c_value);
+	if (c_path)
+		caml_stat_free(c_path);
+	if (c_table)
+		caml_stat_free(c_table);
+	if (c_key)
+		caml_stat_free(c_key);
+	if (c_value)
+		caml_stat_free(c_value);
+	res = Val_long((long)rv);
+	CAMLreturn(res);
+}
+
 /* free the handle */
 CAMLprim value
 seatuya_ffi_tuya_conf_free(value v_conf)

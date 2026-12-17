@@ -898,6 +898,18 @@ tuya_conf_get conf table key =
     o_out <- peek c_out >>= peekStr
     return ((fromIntegral rv), o_out)
 
+-- | write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+foreign import ccall "tuya_conf_set" c_tuya_conf_set :: CString -> CString -> CString -> CString -> IO CInt
+tuya_conf_set :: String -> String -> String -> String -> IO Int
+tuya_conf_set path table key value =
+  withStr path $ \c_path ->
+  withStr table $ \c_table ->
+  withStr key $ \c_key ->
+  withStr value $ \c_value ->
+  do
+    rv <- c_tuya_conf_set c_path c_table c_key c_value
+    return (fromIntegral rv)
+
 -- | free the handle
 foreign import ccall "tuya_conf_free" c_tuya_conf_free :: (Ptr Conf) -> IO ()
 tuya_conf_free :: (Ptr Conf) -> IO ()

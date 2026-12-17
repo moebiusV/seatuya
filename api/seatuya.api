@@ -1537,6 +1537,21 @@ joined = true
 
 [[item]]
 kind = "call"
+name = "tuya_conf_set"
+returns = "int"
+result = "status"
+since = "0.2.0"
+summary = "write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or \"\": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept"
+args = [
+  { type = "const char *", name = "path", role = "optional" },
+  { type = "const char *", name = "table" },
+  { type = "const char *", name = "key" },
+  { type = "const char *", name = "value" },
+]
+joined = true
+
+[[item]]
+kind = "call"
 name = "tuya_conf_free"
 returns = "void"
 result = "none"

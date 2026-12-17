@@ -941,6 +941,15 @@ sub tuya_conf_get {
     return ($r, (defined $_out ? $ffi->cast('opaque', 'string', $_out) : undef));
 }
 
+$ffi->attach([tuya_conf_set => 'c_tuya_conf_set'] => ['string', 'string', 'string', 'string'] => 'sint32');
+
+# write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+sub tuya_conf_set {
+    my ($path, $table, $key, $value) = @_;
+    my $r = c_tuya_conf_set($path, $table, $key, $value);
+    return ($r);
+}
+
 $ffi->attach([tuya_conf_free => 'c_tuya_conf_free'] => ['opaque'] => 'void');
 
 # free the handle

@@ -1232,6 +1232,16 @@ pub fn protocol_name(p: Protocol) -> Status<String> {
         Ok(copy(o_out))
     }
 
+/// write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+pub fn conf_set(path: Option<&str>, table: &str, key: &str, value: &str) -> Status<()> {
+    let c_path = path.map(cstr).transpose()?;
+    let c_table = cstr(table)?;
+    let c_key = cstr(key)?;
+    let c_value = cstr(value)?;
+        let _ = check(unsafe { sys::tuya_conf_set(c_path.as_ref().map_or(ptr::null(), |c| c.as_ptr()), c_table.as_ptr(), c_key.as_ptr(), c_value.as_ptr()) }, "conf_set")?;
+        Ok(())
+    }
+
 /// how many models there are
 pub fn model_count() -> i32 {
         unsafe { sys::tuya_model_count() }

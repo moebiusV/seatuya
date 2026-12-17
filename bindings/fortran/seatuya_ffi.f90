@@ -208,6 +208,7 @@ module seatuya_ffi
   public :: tuya_conf_load_tinytuya
   public :: tuya_conf_error
   public :: tuya_conf_get
+  public :: tuya_conf_set
   public :: tuya_conf_free
   public :: tuya_model_count
   public :: tuya_model_at
@@ -780,6 +781,15 @@ module seatuya_ffi
       type(c_ptr), intent(out) :: out
       integer(c_int) :: r
     end function c_tuya_conf_get
+    function c_tuya_conf_set(path, table, key, value) &
+        bind(C, name="tuya_conf_set") result(r)
+      import
+      type(c_ptr), value :: path
+      type(c_ptr), value :: table
+      type(c_ptr), value :: key
+      type(c_ptr), value :: value
+      integer(c_int) :: r
+    end function c_tuya_conf_set
     subroutine c_tuya_conf_free(conf) &
         bind(C, name="tuya_conf_free")
       import
@@ -2162,6 +2172,25 @@ contains
     res = int(c_tuya_conf_get(conf, cptr(table, s_table), cptr(key, s_key), o_out))
     out = fstr(o_out)
   end function tuya_conf_get
+
+  !> write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+  function tuya_conf_set(path, table, key, value) result(res)
+    character(len=*), intent(in) :: path
+    character(len=*), intent(in) :: table
+    character(len=*), intent(in) :: key
+    character(len=*), intent(in) :: value
+    integer :: res
+    character(kind=c_char), allocatable, target :: s_path(:)
+    character(kind=c_char), allocatable, target :: s_table(:)
+    character(kind=c_char), allocatable, target :: s_key(:)
+    character(kind=c_char), allocatable, target :: s_value(:)
+    call to_c(path, s_path)
+    call to_c(table, s_table)
+    call to_c(key, s_key)
+    call to_c(value, s_value)
+    res = int(c_tuya_conf_set(cptr(path, s_path), cptr(table, s_table), cptr(key, s_key), &
+          cptr(value, s_value)))
+  end function tuya_conf_set
 
   !> free the handle
   subroutine tuya_conf_free(conf)

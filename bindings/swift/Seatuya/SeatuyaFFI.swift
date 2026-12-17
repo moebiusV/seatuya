@@ -743,6 +743,12 @@ public enum SeatuyaFFI {
         return (r, _out.map { String(cString: $0) } ?? "")
     }
 
+    /// write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+    public static func tuya_conf_set(_ path: String?, _ table: String?, _ key: String?, _ value: String?) -> Int32 {
+        let r = CSeatuya.tuya_conf_set(path, table, key, value)
+        return r
+    }
+
     /// free the handle
     public static func tuya_conf_free(_ conf: OpaquePointer) {
         CSeatuya.tuya_conf_free(conf)

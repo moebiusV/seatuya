@@ -65,6 +65,7 @@ tuya_conf_load
 tuya_conf_load_tinytuya
 tuya_conf_error
 tuya_conf_get
+tuya_conf_set
 tuya_conf_free
 tuya_model_count
 tuya_model_at

@@ -874,6 +874,20 @@ func ConfGet(conf Conf, table string, key string) (int, string) {
 	return int(r), C.GoString(_out)
 }
 
+// ConfSet is tuya_conf_set: write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept.
+func ConfSet(path string, table string, key string, value string) int {
+	_path := C.CString(path)
+	defer C.free(unsafe.Pointer(_path))
+	_table := C.CString(table)
+	defer C.free(unsafe.Pointer(_table))
+	_key := C.CString(key)
+	defer C.free(unsafe.Pointer(_key))
+	_value := C.CString(value)
+	defer C.free(unsafe.Pointer(_value))
+	r := C.tuya_conf_set(_path, _table, _key, _value)
+	return int(r)
+}
+
 // ConfFree is tuya_conf_free: free the handle.
 func ConfFree(conf Conf) {
 	C.tuya_conf_free((*C.tuya_conf_t)(conf))

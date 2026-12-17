@@ -858,6 +858,14 @@ function tuya_conf_get(conf, table, key) {
   return [r, _out[0]];
 }
 
+c.tuya_conf_set = lib.func('int tuya_conf_set(const char *, const char *, const char *, const char *)');
+
+/** write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept */
+function tuya_conf_set(path, table, key, value) {
+  let r = c.tuya_conf_set(path, table, key, value);
+  return r;
+}
+
 c.tuya_conf_free = lib.func('void tuya_conf_free(tuya_conf_t *)');
 
 /** free the handle */
@@ -1834,6 +1842,7 @@ module.exports = {
   tuya_conf_load_tinytuya,
   tuya_conf_error,
   tuya_conf_get,
+  tuya_conf_set,
   tuya_conf_free,
   tuya_model_count,
   tuya_model_at,

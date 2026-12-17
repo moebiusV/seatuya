@@ -444,6 +444,10 @@ external tuya_conf_error : conf -> int * string
 external tuya_conf_get : conf -> string -> string -> int * string
   = "seatuya_ffi_tuya_conf_get"
 
+(** write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept *)
+external tuya_conf_set : string -> string -> string -> string -> int
+  = "seatuya_ffi_tuya_conf_set"
+
 (** free the handle *)
 external tuya_conf_free : conf -> unit
   = "seatuya_ffi_tuya_conf_free"

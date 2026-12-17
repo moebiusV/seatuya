@@ -671,6 +671,9 @@ extern "C" {
     /// the value of KEY in [TABLE], into *out
     pub fn tuya_conf_get(conf: *const tuya_conf_t, table: *const c_char, key: *const c_char, out: *mut *const c_char) -> c_int;
 
+    /// write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+    pub fn tuya_conf_set(path: *const c_char, table: *const c_char, key: *const c_char, value: *const c_char) -> c_int;
+
     /// free the handle
     pub fn tuya_conf_free(conf: *mut tuya_conf_t);
 

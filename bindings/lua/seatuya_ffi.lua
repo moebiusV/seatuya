@@ -96,6 +96,7 @@ int tuya_conf_load(const char *path, tuya_conf_t **out);
 int tuya_conf_load_tinytuya(const char *path, tuya_conf_t **out);
 int tuya_conf_error(const tuya_conf_t *conf, const char **out);
 int tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key, const char **out);
+int tuya_conf_set(const char *path, const char *table, const char *key, const char *value);
 void tuya_conf_free(tuya_conf_t *conf);
 int tuya_model_count(void);
 int tuya_model_at(int i, const char **out);
@@ -906,6 +907,12 @@ function F.tuya_conf_get(conf, table, key)
   local _out = ffi.new("const char *[1]")
   local r = C.tuya_conf_get(conf, table, key, _out)
   return r, (_out[0] ~= nil and _out[0] or nil)
+end
+
+-- write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+function F.tuya_conf_set(path, table, key, value)
+  local r = C.tuya_conf_set(path, table, key, value)
+  return r
 end
 
 -- free the handle

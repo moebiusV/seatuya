@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "seatuya.h"
+#include "seatuya_plat.h"
 #include "tuya_conf_internal.h"
 
 struct tuya_conf_value {
@@ -292,6 +293,131 @@ tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key,
 			return TUYA_OK;
 		}
 	return TUYA_ERR_ABSENT;
+}
+
+/* VALUE as a TOML basic string, quotes included; malloc'd, NULL on no memory */
+static char *
+toml_quote(const char *s)
+{
+	size_t n = 0;
+	const char *p;
+	char *out, *q;
+
+	for (p = s; *p != '\0'; p++)
+		n += (unsigned char)*p < 0x20 || *p == 0x7f ? 6 : 2;
+	if ((out = malloc(n + 3)) == NULL)
+		return NULL;
+	q = out;
+	*q++ = '"';
+	for (p = s; *p != '\0'; p++) {
+		unsigned char c = (unsigned char)*p;
+
+		if (c == '"' || c == '\\') {
+			*q++ = '\\';
+			*q++ = (char)c;
+		} else if (c == '\n') {
+			*q++ = '\\';
+			*q++ = 'n';
+		} else if (c == '\t') {
+			*q++ = '\\';
+			*q++ = 't';
+		} else if (c < 0x20 || c == 0x7f)
+			q += sprintf(q, "\\u%04X", c);
+		else
+			*q++ = (char)c;
+	}
+	*q++ = '"';
+	*q = '\0';
+	return out;
+}
+
+/* the two lists hold the same table, key and value, in the same order,
+   except that the one value at WHICH (counted from 0) is WANT in B */
+static int
+same_but(const tuya_conf_t *a, const tuya_conf_t *b, size_t which,
+    const char *want)
+{
+	const struct tuya_conf_value *x = a->values, *y = b->values;
+	size_t i;
+
+	for (i = 0; x != NULL && y != NULL; i++, x = x->next, y = y->next) {
+		if ((x->table == NULL) != (y->table == NULL) ||
+		    (x->table != NULL && strcmp(x->table, y->table) != 0) ||
+		    strcmp(x->key, y->key) != 0 ||
+		    strcmp(i == which ? want : x->value, y->value) != 0)
+			return 0;
+	}
+	return x == NULL && y == NULL;
+}
+
+int
+tuya_conf_set(const char *path, const char *table, const char *key,
+    const char *value)
+{
+	tuya_conf_t *conf, *chk;
+	struct tuya_conf_value *v;
+	char *text, *found = NULL, *quoted, *out = NULL;
+	size_t which = 0;
+	int rc;
+
+	if (table == NULL || key == NULL || value == NULL)
+		return TUYA_ERR_INVAL;
+	if ((conf = calloc(1, sizeof(*conf))) == NULL)
+		return TUYA_ERR_NOMEM;
+	conf->tail = &conf->values;
+	if (path == NULL || path[0] == '\0') {
+		if ((path = found = usual_conf()) == NULL) {
+			tuya_conf_free(conf);
+			return TUYA_ERR_IO;
+		}
+	}
+	if ((text = read_file(conf, path)) == NULL) {
+		rc = conf->status != 0 ? conf->status : TUYA_ERR_IO;
+		goto done;
+	}
+	if (tuya_conf_walk_toml(conf, path, text) != 0) {
+		rc = TUYA_ERR_PROTOCOL;       /* not good: never rewritten */
+		goto done;
+	}
+	for (v = conf->values; v != NULL; v = v->next, which++)
+		if (strcmp(v->key, key) == 0 && v->table != NULL &&
+		    strcmp(v->table, table) == 0)
+			break;
+	if (v == NULL) {
+		rc = TUYA_ERR_ABSENT;
+		goto done;
+	}
+	if ((quoted = toml_quote(value)) == NULL) {
+		rc = TUYA_ERR_NOMEM;
+		goto done;
+	}
+	rc = tuya_conf_emit_toml(text, table, key, quoted, &out);
+	free(quoted);
+	if (rc != 0) {
+		rc = rc == 2 ? TUYA_ERR_NOMEM : TUYA_ERR_PROTOCOL;
+		goto done;
+	}
+	/* read what was written once more: it must be the file as it was,
+	   but for this one value */
+	if ((chk = calloc(1, sizeof(*chk))) == NULL) {
+		rc = TUYA_ERR_NOMEM;
+		goto done;
+	}
+	chk->tail = &chk->values;
+	if (tuya_conf_walk_toml(chk, path, out) != 0 ||
+	    !same_but(conf, chk, which, value))
+		rc = TUYA_ERR_PROTOCOL;
+	else if (tuya_plat_write_file(path, out, strlen(out)) != 0)
+		rc = TUYA_ERR_IO;
+	else
+		rc = TUYA_OK;
+	tuya_conf_free(chk);
+done:
+	free(out);
+	free(text);
+	free(found);
+	tuya_conf_free(conf);
+	return rc;
 }
 
 void

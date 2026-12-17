@@ -365,6 +365,9 @@ int tuya_conf_error(const(tuya_conf_t)* conf, const(char)** out_);
 /// the value of KEY in [TABLE], into *out
 int tuya_conf_get(const(tuya_conf_t)* conf, const(char)* table, const(char)* key, const(char)** out_);
 
+/// write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+int tuya_conf_set(const(char)* path, const(char)* table, const(char)* key, const(char)* value);
+
 /// free the handle
 void tuya_conf_free(tuya_conf_t* conf);
 

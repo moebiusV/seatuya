@@ -171,6 +171,7 @@
    #:tuya-conf-load-tinytuya
    #:tuya-conf-error
    #:tuya-conf-get
+   #:tuya-conf-set
    #:tuya-conf-free
    #:tuya-model-count
    #:tuya-model-at
@@ -1136,6 +1137,21 @@
       (cffi:with-foreign-object (o-out :pointer)
         (let ((rv (%tuya-conf-get conf s-table s-key o-out)))
           (values rv (or (ptr-string (cffi:mem-ref o-out :pointer)) "")))))))
+
+(cffi:defcfun ("tuya_conf_set" %tuya-conf-set) :int
+  (path :pointer)
+  (table :pointer)
+  (key :pointer)
+  (value :pointer))
+
+(defun tuya-conf-set (path table key value)
+  "write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or \"\": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept"
+  (with-cstr (s-path path)
+    (with-cstr (s-table table)
+      (with-cstr (s-key key)
+        (with-cstr (s-value value)
+          (let ((rv (%tuya-conf-set s-path s-table s-key s-value)))
+            rv))))))
 
 (cffi:defcfun ("tuya_conf_free" %tuya-conf-free) :void
   (conf :pointer))

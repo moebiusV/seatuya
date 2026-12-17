@@ -35,6 +35,7 @@ tuya_conf_free
 tuya_conf_get
 tuya_conf_load
 tuya_conf_load_tinytuya
+tuya_conf_set
 tuya_connect
 tuya_connect_resume
 tuya_connect_tcp

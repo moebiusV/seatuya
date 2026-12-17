@@ -79,6 +79,7 @@ int tuya_conf_load(const char *path,tuya_conf_t **out);
 int tuya_conf_load_tinytuya(const char *path,tuya_conf_t **out);
 int tuya_conf_error(const tuya_conf_t *conf,const char **out);
 int tuya_conf_get(const tuya_conf_t *conf,const char *table,const char *key,const char **out);
+int tuya_conf_set(const char *path,const char *table,const char *key,const char *value);
 void tuya_conf_free(tuya_conf_t *conf);
 int tuya_model_count(void);
 int tuya_model_at(int i,const char **out);

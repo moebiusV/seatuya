@@ -1590,6 +1590,24 @@ cmd_tuya_conf_get(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const ob
 	return TCL_OK;
 }
 
+/* tuya_conf_set -- write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept */
+static int
+cmd_tuya_conf_set(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+	(void)cd;
+	if (objc != 5) {
+		Tcl_WrongNumArgs(interp, 1, objv, "path table key value");
+		return TCL_ERROR;
+	}
+	const char *c_path = str_of(objv[1]);
+	const char *c_table = str_of(objv[2]);
+	const char *c_key = str_of(objv[3]);
+	const char *c_value = str_of(objv[4]);
+	int rv = tuya_conf_set(c_path, c_table, c_key, c_value);
+	Tcl_SetObjResult(interp, Tcl_NewIntObj((int)rv));
+	return TCL_OK;
+}
+
 /* tuya_conf_free -- free the handle */
 static int
 cmd_tuya_conf_free(ClientData cd, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
@@ -3757,6 +3775,7 @@ Seatuya_ffi_Init(Tcl_Interp *interp)
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_conf_load_tinytuya", cmd_tuya_conf_load_tinytuya, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_conf_error", cmd_tuya_conf_error, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_conf_get", cmd_tuya_conf_get, NULL, NULL);
+	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_conf_set", cmd_tuya_conf_set, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_conf_free", cmd_tuya_conf_free, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_model_count", cmd_tuya_model_count, NULL, NULL);
 	Tcl_CreateObjCommand(interp, "::seatuya_ffi::tuya_model_at", cmd_tuya_model_at, NULL, NULL);

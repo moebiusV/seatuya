@@ -900,6 +900,27 @@ package body Seatuya_FFI is
       return Integer (R);
    end Tuya_Conf_Get;
 
+   function Tuya_Conf_Set
+     (Path : String;
+      Table : String;
+      Key : String;
+      Value : String)
+      return Integer
+   is
+      S_Path : CS.chars_ptr := New_C (Path);
+      S_Table : CS.chars_ptr := New_C (Table);
+      S_Key : CS.chars_ptr := New_C (Key);
+      S_Value : CS.chars_ptr := New_C (Value);
+      R : constant C.int :=
+        C_tuya_conf_set (S_Path, S_Table, S_Key, S_Value);
+   begin
+      CS.Free (S_Path);
+      CS.Free (S_Table);
+      CS.Free (S_Key);
+      CS.Free (S_Value);
+      return Integer (R);
+   end Tuya_Conf_Set;
+
    procedure Tuya_Conf_Free
      (Conf : Tuya_Conf_Ptr)
    is

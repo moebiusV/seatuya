@@ -427,6 +427,10 @@
 (define-seatuya tuya_conf_get
   (_fun (conf : _tuya_conf_t) (table : _string/utf-8) (key : _string/utf-8) (out : (_ptr o _string/utf-8)) -> (result : _int) -> (values result out)))
 
+;; write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+(define-seatuya tuya_conf_set
+  (_fun (path : _string/utf-8) (table : _string/utf-8) (key : _string/utf-8) (value : _string/utf-8) -> (result : _int)))
+
 ;; free the handle
 (define-seatuya tuya_conf_free
   (_fun (conf : _tuya_conf_t) -> (result : _void)))

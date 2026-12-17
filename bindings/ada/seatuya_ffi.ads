@@ -1097,6 +1097,22 @@ package Seatuya_FFI is
       Out_Arg : out CS.chars_ptr)
       return Integer;
 
+   function C_tuya_conf_set
+     (Path : CS.chars_ptr;
+      Table : CS.chars_ptr;
+      Key : CS.chars_ptr;
+      Value : CS.chars_ptr)
+      return C.int
+     with Import, Convention => C, External_Name => "tuya_conf_set";
+
+   --  write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+   function Tuya_Conf_Set
+     (Path : String;
+      Table : String;
+      Key : String;
+      Value : String)
+      return Integer;
+
    procedure C_tuya_conf_free
      (Conf : Tuya_Conf_Ptr)
      with Import, Convention => C, External_Name => "tuya_conf_free";

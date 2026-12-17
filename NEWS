@@ -1,5 +1,9 @@
 0.2.0 (unreleased)
 ------------------
+- tuya_conf_set(): writes one string into a seatuya.conf from its parse
+  tree (the grammar's walker emits the file again with that value changed;
+  checked by reading it back; renamed into place).  Comments are not kept.
+
 seatuya is now C alone, with one API and bindings generated for thirty-one
 languages.  The library's ABI changed: it is libseatuya.so.2, and
 tuya_abi_version() is 2.  ChangeLog has the steps.

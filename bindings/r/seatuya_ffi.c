@@ -1097,6 +1097,19 @@ SEXP seatuya_ffi_tuya_conf_get(SEXP s_conf, SEXP s_table, SEXP s_key)
 	return l;
 }
 
+/* write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept */
+SEXP seatuya_ffi_tuya_conf_set(SEXP s_path, SEXP s_table, SEXP s_key, SEXP s_value)
+{
+	const char *c_path = str_of(s_path, "path");
+	const char *c_table = str_of(s_table, "table");
+	const char *c_key = str_of(s_key, "key");
+	const char *c_value = str_of(s_value, "value");
+	int r = tuya_conf_set(c_path, c_table, c_key, c_value);
+	SEXP v = PROTECT(Rf_ScalarInteger((int)r));
+	UNPROTECT(1);
+	return v;
+}
+
 /* free the handle */
 SEXP seatuya_ffi_tuya_conf_free(SEXP s_conf)
 {

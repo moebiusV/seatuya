@@ -211,6 +211,7 @@ int tuya_conf_load(const char *path, tuya_conf_t **out);
 int tuya_conf_load_tinytuya(const char *path, tuya_conf_t **out);
 int tuya_conf_error(const tuya_conf_t *conf, const char **out);
 int tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key, const char **out);
+int tuya_conf_set(const char *path, const char *table, const char *key, const char *value);
 void tuya_conf_free(tuya_conf_t *conf);
 int tuya_model_count(void);
 int tuya_model_at(int i, const char **out);
@@ -1085,6 +1086,16 @@ C;
         $_out = $f->new('const char *');
         $r = $f->tuya_conf_get($conf, $table, $key, \FFI::addr($_out));
         return [$r, (\FFI::isNull($_out) ? null : $_out)];
+    }
+
+    /**
+     * write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+     */
+    public static function tuya_conf_set(?string $path, ?string $table, ?string $key, ?string $value): int
+    {
+        $f = self::ffi();
+        $r = $f->tuya_conf_set($path, $table, $key, $value);
+        return $r;
     }
 
     /**

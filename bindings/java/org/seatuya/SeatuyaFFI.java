@@ -1371,6 +1371,22 @@ public final class SeatuyaFFI {
         }
     }
 
+    private static final MethodHandle tuya_conf_set$ = down("tuya_conf_set", false, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /** write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept */
+    public static int tuya_conf_set(String path, String table, String key, String value) {
+        try (Arena ar = Arena.ofConfined()) {
+            MemorySegment _path = str(ar, path);
+            MemorySegment _table = str(ar, table);
+            MemorySegment _key = str(ar, key);
+            MemorySegment _value = str(ar, value);
+            int r = (int) tuya_conf_set$.invokeExact(_path, _table, _key, _value);
+            return r;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
     private static final MethodHandle tuya_conf_free$ = down("tuya_conf_free", false, FunctionDescriptor.ofVoid(ADDRESS));
 
     /** free the handle */

@@ -1068,6 +1068,16 @@ def tuya_conf_get(conf, table, key):
     return r, _out.value
 
 
+lib.tuya_conf_set.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
+lib.tuya_conf_set.restype = ctypes.c_int
+
+
+def tuya_conf_set(path, table, key, value):
+    """write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept."""
+    r = lib.tuya_conf_set(_s(path), _s(table), _s(key), _s(value))
+    return r
+
+
 lib.tuya_conf_free.argtypes = [ctypes.c_void_p]
 lib.tuya_conf_free.restype = None
 
