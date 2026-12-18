@@ -121,82 +121,51 @@ static int sc_expr(struct sc_walk *w, const expr_t *e)
 }
 
 /*
- * The tree written out again as text, with the value of KEY in [TABLE] replaced by QUOTED (a TOML
- * string, quotes and all).  Every other key and table is written from its own tokens, one to a
- * line, a blank line before each table.  What the tree does not hold (comments, blank lines, the
- * way a file was laid out) is not written.  *OUT is malloc'd.  0: written; 1: TEXT does not parse;
- * 2: no memory; 3: KEY is not in [TABLE] (*OUT is NULL).  The caller has already read TEXT with
+ * TEXT again, with the value of KEY in [TABLE] replaced by QUOTED (a TOML string, quotes and
+ * all).  The parse tree's spans point into TEXT, so the value is found where the parser read it,
+ * and only its bytes are replaced: comments, blank lines, indentation, spacing and line endings
+ * are copied as they are.  *OUT is malloc'd.  0: written; 1: TEXT does not parse; 2: no memory;
+ * 3: KEY is not in [TABLE] (*OUT is NULL).  The caller has already read TEXT with
  * tuya_conf_walk_toml, so every value is a string, a real or an integer.
  */
-struct se_out {
-	char *s;
-	size_t n, cap;
-	int nomem;
-	char *table;                /* the table being written */
-	const char *want_table, *want_key, *quoted;
-	int replaced;
+struct se_find {
+	const char *table, *key;    /* what is wanted */
+	int in_table;               /* the table being read is TABLE */
+	const char *at;             /* the value's bytes in the text; NULL until found */
+	size_t n;
 };
 
-static void se_add(struct se_out *o, const char *s, size_t n)
+static void se_expr(struct se_find *f, const expr_t *e)
 {
-	char *t;
+	char *k;
 
-	if (o->nomem)
-		return;
-	if (o->n + n + 1 > o->cap) {
-		o->cap = (o->n + n + 1) * 2;
-		if (!(t = realloc(o->s, o->cap))) {
-			o->nomem = 1;
-			return;
-		}
-		o->s = t;
-	}
-	memcpy(o->s + o->n, s, n);
-	o->n += n;
-	o->s[o->n] = '\0';
-}
-
-static void se_expr(struct se_out *o, const expr_t *e)
-{
-	if (e->_alt == 1) {
-		const keyval_t *kv = &e->keyval;
-		const value_t *v = &kv->value;
-		hbnf_str val = v->_alt == 1 ? v->string : v->_alt == 4 ? v->real : v->integer;
-		char *k = sc_key(kv->key.simple);
-
-		se_add(o, hbnf_sp(kv->key.simple), hbnf_sn(kv->key.simple));
-		se_add(o, " = ", 3);
-		if (o->table && strcmp(o->table, o->want_table) == 0 && strcmp(k, o->want_key) == 0) {
-			se_add(o, o->quoted, strlen(o->quoted));
-			o->replaced = 1;
-		} else
-			se_add(o, hbnf_sp(val), hbnf_sn(val));
-		se_add(o, "\n", 1);
+	if (e->_alt != 1) {
+		k = sc_key(e->table.key.simple);
+		f->in_table = strcmp(k, f->table) == 0;
 		free(k);
-	} else {
-		const table_t *t = &e->table;
+	} else if (f->in_table) {
+		const value_t *v = &e->keyval.value;
+		hbnf_str val = v->_alt == 1 ? v->string : v->_alt == 4 ? v->real : v->integer;
 
-		if (o->n)
-			se_add(o, "\n", 1);
-		se_add(o, "[", 1);
-		se_add(o, hbnf_sp(t->key.simple), hbnf_sn(t->key.simple));
-		se_add(o, "]\n", 2);
-		free(o->table);
-		o->table = sc_key(t->key.simple);
+		k = sc_key(e->keyval.key.simple);
+		if (strcmp(k, f->key) == 0) {
+			f->at = hbnf_sp(val);
+			f->n = hbnf_sn(val);
+		}
+		free(k);
 	}
 }
 
 int tuya_conf_emit_toml(const char *text, const char *table, const char *key, const char *quoted,
     char **out)
 {
-	struct se_out o = { NULL, 0, 0, 0, NULL, table, key, quoted, 0 };
+	struct se_find f = { table, key, 0, NULL, 0 };
 	toml_t tree;
 	char perr[64];
-	size_t line, col;
+	size_t line, col, len, q, head;
 	const struct toml_1_s *a;
 	const struct toml_2_s *b;
 	const struct toml_2_1_s *c;
-	int r = 0;
 
 	*out = NULL;
 	if (!parse_text(text, &tree, perr, sizeof perr, &line, &col)) {
@@ -204,21 +173,22 @@ int tuya_conf_emit_toml(const char *text, const char *table, const char *key, co
 		return 1;
 	}
 	for (a = tree.toml_1.head; a; a = a->_link)
-		se_expr(&o, &a->expr);
+		se_expr(&f, &a->expr);
 	for (b = tree.toml_2.head; b; b = b->_link)
 		for (c = b->toml_2_1.head; c; c = c->_link)
-			se_expr(&o, &c->expr);
+			se_expr(&f, &c->expr);
 	free_toml(&tree);
-	free(o.table);
-	if (o.nomem)
-		r = 2;
-	else if (!o.replaced)
-		r = 3;
-	if (r)
-		free(o.s);
-	else
-		*out = o.s ? o.s : calloc(1, 1);
-	return r;
+	if (!f.at)
+		return 3;
+	len = strlen(text);
+	q = strlen(quoted);
+	head = (size_t)(f.at - text);
+	if (!(*out = malloc(len - f.n + q + 1)))
+		return 2;
+	memcpy(*out, text, head);
+	memcpy(*out + head, quoted, q);
+	memcpy(*out + head + q, f.at + f.n, len - head - f.n + 1);
+	return 0;
 }
 
 int tuya_conf_walk_toml(tuya_conf_t *conf, const char *path, const char *text)

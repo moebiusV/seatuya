@@ -217,9 +217,9 @@ main(int argc, char **argv)
 	}
 
 	/*
-	 * tuya_conf_set: the tree written out again with one value changed.
-	 * Every other value must read back as it was; the comments go (the
-	 * tree does not hold them); a file that is not good is never touched.
+	 * tuya_conf_set: one value changed where the parse found it.
+	 * Every other byte must stay: comments, blank lines, indentation,
+	 * spacing, line endings; a file that is not good is never touched.
 	 */
 	{
 		char dir[] = "/tmp/seatuya-conf-set-XXXXXX";
@@ -260,6 +260,53 @@ main(int argc, char **argv)
 			a = NULL;
 			printf("%s: conf_set changes one value, the rest as it was\n", ok ? "PASS" : "FAIL");
 			failed += !ok;
+
+			/* byte for byte: only the value's own bytes change */
+			{
+				static const char before[] =
+				    "# ip = \"10.0.0.2\" in a comment\r\n"
+				    "\r\n"
+				    "  [ sousvide ]   # the cooker\r\n"
+				    "\tdevice_id='dev1'\r\n"
+				    "\n\n"
+				    "    ip\t=   '10.0.0.2'\t # old address\n"
+				    "  version =3.5\n"
+				    "[kettle]\n"
+				    "ip = \"10.0.0.2\"\n"
+				    "# last line, no newline";
+				static const char after[] =
+				    "# ip = \"10.0.0.2\" in a comment\r\n"
+				    "\r\n"
+				    "  [ sousvide ]   # the cooker\r\n"
+				    "\tdevice_id='dev1'\r\n"
+				    "\n\n"
+				    "    ip\t=   \"192.168.100.200\"\t # old address\n"
+				    "  version =3.5\n"
+				    "[kettle]\n"
+				    "ip = \"10.0.0.2\"\n"
+				    "# last line, no newline";
+				size_t k = 0;
+
+				n++;
+				fp = fopen(p, "w");
+				if (fp) {
+					fputs(before, fp);
+					fclose(fp);
+				}
+				ok = tuya_conf_set(p, "sousvide", "ip",
+				    "192.168.100.200") == TUYA_OK;
+				fp = fopen(p, "r");
+				if (fp) {
+					k = fread(cmp, 1, sizeof cmp - 1, fp);
+					fclose(fp);
+				}
+				cmp[k] = '\0';
+				ok = ok && strcmp(cmp, after) == 0;
+				printf("%s: conf_set keeps every other byte\n", ok ? "PASS" : "FAIL");
+				failed += !ok;
+				/* the checks below expect this address */
+				tuya_conf_set(p, "sousvide", "ip", "192.168.1.66");
+			}
 
 			/* a value needing escapes comes back the same */
 			n++;

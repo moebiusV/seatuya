@@ -103,8 +103,8 @@ quote its values and put them in
 .IR seatuya.conf .
 .PP
 The local key is a secret: keep the file readable by its owner only.
-The library can write it too: tuya_conf_set(3) changes one value and writes the
-file again from its parse tree, so comments are not kept.
+The library can write it too: tuya_conf_set(3) changes one value where the
+parser found it and leaves every other byte of the file as it was.
 .SH SEE ALSO
 .BR sousctl (1),
 .BR seatuya (3),

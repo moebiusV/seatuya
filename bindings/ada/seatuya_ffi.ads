@@ -1105,7 +1105,7 @@ package Seatuya_FFI is
       return C.int
      with Import, Convention => C, External_Name => "tuya_conf_set";
 
-   --  write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+   --  write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read and parsed, the value's bytes are replaced where the parse found them, the result is read once more to check it is the same but for that value, and it is put in place through a temporary name; comments, layout and line endings are kept
    function Tuya_Conf_Set
      (Path : String;
       Table : String;

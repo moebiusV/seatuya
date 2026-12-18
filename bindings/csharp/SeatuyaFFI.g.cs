@@ -1134,7 +1134,7 @@ public static unsafe partial class SeatuyaFFI
     [LibraryImport(Lib, EntryPoint = "tuya_conf_set")]
     private static partial int c_tuya_conf_set(byte* path, byte* table, byte* key, byte* value);
 
-    /// <summary>write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept</summary>
+    /// <summary>write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read and parsed, the value's bytes are replaced where the parse found them, the result is read once more to check it is the same but for that value, and it is put in place through a temporary name; comments, layout and line endings are kept</summary>
     public static int tuya_conf_set(string? path, string? table, string? key, string? value)
     {
         fixed (byte* _path = Utf8(path))

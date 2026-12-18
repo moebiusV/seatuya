@@ -664,7 +664,7 @@ tuya_conf_error(_Conf) ->
 tuya_conf_get(_Conf, _Table, _Key) ->
     erlang:nif_error(not_loaded).
 
-%% write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+%% write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read and parsed, the value's bytes are replaced where the parse found them, the result is read once more to check it is the same but for that value, and it is put in place through a temporary name; comments, layout and line endings are kept
 -spec tuya_conf_set(iodata() | undefined, iodata() | undefined, iodata() | undefined, iodata() | undefined) -> integer().
 tuya_conf_set(_Path, _Table, _Key, _Value) ->
     erlang:nif_error(not_loaded).

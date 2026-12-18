@@ -783,12 +783,13 @@ of the
 at
 .I path
 (NULL or \(dq\(dq: the usual one).
-The file is read by its grammar, its parse tree is written out again with that
-one value changed, the result is read once more and must hold what the file
-held but for that value, and it is put in place through a temporary name, so
-the file is whole or as it was.
-What the tree does not hold, comments and blank lines, is not kept, and the
-new file is readable by its owner only.
+The file is read by its grammar and only the bytes of that one value are
+replaced, where the parse found them; comments, blank lines, indentation,
+spacing and line endings stay as they were.
+The result is read once more and must hold what the file held but for that
+value, and it is put in place through a temporary name, so the file is whole
+or as it was.
+The new file is readable by its owner only.
 It returns
 .BR TUYA_OK ;
 .B TUYA_ERR_ABSENT

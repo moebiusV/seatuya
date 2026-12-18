@@ -356,7 +356,7 @@ lib LibSeatuya
   # the value of KEY in [TABLE], into *out
   fun tuya_conf_get(conf : ConfT*, table : UInt8*, key : UInt8*, out_ : UInt8**) : Int32
 
-  # write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read, its tree written out again with that one value changed, read once more to check it is the same but for that value, and put in place through a temporary name; comments and blank lines are not kept
+  # write VALUE as the string KEY in [TABLE] of the seatuya.conf at PATH (NULL or "": the usual one): the file is read and parsed, the value's bytes are replaced where the parse found them, the result is read once more to check it is the same but for that value, and it is put in place through a temporary name; comments, layout and line endings are kept
   fun tuya_conf_set(path : UInt8*, table : UInt8*, key : UInt8*, value : UInt8*) : Int32
 
   # free the handle

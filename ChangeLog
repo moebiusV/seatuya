@@ -1,6 +1,14 @@
 seatuya ChangeLog.  Each change in detail is in the git log; this file
 keeps the notes written as the work went, newest first.
 
+2026-12-17  David Walther
+
+	* grammars/seatuya.conf.hbnf (tuya_conf_emit_toml): replace only the
+	  value's span in the text instead of writing the file again from the
+	  tree, so comments, whitespace and line endings are kept.
+	  (src/seatuya_conf.c, bindings regenerated; tests/conf_test.c,
+	  api/seatuya.api, seatuya.3, seatuya.conf.5, NEWS.)
+
 2026-12-16  David Walther
 
 	* tuya_conf_set (api/seatuya.api, src/tuya_conf.c, grammars/seatuya.conf.hbnf,
