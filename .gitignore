@@ -81,6 +81,7 @@ node_modules/
 /tests/test_models_api
 /tests/test_overlay
 /tests/test_cloud
+/tests/test_report
 /src/cloud/report_url.c
 /cloud2dev
 /collect_dir.c

@@ -217,6 +217,13 @@ int tuya_new(tuya_device_t **out, const char *version)
 	return TUYA_OK;
 }
 
+static void secure_zero(void *p, size_t n)
+{
+	volatile unsigned char *v = p;
+	while (n--)
+		*v++ = 0;
+}
+
 void tuya_device_retain(tuya_device_t *d)
 {
 	if (d) d->refs++;
@@ -228,8 +235,8 @@ void tuya_free(tuya_device_t *d)
 	if (d->refs > 1) { d->refs--; return; }
 	if (d->connected) tuya_disconnect(d);
 	/* the key is the only secret here; do not leave it in freed memory */
-	memset(d->local_key, 0, sizeof d->local_key);
-	memset(&d->fc, 0, sizeof d->fc);
+	secure_zero(d->local_key, sizeof d->local_key);
+	secure_zero(&d->fc, sizeof d->fc);
 	if (d->link.free_es)
 		d->link.free_es(d->link.es);
 	tuya_plat_cleanup();
@@ -603,6 +610,25 @@ static int str_intern(tuya_device_t *d, const char *s, int len)
 	return off;
 }
 
+/* Advance past the token at IDX and all of its nested descendants. */
+static int jsmn_skip(const jsmntok_t *tok, int n, int idx)
+{
+	int i, next;
+
+	if (idx >= n) return n;
+	next = idx + 1;
+	if (tok[idx].type == JSMN_OBJECT) {
+		for (i = 0; i < tok[idx].size && next < n; i++) {
+			next = jsmn_skip(tok, n, next); /* key */
+			next = jsmn_skip(tok, n, next); /* value */
+		}
+	} else if (tok[idx].type == JSMN_ARRAY) {
+		for (i = 0; i < tok[idx].size && next < n; i++)
+			next = jsmn_skip(tok, n, next);
+	}
+	return next;
+}
+
 /*
  * Walk the "dps" object of a decoded response into the result set.
  * jsmn tokenises without allocating; we never build a document.
@@ -640,9 +666,7 @@ static int parse_dps(tuya_device_t *d, const char *json, int len)
 		char idbuf[16];
 		int klen = kt->end - kt->start, vlen = vt->end - vt->start;
 
-		k += 2;
-		if (vt->type == JSMN_OBJECT || vt->type == JSMN_ARRAY)
-			k += vt->size * 2;               /* skip nested content */
+		k = jsmn_skip(tok, n, k + 1);
 
 		if (d->n_dps >= MAX_DPS) { d->truncated = 1; break; }
 		if (klen <= 0 || klen >= (int)sizeof idbuf) continue;
@@ -873,15 +897,22 @@ int tuya_refresh(tuya_device_t *d)
 		 * here rather than accepted from the caller: an ABI that
 		 * takes JSON forces every binding to emit JSON.
 		 */
-		char m[512];
-		int i, o = 0;
+		/* Holds up to MAX_POLL_DPS (64) 5-digit DP IDs: 64*13 + 3 = 835 bytes */
+		char m[1024];
+		int i, o = 0, w;
 
 		if (d->n_poll_dps <= 0) return fail(d, TUYA_ERR_STATE);
-		o += snprintf(m + o, sizeof m - (size_t)o, "{");
-		for (i = 0; i < d->n_poll_dps; i++)
-			o += snprintf(m + o, sizeof m - (size_t)o, "%s\"%u\":null",
-			              i ? "," : "", (unsigned)d->poll_dps[i]);
-		snprintf(m + o, sizeof m - (size_t)o, "}");
+		w = snprintf(m + o, sizeof m - (size_t)o, "{");
+		if (w < 0 || (size_t)w >= sizeof m - (size_t)o) return fail(d, TUYA_ERR_NOSPACE);
+		o += w;
+		for (i = 0; i < d->n_poll_dps; i++) {
+			w = snprintf(m + o, sizeof m - (size_t)o, "%s\"%u\":null",
+			             i ? "," : "", (unsigned)d->poll_dps[i]);
+			if (w < 0 || (size_t)w >= sizeof m - (size_t)o) return fail(d, TUYA_ERR_NOSPACE);
+			o += w;
+		}
+		w = snprintf(m + o, sizeof m - (size_t)o, "}");
+		if (w < 0 || (size_t)w >= sizeof m - (size_t)o) return fail(d, TUYA_ERR_NOSPACE);
 		return exchange(d, TUYA_CMD_CONTROL_NEW, m);
 	}
 	{

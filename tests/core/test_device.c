@@ -211,6 +211,16 @@ int main(void)
 		ck_int("value", tuya_dp_int_at(d, 0), 42);
 	}
 
+	printf("\nnested arrays and objects in dps (regression)\n");
+	{
+		uint8_t f[512];
+		int n = dev_response("{\"dps\":{\"1\":[10,20,30],\"2\":{\"a\":{\"b\":[1,2]}},\"3\":42}}", 1, f);
+		ck_int("decode nested", tuya_frame_decode(d, f, n), TUYA_OK);
+		ck_int("count with nested array and object", tuya_dp_count(d), 3);
+		ck_int("sibling dp 3 index after nested", tuya_dp_index(d, 3), 2);
+		ck_int("sibling dp 3 value after nested", tuya_dp_int_at(d, 2), 42);
+	}
+
 	printf("\nno dps in reply is not an error\n");
 	{
 		uint8_t f[512];
@@ -494,6 +504,18 @@ int main(void)
 			n = (int)recv(c, in, sizeof in, 0);
 			n = dev_ack(outb);
 			send(c, outb, (size_t)n, 0);
+
+			/* request 7: device22 refresh with 64 5-digit poll DPs */
+			n = (int)recv(c, in, sizeof in, 0);
+			rl = dev_request(in, n, req);
+			if (rl > 0) req[rl] = '\0';
+			{
+				char reply[128];
+				snprintf(reply, sizeof reply, "{\"dps\":{\"10000\":%s}}",
+				         rl > 0 && strstr(req, "\"10063\":null") ? "1" : "0");
+				n = dev_response(reply, 1, outb);
+				send(c, outb, (size_t)n, 0);
+			}
 			/* hold the line until the client has read it all */
 			n = (int)recv(c, in, sizeof in, 0);
 			close(c);
@@ -571,6 +593,17 @@ int main(void)
 		       tuya_set_int(d, 2, 580), TUYA_OK);
 		ck_int("and reports nothing", tuya_dp_count(d), 0);
 		ck_int("with an empty answer", ({ const char *j; tuya_status_json(d, &j); }), TUYA_ERR_ABSENT);
+
+		{
+			uint16_t poll_dps[64];
+			for (int pk = 0; pk < 64; pk++)
+				poll_dps[pk] = (uint16_t)(10000 + pk);
+			ck_int("set 64 5-digit poll dps", tuya_set_poll_dps(d, poll_dps, 64), TUYA_OK);
+			ck_int("enable device22", tuya_device22_enable(d, 1), TUYA_OK);
+			ck_int("device22 refresh with 64 5-digit dps", tuya_refresh(d), TUYA_OK);
+			ck_int("device22 query carried dp 10063", tuya_dp_int_at(d, 0), 1);
+			tuya_device22_enable(d, 0);
+		}
 
 		tuya_disconnect(d);
 		ck_int("fd gone after disconnect", (long)tuya_fd(d), -1L);

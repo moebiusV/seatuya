@@ -30,30 +30,60 @@ static const tuya_cat_dp_t *dp_of(const tuya_cat_device_t *d, uint16_t id)
 	return NULL;
 }
 
+/* parse a raw wire token: bool literals ("true"/"false") or base-10 integers */
+static void parse_raw_token(const char *raw, int *is_int, int32_t *raw_i)
+{
+	*is_int = 0;
+	*raw_i = 0;
+	if (!raw) return;
+	if (strcmp(raw, "true") == 0) { *raw_i = 1; *is_int = 1; }
+	else if (strcmp(raw, "false") == 0) { *raw_i = 0; *is_int = 1; }
+	else {
+		char *end;
+		long l = strtol(raw, &end, 10);
+		if (end != raw && *end == '\0') { *raw_i = (int32_t)l; *is_int = 1; }
+	}
+}
+
 /* ---- guard evaluation (the finite-state control layer) ----------
  * A mapping may carry a constraint: its applicability depends on
  * another dp's current value, expressed as flattened child mappings
- * linked by `parent`.  With no guard state, or a mapping with no
- * children, the mapping applies unconditionally.  With state, a child
- * whose dps_val matches the constrained dp's current value overrides
- * the parent.  Returns the mapping index that actually applies. */
+ * linked by `parent` (a global index into d->maps).  With no guard
+ * state, or a mapping with no matching child, mi stands.  With state,
+ * a child whose dps_val matches the constrained dp's current value
+ * (or a default child when none matches) overrides the parent. */
 static int resolve_guard(const tuya_cat_device_t *d, const tuya_cat_dp_t *p,
                          int mi, const tuya_guard_state_t *st)
 {
-	int i;
+	uint16_t parent_idx;
+	const tuya_cat_map_t *pm;
+	const char *cname, *craw;
+	uint16_t cdp;
+	int c_is_int = 0, def_i = -1, i;
+	int32_t c_raw_i = 0;
+
 	if (!st || !st->get) return mi;
-	/* look for a child (parent == mi) whose condition holds */
+	parent_idx = (uint16_t)(p->map_first + mi);
+	pm = &d->maps[parent_idx];
+	cname = pm->constraint ? tuya_cat_str(d, pm->constraint) : tuya_cat_str(d, p->name);
+	cdp = (cname && *cname) ? tuya_cat_dp_by_name(d, cname) : 0;
+	if (!cdp) return mi;
+	craw = st->get(st->ctx, cdp);
+	if (!craw) return mi;
+	parse_raw_token(craw, &c_is_int, &c_raw_i);
+
 	for (i = 0; i < (int)p->map_count; i++) {
 		const tuya_cat_map_t *c = &d->maps[p->map_first + i];
-		if (c->parent != (uint16_t)mi) continue;
-		/* the child's dps_val is the constraining value to match; we
-		 * do not know which dp without a constraint-target field, so
-		 * this stays conservative: a present child with a matching
-		 * literal overrides.  Full constraint-target wiring is a
-		 * follow-up; unguarded devices (76%) never reach here. */
-		(void)c;
+		if (c->parent != parent_idx) continue;
+		if (c->flags & TUYA_MAPF_DEFAULT) {
+			if (def_i < 0) def_i = i;
+			continue;
+		}
+		if (!(c->flags & TUYA_MAPF_DPSVAL_NULL)
+		    && tuya_cat_map_matches(d, c, c_is_int, c_raw_i, craw))
+			return i;
 	}
-	return mi;
+	return def_i >= 0 ? def_i : mi;
 }
 
 /* find the mapping index whose raw (dps_val) matches `raw_i`/`raw_s` */
@@ -153,20 +183,16 @@ int tuya_codec_decode(const tuya_cat_device_t *cat, uint16_t dp_id,
 	dptype = p->type;
 
 	/* parse the raw wire value: bool tokens, then integers */
-	if (strcmp(raw,"true")==0)  { raw_i = 1; is_int = 1; }
-	else if (strcmp(raw,"false")==0) { raw_i = 0; is_int = 1; }
-	else {
-		char *end;
-		long l = strtol(raw, &end, 10);
-		if (end != raw && *end == '\0') { raw_i = (int32_t)l; is_int = 1; }
-	}
+	parse_raw_token(raw, &is_int, &raw_i);
 
 	/* enum path: raw -> label via the mapping (guard-selected) */
 	mi = map_by_raw(cat, p, is_int, raw_i, raw);
 	if (mi >= 0) {
-		mi = resolve_guard(cat, p, mi, st);
-		const tuya_cat_map_t *m = &cat->maps[p->map_first + mi];
+		int gi = resolve_guard(cat, p, mi, st);
+		const tuya_cat_map_t *m = &cat->maps[p->map_first + gi];
 		const char *label = tuya_cat_str(cat, m->value);
+		if (!label && gi != mi)
+			label = tuya_cat_str(cat, cat->maps[p->map_first + mi].value);
 		if (label) { out->t = TUYA_V_STR; out->u.s = label; return 0; }
 	}
 

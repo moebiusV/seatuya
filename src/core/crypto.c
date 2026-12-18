@@ -212,6 +212,13 @@ void tuya_md5(const uint8_t *data, int len, uint8_t out[16])
  * removed the fixed 4 KB stack buffer an earlier single-shot version
  * needed.
  */
+static void secure_zero(void *p, size_t n)
+{
+	volatile unsigned char *v = p;
+	while (n--)
+		*v++ = 0;
+}
+
 void tuya_hmac_sha256(const uint8_t *key, int keylen,
                       const uint8_t *data, int len, uint8_t out[32])
 {
@@ -235,8 +242,9 @@ void tuya_hmac_sha256(const uint8_t *key, int keylen,
 	sha256_update(&c, inner, 32);
 	sha256_final(&c, out);
 
-	memset(k, 0, sizeof k);
-	memset(pad, 0, sizeof pad);
+	secure_zero(k, sizeof k);
+	secure_zero(pad, sizeof pad);
+	secure_zero(inner, sizeof inner);
 }
 
 /* ================================================================== */

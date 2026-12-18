@@ -123,7 +123,7 @@ const char *tuya_plat_name(void)         { return "win32"; }
 int tuya_wsl_interop(void)               { return 0; }
 
 int64_t tuya_now_ms(void) { return (int64_t)GetTickCount64(); }
-void tuya_sleep_ms(int ms) { Sleep((DWORD)ms); }
+void tuya_sleep_ms(int ms) { if (ms > 0) Sleep((DWORD)ms); }
 
 /* ------------------------------------------------------------------ */
 /*  sockets                                                           */
@@ -391,6 +391,8 @@ tuya_plat_mkdirs(const char *path)
 {
 	tuya_sa_t p = { 0 };
 	int rc = 0;
+	if (!path || !*path)
+		return -1;
 	tuya_sa_cats(&p, path);
 	for (char *q = p.s + 1; ; q++) {
 		if (*q == '\\' || *q == '/' || *q == 0) {

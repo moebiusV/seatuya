@@ -177,17 +177,23 @@ int tuya_conf_emit_toml(const char *text, const char *table, const char *key, co
 	for (b = tree.toml_2.head; b; b = b->_link)
 		for (c = b->toml_2_1.head; c; c = c->_link)
 			se_expr(&f, &c->expr);
-	free_toml(&tree);
-	if (!f.at)
+	if (!f.at) {
+		free_toml(&tree);
 		return 3;
+	}
 	len = strlen(text);
-	q = strlen(quoted);
+	if (f.at < text || f.at > text + len || f.n > len - (size_t)(f.at - text)) {
+		free_toml(&tree);
+		return 1;
+	}
 	head = (size_t)(f.at - text);
+	free_toml(&tree);
+	q = strlen(quoted);
 	if (!(*out = malloc(len - f.n + q + 1)))
 		return 2;
 	memcpy(*out, text, head);
 	memcpy(*out + head, quoted, q);
-	memcpy(*out + head + q, f.at + f.n, len - head - f.n + 1);
+	memcpy(*out + head + q, text + head + f.n, len - head - f.n + 1);
 	return 0;
 }
 

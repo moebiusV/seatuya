@@ -529,7 +529,11 @@ request(tuya_cloud_t *c, const char *method, const char *path, const char *body,
 
 	rc = tuya_cloud_exchange(c, c->host, req.s, req.len, &status);
 	/* the request held the token: leave no copy */
-	memset(req.s, 0, req.len);
+	if (req.s) {
+		volatile unsigned char *v = (volatile unsigned char *)req.s;
+		for (size_t wi = 0; wi < req.len; wi++)
+			v[wi] = 0;
+	}
 	tuya_sa_free(&req);
 	if (rc != 0)
 		return -1;

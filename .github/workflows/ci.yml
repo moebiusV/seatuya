@@ -82,6 +82,8 @@ jobs:
       # Python ...) is not itself instrumented
       - name: make check (C)
         run: make -C tests check TESTS="test_seatuya conf_test test_crypto test_frame test_device core_wire.sh wire.sh"
+      - name: make check (C, top level)
+        run: make check TESTS="tests/test_entity tests/test_models_api tests/test_cloud tests/test_report tests/test_catalog tests/test_model tests/test_codec tests/test_bf tests/test_class"
       - name: logs
         if: failure()
         run: cat tests/test-suite.log || true

@@ -422,8 +422,11 @@ int tuya_run_helper(const char *exe, const char *const *argv,
 		dup2(fds[1], 1);
 		close(fds[0]);
 		close(fds[1]);
-		/* execv, not system(): no shell, so no quoting or injection */
-		execv(exe, (char *const *)args);
+		/* execv/execvp, not system(): no shell, so no quoting or injection */
+		if (strchr(exe, '/'))
+			execv(exe, (char *const *)args);
+		else
+			execvp(exe, (char *const *)args);
 		_exit(127);
 	}
 
@@ -452,8 +455,10 @@ int tuya_run_helper(const char *exe, const char *const *argv,
 	out[got] = '\0';
 	close(fds[0]);
 
-	kill(pid, SIGTERM);
-	waitpid(pid, &status, 0);
+	if (waitpid(pid, &status, WNOHANG) == 0) {
+		kill(pid, SIGTERM);
+		waitpid(pid, &status, 0);
+	}
 	return got;
 }
 

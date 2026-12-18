@@ -257,7 +257,7 @@ double tuya_obj_get_num(tuya_obj_t *o, const char *role)
 }
 const char *tuya_obj_get_text(tuya_obj_t *o, const char *role)
 {
-	static tuya_value_t v;           /* borrowed .rodata string */
+	tuya_value_t v;           /* borrowed .rodata string */
 	if (tuya_obj_get(o, role, &v) != 0) return NULL;
 	return v.t == TUYA_V_STR ? v.u.s : NULL;
 }
