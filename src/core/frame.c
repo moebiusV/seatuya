@@ -22,6 +22,7 @@
 #include "seatuya_core.h"
 #include "seatuya_crypto.h"
 #include "seatuya_frame.h"
+#include "sa.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -319,9 +320,10 @@ static int v31_build(struct tuya_frame_ctx *fc, enum tuya_command cmd,
                      const char *payload, int plen, uint8_t *out, int cap)
 {
 	uint8_t cipher[TUYA_MAX_FRAME];
-	char b64[TUYA_MAX_FRAME], pre[TUYA_MAX_FRAME], hex[33];
+	char b64[TUYA_MAX_FRAME], hex[33];
+	tuya_sa_t pre = { 0 };
 	uint8_t digest[16];
-	int pos = 0, enc, b64len, n;
+	int pos = 0, enc, b64len;
 
 	if (!fc || !out) return TUYA_ERR_INVAL;
 	if (plen < 0) plen = payload ? (int)strlen(payload) : 0;
@@ -350,10 +352,18 @@ static int v31_build(struct tuya_frame_ctx *fc, enum tuya_command cmd,
 	 * specification; if a real 3.1 device ever disagrees, this
 	 * constant is the thing to change.
 	 */
-	n = snprintf(pre, sizeof pre, "data=%s||lpv=3.1||%s", b64, fc->key);
-	if (n < 0 || n >= (int)sizeof pre) return TUYA_ERR_NOSPACE;
+	tuya_sa_cats(&pre, "data=");
+	tuya_sa_catb(&pre, b64, (size_t)b64len);
+	tuya_sa_cats(&pre, "||lpv=3.1||");
+	tuya_sa_cats(&pre, fc->key);
 
-	tuya_md5((const uint8_t *)pre, n, digest);
+	tuya_md5((const uint8_t *)pre.s, (int)pre.len, digest);
+	if (pre.s) {
+		volatile unsigned char *v = (volatile unsigned char *)pre.s;
+		for (size_t wi = 0; wi < pre.len; wi++)
+			v[wi] = 0;
+	}
+	tuya_sa_free(&pre);
 	tuya_hex(digest, 16, hex);
 
 	if (pos + 3 + V31_SIG_LEN + b64len + FRAME_TRAILER > cap)

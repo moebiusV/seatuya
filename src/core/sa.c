@@ -11,6 +11,7 @@
 #include "sa.h"
 
 #include <ctype.h>
+#include <limits.h>
 #include <locale.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -97,6 +98,72 @@ void
 tuya_sa_catc(tuya_sa_t *a, char c)
 {
 	tuya_sa_catb(a, &c, 1);
+}
+
+void
+tuya_sa_copyb(tuya_sa_t *a, const char *p, size_t n)
+{
+	a->len = 0;
+	tuya_sa_catb(a, p, n);
+}
+
+void
+tuya_sa_copys(tuya_sa_t *a, const char *p)
+{
+	a->len = 0;
+	tuya_sa_cats(a, p);
+}
+
+void
+tuya_sa_catu(tuya_sa_t *a, unsigned long long v)
+{
+	char d[32];
+	size_t n = 0;
+
+	do {
+		d[n++] = (char)('0' + v % 10);
+		v /= 10;
+	} while (v != 0);
+	while (n > 0)
+		tuya_sa_catc(a, d[--n]);
+}
+
+void
+tuya_sa_cati(tuya_sa_t *a, long long v)
+{
+	unsigned long long uv;
+
+	if (v < 0) {
+		tuya_sa_catc(a, '-');
+		uv = (unsigned long long)(-(v + 1)) + 1u;
+	} else {
+		uv = (unsigned long long)v;
+	}
+	tuya_sa_catu(a, uv);
+}
+
+void
+tuya_sa_catx4(tuya_sa_t *a, unsigned v, int upper)
+{
+	const char *H = upper ? "0123456789ABCDEF" : "0123456789abcdef";
+	char hex[4];
+
+	hex[0] = H[(v >> 12) & 0xf];
+	hex[1] = H[(v >> 8) & 0xf];
+	hex[2] = H[(v >> 4) & 0xf];
+	hex[3] = H[v & 0xf];
+	tuya_sa_catb(a, hex, sizeof hex);
+}
+
+void
+tuya_sa_cathex(tuya_sa_t *a, const unsigned char *p, size_t n, int upper)
+{
+	const char *H = upper ? "0123456789ABCDEF" : "0123456789abcdef";
+
+	for (size_t i = 0; i < n; i++) {
+		char b[2] = { H[(p[i] >> 4) & 0xf], H[p[i] & 0xf] };
+		tuya_sa_catb(a, b, sizeof b);
+	}
 }
 
 void

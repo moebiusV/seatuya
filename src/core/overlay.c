@@ -16,6 +16,7 @@
 #include "config.h"   /* first: the feature-test macros configure chose */
 #include "seatuya_core.h"
 #include "overlay.h"
+#include "sa.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -152,14 +153,18 @@ tuya_overlay_apply(tuya_device_t *dev, const char *product_id, const char *confi
 		if (st != TUYA_OK)
 			return st;
 		/* the all-null map device22 sends, from the same list */
-		char json[64 * 14 + 4];
-		size_t len = 0;
-		json[len++] = '{';
-		for (int i = 0; i < n; i++)
-			len += (size_t)sprintf(json + len, "%s\"%u\":null", i ? "," : "", (unsigned)dps[i]);
-		json[len++] = '}';
-		json[len] = '\0';
-		tuya_set_device22(dev, json);
+		tuya_sa_t json = { 0 };
+		tuya_sa_catc(&json, '{');
+		for (int i = 0; i < n; i++) {
+			if (i)
+				tuya_sa_catc(&json, ',');
+			tuya_sa_catc(&json, '"');
+			tuya_sa_catu(&json, dps[i]);
+			tuya_sa_cats(&json, "\":null");
+		}
+		tuya_sa_catc(&json, '}');
+		tuya_set_device22(dev, json.s);
+		tuya_sa_free(&json);
 	}
 	return rc;
 }

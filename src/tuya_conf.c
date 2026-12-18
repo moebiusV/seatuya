@@ -15,6 +15,7 @@
 #include "seatuya.h"
 #include "seatuya_plat.h"
 #include "tuya_conf_internal.h"
+#include "sa.h"
 
 struct tuya_conf_value {
 	char *table;            /* NULL: no table */
@@ -83,11 +84,13 @@ int
 tuya_conf_fail(tuya_conf_t *conf, const char *path, const char *text,
     const char *at, const char *fmt, const char *arg)
 {
-	char why[512], msg[1024];
+	tuya_sa_t why = { 0 }, msg = { 0 };
 	size_t line = 1, col = 1;
 	const char *s;
 
-	snprintf(why, sizeof(why), fmt, arg);
+	tuya_sa_printf(&why, fmt, arg);
+	tuya_sa_cats(&msg, path);
+	tuya_sa_catc(&msg, ':');
 	if (at != NULL && text != NULL && at >= text &&
 	    at <= text + strlen(text)) {
 		for (s = text; s < at; s++) {
@@ -97,11 +100,16 @@ tuya_conf_fail(tuya_conf_t *conf, const char *path, const char *text,
 			} else
 				col++;
 		}
-		snprintf(msg, sizeof(msg), "%s:%zu:%zu: %s", path, line, col,
-		    why);
+		tuya_sa_catu(&msg, line);
+		tuya_sa_catc(&msg, ':');
+		tuya_sa_catu(&msg, col);
+		tuya_sa_cats(&msg, ": ");
 	} else
-		snprintf(msg, sizeof(msg), "%s: %s", path, why);
-	set_error(conf, msg);
+		tuya_sa_catc(&msg, ' ');
+	tuya_sa_catb(&msg, why.s ? why.s : "", why.len);
+	set_error(conf, msg.s);
+	tuya_sa_free(&why);
+	tuya_sa_free(&msg);
 	conf->status = TUYA_ERR_PROTOCOL;
 	return 1;
 }
@@ -110,7 +118,7 @@ int
 tuya_conf_fail_parse(tuya_conf_t *conf, const char *path, size_t line,
     size_t col, const char *msg)
 {
-	char out[1536];
+	tuya_sa_t out = { 0 };
 	const char *m = msg;
 
 	/* the parser's message begins with its own LINE:COL...: place */
@@ -122,8 +130,15 @@ tuya_conf_fail_parse(tuya_conf_t *conf, const char *path, size_t line,
 	}
 	if (m != msg && *m == ' ')
 		m++;
-	snprintf(out, sizeof(out), "%s:%zu:%zu: %s", path, line, col, m);
-	set_error(conf, out);
+	tuya_sa_cats(&out, path);
+	tuya_sa_catc(&out, ':');
+	tuya_sa_catu(&out, line);
+	tuya_sa_catc(&out, ':');
+	tuya_sa_catu(&out, col);
+	tuya_sa_cats(&out, ": ");
+	tuya_sa_cats(&out, m);
+	set_error(conf, out.s);
+	tuya_sa_free(&out);
 	conf->status = TUYA_ERR_PROTOCOL;
 	return 1;
 }
@@ -295,40 +310,33 @@ tuya_conf_get(const tuya_conf_t *conf, const char *table, const char *key,
 	return TUYA_ERR_ABSENT;
 }
 
-/* VALUE as a TOML basic string, quotes included; malloc'd, NULL on no memory */
+/* VALUE as a TOML basic string, quotes included; malloc'd */
 static char *
 toml_quote(const char *s)
 {
-	size_t n = 0;
+	tuya_sa_t out = { 0 };
 	const char *p;
-	char *out, *q;
 
-	for (p = s; *p != '\0'; p++)
-		n += (unsigned char)*p < 0x20 || *p == 0x7f ? 6 : 2;
-	if ((out = malloc(n + 3)) == NULL)
-		return NULL;
-	q = out;
-	*q++ = '"';
+	tuya_sa_catc(&out, '"');
 	for (p = s; *p != '\0'; p++) {
 		unsigned char c = (unsigned char)*p;
 
 		if (c == '"' || c == '\\') {
-			*q++ = '\\';
-			*q++ = (char)c;
+			tuya_sa_catc(&out, '\\');
+			tuya_sa_catc(&out, (char)c);
 		} else if (c == '\n') {
-			*q++ = '\\';
-			*q++ = 'n';
+			tuya_sa_cats(&out, "\\n");
 		} else if (c == '\t') {
-			*q++ = '\\';
-			*q++ = 't';
-		} else if (c < 0x20 || c == 0x7f)
-			q += sprintf(q, "\\u%04X", c);
-		else
-			*q++ = (char)c;
+			tuya_sa_cats(&out, "\\t");
+		} else if (c < 0x20 || c == 0x7f) {
+			tuya_sa_cats(&out, "\\u");
+			tuya_sa_catx4(&out, c, 1);
+		} else {
+			tuya_sa_catc(&out, (char)c);
+		}
 	}
-	*q++ = '"';
-	*q = '\0';
-	return out;
+	tuya_sa_catc(&out, '"');
+	return out.s;
 }
 
 /* the two lists hold the same table, key and value, in the same order,

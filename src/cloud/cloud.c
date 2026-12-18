@@ -478,9 +478,10 @@ tuya_cloud_exchange(tuya_cloud_t *c, const char *host, const char *req, size_t l
 	c->err.len = 0;
 	tuya_sa_cats(&c->err, "");
 	if (tuya_http_body(c->reply.s, c->reply.len, status, &c->body, &c->err) != 0) {
-		char why[256];
-		snprintf(why, sizeof why, "%s", c->err.s);
-		return tuya_cloud_fail(c, "%s: %s", host, why);
+		char *why = tuya_xstrdup(c->err.s ? c->err.s : "");
+		int err = tuya_cloud_fail(c, "%s: %s", host, why);
+		free(why);
+		return err;
 	}
 	return 0;
 }
@@ -540,9 +541,10 @@ request(tuya_cloud_t *c, const char *method, const char *path, const char *body,
 	if (status != 200)
 		return tuya_cloud_failc(c, TUYA_ERR_DEVICE, "%s: HTTP %d", c->host, status);
 	if (tuya_json_parse(&c->j, c->body.s, &c->err) != 0) {
-		char why[256];
-		snprintf(why, sizeof why, "%s", c->err.s);
-		return tuya_cloud_fail(c, "%s: the reply is not JSON: %s", c->host, why);
+		char *why = tuya_xstrdup(c->err.s ? c->err.s : "");
+		int err = tuya_cloud_fail(c, "%s: the reply is not JSON: %s", c->host, why);
+		free(why);
+		return err;
 	}
 	if (c->j.len == 0 || c->j.n[0].kind != TUYA_J_OBJ)
 		return tuya_cloud_fail(c, "%s: the reply is not an object", c->host);
@@ -634,13 +636,15 @@ keep(tuya_cloud_t *c, int r, tuya_json_t *j)
 static int
 fetch_device(tuya_cloud_t *c, const char *id)
 {
-	char path[128];
+	tuya_sa_t path = { 0 };
 	if (!valid_id(id))
 		return tuya_cloud_failc(c, TUYA_ERR_INVAL, "a bad device id");
 	if (c->dev_id && strcmp(c->dev_id, id) == 0 && c->dev.len)
 		return 0;
-	snprintf(path, sizeof path, "/v1.0/devices/%s", id);
-	int r = call(c, "GET", path, NULL);
+	tuya_sa_cats(&path, "/v1.0/devices/");
+	tuya_sa_cats(&path, id);
+	int r = call(c, "GET", path.s, NULL);
+	tuya_sa_free(&path);
 	if (r < 0)
 		return -1;
 	if (c->j.n[r].kind != TUYA_J_OBJ)
@@ -673,7 +677,7 @@ device_info_s(tuya_cloud_t *c, const char *device_id, const char *key)
 int
 tuya_cloud_devices(tuya_cloud_t *c, const char *device_id)
 {
-	char path[128];
+	tuya_sa_t path = { 0 };
 	c->ndevs = 0;
 	if (fetch_device(c, device_id) != 0)
 		return c->code ? c->code : TUYA_ERR_INVAL;
@@ -682,8 +686,11 @@ tuya_cloud_devices(tuya_cloud_t *c, const char *device_id)
 		tuya_cloud_failc(c, TUYA_ERR_ABSENT, "the device has no account (uid)");
 		return TUYA_ERR_DEVICE;
 	}
-	snprintf(path, sizeof path, "/v1.0/users/%s/devices", uid);
-	int r = call(c, "GET", path, NULL);
+	tuya_sa_cats(&path, "/v1.0/users/");
+	tuya_sa_cats(&path, uid);
+	tuya_sa_cats(&path, "/devices");
+	int r = call(c, "GET", path.s, NULL);
+	tuya_sa_free(&path);
 	if (r < 0)
 		return TUYA_ERR_DEVICE;
 	if (c->j.n[r].kind != TUYA_J_ARR) {
@@ -721,13 +728,16 @@ device_at_s(tuya_cloud_t *c, int i, const char *key)
 static const char *
 thing_model_s(tuya_cloud_t *c, const char *device_id)
 {
-	char path[128];
+	tuya_sa_t path = { 0 };
 	if (!valid_id(device_id)) {
 		tuya_cloud_failc(c, TUYA_ERR_INVAL, "a bad device id");
 		return NULL;
 	}
-	snprintf(path, sizeof path, "/v2.0/cloud/thing/%s/model", device_id);
-	int r = call(c, "GET", path, NULL);
+	tuya_sa_cats(&path, "/v2.0/cloud/thing/");
+	tuya_sa_cats(&path, device_id);
+	tuya_sa_cats(&path, "/model");
+	int r = call(c, "GET", path.s, NULL);
+	tuya_sa_free(&path);
 	if (r < 0)
 		return NULL;
 	const char *m = tuya_json_text(&c->j, tuya_json_get(&c->j, r, "model"));
@@ -966,9 +976,9 @@ thing2dev_s(tuya_cloud_t *c, const char *model_json, const char *product,
 	c->err.len = 0;
 	tuya_sa_cats(&c->err, "");
 	if (tuya_json_parse(&j, model_json, &c->err) != 0) {
-		char why[256];
-		snprintf(why, sizeof why, "%s", c->err.s);
+		char *why = tuya_xstrdup(c->err.s ? c->err.s : "");
 		tuya_cloud_fail(c, "the thing model is not JSON: %s", why);
+		free(why);
 		goto out;
 	}
 	if (j.n[0].kind != TUYA_J_OBJ || tuya_json_get(&j, 0, "services") < 0) {

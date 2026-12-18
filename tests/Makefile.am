@@ -80,16 +80,16 @@ fuzz_frame: $(srcdir)/fuzz/fuzz_frame.c $(FUZZ_CORE)
 # the configuration readers: the generated TOML and JSON parsers, each under
 # its own name as src/Makefile.am builds them, and the loader over them
 SRC = $(top_srcdir)/src
-CONF_FUZZ_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)/include -I$(SRC)
+CONF_FUZZ_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)/include -I$(SRC) -I$(CORE)
 CONF_FUZZ_W = -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unused-function
 fuzz_conf: $(srcdir)/fuzz/fuzz_conf.c $(SRC)/tuya_conf.c $(SRC)/tuya_unquote.c \
-		$(SRC)/seatuya_conf.c $(SRC)/tinytuya_conf.c
+		$(CORE)/sa.c $(SRC)/seatuya_conf.c $(SRC)/tinytuya_conf.c
 	$(FUZZ_CC) $(FUZZ_FLAGS) $(CONF_FUZZ_CPPFLAGS) $(CONF_FUZZ_W) -c -o fuzz_conf_toml.o \
 		-Dparse_text=tuya_conf_parse_toml $(SRC)/seatuya_conf.c
 	$(FUZZ_CC) $(FUZZ_FLAGS) $(CONF_FUZZ_CPPFLAGS) $(CONF_FUZZ_W) -c -o fuzz_conf_json.o \
 		-Dparse_text=tuya_conf_parse_json $(SRC)/tinytuya_conf.c
 	$(FUZZ_CC) $(FUZZ_FLAGS) $(CONF_FUZZ_CPPFLAGS) -o $@ $(srcdir)/fuzz/fuzz_conf.c \
-		$(SRC)/tuya_conf.c $(SRC)/tuya_unquote.c fuzz_conf_toml.o fuzz_conf_json.o $(LIBS) -lm
+		$(SRC)/tuya_conf.c $(SRC)/tuya_unquote.c $(CORE)/sa.c fuzz_conf_toml.o fuzz_conf_json.o $(LIBS) -lm
 # genapi's reader of api/seatuya.api
 fuzz_api: $(srcdir)/fuzz/fuzz_api.c $(top_srcdir)/tools/seatuya_api.c $(SRC)/tuya_unquote.c
 	$(FUZZ_CC) $(FUZZ_FLAGS) $(CONF_FUZZ_CPPFLAGS) $(CONF_FUZZ_W) -I$(top_srcdir)/tools -o $@ \

@@ -18,6 +18,7 @@
 #include "seatuya_plat.h"
 #include "seatuya_crypto.h"
 #include "device_link.h"
+#include "sa.h"
 
 #include "vendor/jsmn.h"
 
@@ -897,23 +898,21 @@ int tuya_refresh(tuya_device_t *d)
 		 * here rather than accepted from the caller: an ABI that
 		 * takes JSON forces every binding to emit JSON.
 		 */
-		/* Holds up to MAX_POLL_DPS (64) 5-digit DP IDs: 64*13 + 3 = 835 bytes */
-		char m[1024];
-		int i, o = 0, w;
+		tuya_sa_t m = { 0 };
+		int i, rc;
 
 		if (d->n_poll_dps <= 0) return fail(d, TUYA_ERR_STATE);
-		w = snprintf(m + o, sizeof m - (size_t)o, "{");
-		if (w < 0 || (size_t)w >= sizeof m - (size_t)o) return fail(d, TUYA_ERR_NOSPACE);
-		o += w;
+		tuya_sa_catc(&m, '{');
 		for (i = 0; i < d->n_poll_dps; i++) {
-			w = snprintf(m + o, sizeof m - (size_t)o, "%s\"%u\":null",
-			             i ? "," : "", (unsigned)d->poll_dps[i]);
-			if (w < 0 || (size_t)w >= sizeof m - (size_t)o) return fail(d, TUYA_ERR_NOSPACE);
-			o += w;
+			if (i) tuya_sa_catc(&m, ',');
+			tuya_sa_catc(&m, '"');
+			tuya_sa_catu(&m, d->poll_dps[i]);
+			tuya_sa_cats(&m, "\":null");
 		}
-		w = snprintf(m + o, sizeof m - (size_t)o, "}");
-		if (w < 0 || (size_t)w >= sizeof m - (size_t)o) return fail(d, TUYA_ERR_NOSPACE);
-		return exchange(d, TUYA_CMD_CONTROL_NEW, m);
+		tuya_sa_catc(&m, '}');
+		rc = exchange(d, TUYA_CMD_CONTROL_NEW, m.s);
+		tuya_sa_free(&m);
+		return rc;
 	}
 	{
 		enum tuya_command qcmd = TUYA_CMD_DP_QUERY;
@@ -992,8 +991,14 @@ static int json_quote(const char *in, char *out, int cap)
 			out[o++] = '\\';
 			out[o++] = (char)c;
 		} else if (c < 0x20) {
+			static const char H[] = "0123456789abcdef";
 			if (o + 6 >= cap) return TUYA_ERR_NOSPACE;
-			o += snprintf(out + o, (size_t)(cap - o), "\\u%04x", c);
+			out[o++] = '\\';
+			out[o++] = 'u';
+			out[o++] = '0';
+			out[o++] = '0';
+			out[o++] = H[(c >> 4) & 0xf];
+			out[o++] = H[c & 0xf];
 		} else {
 			if (o + 2 >= cap) return TUYA_ERR_NOSPACE;
 			out[o++] = (char)c;
@@ -1065,14 +1070,16 @@ int tuya_write_str(tuya_device_t *d, uint16_t dp, const char *value)
 
 int tuya_write_commit(tuya_device_t *d)
 {
-	char obj[sizeof ((tuya_device_t *)0)->dpsbuf + 4];   /* room for {} */
+	tuya_sa_t obj = { 0 };
 	int rc;
 
 	if (!d) return TUYA_ERR_INVAL;
 	if (!d->batching) return fail(d, TUYA_ERR_STATE);
 	if (d->dpsused == 0) { d->batching = 0; return fail(d, TUYA_ERR_INVAL); }
 
-	snprintf(obj, sizeof obj, "{%s}", d->dpsbuf);
+	tuya_sa_catc(&obj, '{');
+	tuya_sa_catb(&obj, d->dpsbuf, (size_t)d->dpsused);
+	tuya_sa_catc(&obj, '}');
 	d->batching = 0;
 	d->dpsused = 0;
 
@@ -1081,8 +1088,9 @@ int tuya_write_commit(tuya_device_t *d)
 		if (d->device22 || d->proto == TUYA_PROTO_V34 ||
 		    d->proto == TUYA_PROTO_V35)
 			wcmd = TUYA_CMD_CONTROL_NEW;
-		rc = exchange(d, wcmd, obj);
+		rc = exchange(d, wcmd, obj.s);
 	}
+	tuya_sa_free(&obj);
 	return rc;
 }
 

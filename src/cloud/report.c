@@ -61,13 +61,17 @@ state_dir(tuya_cloud_t *c, tuya_sa_t *out, const char *rest)
 void
 tuya_sha256_hex(const char *s, size_t n, char out[65])
 {
+	static const char H[] = "0123456789abcdef";
 	SHA256_CTX x;
 	unsigned char h[32];
 	sha256_init(&x);
 	sha256_update(&x, (const BC_BYTE *)s, n);
 	sha256_final(&x, h);
-	for (int i = 0; i < 32; i++)
-		snprintf(out + 2 * i, 3, "%02x", h[i]);
+	for (int i = 0; i < 32; i++) {
+		out[2 * i] = H[(h[i] >> 4) & 0xf];
+		out[2 * i + 1] = H[h[i] & 0xf];
+	}
+	out[64] = '\0';
 }
 
 /* milliseconds since 1970 as UTC, "2026-12-03T13:40:00.123Z" (Howard Hinnant's civil_from_days) */
@@ -390,12 +394,13 @@ tuya_report_send(tuya_cloud_t *c, const char *product)
 	tuya_sa_catb(&req, text.s, text.len);
 	if (tuya_cloud_exchange(c, host.s, req.s, req.len, &status) != 0 || status < 200
 	    || status > 299) {
-		char why[512];
+		char *why;
 		if (status && (status < 200 || status > 299))
 			tuya_cloud_fail(c, "%s: HTTP %d", host.s, status);
-		snprintf(why, sizeof why, "%s", c->err.s);
+		why = tuya_xstrdup(c->err.s ? c->err.s : "");
 		journal(c, product, state, state, "send failed", sha, why);
 		tuya_cloud_fail(c, "%s", why);
+		free(why);
 		goto out;
 	}
 	if (journal(c, product, state, TUYA_REPORT_SENT, "sent", sha, NULL) != 0)

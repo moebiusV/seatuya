@@ -20,6 +20,12 @@ void tuya_sa_ready(tuya_sa_t *a, size_t more);
 void tuya_sa_catb(tuya_sa_t *a, const char *p, size_t n);
 void tuya_sa_cats(tuya_sa_t *a, const char *p);
 void tuya_sa_catc(tuya_sa_t *a, char c);
+void tuya_sa_copyb(tuya_sa_t *a, const char *p, size_t n);
+void tuya_sa_copys(tuya_sa_t *a, const char *p);
+void tuya_sa_catu(tuya_sa_t *a, unsigned long long v);
+void tuya_sa_cati(tuya_sa_t *a, long long v);
+void tuya_sa_catx4(tuya_sa_t *a, unsigned v, int upper);
+void tuya_sa_cathex(tuya_sa_t *a, const unsigned char *p, size_t n, int upper);
 void tuya_sa_printf(tuya_sa_t *a, const char *fmt, ...);
 void tuya_sa_free(tuya_sa_t *a);
 

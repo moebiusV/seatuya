@@ -312,6 +312,15 @@ callback(struct out *o, const struct api_item *cb, char *err, size_t errlen)
 	return 0;
 }
 
+static void
+indent(struct out *o, size_t depth)
+{
+	size_t i;
+	puts_(o, "        ");
+	for (i = 0; i < depth; i++)
+		puts_(o, "    ");
+}
+
 static int
 call(struct out *o, const struct api *a, const struct api_item *it, char *err, size_t errlen)
 {
@@ -320,7 +329,6 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	const char *rt = rtype(it);
 	const struct api_item *cb = NULL;
 	int cbi = -1, first = 1;
-	char pad[64];
 
 	if (!none && !rt)
 		return fail(err, errlen, it->name, it->returns);
@@ -425,7 +433,6 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	}
 
 	/* the pointers, one closure each */
-	strcpy(pad, "        ");
 	for (i = 0; i < it->nargs; i++) {
 		const struct api_arg *ar = &it->args[i];
 		const char *n = ar->name;
@@ -439,7 +446,7 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 			how = "withUnsafeBufferPointer";
 		if (!how)
 			continue;
-		puts_(o, pad);
+		indent(o, depth);
 		if (depth == 0)
 			puts_(o, none ? "" : "let r = ");
 		if (bind_is(ar, "buffer") || bind_is(ar, "frame"))
@@ -450,10 +457,9 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 			ident(o, n);
 		putv(o, ".", how, " { _", n, "_p in\n", NULL);
 		depth++;
-		strcat(pad, "    ");
 	}
 
-	puts_(o, pad);
+	indent(o, depth);
 	if (depth == 0 && !none)
 		puts_(o, "let r = ");
 	if (it->result == API_RESULT_CALLER)
@@ -497,8 +503,8 @@ call(struct out *o, const struct api *a, const struct api_item *it, char *err, s
 	puts_(o, "\n");
 	while (depth > 0) {
 		depth--;
-		pad[strlen(pad) - 4] = '\0';
-		putv(o, pad, "}\n", NULL);
+		indent(o, depth);
+		puts_(o, "}\n");
 	}
 	if (cbi >= 0) {
 		putv(o, "        _keep(\"", it->name, ":\\(Int(bitPattern: ", NULL);
